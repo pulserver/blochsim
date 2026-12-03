@@ -144,6 +144,34 @@ definition is `PROFILED`, and a definition with one waveform per channel is
 `across_slice` gives positions, in which case the signal is the mean over
 them.
 
+### Pulse offset
+
+An event's frequency is where the scanner plays the pulse; what acts on the
+voxel is its offset from the voxel's spins. Under a slice-select gradient $G$
+the voxel sits in the slice the first excitation stating one selects,
+$z = f_\text{exc} / G_\text{exc}$, and a pulse played at $f$ under $G$ is
+$f - G z$ off it; a pulse stating no gradient is $f$ off it. Both the free
+water's rotation and the semisolid pool's lineshape read this offset.
+
+The rotation integrates the envelope with the phase ramp
+$e^{-2\pi i \Delta f (t - t_\text{mid})}$, from the middle of the pulse where
+the event sits, so the event's phase is the phase there and
+{func}`~blochsim.SampledPulse` plays the same pulse the same way. A table is
+built per shape and offset. A rectangle played off resonance is tabulated
+too: it turns about a field tilted towards $z$, by the Rabi formula, and well past
+its bandwidth by little more than the Bloch–Siegert phase. A selective pulse
+played $\Delta f$ off is the same pulse selecting the slice
+$\Delta f / \mathrm{BW}$ thicknesses away, which is how the other slices of
+a multi-slice sequence leave the simulated one alone. A sequence that drives a
+pulse past the table's flip range without asking for one has the range
+extended by whole turns, with room for $B_1$ to scale the largest flip by half
+as much again. The ideal pulse of `ideal_rf_definition` has no duration, so
+its rotation ignores the offset.
+
+The handlers a description is replayed through take no gradient, so they are
+handed the offset rather than the frequency, which keeps the voxel in its
+slice.
+
 This is the hybrid Bloch–EPG treatment of Guenthner et al. [^4]. A tabulated
 pair is a pure rotation: relaxation, precession and exchange during the pulse
 are not in it. {func}`~blochsim.SampledPulse` plays the waveform as one hard
@@ -299,8 +327,8 @@ $$
 and $d^2$ is a sum of non-negative terms, so no complex branch arises.
 
 RF saturates the pool at a rate set by the pulse power and the absorption
-lineshape at the pulse's offset less the voxel's $B_0$. The lineshape is the
-super-Lorentzian,
+lineshape at the pulse's offset from the voxel (see *Pulse offset*) less the
+voxel's $B_0$. The lineshape is the super-Lorentzian,
 
 $$
 G(\Delta f) = \int_0^1 \sqrt{2/\pi}\, \frac{T_{2b}}{|3u^2 - 1|}

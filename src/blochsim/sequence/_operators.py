@@ -323,7 +323,10 @@ def Saturation(
     """Off-resonance saturation pulse that deposits power in a semisolid pool.
 
     The deposit follows the waveform of ``definition_id`` and ``offset_hz``,
-    read against the tissue lineshape.
+    read against the tissue lineshape. The free water is turned by the same
+    waveform played ``offset_hz`` off it: about a field tilted towards ``z``,
+    and well past the pulse's bandwidth by little more than the Bloch-Siegert
+    phase.
 
     Parameters
     ----------

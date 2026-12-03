@@ -41,6 +41,27 @@
 
 ### Fixed
 
+- **A pulse played off resonance turns the free water as it is played.** An
+  event's frequency reaches the rotation as well as the semisolid lineshape:
+  the pulse's envelope is integrated with the phase ramp its offset from the
+  voxel puts on it, into a table per shape and offset. An MT or
+  fat-saturation pulse thousands of Hz off the water barely turns it (the
+  Rabi formula, and the Bloch–Siegert phase far off), and the other slices of
+  a multi-slice sequence leave the simulated slice alone. Before, every pulse
+  turned the free water by its full flip wherever it was played. A table
+  built because of an offset is extended to the sequence's largest flip, so a
+  saturation pulse of many turns is simulated rather than refused, and table
+  rows are integrated once per definition rather than once per run. The ideal
+  pulse of `ideal_rf_definition` has no duration and is unaffected, and so is
+  `SampledPulse`, which plays the offset sample by sample.
+- **An off-centre slice is simulated in its own slice.** Under a slice-select
+  gradient the voxel sits in the slice the first excitation stating one
+  selects, and a pulse's offset is read against the frequency the gradient
+  puts there: an off-centre single-slice sequence is on resonance, and the
+  semisolid pool reads its lineshape at that offset rather than at the
+  scanner frequency. A description replayed through a protocol's handlers
+  (`from_description`, a Pulseq file) hands them that offset, since they take
+  no gradient.
 - **Forward mode is quiet on every PyTorch.** The `torch.jit.script`
   deprecation PyTorch prints when forward mode first loads is silenced
   whatever warning class it is raised as (a `FutureWarning` on PyTorch 2.15).

@@ -180,7 +180,9 @@ class SequenceEvent:
         phase_rad : float or torch.Tensor, default=0.0
             Phase offset, in radians.
         frequency_hz : float or torch.Tensor, default=0.0
-            Frequency offset from the centre frequency, in Hz.
+            Frequency offset from the centre frequency, in Hz. Under a
+            slice-select gradient it is read against the frequency that
+            gradient puts at the simulated voxel.
         shim_id : int, default=0
             Key of the :class:`ShimDefinition` driving the channels; 0 for none.
         slice_select_gradient_hz_per_m : float or torch.Tensor, default=0.0
@@ -569,6 +571,32 @@ class RfDefinition:
             mode = RfMode.PROFILED
         object.__setattr__(self, "_mode_cache", mode)
         return mode
+
+    def is_ideal(self) -> bool:
+        """Return whether this is the pulse :func:`ideal_rf_definition` describes.
+
+        That pulse stands for a rotation with no duration, so its envelope and
+        sample times say what an event's amplitude means and nothing about how
+        long it plays. A pulse with no duration has no bandwidth to be played
+        off, which is why its rotation ignores the event's frequency.
+        """
+        cached = getattr(self, "_ideal_cache", None)
+        if cached is not None:
+            return cached
+        ideal = ideal_rf_definition(self.id)
+        ideal_time = ideal.time.decompress()
+        ideal = (
+            self.channel_count == 1
+            and self.bandwidth_hz == 0.0
+            and self.phase is None
+            and self.gradient is None
+            and self.time is not None
+            and self.time.num_uncompressed == ideal_time.size
+            and bool(np.allclose(self.time.decompress(), ideal_time))
+            and bool(np.all(self.combined_envelope() == self.combined_envelope()[0]))
+        )
+        object.__setattr__(self, "_ideal_cache", ideal)
+        return ideal
 
     def _turns_about_one_axis(self) -> bool:
         """Whether a flip angle and a phase already say what this pulse does.

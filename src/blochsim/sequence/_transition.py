@@ -33,6 +33,7 @@ __all__ = [
     "ExactSliceProfile",
     "SliceTables",
     "TransitionTable",
+    "carrier_ramp",
     "compose_spinor",
     "dynamic_pair",
     "exact_slice_profile",
@@ -377,6 +378,33 @@ def _sample_steps(
     return dwell, dwell * moving
 
 
+def carrier_ramp(dwell: torch.Tensor, carrier_hz: float) -> torch.Tensor:
+    """The phase a pulse played off its carrier turns each sample through.
+
+    In the frame the simulation runs in, a pulse played ``carrier_hz`` off the
+    spins it acts on is its envelope with a phase that falls at ``2 pi
+    carrier_hz`` radians per second -- the same ramp
+    :func:`~blochsim.SampledPulse` gives its samples. It is measured from the
+    middle of the pulse, where the instantaneous event it stands for sits, so
+    the event's own phase is the phase there.
+
+    Parameters
+    ----------
+    dwell : torch.Tensor
+        How long each sample is held, in seconds; ``(samples,)``.
+    carrier_hz : float
+        The pulse's frequency less the frequency the spins precess at, in Hz.
+
+    Returns
+    -------
+    torch.Tensor
+        ``(samples,)`` complex128 unit factors, all one for no carrier.
+    """
+    middle_s = torch.cumsum(dwell, 0) - 0.5 * dwell - 0.5 * dwell.sum()
+    turned = -2.0 * torch.pi * float(carrier_hz) * middle_s
+    return torch.polar(torch.ones_like(turned), turned)
+
+
 def _longitudinal(
     detune: torch.Tensor,
     rate: torch.Tensor | None,
@@ -405,6 +433,7 @@ def dynamic_pair(
     off_resonance_hz: torch.Tensor | None = None,
     positions: torch.Tensor | None = None,
     rf_raster_time_s: float = 1e-6,
+    carrier_hz: float = 0.0,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """The rotation a dynamically shimmed pulse performs, voxel by voxel.
 
@@ -449,6 +478,9 @@ def dynamic_pair(
         location.
     rf_raster_time_s : float, default=1e-6
         RF raster the sample times are counted in, in seconds.
+    carrier_hz : float, default=0.0
+        How far the pulse is played off the spins at the slice centre, in Hz,
+        as :func:`transition_table` takes it.
 
     Returns
     -------
@@ -481,6 +513,8 @@ def dynamic_pair(
             f"flip angle to drive"
         )
     shape = envelope / area
+    if carrier_hz:
+        shape = shape * carrier_ramp(dwell, carrier_hz)
     samples = int(shape.shape[1])
 
     sensitivities = torch.as_tensor(sensitivities).to(torch.complex128)
@@ -558,6 +592,7 @@ def transition_table(
     theta_max: float = 2.0 * torch.pi,
     rf_raster_time_s: float = 1e-6,
     device: torch.device | str | None = None,
+    carrier_hz: float = 0.0,
 ) -> TransitionTable:
     """Integrate a pulse into the rotation it performs, over a grid.
 
@@ -579,6 +614,12 @@ def transition_table(
         RF raster the sample times are counted in, in seconds.
     device : torch.device or str, default=None
         Device the table is built on. ``None`` is the CPU.
+    carrier_hz : float, default=0.0
+        How far the pulse is played off the spins at the slice centre, in Hz.
+        A slice-selective pulse played this far off selects a slice
+        ``carrier_hz / bandwidth_hz`` thicknesses away; one that selects
+        nothing turns the spins about a field tilted out of the transverse
+        plane, and barely at all once the offset is well past its bandwidth.
 
     Returns
     -------
@@ -618,6 +659,8 @@ def transition_table(
             f"flip angle to tabulate against"
         )
     weight = envelope / area
+    if carrier_hz:
+        weight = weight * carrier_ramp(dwell, carrier_hz)
 
     positions = torch.as_tensor(positions, dtype=torch.float64, device=device)
     theta = torch.linspace(0.0, theta_max, bins, dtype=torch.float64, device=device)

@@ -78,6 +78,7 @@ from ..sequence import (
     execution,
     ideal_rf_definition,
 )
+from ..sequence._accelerators import event_offsets
 from ..sequence._array import brought, is_array, read
 from ..sequence._parameters import PROPERTY_NAMES, PUBLIC_PROPERTIES
 from ..sequence._simulation import RecordMode, target_device
@@ -135,10 +136,11 @@ def realised(
     is how a stream comes back as the wrong sequence.
     """
     parts: list[tuple[Any, Any]] = []
-    for event in description.events:
+    offsets = event_offsets(description)
+    for event, offset in zip(description.events, offsets, strict=True):
         when = float(event.timestamp_us) * 1e-6
         if event.type is EventType.RF:
-            parts.append((when, _rf_operator(event, physics.operators)))
+            parts.append((when, _rf_operator(event, physics.operators, offset)))
         elif event.type is EventType.ADC:
             parts.append((when, _adc_operator(event, physics.operators)))
     if not parts:
@@ -193,8 +195,16 @@ def _adc_operator(event: SequenceEvent, operators: EventOperators) -> Any:
     )
 
 
-def _rf_operator(event: SequenceEvent, operators: EventOperators) -> Any:
-    """The operator a pulse's own ``use`` tag names."""
+def _rf_operator(
+    event: SequenceEvent, operators: EventOperators, offset_hz: float
+) -> Any:
+    """The operator a pulse's own ``use`` tag names.
+
+    ``offset_hz`` is where the pulse is played relative to the voxel's spins
+    (:func:`~blochsim.sequence._accelerators.event_offsets`). The handlers are
+    handed that rather than the frequency the scanner played at, because they
+    take no slice-select gradient to say where the voxel is.
+    """
     handler = {
         RfUse.REFOCUSING: operators.refocusing,
         RfUse.INVERSION: operators.inversion,
@@ -207,8 +217,8 @@ def _rf_operator(event: SequenceEvent, operators: EventOperators) -> Any:
         flip_rad=event.rf_amplitude_hz,
         phase_rad=event.rf_phase_rad,
         definition_id=event.rf_definition_id,
-        frequency_hz=event.rf_frequency_hz,
-        offset_hz=event.rf_frequency_hz,
+        frequency_hz=offset_hz,
+        offset_hz=offset_hz,
         shim_id=event.rf_shim_id,
     )
     return handler(**offered)
