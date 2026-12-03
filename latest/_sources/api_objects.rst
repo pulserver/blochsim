@@ -27,6 +27,7 @@ from.
    Simulator
    ModelOperator
    Subspace
+   cuda_available
 
 .. currentmodule:: blochsim.optim
 

@@ -504,7 +504,7 @@
 <div class="tldr admonition">
 <p class="admonition-title">TL;DR</p>
 <ul class="simple">
-<li><p>A small call runs where its tensors are; a large one is cut into chunks of voxels and spread over every GPU.</p></li>
+<li><p>A small call runs where its tensors are; a large one is cut into chunks of voxels and spread over every GPU, where the GPU kernels are installed.</p></li>
 <li><p>A card holds one chunk at a time, sized to its free memory, so a volume of any size runs; the answer comes back where the tensors are.</p></li>
 <li><p>A simulator resolves its sequence structure on the first call and rebinds only the numbers on later calls.</p></li>
 </ul>
@@ -550,6 +550,13 @@ every GPU of the machine.</p>
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <p class="sd-card-text">Code: <code class="docutils literal notranslate"><span class="pre">blochsim/sequence/_accelerators.py</span></code>. Tests: <em>a chunked pass matches the whole volume</em>; <em>tabulated pools chunk like the whole volume</em>; <em>a chunk holds whole voxels when a table is read</em>; <em>a rotation per voxel is cut with its voxels</em> (<code class="docutils literal notranslate"><span class="pre">test_chunks.py</span></code>).</p>
+</div>
+</details></li>
+<li><p><strong>Keeps a call on the host, with one warning naming the extra to install, where torch sees a card but the GPU kernels are not installed; <code class="docutils literal notranslate"><span class="pre">cuda_available()</span></code> says which.</strong></p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">Code: <code class="docutils literal notranslate"><span class="pre">blochsim/_execution.py</span></code>, <a class="reference internal" href="../generated/blochsim.cuda_available.html#blochsim.cuda_available" title="blochsim.cuda_available"><code class="xref py py-func docutils literal notranslate"><span class="pre">cuda_available()</span></code></a>. Tests: <em>without the gpu kernels work past the crossover stays on the host</em>; <em>the missing gpu kernels are warned of once</em>; <em>without the gpu kernels a host simulation past the crossover runs</em>; <em>cuda is available only where torch sees a card and the kernels load</em> (<code class="docutils literal notranslate"><span class="pre">test_execution.py</span></code>).</p>
 </div>
 </details></li>
 <li><p><strong>Runs on the host or on named devices whatever the size, under <code class="docutils literal notranslate"><span class="pre">execution=&quot;cpu&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">execution=&quot;cuda:0&quot;</span></code>.</strong></p>
@@ -606,10 +613,11 @@ in the problem and the free memory each card reports.</span><a class="headerlink
 <p>The policy is <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> unless the <code class="docutils literal notranslate"><span class="pre">execution=</span></code> argument of a simulator, of an
 estimator’s <code class="docutils literal notranslate"><span class="pre">map</span></code> or of a <a class="reference internal" href="../generated/blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a> names another. Work
 is counted in (voxel, train, event) triples and compared with a crossover;
-below it the call runs where its tensors are. Past it, the voxels are cut into
-chunks no wider than an even share per card, and no wider than the smallest
-card’s free memory less a 512 MiB reserve allows, which leaves room for other
-processes on a reconstruction server.</p>
+below it the call runs where its tensors are, and so does a call past it where
+the GPU kernels are not installed (<a class="reference internal" href="../generated/blochsim.cuda_available.html#blochsim.cuda_available" title="blochsim.cuda_available"><code class="xref py py-func docutils literal notranslate"><span class="pre">cuda_available()</span></code></a>). Past it,
+the voxels are cut into chunks no wider than an even share per card, and no
+wider than the smallest card’s free memory less a 512 MiB reserve allows, which
+leaves room for other processes on a reconstruction server.</p>
 </section>
 <section id="chunks">
 <h3>Chunks<a class="headerlink" href="#chunks" title="Link to this heading">#</a></h3>
