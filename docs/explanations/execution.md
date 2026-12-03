@@ -3,7 +3,7 @@
 ```{admonition} TL;DR
 :class: tldr
 
-- A small call runs where its tensors are; a large one is cut into chunks of voxels and spread over every GPU.
+- A small call runs where its tensors are; a large one is cut into chunks of voxels and spread over every GPU, where the GPU kernels are installed.
 - A card holds one chunk at a time, sized to its free memory, so a volume of any size runs; the answer comes back where the tensors are.
 - A simulator resolves its sequence structure on the first call and rebinds only the numbers on later calls.
 ```
@@ -41,6 +41,11 @@ every GPU of the machine.
 
   :::{dropdown} Show code and tests
   Code: `blochsim/sequence/_accelerators.py`. Tests: *a chunked pass matches the whole volume*; *tabulated pools chunk like the whole volume*; *a chunk holds whole voxels when a table is read*; *a rotation per voxel is cut with its voxels* (`test_chunks.py`).
+  :::
+- **Keeps a call on the host, with one warning naming the extra to install, where torch sees a card but the GPU kernels are not installed; `cuda_available()` says which.**
+
+  :::{dropdown} Show code and tests
+  Code: `blochsim/_execution.py`, {func}`~blochsim.cuda_available`. Tests: *without the gpu kernels work past the crossover stays on the host*; *the missing gpu kernels are warned of once*; *without the gpu kernels a host simulation past the crossover runs*; *cuda is available only where torch sees a card and the kernels load* (`test_execution.py`).
   :::
 - **Runs on the host or on named devices whatever the size, under `execution="cpu"` or `execution="cuda:0"`.**
 
@@ -86,10 +91,11 @@ in the problem and the free memory each card reports.
 The policy is `"auto"` unless the `execution=` argument of a simulator, of an
 estimator's `map` or of a {class}`~blochsim.ModelOperator` names another. Work
 is counted in (voxel, train, event) triples and compared with a crossover;
-below it the call runs where its tensors are. Past it, the voxels are cut into
-chunks no wider than an even share per card, and no wider than the smallest
-card's free memory less a 512 MiB reserve allows, which leaves room for other
-processes on a reconstruction server.
+below it the call runs where its tensors are, and so does a call past it where
+the GPU kernels are not installed ({func}`~blochsim.cuda_available`). Past it,
+the voxels are cut into chunks no wider than an even share per card, and no
+wider than the smallest card's free memory less a 512 MiB reserve allows, which
+leaves room for other processes on a reconstruction server.
 
 ### Chunks
 

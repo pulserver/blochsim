@@ -130,6 +130,17 @@ toolkit. Install the extra that matches PyTorch's CUDA major version; BlochSim
 refuses a mismatched one and names the extra to install. The `examples` extra
 brings the packages the gallery imports.
 
+Check that BlochSim runs on the card:
+
+```sh
+python -c "import blochsim; print(blochsim.cuda_available())"
+```
+
+`True` needs both a CUDA device and the GPU kernels. Without the kernels, a
+CUDA build of PyTorch still runs every simulation of host tensors on the CPU
+kernels, and the first one large enough for a card warns with the extra to
+install.
+
 Check the installation by simulating a fast spin echo for three tissues:
 
 ```python

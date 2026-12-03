@@ -15,19 +15,23 @@ whatever the kernel underneath computes.
 
 The two policies are process-wide and are read through :func:`policy` and
 :func:`offloading` rather than imported, because a caller that imported the
-value would hold the one in force when it imported.
+value would hold the one in force when it imported. ``"auto"`` deals work to
+the cards only where blochsim's GPU kernels load (:func:`cuda_available`).
 """
 
 from __future__ import annotations
 
-__all__ = ["execution", "offload"]
+__all__ = ["cuda_available", "execution", "offload"]
 
+import warnings
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from typing import Any
 
 import torch
+
+from . import _gpu_launch
 
 #: What streaming may hold on the devices when the caller names no budget.
 _DEFAULT_BUDGET_BYTES = 512 << 20
@@ -263,6 +267,58 @@ def execution(
         _EXECUTION = previous
 
 
+def cuda_available() -> bool:
+    """Whether blochsim runs its GPU kernels on a CUDA device here.
+
+    True where torch sees a CUDA device and the GPU kernels built for torch's
+    CUDA major version are installed: ``pip install "blochsim[cu12]"`` beside
+    a CUDA 12 build of torch, ``"blochsim[cu13]"`` beside a CUDA 13 one.
+    Where it is False, ``execution="auto"`` keeps every call where its
+    tensors are, so a call on host tensors runs on the CPU kernels.
+
+    Raises
+    ------
+    ImportError
+        A GPU build is installed for another CUDA major version than torch's,
+        or from another blochsim release; the message names the extra to
+        install.
+    """
+    return torch.cuda.is_available() and _gpu_launch.available()
+
+
+#: Whether the cards were passed over for want of the GPU kernels, which is
+#: said once per process.
+_WARNED = False
+
+
+def _install_hint() -> str:
+    """The extra that installs the GPU kernels for this torch."""
+    if torch.version.cuda is None:
+        return "blochsim's GPU kernels are built for CUDA devices only"
+    major = torch.version.cuda.split(".")[0]
+    return f'pip install "blochsim[cu{major}]" installs them'
+
+
+def _kernels_load() -> bool:
+    """Whether the GPU kernels load; the first time they do not, a warning says why."""
+    global _WARNED
+    try:
+        if _gpu_launch.available():
+            return True
+        reason = f"blochsim's GPU kernels are not installed; {_install_hint()}"
+    except ImportError as error:
+        reason = str(error)
+    if not _WARNED:
+        _WARNED = True
+        warnings.warn(
+            f"torch sees a CUDA device, but {reason}. Work stays where its "
+            "tensors are: on the CPU kernels for tensors on the host.",
+            RuntimeWarning,
+            stacklevel=3,
+        )
+    return False
+
+
 def _free_bytes(device: torch.device, reserve: int) -> int:
     """What this card can spare, after leaving the reserve alone."""
     free, _total = torch.cuda.mem_get_info(device)
@@ -306,10 +362,12 @@ def choose(
 ) -> _Choice | None:
     """Decide where one per-voxel problem runs, given the policy in force.
 
-    Under ``"auto"`` a problem below the crossover runs where its tensors are.
-    Past it, the voxels are cut into chunks and dealt to every CUDA device in
-    turn: a chunk is as wide as the smallest card's free memory allows, and no
-    wider than an even share, so every card has work.
+    Under ``"auto"`` a problem below the crossover runs where its tensors are,
+    and so does one past it where the GPU kernels do not load, with one
+    warning per process. Otherwise the voxels are cut into chunks and dealt to
+    every CUDA device in turn: a chunk is as wide as the smallest card's free
+    memory allows, and no wider than an even share, so every card has work.
+    Named devices and an offload plan are taken as given.
 
     Parameters
     ----------
@@ -346,7 +404,7 @@ def choose(
     devices = _candidate_devices(plan)
     if not devices:
         return None if home.type == "cpu" else _ON_HOST
-    if plan.target == "auto" and work < crossover:
+    if plan.target == "auto" and (work < crossover or not _kernels_load()):
         return None
 
     share = -(-voxels // len(devices))

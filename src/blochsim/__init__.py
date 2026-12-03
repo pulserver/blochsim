@@ -23,6 +23,7 @@ if TYPE_CHECKING:
         sequence,
         simulators,
     )
+    from ._execution import cuda_available  # noqa: F401
     from ._functional import *  # noqa: F403
     from ._model import Simulator  # noqa: F401
     from ._operator import ModelOperator  # noqa: F401
@@ -46,6 +47,7 @@ def _load() -> None:
     _loading.here = True
     try:
         from . import _functional, estimators, optim, sequence, simulators
+        from ._execution import cuda_available
         from ._model import Simulator
         from ._operator import ModelOperator
         from ._subspace import Subspace
@@ -60,8 +62,9 @@ def _load() -> None:
             Simulator=Simulator,
             ModelOperator=ModelOperator,
             Subspace=Subspace,
+            cuda_available=cuda_available,
         )
-        names = ["ModelOperator", "Simulator", "Subspace"]
+        names = ["ModelOperator", "Simulator", "Subspace", "cuda_available"]
         for module in (sequence, _functional):
             for name in module.__all__:
                 namespace[name] = getattr(module, name)
