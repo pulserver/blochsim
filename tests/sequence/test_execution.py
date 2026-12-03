@@ -9,11 +9,15 @@ Deciding reads the free memory on the card, so the size tests pin the reserve
 rather than trusting whatever else happens to be resident when they run.
 """
 
+import warnings
+
 import pytest
 import torch
 from test_offload import _seeds, _volume  # noqa: E402
 
+import blochsim
 import blochsim._execution as _policy
+from blochsim import _gpu_launch
 from blochsim.sequence import execution
 from blochsim.sequence._accelerators import (
     _FLOAT_INPUTS,
@@ -153,6 +157,114 @@ def test_the_size_of_a_voxel_grows_with_the_pass():
 
     assert forward < jvp < adjoint
     assert adjoint > 10 * jvp
+
+
+# --- a card without the GPU kernels ---
+
+
+def _a_card_is_seen(monkeypatch, kernels, cuda="12.6"):
+    """torch sees one CUDA device, of a build for ``cuda``, and the GPU kernels load where ``kernels`` is True.
+
+    ``kernels`` may be an exception the load raises instead. The warning the
+    policy gives once per process is armed again.
+    """
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(torch.cuda, "device_count", lambda: 1)
+    monkeypatch.setattr(torch.version, "cuda", cuda)
+    monkeypatch.setattr(_policy, "_WARNED", False)
+
+    def available():
+        if isinstance(kernels, Exception):
+            raise kernels
+        return kernels
+
+    monkeypatch.setattr(_gpu_launch, "available", available)
+
+
+def test_cuda_is_available_only_where_torch_sees_a_card_and_the_kernels_load(
+    monkeypatch,
+):
+    _a_card_is_seen(monkeypatch, kernels=True)
+    assert blochsim.cuda_available()
+
+    _a_card_is_seen(monkeypatch, kernels=False)
+    assert not blochsim.cuda_available()
+
+
+def test_without_a_card_the_kernels_are_not_asked_for(monkeypatch):
+    _a_card_is_seen(monkeypatch, kernels=AssertionError("asked"))
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+
+    assert not blochsim.cuda_available()
+
+
+def test_a_gpu_build_for_another_cuda_major_version_is_refused_by_name(monkeypatch):
+    mismatch = _gpu_launch.CudaBuildMismatch("install blochsim[cu13].")
+    _a_card_is_seen(monkeypatch, kernels=mismatch)
+
+    with pytest.raises(ImportError, match=r"blochsim\[cu13\]"):
+        blochsim.cuda_available()
+
+
+@pytest.mark.parametrize("kind", ["forward", "jvp", "adjoint"])
+def test_without_the_gpu_kernels_work_past_the_crossover_stays_on_the_host(
+    monkeypatch, kind
+):
+    """A CUDA build of torch with no GPU kernels beside it runs the CPU kernels."""
+    _a_card_is_seen(monkeypatch, kernels=False)
+
+    with pytest.warns(RuntimeWarning, match=r'pip install "blochsim\[cu12\]"'):
+        assert _decide(kind, _voxels_worth(kind, 8), target="auto") is None
+
+
+def test_the_missing_gpu_kernels_are_warned_of_once(monkeypatch):
+    _a_card_is_seen(monkeypatch, kernels=False)
+    voxels = _voxels_worth("forward", 8)
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        for _ in range(3):
+            assert _decide("forward", voxels, target="auto") is None
+
+    assert len([w for w in caught if w.category is RuntimeWarning]) == 1
+
+
+def test_a_gpu_build_for_another_cuda_major_version_keeps_host_work_on_the_host(
+    monkeypatch,
+):
+    mismatch = _gpu_launch.CudaBuildMismatch("install blochsim[cu13].")
+    _a_card_is_seen(monkeypatch, kernels=mismatch)
+
+    with pytest.warns(RuntimeWarning, match=r"blochsim\[cu13\]"):
+        assert _decide("forward", _voxels_worth("forward", 8), target="auto") is None
+
+
+def test_with_the_gpu_kernels_work_past_the_crossover_goes_to_the_card(monkeypatch):
+    _a_card_is_seen(monkeypatch, kernels=True)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        choice = _decide(
+            "forward", _voxels_worth("forward", 8), target="auto", budget_bytes=1 << 30
+        )
+
+    assert choice.devices == (torch.device("cuda", 0),)
+
+
+def test_without_the_gpu_kernels_a_host_simulation_past_the_crossover_runs(
+    monkeypatch,
+):
+    """The answer is the CPU kernels', whatever card torch reports."""
+    voxels = _voxels_worth("forward", 8)
+    events, prepared, outputs = _volume(voxels)
+    expected = _run_packed(prepared, events, STATES, outputs, 0, real_axis=1)
+    _a_card_is_seen(monkeypatch, kernels=False)
+
+    with pytest.warns(RuntimeWarning):
+        actual = _run_packed(prepared, events, STATES, outputs, 0, real_axis=1)
+
+    assert actual.device.type == "cpu"
+    assert torch.equal(actual, expected)
 
 
 # --- every route has to agree ---
