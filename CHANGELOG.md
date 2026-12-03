@@ -104,6 +104,13 @@
 
 ### Changed
 
+- **Tables for shaped pulses build in the host kernel.** A transition
+  table's slopes in the flip angle are carried in forward mode by
+  `_spinor_cpu.compose_tangent`, in the same walk over the samples as the
+  rotation, instead of by autograd through the per-sample composition. A
+  10 ms, 1 us-raster Gaussian builds in about 0.5 s instead of 90 s; the
+  tables agree to double-precision rounding.
+
 - **`import blochsim` no longer imports PyTorch.** It imports
   `blochsim.trains` alone; the simulators, estimators and design tools are
   imported the first time any of them is asked for, by attribute, by
