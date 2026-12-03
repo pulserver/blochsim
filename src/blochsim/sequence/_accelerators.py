@@ -602,7 +602,6 @@ def _analytic_dephasing(
     tissue: tuple[torch.Tensor, ...],
     r2_prime_hz: torch.Tensor | None,
     output_shape: torch.Size,
-    *,
     turning: bool = True,
 ) -> torch.Tensor | None:
     """What the field does to each sample, or ``None`` to leave it to the states.
@@ -818,9 +817,7 @@ def simulate_native(
     # voxel's off-resonance, inside the kernels, so with one the off-resonance
     # stays in the states and only the spread is applied to the samples.
     turning = lineshape is None
-    dephasing = _analytic_dephasing(
-        packed, tissue, r2_prime_hz, output_shape, turning=turning
-    )
+    dephasing = _analytic_dephasing(packed, tissue, r2_prime_hz, output_shape, turning)
     if dephasing is not None and turning:
         # Held out of the states rather than zeroed in place: the kernels then
         # carry no off-resonance term and produce no derivative along one, and
