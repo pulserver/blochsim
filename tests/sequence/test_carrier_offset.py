@@ -365,3 +365,55 @@ def test_the_card_reads_each_offset_the_host_reads():
     card = run("cuda")
 
     assert (host - card).abs().max() < 1e-4 * host.abs().max()
+
+
+def test_a_stated_slice_position_simulates_that_slice():
+    """Two slices 20 mm apart are excited in turn; the voxel answers to its own.
+
+    Every pulse is played under the slice-select gradient at the frequency
+    that gradient puts at its slice. Left to the first excitation the voxel
+    sits in the first slice; stated, it sits in the second, and the same
+    stream reads ``sin(30)`` at the other readout.
+    """
+    bandwidth_hz = 2.0e3
+    gradient_hz_per_m = bandwidth_hz / 5e-3
+
+    class Two(_playing(_sinc(bandwidth_hz))):
+        def layout(self):
+            alpha = math.radians(30.0)
+            return [
+                Saturation(1, alpha),
+                Readout(),
+                Spoil(),
+                Delay(1e-3),
+                Saturation(1, alpha),
+                Readout(),
+            ]
+
+    description = Two().describe()
+    slices = iter([0.0, 20e-3])
+    events = []
+    for event in description.events:
+        if event.type.name == "RF":
+            params = list(event.params)
+            params[4] = gradient_hz_per_m * next(slices)
+            params[6] = gradient_hz_per_m
+            event = replace(event, params=tuple(params))
+        events.append(event)
+    played = replace(description, events=tuple(events))
+
+    def readouts(stream):
+        return (
+            EpgEngine()
+            .simulate(stream, TissueProperties(t1_ms=1e9, t2_ms=1e9), nstates=1)
+            .signal.abs()
+            .reshape(-1)
+            .tolist()
+        )
+
+    assert readouts(played) == pytest.approx([0.5, 0.0], abs=1e-4)
+    second = replace(played, slice_position_m=20e-3)
+    assert readouts(second) == pytest.approx([0.0, 0.5], abs=1e-4)
+
+    replayed = Two.from_description(played, slice_position_m=20e-3).simulate(**FROZEN)
+    assert replayed.abs().reshape(-1).tolist() == pytest.approx([0.0, 0.5], abs=1e-4)

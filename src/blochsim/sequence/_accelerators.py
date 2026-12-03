@@ -415,11 +415,14 @@ def _unselective(definition: RfDefinition) -> RfDefinition:
 def voxel_slice_m(description: SequenceDescription) -> float:
     """Where along the slice-select axis the simulated voxel sits, in m.
 
-    In the slice the sequence excites first: the first excitation stating a
+    The description's ``slice_position_m`` where it states one. Otherwise in
+    the slice the sequence excites first: the first excitation stating a
     slice-select gradient is played at the frequency that gradient puts
     there. Zero when no excitation states one, which leaves the voxel at the
     centre frequency.
     """
+    if description.slice_position_m is not None:
+        return float(description.slice_position_m)
     for event in description.events:
         if event.type is not EventType.RF or event.rf_use is not RfUse.EXCITATION:
             continue
@@ -489,8 +492,8 @@ def largest_pulse_offset(description: SequenceDescription) -> float:
 
     A bound pool reads its lineshape at the pulse's offset from the voxel
     (:func:`event_offsets`) less the voxel's own off-resonance, and this is the
-    half of that read the sequence fixes. Inversions count: they saturate the
-    bound pool like any other pulse.
+    half of that read the sequence fixes. Inversions count too: they deposit
+    nothing in the pool, and reaching them costs the table a few knots.
     """
     return max(
         (
@@ -599,6 +602,8 @@ def _analytic_dephasing(
     tissue: tuple[torch.Tensor, ...],
     r2_prime_hz: torch.Tensor | None,
     output_shape: torch.Size,
+    *,
+    turning: bool = True,
 ) -> torch.Tensor | None:
     """What the field does to each sample, or ``None`` to leave it to the states.
 
@@ -613,11 +618,14 @@ def _analytic_dephasing(
     which spares an idle multiply over the whole signal. The turn is negative
     because the states are held in the frame the pulses define, which the
     off-resonance runs behind.
+
+    ``turning=False`` leaves the bulk off-resonance to the states and applies
+    the spread alone.
     """
     if not bool(packed.analytic_dephasing):
         return None
     off_resonance = tissue[5]
-    turning = _applies(off_resonance)
+    turning = turning and _applies(off_resonance)
     spreading = r2_prime_hz is not None and _applies(r2_prime_hz)
     if not turning and not spreading:
         return None
@@ -734,6 +742,7 @@ def simulate_native(
     slice_profile: ExactSliceProfile | None,
     rf_raster_time_s: float,
     lineshape: Any = None,
+    lineshape_origins_hz: tuple[float, ...] | None = None,
     exchanging: bool = False,
     features: frozenset[str] | None = None,
     r2_prime_hz: torch.Tensor | None = None,
@@ -748,6 +757,10 @@ def simulate_native(
 
     ``features`` names the terms the tissue gives anything to do, and the
     kernels carry those and no others. ``None`` leaves every term in.
+
+    ``lineshape_origins_hz`` is where along ``lineshape`` each event of one
+    repetition reads, added to the frequency it is played at; ``None`` reads
+    every event from zero. See :mod:`._absorption`.
 
     ``r2_prime_hz`` is the field spread across each voxel, as a rate. It
     reaches the samples rather than the states, so it is not among the prepared
@@ -801,8 +814,14 @@ def simulate_native(
     )
     if r2_prime_hz is not None and not bool(packed.analytic_dephasing):
         _refuse_a_spread(r2_prime_hz)
-    dephasing = _analytic_dephasing(packed, tissue, r2_prime_hz, output_shape)
-    if dephasing is not None:
+    # A semisolid pool reads its lineshape at the pulse's offset less the
+    # voxel's off-resonance, inside the kernels, so with one the off-resonance
+    # stays in the states and only the spread is applied to the samples.
+    turning = lineshape is None
+    dephasing = _analytic_dephasing(
+        packed, tissue, r2_prime_hz, output_shape, turning=turning
+    )
+    if dephasing is not None and turning:
         # Held out of the states rather than zeroed in place: the kernels then
         # carry no off-resonance term and produce no derivative along one, and
         # the factor applied below carries both. What reaches them is a
@@ -858,6 +877,11 @@ def simulate_native(
             exchanging=pools,
             semisolid=lineshape is not None,
         )
+    frequency_hz = packed.rf_frequency_hz
+    if lineshape_origins_hz is not None:
+        frequency_hz = frequency_hz + torch.tensor(
+            lineshape_origins_hz * repetitions, dtype=torch.float32, device=device
+        )
     threads = int(os.environ.get("BLOCHSIM_NUM_THREADS", str(torch.get_num_threads())))
     signal = _NativeEpg.apply(
         *tissue,
@@ -869,7 +893,7 @@ def simulate_native(
         packed.output_index,
         packed.shim_index,
         packed.saturation,
-        packed.rf_frequency_hz,
+        frequency_hz,
         nstates,
         packed.output_count,
         threads,

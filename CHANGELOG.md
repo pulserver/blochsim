@@ -38,6 +38,20 @@
   (`_match.cu`): every signal against every atom, keeping only the best, so the
   voxels-by-atoms scores are never written. Indices, scores and scales are the
   tensor path's. Anything else is matched in tensors as before.
+- **A slice to simulate.** `slice_position_m` on a `SequenceDescription`, a
+  `Simulator` and `from_description` places the voxel along the slice-select
+  axis, so one multi-slice stream simulates any of its slices.
+- **The semisolid pool's T2.** `TissueProperties.t2_bound_ms` (`bound_T2`)
+  sets the width of the super-Lorentzian, 12 us unless given. It is one value
+  per run and carries no derivative.
+- **Absorption across a pulse's spectrum.** `lineshape="spectral"` (a run
+  setting of `Simulator`, and an argument of `EpgEngine.simulate` and
+  `simulate_subspace`) reads the semisolid lineshape across the power
+  spectrum of each shaped pulse whose spectrum is wide against it -- a
+  multiband pulse, a short pulse near resonance -- rather than at its carrier
+  alone. A dual-band pulse with half its power 7 kHz further off than its
+  carrier saturates two thirds as hard as the carrier read says. Narrow pulses
+  read the carrier as before, and every kernel runs it unchanged.
 
 ### Fixed
 
@@ -62,6 +76,11 @@
   scanner frequency. A description replayed through a protocol's handlers
   (`from_description`, a Pulseq file) hands them that offset, since they take
   no gradient.
+- **A semisolid pool reads the voxel's off-resonance in a spoiled sequence.**
+  Where the off-resonance is applied to the samples rather than carried by the
+  states, the kernels were handed none, so the lineshape was read at the
+  pulse's offset alone and its derivative in `B0` was zero. With a semisolid
+  pool the off-resonance now stays in the states.
 - **Forward mode is quiet on every PyTorch.** The `torch.jit.script`
   deprecation PyTorch prints when forward mode first loads is silenced
   whatever warning class it is raised as (a `FutureWarning` on PyTorch 2.15).

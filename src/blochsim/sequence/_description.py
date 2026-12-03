@@ -794,6 +794,13 @@ class SequenceDescription:
     distance a moving spin crosses, which washes out the voxel; ``None``
     declares no voxel, so spin velocity has no effect.
 
+    ``slice_position_m`` is where along the slice-select axis the simulated
+    voxel sits. A pulse played under a slice-select gradient is read against
+    the frequency that gradient puts there, so the same stream simulates any
+    slice of a multi-slice acquisition. ``None`` places the voxel in the slice
+    the first excitation stating a gradient selects, or at the isocentre when
+    none states one.
+
     Attributes
     ----------
     subsequence_index : int
@@ -814,6 +821,9 @@ class SequenceDescription:
     rf_raster_time_s : float
         Dwell the RF shapes are sampled on, in seconds. Pulses are integrated
         against it.
+    slice_position_m : float, default=None
+        Position of the simulated voxel along the slice-select axis, in
+        metres.
     """
 
     subsequence_index: int
@@ -824,6 +834,7 @@ class SequenceDescription:
     crusher_dephasing_rad: float = 0.0
     voxel_size_m: float | None = None
     rf_raster_time_s: float = 1e-6
+    slice_position_m: float | None = None
 
     @classmethod
     def from_operators(
@@ -835,6 +846,7 @@ class SequenceDescription:
         crusher_dephasing_rad: float = 0.0,
         voxel_size_m: float | None = None,
         start_s: Any = 0.0,
+        slice_position_m: float | None = None,
     ) -> SequenceDescription:
         """Build a description by laying operators out end to end.
 
@@ -855,6 +867,9 @@ class SequenceDescription:
             Voxel length the dephasing is wound across, in metres.
         start_s : float or torch.Tensor, default=0.0
             Start time of the first operator, in seconds.
+        slice_position_m : float, default=None
+            Position of the simulated voxel along the slice-select axis, in
+            metres. ``None`` places it in the first excited slice.
 
         Returns
         -------
@@ -874,6 +889,7 @@ class SequenceDescription:
             shim_definitions=dict(shim_definitions or {}),
             crusher_dephasing_rad=crusher_dephasing_rad,
             voxel_size_m=voxel_size_m,
+            slice_position_m=slice_position_m,
         )
 
     @classmethod

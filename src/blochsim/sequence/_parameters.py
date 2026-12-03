@@ -20,6 +20,7 @@ __all__ = [
     "EVENT_PARAMETERS",
     "TISSUE_PARAMETERS",
     "SAMPLE_PARAMETERS",
+    "LINESHAPE_PARAMETERS",
     "PROPERTY_PARAMETERS",
     "at_identity",
     "features_of",
@@ -172,6 +173,13 @@ SAMPLE_PARAMETERS: tuple[Parameter, ...] = (
     Parameter("t2_prime_ms", identity=float("inf"), feature="T2_PRIME", gate=True),
 )
 
+# What sets the semisolid pool's lineshape rather than a state, which is why it
+# is not in the ABI above: the kernels read the lineshape as a table, and one
+# value of this sizes the table for the whole run.
+LINESHAPE_PARAMETERS: tuple[Parameter, ...] = (
+    Parameter("t2_bound_ms", differentiable=False, feature="MT"),
+)
+
 
 EVENT_PARAMETERS: tuple[Parameter, ...] = (
     Parameter("duration"),
@@ -224,8 +232,11 @@ PROPERTY_PARAMETERS: tuple[Parameter, ...] = (
     *TISSUE_PARAMETERS,
     *POOL_PARAMETERS,
     *SAMPLE_PARAMETERS,
+    *LINESHAPE_PARAMETERS,
 )
-PROPERTY_NAMES: tuple[str, ...] = (*TISSUE_NAMES, *POOL_NAMES, *SAMPLE_NAMES)
+PROPERTY_NAMES: tuple[str, ...] = tuple(
+    parameter.name for parameter in PROPERTY_PARAMETERS
+)
 
 # What a caller writes for each tissue field. This is the vocabulary a
 # protocol is stated in: naming one of these in a call is what asks for its
@@ -245,6 +256,7 @@ PUBLIC_PROPERTIES: dict[str, str] = {
     "bound_fraction": "bound_fraction",
     "bound_exchange": "bound_exchange_hz",
     "bound_T1": "t1_bound_ms",
+    "bound_T2": "t2_bound_ms",
     "poolB_fraction": "pool_b_fraction",
     "poolB_exchange": "pool_b_exchange_hz",
     "poolB_T1": "t1_pool_b_ms",

@@ -148,8 +148,9 @@ them.
 
 An event's frequency is where the scanner plays the pulse; what acts on the
 voxel is its offset from the voxel's spins. Under a slice-select gradient $G$
-the voxel sits in the slice the first excitation stating one selects,
-$z = f_\text{exc} / G_\text{exc}$, and a pulse played at $f$ under $G$ is
+the voxel sits at the description's `slice_position_m` where it states one,
+and otherwise in the slice the first excitation stating a gradient selects,
+$z = f_\text{exc} / G_\text{exc}$. A pulse played at $f$ under $G$ is
 $f - G z$ off it; a pulse stating no gradient is $f$ off it. Both the free
 water's rotation and the semisolid pool's lineshape read this offset.
 
@@ -298,6 +299,8 @@ samples as one complex factor
 $e^{-|\tau|/T_2'}\, e^{-2\pi i B_0 \tau}$ with the signed unrefocused time
 $\tau$ the packing keeps. A gradient echo then decays at $T_2^*$, a spin echo
 is left at $T_2$, and the decay grows and recovers either side of each echo.
+A semisolid pool reads $B_0$ inside the kernels, in its lineshape, so with one
+$B_0$ stays in the states and only the spread is applied to the samples.
 A balanced train, which keeps its coherences unwound across a pulse, and a
 train whose repetitions last unlike, do not wind at one rate: $B_0$ is then
 carried through the states, and a $T_2'$ is refused.
@@ -335,12 +338,28 @@ G(\Delta f) = \int_0^1 \sqrt{2/\pi}\, \frac{T_{2b}}{|3u^2 - 1|}
 \exp\!\left[-2\left(\frac{2\pi\,\Delta f\, T_{2b}}{3u^2 - 1}\right)^2\right] \mathrm{d}u ,
 $$
 
-with $T_{2b} = 12$ µs a model constant, tabulated over $|\Delta f|$ and read by
-cubic Hermite interpolation. Inside a cutoff near resonance, where the
+with $T_{2b}$ the tissue's `t2_bound_ms` (12 µs unless given), tabulated over
+$|\Delta f|$ and read by cubic Hermite interpolation. The table is one per run,
+so $T_{2b}$ takes one value across the voxels and carries no derivative. Inside a cutoff near resonance, where the
 integral diverges, the table is filled by a spline mirrored about resonance,
 which keeps it even and its slope zero there. What a pulse deposits per unit of
 flip angle squared, $-\pi \gamma^2 B_{1,\mathrm{rms}}^2 \tau$, is a property of
 its shape.
+
+The read at the pulse's offset is the carrier read: it puts all of the pulse's
+power at the frequency the pulse is played at. The absorption is
+$\pi\gamma^2 \int |B_1(\nu)|^2 G(\Delta f + \nu - B_0)\,\mathrm{d}\nu$, which
+the carrier read equals while the spectrum is narrow against $G$. Under
+`lineshape="spectral"` a shaped pulse whose spectrum is wide -- whose average
+of $G$ over its power spectrum parts from the carrier read by more than 1% at
+an offset the sequence plays it at -- is read across its spectrum instead. The
+average, $\int P(\nu)\, G(x + \nu)\,\mathrm{d}\nu / \int P$ over the pulse's
+whole energy, is tabulated for that shape as a stretch of the same table past
+the carrier read, around an origin of its own, and the pulse's events are
+played at that origin plus their offset. Every kernel then reads it as it reads
+the carrier table, with its slope in $B_0$, and nothing a kernel takes changes
+shape. A multiband pulse is the case this is for; a shape whose bands leave
+it no area at the carrier has no flip angle to drive and is refused.
 
 ```{figure} /generated/figures/two_pool.png
 :width: 100%
