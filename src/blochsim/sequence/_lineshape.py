@@ -14,8 +14,9 @@ instead, over the offset alone, because of what it depends on:
 * **It is even in the offset.** The integrand depends on ``df`` only through
   its square, so the table covers ``|df|`` and half of it is never stored,
   and the slope at resonance is zero.
-* **The bound pool's T2 is a model constant**, so the table stays
-  one-dimensional. Making it a tissue property would make it two.
+* **The bound pool's T2 is one value per run.** It is a tissue property, but
+  one a run holds uniform, so the table stays one-dimensional. A T2 that
+  varied across voxels would make it two.
 
 The offset a voxel sees is the pulse's own frequency offset less the voxel's
 off-resonance, so the read is an event buffer against a voxel buffer -- the
@@ -41,7 +42,13 @@ differ only in the values they give inside the cutoff, by a couple of percent.
 
 from __future__ import annotations
 
-__all__ = ["LineshapeTable", "lineshape_reaching", "lineshape_table"]
+__all__ = [
+    "ABSORPTION_MODES",
+    "LineshapeTable",
+    "absorption_mode",
+    "lineshape_reaching",
+    "lineshape_table",
+]
 
 import functools
 import math
@@ -61,6 +68,32 @@ BOUND_T2_S = 12e-6
 # resonance.
 OFFSET_MAX_HZ = 33e3
 OFFSET_BINS = 128
+
+# How a pulse's power reaches the lineshape: all of it at the frequency the
+# pulse is played at, or spread across the pulse's own power spectrum.
+ABSORPTION_MODES = ("carrier", "spectral")
+
+
+def absorption_mode(mode: str) -> str:
+    """Check a ``lineshape`` setting and return it.
+
+    Parameters
+    ----------
+    mode
+        ``"carrier"`` or ``"spectral"``.
+
+    Returns
+    -------
+        The mode.
+
+    Raises
+    ------
+    ValueError
+        If ``mode`` is neither.
+    """
+    if mode not in ABSORPTION_MODES:
+        raise ValueError(f"lineshape must be one of {ABSORPTION_MODES}, not {mode!r}")
+    return mode
 
 
 @dataclass(frozen=True)
@@ -256,7 +289,10 @@ def lineshape_table(
 
 
 def lineshape_reaching(
-    offset_hz: float, *, device: torch.device | str | None = None
+    offset_hz: float,
+    *,
+    bound_t2_s: float = BOUND_T2_S,
+    device: torch.device | str | None = None,
 ) -> LineshapeTable:
     """A table that reaches this far off resonance.
 
@@ -270,6 +306,8 @@ def lineshape_reaching(
     offset_hz
         The largest ``|pulse frequency - voxel off-resonance|`` the run can
         read the lineshape at.
+    bound_t2_s
+        T2 of the semisolid compartment, in seconds.
 
     Returns
     -------
@@ -277,6 +315,7 @@ def lineshape_reaching(
     """
     blocks = max(1, math.ceil(abs(offset_hz) / OFFSET_MAX_HZ))
     return lineshape_table(
+        bound_t2_s=float(bound_t2_s),
         offset_max_hz=blocks * OFFSET_MAX_HZ,
         bins=blocks * (OFFSET_BINS - 1) + 1,
         device=device,

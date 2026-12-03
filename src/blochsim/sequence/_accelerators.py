@@ -169,9 +169,10 @@ def _dynamic_rotations(
 ) -> tuple[Any, int]:
     """The rotation each pulse performs, voxel by voxel, and how many positions.
 
-    One row per distinct pulse: a pair depends on the whole per-channel vector
-    and on the flip driving it, so two events share a row only when they agree
-    on both. Events that drive none read row zero, which nothing reads for them.
+    One row per distinct pulse: a pair depends on the whole per-channel vector,
+    on the flip driving it and on how far off the voxel it is played, so two
+    events share a row only when they agree on all three. Events that drive
+    none read row zero, which nothing reads for them.
 
     A definition carrying a single waveform is played by every channel alike,
     which is what makes a hard or shaped pulse expressible in a train that also
@@ -193,6 +194,7 @@ def _dynamic_rotations(
         )
     trains = packed.train_count
     flips = packed.flip.reshape(trains, count)
+    carriers = event_carriers(description) * repetitions
 
     # Two events share a row only when they are the same pulse driven to the
     # same flip. A flip carrying a gradient is never shared: the row's cotangent
@@ -207,8 +209,9 @@ def _dynamic_rotations(
                 continue
             definition = description.rf_definitions[event.rf_definition_id]
             flip = flips[train, position]
+            carrier = carriers[position]
             key = (
-                (event.rf_definition_id, float(flip.detach()))
+                (event.rf_definition_id, float(flip.detach()), carrier)
                 if sharing
                 else (train, position)
             )
@@ -224,6 +227,7 @@ def _dynamic_rotations(
                         flip=flip,
                         positions=positions,
                         rf_raster_time_s=rf_raster_time_s,
+                        carrier_hz=carrier,
                     )
                 )
             index[train * count + position] = row
@@ -269,7 +273,7 @@ def pack_description(
 
 def _pack_for(
     description: SequenceDescription,
-    shapes: dict[int, RfDefinition],
+    shapes: dict[tuple[int, float], RfDefinition],
     *,
     repetitions: int,
     record: str,
@@ -328,8 +332,11 @@ def _wants_a_table(description: SequenceDescription, slice_profile: Any) -> bool
 
     A definition carrying a waveform worth integrating asks for one by itself,
     which is what makes the mode a property of the pulse rather than of the
-    call. A caller naming positions asks for one whatever the waveform is,
-    since a hard pulse tabulated at a bin is the hard pulse.
+    call. So does a pulse played off the spins it acts on: what it does then
+    is a rotation about a field tilted out of the transverse plane, which a
+    flip and a phase cannot name. A caller naming positions asks for one
+    whatever the waveform is, since a hard pulse tabulated at a bin is the
+    hard pulse.
     """
     if slice_profile is not None:
         return True
@@ -348,19 +355,21 @@ def _wants_a_table(description: SequenceDescription, slice_profile: Any) -> bool
             description.rf_definitions[key].rf_mode() is RfMode.PROFILED
             and _selective(description, key)
             for key in driven
-        )
+        ) or any(event_carriers(description))
         object.__setattr__(description, "_profiled_cache", cached)
     return cached
 
 
 def _pulse_shapes(
     description: SequenceDescription,
-) -> dict[int, RfDefinition]:
+) -> dict[tuple[int, float], RfDefinition]:
     """The RF definitions a sequence's tables are built from, in event order.
 
     A table is indexed by slice position and effective flip angle, so one
-    covers every pulse sharing a shape however they differ in flip. Pulses of
-    different shapes get one each, and the event carries which it reads.
+    covers every pulse sharing a shape and a carrier however they differ in
+    flip. Pulses differing in either get one each, keyed by the definition and
+    the carrier of :func:`event_carriers`, and the event carries which it
+    reads.
 
     Ordered by first use, so the row a definition takes does not depend on how
     the description happened to number it. A pulse selecting more than
@@ -371,15 +380,16 @@ def _pulse_shapes(
     ------
         ValueError: if the sequence plays no pulse to integrate.
     """
-    used: dict[int, RfDefinition] = {}
-    for event in description.events:
+    used: dict[tuple[int, float], RfDefinition] = {}
+    carriers = event_carriers(description)
+    for event, carrier in zip(description.events, carriers, strict=True):
         if event.type is not EventType.RF or event.rf_use is RfUse.INVERSION:
             continue
-        key = event.rf_definition_id
+        key = (event.rf_definition_id, carrier)
         if key not in used:
-            definition = description.rf_definitions[key]
-            if not _selective(description, key):
-                definition = replace(definition, bandwidth_hz=0.0)
+            definition = description.rf_definitions[event.rf_definition_id]
+            if not _selective(description, event.rf_definition_id):
+                definition = _unselective(definition)
             used[key] = definition
     if not used:
         raise ValueError(
@@ -389,17 +399,108 @@ def _pulse_shapes(
     return used
 
 
+def _unselective(definition: RfDefinition) -> RfDefinition:
+    """The definition with no bandwidth, one object per definition.
+
+    Kept on the definition so that the tables memoized on it are found again
+    on the next run.
+    """
+    held = getattr(definition, "_unselective_cache", None)
+    if held is None:
+        held = replace(definition, bandwidth_hz=0.0)
+        object.__setattr__(definition, "_unselective_cache", held)
+    return held
+
+
+def voxel_slice_m(description: SequenceDescription) -> float:
+    """Where along the slice-select axis the simulated voxel sits, in m.
+
+    The description's ``slice_position_m`` where it states one. Otherwise in
+    the slice the sequence excites first: the first excitation stating a
+    slice-select gradient is played at the frequency that gradient puts
+    there. Zero when no excitation states one, which leaves the voxel at the
+    centre frequency.
+    """
+    if description.slice_position_m is not None:
+        return float(description.slice_position_m)
+    for event in description.events:
+        if event.type is not EventType.RF or event.rf_use is not RfUse.EXCITATION:
+            continue
+        gradient = float(event.slice_select_gradient_hz_per_m)
+        if gradient != 0.0:
+            return float(event.rf_frequency_hz) / gradient
+    return 0.0
+
+
+def event_offsets(description: SequenceDescription) -> tuple[float, ...]:
+    """How far each pulse is played off the voxel's spins, in Hz, per event.
+
+    A pulse's frequency less the frequency its slice-select gradient puts at
+    the voxel (:func:`voxel_slice_m`), which is the whole frequency for a pulse
+    that states no gradient. This is the offset the semisolid pool reads its
+    lineshape at, and the one the free water is turned off resonance by. Zero
+    for an event that plays no pulse.
+
+    Memoized on the (immutable) description, since a caller holding one
+    description asks again on every run.
+    """
+    cached = getattr(description, "_offset_cache", None)
+    if cached is not None:
+        return cached
+    position_m = voxel_slice_m(description)
+    offsets = []
+    for event in description.events:
+        if event.type is not EventType.RF:
+            offsets.append(0.0)
+            continue
+        gradient = float(event.slice_select_gradient_hz_per_m)
+        # Rounded so that pulses a slice apart in floating point share a row.
+        offsets.append(
+            round(float(event.rf_frequency_hz) - gradient * position_m, 3) + 0.0
+        )
+    cached = tuple(offsets)
+    object.__setattr__(description, "_offset_cache", cached)
+    return cached
+
+
+def event_carriers(description: SequenceDescription) -> tuple[float, ...]:
+    """The offset of :func:`event_offsets` a pulse's rotation is integrated at.
+
+    Zero for every event whose rotation is not integrated over a duration: an
+    ideal inversion, and a pulse of no duration, which has no bandwidth to be
+    played off. Their offsets still reach the semisolid lineshape.
+    """
+    cached = getattr(description, "_carrier_cache", None)
+    if cached is not None:
+        return cached
+    cached = tuple(
+        0.0
+        if event.type is not EventType.RF
+        or event.rf_use is RfUse.INVERSION
+        or description.rf_definitions[event.rf_definition_id].is_ideal()
+        else offset
+        for event, offset in zip(
+            description.events, event_offsets(description), strict=True
+        )
+    )
+    object.__setattr__(description, "_carrier_cache", cached)
+    return cached
+
+
 def largest_pulse_offset(description: SequenceDescription) -> float:
     """How far off centre the sequence drives a pulse, in Hz.
 
-    A bound pool reads its lineshape at the pulse's frequency less the voxel's
-    own off-resonance, and this is the half of that read the sequence fixes.
-    Inversions count: they saturate the bound pool like any other pulse.
+    A bound pool reads its lineshape at the pulse's offset from the voxel
+    (:func:`event_offsets`) less the voxel's own off-resonance, and this is the
+    half of that read the sequence fixes. Inversions count too: they deposit
+    nothing in the pool, and reaching them costs the table a few knots.
     """
     return max(
         (
-            abs(float(event.rf_frequency_hz))
-            for event in description.events
+            abs(offset)
+            for event, offset in zip(
+                description.events, event_offsets(description), strict=True
+            )
             if event.type is EventType.RF
         ),
         default=0.0,
@@ -501,6 +602,7 @@ def _analytic_dephasing(
     tissue: tuple[torch.Tensor, ...],
     r2_prime_hz: torch.Tensor | None,
     output_shape: torch.Size,
+    turning: bool = True,
 ) -> torch.Tensor | None:
     """What the field does to each sample, or ``None`` to leave it to the states.
 
@@ -515,11 +617,14 @@ def _analytic_dephasing(
     which spares an idle multiply over the whole signal. The turn is negative
     because the states are held in the frame the pulses define, which the
     off-resonance runs behind.
+
+    ``turning=False`` leaves the bulk off-resonance to the states and applies
+    the spread alone.
     """
     if not bool(packed.analytic_dephasing):
         return None
     off_resonance = tissue[5]
-    turning = _applies(off_resonance)
+    turning = turning and _applies(off_resonance)
     spreading = r2_prime_hz is not None and _applies(r2_prime_hz)
     if not turning and not spreading:
         return None
@@ -636,6 +741,7 @@ def simulate_native(
     slice_profile: ExactSliceProfile | None,
     rf_raster_time_s: float,
     lineshape: Any = None,
+    lineshape_origins_hz: tuple[float, ...] | None = None,
     exchanging: bool = False,
     features: frozenset[str] | None = None,
     r2_prime_hz: torch.Tensor | None = None,
@@ -650,6 +756,10 @@ def simulate_native(
 
     ``features`` names the terms the tissue gives anything to do, and the
     kernels carry those and no others. ``None`` leaves every term in.
+
+    ``lineshape_origins_hz`` is where along ``lineshape`` each event of one
+    repetition reads, added to the frequency it is played at; ``None`` reads
+    every event from zero. See :mod:`._absorption`.
 
     ``r2_prime_hz`` is the field spread across each voxel, as a rate. It
     reaches the samples rather than the states, so it is not among the prepared
@@ -703,8 +813,12 @@ def simulate_native(
     )
     if r2_prime_hz is not None and not bool(packed.analytic_dephasing):
         _refuse_a_spread(r2_prime_hz)
-    dephasing = _analytic_dephasing(packed, tissue, r2_prime_hz, output_shape)
-    if dephasing is not None:
+    # A semisolid pool reads its lineshape at the pulse's offset less the
+    # voxel's off-resonance, inside the kernels, so with one the off-resonance
+    # stays in the states and only the spread is applied to the samples.
+    turning = lineshape is None
+    dephasing = _analytic_dephasing(packed, tissue, r2_prime_hz, output_shape, turning)
+    if dephasing is not None and turning:
         # Held out of the states rather than zeroed in place: the kernels then
         # carry no off-resonance term and produce no derivative along one, and
         # the factor applied below carries both. What reaches them is a
@@ -730,16 +844,17 @@ def simulate_native(
         )
         tissue = _across_the_table(tissue, locations)
     elif shapes:
+        if slice_profile is None:
+            asked = _reaching(asked, packed.flip)
         table = SliceTables(
             tables=tuple(
-                transition_table(
+                _tabulated(
                     definition,
-                    asked.positions(),
-                    bins=asked.bins,
-                    theta_max=asked.theta_max,
+                    asked,
+                    carrier_hz=carrier,
                     rf_raster_time_s=rf_raster_time_s,
                 )
-                for definition in shapes.values()
+                for (_, carrier), definition in shapes.items()
             ),
             index=packed.profile_index,
         )
@@ -759,6 +874,11 @@ def simulate_native(
             exchanging=pools,
             semisolid=lineshape is not None,
         )
+    frequency_hz = packed.rf_frequency_hz
+    if lineshape_origins_hz is not None:
+        frequency_hz = frequency_hz + torch.tensor(
+            lineshape_origins_hz * repetitions, dtype=torch.float32, device=device
+        )
     threads = int(os.environ.get("BLOCHSIM_NUM_THREADS", str(torch.get_num_threads())))
     signal = _NativeEpg.apply(
         *tissue,
@@ -770,7 +890,7 @@ def simulate_native(
         packed.output_index,
         packed.shim_index,
         packed.saturation,
-        packed.rf_frequency_hz,
+        frequency_hz,
         nstates,
         packed.output_count,
         threads,
@@ -803,6 +923,69 @@ def simulate_native(
 
 
 # %% private module subroutines
+
+
+#: How far past the largest nominal flip a table sized to the sequence
+#: reaches, for the transmit field to scale it by.
+_TRANSMIT_HEADROOM = 1.5
+
+
+def _reaching(asked: ExactSliceProfile, flip: torch.Tensor) -> ExactSliceProfile:
+    """The table request, widened to the flips this sequence drives.
+
+    A pulse that saturates the semisolid pool is driven to many turns, past the
+    single turn a table covers unless asked for more. The grid is extended by
+    whole turns at the spacing it already has, with room for the transmit field
+    to scale the largest flip by :data:`_TRANSMIT_HEADROOM`.
+    """
+    largest = float(flip.detach().abs().max()) if flip.numel() else 0.0
+    if largest <= asked.theta_max:
+        return asked
+    turns = math.ceil(_TRANSMIT_HEADROOM * largest / asked.theta_max)
+    return replace(
+        asked,
+        theta_max=turns * asked.theta_max,
+        bins=turns * (asked.bins - 1) + 1,
+    )
+
+
+def _tabulated(
+    definition: RfDefinition,
+    asked: ExactSliceProfile,
+    *,
+    carrier_hz: float,
+    rf_raster_time_s: float,
+) -> TransitionTable:
+    """One table row set, integrated once per definition and request.
+
+    The integration runs once per raster sample, which for a pulse that
+    saturates a semisolid pool is thousands of steps, and its result depends on
+    nothing a run varies. It is memoized on the (immutable) definition.
+    """
+    cache = getattr(definition, "_table_cache", None)
+    if cache is None:
+        cache = {}
+        object.__setattr__(definition, "_table_cache", cache)
+    positions = asked.positions()
+    key = (
+        tuple(positions.tolist()),
+        asked.bins,
+        asked.theta_max,
+        float(carrier_hz),
+        float(rf_raster_time_s),
+    )
+    table = cache.get(key)
+    if table is None:
+        table = transition_table(
+            definition,
+            positions,
+            bins=asked.bins,
+            theta_max=asked.theta_max,
+            rf_raster_time_s=rf_raster_time_s,
+            carrier_hz=carrier_hz,
+        )
+        cache[key] = table
+    return table
 
 
 @dataclass(frozen=True)
@@ -975,7 +1158,7 @@ def _pack_events(
     rf_raster_time_s: float,
     record_every: bool = False,
     shim_rows: dict[int, int] | None = None,
-    table_rows: dict[int, int] | None = None,
+    table_rows: dict[tuple[int, float], int] | None = None,
 ) -> _PackedEvents:
     """The buffers a run hands the kernels.
 
@@ -994,6 +1177,8 @@ def _pack_events(
     # tensor per event.
     shim_rows = shim_rows or {}
     table_rows = table_rows or {}
+    carriers = event_carriers(description) if table_rows else ()
+    offsets = event_offsets(description)
     # When each event happens, kept as the description gives it. The intervals
     # the kernels take are one difference over the whole stream at the end, and
     # the recorded times are a slice of it -- so an event whose timing is a
@@ -1065,8 +1250,8 @@ def _pack_events(
                 shim_rows.get(event.rf_shim_id, 0) if event.type is EventType.RF else 0
             )
             profile_indices.append(
-                table_rows.get(event.rf_definition_id, 0)
-                if event.type is EventType.RF
+                table_rows.get((event.rf_definition_id, carriers[event_index]), 0)
+                if event.type is EventType.RF and table_rows
                 else 0
             )
             saturation = 0.0
@@ -1075,7 +1260,7 @@ def _pack_events(
                 stretch_orders += 1
             if event.type is EventType.RF:
                 phase = event.rf_phase_rad
-                frequency = event.rf_frequency_hz
+                frequency = offsets[event_index]
                 saturation = description.rf_definitions[
                     event.rf_definition_id
                 ].saturation(rf_raster_time_s=rf_raster_time_s)

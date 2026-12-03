@@ -1036,8 +1036,13 @@ def test_the_voxel_is_counted_beside_the_pulse():
     """
     from blochsim.sequence._simulation import _absorption_table
 
-    still = _absorption_table(_tuned(33.0e3), torch.zeros(1), None)
-    spread = _absorption_table(_tuned(33.0e3), torch.tensor([-8.0e3, 8.0e3]), None)
+    def table(b0_hz):
+        return _absorption_table(
+            _tuned(33.0e3), b0_hz, None, 0.012, spectral=False, rf_raster_time_s=1e-6
+        )[0]
+
+    still = table(torch.zeros(1))
+    spread = table(torch.tensor([-8.0e3, 8.0e3]))
 
     assert still.offset_max_hz >= 33.0e3
     assert spread.offset_max_hz >= 41.0e3

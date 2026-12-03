@@ -180,7 +180,9 @@ class SequenceEvent:
         phase_rad : float or torch.Tensor, default=0.0
             Phase offset, in radians.
         frequency_hz : float or torch.Tensor, default=0.0
-            Frequency offset from the centre frequency, in Hz.
+            Frequency offset from the centre frequency, in Hz. Under a
+            slice-select gradient it is read against the frequency that
+            gradient puts at the simulated voxel.
         shim_id : int, default=0
             Key of the :class:`ShimDefinition` driving the channels; 0 for none.
         slice_select_gradient_hz_per_m : float or torch.Tensor, default=0.0
@@ -570,6 +572,32 @@ class RfDefinition:
         object.__setattr__(self, "_mode_cache", mode)
         return mode
 
+    def is_ideal(self) -> bool:
+        """Return whether this is the pulse :func:`ideal_rf_definition` describes.
+
+        That pulse stands for a rotation with no duration, so its envelope and
+        sample times say what an event's amplitude means and nothing about how
+        long it plays. A pulse with no duration has no bandwidth to be played
+        off, which is why its rotation ignores the event's frequency.
+        """
+        cached = getattr(self, "_ideal_cache", None)
+        if cached is not None:
+            return cached
+        ideal = ideal_rf_definition(self.id)
+        ideal_time = ideal.time.decompress()
+        ideal = (
+            self.channel_count == 1
+            and self.bandwidth_hz == 0.0
+            and self.phase is None
+            and self.gradient is None
+            and self.time is not None
+            and self.time.num_uncompressed == ideal_time.size
+            and bool(np.allclose(self.time.decompress(), ideal_time))
+            and bool(np.all(self.combined_envelope() == self.combined_envelope()[0]))
+        )
+        object.__setattr__(self, "_ideal_cache", ideal)
+        return ideal
+
     def _turns_about_one_axis(self) -> bool:
         """Whether a flip angle and a phase already say what this pulse does.
 
@@ -766,6 +794,13 @@ class SequenceDescription:
     distance a moving spin crosses, which washes out the voxel; ``None``
     declares no voxel, so spin velocity has no effect.
 
+    ``slice_position_m`` is where along the slice-select axis the simulated
+    voxel sits. A pulse played under a slice-select gradient is read against
+    the frequency that gradient puts there, so the same stream simulates any
+    slice of a multi-slice acquisition. ``None`` places the voxel in the slice
+    the first excitation stating a gradient selects, or at the isocentre when
+    none states one.
+
     Attributes
     ----------
     subsequence_index : int
@@ -786,6 +821,9 @@ class SequenceDescription:
     rf_raster_time_s : float
         Dwell the RF shapes are sampled on, in seconds. Pulses are integrated
         against it.
+    slice_position_m : float, default=None
+        Position of the simulated voxel along the slice-select axis, in
+        metres.
     """
 
     subsequence_index: int
@@ -796,6 +834,7 @@ class SequenceDescription:
     crusher_dephasing_rad: float = 0.0
     voxel_size_m: float | None = None
     rf_raster_time_s: float = 1e-6
+    slice_position_m: float | None = None
 
     @classmethod
     def from_operators(
@@ -807,6 +846,7 @@ class SequenceDescription:
         crusher_dephasing_rad: float = 0.0,
         voxel_size_m: float | None = None,
         start_s: Any = 0.0,
+        slice_position_m: float | None = None,
     ) -> SequenceDescription:
         """Build a description by laying operators out end to end.
 
@@ -827,6 +867,9 @@ class SequenceDescription:
             Voxel length the dephasing is wound across, in metres.
         start_s : float or torch.Tensor, default=0.0
             Start time of the first operator, in seconds.
+        slice_position_m : float, default=None
+            Position of the simulated voxel along the slice-select axis, in
+            metres. ``None`` places it in the first excited slice.
 
         Returns
         -------
@@ -846,6 +889,7 @@ class SequenceDescription:
             shim_definitions=dict(shim_definitions or {}),
             crusher_dephasing_rad=crusher_dephasing_rad,
             voxel_size_m=voxel_size_m,
+            slice_position_m=slice_position_m,
         )
 
     @classmethod

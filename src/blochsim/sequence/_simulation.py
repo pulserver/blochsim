@@ -16,7 +16,9 @@ import torch
 from torch.autograd.forward_ad import unpack_dual
 
 from .._subspace import Subspace
+from ._absorption import spectral_lineshape
 from ._accelerators import (
+    event_offsets,
     largest_pulse_offset,
     simulate_native,
 )
@@ -25,7 +27,7 @@ from ._description import (
     RfMode,
     SequenceDescription,
 )
-from ._lineshape import lineshape_reaching
+from ._lineshape import BOUND_T2_S, absorption_mode, lineshape_reaching
 from ._parameters import (
     POOL_NAMES,
     PROPERTY_NAMES,
@@ -58,6 +60,9 @@ AUTO = "auto"
 # contributing to the backward pass.
 MINIMUM_RELAXATION_TIME_MS = 1e-6
 
+# The semisolid pool's T2 a tissue that states none is read with.
+BOUND_T2_MS = 1e3 * BOUND_T2_S
+
 # The two tissue buffers a shim gives a row of its own.
 _TRANSMIT = frozenset((TISSUE_NAMES.index("b1"), TISSUE_NAMES.index("b1_phase_rad")))
 
@@ -87,7 +92,11 @@ def _absorption_table(
     description: SequenceDescription,
     b0_hz: torch.Tensor,
     device: torch.device | str | None,
-) -> Any:
+    t2_bound_ms: Any,
+    *,
+    spectral: bool,
+    rf_raster_time_s: float,
+) -> tuple[Any, tuple[float, ...] | None]:
     """The bound pool's lineshape, reaching as far off centre as this run goes.
 
     The read is the pulse's frequency less the voxel's own off-resonance, so
@@ -95,9 +104,49 @@ def _absorption_table(
     table to their sum is what keeps a pulse played far off resonance from
     reading the last knot -- which would saturate the pool by the value at the
     table's edge rather than by the far smaller one out where the pulse is.
+
+    Returns the table and where each event reads it from, as
+    :func:`~._absorption.spectral_lineshape` does; a run read at the carrier
+    reads every event from zero.
     """
-    voxel = float(b0_hz.abs().max()) if b0_hz.numel() else 0.0
-    return lineshape_reaching(largest_pulse_offset(description) + voxel, device=device)
+    voxel = float(b0_hz.detach().abs().max()) if b0_hz.numel() else 0.0
+    reach_hz = largest_pulse_offset(description) + voxel
+    bound_t2_s = _bound_t2_s(t2_bound_ms)
+    if spectral:
+        return spectral_lineshape(
+            description,
+            event_offsets(description),
+            reach_hz,
+            bound_t2_s=bound_t2_s,
+            rf_raster_time_s=rf_raster_time_s,
+            device=device,
+        )
+    return lineshape_reaching(reach_hz, bound_t2_s=bound_t2_s, device=device), None
+
+
+def _bound_t2_s(t2_bound_ms: Any) -> float:
+    """The semisolid pool's T2 a run tabulates its lineshape at, in seconds.
+
+    Raises
+    ------
+        ValueError: if it varies across voxels, carries a derivative, or is
+            not positive.
+    """
+    if _carries_derivative(t2_bound_ms):
+        raise ValueError(
+            "t2_bound_ms sizes the lineshape table of the whole run, so no "
+            "derivative is taken through it"
+        )
+    values = torch.as_tensor(t2_bound_ms, dtype=torch.float64).reshape(-1)
+    if values.numel() == 0 or bool((values != values[0]).any()):
+        raise ValueError(
+            "t2_bound_ms sizes the lineshape table of the whole run, so it "
+            "takes one value across the voxels"
+        )
+    value = float(values[0])
+    if not value > 0.0:
+        raise ValueError(f"t2_bound_ms must be positive, not {value}")
+    return 1e-3 * value
 
 
 @dataclass(frozen=True)
@@ -126,8 +175,12 @@ class TissueProperties:
     with the free water at ``bound_exchange_hz``. It is the gate on the whole
     second pool: at its default of zero the exchange conserves nothing across
     pools and the bound pool starts empty, so the simulation is single-pool.
-    ``t1_bound_ms`` is that pool's own longitudinal relaxation time; it has no
-    transverse magnetization to relax, so no T2 goes with it.
+    ``t1_bound_ms`` is that pool's own longitudinal relaxation time. It has no
+    transverse magnetization to relax, so its ``t2_bound_ms`` does not decay
+    anything: it is the width of the super-Lorentzian lineshape the pool
+    absorbs a pulse through, and so sets how strongly a pulse played off
+    resonance saturates it. That lineshape is tabulated once per run, so the
+    time is one value across the voxels and carries no derivative.
 
     ``pool_b_fraction`` gates a second pool of a different kind: one that
     exchanges chemically rather than by saturation, and that carries
@@ -181,6 +234,9 @@ class TissueProperties:
         Exchange rate between the bound pool and the free water, in Hz.
     t1_bound_ms : float or array-like, default=1000.0
         Longitudinal relaxation time of the bound pool, in milliseconds.
+    t2_bound_ms : float, default=0.012
+        Transverse relaxation time of the bound pool, in milliseconds, which
+        sets the width of its absorption lineshape. One value per run.
     pool_b_fraction : float or array-like, default=0.0
         Share of the magnetization held by a chemically exchanging second
         pool, and the gate on it.
@@ -238,6 +294,7 @@ class TissueProperties:
     t2_pool_e_ms: Any = 100.0
     pool_e_shift_hz: Any = 0.0
     t2_prime_ms: Any = float("inf")
+    t2_bound_ms: Any = BOUND_T2_MS
 
 
 @dataclass(frozen=True)
@@ -372,6 +429,7 @@ class EpgEngine:
         across_slice: ExactSliceProfile | None = None,
         rf_raster_time_s: float | None = None,
         device: torch.device | str | None = None,
+        lineshape: str = "carrier",
         events: Any = None,
         _every: bool = False,
         _receiver: complex = 1.0,
@@ -393,11 +451,19 @@ class EpgEngine:
         description's own ``rf_raster_time_s`` by default: a pulse integrated
         on another raster turns through another angle.
 
+        ``lineshape`` is how a semisolid pool absorbs a pulse: ``"carrier"``
+        reads its lineshape at the frequency the pulse is played at, and
+        ``"spectral"`` across the power spectrum of each shaped pulse whose
+        spectrum is wide against that lineshape.
+
         Raises
         ------
             RuntimeError: if no fused kernel can take this tissue -- a device
                 that has none, or a build without the extension.
+            ValueError: if ``lineshape`` is neither mode, or the tissue's
+                ``t2_bound_ms`` varies across voxels or carries a derivative.
         """
+        lineshape = absorption_mode(lineshape)
         if rf_raster_time_s is None:
             rf_raster_time_s = description.rf_raster_time_s
         if repetitions == AUTO:
@@ -409,6 +475,7 @@ class EpgEngine:
                 across_slice=across_slice,
                 rf_raster_time_s=rf_raster_time_s,
                 device=device,
+                lineshape=lineshape,
             )
             if _receiver == 1:
                 return settled
@@ -473,6 +540,18 @@ class EpgEngine:
             raise ValueError("nstates must be positive")
 
         across_slice = across_the_slice(across_slice)
+        absorption, origins = (
+            _absorption_table(
+                description,
+                b0,
+                where,
+                tissue.t2_bound_ms,
+                spectral=lineshape == "spectral",
+                rf_raster_time_s=rf_raster_time_s,
+            )
+            if bound_pool
+            else (None, None)
+        )
         accelerated = simulate_native(
             description,
             prepared,
@@ -482,7 +561,8 @@ class EpgEngine:
             nstates=nstates,
             slice_profile=across_slice,
             rf_raster_time_s=rf_raster_time_s,
-            lineshape=_absorption_table(description, b0, where) if bound_pool else None,
+            lineshape=absorption,
+            lineshape_origins_hz=origins,
             exchanging=exchange_pool,
             features=features,
             r2_prime_hz=samples[0],
@@ -511,6 +591,7 @@ def simulate_subspace(
     across_slice: ExactSliceProfile | None = None,
     rf_raster_time_s: float | None = None,
     device: torch.device | str | None = None,
+    lineshape: str = "carrier",
 ) -> Subspace:
     """Simulate a dictionary and return its leading temporal basis."""
     result = EpgEngine().simulate(
@@ -522,6 +603,7 @@ def simulate_subspace(
         across_slice=across_slice,
         rf_raster_time_s=rf_raster_time_s,
         device=device,
+        lineshape=lineshape,
     )
     fitted = Subspace.fit(result.signal, rank)
     return replace(fitted, dictionary=result.signal, simulation=result)

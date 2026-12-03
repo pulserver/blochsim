@@ -33,6 +33,7 @@ __all__ = [
     "ExactSliceProfile",
     "SliceTables",
     "TransitionTable",
+    "carrier_ramp",
     "compose_spinor",
     "dynamic_pair",
     "exact_slice_profile",
@@ -47,7 +48,6 @@ from typing import Any
 import torch
 from torch.autograd.forward_ad import unpack_dual
 
-from .._derivative import directional_derivatives
 from ._description import RfDefinition
 
 
@@ -296,6 +296,65 @@ def _composed_natively(
     return a.reshape(spins.shape), b.reshape(spins.shape)
 
 
+def _composed_with_slope(
+    drive: torch.Tensor,
+    tangent: torch.Tensor,
+    turn_z: torch.Tensor | Iterable[torch.Tensor],
+) -> tuple[torch.Tensor, ...]:
+    """The pair :func:`compose_spinor` returns, and its derivative along ``tangent``.
+
+    Forward mode in the host kernel: one walk over the samples carries the pair
+    and its tangent together, where autograd would record every sample.
+    ``tangent`` is the change of ``drive``, broadcast as ``drive`` is; the
+    longitudinal turn holds still. Computed on the host whatever the device.
+
+    Returns
+    -------
+    a, b, slope_a, slope_b : torch.Tensor
+        Complex128 on the host, shaped like the turn.
+    """
+    from .. import _spinor_cpu
+
+    turns = [turn_z] if isinstance(turn_z, torch.Tensor) else list(turn_z)
+    varies = not isinstance(turn_z, torch.Tensor)
+    if varies and len(turns) != drive.shape[0]:
+        raise ValueError(f"turn_z has {len(turns)} samples and drive {drive.shape[0]}")
+    host = torch.device("cpu")
+    spins = turns[0].detach().to(host)
+    samples = int(drive.shape[0])
+    count = spins.numel()
+    turn = (
+        (
+            torch.stack([t.detach().to(host).expand_as(spins) for t in turns])
+            if varies
+            else spins
+        )
+        .to(torch.float64)
+        .reshape(-1)
+        .contiguous()
+    )
+    per_spin = drive[0].numel() > 1 or tangent[0].numel() > 1
+
+    def laid_out(field: torch.Tensor) -> torch.Tensor:
+        field = field.detach().to(host, torch.complex128)
+        if per_spin:
+            field = field.expand(samples, *spins.shape)
+        return field.reshape(samples, -1 if per_spin else 1).contiguous()
+
+    field, change = laid_out(drive), laid_out(tangent)
+    outputs = [torch.empty(count, dtype=torch.complex128) for _ in range(4)]
+    a, b, slope_a, slope_b = outputs
+    _spinor_cpu.compose_tangent(
+        tuple(t.data_ptr() for t in (field, change, turn, a, b, slope_a, slope_b)),
+        samples,
+        count,
+        per_spin,
+        varies,
+        0,
+    )
+    return tuple(t.reshape(spins.shape) for t in outputs)
+
+
 @dataclass(frozen=True)
 class DynamicPairs:
     """The rotation each pulse performs, voxel by voxel.
@@ -444,6 +503,33 @@ def _sample_steps(
     return dwell, dwell * moving
 
 
+def carrier_ramp(dwell: torch.Tensor, carrier_hz: float) -> torch.Tensor:
+    """The phase a pulse played off its carrier turns each sample through.
+
+    In the frame the simulation runs in, a pulse played ``carrier_hz`` off the
+    spins it acts on is its envelope with a phase that falls at ``2 pi
+    carrier_hz`` radians per second -- the same ramp
+    :func:`~blochsim.SampledPulse` gives its samples. It is measured from the
+    middle of the pulse, where the instantaneous event it stands for sits, so
+    the event's own phase is the phase there.
+
+    Parameters
+    ----------
+    dwell : torch.Tensor
+        How long each sample is held, in seconds; ``(samples,)``.
+    carrier_hz : float
+        The pulse's frequency less the frequency the spins precess at, in Hz.
+
+    Returns
+    -------
+    torch.Tensor
+        ``(samples,)`` complex128 unit factors, all one for no carrier.
+    """
+    middle_s = torch.cumsum(dwell, 0) - 0.5 * dwell - 0.5 * dwell.sum()
+    turned = -2.0 * torch.pi * float(carrier_hz) * middle_s
+    return torch.polar(torch.ones_like(turned), turned)
+
+
 def _longitudinal(
     detune: torch.Tensor,
     rate: torch.Tensor | None,
@@ -472,6 +558,7 @@ def dynamic_pair(
     off_resonance_hz: torch.Tensor | None = None,
     positions: torch.Tensor | None = None,
     rf_raster_time_s: float = 1e-6,
+    carrier_hz: float = 0.0,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """The rotation a dynamically shimmed pulse performs, voxel by voxel.
 
@@ -516,6 +603,9 @@ def dynamic_pair(
         location.
     rf_raster_time_s : float, default=1e-6
         RF raster the sample times are counted in, in seconds.
+    carrier_hz : float, default=0.0
+        How far the pulse is played off the spins at the slice centre, in Hz,
+        as :func:`transition_table` takes it.
 
     Returns
     -------
@@ -548,6 +638,8 @@ def dynamic_pair(
             f"flip angle to drive"
         )
     shape = envelope / area
+    if carrier_hz:
+        shape = shape * carrier_ramp(dwell, carrier_hz)
     samples = int(shape.shape[1])
 
     sensitivities = torch.as_tensor(sensitivities).to(torch.complex128)
@@ -625,6 +717,7 @@ def transition_table(
     theta_max: float = 2.0 * torch.pi,
     rf_raster_time_s: float = 1e-6,
     device: torch.device | str | None = None,
+    carrier_hz: float = 0.0,
 ) -> TransitionTable:
     """Integrate a pulse into the rotation it performs, over a grid.
 
@@ -646,6 +739,12 @@ def transition_table(
         RF raster the sample times are counted in, in seconds.
     device : torch.device or str, default=None
         Device the table is built on. ``None`` is the CPU.
+    carrier_hz : float, default=0.0
+        How far the pulse is played off the spins at the slice centre, in Hz.
+        A slice-selective pulse played this far off selects a slice
+        ``carrier_hz / bandwidth_hz`` thicknesses away; one that selects
+        nothing turns the spins about a field tilted out of the transverse
+        plane, and barely at all once the offset is well past its bandwidth.
 
     Returns
     -------
@@ -685,6 +784,8 @@ def transition_table(
             f"flip angle to tabulate against"
         )
     weight = envelope / area
+    if carrier_hz:
+        weight = weight * carrier_ramp(dwell, carrier_hz)
 
     positions = torch.as_tensor(positions, dtype=torch.float64, device=device)
     theta = torch.linspace(0.0, theta_max, bins, dtype=torch.float64, device=device)
@@ -697,29 +798,32 @@ def transition_table(
     # The turn that gradient leaves a spin holding over the whole pulse.
     carried = (rate * steps.sum()).to(torch.complex128)
 
-    def integrate(flip: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        """The pair the whole pulse leaves, at every (position, flip)."""
-        wide = (positions.numel(), flip.numel())
-        turn_z = _longitudinal(
-            torch.zeros((), dtype=torch.float64, device=device),
-            rate[:, None].expand(wide),
-            steps,
-        )
-        if not isinstance(turn_z, torch.Tensor):
-            turn_z = (turn.expand(wide) for turn in turn_z)
-        a, b = compose_spinor(weight[:, None, None] * flip, turn_z)
-        # Referenced to the middle of the pulse, because that is where the
-        # instantaneous event the table stands in for sits. What a spin accrues
-        # under the slice-select gradient either side of that instant belongs
-        # to the gradient -- and is what the rephaser rewinds -- so a rotation
-        # referenced to the end of the pulse carries a phase that grows across
-        # the slice, and averaging over the slice then cancels the signal
-        # rather than shaping it.
-        return a * torch.exp(0.5j * carried)[:, None].expand(wide), b
-
-    values, (slopes,) = directional_derivatives(
-        integrate, (theta,), ((torch.ones_like(theta),),)
+    # The slopes in the flip angle by forward mode in the host kernel: the
+    # drive is linear in the flip, so its tangent is the weight itself.
+    wide = (positions.numel(), theta.numel())
+    turn_z = _longitudinal(
+        torch.zeros((), dtype=torch.float64, device=device),
+        rate[:, None].expand(wide),
+        steps,
     )
+    if not isinstance(turn_z, torch.Tensor):
+        turn_z = [turn.expand(wide) for turn in turn_z]
+    a, b, slope_a, slope_b = _composed_with_slope(
+        weight[:, None, None] * theta,
+        weight[:, None, None].expand(-1, 1, theta.numel()),
+        turn_z,
+    )
+    # Referenced to the middle of the pulse, because that is where the
+    # instantaneous event the table stands in for sits. What a spin accrues
+    # under the slice-select gradient either side of that instant belongs
+    # to the gradient -- and is what the rephaser rewinds -- so a rotation
+    # referenced to the end of the pulse carries a phase that grows across
+    # the slice, and averaging over the slice then cancels the signal
+    # rather than shaping it.
+    centre = torch.exp(0.5j * carried.cpu())[:, None].expand(wide)
+    where = torch.device("cpu") if device is None else device
+    values = tuple(t.to(where) for t in (a * centre, b))
+    slopes = tuple(t.to(where) for t in (slope_a * centre, slope_b))
     return TransitionTable(
         a=values[0].to(torch.complex64).contiguous(),
         b=values[1].to(torch.complex64).contiguous(),

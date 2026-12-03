@@ -78,7 +78,9 @@ from ..sequence import (
     execution,
     ideal_rf_definition,
 )
+from ..sequence._accelerators import event_offsets
 from ..sequence._array import brought, is_array, read
+from ..sequence._lineshape import absorption_mode
 from ..sequence._parameters import PROPERTY_NAMES, PUBLIC_PROPERTIES
 from ..sequence._simulation import RecordMode, target_device
 from ..sequence._transition import across_the_slice
@@ -104,6 +106,7 @@ RUN_SETTINGS = (
     "pulse",
     "shims",
     "across_slice",
+    "lineshape",
 )
 
 # The raster :class:`~blochsim.sequence.EpgEngine` reads a pulse's shape on,
@@ -135,10 +138,11 @@ def realised(
     is how a stream comes back as the wrong sequence.
     """
     parts: list[tuple[Any, Any]] = []
-    for event in description.events:
+    offsets = event_offsets(description)
+    for event, offset in zip(description.events, offsets, strict=True):
         when = float(event.timestamp_us) * 1e-6
         if event.type is EventType.RF:
-            parts.append((when, _rf_operator(event, physics.operators)))
+            parts.append((when, _rf_operator(event, physics.operators, offset)))
         elif event.type is EventType.ADC:
             parts.append((when, _adc_operator(event, physics.operators)))
     if not parts:
@@ -193,8 +197,16 @@ def _adc_operator(event: SequenceEvent, operators: EventOperators) -> Any:
     )
 
 
-def _rf_operator(event: SequenceEvent, operators: EventOperators) -> Any:
-    """The operator a pulse's own ``use`` tag names."""
+def _rf_operator(
+    event: SequenceEvent, operators: EventOperators, offset_hz: float
+) -> Any:
+    """The operator a pulse's own ``use`` tag names.
+
+    ``offset_hz`` is where the pulse is played relative to the voxel's spins
+    (:func:`~blochsim.sequence._accelerators.event_offsets`). The handlers are
+    handed that rather than the frequency the scanner played at, because they
+    take no slice-select gradient to say where the voxel is.
+    """
     handler = {
         RfUse.REFOCUSING: operators.refocusing,
         RfUse.INVERSION: operators.inversion,
@@ -207,8 +219,8 @@ def _rf_operator(event: SequenceEvent, operators: EventOperators) -> Any:
         flip_rad=event.rf_amplitude_hz,
         phase_rad=event.rf_phase_rad,
         definition_id=event.rf_definition_id,
-        frequency_hz=event.rf_frequency_hz,
-        offset_hz=event.rf_frequency_hz,
+        frequency_hz=offset_hz,
+        offset_hz=offset_hz,
         shim_id=event.rf_shim_id,
     )
     return handler(**offered)
@@ -483,6 +495,18 @@ class Simulator(_SignalModel):
         Dephasing of the unbalanced gradient across one voxel, in rad.
     voxel_size_m : float, default=None
         Voxel size along the unbalanced gradient, in m.
+    slice_position_m : float, default=None
+        Position of the simulated voxel along the slice-select axis, in m.
+        A pulse played under a slice-select gradient reaches it at the
+        frequency that gradient puts there, so a pulse selecting another
+        slice saturates the semisolid pool here rather than exciting it.
+        ``None`` places the voxel in the first excited slice.
+    lineshape : {"carrier", "spectral"}, default="carrier"
+        How the semisolid pool absorbs a pulse. ``"carrier"`` reads its
+        lineshape at the frequency the pulse is played at. ``"spectral"``
+        reads it across the power spectrum of each shaped pulse whose
+        spectrum is wide against that lineshape -- a multiband pulse, or a
+        short one played near resonance -- and at the carrier elsewhere.
 
     Tissue properties
     -----------------
@@ -507,6 +531,9 @@ class Simulator(_SignalModel):
     bound_fraction, bound_exchange, bound_T1 : float or array-like
         Semisolid pool for magnetization transfer: fraction, exchange rate
         in Hz and T1 in ms. A zero fraction leaves the pool out.
+    bound_T2 : float, default=0.012
+        Transverse relaxation time of the semisolid pool, in ms, which sets
+        the width of its super-Lorentzian lineshape. One value per run.
     poolB_fraction, poolB_exchange, poolB_T1, poolB_T2, poolB_shift : float or array-like
         A second exchanging water pool: fraction, exchange rate in Hz, T1 and
         T2 in ms, chemical shift in Hz. Pools C to E take ``poolC_*`` to ``poolE_*``.
@@ -529,6 +556,8 @@ class Simulator(_SignalModel):
     across_slice: Any = None
     crusher_dephasing_rad: float = 0.0
     voxel_size_m: float | None = None
+    slice_position_m: float | None = None
+    lineshape: str = "carrier"
     # The constant every recorded sample is multiplied by: the receiver phase
     # that puts a sequence's signal on the axis its readers expect.
     receiver: complex = 1.0
@@ -592,6 +621,8 @@ class Simulator(_SignalModel):
         resolve: bool = True,
         crusher_dephasing_rad: float = _UNSET,
         voxel_size_m: float | None = _UNSET,
+        slice_position_m: float | None = _UNSET,
+        lineshape: str = _UNSET,
         **protocol: Any,
     ) -> None:
         """Fix the protocol, tissue properties and run settings; see the class."""
@@ -616,6 +647,8 @@ class Simulator(_SignalModel):
             crusher_dephasing_rad, type(self).crusher_dephasing_rad
         )
         self.voxel_size_m = _named(voxel_size_m, type(self).voxel_size_m)
+        self.slice_position_m = _named(slice_position_m, type(self).slice_position_m)
+        self.lineshape = absorption_mode(_named(lineshape, type(self).lineshape))
         self.shims = dict(shims) if shims else {}
         self.across_slice = across_the_slice(
             _named(across_slice, type(self).across_slice)
@@ -664,6 +697,8 @@ class Simulator(_SignalModel):
             held = replace_pulse(held, pulse)
         if "across_slice" in settings:
             held.across_slice = across_the_slice(settings.pop("across_slice"))
+        if "lineshape" in settings:
+            held.lineshape = absorption_mode(settings.pop("lineshape"))
         for name, value in settings.items():
             setattr(held, name, value)
         return held
@@ -861,6 +896,7 @@ class Simulator(_SignalModel):
             shim_definitions=dict(self.shims),
             crusher_dephasing_rad=self.crusher_dephasing_rad,
             voxel_size_m=self.voxel_size_m,
+            slice_position_m=self.slice_position_m,
         )
 
     @classmethod
@@ -947,6 +983,10 @@ class Simulator(_SignalModel):
             )
         physics = model if model is not None else cls.model
         settings.setdefault("repetitions", cls.repetitions)
+        if settings.get("slice_position_m") is not None:
+            description = replace(
+                description, slice_position_m=settings["slice_position_m"]
+            )
         simulator = _Described(model=physics, **settings)
         simulator._described = realised(description, physics)
         return simulator
@@ -963,9 +1003,9 @@ class Simulator(_SignalModel):
             units (ms, degrees, Hz).
         **sequence
             Run settings (``states``, ``repetitions``, ``record``,
-            ``device``, ``execution``, ``across_slice``), each defaulting to
-            the constructor's, and protocol arguments overriding the
-            constructor's.
+            ``device``, ``execution``, ``across_slice``, ``lineshape``), each
+            defaulting to the constructor's, and protocol arguments overriding
+            the constructor's.
 
         Returns
         -------
@@ -981,6 +1021,7 @@ class Simulator(_SignalModel):
             "record": given.pop("record", self.record),
             "device": given.pop("device", None),
             "rf_raster_time_s": self.rf_raster_time_s,
+            "lineshape": absorption_mode(given.pop("lineshape", self.lineshape)),
         }
         target = given.pop("execution", self.execution)
         profile = across_the_slice(given.pop("across_slice", None)) or self.across_slice

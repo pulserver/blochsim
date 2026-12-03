@@ -106,3 +106,60 @@ def test_a_pulse_on_the_card_gives_the_pair_the_host_kernel_does():
 
     for on_host, on_card in zip(host, card, strict=True):
         assert torch.allclose(on_host, on_card.cpu(), atol=1e-12)
+
+
+def _tracked_slope(drive, tangent, turns):
+    """The pair's derivative along ``tangent``, by autograd through the composition."""
+    from blochsim._derivative import directional_derivatives
+
+    values, (slopes,) = directional_derivatives(
+        lambda step: compose_spinor(drive + tangent * step, turns),
+        (torch.zeros((), dtype=torch.float64),),
+        ((torch.ones((), dtype=torch.float64),),),
+    )
+    return values, slopes
+
+
+@pytest.mark.parametrize("moving", [False, True], ids=["held", "moving"])
+def test_the_host_tangent_is_the_derivative_autograd_takes(moving):
+    from blochsim.sequence._transition import _composed_with_slope
+
+    generator = torch.Generator().manual_seed(5)
+    samples = 400
+    # Flips from none at all, where the step's coefficients are series, to
+    # several turns, per spin.
+    flip = torch.linspace(0.0, 12.0, 24, dtype=torch.float64)
+    shape = torch.randn(samples, generator=generator, dtype=torch.complex128) / samples
+    drive = shape[:, None] * flip
+    tangent = shape[:, None].expand(-1, flip.numel())
+    turns = 0.01 * torch.randn(samples, 24, generator=generator, dtype=torch.float64)
+    turns[:, 0] = 0.0
+    held = turns[0]
+    turn_z = list(turns) if moving else held
+
+    a, b, slope_a, slope_b = _composed_with_slope(drive, tangent, turn_z)
+    (ref_a, ref_b), (ref_slope_a, ref_slope_b) = _tracked_slope(drive, tangent, turn_z)
+
+    assert torch.allclose(a, ref_a.detach(), atol=1e-12)
+    assert torch.allclose(b, ref_b.detach(), atol=1e-12)
+    assert torch.allclose(slope_a, ref_slope_a, atol=1e-10)
+    assert torch.allclose(slope_b, ref_slope_b, atol=1e-10)
+
+
+def test_a_table_slope_is_the_derivative_of_its_values():
+    import numpy as np
+
+    from blochsim.sequence import rf_definition
+    from blochsim.sequence._transition import transition_table
+
+    grid = np.linspace(-2.0, 2.0, 256)
+    sinc = rf_definition(np.sinc(grid), dwell_s=1e-5, bandwidth_hz=2e3)
+    positions = torch.linspace(-1.0, 1.0, 9, dtype=torch.float64)
+    table = transition_table(
+        sinc, positions, bins=400, theta_max=4.0 * torch.pi, carrier_hz=500.0
+    )
+
+    step = 4.0 * torch.pi / 399
+    for values, slopes in ((table.a, table.slope_a), (table.b, table.slope_b)):
+        differenced = (values[:, 2:] - values[:, :-2]) / (2.0 * step)
+        assert torch.allclose(differenced, slopes[:, 1:-1], atol=2e-4)
