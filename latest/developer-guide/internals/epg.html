@@ -488,6 +488,7 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#instantaneous-rotation">Instantaneous rotation</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#transmit-arrays">Transmit arrays</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#integrated-rotation">Integrated rotation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pulse-offset">Pulse offset</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#per-voxel-rotation">Per-voxel rotation</a></li>
 </ul>
 </li>
@@ -649,6 +650,33 @@ definition is <code class="docutils literal notranslate"><span class="pre">PROFI
 <code class="docutils literal notranslate"><span class="pre">DYNAMIC</span></code>. A profiled pulse is integrated at the slice centre unless
 <code class="docutils literal notranslate"><span class="pre">across_slice</span></code> gives positions, in which case the signal is the mean over
 them.</p>
+</section>
+<section id="pulse-offset">
+<h3>Pulse offset<a class="headerlink" href="#pulse-offset" title="Link to this heading">#</a></h3>
+<p>An event’s frequency is where the scanner plays the pulse; what acts on the
+voxel is its offset from the voxel’s spins. Under a slice-select gradient <span class="math notranslate nohighlight">\(G\)</span>
+the voxel sits at the description’s <code class="docutils literal notranslate"><span class="pre">slice_position_m</span></code> where it states one,
+and otherwise in the slice the first excitation stating a gradient selects,
+<span class="math notranslate nohighlight">\(z = f_\text{exc} / G_\text{exc}\)</span>. A pulse played at <span class="math notranslate nohighlight">\(f\)</span> under <span class="math notranslate nohighlight">\(G\)</span> is
+<span class="math notranslate nohighlight">\(f - G z\)</span> off it; a pulse stating no gradient is <span class="math notranslate nohighlight">\(f\)</span> off it. Both the free
+water’s rotation and the semisolid pool’s lineshape read this offset.</p>
+<p>The rotation integrates the envelope with the phase ramp
+<span class="math notranslate nohighlight">\(e^{-2\pi i \Delta f (t - t_\text{mid})}\)</span>, from the middle of the pulse where
+the event sits, so the event’s phase is the phase there and
+<a class="reference internal" href="../../generated/blochsim.SampledPulse.html#blochsim.SampledPulse" title="blochsim.SampledPulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">SampledPulse()</span></code></a> plays the same pulse the same way. A table is
+built per shape and offset. A rectangle played off resonance is tabulated
+too: it turns about a field tilted towards <span class="math notranslate nohighlight">\(z\)</span>, by the Rabi formula, and well past
+its bandwidth by little more than the Bloch–Siegert phase. A selective pulse
+played <span class="math notranslate nohighlight">\(\Delta f\)</span> off is the same pulse selecting the slice
+<span class="math notranslate nohighlight">\(\Delta f / \mathrm{BW}\)</span> thicknesses away, which is how the other slices of
+a multi-slice sequence leave the simulated one alone. A sequence that drives a
+pulse past the table’s flip range without asking for one has the range
+extended by whole turns, with room for <span class="math notranslate nohighlight">\(B_1\)</span> to scale the largest flip by half
+as much again. The ideal pulse of <code class="docutils literal notranslate"><span class="pre">ideal_rf_definition</span></code> has no duration, so
+its rotation ignores the offset.</p>
+<p>The handlers a description is replayed through take no gradient, so they are
+handed the offset rather than the frequency, which keeps the voxel in its
+slice.</p>
 <p>This is the hybrid Bloch–EPG treatment of Guenthner et al. <a class="footnote-reference brackets" href="#id9" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>. A tabulated
 pair is a pure rotation: relaxation, precession and exchange during the pulse
 are not in it. <a class="reference internal" href="../../generated/blochsim.SampledPulse.html#blochsim.SampledPulse" title="blochsim.SampledPulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">SampledPulse()</span></code></a> plays the waveform as one hard
@@ -770,6 +798,8 @@ samples as one complex factor
 <span class="math notranslate nohighlight">\(e^{-|\tau|/T_2'}\, e^{-2\pi i B_0 \tau}\)</span> with the signed unrefocused time
 <span class="math notranslate nohighlight">\(\tau\)</span> the packing keeps. A gradient echo then decays at <span class="math notranslate nohighlight">\(T_2^*\)</span>, a spin echo
 is left at <span class="math notranslate nohighlight">\(T_2\)</span>, and the decay grows and recovers either side of each echo.
+A semisolid pool reads <span class="math notranslate nohighlight">\(B_0\)</span> inside the kernels, in its lineshape, so with one
+<span class="math notranslate nohighlight">\(B_0\)</span> stays in the states and only the spread is applied to the samples.
 A balanced train, which keeps its coherences unwound across a pulse, and a
 train whose repetitions last unlike, do not wind at one rate: <span class="math notranslate nohighlight">\(B_0\)</span> is then
 carried through the states, and a <span class="math notranslate nohighlight">\(T_2'\)</span> is refused.</p>
@@ -794,17 +824,32 @@ taken in closed form: for a 2x2 generator <span class="math notranslate nohighli
 \[e^{\mathbf{L}} = e^{\tau}\left[\cosh d\,\mathbf{I} + \frac{\sinh d}{d}(\mathbf{L} - \tau\mathbf{I})\right],\]</div>
 <p>and <span class="math notranslate nohighlight">\(d^2\)</span> is a sum of non-negative terms, so no complex branch arises.</p>
 <p>RF saturates the pool at a rate set by the pulse power and the absorption
-lineshape at the pulse’s offset less the voxel’s <span class="math notranslate nohighlight">\(B_0\)</span>. The lineshape is the
-super-Lorentzian,</p>
+lineshape at the pulse’s offset from the voxel (see <em>Pulse offset</em>) less the
+voxel’s <span class="math notranslate nohighlight">\(B_0\)</span>. The lineshape is the super-Lorentzian,</p>
 <div class="math notranslate nohighlight">
 \[G(\Delta f) = \int_0^1 \sqrt{2/\pi}\, \frac{T_{2b}}{|3u^2 - 1|}
 \exp\!\left[-2\left(\frac{2\pi\,\Delta f\, T_{2b}}{3u^2 - 1}\right)^2\right] \mathrm{d}u ,\]</div>
-<p>with <span class="math notranslate nohighlight">\(T_{2b} = 12\)</span> µs a model constant, tabulated over <span class="math notranslate nohighlight">\(|\Delta f|\)</span> and read by
-cubic Hermite interpolation. Inside a cutoff near resonance, where the
+<p>with <span class="math notranslate nohighlight">\(T_{2b}\)</span> the tissue’s <code class="docutils literal notranslate"><span class="pre">t2_bound_ms</span></code> (12 µs unless given), tabulated over
+<span class="math notranslate nohighlight">\(|\Delta f|\)</span> and read by cubic Hermite interpolation. The table is one per run,
+so <span class="math notranslate nohighlight">\(T_{2b}\)</span> takes one value across the voxels and carries no derivative. Inside a cutoff near resonance, where the
 integral diverges, the table is filled by a spline mirrored about resonance,
 which keeps it even and its slope zero there. What a pulse deposits per unit of
 flip angle squared, <span class="math notranslate nohighlight">\(-\pi \gamma^2 B_{1,\mathrm{rms}}^2 \tau\)</span>, is a property of
 its shape.</p>
+<p>The read at the pulse’s offset is the carrier read: it puts all of the pulse’s
+power at the frequency the pulse is played at. The absorption is
+<span class="math notranslate nohighlight">\(\pi\gamma^2 \int |B_1(\nu)|^2 G(\Delta f + \nu - B_0)\,\mathrm{d}\nu\)</span>, which
+the carrier read equals while the spectrum is narrow against <span class="math notranslate nohighlight">\(G\)</span>. Under
+<code class="docutils literal notranslate"><span class="pre">lineshape=&quot;spectral&quot;</span></code> a shaped pulse whose spectrum is wide – whose average
+of <span class="math notranslate nohighlight">\(G\)</span> over its power spectrum parts from the carrier read by more than 1% at
+an offset the sequence plays it at – is read across its spectrum instead. The
+average, <span class="math notranslate nohighlight">\(\int P(\nu)\, G(x + \nu)\,\mathrm{d}\nu / \int P\)</span> over the pulse’s
+whole energy, is tabulated for that shape as a stretch of the same table past
+the carrier read, around an origin of its own, and the pulse’s events are
+played at that origin plus their offset. Every kernel then reads it as it reads
+the carrier table, with its slope in <span class="math notranslate nohighlight">\(B_0\)</span>, and nothing a kernel takes changes
+shape. A multiband pulse is the case this is for; a shape whose bands leave
+it no area at the carrier has no flip angle to drive and is refused.</p>
 <figure class="align-default" id="id19">
 <a class="reference internal image-reference" href="../../_images/two_pool.png"><img alt="A fingerprinting trajectory with and without a bound pool, and its derivative." src="../../_images/two_pool.png" style="width: 100%;" />
 </a>
@@ -949,6 +994,7 @@ phase graphs and Bloch simulations for quantitative MRI. Sci Rep
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#instantaneous-rotation">Instantaneous rotation</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#transmit-arrays">Transmit arrays</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#integrated-rotation">Integrated rotation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pulse-offset">Pulse offset</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#per-voxel-rotation">Per-voxel rotation</a></li>
 </ul>
 </li>

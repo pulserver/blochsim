@@ -758,7 +758,10 @@
 <span class="w">    </span><span class="sd">"""Off-resonance saturation pulse that deposits power in a semisolid pool.</span>
 
 <span class="sd">    The deposit follows the waveform of ``definition_id`` and ``offset_hz``,</span>
-<span class="sd">    read against the tissue lineshape.</span>
+<span class="sd">    read against the tissue lineshape. The free water is turned by the same</span>
+<span class="sd">    waveform played ``offset_hz`` off it: about a field tilted towards ``z``,</span>
+<span class="sd">    and well past the pulse's bandwidth by little more than the Bloch-Siegert</span>
+<span class="sd">    phase.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

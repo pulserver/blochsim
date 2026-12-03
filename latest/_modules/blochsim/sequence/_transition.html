@@ -451,6 +451,7 @@
     <span class="s2">"ExactSliceProfile"</span><span class="p">,</span>
     <span class="s2">"SliceTables"</span><span class="p">,</span>
     <span class="s2">"TransitionTable"</span><span class="p">,</span>
+    <span class="s2">"carrier_ramp"</span><span class="p">,</span>
     <span class="s2">"compose_spinor"</span><span class="p">,</span>
     <span class="s2">"dynamic_pair"</span><span class="p">,</span>
     <span class="s2">"exact_slice_profile"</span><span class="p">,</span>
@@ -465,7 +466,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch.autograd.forward_ad</span><span class="w"> </span><span class="kn">import</span> <span class="n">unpack_dual</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.._derivative</span><span class="w"> </span><span class="kn">import</span> <span class="n">directional_derivatives</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._description</span><span class="w"> </span><span class="kn">import</span> <span class="n">RfDefinition</span>
 
 
@@ -717,6 +717,65 @@
     <span class="k">return</span> <span class="n">a</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">spins</span><span class="o">.</span><span class="n">shape</span><span class="p">),</span> <span class="n">b</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">spins</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_composed_with_slope</span><span class="p">(</span>
+    <span class="n">drive</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">tangent</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">turn_z</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The pair :func:`compose_spinor` returns, and its derivative along ``tangent``.</span>
+
+<span class="sd">    Forward mode in the host kernel: one walk over the samples carries the pair</span>
+<span class="sd">    and its tangent together, where autograd would record every sample.</span>
+<span class="sd">    ``tangent`` is the change of ``drive``, broadcast as ``drive`` is; the</span>
+<span class="sd">    longitudinal turn holds still. Computed on the host whatever the device.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    a, b, slope_a, slope_b : torch.Tensor</span>
+<span class="sd">        Complex128 on the host, shaped like the turn.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..</span><span class="w"> </span><span class="kn">import</span> <span class="n">_spinor_cpu</span>
+
+    <span class="n">turns</span> <span class="o">=</span> <span class="p">[</span><span class="n">turn_z</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">turn_z</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">turn_z</span><span class="p">)</span>
+    <span class="n">varies</span> <span class="o">=</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">turn_z</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">varies</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">turns</span><span class="p">)</span> <span class="o">!=</span> <span class="n">drive</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"turn_z has </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">turns</span><span class="p">)</span><span class="si">}</span><span class="s2"> samples and drive </span><span class="si">{</span><span class="n">drive</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">host</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cpu"</span><span class="p">)</span>
+    <span class="n">spins</span> <span class="o">=</span> <span class="n">turns</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">host</span><span class="p">)</span>
+    <span class="n">samples</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">drive</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="n">spins</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span>
+    <span class="n">turn</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="p">(</span>
+            <span class="n">torch</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">t</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">host</span><span class="p">)</span><span class="o">.</span><span class="n">expand_as</span><span class="p">(</span><span class="n">spins</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">turns</span><span class="p">])</span>
+            <span class="k">if</span> <span class="n">varies</span>
+            <span class="k">else</span> <span class="n">spins</span>
+        <span class="p">)</span>
+        <span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">contiguous</span><span class="p">()</span>
+    <span class="p">)</span>
+    <span class="n">per_spin</span> <span class="o">=</span> <span class="n">drive</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">tangent</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">1</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">laid_out</span><span class="p">(</span><span class="n">field</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+        <span class="n">field</span> <span class="o">=</span> <span class="n">field</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">host</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">complex128</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">per_spin</span><span class="p">:</span>
+            <span class="n">field</span> <span class="o">=</span> <span class="n">field</span><span class="o">.</span><span class="n">expand</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="o">*</span><span class="n">spins</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">field</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span> <span class="k">if</span> <span class="n">per_spin</span> <span class="k">else</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">contiguous</span><span class="p">()</span>
+
+    <span class="n">field</span><span class="p">,</span> <span class="n">change</span> <span class="o">=</span> <span class="n">laid_out</span><span class="p">(</span><span class="n">drive</span><span class="p">),</span> <span class="n">laid_out</span><span class="p">(</span><span class="n">tangent</span><span class="p">)</span>
+    <span class="n">outputs</span> <span class="o">=</span> <span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">complex128</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)]</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">slope_a</span><span class="p">,</span> <span class="n">slope_b</span> <span class="o">=</span> <span class="n">outputs</span>
+    <span class="n">_spinor_cpu</span><span class="o">.</span><span class="n">compose_tangent</span><span class="p">(</span>
+        <span class="nb">tuple</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">data_ptr</span><span class="p">()</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="n">change</span><span class="p">,</span> <span class="n">turn</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">slope_a</span><span class="p">,</span> <span class="n">slope_b</span><span class="p">)),</span>
+        <span class="n">samples</span><span class="p">,</span>
+        <span class="n">count</span><span class="p">,</span>
+        <span class="n">per_spin</span><span class="p">,</span>
+        <span class="n">varies</span><span class="p">,</span>
+        <span class="mi">0</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">spins</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">outputs</span><span class="p">)</span>
+
+
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">DynamicPairs</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The rotation each pulse performs, voxel by voxel.</span>
@@ -865,6 +924,33 @@
     <span class="k">return</span> <span class="n">dwell</span><span class="p">,</span> <span class="n">dwell</span> <span class="o">*</span> <span class="n">moving</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">carrier_ramp</span><span class="p">(</span><span class="n">dwell</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">carrier_hz</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The phase a pulse played off its carrier turns each sample through.</span>
+
+<span class="sd">    In the frame the simulation runs in, a pulse played ``carrier_hz`` off the</span>
+<span class="sd">    spins it acts on is its envelope with a phase that falls at ``2 pi</span>
+<span class="sd">    carrier_hz`` radians per second -- the same ramp</span>
+<span class="sd">    :func:`~blochsim.SampledPulse` gives its samples. It is measured from the</span>
+<span class="sd">    middle of the pulse, where the instantaneous event it stands for sits, so</span>
+<span class="sd">    the event's own phase is the phase there.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dwell : torch.Tensor</span>
+<span class="sd">        How long each sample is held, in seconds; ``(samples,)``.</span>
+<span class="sd">    carrier_hz : float</span>
+<span class="sd">        The pulse's frequency less the frequency the spins precess at, in Hz.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    torch.Tensor</span>
+<span class="sd">        ``(samples,)`` complex128 unit factors, all one for no carrier.</span>
+<span class="sd">    """</span>
+    <span class="n">middle_s</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">dwell</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">dwell</span> <span class="o">-</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">dwell</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">turned</span> <span class="o">=</span> <span class="o">-</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">carrier_hz</span><span class="p">)</span> <span class="o">*</span> <span class="n">middle_s</span>
+    <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">polar</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">turned</span><span class="p">),</span> <span class="n">turned</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_longitudinal</span><span class="p">(</span>
     <span class="n">detune</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
     <span class="n">rate</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
@@ -893,6 +979,7 @@
     <span class="n">off_resonance_hz</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">positions</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">rf_raster_time_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-6</span><span class="p">,</span>
+    <span class="n">carrier_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""The rotation a dynamically shimmed pulse performs, voxel by voxel.</span>
 
@@ -937,6 +1024,9 @@
 <span class="sd">        location.</span>
 <span class="sd">    rf_raster_time_s : float, default=1e-6</span>
 <span class="sd">        RF raster the sample times are counted in, in seconds.</span>
+<span class="sd">    carrier_hz : float, default=0.0</span>
+<span class="sd">        How far the pulse is played off the spins at the slice centre, in Hz,</span>
+<span class="sd">        as :func:`transition_table` takes it.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -969,6 +1059,8 @@
             <span class="sa">f</span><span class="s2">"flip angle to drive"</span>
         <span class="p">)</span>
     <span class="n">shape</span> <span class="o">=</span> <span class="n">envelope</span> <span class="o">/</span> <span class="n">area</span>
+    <span class="k">if</span> <span class="n">carrier_hz</span><span class="p">:</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="n">shape</span> <span class="o">*</span> <span class="n">carrier_ramp</span><span class="p">(</span><span class="n">dwell</span><span class="p">,</span> <span class="n">carrier_hz</span><span class="p">)</span>
     <span class="n">samples</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
 
     <span class="n">sensitivities</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">sensitivities</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">complex128</span><span class="p">)</span>
@@ -1046,6 +1138,7 @@
     <span class="n">theta_max</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span>
     <span class="n">rf_raster_time_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-6</span><span class="p">,</span>
     <span class="n">device</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">carrier_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TransitionTable</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Integrate a pulse into the rotation it performs, over a grid.</span>
 
@@ -1067,6 +1160,12 @@
 <span class="sd">        RF raster the sample times are counted in, in seconds.</span>
 <span class="sd">    device : torch.device or str, default=None</span>
 <span class="sd">        Device the table is built on. ``None`` is the CPU.</span>
+<span class="sd">    carrier_hz : float, default=0.0</span>
+<span class="sd">        How far the pulse is played off the spins at the slice centre, in Hz.</span>
+<span class="sd">        A slice-selective pulse played this far off selects a slice</span>
+<span class="sd">        ``carrier_hz / bandwidth_hz`` thicknesses away; one that selects</span>
+<span class="sd">        nothing turns the spins about a field tilted out of the transverse</span>
+<span class="sd">        plane, and barely at all once the offset is well past its bandwidth.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -1106,6 +1205,8 @@
             <span class="sa">f</span><span class="s2">"flip angle to tabulate against"</span>
         <span class="p">)</span>
     <span class="n">weight</span> <span class="o">=</span> <span class="n">envelope</span> <span class="o">/</span> <span class="n">area</span>
+    <span class="k">if</span> <span class="n">carrier_hz</span><span class="p">:</span>
+        <span class="n">weight</span> <span class="o">=</span> <span class="n">weight</span> <span class="o">*</span> <span class="n">carrier_ramp</span><span class="p">(</span><span class="n">dwell</span><span class="p">,</span> <span class="n">carrier_hz</span><span class="p">)</span>
 
     <span class="n">positions</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
     <span class="n">theta</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">theta_max</span><span class="p">,</span> <span class="n">bins</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
@@ -1118,29 +1219,32 @@
     <span class="c1"># The turn that gradient leaves a spin holding over the whole pulse.</span>
     <span class="n">carried</span> <span class="o">=</span> <span class="p">(</span><span class="n">rate</span> <span class="o">*</span> <span class="n">steps</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">complex128</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">integrate</span><span class="p">(</span><span class="n">flip</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""The pair the whole pulse leaves, at every (position, flip)."""</span>
-        <span class="n">wide</span> <span class="o">=</span> <span class="p">(</span><span class="n">positions</span><span class="o">.</span><span class="n">numel</span><span class="p">(),</span> <span class="n">flip</span><span class="o">.</span><span class="n">numel</span><span class="p">())</span>
-        <span class="n">turn_z</span> <span class="o">=</span> <span class="n">_longitudinal</span><span class="p">(</span>
-            <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">((),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">),</span>
-            <span class="n">rate</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span><span class="o">.</span><span class="n">expand</span><span class="p">(</span><span class="n">wide</span><span class="p">),</span>
-            <span class="n">steps</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">turn_z</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">):</span>
-            <span class="n">turn_z</span> <span class="o">=</span> <span class="p">(</span><span class="n">turn</span><span class="o">.</span><span class="n">expand</span><span class="p">(</span><span class="n">wide</span><span class="p">)</span> <span class="k">for</span> <span class="n">turn</span> <span class="ow">in</span> <span class="n">turn_z</span><span class="p">)</span>
-        <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">compose_spinor</span><span class="p">(</span><span class="n">weight</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">flip</span><span class="p">,</span> <span class="n">turn_z</span><span class="p">)</span>
-        <span class="c1"># Referenced to the middle of the pulse, because that is where the</span>
-        <span class="c1"># instantaneous event the table stands in for sits. What a spin accrues</span>
-        <span class="c1"># under the slice-select gradient either side of that instant belongs</span>
-        <span class="c1"># to the gradient -- and is what the rephaser rewinds -- so a rotation</span>
-        <span class="c1"># referenced to the end of the pulse carries a phase that grows across</span>
-        <span class="c1"># the slice, and averaging over the slice then cancels the signal</span>
-        <span class="c1"># rather than shaping it.</span>
-        <span class="k">return</span> <span class="n">a</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mf">0.5</span><span class="n">j</span> <span class="o">*</span> <span class="n">carried</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span><span class="o">.</span><span class="n">expand</span><span class="p">(</span><span class="n">wide</span><span class="p">),</span> <span class="n">b</span>
-
-    <span class="n">values</span><span class="p">,</span> <span class="p">(</span><span class="n">slopes</span><span class="p">,)</span> <span class="o">=</span> <span class="n">directional_derivatives</span><span class="p">(</span>
-        <span class="n">integrate</span><span class="p">,</span> <span class="p">(</span><span class="n">theta</span><span class="p">,),</span> <span class="p">((</span><span class="n">torch</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">theta</span><span class="p">),),)</span>
+    <span class="c1"># The slopes in the flip angle by forward mode in the host kernel: the</span>
+    <span class="c1"># drive is linear in the flip, so its tangent is the weight itself.</span>
+    <span class="n">wide</span> <span class="o">=</span> <span class="p">(</span><span class="n">positions</span><span class="o">.</span><span class="n">numel</span><span class="p">(),</span> <span class="n">theta</span><span class="o">.</span><span class="n">numel</span><span class="p">())</span>
+    <span class="n">turn_z</span> <span class="o">=</span> <span class="n">_longitudinal</span><span class="p">(</span>
+        <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">((),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">),</span>
+        <span class="n">rate</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span><span class="o">.</span><span class="n">expand</span><span class="p">(</span><span class="n">wide</span><span class="p">),</span>
+        <span class="n">steps</span><span class="p">,</span>
     <span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">turn_z</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">):</span>
+        <span class="n">turn_z</span> <span class="o">=</span> <span class="p">[</span><span class="n">turn</span><span class="o">.</span><span class="n">expand</span><span class="p">(</span><span class="n">wide</span><span class="p">)</span> <span class="k">for</span> <span class="n">turn</span> <span class="ow">in</span> <span class="n">turn_z</span><span class="p">]</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">slope_a</span><span class="p">,</span> <span class="n">slope_b</span> <span class="o">=</span> <span class="n">_composed_with_slope</span><span class="p">(</span>
+        <span class="n">weight</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">theta</span><span class="p">,</span>
+        <span class="n">weight</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span><span class="o">.</span><span class="n">expand</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">theta</span><span class="o">.</span><span class="n">numel</span><span class="p">()),</span>
+        <span class="n">turn_z</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="c1"># Referenced to the middle of the pulse, because that is where the</span>
+    <span class="c1"># instantaneous event the table stands in for sits. What a spin accrues</span>
+    <span class="c1"># under the slice-select gradient either side of that instant belongs</span>
+    <span class="c1"># to the gradient -- and is what the rephaser rewinds -- so a rotation</span>
+    <span class="c1"># referenced to the end of the pulse carries a phase that grows across</span>
+    <span class="c1"># the slice, and averaging over the slice then cancels the signal</span>
+    <span class="c1"># rather than shaping it.</span>
+    <span class="n">centre</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mf">0.5</span><span class="n">j</span> <span class="o">*</span> <span class="n">carried</span><span class="o">.</span><span class="n">cpu</span><span class="p">())[:,</span> <span class="kc">None</span><span class="p">]</span><span class="o">.</span><span class="n">expand</span><span class="p">(</span><span class="n">wide</span><span class="p">)</span>
+    <span class="n">where</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cpu"</span><span class="p">)</span> <span class="k">if</span> <span class="n">device</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">device</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">where</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">centre</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>
+    <span class="n">slopes</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">where</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="n">slope_a</span> <span class="o">*</span> <span class="n">centre</span><span class="p">,</span> <span class="n">slope_b</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">TransitionTable</span><span class="p">(</span>
         <span class="n">a</span><span class="o">=</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">complex64</span><span class="p">)</span><span class="o">.</span><span class="n">contiguous</span><span class="p">(),</span>
         <span class="n">b</span><span class="o">=</span><span class="n">values</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">complex64</span><span class="p">)</span><span class="o">.</span><span class="n">contiguous</span><span class="p">(),</span>

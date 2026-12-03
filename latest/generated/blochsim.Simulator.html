@@ -622,6 +622,26 @@ values. <code class="docutils literal notranslate"><span class="pre">False</span
 <dt class="field-even">type voxel_size_m<span class="colon">:</span></dt>
 <dd class="field-even"><p>float, default=None</p>
 </dd>
+<dt class="field-odd">param slice_position_m<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Position of the simulated voxel along the slice-select axis, in m.
+A pulse played under a slice-select gradient reaches it at the
+frequency that gradient puts there, so a pulse selecting another
+slice saturates the semisolid pool here rather than exciting it.
+<code class="docutils literal notranslate"><span class="pre">None</span></code> places the voxel in the first excited slice.</p>
+</dd>
+<dt class="field-even">type slice_position_m<span class="colon">:</span></dt>
+<dd class="field-even"><p>float, default=None</p>
+</dd>
+<dt class="field-odd">param lineshape<span class="colon">:</span></dt>
+<dd class="field-odd"><p>How the semisolid pool absorbs a pulse. <code class="docutils literal notranslate"><span class="pre">&quot;carrier&quot;</span></code> reads its
+lineshape at the frequency the pulse is played at. <code class="docutils literal notranslate"><span class="pre">&quot;spectral&quot;</span></code>
+reads it across the power spectrum of each shaped pulse whose
+spectrum is wide against that lineshape – a multiband pulse, or a
+short one played near resonance – and at the carrier elsewhere.</p>
+</dd>
+<dt class="field-even">type lineshape<span class="colon">:</span></dt>
+<dd class="field-even"><p>{“carrier”, “spectral”}, default=”carrier”</p>
+</dd>
 <dt class="field-odd">Tissue properties<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>T1, T2</strong> (<em>float or array-like</em>) – Longitudinal and transverse relaxation times, in ms.</p></li>
@@ -635,6 +655,8 @@ values. <code class="docutils literal notranslate"><span class="pre">False</span
 <li><p><strong>v</strong> (<em>float or array-like, default=0.0</em>) – Velocity along the unbalanced gradient, in m/s.</p></li>
 <li><p><strong>bound_fraction, bound_exchange, bound_T1</strong> (<em>float or array-like</em>) – Semisolid pool for magnetization transfer: fraction, exchange rate
 in Hz and T1 in ms. A zero fraction leaves the pool out.</p></li>
+<li><p><strong>bound_T2</strong> (<em>float, default=0.012</em>) – Transverse relaxation time of the semisolid pool, in ms, which sets
+the width of its super-Lorentzian lineshape. One value per run.</p></li>
 <li><p><strong>poolB_fraction, poolB_exchange, poolB_T1, poolB_T2, poolB_shift</strong> (<em>float or array-like</em>) – A second exchanging water pool: fraction, exchange rate in Hz, T1 and
 T2 in ms, chemical shift in Hz. Pools C to E take <code class="docutils literal notranslate"><span class="pre">poolC_*</span></code> to <code class="docutils literal notranslate"><span class="pre">poolE_*</span></code>.</p></li>
 </ul>
@@ -887,9 +909,9 @@ design.</p></li>
 <li><p><strong>properties</strong> (<em>mapping</em>) – Tissue property values by public name, as torch tensors in public
 units (ms, degrees, Hz).</p></li>
 <li><p><strong>**sequence</strong> – Run settings (<code class="docutils literal notranslate"><span class="pre">states</span></code>, <code class="docutils literal notranslate"><span class="pre">repetitions</span></code>, <code class="docutils literal notranslate"><span class="pre">record</span></code>,
-<code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">execution</span></code>, <code class="docutils literal notranslate"><span class="pre">across_slice</span></code>), each defaulting to
-the constructor’s, and protocol arguments overriding the
-constructor’s.</p></li>
+<code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">execution</span></code>, <code class="docutils literal notranslate"><span class="pre">across_slice</span></code>, <code class="docutils literal notranslate"><span class="pre">lineshape</span></code>), each
+defaulting to the constructor’s, and protocol arguments overriding
+the constructor’s.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

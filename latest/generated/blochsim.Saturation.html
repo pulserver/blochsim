@@ -496,7 +496,10 @@
 <span class="sig-prename descclassname"><span class="pre">blochsim.</span></span><span class="sig-name descname"><span class="pre">Saturation</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_operators.html#Saturation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.Saturation" title="Link to this definition">#</a></dt>
 <dd><p>Off-resonance saturation pulse that deposits power in a semisolid pool.</p>
 <p>The deposit follows the waveform of <code class="docutils literal notranslate"><span class="pre">definition_id</span></code> and <code class="docutils literal notranslate"><span class="pre">offset_hz</span></code>,
-read against the tissue lineshape.</p>
+read against the tissue lineshape. The free water is turned by the same
+waveform played <code class="docutils literal notranslate"><span class="pre">offset_hz</span></code> off it: about a field tilted towards <code class="docutils literal notranslate"><span class="pre">z</span></code>,
+and well past the pulse’s bandwidth by little more than the Bloch-Siegert
+phase.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

@@ -486,6 +486,7 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SequenceDescription.crusher_dephasing_rad"><code class="docutils literal notranslate"><span class="pre">SequenceDescription.crusher_dephasing_rad</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SequenceDescription.voxel_size_m"><code class="docutils literal notranslate"><span class="pre">SequenceDescription.voxel_size_m</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SequenceDescription.rf_raster_time_s"><code class="docutils literal notranslate"><span class="pre">SequenceDescription.rf_raster_time_s</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SequenceDescription.slice_position_m"><code class="docutils literal notranslate"><span class="pre">SequenceDescription.slice_position_m</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SequenceDescription.from_operators"><code class="docutils literal notranslate"><span class="pre">SequenceDescription.from_operators()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SequenceDescription.from_pulseq"><code class="docutils literal notranslate"><span class="pre">SequenceDescription.from_pulseq()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SequenceDescription.plot"><code class="docutils literal notranslate"><span class="pre">SequenceDescription.plot()</span></code></a></li>
@@ -515,6 +516,12 @@ diffusion is damped by and the phase each dephasing order acquires under
 flow; a zero dephasing leaves both out. <code class="docutils literal notranslate"><span class="pre">voxel_size_m</span></code> also sets the
 distance a moving spin crosses, which washes out the voxel; <code class="docutils literal notranslate"><span class="pre">None</span></code>
 declares no voxel, so spin velocity has no effect.</p>
+<p><code class="docutils literal notranslate"><span class="pre">slice_position_m</span></code> is where along the slice-select axis the simulated
+voxel sits. A pulse played under a slice-select gradient is read against
+the frequency that gradient puts there, so the same stream simulates any
+slice of a multi-slice acquisition. <code class="docutils literal notranslate"><span class="pre">None</span></code> places the voxel in the slice
+the first excitation stating a gradient selects, or at the isocentre when
+none states one.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="blochsim.SequenceDescription.subsequence_index">
 <span class="sig-name descname"><span class="pre">subsequence_index</span></span><a class="headerlink" href="#blochsim.SequenceDescription.subsequence_index" title="Link to this definition">#</a></dt>
@@ -605,6 +612,18 @@ against it.</p>
 </dl>
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="blochsim.SequenceDescription.slice_position_m">
+<span class="sig-name descname"><span class="pre">slice_position_m</span></span><a class="headerlink" href="#blochsim.SequenceDescription.slice_position_m" title="Link to this definition">#</a></dt>
+<dd><p>Position of the simulated voxel along the slice-select axis, in
+metres.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, default=None</p>
+</dd>
+</dl>
+</dd></dl>
+
 <p class="rubric">Methods</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
@@ -635,6 +654,8 @@ against it.</p>
 flow are zero without it.</p></li>
 <li><p><strong>voxel_size_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Voxel length the dephasing is wound across, in metres.</p></li>
 <li><p><strong>start_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>torch.Tensor</em><em>, </em><em>default=0.0</em>) – Start time of the first operator, in seconds.</p></li>
+<li><p><strong>slice_position_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Position of the simulated voxel along the slice-select axis, in
+metres. <code class="docutils literal notranslate"><span class="pre">None</span></code> places it in the first excited slice.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -745,6 +766,7 @@ repetition.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SequenceDescription.crusher_dephasing_rad"><code class="docutils literal notranslate"><span class="pre">SequenceDescription.crusher_dephasing_rad</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SequenceDescription.voxel_size_m"><code class="docutils literal notranslate"><span class="pre">SequenceDescription.voxel_size_m</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SequenceDescription.rf_raster_time_s"><code class="docutils literal notranslate"><span class="pre">SequenceDescription.rf_raster_time_s</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SequenceDescription.slice_position_m"><code class="docutils literal notranslate"><span class="pre">SequenceDescription.slice_position_m</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SequenceDescription.from_operators"><code class="docutils literal notranslate"><span class="pre">SequenceDescription.from_operators()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SequenceDescription.from_pulseq"><code class="docutils literal notranslate"><span class="pre">SequenceDescription.from_pulseq()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SequenceDescription.plot"><code class="docutils literal notranslate"><span class="pre">SequenceDescription.plot()</span></code></a></li>

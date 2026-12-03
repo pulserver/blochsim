@@ -596,7 +596,7 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 <td><p>The train-design kernels, in double precision on the host only, and their NumPy interface.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/blochsim/_spinor_cpu.cpp</span></code></p></td>
-<td><p>The forward composition of a shaped pulse’s Cayley-Klein pair (<code class="docutils literal notranslate"><span class="pre">compose_spinor</span></code>) for a batch of spins, in double precision on the host. A call that carries derivatives, or holds a tensor on a card, composes in PyTorch instead.</p></td>
+<td><p>The forward composition of a shaped pulse’s Cayley-Klein pair (<code class="docutils literal notranslate"><span class="pre">compose_spinor</span></code>) for a batch of spins, in double precision on the host. A call that carries derivatives, or holds a tensor on a card, composes in PyTorch instead. <code class="docutils literal notranslate"><span class="pre">compose_tangent</span></code> carries the pair’s derivative along a direction of the drive in the same walk (forward mode): a transition table’s slopes in the flip angle, built on the host whatever the device.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/blochsim/_epg_kernels.hpp</span></code>, <code class="docutils literal notranslate"><span class="pre">_pools_kernels.hpp</span></code></p></td>
 <td><p>The GPU kernels.</p></td>

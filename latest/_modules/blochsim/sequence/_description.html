@@ -598,7 +598,9 @@
 <span class="sd">        phase_rad : float or torch.Tensor, default=0.0</span>
 <span class="sd">            Phase offset, in radians.</span>
 <span class="sd">        frequency_hz : float or torch.Tensor, default=0.0</span>
-<span class="sd">            Frequency offset from the centre frequency, in Hz.</span>
+<span class="sd">            Frequency offset from the centre frequency, in Hz. Under a</span>
+<span class="sd">            slice-select gradient it is read against the frequency that</span>
+<span class="sd">            gradient puts at the simulated voxel.</span>
 <span class="sd">        shim_id : int, default=0</span>
 <span class="sd">            Key of the :class:`ShimDefinition` driving the channels; 0 for none.</span>
 <span class="sd">        slice_select_gradient_hz_per_m : float or torch.Tensor, default=0.0</span>
@@ -988,6 +990,32 @@
         <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_mode_cache"</span><span class="p">,</span> <span class="n">mode</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">mode</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_ideal</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return whether this is the pulse :func:`ideal_rf_definition` describes.</span>
+
+<span class="sd">        That pulse stands for a rotation with no duration, so its envelope and</span>
+<span class="sd">        sample times say what an event's amplitude means and nothing about how</span>
+<span class="sd">        long it plays. A pulse with no duration has no bandwidth to be played</span>
+<span class="sd">        off, which is why its rotation ignores the event's frequency.</span>
+<span class="sd">        """</span>
+        <span class="n">cached</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_ideal_cache"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">cached</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">cached</span>
+        <span class="n">ideal</span> <span class="o">=</span> <span class="n">ideal_rf_definition</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+        <span class="n">ideal_time</span> <span class="o">=</span> <span class="n">ideal</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">decompress</span><span class="p">()</span>
+        <span class="n">ideal</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">channel_count</span> <span class="o">==</span> <span class="mi">1</span>
+            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">bandwidth_hz</span> <span class="o">==</span> <span class="mf">0.0</span>
+            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">phase</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">gradient</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">time</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">num_uncompressed</span> <span class="o">==</span> <span class="n">ideal_time</span><span class="o">.</span><span class="n">size</span>
+            <span class="ow">and</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">decompress</span><span class="p">(),</span> <span class="n">ideal_time</span><span class="p">))</span>
+            <span class="ow">and</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">combined_envelope</span><span class="p">()</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">combined_envelope</span><span class="p">()[</span><span class="mi">0</span><span class="p">]))</span>
+        <span class="p">)</span>
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_ideal_cache"</span><span class="p">,</span> <span class="n">ideal</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">ideal</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">_turns_about_one_axis</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Whether a flip angle and a phase already say what this pulse does.</span>
 
@@ -1189,6 +1217,13 @@
 <span class="sd">    distance a moving spin crosses, which washes out the voxel; ``None``</span>
 <span class="sd">    declares no voxel, so spin velocity has no effect.</span>
 
+<span class="sd">    ``slice_position_m`` is where along the slice-select axis the simulated</span>
+<span class="sd">    voxel sits. A pulse played under a slice-select gradient is read against</span>
+<span class="sd">    the frequency that gradient puts there, so the same stream simulates any</span>
+<span class="sd">    slice of a multi-slice acquisition. ``None`` places the voxel in the slice</span>
+<span class="sd">    the first excitation stating a gradient selects, or at the isocentre when</span>
+<span class="sd">    none states one.</span>
+
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    subsequence_index : int</span>
@@ -1209,6 +1244,9 @@
 <span class="sd">    rf_raster_time_s : float</span>
 <span class="sd">        Dwell the RF shapes are sampled on, in seconds. Pulses are integrated</span>
 <span class="sd">        against it.</span>
+<span class="sd">    slice_position_m : float, default=None</span>
+<span class="sd">        Position of the simulated voxel along the slice-select axis, in</span>
+<span class="sd">        metres.</span>
 <span class="sd">    """</span>
 
     <span class="n">subsequence_index</span><span class="p">:</span> <span class="nb">int</span>
@@ -1219,6 +1257,7 @@
     <span class="n">crusher_dephasing_rad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
     <span class="n">voxel_size_m</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">rf_raster_time_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-6</span>
+    <span class="n">slice_position_m</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 
 <div class="viewcode-block" id="SequenceDescription.from_operators">
 <a class="viewcode-back" href="../../../generated/blochsim.SequenceDescription.html#blochsim.SequenceDescription.from_operators">[docs]</a>
@@ -1232,6 +1271,7 @@
         <span class="n">crusher_dephasing_rad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="n">voxel_size_m</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">slice_position_m</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceDescription</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Build a description by laying operators out end to end.</span>
 
@@ -1252,6 +1292,9 @@
 <span class="sd">            Voxel length the dephasing is wound across, in metres.</span>
 <span class="sd">        start_s : float or torch.Tensor, default=0.0</span>
 <span class="sd">            Start time of the first operator, in seconds.</span>
+<span class="sd">        slice_position_m : float, default=None</span>
+<span class="sd">            Position of the simulated voxel along the slice-select axis, in</span>
+<span class="sd">            metres. ``None`` places it in the first excited slice.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1271,6 +1314,7 @@
             <span class="n">shim_definitions</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">shim_definitions</span> <span class="ow">or</span> <span class="p">{}),</span>
             <span class="n">crusher_dephasing_rad</span><span class="o">=</span><span class="n">crusher_dephasing_rad</span><span class="p">,</span>
             <span class="n">voxel_size_m</span><span class="o">=</span><span class="n">voxel_size_m</span><span class="p">,</span>
+            <span class="n">slice_position_m</span><span class="o">=</span><span class="n">slice_position_m</span><span class="p">,</span>
         <span class="p">)</span></div>
 
 

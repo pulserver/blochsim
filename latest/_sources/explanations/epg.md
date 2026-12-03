@@ -64,7 +64,7 @@ kernels hold. The derivations and the operator-by-operator detail are in
 
 - **Gradient moments other than one per sequence.** Every unbalanced gradient winds one order, and diffusion and flow are scaled by one crusher moment, `crusher_dephasing_rad` across `voxel_size_m`. A bipolar pair or a velocity-encoding lobe has no representation.
 - **Isochromat simulation.** A field distribution within the voxel is the Lorentzian $T_2'$ term on the samples, not a spatial ensemble.
-- **Exchange between second pools.** Each exchanges with the free water alone, and the semisolid pool's $T_2$ is fixed at 12 µs.
+- **Exchange between second pools.** Each exchanges with the free water alone, and the semisolid pool's $T_2$ takes one value per run.
 - **Relaxation during a tabulated rotation.** A slice-profile or per-voxel rotation is a pure rotation; {func}`~blochsim.SampledPulse` is the route when relaxation during the pulse matters.
 
 ## Method

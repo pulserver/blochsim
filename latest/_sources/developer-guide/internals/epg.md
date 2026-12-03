@@ -144,6 +144,35 @@ definition is `PROFILED`, and a definition with one waveform per channel is
 `across_slice` gives positions, in which case the signal is the mean over
 them.
 
+### Pulse offset
+
+An event's frequency is where the scanner plays the pulse; what acts on the
+voxel is its offset from the voxel's spins. Under a slice-select gradient $G$
+the voxel sits at the description's `slice_position_m` where it states one,
+and otherwise in the slice the first excitation stating a gradient selects,
+$z = f_\text{exc} / G_\text{exc}$. A pulse played at $f$ under $G$ is
+$f - G z$ off it; a pulse stating no gradient is $f$ off it. Both the free
+water's rotation and the semisolid pool's lineshape read this offset.
+
+The rotation integrates the envelope with the phase ramp
+$e^{-2\pi i \Delta f (t - t_\text{mid})}$, from the middle of the pulse where
+the event sits, so the event's phase is the phase there and
+{func}`~blochsim.SampledPulse` plays the same pulse the same way. A table is
+built per shape and offset. A rectangle played off resonance is tabulated
+too: it turns about a field tilted towards $z$, by the Rabi formula, and well past
+its bandwidth by little more than the Bloch–Siegert phase. A selective pulse
+played $\Delta f$ off is the same pulse selecting the slice
+$\Delta f / \mathrm{BW}$ thicknesses away, which is how the other slices of
+a multi-slice sequence leave the simulated one alone. A sequence that drives a
+pulse past the table's flip range without asking for one has the range
+extended by whole turns, with room for $B_1$ to scale the largest flip by half
+as much again. The ideal pulse of `ideal_rf_definition` has no duration, so
+its rotation ignores the offset.
+
+The handlers a description is replayed through take no gradient, so they are
+handed the offset rather than the frequency, which keeps the voxel in its
+slice.
+
 This is the hybrid Bloch–EPG treatment of Guenthner et al. [^4]. A tabulated
 pair is a pure rotation: relaxation, precession and exchange during the pulse
 are not in it. {func}`~blochsim.SampledPulse` plays the waveform as one hard
@@ -270,6 +299,8 @@ samples as one complex factor
 $e^{-|\tau|/T_2'}\, e^{-2\pi i B_0 \tau}$ with the signed unrefocused time
 $\tau$ the packing keeps. A gradient echo then decays at $T_2^*$, a spin echo
 is left at $T_2$, and the decay grows and recovers either side of each echo.
+A semisolid pool reads $B_0$ inside the kernels, in its lineshape, so with one
+$B_0$ stays in the states and only the spread is applied to the samples.
 A balanced train, which keeps its coherences unwound across a pulse, and a
 train whose repetitions last unlike, do not wind at one rate: $B_0$ is then
 carried through the states, and a $T_2'$ is refused.
@@ -299,20 +330,36 @@ $$
 and $d^2$ is a sum of non-negative terms, so no complex branch arises.
 
 RF saturates the pool at a rate set by the pulse power and the absorption
-lineshape at the pulse's offset less the voxel's $B_0$. The lineshape is the
-super-Lorentzian,
+lineshape at the pulse's offset from the voxel (see *Pulse offset*) less the
+voxel's $B_0$. The lineshape is the super-Lorentzian,
 
 $$
 G(\Delta f) = \int_0^1 \sqrt{2/\pi}\, \frac{T_{2b}}{|3u^2 - 1|}
 \exp\!\left[-2\left(\frac{2\pi\,\Delta f\, T_{2b}}{3u^2 - 1}\right)^2\right] \mathrm{d}u ,
 $$
 
-with $T_{2b} = 12$ µs a model constant, tabulated over $|\Delta f|$ and read by
-cubic Hermite interpolation. Inside a cutoff near resonance, where the
+with $T_{2b}$ the tissue's `t2_bound_ms` (12 µs unless given), tabulated over
+$|\Delta f|$ and read by cubic Hermite interpolation. The table is one per run,
+so $T_{2b}$ takes one value across the voxels and carries no derivative. Inside a cutoff near resonance, where the
 integral diverges, the table is filled by a spline mirrored about resonance,
 which keeps it even and its slope zero there. What a pulse deposits per unit of
 flip angle squared, $-\pi \gamma^2 B_{1,\mathrm{rms}}^2 \tau$, is a property of
 its shape.
+
+The read at the pulse's offset is the carrier read: it puts all of the pulse's
+power at the frequency the pulse is played at. The absorption is
+$\pi\gamma^2 \int |B_1(\nu)|^2 G(\Delta f + \nu - B_0)\,\mathrm{d}\nu$, which
+the carrier read equals while the spectrum is narrow against $G$. Under
+`lineshape="spectral"` a shaped pulse whose spectrum is wide -- whose average
+of $G$ over its power spectrum parts from the carrier read by more than 1% at
+an offset the sequence plays it at -- is read across its spectrum instead. The
+average, $\int P(\nu)\, G(x + \nu)\,\mathrm{d}\nu / \int P$ over the pulse's
+whole energy, is tabulated for that shape as a stretch of the same table past
+the carrier read, around an origin of its own, and the pulse's events are
+played at that origin plus their offset. Every kernel then reads it as it reads
+the carrier table, with its slope in $B_0$, and nothing a kernel takes changes
+shape. A multiband pulse is the case this is for; a shape whose bands leave
+it no area at the carrier has no flip angle to drive and is refused.
 
 ```{figure} /generated/figures/two_pool.png
 :width: 100%
