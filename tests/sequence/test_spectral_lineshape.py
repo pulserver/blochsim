@@ -421,3 +421,31 @@ def test_the_card_reads_the_stretches_the_host_reads(exchanging):
     assert (host_gradient - card_gradient).abs().max() < (
         1e-3 * host_gradient.abs().max()
     )
+
+
+def test_a_single_pool_is_untouched_by_every_semisolid_setting():
+    """No bound fraction, no semisolid physics, whatever the pulses and settings.
+
+    The free water is still turned by the pulse as it is played off it, but a
+    spectral read, a bound T2 that varies across the voxels (refused with a
+    pool) and an off-resonance map leave the answer bitwise where the carrier
+    read puts it.
+    """
+    definition, _, _ = _bands((0.0, 7e3))
+
+    class Probe(_playing(definition)):
+        def layout(self):
+            return [
+                Saturation(1, math.radians(600.0), offset_hz=3e3),
+                Delay(5e-3),
+                Excitation(math.pi / 6),
+                Readout(),
+            ]
+
+    free = {"T1": 1000.0, "T2": 50.0, "B0": torch.tensor([0.0, 50.0])}
+    carrier = Probe(lineshape="carrier").simulate(**free)
+    spectral = Probe(lineshape="spectral").simulate(
+        **free, bound_T2=torch.tensor([0.010, 0.020])
+    )
+
+    assert torch.equal(carrier, spectral)
