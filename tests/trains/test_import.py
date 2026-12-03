@@ -59,6 +59,7 @@ def test_a_star_import_names_what_the_package_exports():
         "ModelOperator",
         "Simulator",
         "Subspace",
+        "cuda_available",
     }
     assert set(names) == exported
     for name in exported:

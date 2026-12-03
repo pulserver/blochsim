@@ -90,3 +90,14 @@ The same basis serves the estimators on {doc}`estimators`.
 | Object | Description |
 | --- | --- |
 | {obj}`~blochsim.Subspace` | Orthonormal temporal basis of a set of signals, for subspace reconstruction. |
+
+## GPU kernels
+
+{func}`cuda_available` says whether a call large enough to repay a launch runs
+on the CUDA devices torch sees: it does only where the GPU kernels for torch's
+CUDA major version are installed (`blochsim[cu12]` or `blochsim[cu13]`), and
+stays on the host otherwise. See {doc}`../explanations/execution`.
+
+| Object | Description |
+| --- | --- |
+| {obj}`~blochsim.cuda_available` | Whether blochsim runs its GPU kernels on a CUDA device here. |

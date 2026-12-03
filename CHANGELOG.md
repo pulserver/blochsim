@@ -4,6 +4,16 @@
 
 ### Added
 
+- **Whether the GPU kernels run here.** `blochsim.cuda_available()` is true
+  where torch sees a CUDA device and the GPU kernels for its CUDA major
+  version are installed (`blochsim[cu12]`, `blochsim[cu13]`); a GPU build for
+  another major version or release is raised by name.
+- **Host work stays on the host without the GPU kernels.** Under
+  `execution="auto"`, a call large enough for a card runs where its tensors
+  are when the GPU kernels are not installed, with one warning naming the
+  extra, so a CUDA build of torch without them simulates host tensors on the
+  CPU kernels.
+
 - **Refocusing trains from a prescribed echo signal.** `blochsim.trains` is
   new: `prescribed_flips` inverts the phase graph of a CPMG train one echo at
   a time, with or without relaxation; `busse_flips` designs the
