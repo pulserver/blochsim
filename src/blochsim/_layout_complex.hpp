@@ -52,6 +52,10 @@ struct Params {
     const float *d_pool_b_fraction, *d_pool_b_exchange, *d_t1_pool_b, *d_t2_pool_b, *d_pool_b_shift;
     const float *d_duration, *d_flip, *d_phase, *pair_direction;
     float *output_real, *output_imag;
+    // The states a continued run starts from and the ones a run keeps, six
+    // planes of ``state_count`` per problem; null for equilibrium and for none.
+    const float* initial_state;
+    float* final_state;
     int atom_count, train_count, event_count, output_count, state_count, width;
     int locations, profile_bins, lineshape_bins;
     float flow_scale, washout_scale, profile_step, lineshape_step;
@@ -1039,6 +1043,23 @@ __device__ __forceinline__ void complex_loop(const Params& p) {
         fpr[y] = fpi[y] = fmr[y] = fmi[y] = zi[y] = 0.0f;
         zr[y] = state == 0 ? free : T(0.0f);
     }
+    if constexpr (!DUAL<T> && POOLS == 0) {
+        if (p.initial_state != nullptr) {
+            const long planes = p.state_count;
+#pragma unroll
+            for (int y = 0; y < Y; ++y) {
+                if (live[y]) {
+                    const float* from = p.initial_state + static_cast<long>(problem[y]) * 6 * planes + state;
+                    fpr[y] = from[0];
+                    fpi[y] = from[planes];
+                    fmr[y] = from[2 * planes];
+                    fmi[y] = from[3 * planes];
+                    zr[y] = from[4 * planes];
+                    zi[y] = from[5 * planes];
+                }
+            }
+        }
+    }
     // A thread's problems are consecutive, so they are almost always voxels
     // of one train, and then an event's duration, flip and phase are one
     // read for all of them: ``base`` is that train's row.
@@ -1253,6 +1274,23 @@ __device__ __forceinline__ void complex_loop(const Params& p) {
         }
     }
     if (run_len > 0) flush();
+    if constexpr (!DUAL<T> && POOLS == 0) {
+        if (p.final_state != nullptr) {
+            const long planes = p.state_count;
+#pragma unroll
+            for (int y = 0; y < Y; ++y) {
+                if (live[y]) {
+                    float* to = p.final_state + static_cast<long>(problem[y]) * 6 * planes + state;
+                    to[0] = fpr[y];
+                    to[planes] = fpi[y];
+                    to[2 * planes] = fmr[y];
+                    to[3 * planes] = fmi[y];
+                    to[4 * planes] = zr[y];
+                    to[5 * planes] = zi[y];
+                }
+            }
+        }
+    }
 }
 
 }  // namespace epg

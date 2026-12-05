@@ -115,6 +115,8 @@ epg::Params complex_params(const Reader& r) {
     p.pair_direction = r.floats("pair_direction");
     p.output_real = r.outputs("output_real");
     p.output_imag = r.outputs("output_imag");
+    p.initial_state = r.floats("initial_state");
+    p.final_state = r.at("final_state") >= 0 ? r.outputs("final_state") : nullptr;
     return p;
 }
 

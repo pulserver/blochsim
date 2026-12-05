@@ -22,6 +22,11 @@ kernels hold. The derivations and the operator-by-operator detail are in
   :::{dropdown} Show code and tests
   Code: {class}`~blochsim.Simulator` (`states`), `EpgEngine.simulate` (`nstates`). Tests: *a refocused train agrees echo for echo*; *a spoiled train agrees over two hundred repetitions* (`test_against_epgpy.py`).
   :::
+- **Keeps the states a run ends in, and starts a run from them: a sequence played in two parts records what it records played whole.**
+
+  :::{dropdown} Show code and tests
+  Code: `EpgEngine.simulate` (`return_state`, `initial_state`). Tests: *two parts record what one records*; *parents index the trains a state continues* (`test_continuation.py`).
+  :::
 - **Plays an unbalanced gradient as a shift by one order, and ideal spoiling as the loss of every transverse order.**
 
   :::{dropdown} Show code and tests

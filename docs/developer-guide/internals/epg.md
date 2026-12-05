@@ -282,6 +282,30 @@ Right, the largest error against a 60-order reference, which falls
 geometrically with the number of orders.
 ```
 
+## Continuation
+
+The states are all a run carries from one event to the next, so a run that
+starts from the states another ended in continues it exactly.
+`EpgEngine.simulate(..., return_state=True)` keeps them as
+`SimulationResult.state`, and `initial_state=` starts a run from them instead
+of from equilibrium. A state is a complex tensor `(trains, ..., 3, nstates)`:
+the train axis, present even for one train; the voxels' shape; then $F^+_k$,
+$F^-_k$ and $Z_k$ over the orders, per unit $M_0$. Its orders fix
+`nstates`. A state of one train starts every train of the next run, and
+`state[parents]` continues train `parents[i]` as train `i`, which is how a
+prefix shared by several trains is simulated once and each train continued
+over its own suffix.
+
+A run that keeps or starts from a state plays on the single-pool complex
+kernels -- the C++ kernel, and the card's tile and layout kernels -- whatever
+the real-subspace verdict, and carries $B_0$ in the states rather than in the
+analytic sample factor below, whose unrefocused time the second part cannot
+see the start of. It is refused with a second pool, a slice profile, a
+per-voxel pulse, a $T_2'$ spread, `repetitions="auto"`, under an execution
+plan that cuts voxels into chunks, and across devices. It has no derivative:
+the native backward replays a run from equilibrium, so a run carrying a
+derivative is refused rather than differentiated as if it started there.
+
 ## Off-resonance and field spread
 
 $B_0$ (`b0_hz`) precesses the transverse states by $-2\pi B_0 \Delta t$ over

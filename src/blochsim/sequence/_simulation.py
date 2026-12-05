@@ -9,6 +9,7 @@ __all__ = [
     "simulate_subspace",
 ]
 
+import math
 from dataclasses import dataclass, replace
 from typing import Any, Literal
 
@@ -317,6 +318,11 @@ class SimulationResult:
         Which playing of the stream each sample belongs to.
     echo : torch.Tensor
         Which echo within its repetition each sample is.
+    state : torch.Tensor or None
+        The configuration states the run ended in, when it was asked to keep
+        them: ``(trains, ..., 3, nstates)`` complex, the voxels' shape in the
+        middle and F+, F- and Z along the third axis from last, per unit
+        proton density. ``None`` otherwise. See :meth:`EpgEngine.simulate`.
     """
 
     signal: torch.Tensor
@@ -324,6 +330,7 @@ class SimulationResult:
     event_index: torch.Tensor
     repetition: torch.Tensor
     echo: torch.Tensor
+    state: torch.Tensor | None = None
 
 
 class EpgEngine:
@@ -431,6 +438,8 @@ class EpgEngine:
         device: torch.device | str | None = None,
         lineshape: str = "carrier",
         events: Any = None,
+        initial_state: torch.Tensor | None = None,
+        return_state: bool = False,
         _every: bool = False,
         _receiver: complex = 1.0,
     ) -> SimulationResult:
@@ -456,17 +465,40 @@ class EpgEngine:
         ``"spectral"`` across the power spectrum of each shaped pulse whose
         spectrum is wide against that lineshape.
 
+        ``return_state=True`` keeps the configuration states the run ends in
+        as :attr:`SimulationResult.state`, and ``initial_state`` starts the run
+        from such a state instead of equilibrium: playing a description in two
+        parts, the second from the state the first kept, records what playing
+        it whole records. A state is ``(trains, ..., 3, nstates)`` complex --
+        the train axis always present, the voxels' shape, then F+, F- and Z
+        over the configuration orders -- and its orders fix ``nstates``. One
+        train starts every train of the run; to continue train ``p`` of one
+        run as trains ``i`` of the next, index it, ``state[parents]``. The
+        tissue must be the one the state was kept for. Such a run plays on
+        the single-pool complex kernel with the off-resonance in the states,
+        on the device its tissue is on, and has no derivative.
+
         Raises
         ------
             RuntimeError: if no fused kernel can take this tissue -- a device
-                that has none, or a build without the extension.
+                that has none, or a build without the extension -- or a run
+                carrying a state is asked for a derivative.
             ValueError: if ``lineshape`` is neither mode, or the tissue's
-                ``t2_bound_ms`` varies across voxels or carries a derivative.
+                ``t2_bound_ms`` varies across voxels or carries a derivative;
+                if a state is carried with ``repetitions="auto"``, by a
+                tissue with a second pool or a field spread, through a slice
+                profile or a per-voxel pulse, or does not match the run.
         """
+        carrying = initial_state is not None or return_state
         lineshape = absorption_mode(lineshape)
         if rf_raster_time_s is None:
             rf_raster_time_s = description.rf_raster_time_s
         if repetitions == AUTO:
+            if carrying:
+                raise ValueError(
+                    'repetitions="auto" solves for the settled state rather '
+                    "than playing to it, so it neither starts from nor keeps one"
+                )
             settled = self._settled(
                 description,
                 tissue,
@@ -531,6 +563,14 @@ class EpgEngine:
         )
         extra_pools = _prepare_pools(tissue, output_shape, where) if pools > 1 else None
 
+        if initial_state is not None:
+            orders = int(initial_state.shape[-1]) if initial_state.ndim >= 3 else 0
+            if nstates is not None and _as_integer(nstates, "nstates") != orders:
+                raise ValueError(
+                    f"the initial state carries {orders} orders, and nstates "
+                    f"asks for {nstates}"
+                )
+            nstates = orders
         if nstates is None:
             winding = repetitions * self.shifts_per_repetition(description)
             nstates = max(8, min(64, 1 + winding))
@@ -572,12 +612,21 @@ class EpgEngine:
             pools=pools,
             extra_pools=extra_pools,
             receiver=_receiver,
+            initial_state=(
+                None
+                if initial_state is None
+                else _flat_state(initial_state, output_shape, nstates)
+            ),
+            keep_state=return_state,
         )
         if accelerated is None:
             raise RuntimeError(
                 f"no fused EPG kernel is available for a tissue on {where}"
             )
-        return SimulationResult(*accelerated)
+        *recorded, state = accelerated
+        if state is not None:
+            state = state.reshape(state.shape[0], *output_shape, 3, nstates)
+        return SimulationResult(*recorded, state=state)
 
 
 def simulate_subspace(
@@ -908,6 +957,24 @@ def _within_one_voxel(bound_fraction: Any, *pool_fractions: Any) -> None:
             "the semisolid and exchanging pool fractions share the voxel with "
             "the free water, so they cannot sum past one"
         )
+
+
+def _flat_state(
+    state: torch.Tensor, output_shape: torch.Size, nstates: int
+) -> torch.Tensor:
+    """A state as the kernels index it, ``(trains, voxels, 3, nstates)``.
+
+    Raises
+    ------
+        ValueError: if its voxels are not the tissue's.
+    """
+    voxels = int(math.prod(output_shape))
+    if state.ndim < 3 or state.shape[-2] != 3 or math.prod(state.shape[1:-2]) != voxels:
+        raise ValueError(
+            f"the initial state is {tuple(state.shape)}, and this tissue needs "
+            f"(trains, {', '.join(map(str, output_shape)) or '...'}, 3, {nstates})"
+        )
+    return state.reshape(state.shape[0], voxels, 3, nstates)
 
 
 def _as_integer(value: Any, name: str) -> int:

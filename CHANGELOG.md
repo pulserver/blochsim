@@ -4,6 +4,17 @@
 
 ### Added
 
+- **Continuing a run from its states.** `EpgEngine.simulate` takes
+  `return_state=True`, which keeps the configuration states the run ends in
+  as `SimulationResult.state` -- `(trains, ..., 3, nstates)` complex, F+, F-
+  and Z per unit proton density -- and `initial_state=`, which starts a run
+  from such a state rather than from equilibrium, so a sequence played in two
+  parts records what it records played whole. One train of state starts
+  every train, and `state[parents]` continues chosen trains. The state is
+  read and kept by the single-pool complex kernels on the host and the card;
+  a second pool, a slice profile, a per-voxel pulse, a field spread,
+  `repetitions="auto"`, chunked or sharded execution and a derivative are
+  refused.
 - **Whether the GPU kernels run here.** `blochsim.cuda_available()` is true
   where torch sees a CUDA device and the GPU kernels for its CUDA major
   version are installed (`blochsim[cu12]`, `blochsim[cu13]`); a GPU build for
