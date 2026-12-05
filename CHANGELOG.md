@@ -14,8 +14,8 @@
   read and kept by the single-pool complex kernels on the host and the card,
   through a shaped pulse's table at one slice position; a second pool, a
   slice profile of several positions, a per-voxel pulse, a field spread,
-  `repetitions="auto"`, chunked or sharded execution and a derivative are
-  refused.
+  `repetitions="auto"`, sharded trains and a derivative are refused; a run
+  cut into chunks of voxels cuts the state with them.
   `EpgEngine.default_nstates(*parts)` is the orders the parts played whole
   keep, which the first part is run at.
 - **Whether the GPU kernels run here.** `blochsim.cuda_available()` is true

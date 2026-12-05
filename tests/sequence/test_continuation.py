@@ -30,6 +30,8 @@ from blochsim.sequence import (
     SequenceDescription,
     SequenceEvent,
     TissueProperties,
+    _accelerators,
+    execution,
     ideal_rf_definition,
     rf_definition,
 )
@@ -349,6 +351,51 @@ def test_a_shaped_pulse_turns_a_carried_state_through_its_table(device: str) -> 
         whole.signal,
         **_tolerance(whole.signal),
     )
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA is unavailable")
+def test_a_carried_state_is_cut_into_chunks_with_its_voxels(monkeypatch) -> None:
+    voxels, split = 300, 4
+    tissue = TissueProperties(
+        t1_ms=torch.linspace(300.0, 2000.0, voxels),
+        t2_ms=torch.linspace(40.0, 300.0, voxels),
+        b0_hz=torch.linspace(-30.0, 30.0, voxels),
+    )
+    flips = _flips()
+    engine = EpgEngine()
+
+    def parts() -> tuple[torch.Tensor, torch.Tensor]:
+        first = engine.simulate(
+            _described(flips, range(split)),
+            tissue,
+            nstates=ORDERS,
+            return_state=True,
+        )
+        second = engine.simulate(
+            _described(flips, range(split, PULSES)),
+            tissue,
+            nstates=ORDERS,
+            initial_state=first.state,
+            return_state=True,
+        )
+        return torch.cat([first.signal, second.signal], dim=-1), second.state
+
+    with execution("cpu"):
+        host, host_state = parts()
+    chunks = []
+    cutting = _accelerators.in_chunks
+
+    def counted(choice, count, *rest):
+        chunks.append(-(-count // choice.chunk))
+        return cutting(choice, count, *rest)
+
+    monkeypatch.setattr(_accelerators, "in_chunks", counted)
+    with execution("cuda", stream=True, budget_bytes=1 << 16):
+        chunked, chunked_state = parts()
+    assert min(chunks) > 1, "the voxels fit in one chunk"
+    assert chunked.device.type == chunked_state.device.type == "cpu"
+    torch.testing.assert_close(chunked, host, rtol=0.0, atol=1e-5)
+    torch.testing.assert_close(chunked_state, host_state, rtol=0.0, atol=1e-5)
 
 
 def test_a_state_is_refused_where_it_cannot_be_carried() -> None:

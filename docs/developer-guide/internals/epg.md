@@ -308,8 +308,9 @@ the real-subspace verdict, and carries $B_0$ in the states rather than in the
 analytic sample factor below, whose unrefocused time the second part cannot
 see the start of. A shaped pulse turns it through its table at one slice
 position. It is refused with a second pool, a slice profile of several
-positions, a per-voxel pulse, a $T_2'$ spread, `repetitions="auto"`, under an execution
-plan that cuts voxels into chunks, and across devices. It has no derivative:
+positions, a per-voxel pulse, a $T_2'$ spread, `repetitions="auto"`, and with its trains
+sharded across devices; an execution plan that cuts voxels into chunks cuts the
+state with them. It has no derivative:
 the native backward replays a run from equilibrium, so a run carrying a
 derivative is refused rather than differentiated as if it started there.
 

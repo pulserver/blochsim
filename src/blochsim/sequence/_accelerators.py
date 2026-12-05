@@ -3274,6 +3274,7 @@ def _in_chunks(
     dynamic: Any = None,
     dynamic_direction: Any = None,
     pools: PoolTables | None = None,
+    state: torch.Tensor | None = None,
     run: Callable[..., Sequence[torch.Tensor]],
     axes: Callable[[int, torch.Tensor, int], int | None],
 ) -> tuple[torch.Tensor, ...]:
@@ -3282,9 +3283,10 @@ def _in_chunks(
     ``run`` is called once per chunk with that chunk's inputs on its device,
     as ``run(device, tissue, events, seeds, event_seeds, cotangent, profile=,
     lineshape=, dynamic=, dynamic_direction=, pools=)``, and returns the
-    chunk's answers. ``axes(position, answer, width)`` names the voxel axis of
-    an answer from a chunk ``width`` voxels wide, or ``None`` for one every
-    chunk adds to.
+    chunk's answers; ``state=`` joins them when a carried state is given, cut
+    along its second axis. ``axes(position, answer, width)`` names the voxel
+    axis of an answer from a chunk ``width`` voxels wide, or ``None`` for one
+    every chunk adds to.
     """
     voxels = int(tissue[0].numel())
     home = tissue[0].device
@@ -3369,6 +3371,7 @@ def _in_chunks(
                 else cut(dynamic_direction, 1, begin, end, device)
             ),
             pools=piece_pools,
+            **({} if state is None else {"state": cut(state, 1, begin, end, device)}),
         )
 
     return in_chunks(
@@ -3466,8 +3469,8 @@ def _run_packed(
 
     ``initial_state`` and ``final_state`` are the flat state buffers of a
     continued run, read before the first event and written after the last;
-    see :func:`simulate_native`. A run carrying either is launched whole, on
-    the device its tensors are on.
+    see :func:`simulate_native`. Their voxel axis is the second, and a run cut
+    into chunks of voxels cuts them with the tissue.
 
     ``profile`` is the transition table a shaped pulse turns through, if the
     sequence has one. Voxels are spread over its slice positions voxel-major,
@@ -3509,14 +3512,27 @@ def _run_packed(
         _extra_bytes(dynamic, pools, _train_count(events), tissue[0].numel()),
     )
     carried = initial_state is not None or final_state is not None
-    if carried and choice is not None:
-        raise ValueError(
-            "a carried state is not cut into chunks of voxels: run a continued "
-            "simulation outside an execution plan, on the device its tissue is on"
-        )
     if choice is not None:
 
-        def run(device: torch.device, **piece: Any) -> tuple[torch.Tensor]:
+        def run(device: torch.device, **piece: Any) -> tuple[torch.Tensor, ...]:
+            # A chunk keeps its own part of the final state, which is written
+            # into its place with the signal.
+            kept = (
+                ()
+                if final_state is None
+                else (
+                    torch.empty(
+                        (
+                            final_state.shape[0],
+                            piece["tissue"][0].numel(),
+                            *final_state.shape[2:],
+                        ),
+                        dtype=final_state.dtype,
+                        device=device,
+                    ),
+                )
+            )
+            started = piece.get("state")
             if not _on_card(device):
                 return (
                     _run_packed(
@@ -3534,7 +3550,10 @@ def _run_packed(
                         features=features,
                         pools=piece["pools"],
                         factor=_on(factor, device),
+                        initial_state=started,
+                        final_state=kept[0] if kept else None,
                     ),
+                    *kept,
                 )
             from ._epg_gpu import simulate
 
@@ -3553,10 +3572,13 @@ def _run_packed(
                     features=features,
                     pools=piece["pools"],
                     factor=_on(factor, device),
+                    initial_state=started,
+                    final_state=kept[0] if kept else None,
                 ),
+                *kept,
             )
 
-        return _in_chunks(
+        answers = _in_chunks(
             choice,
             tissue,
             events,
@@ -3564,9 +3586,15 @@ def _run_packed(
             lineshape=lineshape,
             dynamic=dynamic,
             pools=pools,
+            state=initial_state,
             run=run,
-            axes=lambda _position, answer, _width: answer.ndim - 2,
-        )[0]
+            axes=lambda position, answer, _width: (
+                answer.ndim - 2 if position == 0 else 1
+            ),
+        )
+        if final_state is not None:
+            final_state.copy_(answers[1])
+        return answers[0]
     if tissue[0].device.type == "cuda":
         from ._epg_gpu import simulate
 
