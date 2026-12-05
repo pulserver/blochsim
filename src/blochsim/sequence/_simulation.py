@@ -474,7 +474,10 @@ class EpgEngine:
         over the configuration orders -- and its orders fix ``nstates``. One
         train starts every train of the run; to continue train ``p`` of one
         run as trains ``i`` of the next, index it, ``state[parents]``. The
-        tissue must be the one the state was kept for. Such a run plays on
+        tissue must be the one the state was kept for. A run ends at its last
+        event -- an event's interval is the one before it -- so the second
+        part is timed from the first part's last event, and its first event's
+        timestamp is the gap between the two. Such a run plays on
         the single-pool complex kernel with the off-resonance in the states,
         on the device its tissue is on, and has no derivative.
 

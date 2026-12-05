@@ -48,33 +48,43 @@ def _phases() -> list[float]:
     return [math.radians(117.0) * n * (n + 1) / 2 for n in range(PULSES)]
 
 
+#: Where each pulse's readout and its two shifts sit, as fractions of the spacing.
+_READOUT, _SHIFTS = 0.2, (0.5, 0.8)
+
+
 def _events(flips: torch.Tensor, pulses: range) -> list[SequenceEvent]:
     """The events of the given pulses, each with its readout and shifts.
 
-    Timed from the first of them, so a part starts at zero.
+    An event's interval is the one before it, and a run ends at its last
+    event, so a part after the first is timed from the last event of the part
+    before: its first pulse waits out the gap the two parts share.
     """
     phases = _phases()
+    origin = (pulses.start - 1 + _SHIFTS[-1]) * SPACING_US if pulses.start else 0.0
     events = []
     for pulse in pulses:
-        at = (pulse - pulses.start) * SPACING_US
+        at = pulse * SPACING_US - origin
         events += [
             SequenceEvent.rf(at, 0, RfUse.UNKNOWN, flips[..., pulse], phases[pulse]),
-            SequenceEvent(
-                EventType.WAIT, at + 0.25 * SPACING_US, (), EventAction.SHIFT_AFTER
+            SequenceEvent.adc(
+                at + _READOUT * SPACING_US, AdcRole.SINGLE, phases[pulse]
             ),
-            SequenceEvent.adc(at + 0.5 * SPACING_US, AdcRole.SINGLE, phases[pulse]),
-            SequenceEvent(
-                EventType.WAIT, at + 0.75 * SPACING_US, (), EventAction.SHIFT_AFTER
+            *(
+                SequenceEvent(
+                    EventType.WAIT, at + shift * SPACING_US, (), EventAction.SHIFT_AFTER
+                )
+                for shift in _SHIFTS
             ),
         ]
     return events
 
 
 def _described(flips: torch.Tensor, pulses: range) -> SequenceDescription:
+    events = _events(flips, pulses)
     return SequenceDescription(
         subsequence_index=0,
-        tr_duration_us=len(pulses) * SPACING_US,
-        events=tuple(_events(flips, pulses)),
+        tr_duration_us=float(events[-1].timestamp_us),
+        events=tuple(events),
         rf_definitions={0: ideal_rf_definition()},
     )
 
@@ -123,6 +133,7 @@ def _tolerance(reference: torch.Tensor) -> dict[str, float]:
 def test_two_parts_record_what_one_records(split: int) -> None:
     plain, whole, parts, whole_state, final_state = _whole_and_parts(split)
     assert parts.shape == whole.shape == (TRAINS, 4, PULSES)
+    assert float(whole.abs().amin(dim=-1).max()) > 0.05, "the readouts record nothing"
     torch.testing.assert_close(parts, whole, **_tolerance(whole))
     torch.testing.assert_close(final_state, whole_state, **_tolerance(whole_state))
     # Keeping a state plays the off-resonance in the states, where a run that
@@ -196,13 +207,12 @@ def test_the_card_tile_kernel_on_the_host_continues_alike() -> None:
     pytest.importorskip("blochsim._gpu_host", reason="the host build is Linux only")
     from blochsim.sequence import _epg_gpu
     from blochsim.sequence._accelerators import _pack_events
-    from blochsim.sequence._parameters import features_of
     from blochsim.sequence._simulation import _prepare_tissue
 
     split = 4
     flips = _flips()
     tissue = _tissue()
-    prepared, _, _ = _prepare_tissue(tissue, None, None, features_of(tissue))
+    prepared, _, _ = _prepare_tissue(tissue, None)
     prepared = tuple(value.float().contiguous() for value in prepared)
 
     def packed(pulses: range):

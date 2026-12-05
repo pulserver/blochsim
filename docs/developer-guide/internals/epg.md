@@ -291,7 +291,10 @@ starts from the states another ended in continues it exactly.
 of from equilibrium. A state is a complex tensor `(trains, ..., 3, nstates)`:
 the train axis, present even for one train; the voxels' shape; then $F^+_k$,
 $F^-_k$ and $Z_k$ over the orders, per unit $M_0$. Its orders fix
-`nstates`. A state of one train starts every train of the next run, and
+`nstates`. A run ends at its last event, since an event's interval is the
+one before it: the second part is timed from the first part's last event, so
+its first event's timestamp is the gap between the two parts. A state of one
+train starts every train of the next run, and
 `state[parents]` continues train `parents[i]` as train `i`, which is how a
 prefix shared by several trains is simulated once and each train continued
 over its own suffix.
