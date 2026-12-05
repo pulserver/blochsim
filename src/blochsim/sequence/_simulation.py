@@ -363,6 +363,19 @@ class EpgEngine:
             bin(int(event.action & winding)).count("1") for event in description.events
         )
 
+    def default_nstates(
+        self, *descriptions: SequenceDescription, repetitions: int = 1
+    ) -> int:
+        """The configuration orders a run keeps when ``nstates`` is not given.
+
+        One past the shifts the descriptions wind over ``repetitions``, from 8
+        to 64. Given the parts of a sequence played in turn, it is the orders
+        the sequence played whole keeps, which a state carried from one part
+        to the next must hold for the parts to record what the whole records.
+        """
+        winding = repetitions * sum(map(self.shifts_per_repetition, descriptions))
+        return max(8, min(64, 1 + winding))
+
     # How many playings the settled route asks for. Five is enough to remove
     # two modes and to compare the two, so a train that arrives on its own and
     # one governed by a single mode -- a spoiled train, a long one, one an
@@ -471,7 +484,9 @@ class EpgEngine:
         parts, the second from the state the first kept, records what playing
         it whole records. A state is ``(trains, ..., 3, nstates)`` complex --
         the train axis always present, the voxels' shape, then F+, F- and Z
-        over the configuration orders -- and its orders fix ``nstates``. One
+        over the configuration orders -- and its orders fix ``nstates``; run
+        the first part at :meth:`default_nstates` of all the parts to keep the
+        orders the whole would. One
         train starts every train of the run; to continue train ``p`` of one
         run as trains ``i`` of the next, index it, ``state[parents]``. The
         tissue must be the one the state was kept for. A run ends at its last
@@ -490,7 +505,8 @@ class EpgEngine:
                 ``t2_bound_ms`` varies across voxels or carries a derivative;
                 if a state is carried with ``repetitions="auto"``, by a
                 tissue with a second pool or a field spread, through a slice
-                profile or a per-voxel pulse, or does not match the run.
+                profile of several positions or a per-voxel pulse, or does
+                not match the run.
         """
         carrying = initial_state is not None or return_state
         lineshape = absorption_mode(lineshape)
@@ -575,8 +591,7 @@ class EpgEngine:
                 )
             nstates = orders
         if nstates is None:
-            winding = repetitions * self.shifts_per_repetition(description)
-            nstates = max(8, min(64, 1 + winding))
+            nstates = self.default_nstates(description, repetitions=repetitions)
         else:
             nstates = _as_integer(nstates, "nstates")
         if nstates < 1:

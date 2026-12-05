@@ -25,11 +25,13 @@ from blochsim.sequence import (
     EpgEngine,
     EventAction,
     EventType,
+    ExactSliceProfile,
     RfUse,
     SequenceDescription,
     SequenceEvent,
     TissueProperties,
     ideal_rf_definition,
+    rf_definition,
 )
 
 SPACING_US = 4000.0
@@ -52,7 +54,9 @@ def _phases() -> list[float]:
 _READOUT, _SHIFTS = 0.2, (0.5, 0.8)
 
 
-def _events(flips: torch.Tensor, pulses: range) -> list[SequenceEvent]:
+def _events(
+    flips: torch.Tensor, pulses: range, definition: int = 0
+) -> list[SequenceEvent]:
     """The events of the given pulses, each with its readout and shifts.
 
     An event's interval is the one before it, and a run ends at its last
@@ -65,7 +69,9 @@ def _events(flips: torch.Tensor, pulses: range) -> list[SequenceEvent]:
     for pulse in pulses:
         at = pulse * SPACING_US - origin
         events += [
-            SequenceEvent.rf(at, 0, RfUse.UNKNOWN, flips[..., pulse], phases[pulse]),
+            SequenceEvent.rf(
+                at, definition, RfUse.UNKNOWN, flips[..., pulse], phases[pulse]
+            ),
             SequenceEvent.adc(
                 at + _READOUT * SPACING_US, AdcRole.SINGLE, phases[pulse]
             ),
@@ -79,13 +85,25 @@ def _events(flips: torch.Tensor, pulses: range) -> list[SequenceEvent]:
     return events
 
 
-def _described(flips: torch.Tensor, pulses: range) -> SequenceDescription:
-    events = _events(flips, pulses)
+def _described(
+    flips: torch.Tensor, pulses: range, swept: bool = False
+) -> SequenceDescription:
+    """The stream's pulses, ideal ones, or a chirp the kernels turn through its table."""
+    events = _events(flips, pulses, int(swept))
+    definitions = {0: ideal_rf_definition()}
+    if swept:
+        sweep = torch.linspace(-1.0, 1.0, 64, dtype=torch.float64)
+        definitions[1] = rf_definition(
+            (200.0 * torch.exp(8j * sweep**2)).numpy(),
+            dwell_s=1e-5,
+            bandwidth_hz=1.0,
+            definition_id=1,
+        )
     return SequenceDescription(
         subsequence_index=0,
         tr_duration_us=float(events[-1].timestamp_us),
         events=tuple(events),
-        rf_definitions={0: ideal_rf_definition()},
+        rf_definitions=definitions,
     )
 
 
@@ -202,6 +220,27 @@ def test_one_train_of_state_starts_every_train() -> None:
     )
 
 
+def test_parts_at_the_default_orders_record_what_the_whole_records() -> None:
+    """The default orders of the parts are those of the whole, not of the first part."""
+    split = 4
+    engine = EpgEngine()
+    tissue = _tissue()
+    flips = _flips()
+    first = _described(flips, range(split))
+    second = _described(flips, range(split, PULSES))
+    whole = _described(flips, range(PULSES))
+    nstates = engine.default_nstates(first, second)
+    assert nstates == engine.default_nstates(whole) > engine.default_nstates(first)
+    kept = engine.simulate(first, tissue, nstates=nstates, return_state=True)
+    rest = engine.simulate(second, tissue, initial_state=kept.state)
+    reference = engine.simulate(whole, tissue).signal
+    torch.testing.assert_close(
+        torch.cat([kept.signal, rest.signal], dim=-1),
+        reference,
+        **_tolerance(reference),
+    )
+
+
 def test_the_card_tile_kernel_on_the_host_continues_alike() -> None:
     """The tile kernel the card compiles, run on the host, against the C++ one."""
     pytest.importorskip("blochsim._gpu_host", reason="the host build is Linux only")
@@ -271,6 +310,47 @@ def test_the_card_continues_alike(layouts: bool) -> None:
     torch.testing.assert_close(whole_state.cpu(), host_state, rtol=0.0, atol=1e-5)
 
 
+@pytest.mark.parametrize(
+    "device",
+    [
+        "cpu",
+        pytest.param(
+            "cuda",
+            marks=pytest.mark.skipif(
+                not torch.cuda.is_available(), reason="CUDA is unavailable"
+            ),
+        ),
+    ],
+)
+def test_a_shaped_pulse_turns_a_carried_state_through_its_table(device: str) -> None:
+    split = 4
+    engine = EpgEngine()
+    tissue = _tissue(device)
+    flips = _flips().to(device)
+    run = dict(
+        nstates=ORDERS,
+        device=device,
+        across_slice=ExactSliceProfile(points=torch.zeros(1), theta_max=2 * math.pi),
+    )
+    whole = engine.simulate(_described(flips, range(PULSES), True), tissue, **run)
+    first = engine.simulate(
+        _described(flips, range(split), True), tissue, return_state=True, **run
+    )
+    second = engine.simulate(
+        _described(flips, range(split, PULSES), True),
+        tissue,
+        initial_state=first.state,
+        **run,
+    )
+    plain = engine.simulate(_described(flips, range(PULSES)), tissue, **run).signal
+    assert float((whole.signal - plain).abs().max()) > 0.01, "the chirp is a flip"
+    torch.testing.assert_close(
+        torch.cat([first.signal, second.signal], dim=-1),
+        whole.signal,
+        **_tolerance(whole.signal),
+    )
+
+
 def test_a_state_is_refused_where_it_cannot_be_carried() -> None:
     engine = EpgEngine()
     flips = _flips()
@@ -285,6 +365,13 @@ def test_a_state_is_refused_where_it_cannot_be_carried() -> None:
         engine.simulate(
             description,
             TissueProperties(t1_ms=800.0, t2_ms=80.0, bound_fraction=0.1),
+            return_state=True,
+        )
+    with pytest.raises(ValueError, match="several positions"):
+        engine.simulate(
+            description,
+            tissue,
+            across_slice=ExactSliceProfile(points=3),
             return_state=True,
         )
     with pytest.raises(ValueError, match="initial state"):

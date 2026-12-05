@@ -763,7 +763,8 @@ def simulate_native(
     ``initial_state`` is a state of that shape to start every (train, voxel)
     from instead of equilibrium; a state of one train starts every train. A
     run that carries a state plays on the single-pool complex kernel with the
-    off-resonance in the states, and has no derivative.
+    off-resonance in the states, and has no derivative. A shaped pulse turns
+    it through its table at one slice position.
 
     ``features`` names the terms the tissue gives anything to do, and the
     kernels carry those and no others. ``None`` leaves every term in.
@@ -929,6 +930,7 @@ def simulate_native(
             geometry=geometry_of(description),
             features=features,
             factor=_sample_factor(samples, receiver, packed.output_count, device),
+            profile=table,
             initial_state=initial_state,
             keep_state=keep_state,
         )
@@ -1004,15 +1006,22 @@ def _carries_a_state(
 ) -> None:
     """Refuse a run whose state the single-pool complex kernel does not hold.
 
+    A state holds one slice position per voxel, so a shaped pulse is turned
+    through its table at one position.
+
     Raises
     ------
         ValueError: if the tissue carries a second pool or a field spread, or
-            the sequence a slice profile or a per-voxel transmit pulse.
+            the sequence a slice profile of several positions or a per-voxel
+            transmit pulse.
         RuntimeError: if anything the run reads carries a derivative.
     """
     refused = (
         ("a second pool", lineshape is not None or bool(exchanging)),
-        ("a slice profile", slice_profile is not None),
+        (
+            "a slice profile of several positions",
+            slice_profile is not None and slice_profile.positions().numel() > 1,
+        ),
         ("a pulse driven per voxel", transmit is not None),
         (
             "a field spread (t2_prime_ms)",
@@ -1045,6 +1054,7 @@ def _carried_run(
     geometry: Geometry,
     features: frozenset[str] | None,
     factor: torch.Tensor | None,
+    profile: SliceTables | None,
     initial_state: torch.Tensor | None,
     keep_state: bool,
 ) -> tuple[torch.Tensor, torch.Tensor | None]:
@@ -1052,6 +1062,8 @@ def _carried_run(
 
     Returns the signal, ``(trains * voxels, samples)``, and the final state,
     ``(trains, voxels, 3, nstates)`` complex, or ``None`` unless asked.
+    ``profile`` is the table the shaped pulses turn through, at one slice
+    position.
 
     Raises
     ------
@@ -1100,6 +1112,7 @@ def _carried_run(
             threads,
             0,
             geometry=geometry,
+            profile=profile,
             features=features,
             factor=factor,
             initial_state=initial,

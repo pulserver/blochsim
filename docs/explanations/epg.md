@@ -25,7 +25,7 @@ kernels hold. The derivations and the operator-by-operator detail are in
 - **Keeps the states a run ends in, and starts a run from them: a sequence played in two parts records what it records played whole.**
 
   :::{dropdown} Show code and tests
-  Code: `EpgEngine.simulate` (`return_state`, `initial_state`). Tests: *two parts record what one records*; *parents index the trains a state continues* (`test_continuation.py`).
+  Code: `EpgEngine.simulate` (`return_state`, `initial_state`), `EpgEngine.default_nstates`. Tests: *two parts record what one records*; *parents index the trains a state continues*; *parts at the default orders record what the whole records*; *a shaped pulse turns a carried state through its table* (`test_continuation.py`).
   :::
 - **Plays an unbalanced gradient as a shift by one order, and ideal spoiling as the loss of every transverse order.**
 

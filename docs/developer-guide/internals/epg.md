@@ -297,14 +297,18 @@ its first event's timestamp is the gap between the two parts. A state of one
 train starts every train of the next run, and
 `state[parents]` continues train `parents[i]` as train `i`, which is how a
 prefix shared by several trains is simulated once and each train continued
-over its own suffix.
+over its own suffix. Unless told otherwise a run keeps
+`EpgEngine.default_nstates(description)` orders, one past the shifts it
+winds, from 8 to 64; `default_nstates(*parts)` is what the parts played whole
+keep, and the first part is run at it so that the state holds them.
 
 A run that keeps or starts from a state plays on the single-pool complex
 kernels -- the C++ kernel, and the card's tile and layout kernels -- whatever
 the real-subspace verdict, and carries $B_0$ in the states rather than in the
 analytic sample factor below, whose unrefocused time the second part cannot
-see the start of. It is refused with a second pool, a slice profile, a
-per-voxel pulse, a $T_2'$ spread, `repetitions="auto"`, under an execution
+see the start of. A shaped pulse turns it through its table at one slice
+position. It is refused with a second pool, a slice profile of several
+positions, a per-voxel pulse, a $T_2'$ spread, `repetitions="auto"`, under an execution
 plan that cuts voxels into chunks, and across devices. It has no derivative:
 the native backward replays a run from equilibrium, so a run carrying a
 derivative is refused rather than differentiated as if it started there.
