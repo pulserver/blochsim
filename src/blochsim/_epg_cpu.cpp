@@ -215,7 +215,17 @@ struct Buffers {
     std::int64_t pool_rows;
     std::int64_t pool_blocks;
     bool pool_semisolid;
+    // The configuration states a run starts from and the ones it ends in, one
+    // block of ``STATE_PLANES * state_count`` floats per work item in work
+    // order: F+, F- and Z, each its real plane then its imaginary one. Null
+    // starts every item at equilibrium and keeps nothing. Only the
+    // single-pool forward reads them; the dispatch refuses any other kernel.
+    const float* initial_state;
+    float* final_state;
 };
+
+// Floats per configuration order of a kept state: three complex planes.
+constexpr std::int64_t STATE_PLANES = 6;
 
 // Where a tabulated run's entries sit in one atom's table.
 struct PoolShape {
@@ -4187,6 +4197,43 @@ void simulate_lane_range(
     }
 }
 
+// A kept state's planes, read into the three state vectors and written back
+// out of them; see ``Buffers::initial_state``.
+inline void load_state(
+    const float* const source,
+    const std::size_t states,
+    std::vector<Complex>& fplus,
+    std::vector<Complex>& fminus,
+    std::vector<Complex>& longitudinal
+) {
+    std::vector<Complex>* const planes[3] = {&fplus, &fminus, &longitudinal};
+    for (std::size_t plane = 0; plane < 3; ++plane) {
+        const float* const real = source + 2U * plane * states;
+        const float* const imag = real + states;
+        for (std::size_t order = 0; order < states; ++order) {
+            (*planes[plane])[order] = Complex(real[order], imag[order]);
+        }
+    }
+}
+
+inline void store_state(
+    float* const target,
+    const std::size_t states,
+    const std::vector<Complex>& fplus,
+    const std::vector<Complex>& fminus,
+    const std::vector<Complex>& longitudinal
+) {
+    const std::vector<Complex>* const planes[3] = {&fplus, &fminus, &longitudinal};
+    for (std::size_t plane = 0; plane < 3; ++plane) {
+        float* const real = target + 2U * plane * states;
+        float* const imag = real + states;
+        for (std::size_t order = 0; order < states; ++order) {
+            real[order] = (*planes[plane])[order].real();
+            imag[order] = (*planes[plane])[order].imag();
+        }
+    }
+}
+
 template <RfMode MODE, Pools POOLS>
 void simulate_range(
     const Buffers& buffers,
@@ -4256,6 +4303,14 @@ void simulate_range(
         if constexpr (PAIRED) {
             std::fill(bound_plus.begin(), bound_plus.end(), Complex{});
             std::fill(bound_minus.begin(), bound_minus.end(), Complex{});
+        }
+        if constexpr (POOLS == Pools::ONE) {
+            if (buffers.initial_state != nullptr) {
+                load_state(
+                    buffers.initial_state + work * STATE_PLANES * state_count,
+                    states, fplus, fminus, longitudinal
+                );
+            }
         }
 
         const float r1 = 1000.0F / buffers.t1[atom];
@@ -4534,6 +4589,14 @@ void simulate_range(
                 if constexpr (PAIRED) {
                     shift(bound_plus, bound_minus);
                 }
+            }
+        }
+        if constexpr (POOLS == Pools::ONE) {
+            if (buffers.final_state != nullptr) {
+                store_state(
+                    buffers.final_state + work * STATE_PLANES * state_count,
+                    states, fplus, fminus, longitudinal
+                );
             }
         }
     }
@@ -10733,9 +10796,11 @@ PyObject* simulate(PyObject*, PyObject* arguments) {
     long long pool_count = 0;
     long long pool_rows = 0;
     long long pool_blocks = 0;
+    unsigned long long initial_state = 0;
+    unsigned long long final_state = 0;
     if (!PyArg_ParseTuple(
             arguments,
-            "OLLLLLiiddLLLdLdiiLLL",
+            "OLLLLLiiddLLLdLdiiLLL|KK",
             &pointers,
             &atom_count,
             &train_count,
@@ -10756,11 +10821,21 @@ PyObject* simulate(PyObject*, PyObject* arguments) {
             &features,
             &pool_count,
             &pool_rows,
-            &pool_blocks
+            &pool_blocks,
+            &initial_state,
+            &final_state
         )) {
         return nullptr;
     }
     const Pools pools = pool_of(pool_kind);
+    const bool carried = initial_state != 0 || final_state != 0;
+    if (carried && (pools != Pools::ONE || real_axis == 1)) {
+        PyErr_SetString(
+            PyExc_ValueError,
+            "a carried state is read and kept by the single-pool complex kernel only"
+        );
+        return nullptr;
+    }
     // The packed buffers, the two output planes, then the transition tables
     // and the per-event index that says which an event reads, then the
     // per-voxel rotations, their own index and a direction along them, then
@@ -10808,6 +10883,8 @@ PyObject* simulate(PyObject*, PyObject* arguments) {
         )) {
         return nullptr;
     }
+    buffers.initial_state = reinterpret_cast<const float*>(initial_state);
+    buffers.final_state = reinterpret_cast<float*>(final_state);
 
     // BLOCHSIM_LANES=1 selects a lane-vectorized forward that walks the
     // (atom, train block) product instead of (atom, train), putting a block of
@@ -10816,7 +10893,7 @@ PyObject* simulate(PyObject*, PyObject* arguments) {
     // kernel, so enabling it changes results in the last place.
     const char* const lane_override = std::getenv("BLOCHSIM_LANES");
     const bool lanes_enabled = lane_override != nullptr && lane_override[0] == '1';
-    const bool vectorize = lanes_enabled && train_count >= 4
+    const bool vectorize = lanes_enabled && train_count >= 4 && !carried
         && buffers.shim_count == 1
         && buffers.profile == nullptr
         // A per-voxel pair is the pulse, not a refinement of it: the lane

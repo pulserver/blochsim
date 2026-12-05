@@ -365,6 +365,8 @@ def simulate(
     features: frozenset[str] | None = None,
     pools: Any = None,
     factor: torch.Tensor | None = None,
+    initial_state: torch.Tensor | None = None,
+    final_state: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """Run a packed state machine on CUDA and return complex signals.
 
@@ -373,7 +375,23 @@ def simulate(
 
     ``factor`` is a complex number per output sample, ``(output_count,)``,
     that multiplies the signal; ``None`` leaves it as the kernels produce it.
+
+    ``initial_state`` is the configuration states each (train, voxel) starts
+    from, and ``final_state`` the buffer the ones it ends in are written to:
+    six planes of ``state_count`` floats per problem, F+, F- and Z, each real
+    then imaginary. Only the single-pool complex kernel carries them.
+
+    Raises
+    ------
+        ValueError: if a state is given to a run with a second pool or on the
+            real-subspace kernel.
     """
+    if (initial_state is not None or final_state is not None) and (
+        pools is not None or real_axis == 1
+    ):
+        raise ValueError(
+            "a carried state is read and kept by the single-pool complex kernel only"
+        )
     if pools is not None:
         from . import _pools_gpu
 
@@ -423,6 +441,8 @@ def simulate(
         exchanging=exchanging,
         dynamic=dynamic,
         features=features,
+        initial_state=initial_state,
+        final_state=final_state,
     )
     signal = torch.complex(output_real, output_imag)
     return signal if factor is None else signal * factor
@@ -495,6 +515,8 @@ def simulate_into(
     exchanging: bool = False,
     dynamic: Any = None,
     features: frozenset[str] | None = None,
+    initial_state: torch.Tensor | None = None,
+    final_state: torch.Tensor | None = None,
 ) -> None:
     """Run the forward machine into buffers the caller owns.
 
@@ -626,6 +648,10 @@ def simulate_into(
         **_feature_flags(features, geometry),
         block_states=block_states,
         problems=problems,
+        initial_state=initial_state,
+        final_state=final_state,
+        continuing=initial_state is not None,
+        keeping=final_state is not None,
     )
 
 
