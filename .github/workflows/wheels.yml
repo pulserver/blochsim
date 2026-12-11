@@ -264,7 +264,11 @@ jobs:
           merge-multiple: true
           path: dist
 
+      # Attestations are off while Sigstore's transparency log rejects
+      # entries intermittently (HTTP 500), which fails the whole upload.
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          attestations: false
 
   publish-cuda:
     name: Publish blochsim-cuda${{ matrix.cuda }} to PyPI
@@ -284,4 +288,8 @@ jobs:
         with:
           name: cuda-wheel-${{ matrix.cuda }}
           path: dist
+      # Attestations are off while Sigstore's transparency log rejects
+      # entries intermittently (HTTP 500), which fails the whole upload.
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          attestations: false
