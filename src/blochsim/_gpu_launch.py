@@ -33,7 +33,7 @@ def cdiv(numerator: int, denominator: int) -> int:
 
 
 # The CUDA major versions a blochsim-cudaNN package is built for (src/cuda/).
-CUDA_MAJORS = (12, 13)
+CUDA_MAJORS = (11, 12, 13)
 
 
 class CudaBuildMismatch(ImportError):
