@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**01:57.954** total execution time for 4 files **from generated/autoexamples/02-parameter-inference**:
+**01:45.166** total execution time for 4 files **from generated/autoexamples/02-parameter-inference**:
 
 .. container::
 
@@ -33,14 +33,14 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_generated_autoexamples_02-parameter-inference_01-dictionary-matching.py` (``01-dictionary-matching.py``)
-     - 01:08.746
+     - 01:01.297
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_02-parameter-inference_04-perk.py` (``04-perk.py``)
-     - 00:31.544
+     - 00:28.512
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_02-parameter-inference_03-nonlinear-least-squares.py` (``03-nonlinear-least-squares.py``)
-     - 00:15.937
+     - 00:13.974
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_02-parameter-inference_02-lookup-table.py` (``02-lookup-table.py``)
-     - 00:01.728
+     - 00:01.383
      - 0.0

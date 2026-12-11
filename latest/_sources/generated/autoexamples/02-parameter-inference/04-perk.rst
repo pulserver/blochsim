@@ -320,10 +320,10 @@ GPU. Errors are medians over the brain voxels, relative to the truth.
 
     method                       train     map     model      peak      T1      T2
     ------------------------------------------------------------------------------
-    match, rank 4                 1.0s   2.63s   1.4 MiB        --    0.6%    1.6%
-    PERK, 500 features            1.3s   0.03s   0.0 MiB        --    1.2%   15.4%
-    PERK, 1000 features           1.7s   0.04s   0.1 MiB        --    1.4%    6.0%
-    PERK, 4000 features           9.7s   0.10s   0.4 MiB        --    1.4%    5.2%
+    match, rank 4                 0.8s   2.39s   1.4 MiB        --    0.6%    1.6%
+    PERK, 500 features            1.2s   0.03s   0.0 MiB        --    1.9%   13.8%
+    PERK, 1000 features           1.6s   0.04s   0.1 MiB        --    1.4%    3.8%
+    PERK, 4000 features           9.0s   0.08s   0.4 MiB        --    0.8%    6.4%
 
 
 
@@ -417,8 +417,8 @@ to T1 and T2, scaled by the proton density:
  .. code-block:: none
 
                 PERK      CRLB     PERK   (median over the brain)
-    T1        6.6 ms    2.4 ms     0.9%
-    T2       11.8 ms    0.5 ms    16.5%
+    T1       10.4 ms    2.4 ms     1.5%
+    T2       12.3 ms    0.5 ms    16.6%
 
 
 
@@ -458,7 +458,7 @@ What this page did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 31.544 seconds)
+   **Total running time of the script:** (0 minutes 28.512 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_04-perk.py:

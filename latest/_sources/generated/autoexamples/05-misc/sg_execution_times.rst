@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**03:13.322** total execution time for 1 file **from generated/autoexamples/05-misc**:
+**02:42.777** total execution time for 1 file **from generated/autoexamples/05-misc**:
 
 .. container::
 
@@ -33,5 +33,5 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_generated_autoexamples_05-misc_01-synthetic-data.py` (``01-synthetic-data.py``)
-     - 03:13.322
+     - 02:42.777
      - 0.0
