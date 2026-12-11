@@ -16,7 +16,7 @@ because the kernels are built against the CPython stable ABI.
 
 | Platform | Wheels | GPU kernels |
 | --- | --- | --- |
-| Linux | x86-64 and aarch64, glibc and musl | x86-64, through the `cu12` or `cu13` extra |
+| Linux | x86-64 and aarch64, glibc and musl | x86-64, through the `cu11`, `cu12` or `cu13` extra (`cu11` for an NVIDIA driver older than CUDA 12 needs, with torch's cu118 build) |
 | macOS | Apple silicon and Intel | none |
 | Windows | x86-64 | none |
 

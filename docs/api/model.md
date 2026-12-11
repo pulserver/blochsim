@@ -95,7 +95,7 @@ The same basis serves the estimators on {doc}`estimators`.
 
 {func}`cuda_available` says whether a call large enough to repay a launch runs
 on the CUDA devices torch sees: it does only where the GPU kernels for torch's
-CUDA major version are installed (`blochsim[cu12]` or `blochsim[cu13]`), and
+CUDA major version are installed (`blochsim[cu11]`, `blochsim[cu12]` or `blochsim[cu13]`), and
 stays on the host otherwise. See {doc}`../explanations/execution`.
 
 | Object | Description |
