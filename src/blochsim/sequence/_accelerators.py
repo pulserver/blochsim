@@ -751,8 +751,20 @@ def simulate_native(
     pools: int = 0,
     extra_pools: tuple[torch.Tensor, ...] | None = None,
     receiver: complex = 1.0,
-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor] | None:
+    initial_state: torch.Tensor | None = None,
+    keep_state: bool = False,
+) -> tuple[torch.Tensor, ...] | None:
     """Run a fused CPU/CUDA state machine with explicit AD rules.
+
+    Returns the signal and its four label tensors, then the configuration
+    states the run ended in -- ``(trains, voxels, 3, nstates)`` complex, F+,
+    F- and Z per unit proton density -- or ``None`` unless ``keep_state``.
+
+    ``initial_state`` is a state of that shape to start every (train, voxel)
+    from instead of equilibrium; a state of one train starts every train. A
+    run that carries a state plays on the single-pool complex kernel with the
+    off-resonance in the states, and has no derivative. A shaped pulse turns
+    it through its table at one slice position.
 
     ``features`` names the terms the tissue gives anything to do, and the
     kernels carry those and no others. ``None`` leaves every term in.
@@ -786,6 +798,17 @@ def simulate_native(
     device = prepared_tissue[0].device
     if device.type not in {"cpu", "cuda"} or not _backend_available(device):
         return None
+    carrying = initial_state is not None or keep_state
+    if carrying:
+        _carries_a_state(
+            prepared_tissue,
+            slice_profile=slice_profile,
+            lineshape=lineshape,
+            exchanging=exchanging,
+            transmit=transmit,
+            r2_prime_hz=r2_prime_hz,
+            initial_state=initial_state,
+        )
 
     asked = slice_profile if slice_profile is not None else ExactSliceProfile(points=1)
     shapes = (
@@ -817,7 +840,14 @@ def simulate_native(
     # voxel's off-resonance, inside the kernels, so with one the off-resonance
     # stays in the states and only the spread is applied to the samples.
     turning = lineshape is None
-    dephasing = _analytic_dephasing(packed, tissue, r2_prime_hz, output_shape, turning)
+    # A carried state is the magnetization itself, so the off-resonance stays
+    # in it rather than being applied to the samples from the time each has
+    # gone unrefocused -- a time the continued run cannot see the start of.
+    dephasing = (
+        None
+        if carrying
+        else _analytic_dephasing(packed, tissue, r2_prime_hz, output_shape, turning)
+    )
     if dephasing is not None and turning:
         # Held out of the states rather than zeroed in place: the kernels then
         # carry no off-resonance term and produce no derivative along one, and
@@ -880,6 +910,39 @@ def simulate_native(
             lineshape_origins_hz * repetitions, dtype=torch.float32, device=device
         )
     threads = int(os.environ.get("BLOCHSIM_NUM_THREADS", str(torch.get_num_threads())))
+    if carrying:
+        signal, state = _carried_run(
+            tissue,
+            (
+                packed.duration,
+                packed.kind,
+                packed.flip,
+                packed.phase,
+                packed.action,
+                packed.output_index,
+                packed.shim_index,
+                packed.saturation,
+                frequency_hz,
+            ),
+            nstates,
+            packed.output_count,
+            threads,
+            geometry=geometry_of(description),
+            features=features,
+            factor=_sample_factor(samples, receiver, packed.output_count, device),
+            profile=table,
+            initial_state=initial_state,
+            keep_state=keep_state,
+        )
+        leading = (packed.train_count,) if packed.is_batched else ()
+        return (
+            signal.reshape(*leading, *output_shape, packed.output_count),
+            packed.time_us,
+            packed.event_index,
+            packed.repetition,
+            packed.echo,
+            state,
+        )
     signal = _NativeEpg.apply(
         *tissue,
         packed.duration,
@@ -919,10 +982,145 @@ def simulate_native(
         packed.event_index,
         packed.repetition,
         packed.echo,
+        None,
     )
 
 
 # %% private module subroutines
+
+
+#: Floats per configuration order of a carried state: F+, F- and Z, each a
+#: real plane and an imaginary one.
+_STATE_PLANES = 6
+
+
+def _carries_a_state(
+    tissue: tuple[torch.Tensor, ...],
+    *,
+    slice_profile: Any,
+    lineshape: Any,
+    exchanging: bool,
+    transmit: Any,
+    r2_prime_hz: torch.Tensor | None,
+    initial_state: torch.Tensor | None,
+) -> None:
+    """Refuse a run whose state the single-pool complex kernel does not hold.
+
+    A state holds one slice position per voxel, so a shaped pulse is turned
+    through its table at one position.
+
+    Raises
+    ------
+        ValueError: if the tissue carries a second pool or a field spread, or
+            the sequence a slice profile of several positions or a per-voxel
+            transmit pulse.
+        RuntimeError: if anything the run reads carries a derivative.
+    """
+    refused = (
+        ("a second pool", lineshape is not None or bool(exchanging)),
+        (
+            "a slice profile of several positions",
+            slice_profile is not None and slice_profile.positions().numel() > 1,
+        ),
+        ("a pulse driven per voxel", transmit is not None),
+        (
+            "a field spread (t2_prime_ms)",
+            r2_prime_hz is not None and _applies(r2_prime_hz),
+        ),
+    )
+    for what, present in refused:
+        if present:
+            raise ValueError(
+                f"a carried state holds the single-pool configuration orders "
+                f"only, and this run has {what}"
+            )
+    if torch.is_grad_enabled() and any(
+        value is not None and value.requires_grad for value in (*tissue, initial_state)
+    ):
+        raise RuntimeError(
+            "a run that starts from or keeps a state has no derivative: the "
+            "native backward replays the run from equilibrium. Differentiate "
+            "the whole sequence in one run"
+        )
+
+
+def _carried_run(
+    tissue: tuple[torch.Tensor, ...],
+    events: tuple[torch.Tensor, ...],
+    state_count: int,
+    output_count: int,
+    threads: int,
+    *,
+    geometry: Geometry,
+    features: frozenset[str] | None,
+    factor: torch.Tensor | None,
+    profile: SliceTables | None,
+    initial_state: torch.Tensor | None,
+    keep_state: bool,
+) -> tuple[torch.Tensor, torch.Tensor | None]:
+    """Run the single-pool complex kernel from a state, and keep the one it ends in.
+
+    Returns the signal, ``(trains * voxels, samples)``, and the final state,
+    ``(trains, voxels, 3, nstates)`` complex, or ``None`` unless asked.
+    ``profile`` is the table the shaped pulses turn through, at one slice
+    position.
+
+    Raises
+    ------
+        ValueError: if the initial state's shape is not this run's.
+        RuntimeError: if an event the run plays carries a derivative.
+    """
+    if torch.is_grad_enabled() and any(value.requires_grad for value in events):
+        raise RuntimeError(
+            "a run that starts from or keeps a state has no derivative: the "
+            "native backward replays the run from equilibrium. Differentiate "
+            "the whole sequence in one run"
+        )
+    trains = _train_count(events)
+    voxels = int(tissue[0].numel())
+    device = tissue[0].device
+    shape = (trains, voxels, 3, state_count)
+    initial = None
+    if initial_state is not None:
+        if (
+            initial_state.ndim != 4
+            or initial_state.shape[1:] != shape[1:]
+            or (initial_state.shape[0] not in {1, trains})
+        ):
+            raise ValueError(
+                f"the initial state is {tuple(initial_state.shape)} and this run "
+                f"carries {shape}: (trains or 1, voxels, 3, nstates)"
+            )
+        planes = torch.view_as_real(
+            initial_state.to(device=device, dtype=torch.complex64)
+        )
+        # (trains, voxels, 3, nstates, 2) -> (trains, voxels, 3, 2, nstates)
+        initial = planes.movedim(-1, -2).expand(trains, -1, -1, -1, -1).contiguous()
+    final = (
+        torch.empty(
+            (trains, voxels, 3, 2, state_count), dtype=torch.float32, device=device
+        )
+        if keep_state
+        else None
+    )
+    with torch.no_grad():
+        signal = _run_packed(
+            tissue,
+            events,
+            state_count,
+            output_count,
+            threads,
+            0,
+            geometry=geometry,
+            profile=profile,
+            features=features,
+            factor=factor,
+            initial_state=initial,
+            final_state=final,
+        )
+    if final is None:
+        return signal, None
+    return signal, torch.view_as_complex(final.movedim(-2, -1).contiguous())
 
 
 #: How far past the largest nominal flip a table sized to the sequence
@@ -3076,6 +3274,7 @@ def _in_chunks(
     dynamic: Any = None,
     dynamic_direction: Any = None,
     pools: PoolTables | None = None,
+    state: torch.Tensor | None = None,
     run: Callable[..., Sequence[torch.Tensor]],
     axes: Callable[[int, torch.Tensor, int], int | None],
 ) -> tuple[torch.Tensor, ...]:
@@ -3084,9 +3283,10 @@ def _in_chunks(
     ``run`` is called once per chunk with that chunk's inputs on its device,
     as ``run(device, tissue, events, seeds, event_seeds, cotangent, profile=,
     lineshape=, dynamic=, dynamic_direction=, pools=)``, and returns the
-    chunk's answers. ``axes(position, answer, width)`` names the voxel axis of
-    an answer from a chunk ``width`` voxels wide, or ``None`` for one every
-    chunk adds to.
+    chunk's answers; ``state=`` joins them when a carried state is given, cut
+    along its second axis. ``axes(position, answer, width)`` names the voxel
+    axis of an answer from a chunk ``width`` voxels wide, or ``None`` for one
+    every chunk adds to.
     """
     voxels = int(tissue[0].numel())
     home = tissue[0].device
@@ -3171,6 +3371,7 @@ def _in_chunks(
                 else cut(dynamic_direction, 1, begin, end, device)
             ),
             pools=piece_pools,
+            **({} if state is None else {"state": cut(state, 1, begin, end, device)}),
         )
 
     return in_chunks(
@@ -3258,11 +3459,18 @@ def _run_packed(
     features: frozenset[str] | None = None,
     pools: PoolTables | None = None,
     factor: torch.Tensor | None = None,
+    initial_state: torch.Tensor | None = None,
+    final_state: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """Run the forward state machine.
 
     ``real_axis`` selects the real-subspace kernel. Leave it ``None`` and the
     verdict is worked out here; pass a value to overrule that.
+
+    ``initial_state`` and ``final_state`` are the flat state buffers of a
+    continued run, read before the first event and written after the last;
+    see :func:`simulate_native`. Their voxel axis is the second, and a run cut
+    into chunks of voxels cuts them with the tissue.
 
     ``profile`` is the transition table a shaped pulse turns through, if the
     sequence has one. Voxels are spread over its slice positions voxel-major,
@@ -3303,9 +3511,28 @@ def _run_packed(
         real_axis,
         _extra_bytes(dynamic, pools, _train_count(events), tissue[0].numel()),
     )
+    carried = initial_state is not None or final_state is not None
     if choice is not None:
 
-        def run(device: torch.device, **piece: Any) -> tuple[torch.Tensor]:
+        def run(device: torch.device, **piece: Any) -> tuple[torch.Tensor, ...]:
+            # A chunk keeps its own part of the final state, which is written
+            # into its place with the signal.
+            kept = (
+                ()
+                if final_state is None
+                else (
+                    torch.empty(
+                        (
+                            final_state.shape[0],
+                            piece["tissue"][0].numel(),
+                            *final_state.shape[2:],
+                        ),
+                        dtype=final_state.dtype,
+                        device=device,
+                    ),
+                )
+            )
+            started = piece.get("state")
             if not _on_card(device):
                 return (
                     _run_packed(
@@ -3323,7 +3550,10 @@ def _run_packed(
                         features=features,
                         pools=piece["pools"],
                         factor=_on(factor, device),
+                        initial_state=started,
+                        final_state=kept[0] if kept else None,
                     ),
+                    *kept,
                 )
             from ._epg_gpu import simulate
 
@@ -3342,10 +3572,13 @@ def _run_packed(
                     features=features,
                     pools=piece["pools"],
                     factor=_on(factor, device),
+                    initial_state=started,
+                    final_state=kept[0] if kept else None,
                 ),
+                *kept,
             )
 
-        return _in_chunks(
+        answers = _in_chunks(
             choice,
             tissue,
             events,
@@ -3353,13 +3586,24 @@ def _run_packed(
             lineshape=lineshape,
             dynamic=dynamic,
             pools=pools,
+            state=initial_state,
             run=run,
-            axes=lambda _position, answer, _width: answer.ndim - 2,
-        )[0]
+            axes=lambda position, answer, _width: (
+                answer.ndim - 2 if position == 0 else 1
+            ),
+        )
+        if final_state is not None:
+            final_state.copy_(answers[1])
+        return answers[0]
     if tissue[0].device.type == "cuda":
         from ._epg_gpu import simulate
 
         shards = _shard_bounds(_train_count(events))
+        if shards and carried:
+            raise ValueError(
+                "a carried state is not sharded across devices: run a continued "
+                "simulation outside distribute()"
+            )
         if shards:
             _carries_the_pair(dynamic, "sharded")
             _carries_the_pools(pools, "sharded")
@@ -3399,6 +3643,8 @@ def _run_packed(
             features=features,
             pools=pools,
             factor=factor,
+            initial_state=initial_state,
+            final_state=final_state,
         )
     from blochsim import _epg_cpu
 
@@ -3442,6 +3688,8 @@ def _run_packed(
         _pool_kind(lineshape, exchanging),
         feature_mask(features, geometry),
         *_pool_counts(pools),
+        0 if initial_state is None else initial_state.data_ptr(),
+        0 if final_state is None else final_state.data_ptr(),
     )
     signal = torch.complex(output_real, output_imag)
     return signal if factor is None else signal * factor

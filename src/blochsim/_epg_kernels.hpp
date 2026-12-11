@@ -6436,7 +6436,7 @@ BSK_HD auto _washout(const T0& rate, const T1& dt) {
     return (1.0f - bsk::minimum((rate * dt), 1.0f));
 }
 
-BSK_HD void _epg_kernel(float* t1, float* t2, float* m0, float* b1, float* b1_phase, float* b0, float* inversion_efficiency, float* diffusion, float* velocity, float* bound_fraction, float* bound_exchange, float* t1_bound, float* pool_b_fraction, float* pool_b_exchange, float* t1_pool_b, float* t2_pool_b, float* pool_b_shift, float* duration, std::int32_t* kind, float* flip, float* phase, float* phase_cos, float* phase_sin, std::uint8_t* action, std::int32_t* output_index, std::int32_t* shim_index, float* saturation, float* rf_frequency, float* profile, std::int32_t* profile_index, float* lineshape, float* pairs, std::int32_t* pair_index, std::int32_t* duration_row, float* pool_table, float* output_real, float* output_imag, bsk::index_t atom_count, bsk::index_t train_count, bsk::index_t event_count, bsk::index_t output_count, float flow_scale, float washout_scale, float profile_step, float lineshape_step, bsk::index_t state_count, bsk::index_t single_train, bsk::index_t atom_stride, bsk::index_t shim_rows, bsk::index_t shimmed, bsk::index_t locations, bsk::index_t profiled, bsk::index_t profile_bins, bsk::index_t dynamic, bsk::index_t broadened, bsk::index_t lineshape_bins, bsk::index_t pools, bsk::index_t narrow, bsk::index_t tabulated, bsk::index_t off_axis, bsk::index_t moving, bsk::index_t diffusing, bsk::index_t transmit, bsk::index_t density, bsk::index_t inverting, bsk::index_t block_states, bsk::index_t problems) {
+BSK_HD void _epg_kernel(float* t1, float* t2, float* m0, float* b1, float* b1_phase, float* b0, float* inversion_efficiency, float* diffusion, float* velocity, float* bound_fraction, float* bound_exchange, float* t1_bound, float* pool_b_fraction, float* pool_b_exchange, float* t1_pool_b, float* t2_pool_b, float* pool_b_shift, float* duration, std::int32_t* kind, float* flip, float* phase, float* phase_cos, float* phase_sin, std::uint8_t* action, std::int32_t* output_index, std::int32_t* shim_index, float* saturation, float* rf_frequency, float* profile, std::int32_t* profile_index, float* lineshape, float* pairs, std::int32_t* pair_index, std::int32_t* duration_row, float* pool_table, float* output_real, float* output_imag, bsk::index_t atom_count, bsk::index_t train_count, bsk::index_t event_count, bsk::index_t output_count, float flow_scale, float washout_scale, float profile_step, float lineshape_step, bsk::index_t state_count, bsk::index_t single_train, bsk::index_t atom_stride, bsk::index_t shim_rows, bsk::index_t shimmed, bsk::index_t locations, bsk::index_t profiled, bsk::index_t profile_bins, bsk::index_t dynamic, bsk::index_t broadened, bsk::index_t lineshape_bins, bsk::index_t pools, bsk::index_t narrow, bsk::index_t tabulated, bsk::index_t off_axis, bsk::index_t moving, bsk::index_t diffusing, bsk::index_t transmit, bsk::index_t density, bsk::index_t inverting, bsk::index_t block_states, bsk::index_t problems, float* initial_state, float* final_state, bsk::index_t continuing, bsk::index_t keeping) {
     bsk::V<float, 2> atom_b0{};
     bsk::V<float, 2> atom_b1{};
     bsk::V<float, 2> atom_b1_phase{};
@@ -6620,6 +6620,18 @@ BSK_HD void _epg_kernel(float* t1, float* t2, float* m0, float* b1, float* b1_ph
         auto atom_velocity = bsk::ld((velocity + scalar_atom), active_atom, 0.0f);
         atom_flow = (atom_velocity * flow_scale);
         atom_washout = (bsk::abs(atom_velocity) * washout_scale);
+    }
+    // A continued run starts from the configuration states a run before it
+    // kept rather than from equilibrium: per problem, F+, F- and Z, each its
+    // real plane then its imaginary one, ``state_count`` floats a plane.
+    auto kept = (bsk::cast<std::int64_t>(problem) * (6 * state_count));
+    if (bsk::truth(continuing)) {
+        fplus_real = bsk::ld(((initial_state + kept) + state), state_mask, 0.0f);
+        fplus_imag = bsk::ld(((initial_state + (kept + state_count)) + state), state_mask, 0.0f);
+        fminus_real = bsk::ld(((initial_state + (kept + (2 * state_count))) + state), state_mask, 0.0f);
+        fminus_imag = bsk::ld(((initial_state + (kept + (3 * state_count))) + state), state_mask, 0.0f);
+        longitudinal_real = bsk::ld(((initial_state + (kept + (4 * state_count))) + state), state_mask, 0.0f);
+        longitudinal_imag = bsk::ld(((initial_state + (kept + (5 * state_count))) + state), state_mask, 0.0f);
     }
     auto order = bsk::cast<float>(state);
     auto event_base = (train * event_count);
@@ -6970,6 +6982,14 @@ BSK_HD void _epg_kernel(float* t1, float* t2, float* m0, float* b1, float* b1_ph
                 bminus_imag = empty;
             }
         }
+    }
+    if (bsk::truth(keeping)) {
+        bsk::st(((final_state + kept) + state), fplus_real, state_mask);
+        bsk::st(((final_state + (kept + state_count)) + state), fplus_imag, state_mask);
+        bsk::st(((final_state + (kept + (2 * state_count))) + state), fminus_real, state_mask);
+        bsk::st(((final_state + (kept + (3 * state_count))) + state), fminus_imag, state_mask);
+        bsk::st(((final_state + (kept + (4 * state_count))) + state), longitudinal_real, state_mask);
+        bsk::st(((final_state + (kept + (5 * state_count))) + state), longitudinal_imag, state_mask);
     }
 }
 
