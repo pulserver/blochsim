@@ -50,7 +50,7 @@ def _installed(name: str) -> str | None:
 def _cuda_module() -> Any:
     """The card's module: the CUDA build for torch's CUDA major version.
 
-    ``blochsim[cu12]`` and ``blochsim[cu13]`` install it as a package of its
+    ``blochsim[cu11]``, ``blochsim[cu12]`` and ``blochsim[cu13]`` install it as a package of its
     own. Where none is installed, a build from source keeps it beside the
     package. A build for another CUDA major version, or from another release,
     is refused by name rather than loaded.

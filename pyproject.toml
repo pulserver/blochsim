@@ -59,8 +59,11 @@ dependencies = [
 [project.optional-dependencies]
 # The GPU kernels, compiled for the CUDA major version torch is built for: a
 # package per major version (src/cuda/), which blochsim loads when torch's
-# matches it. Install the one for the torch beside it -- cu12 with a CUDA 12
-# build of torch, cu13 with a CUDA 13 one.
+# matches it. Install the one for the torch beside it -- cu11 with torch's
+# CUDA 11.8 build, cu12 with a CUDA 12 build, cu13 with a CUDA 13 one.
+cu11 = [
+"blochsim-cuda11; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
 cu12 = [
 "blochsim-cuda12; sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]

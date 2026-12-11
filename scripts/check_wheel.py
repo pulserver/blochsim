@@ -27,7 +27,7 @@ LARGEST_REASONABLE_GPU_BYTES = 96 * 1024 * 1024
 #: The host kernels every wheel carries.
 HOST_KERNELS = {"_epg_cpu", "_perk_cpu", "_spinor_cpu", "_trains_cpu"}
 #: The CUDA major versions a blochsim-cudaNN package is built for.
-CUDA_MAJORS = (12, 13)
+CUDA_MAJORS = (11, 12, 13)
 
 
 def package_directory(name: str) -> pathlib.Path | None:

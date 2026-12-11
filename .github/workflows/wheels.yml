@@ -92,8 +92,9 @@ jobs:
           path: wheelhouse/*.whl
 
   # The GPU kernels are a package of their own per CUDA major version,
-  # blochsim-cuda12 and blochsim-cuda13 (src/cuda/), which blochsim loads when
-  # torch is built for the same major version: `pip install blochsim[cu12]`.
+  # blochsim-cuda11, blochsim-cuda12 and blochsim-cuda13 (src/cuda/), which
+  # blochsim loads when torch is built for the same major version:
+  # `pip install blochsim[cu12]`.
   # Each carries the card's module alone and links the CUDA runtime that
   # torch's CUDA builds bring, and is compiled with the oldest toolkit of its
   # major that torch ships, so it runs against every torch of it.
@@ -107,17 +108,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # CUDA 11.8's nvcc takes GCC 11 at the newest as its host compiler.
+          - cuda: "11"
+            toolkit: "11-8"
+            home: /usr/local/cuda-11.8
+            host: gcc-toolset-11-gcc-c++
+            hostcxx: /opt/rh/gcc-toolset-11/root/usr/bin/g++
+            cudart: libcudart.so.11.0
           # CUDA 12.6's nvcc takes GCC 13 at the newest as its host compiler.
           - cuda: "12"
             toolkit: "12-6"
             home: /usr/local/cuda-12.6
             host: gcc-toolset-13-gcc-c++
             hostcxx: /opt/rh/gcc-toolset-13/root/usr/bin/g++
+            cudart: libcudart.so.12
           - cuda: "13"
             toolkit: "13-0"
             home: /usr/local/cuda-13.0
             host: ""
             hostcxx: ""
+            cudart: libcudart.so.13
     env:
       CUDA_HOME: ${{ matrix.home }}
     steps:
@@ -147,7 +157,7 @@ jobs:
         run: |
           python -m pip install auditwheel
           LD_LIBRARY_PATH=$CUDA_HOME/lib64 python -m auditwheel repair dist/*.whl \
-            -w wheelhouse/ --plat manylinux_2_28_x86_64 --exclude libcudart.so.${{ matrix.cuda }}
+            -w wheelhouse/ --plat manylinux_2_28_x86_64 --exclude ${{ matrix.cudart }}
       # The card's module and the package around it, and nothing vendored.
       # PyPI takes a file of 100 MB at most unless a project is granted more.
       - name: Inspect the CUDA wheel
@@ -178,9 +188,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cuda: ["12", "13"]
+        cuda: ["11", "12", "13"]
         python: ["3.10", "3.14"]
+        exclude:
+          # torch's last cu118 build, 2.7, has no wheel for 3.14.
+          - cuda: "11"
+            python: "3.14"
         include:
+          - cuda: "11"
+            python: "3.13"
+            torch: cu118
+          - cuda: "11"
+            torch: cu118
           - cuda: "12"
             torch: cu126
           - cuda: "13"
@@ -225,7 +244,7 @@ jobs:
   # PyPI hands a trusted publisher a token for one project, the one whose
   # publisher matches the job's repository, workflow and environment, so each
   # project is published from an environment of its own: pypi for blochsim,
-  # pypi-cuda12 and pypi-cuda13 for the CUDA builds. The CUDA builds pin the
+  # pypi-cuda11, pypi-cuda12 and pypi-cuda13 for the CUDA builds. The CUDA builds pin the
   # blochsim they were built with, so they follow it.
   publish:
     name: Publish to PyPI
@@ -254,7 +273,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        cuda: ["12", "13"]
+        cuda: ["11", "12", "13"]
     environment:
       name: pypi-cuda${{ matrix.cuda }}
       url: https://pypi.org/p/blochsim-cuda${{ matrix.cuda }}
