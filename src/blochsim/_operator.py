@@ -174,7 +174,8 @@ class ModelOperator(torch.nn.Module):
         Returns
         -------
         torch.Tensor
-            ``(*shape, channels)``.
+            ``(*shape, channels)``, on the device of the first tensor among
+            ``values``, the host when none is one.
 
         Raises
         ------
@@ -185,13 +186,18 @@ class ModelOperator(torch.nn.Module):
         stray = set(values) - set(self.unknown) - {"amplitude"}
         if stray:
             raise ValueError(f"{sorted(stray)} is not a channel of this operator")
+        device = next(
+            (value.device for value in values.values() if torch.is_tensor(value)), None
+        )
         columns = []
         for name in self.unknown:
             low, high = bound_of(self.bounds, name)
             if name in values:
-                start = torch.as_tensor(values[name], dtype=torch.float32)
+                start = torch.as_tensor(
+                    values[name], dtype=torch.float32, device=device
+                )
             elif low is not None and high is not None:
-                start = torch.tensor(0.5 * (low + high))
+                start = torch.tensor(0.5 * (low + high), device=device)
             else:
                 raise ValueError(
                     f"{name} has no two-sided bound, so give it a starting value"
@@ -207,11 +213,13 @@ class ModelOperator(torch.nn.Module):
                 )
             columns.append(start)
         natural = torch.stack(columns, dim=-1)
-        scale = torch.tensor(self.scale)
+        scale = torch.tensor(self.scale, device=natural.device)
         free = to_free(natural, self.bounds, self.unknown) / scale
         if not self.amplitude:
             return free
-        start = torch.as_tensor(values.get("amplitude", 1.0 + 0.0j))
+        start = torch.as_tensor(
+            values.get("amplitude", 1.0 + 0.0j), device=natural.device
+        )
         start = torch.broadcast_to(start, tuple(shape)).to(torch.complex64)
         return torch.cat((free, start.real[..., None], start.imag[..., None]), dim=-1)
 
