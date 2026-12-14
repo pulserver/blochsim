@@ -80,6 +80,12 @@ def test_a_starting_point_follows_the_device_of_its_values(operator, target) -> 
     torch.testing.assert_close(operator.split(start.cpu())["T2"], t2.cpu())
 
 
+def test_an_unknown_without_a_value_starts_at_the_middle_of_its_bound(operator) -> None:
+    start = operator.initial((3,))
+
+    torch.testing.assert_close(operator.split(start)["T2"], torch.full((3,), 155.0))
+
+
 def test_a_starting_point_with_no_middle_must_be_given() -> None:
     """Half a bound has no midpoint to fall back to, so it says so."""
     operator = ModelOperator(
