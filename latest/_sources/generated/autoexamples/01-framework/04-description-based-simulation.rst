@@ -203,6 +203,7 @@ pypulseq. The file below is a short FSE:
 
  .. code-block:: none
 
+    calculate_kspace: the tuple return value is deprecated and will be replaced by a dict in a future release. Call calculate_kspace(..., output_as_dict=True) to opt in to the new output now.
     8 echoes, 6.3 ms apart
 
 
@@ -234,7 +235,7 @@ What this lesson did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.995 seconds)
+   **Total running time of the script:** (0 minutes 0.584 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_04-description-based-simulation.py:
