@@ -2,7 +2,41 @@
 
 A sequence written elsewhere is simulated from its Pulseq file or from the
 stream a scanner sends during the acquisition, without restating its
-parameters.
+parameters. For the signal, a sequence reduces to a timeline of RF pulses, ADC
+windows and waits, each with a timestamp. That timeline is the *description*.
+
+## Sequence descriptions
+
+A description lists, in time order:
+
+- **RF events.** Each carries an amplitude in Hz, a phase in rad, a frequency offset in Hz, an RF use (excitation, refocusing, inversion, saturation, preparation or other) and a reference to a shape.
+- **ADC events.** Each carries the samples of one readout, a role and an echo flag.
+- **Waits.** The time between events, during which relaxation, off-resonance and gradients act.
+
+Gradient waveforms are not part of it. A gradient matters to the signal only
+through the dephasing it winds, so the description records timing and the
+handlers decide what each event dephases ({doc}`signal-model`). A Pulseq file
+supplies the events block by block; a scanner stream supplies them as the
+sequence plays. Both yield the same description, so the same handlers play
+either.
+
+## Worked example: a hard pulse and a readout
+
+A block holds a rectangular RF pulse of amplitude 250 Hz and duration 1 ms,
+tagged as an excitation, followed by a block with an ADC of 64 samples 5 ms later.
+The pulse is an RF event whose flip angle is the amplitude times the integral
+of its envelope:
+
+$$
+\alpha = 2\pi \, |a| \int_0^{\tau} e(t)\,\mathrm{d}t = 2\pi \times 250\ \text{Hz} \times 1\ \text{ms} = \frac{\pi}{2},
+$$
+
+where $a$ is the event amplitude in Hz, $e(t)$ the envelope, equal to one for a
+rectangle, and $\tau$ the pulse duration. The excitation handler plays a 90°
+pulse. The ADC block is an ADC event, played by the readout handler. The 4 ms
+between the end of the pulse and the readout is a wait, played by the delay
+handler with a duration of 4 ms. Timestamps are stored in microseconds and
+converted to seconds and radians at the handlers.
 
 ## Description reading
 

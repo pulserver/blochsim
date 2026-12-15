@@ -42,6 +42,27 @@ machine that built this page; the ratios depend on the schedule and the
 hardware.
 ```
 
+### Worked example: a transverse decay
+
+Take $s(T_2) = e^{-\mathrm{TE}/T_2}$. Forward mode carries a dual number, a value
+and its derivative along one direction, through each operation. Seed $T_2$ with
+derivative one, $T_2 + \varepsilon$ with $\varepsilon^2 = 0$. Then
+
+$$
+-\frac{\mathrm{TE}}{T_2 + \varepsilon} = -\frac{\mathrm{TE}}{T_2} + \varepsilon\,\frac{\mathrm{TE}}{T_2^2},
+\qquad
+s = e^{-\mathrm{TE}/T_2}\left(1 + \varepsilon\,\frac{\mathrm{TE}}{T_2^2}\right),
+$$
+
+and the coefficient of $\varepsilon$ is $\partial s / \partial T_2 = (\mathrm{TE}/T_2^2)\, e^{-\mathrm{TE}/T_2}$. For
+$\mathrm{TE} = T_2 = 80$ ms this is $e^{-1}/80 = 0.0046$ per ms.
+
+Reverse mode computes the same number for a cost. With $L = (s - s_0)^2$, where $s_0$
+is a target signal, the backward pass starts at $\partial L / \partial s = 2(s - s_0)$ and
+multiplies by $\partial s / \partial T_2$ on the way back. One backward pass gives the
+derivative with respect to every input at once, which is why it serves the
+many parameters of a sequence.
+
 ### Forward-mode tissue derivatives
 
 Voxels are independent, so a tangent of ones along one property gives that

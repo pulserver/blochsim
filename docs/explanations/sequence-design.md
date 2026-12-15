@@ -27,6 +27,23 @@ spread function of an echo train. Either way the cost is a function of the
 simulated signal, so a design needs no more than a simulator and the limits
 the parameters must respect.
 
+## Worked example: the Ernst angle
+
+The spoiled gradient echo signal is
+
+$$
+s(\alpha) = M_0\, \frac{(1 - E_1)\sin\alpha}{1 - E_1\cos\alpha}, \qquad E_1 = e^{-T_R/T_1},
+$$
+
+where $\alpha$ is the flip angle, $T_R$ the repetition time and $T_1$ the longitudinal
+relaxation time, both in ms. The cost $-s(\alpha)$ is minimal where its derivative
+vanishes, at $\cos\alpha = E_1$, the Ernst angle. For $T_R = T_1 \ln 2$, $E_1 = 0.5$ and
+the optimum is $\alpha = 60°$. A design starting from 10° descends the
+gradient of $-s$ and converges to it, which checks the optimizer against a
+closed form. The same loop designs parameters with no
+closed form, such as 120 refocusing angles of an echo train, because the
+gradient comes from the simulator and not from a formula.
+
 ## Cost, limits and result
 
 ```{figure} /generated/figures/sequence_design.png

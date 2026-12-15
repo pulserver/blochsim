@@ -35,6 +35,36 @@ The handlers supply what the file leaves out: whether a readout is followed by
 a spoiler, a rewinder or nothing. The same handlers therefore play a layout
 written in Python and a description read from elsewhere.
 
+## Worked example: saturation recovery
+
+A saturation pulse sets the longitudinal magnetization to zero, the voxel
+recovers for a time $T_S$, and an excitation of flip angle $\alpha$ reads it. With
+perfect spoiling, the signal at each $T_S$ is
+
+$$
+s(T_S) = M_0 \left(1 - e^{-T_S/T_1}\right) \sin\alpha ,
+$$
+
+where $M_0$ is the equilibrium magnetization (the unit of the signal), $T_S$ the
+recovery time in ms, $T_1$ the longitudinal relaxation time in ms and $\alpha$ the
+flip angle in rad. For $T_1 = 830$ ms, $\alpha = 10°$ and $T_S = 400$ ms the
+factor is $(1 - e^{-0.482}) \sin 10° = 0.383 \times 0.174 = 0.067$.
+
+As a signal model, the sequence is three handlers and a layout. The saturation
+handler plays a 90° pulse and a spoiler, the delay handler lets the voxel
+recover for $T_S$, and the excitation and readout handlers play $\alpha$ and
+record. The layout lists, for each $T_S$, saturation, delay, excitation and
+readout. The simulator plays these events in order on the state of the voxel
+({doc}`epg`) and returns one sample per readout; its magnitude agrees with $s(T_S)$ to
+float32 round-off, and its phase is the transverse phase left by the excitation.
+
+## Conventions
+
+- Sequence parameters are in ms and degrees; the layout converts to s and rad.
+- The signal is in units of $M_0$, with one row per voxel and one column per readout.
+- Tissue properties are scalars (one voxel) or tensors (a map); every voxel is simulated at once.
+- Naming a tissue property in a call turns its physics on; a property left out costs nothing.
+
 ## Signal model construction
 
 ```{figure} /generated/figures/signal_model.png

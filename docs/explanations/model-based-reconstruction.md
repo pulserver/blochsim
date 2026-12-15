@@ -27,6 +27,25 @@ problem is linear. Otherwise $M$ is kept as it is and the problem is solved
 by Gauss-Newton: at each step $F(\theta)$ is linearized with the Jacobian of
 $M$, the damped linear problem is solved, and the maps are updated.
 
+## Worked example: one voxel, three contrasts
+
+Take one voxel, full sampling ($P$ and $\mathcal{F}$ identity, one coil) and a signal
+model with known shape $m = (1, 0.5, 0.25)$ across three contrasts, so the only
+unknown is $M_0$. The forward operator is $y = M_0\, m$. With the measurement
+$y = (2.1, 0.9, 0.55)$, the least-squares map is
+
+$$
+\hat M_0 = \frac{m^\mathsf{H} y}{m^\mathsf{H} m} = \frac{2.1 + 0.45 + 0.1375}{1 + 0.25 + 0.0625} = 2.05,
+$$
+
+where $m^\mathsf{H}$ is the conjugate transpose. One unknown replaces three
+contrast values. With undersampling, $P$ removes samples from each contrast
+but the one unknown is still determined by the remaining ones, whereas an
+image per contrast would not be. When the model has several parameters,
+$m$ becomes the Jacobian $J$ and the same normal equations
+$(J^\mathsf{H} J + \lambda I)\,\delta = J^\mathsf{H} r$ give each Gauss-Newton step $\delta$, where
+$r$ is the residual in k-space and $\lambda$ the damping.
+
 ## Forward operator and routes
 
 ```{figure} /generated/figures/model_based_reconstruction.png

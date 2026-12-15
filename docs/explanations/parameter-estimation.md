@@ -27,6 +27,29 @@ The choice trades accuracy against cost: a grid grows with the product of the
 parameter ranges, a fit grows by one Jacobian column per parameter, and PERK
 depends on how well its prior covers the tissue.
 
+## Worked example: matching one voxel
+
+A dictionary holds two atoms for a two-sample measurement,
+$d_1 = (1, 0.5)$ and $d_2 = (1, 1)$, from two values of the unknown property. The
+measurement is $y = (0.9, 0.6)$. Matching normalizes the atoms and the
+measurement and compares them by inner product:
+
+$$
+\hat d_1 = (0.894, 0.447), \quad \hat d_2 = (0.707, 0.707), \quad \hat y = (0.832, 0.555),
+$$
+
+giving the scores $\hat y \cdot \hat d_1 = 0.992$ and $\hat y \cdot \hat d_2 = 0.980$. The
+voxel takes the property of $d_1$. The scale of the match gives $M_0$:
+
+$$
+\hat M_0 = \frac{\lVert y \rVert \, (\hat y \cdot \hat d_1)}{\lVert d_1 \rVert} = \frac{1.082 \times 0.992}{1.118} = 0.96,
+$$
+
+where $\lVert\cdot\rVert$ is the Euclidean norm; it is the least-squares coefficient
+of $y$ on $d_1$. With more atoms the match is one matrix product per voxel;
+the property is read from the best-scoring row and is limited by the grid
+spacing.
+
 ## Estimators
 
 ```{figure} /generated/figures/parameter_estimation.png

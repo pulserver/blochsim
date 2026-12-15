@@ -17,6 +17,22 @@ copying tensors to a card, and a large one can exceed the card's memory. The
 execution policy chooses between the two from the size of the problem and
 the memory that is free, and cuts what does not fit into chunks.
 
+## Worked example: sizing a chunk
+
+A simulation of $N$ voxels is split over $G$ cards. Each voxel needs $b$ bytes of
+working memory on the card, and a card keeps a reserve $r$ of its free memory
+for other processes. A chunk holds at most
+
+$$
+n = \min\left(\left\lceil \frac{N}{G} \right\rceil,\ \left\lfloor \frac{m - r}{b} \right\rfloor\right)
+$$
+
+voxels, where $m$ is the smallest free memory among the cards, in bytes. When
+$N / G$ fits, every card takes one chunk of an even share. When it does not,
+each card works through its share in chunks of $n$ voxels, one after another,
+and writes each result into place before the next. The number of voxels a call
+can carry is therefore bounded by time, not by memory.
+
 ## Execution policy
 
 ```{figure} /generated/figures/execution_policy.png
