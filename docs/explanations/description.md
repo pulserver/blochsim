@@ -39,6 +39,30 @@ between the end of the pulse and the readout is a wait, played by the delay
 handler with a duration of 4 ms. Timestamps are stored in microseconds and
 converted to seconds and radians at the handlers.
 
+## Descriptions in code
+
+```python
+description = fse.describe(flip=flip, ESP=10.0, TR=3000.0)
+len(description.events), len(description.adc_events)
+
+scanned = FSESimulator.from_pulseq("fse.seq", states=20)
+scanned.simulate(T1=830.0, T2=80.0)
+```
+
+```text
+(25, 8)
+tensor([0.839, 0.776, 0.717, 0.663, 0.613, 0.567, 0.524, 0.484])
+```
+
+- {meth}`~blochsim.Simulator.describe` returns the timeline the simulator
+  plays: every RF pulse, wait and ADC window with its timestamp, and the eight
+  ADC windows that become the eight echoes.
+- {meth}`~blochsim.Simulator.from_pulseq` builds the same simulator from a
+  Pulseq file; flip angles, spacing and repetition time come from the file, so
+  only the tissue is passed.
+- The file of the gallery plays its own refocusing train, so its echoes differ
+  from the 180° train above.
+
 ## Pulseq blocks and events
 
 ```{figure} /generated/figures/sequence_description.png
@@ -74,6 +98,8 @@ magnitude of the event amplitude times the envelope's integral, taken on the
 Timestamps count from the start of the repetition read, not of the scan, so a
 description does not depend on where in the file it was taken. The repetition
 lasts the sum of its block durations.
+
+## Wrapping up
 
 The simulator now returns the echoes of the scan that actually ran. Echoes alone do not give $T_2$, nor say which refocusing angles would measure it best: both need to know how the echoes change when $T_2$ or the angles change ({doc}`derivatives`).
 

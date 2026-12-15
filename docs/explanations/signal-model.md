@@ -137,6 +137,8 @@ plays each refocusing pulse between its crushers, and the readout handler
 records the echo. The layout lists the excitation, then for each echo a
 refocusing pulse and a readout.
 
+## Wrapping up
+
 A signal model states which events the FSE plays and in which order. It does not say what a 126° refocusing pulse does to the magnetization, which is what produces the bright second echo. The extended phase graph computes that ({doc}`epg`).
 
 ```{note}

@@ -57,6 +57,30 @@ voxel at $B_1 = 0.7$ is then matched to an atom that carries the same
 stimulated echoes, so its $T_2$ is read correctly where an exponential fit is
 not.
 
+## Estimation in code
+
+```python
+from blochsim.estimators import DictionaryMatcher
+
+fse = FSESimulator(flip=[180.0] * 8, ESP=10.0, TR=3000.0)
+T2, B1 = torch.meshgrid(
+    torch.linspace(20.0, 200.0, 91), torch.linspace(0.5, 1.2, 15), indexing="ij"
+)
+matcher = DictionaryMatcher(fse).fit(T2=T2.flatten(), B1=B1.flatten(), T1=830.0, M0=1.0)
+matcher(fse.simulate(T1=830.0, T2=80.0, B1=0.7))
+```
+
+```text
+{'T2': tensor(80.), 'B1': tensor(0.7000), 'T1': tensor(830.), 'M0': tensor(1.0000)}
+```
+
+- `fit` simulates the dictionary: one entry per grid point, $T_2$ and $B_1$
+  sampled jointly, $T_1$ held fixed.
+- Calling the matcher on measured echoes returns the grid point of highest
+  normalized correlation, and the scale $M_0$.
+- $B_1$ is estimated beside $T_2$, so the 126° refocusing no longer biases the
+  $T_2$ map.
+
 ## Estimator properties
 
 ```{figure} /generated/figures/parameter_estimation.png
@@ -90,6 +114,8 @@ so its uncertainty includes the bias toward the prior; it holds at the signal
 amplitude it was trained at. It is read against {func}`~blochsim.optim.crlb`,
 the bound for an unbiased estimator. Grid methods raise
 `NotImplementedError` when asked for one.
+
+## Wrapping up
 
 Every estimator here needs one image per echo. An FSE acquired fast leaves each echo undersampled, the echo images alias, and the $T_2$ map inherits the aliasing. The next page fits the map to the k-space instead ({doc}`model-based-reconstruction`).
 

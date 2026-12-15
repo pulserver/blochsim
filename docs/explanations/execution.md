@@ -34,6 +34,24 @@ each card works through its share in chunks of $n$ voxels, one after another,
 and writes each result into place before the next. The number of voxels a call
 can carry is therefore bounded by time, not by memory.
 
+## Execution in code
+
+```python
+T2 = torch.full((100_000,), 80.0)
+signal = fse.simulate(flip=flip, T1=830.0, T2=T2, B1=0.7, execution="cpu")
+signal.shape
+```
+
+```text
+torch.Size([100000, 8])
+```
+
+- A tensor-valued tissue property adds a leading voxel axis; the echo axis
+  stays last.
+- `execution="cpu"` keeps the work on the host threads; the default `"auto"`
+  takes a GPU when {func}`~blochsim.cuda_available` returns `True`.
+- The call is the same for one voxel and for a volume.
+
 ## Execution routes
 
 ```{figure} /generated/figures/execution_policy.png
@@ -72,6 +90,8 @@ rebuild only the durations, flip angles, phases and sample times, from an
 affine map of the arguments; where that map does not hold, the simulator packs
 every call instead. A rebound call agrees with a fresh packing to float32
 round-off, since the same product is formed in a different order.
+
+## Wrapping up
 
 The FSE, with $B_1$ and its derivatives, can now be simulated for a whole volume. Simulation runs from tissue to signal; a measurement runs the other way, from the echoes to a $T_2$ map ({doc}`parameter-estimation`).
 

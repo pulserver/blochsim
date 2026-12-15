@@ -47,6 +47,30 @@ $m$ becomes the Jacobian $J$ and the same normal equations
 $(J^\mathsf{H} J + \lambda I)\,\delta = J^\mathsf{H} r$ give each Gauss-Newton step $\delta$, where
 $r$ is the residual in k-space and $\lambda$ the damping.
 
+## The operator in code
+
+```python
+from blochsim import ModelOperator
+from blochsim.simulators import MultiEchoSimulator
+
+TE = torch.tensor([10.0, 20.0, 40.0, 80.0])  # ms
+operator = ModelOperator(MultiEchoSimulator(TE=TE, T1=1000.0), "T2", bounds={"T2": (10.0, 300.0)})
+maps = operator.initial((64, 64), T2=80.0)
+operator.names, operator.A(maps)[0, 0].abs()
+```
+
+```text
+(('T2', 'amplitude.real', 'amplitude.imag'), tensor([0.8825, 0.7788, 0.6065, 0.3679]))
+```
+
+- The unknowns are stacked on a last channel axis: $T_2$ and the complex
+  amplitude.
+- $T_2$ is stored through a logit onto its bounds, so a solver step can never
+  leave 10 to 300 ms.
+- `A` maps the parameter maps to one image per echo; an encoding operator
+  applied after it gives k-space, and `A_jvp` and `A_vjp` give the products a
+  Gauss-Newton solver needs.
+
 ## Linear and nonlinear routes
 
 ```{figure} /generated/figures/model_based_reconstruction.png
@@ -97,6 +121,8 @@ the three products bartorch's `nlop.ModelOperator` hands to BART, so the loop
 is BART's iteratively regularized Gauss-Newton method. Composing through
 `physics()` instead lets deepinv differentiate the whole chain by autograd,
 which gives up these analytic products.
+
+## Wrapping up
 
 The map is now limited by the noise and by how much each echo says about $T_2$ and $B_1$, which the protocol decides: the refocusing angles and the echo spacing. Choosing them is the last stage ({doc}`sequence-design`).
 

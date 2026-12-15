@@ -64,6 +64,23 @@ multiplies by $\partial s / \partial T_2$ on the way back. One backward pass giv
 derivative with respect to every input at once, which is why it serves the
 many parameters of a sequence.
 
+### Derivatives in code
+
+```python
+signal, dT2 = fse.jacobian("T2", flip=flip, T1=830.0, T2=80.0, B1=0.7)
+dT2.abs()
+```
+
+```text
+tensor([0.0010, 0.0017, 0.0024, 0.0027, 0.0032, 0.0032, 0.0035, 0.0035])
+```
+
+- One call returns the echoes and their derivative with respect to $T_2$, per
+  ms, from the same pass through the kernel.
+- The derivative grows along the train: late echoes say most about $T_2$,
+  early echoes mostly about $M_0$ and $B_1$.
+- Passing several names, such as `("T2", "B1")`, returns one column per name.
+
 ### Forward-mode tissue derivatives
 
 Voxels are independent, so a tangent of ones along one property gives that
@@ -98,6 +115,8 @@ and $\sigma^2$ the noise variance of each channel, in the squared unit of the
 signal. {func}`~blochsim.optim.crlb` returns the diagonal of $F^{-1}$. A design that minimizes a bound therefore differentiates a Jacobian
 with respect to the sequence: forward mode inside reverse mode, both in the
 kernels.
+
+## Wrapping up
 
 The Jacobian of one voxel takes one pass per tissue property. A $T_2$ map needs it, or the signal, for every voxel of a brain, and a dictionary or a reconstruction needs it at every step; one voxel at a time is too slow ({doc}`execution`).
 

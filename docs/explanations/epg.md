@@ -261,6 +261,27 @@ Right, the largest error against a 60-order reference, which falls
 geometrically with the number of orders.
 ```
 
+## Truncation in code
+
+```python
+for states in (2, 4, 16):
+    fse = FSESimulator(ESP=10.0, TR=3000.0, states=states)
+    print(states, fse.simulate(flip=flip, T1=830.0, T2=80.0, B1=0.7).abs())
+```
+
+```text
+ 2: 0.606 0.671 0.500 0.525 0.409 0.412 0.333 0.325
+ 4: 0.609 0.675 0.523 0.501 0.441 0.395 0.340 0.334
+16: 0.608 0.673 0.522 0.500 0.441 0.391 0.346 0.321
+```
+
+- `states` is the number of dephasing orders $k$ kept; higher orders are
+  dropped after every gradient.
+- Two states hold the first two echoes but miss the pathways that refocus from
+  the third echo on.
+- Four states are close; sixteen reproduce the train of the previous page,
+  which the default of ten already does at this echo count.
+
 ## Sequences as operator chains
 
 A sequence is a list of events. Each event applies one of the operators above to every voxel: an excitation or refocusing pulse is $\mathbf{T}$, an unbalanced gradient is a shift by one order, a wait is relaxation and, with $B_0$ or $T_2^\prime$ declared, precession, and a readout records $\tilde F^{+}(0)$ and then applies its own dephasing. The simulators blochsim ships and custom signal models ({doc}`signal-model`) differ only in which events they list and with which handler each is played; the states, the operators and the kernels are the same. Because every operator is linear in the states and differentiable in its arguments, the derivative of the signal with respect to the tissue or to the sequence is available from the same pass ({doc}`derivatives`).
@@ -293,6 +314,8 @@ precesses the states interval by interval and $T_2'$ is refused.
 
 The formalism follows Hennig[^1] and Weigel[^2], the second pools Malik et
 al.[^3]
+
+## Wrapping up
 
 The EPG reproduces the real FSE train, stimulated echoes included, but only for a sequence written as a layout in Python. The scan that runs on the scanner is a Pulseq file, with its own timings and pulse shapes; restating it by hand invites mismatch. The next page reads the file itself ({doc}`description`).
 

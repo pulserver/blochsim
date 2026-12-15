@@ -45,6 +45,32 @@ closed form. The same loop designs parameters with no
 closed form, such as 120 refocusing angles of an echo train, because the
 gradient comes from the simulator and not from a formula.
 
+## Design in code
+
+```python
+import math
+from blochsim.optim import Bounded, SequenceDesign
+from blochsim.simulators import SPGRSimulator
+
+spgr = SPGRSimulator(TR=830.0 * math.log(2), TE=2.0)  # TR = T1 ln 2
+
+def cost(flip):
+    return -spgr.simulate(flip=flip, T1=830.0, T2star=40.0).abs().sum()
+
+result = SequenceDesign(cost, flip=Bounded(torch.tensor([10.0]), 1.0, 90.0)).minimize(iterations=300)
+result.parameters["flip"]
+```
+
+```text
+tensor([60.])
+```
+
+- The cost is any differentiable function of the sequence parameters; here it
+  is the negative signal of a spoiled gradient echo.
+- `Bounded` keeps the flip angle between 1° and 90° while Adam steps on it.
+- The result is the Ernst angle, $\arccos(e^{-\mathrm{TR}/T_1}) = 60°$ for
+  $\mathrm{TR} = T_1 \ln 2$.
+
 ## Cost functions and limits
 
 ```{figure} /generated/figures/sequence_design.png
@@ -86,6 +112,8 @@ be written as a function of three control angles and designed over those.
 `SequenceOptimization`: `parameters`, a dictionary of detached values inside
 their limits, and `loss`, the cost at every step, from which convergence is
 read.
+
+## Wrapping up
 
 The FSE has now been modelled, computed with its stimulated echoes, read from its file, differentiated, run over a volume, inverted into a $T_2$ map from images and from k-space, and its refocusing train designed. Every stage uses the same signal model.
 
