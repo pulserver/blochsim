@@ -4,10 +4,10 @@ T1 mapping sequences
 ====================
 
 You simulate the inversion-recovery family that T1 is measured with:
-inversion recovery, Look-Locker, MOLLI, MPRAGE and MPnRAGE, and the
-double-angle B1 map a variable flip angle method needs. Two of them are
-checked against each other: the Look-Locker closed form and an EPG spoiled
-gradient echo train behind the same inversion.
+inversion recovery, Look-Locker, MOLLI, MPRAGE, MPnRAGE and IR-TrueFISP, and
+the double-angle B1 map a variable flip angle method needs. Two closed forms
+are checked against the EPG trains they describe: Look-Locker against a
+spoiled gradient echo train, and IR-TrueFISP against a balanced one.
 
 **Learning objectives**
 
@@ -180,6 +180,30 @@ mpnrage = MPnRAGESimulator(nshots=500, flip=5.0, TR=7.0).simulate(T1=T1)
 print(mpnrage.shape)
 
 # %%
+# IR-TrueFISP
+# -----------
+#
+# A balanced train after an inversion, prepared by an alpha/2 pulse, recovers
+# towards the bSSFP steady state along close to one exponential whose rate
+# mixes R1 and R2 by the flip angle (Schmitt et al.); T1, T2 and M0 follow
+# from its three parameters. :class:`~blochsim.simulators.IRbSSFPSimulator` is
+# that single exponential; :class:`~blochsim.simulators.TrueFISPSimulator`
+# plays the train:
+from blochsim.simulators import IRbSSFPSimulator, TrueFISPSimulator
+
+readouts = 4.5 * torch.arange(600)
+schmitt = IRbSSFPSimulator(flip=45.0, TI=readouts).simulate(T1=1000.0, T2=100.0)
+balanced = TrueFISPSimulator(
+    flip=45.0, TR=4.5, nshots=600, pulse_duration=0.0, inversion="ideal"
+).simulate(T1=1000.0, T2=100.0)
+error = (balanced.abs() - schmitt.abs()).abs().max() / schmitt.abs().max()
+print(f"largest difference: {error:.1e}")
+
+# %%
+# The two differ by a percent or two of the signal: the single exponential is
+# an approximation, good enough for fitting, and the EPG train is the
+# reference.
+#
 # B1 for variable flip angles
 # ---------------------------
 #
@@ -207,5 +231,6 @@ print(recovered)
 #    Look-Locker (6 degrees, TR 4 ms) and an EPG FLASH train behind an ideal
 #    inversion for white matter, grey matter and CSF; check the Look-Locker
 #    closed form against the FLASH train and print T1*. Then simulate MOLLI
-#    (3 blocks of 40), MPRAGE over TI 700-2000 ms, MPnRAGE, and recover B1
-#    from a double-angle pair.
+#    (3 blocks of 40), MPRAGE over TI 700-2000 ms, MPnRAGE, IR-TrueFISP against
+#    a TrueFISP train behind an ideal inversion, and recover B1 from a
+#    double-angle pair.
