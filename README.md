@@ -8,7 +8,7 @@
   <img src="https://raw.githubusercontent.com/pulserver/blochsim/main/docs/_static/blochsim-logo.svg" alt="blochsim" width="420">
 </picture></p>
 
-<p align="center"><b>blochsim is a Python library for simulating MR sequences, and their derivatives, in PyTorch on CPU and GPU.</b></p>
+<p align="center"><b>blochsim is a Python library for simulating MR sequences, and their derivatives, in <a href="https://pytorch.org/">PyTorch</a> on CPU and GPU.</b></p>
 
 <p align="center">One signal model per sequence serves parameter estimation, model-based reconstruction and sequence design.</p>
 
