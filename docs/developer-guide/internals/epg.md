@@ -253,9 +253,6 @@ within one interval is clamped. Without `voxel_size_m` neither term acts.
 
 ## References
 
-[^1]: Hennig J. Multiecho imaging sequences with low refocusing flip angles.
-    J Magn Reson 1988;78:397-407. https://doi.org/10.1016/0022-2364(88)90128-X
-
 [^2]: Weigel M. Extended phase graphs: dephasing, RF pulses, and echoes - pure
     and simple. J Magn Reson Imaging 2015;41(2):266-295.
     https://doi.org/10.1002/jmri.24619
