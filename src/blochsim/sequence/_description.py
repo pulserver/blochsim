@@ -64,8 +64,8 @@ class EventAction(IntFlag):
     >>> from blochsim.sequence import EventAction
     >>> EventAction.SPOIL_AFTER.name
     'SPOIL_AFTER'
-    >>> EventAction.CRUSH_BEFORE | EventAction.CRUSH_AFTER
-    <EventAction.CRUSH_BEFORE|CRUSH_AFTER: 3>
+    >>> int(EventAction.CRUSH_BEFORE | EventAction.CRUSH_AFTER)
+    3
     """
 
     NONE = 0

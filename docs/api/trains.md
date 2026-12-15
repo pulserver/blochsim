@@ -6,8 +6,7 @@
 
 Refocusing flip angles designed from the echo signal they are to give. The
 functions take and return NumPy arrays in degrees and ms, run on the host in
-double precision, and do not import PyTorch: `import blochsim.trains` costs
-what NumPy costs.
+double precision, and need no PyTorch.
 
 {func}`prescribed_flips` inverts the extended phase graph of a CPMG train one
 echo at a time: the flip angle of each pulse is the smallest whose echo has the
@@ -20,9 +19,7 @@ trains is solved in one call, across threads.
 Each of them also gives exact derivatives, for designing a train against a
 cost: {func}`prescribed_flips` along changes of the prescribed signal and of
 the first angle, {func}`effective_te` along changes of the flip angles, and
-{func}`busse_flips` with respect to its three angles. They are carried through
-the same echo-by-echo recursion in forward mode, one extra set of states per
-direction, so a few directions cost a few inversions.
+{func}`busse_flips` with respect to its three angles.
 
 | Object | Description |
 | --- | --- |

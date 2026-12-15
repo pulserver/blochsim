@@ -195,8 +195,7 @@ class TissueProperties:
     the voxel with the free water, so they cannot sum past one.
 
     Pools ``c``, ``d`` and ``e`` are further chemically exchanging pools on
-    pool B's terms, up to the four BART's Bloch-McConnell model carries beside
-    the free water: each exchanges with the free water alone, and every
+    pool B's terms, up to four beside the free water: each exchanges with the free water alone, and every
     fraction, the semisolid one included, shares the voxel with it.
 
     ``t2_prime_ms`` is the spread of the field *within* the voxel, where
