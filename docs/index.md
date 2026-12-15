@@ -1,36 +1,106 @@
+```{image} _static/blochsim-logo.svg
+:class: only-light
+:alt: BlochSim
+:width: 420px
+:align: center
+```
+
+```{image} _static/blochsim-logo-dark.svg
+:class: only-dark
+:alt: BlochSim
+:width: 420px
+:align: center
+```
+
 # BlochSim
 
-BlochSim simulates the signal of an MR sequence, and its derivatives, in
-PyTorch, over many voxels at once on the CPU or an NVIDIA GPU. A sequence is
-written once, as a signal model; derivatives, dictionary matching, parameter
-estimation, model-based reconstruction and sequence design are written against
-that model. Signal models are shipped for 26 sequences, and a Pulseq file or a
-scanner's sequence description is simulated without restating its parameters.
+**Differentiable, GPU-accelerated simulation of MR sequences in PyTorch.**
+
+::::{grid} 1 2 2 3
+:gutter: 3
+
+:::{grid-item-card} Shipped signal models
+Spin echo, FSE, SPGR, bSSFP, MPRAGE, MP2RAGE, MR fingerprinting,
+Look-Locker, CEST, ASL and more.
+:::
+
+:::{grid-item-card} Derivatives
+Jacobians with respect to tissue properties and `backward()` through the
+sequence, from the same fused kernels.
+:::
+
+:::{grid-item-card} Pulseq and MRD
+A `.seq` file or a scanner's sequence description is simulated without
+restating its parameters.
+:::
+
+:::{grid-item-card} Parameter estimation
+Dictionary matching, lookup tables and PERK.
+:::
+
+:::{grid-item-card} Model-based reconstruction
+The signal model as a factor of the forward operator, linear or nonlinear.
+:::
+
+:::{grid-item-card} Sequence design
+Flip angles, timings and RF samples optimized against the Cramér-Rao bound.
+:::
+
+::::
+
+```{figure} /generated/figures/signal_model.png
+:width: 100%
+:alt: A description from the layout, a Pulseq file or an MRD stream, played by the handlers into the signal and its derivatives.
+```
+
+## Installation
 
 ```sh
 pip install blochsim
+pip install "blochsim[cu12]"  # GPU kernels, beside a CUDA 12 build of PyTorch
 ```
 
-| Section | Contents |
-| --- | --- |
-| {doc}`user-guide/index` | Platforms, installation, getting help |
-| {doc}`explanations/index` | The signal model, the physics, derivatives, execution, estimation, reconstruction, design |
-| {doc}`examples/index` | A five-lesson course and standalone applications |
-| {doc}`api/index` | Every public object |
-| {doc}`developer-guide/index` | Development setup, conventions, kernels |
+## Usage
 
-BlochSim is the simulation engine of the Pulserver stack, beside pypulseqpp
-(sequence design), bartorch (reconstruction) and pulserver (scanner
-orchestration).
+```python
+import torch
+
+from blochsim.simulators import FSESimulator
+
+fse = FSESimulator(ESP=5.0, TR=3000.0)  # ms
+flip = torch.full((48,), 180.0)  # degrees, one per echo
+
+signal = fse.simulate(flip=flip, T1=1000.0, T2=torch.tensor([80.0, 110.0, 2000.0]))
+signal, dT2 = fse.jacobian("T2", flip=flip, T1=1000.0, T2=80.0)
+```
+
+## Documentation
+
+- {doc}`User guide <user-guide/index>`: platforms, installation, support.
+- {doc}`Explanations <explanations/index>`: signal model, EPG, derivatives, execution, estimation, reconstruction, design.
+- {doc}`Examples <examples/index>`: course and applications.
+- {doc}`API reference <api/index>`: every public object.
+- {doc}`Developer guide <developer-guide/index>`: setup, conventions, kernels.
 
 ## Citation
 
-BlochSim's state machine is the extended phase graph formalism
-([Weigel, 2015](https://doi.org/10.1002/jmri.24619)). To cite the framework:
+```{code-block} bibtex
+@inproceedings{cencini2024torchepgx,
+  title     = {Torch-{EPG}-{X}: a {GPU}-powered differentiable framework for the simulation of magnetization exchanging systems},
+  author    = {Cencini, Matteo and Retico, Alessandra and Tosetti, Michela},
+  booktitle = {Proceedings of the International Society for Magnetic Resonance in Medicine},
+  pages     = {4341},
+  year      = {2024}
+}
+```
 
-> Cencini M, Wang K, Huang S, Schulte RF, Sprenger T, Noll DC, Tosetti M,
-> Nielsen J-F. Pulserver: an open-source Pulseq-based client-server framework
-> for vendor agnostic, interactive MR sequence design. Proc. ISMRM 2025, #1275.
+## Contributing
+
+See the {doc}`developer guide <developer-guide/index>`.
+
+## License
+
+MIT.
 
 ```{toctree}
 :hidden:
