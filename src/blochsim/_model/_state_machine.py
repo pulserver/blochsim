@@ -943,7 +943,8 @@ class Simulator(_SignalModel):
         Parameters
         ----------
         **protocol
-            Arguments of :meth:`~blochsim.Simulator.layout`.
+            Arguments of :meth:`~blochsim.Simulator.layout`, overriding those
+            fixed at construction.
 
         Returns
         -------
@@ -953,6 +954,7 @@ class Simulator(_SignalModel):
         """
         if self._described is not None:
             return self._described
+        protocol = {**self.protocol, **protocol}
         events, played_s = compose(*self.layout(**protocol))
         return SequenceDescription(
             subsequence_index=0,
