@@ -162,6 +162,7 @@ GALLERY_SECTIONS = [
     "../examples/03-sequence-optimization",
     "../examples/04-model-based-imaging",
     "../examples/05-misc",
+    "../examples/06-sequences",
 ]
 
 

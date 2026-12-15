@@ -132,7 +132,8 @@ print(f"largest difference: {(ours - shipped).abs().max():.1e}")
 
 # %%
 # Played once (``repetitions=1``), the train starts from full magnetization
-# instead of what a 3 s TR recovers to, and every echo is too bright:
+# instead of what a 3 s TR recovers to, and every echo is a few percent too
+# bright. The shorter the TR against T1, the larger the error:
 once = FastSpinEcho(**protocol, repetitions=1).simulate(T1=830.0, T2=T2, B1=0.7)
 
 # sphinx_gallery_start_ignore
