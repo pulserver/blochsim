@@ -62,10 +62,14 @@ from blochsim.simulators import SPGRSimulator
 
 spgr = SPGRSimulator(TR=830.0 * math.log(2), TE=2.0)  # TR = T1 ln 2
 
+
 def cost(flip):
     return -spgr.simulate(flip=flip, T1=830.0, T2star=40.0).abs().sum()
 
-result = SequenceDesign(cost, flip=Bounded(torch.tensor([10.0]), 1.0, 90.0)).minimize(iterations=300)
+
+result = SequenceDesign(cost, flip=Bounded(torch.tensor([10.0]), 1.0, 90.0)).minimize(
+    iterations=300
+)
 result.parameters["flip"]
 ```
 

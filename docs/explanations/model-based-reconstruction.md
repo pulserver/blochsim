@@ -62,7 +62,9 @@ from blochsim import ModelOperator
 from blochsim.simulators import MultiEchoSimulator
 
 TE = torch.tensor([10.0, 20.0, 40.0, 80.0])  # ms
-operator = ModelOperator(MultiEchoSimulator(TE=TE, T1=1000.0), "T2", bounds={"T2": (10.0, 300.0)})
+operator = ModelOperator(
+    MultiEchoSimulator(TE=TE, T1=1000.0), "T2", bounds={"T2": (10.0, 300.0)}
+)
 maps = operator.initial((64, 64), T2=80.0)
 operator.names, operator.A(maps)[0, 0].abs()
 ```
