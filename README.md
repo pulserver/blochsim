@@ -166,13 +166,12 @@ covers CUDA versions, macOS and building from source.
 If you use blochsim in your work, please cite:
 
 ```bibtex
-@inproceedings{cencini2025pulserver,
-  title     = {Pulserver: an open-source Pulseq-based client-server framework for vendor agnostic, interactive {MR} sequence design},
-  author    = {Cencini, Matteo and Wang, Kang and Huang, Sherry and Schulte, Rolf F. and Sprenger, Tim
-               and Noll, Douglas C. and Tosetti, Michela and Nielsen, Jon-Fredrik},
+@inproceedings{cencini2024torchepgx,
+  title     = {Torch-{EPG}-{X}: a {GPU}-powered differentiable framework for the simulation of magnetization exchanging systems},
+  author    = {Cencini, Matteo and Retico, Alessandra and Tosetti, Michela},
   booktitle = {Proceedings of the International Society for Magnetic Resonance in Medicine},
-  pages     = {1275},
-  year      = {2025}
+  pages     = {4341},
+  year      = {2024}
 }
 ```
 

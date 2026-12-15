@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: If you use blochsim in your work, please cite the abstract below.
+title: blochsim
+type: software
+authors:
+  - family-names: Cencini
+    given-names: Matteo
+license: MIT
+repository-code: https://github.com/pulserver/blochsim
+url: https://pulserver.github.io/blochsim/
+preferred-citation:
+  type: conference-paper
+  title: "Torch-EPG-X: a GPU-powered differentiable framework for the simulation of magnetization exchanging systems"
+  authors:
+    - family-names: Cencini
+      given-names: Matteo
+    - family-names: Retico
+      given-names: Alessandra
+    - family-names: Tosetti
+      given-names: Michela
+  collection-title: Proceedings of the International Society for Magnetic Resonance in Medicine
+  start: 4341
+  year: 2024
