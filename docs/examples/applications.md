@@ -51,6 +51,7 @@ Sequence parameters optimized by gradient descent through the simulation.
 | {doc}`/generated/autoexamples/03-sequence-optimization/01-echo-train-design` | Fast spin echo refocusing flip angles for sharpness |
 | {doc}`/generated/autoexamples/03-sequence-optimization/02-joint-relaxometry` | DESPOT flip angles by Cramér-Rao bound |
 | {doc}`/generated/autoexamples/03-sequence-optimization/03-rf-pulse-design` | B1-robust slice-selective RF pulse by optimal control |
+| {doc}`/generated/autoexamples/03-sequence-optimization/04-prescribed-trains` | 3D FSE refocusing trains by prescribed echo amplitudes, Busse trains and equivalent TE |
 
 ```{toctree}
 :hidden:
@@ -58,6 +59,7 @@ Sequence parameters optimized by gradient descent through the simulation.
 /generated/autoexamples/03-sequence-optimization/01-echo-train-design
 /generated/autoexamples/03-sequence-optimization/02-joint-relaxometry
 /generated/autoexamples/03-sequence-optimization/03-rf-pulse-design
+/generated/autoexamples/03-sequence-optimization/04-prescribed-trains
 ```
 
 ## Model-based reconstruction
