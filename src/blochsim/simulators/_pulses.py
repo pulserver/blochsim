@@ -156,3 +156,13 @@ def half_alpha_parts(
     if spacing_s > duration_s:
         parts.append(Delay(spacing_s - duration_s))
     return parts
+
+
+def per_shot(flip: Any, nshots: int) -> torch.Tensor:
+    """Flip angles in radians, one per shot."""
+    angles = torch.deg2rad(torch.atleast_1d(torch.as_tensor(flip)).to(torch.float64))
+    if angles.numel() == 1:
+        return angles.expand(int(nshots))
+    if angles.numel() != int(nshots):
+        raise ValueError("flip must be scalar or contain one value per shot")
+    return angles

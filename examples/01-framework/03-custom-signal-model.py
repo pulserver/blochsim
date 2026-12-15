@@ -70,7 +70,7 @@ TISSUES = ("white matter", "grey matter", "CSF")
 # spoiling:
 import torch
 
-from blochsim import Delay, Excitation, SPGRReadout, Spoil
+from blochsim.sequence import Delay, Excitation, SPGRReadout, Spoil
 from blochsim import Simulator
 
 

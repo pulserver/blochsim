@@ -15,8 +15,15 @@ import pypulseq as pp
 import pytest
 import torch
 
-from blochsim import Excitation, SequenceDescription, Simulator, SPGRReadout
-from blochsim.sequence import AdcRole, EventType, RfUse
+from blochsim import Simulator
+from blochsim.sequence import (
+    AdcRole,
+    EventType,
+    Excitation,
+    RfUse,
+    SequenceDescription,
+    SPGRReadout,
+)
 from blochsim.simulators import SPGRSimulator
 
 FLIP_DEG = 30.0

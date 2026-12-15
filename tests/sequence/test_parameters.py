@@ -11,13 +11,9 @@ import dataclasses
 
 import torch
 
-from blochsim.sequence import (
-    EpgEngine,
-    TissueProperties,
-    _accelerators,
-    fse_description,
-)
+from blochsim.sequence import EpgEngine, TissueProperties, _accelerators
 from blochsim.sequence._accelerators import _pack_events
+from blochsim.sequence._builders import fse_description
 from blochsim.sequence._parameters import (
     EVENT_PARAMETERS,
     FLOAT_INPUTS,

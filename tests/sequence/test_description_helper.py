@@ -14,16 +14,14 @@ import math
 import pytest
 import torch
 
-from blochsim import (
+from blochsim.sequence import (
     Delay,
+    EpgEngine,
     Excitation,
     Readout,
     Refocusing,
     SequenceDescription,
     ShimDefinition,
-)
-from blochsim.sequence import (
-    EpgEngine,
     TissueProperties,
     compose,
     ideal_rf_definition,

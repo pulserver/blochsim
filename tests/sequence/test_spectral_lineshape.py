@@ -30,9 +30,14 @@ import pytest
 import torch
 from scipy.integrate import quad
 
-from blochsim import Delay, Excitation, Readout, Saturation, Simulator, Spoil
+from blochsim import Simulator
 from blochsim.sequence import (
+    Delay,
     EpgEngine,
+    Excitation,
+    Readout,
+    Saturation,
+    Spoil,
     TissueProperties,
     ideal_rf_definition,
     rf_definition,

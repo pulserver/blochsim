@@ -23,16 +23,14 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim import (
+from blochsim import Simulator
+from blochsim.sequence import (
     Delay,
+    EpgEngine,
     Excitation,
     Readout,
     Saturation,
-    Simulator,
     Spoil,
-)
-from blochsim.sequence import (
-    EpgEngine,
     TissueProperties,
     ideal_rf_definition,
     rf_definition,

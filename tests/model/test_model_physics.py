@@ -13,12 +13,8 @@ import pytest
 import torch
 
 from blochsim._model import UNBALANCED, Simulator, SpinPhysics
-from blochsim.sequence import (
-    EpgEngine,
-    TissueProperties,
-    _accelerators,
-    mrf_description,
-)
+from blochsim.sequence import EpgEngine, TissueProperties, _accelerators
+from blochsim.sequence._builders import mrf_description
 from blochsim.sequence._parameters import FLOAT_NAMES, TISSUE_NAMES
 
 FLIP = torch.linspace(5.0, 60.0, 24)

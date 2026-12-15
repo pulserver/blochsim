@@ -13,10 +13,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim.sequence import (
-    TissueProperties,
-    fse_description,
-)
+from blochsim.sequence import TissueProperties
 from blochsim.sequence._accelerators import (
     Geometry,
     _pack_events,
@@ -28,6 +25,7 @@ from blochsim.sequence._accelerators import (
     geometry_of,
     real_subspace_axis,
 )
+from blochsim.sequence._builders import fse_description
 from blochsim.sequence._parameters import FLOAT_NAMES, TISSUE_NAMES
 from blochsim.sequence._simulation import _prepare_tissue
 from utils.epg import flow_op

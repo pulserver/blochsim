@@ -17,18 +17,15 @@ from . import trains  # noqa: F401
 
 if TYPE_CHECKING:
     from . import (  # noqa: F401
-        _functional,
         estimators,
         optim,
         sequence,
         simulators,
     )
     from ._execution import cuda_available  # noqa: F401
-    from ._functional import *  # noqa: F403
-    from ._model import Simulator  # noqa: F401
+    from ._model import Simulator, simulate  # noqa: F401
     from ._operator import ModelOperator  # noqa: F401
     from ._subspace import Subspace  # noqa: F401
-    from .sequence import *  # noqa: F403
 
 #: Set on the thread that is importing the rest of the package, while it does.
 _loading = threading.local()
@@ -46,30 +43,28 @@ def _load() -> None:
     global _loaded
     _loading.here = True
     try:
-        from . import _functional, estimators, optim, sequence, simulators
+        from . import estimators, optim, sequence, simulators
         from ._execution import cuda_available
-        from ._model import Simulator
+        from ._model import Simulator, simulate
         from ._operator import ModelOperator
         from ._subspace import Subspace
 
+        public = {
+            "ModelOperator": ModelOperator,
+            "Simulator": Simulator,
+            "Subspace": Subspace,
+            "cuda_available": cuda_available,
+            "simulate": simulate,
+        }
         namespace = globals()
         namespace.update(
             estimators=estimators,
             optim=optim,
             sequence=sequence,
             simulators=simulators,
-            _functional=_functional,
-            Simulator=Simulator,
-            ModelOperator=ModelOperator,
-            Subspace=Subspace,
-            cuda_available=cuda_available,
+            **public,
         )
-        names = ["ModelOperator", "Simulator", "Subspace", "cuda_available"]
-        for module in (sequence, _functional):
-            for name in module.__all__:
-                namespace[name] = getattr(module, name)
-            names.extend(module.__all__)
-        namespace["__all__"] = names
+        namespace["__all__"] = list(public)
         _loaded = True
     finally:
         _loading.here = False

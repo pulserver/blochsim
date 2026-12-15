@@ -16,16 +16,13 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim.sequence import (
-    EpgEngine,
-    TissueProperties,
-    fse_description,
-)
+from blochsim.sequence import EpgEngine, TissueProperties
 from blochsim.sequence._accelerators import (
     NO_GEOMETRY,
     _pack_events,
     _run_packed,
 )
+from blochsim.sequence._builders import fse_description
 from blochsim.sequence._parameters import TISSUE_NAMES
 from blochsim.sequence._simulation import _prepare_tissue
 from utils.packed_reference import simulate_packed

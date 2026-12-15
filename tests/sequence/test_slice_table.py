@@ -18,16 +18,14 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim.sequence import (
-    TissueProperties,
-    fse_description,
-)
+from blochsim.sequence import TissueProperties
 from blochsim.sequence._accelerators import (
     _pack_events,
     _run_packed,
     offload,
     real_subspace_axis,
 )
+from blochsim.sequence._builders import fse_description
 from blochsim.sequence._description import RfDefinition, RfShape
 from blochsim.sequence._parameters import FLOAT_NAMES, TISSUE_COUNT
 from blochsim.sequence._simulation import _prepare_tissue

@@ -16,11 +16,9 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim import (
-    SequenceDescription,
-)
 from blochsim.sequence import (
     EpgEngine,
+    SequenceDescription,
     TissueProperties,
     _builders,
     ideal_rf_definition,

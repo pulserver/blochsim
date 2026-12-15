@@ -18,12 +18,13 @@ import torch
 import blochsim._execution as _policy
 import blochsim.sequence._accelerators as accelerators
 from blochsim._execution import _Offload, chunk_voxels
-from blochsim.sequence import EpgEngine, offload
+from blochsim.sequence import EpgEngine
 from blochsim.sequence._accelerators import (
     _FLOAT_INPUTS,
     _bytes_per_voxel,
     _pack_events,
     _run_packed,
+    offload,
 )
 from blochsim.sequence._builders import fse_description
 from blochsim.sequence._parameters import NO_GEOMETRY, OUTSIDE_THE_SUBSPACE, Geometry

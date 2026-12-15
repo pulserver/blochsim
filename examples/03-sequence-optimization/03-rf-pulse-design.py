@@ -68,7 +68,7 @@ start = sinc / sinc.sum() * (math.pi / 2)
 # ``compose_spinor`` multiplies the rotations of all samples into one spinor
 # ``(a, b)`` per spin, and the transverse magnetization after a pulse applied
 # to magnetization along +z is ``2 conj(a) b``:
-from blochsim import compose_spinor
+from blochsim.sequence import compose_spinor
 
 B1 = torch.tensor([0.8, 0.9, 1.0, 1.1, 1.2], dtype=torch.float64)
 

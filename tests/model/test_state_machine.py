@@ -15,7 +15,6 @@ from dataclasses import replace
 import pytest
 import torch
 
-from blochsim import Excitation
 from blochsim._model import (
     BALANCED,
     REFOCUSED,
@@ -29,6 +28,7 @@ from blochsim.sequence import (
     EpgEngine,
     EventAction,
     EventType,
+    Excitation,
     RfUse,
     ideal_rf_definition,
 )
@@ -245,9 +245,8 @@ def test_a_gradient_standing_on_its_own_does_not_survive_the_round_trip() -> Non
     nor a sample, so nothing reinstates it, and a stream arriving from a
     scanner could not have carried it either.
     """
-    from blochsim import Delay, Excitation, Spoil
     from blochsim._model._state_machine import realised
-    from blochsim.sequence import EventAction
+    from blochsim.sequence import Delay, EventAction, Excitation, Spoil
 
     class Prepared(Simulator):
         model = _with(SPOILED).model
@@ -284,7 +283,7 @@ def test_shim_definition_reaches_the_pulses():
     array whose sensitivities are alike cancels exactly when the drive is a
     half turn apart, and does not when it is not.
     """
-    from blochsim import ShimDefinition
+    from blochsim.sequence import ShimDefinition
     from blochsim.simulators import FSESimulator
 
     array = dict(

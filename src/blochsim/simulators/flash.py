@@ -10,10 +10,9 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator, SpinPhysics
+from .._model import Simulator
 from ..sequence import EventAction, Readout, module
-from ..sequence._array import as_torch
-from ._pulses import excitation, inversion_parts
+from ._pulses import excitation, inversion_parts, per_shot
 
 
 class FLASHSimulator(Simulator):
@@ -104,15 +103,13 @@ class FLASHSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": "t1_ms",
-            "T2": "t2_ms",
-            "M0": "m0",
-            "B1": "b1",
-            "B0": "b0_hz",
-        },
-    )
+    properties = {
+        "T1": "t1_ms",
+        "T2": "t2_ms",
+        "M0": "m0",
+        "B1": "b1",
+        "B0": "b0_hz",
+    }
     # Sized per call by what the spoiling winds; see evaluate().
     states = None
 
@@ -148,7 +145,7 @@ class FLASHSimulator(Simulator):
                 "TE is measured from the centre of the pulse, so it is at least "
                 "half the pulse and ends before the next one begins"
             )
-        angles = _per_shot(flip, nshots)
+        angles = per_shot(flip, nshots)
         pulse = excitation(pulse_s, dwell_s, bandwidth_time=bandwidth_time)
         parts = inversion_parts(
             inversion,
@@ -184,13 +181,3 @@ class FLASHSimulator(Simulator):
         ):
             sequence = {**sequence, "states": 1}
         return super().evaluate(properties, **sequence)
-
-
-def _per_shot(flip: Any, nshots: int) -> torch.Tensor:
-    """Flip angles in radians, one per shot."""
-    angles = torch.deg2rad(torch.atleast_1d(as_torch(flip)).to(torch.float64))
-    if angles.numel() == 1:
-        return angles.expand(int(nshots))
-    if angles.numel() != int(nshots):
-        raise ValueError("flip must be scalar or contain one value per shot")
-    return angles

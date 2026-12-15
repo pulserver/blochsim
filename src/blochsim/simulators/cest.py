@@ -10,10 +10,8 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator, SpinPhysics
+from .._model import Simulator
 from ..sequence import Delay, Excitation, Readout, SampledPulse, Spoil
-from ..sequence._array import arrays, as_torch
-from ._contrast import across_contrasts
 from ._pulses import sample_count
 from .gradient_echo import GAMMA_BAR_HZ_PER_T
 
@@ -96,7 +94,7 @@ class LorentzianSimulator(Simulator):
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the closed-form signal."""
-        return self._signal(properties, **arrays(self.played(**sequence)))
+        return self._signal(properties, **self.tensors(**self.played(**sequence)))
 
     def _signal(
         self,
@@ -105,7 +103,7 @@ class LorentzianSimulator(Simulator):
         offsets: npt.ArrayLike,
     ) -> torch.Tensor:
         """Return the saturated water signal at each offset."""
-        held = across_contrasts(properties, offsets)
+        held = self.with_contrast_axis(properties, offsets)
         remaining = 1.0
         for index in range(1, self.pools + 1):
             amplitude = held[f"pool{index}_amplitude"]
@@ -191,15 +189,13 @@ class CESTSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": "t1_ms",
-            "T2": "t2_ms",
-            "M0": "m0",
-            "B1": "b1",
-            "B0": "b0_hz",
-        },
-    )
+    properties = {
+        "T1": "t1_ms",
+        "T2": "t2_ms",
+        "M0": "m0",
+        "B1": "b1",
+        "B0": "b0_hz",
+    }
     # The pulses are played in the rotating frame and the delay before the
     # read spoils, so no order but zero ever holds anything.
     states = 1
@@ -225,13 +221,13 @@ class CESTSimulator(Simulator):
         """
         dwell_s = 1e-3 * dwell
         count = sample_count(1e-3 * pulse_duration, dwell_s)
-        nutation = 2 * torch.pi * GAMMA_BAR_HZ_PER_T * 1e-6 * as_torch(B1sat)
+        nutation = 2 * torch.pi * GAMMA_BAR_HZ_PER_T * 1e-6 * torch.as_tensor(B1sat)
         waveform = nutation * torch.ones(count, dtype=torch.float64)
         offset_hz = (
             GAMMA_BAR_HZ_PER_T
             * 1e-6
             * field_strength
-            * torch.atleast_1d(as_torch(offsets)).to(torch.float64)
+            * torch.atleast_1d(torch.as_tensor(offsets)).to(torch.float64)
         )
         parts: list = []
         pulse_s = count * dwell_s

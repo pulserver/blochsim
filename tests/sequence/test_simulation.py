@@ -7,12 +7,10 @@ import importlib.util
 import pytest
 import torch
 
-from blochsim.sequence import (
-    EpgEngine,
-    TissueProperties,
+from blochsim.sequence import EpgEngine, TissueProperties, simulate_subspace
+from blochsim.sequence._builders import (
     fse_description,
     mrf_description,
-    simulate_subspace,
     spgr_description,
 )
 

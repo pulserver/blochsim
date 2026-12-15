@@ -12,8 +12,9 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim import _gpu_launch, rf_definition
-from blochsim.sequence import EpgEngine, exact_slice_profile, fse_description
+from blochsim import _gpu_launch
+from blochsim.sequence import EpgEngine, exact_slice_profile, rf_definition
+from blochsim.sequence._builders import fse_description
 from blochsim.sequence._simulation import TissueProperties
 
 pytestmark = pytest.mark.skipif(

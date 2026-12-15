@@ -17,15 +17,8 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim import (
-    rf_definition,
-)
-from blochsim.sequence import (
-    EpgEngine,
-    RfMode,
-    exact_slice_profile,
-    fse_description,
-)
+from blochsim.sequence import EpgEngine, RfMode, exact_slice_profile, rf_definition
+from blochsim.sequence._builders import fse_description
 from blochsim.sequence._simulation import TissueProperties
 
 ECHOES = 6

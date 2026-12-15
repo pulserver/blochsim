@@ -17,16 +17,13 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim.sequence import (
-    EpgEngine,
-    TissueProperties,
-    fse_description,
-)
+from blochsim.sequence import EpgEngine, TissueProperties
 from blochsim.sequence._accelerators import (
     NO_GEOMETRY,
     _pack_events,
     _run_packed,
 )
+from blochsim.sequence._builders import fse_description
 from blochsim.sequence._description import EventType, RfDefinition, RfShape
 from blochsim.sequence._lineshape import lineshape_table
 from blochsim.sequence._parameters import TISSUE_NAMES

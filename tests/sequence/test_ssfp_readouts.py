@@ -17,13 +17,11 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from blochsim import (
+from blochsim.sequence import (
+    EpgEngine,
     SequenceDescription,
     SSFPEchoReadout,
     SSFPFidReadout,
-)
-from blochsim.sequence import (
-    EpgEngine,
     TissueProperties,
     ideal_rf_definition,
 )

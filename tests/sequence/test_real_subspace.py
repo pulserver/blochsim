@@ -10,10 +10,7 @@ from unittest import mock
 import pytest
 import torch
 
-from blochsim.sequence import (
-    EpgEngine,
-    fse_description,
-)
+from blochsim.sequence import EpgEngine
 from blochsim.sequence import _accelerators as accelerators
 from blochsim.sequence._accelerators import (
     _one_axis,
@@ -21,6 +18,7 @@ from blochsim.sequence._accelerators import (
     _run_packed,
     real_subspace_axis,
 )
+from blochsim.sequence._builders import fse_description
 from blochsim.sequence._parameters import FLOAT_NAMES, OUTSIDE_THE_SUBSPACE
 from blochsim.sequence._simulation import TissueProperties, _prepare_tissue
 
@@ -839,9 +837,7 @@ def test_the_device_adjoint_stops_short_of_the_forward_over_reverse_pass(
 
 def _spoiled_axis(phases_rad):
     """The verdict and the signal for an unbalanced train of the given phases."""
-    from blochsim.sequence import (
-        mrf_description,
-    )
+    from blochsim.sequence._builders import mrf_description
 
     flip = torch.deg2rad(torch.linspace(5.0, 60.0, ECHOES))
     description = mrf_description(flip, 10e-3, phases_rad=phases_rad)

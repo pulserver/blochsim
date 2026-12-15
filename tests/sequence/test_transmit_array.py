@@ -19,11 +19,7 @@ from dataclasses import replace
 import pytest
 import torch
 
-from blochsim.sequence import (
-    EpgEngine,
-    TissueProperties,
-    fse_description,
-)
+from blochsim.sequence import EpgEngine, TissueProperties
 from blochsim.sequence._accelerators import (
     _across_the_table,
     _pack_events,
@@ -33,6 +29,7 @@ from blochsim.sequence._accelerators import (
     _run_packed_vjp_jvp,
     offload,
 )
+from blochsim.sequence._builders import fse_description
 from blochsim.sequence._description import EventType, ShimDefinition
 from blochsim.sequence._parameters import TISSUE_COUNT
 from blochsim.sequence._simulation import _prepare_tissue, _resolve_transmit

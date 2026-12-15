@@ -22,16 +22,14 @@ import math
 import numpy as np
 import pytest
 
-from blochsim import (
+from blochsim.sequence import (
     Delay,
     Dephase,
+    EpgEngine,
     Excitation,
     Readout,
     Refocusing,
     SequenceDescription,
-)
-from blochsim.sequence import (
-    EpgEngine,
     TissueProperties,
 )
 

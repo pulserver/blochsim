@@ -12,15 +12,13 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim.sequence import (
-    _accelerators,
-    fse_description,
-)
+from blochsim.sequence import _accelerators
 from blochsim.sequence._accelerators import (
     _pack_events,
     _run_packed_vjp,
     _train_count,
 )
+from blochsim.sequence._builders import fse_description
 from blochsim.sequence._parameters import FLOAT_NAMES, Geometry
 from blochsim.sequence._simulation import TissueProperties, _prepare_tissue
 

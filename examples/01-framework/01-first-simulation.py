@@ -180,9 +180,12 @@ on_cpu = fse.simulate(flip=flip, T1=1000.0, T2=T2, execution="cpu")
 #
 # Each shipped sequence also has a functional form, convenient for one-off
 # calls:
-from blochsim import fse_sim
+from blochsim import simulate
+from blochsim.simulators import FSESimulator
 
-signal, dT2 = fse_sim(flip=flip, ESP=5.0, TR=3000.0, T1=1000.0, T2=T2, diff="T2")
+signal, dT2 = simulate(
+    FSESimulator(), flip=flip, ESP=5.0, TR=3000.0, T1=1000.0, T2=T2, diff="T2"
+)
 
 # %%
 # Specification

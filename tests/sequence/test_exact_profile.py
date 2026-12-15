@@ -15,14 +15,8 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim import (
-    rf_definition,
-)
-from blochsim.sequence import (
-    EpgEngine,
-    exact_slice_profile,
-    fse_description,
-)
+from blochsim.sequence import EpgEngine, exact_slice_profile, rf_definition
+from blochsim.sequence._builders import fse_description
 from blochsim.sequence._description import RfDefinition
 from blochsim.sequence._simulation import TissueProperties
 
@@ -290,7 +284,7 @@ def test_the_positions_are_counted_by_the_memory_policy() -> None:
     """
     from test_offload import _peak_over_baseline
 
-    from blochsim.sequence import offload
+    from blochsim.sequence._accelerators import offload
 
     voxels, points = 40_000, 5
     budget = 8 << 20

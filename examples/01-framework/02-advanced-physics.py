@@ -105,7 +105,7 @@ plt.show()
 import math
 
 import blochsim
-from blochsim import ShimDefinition
+from blochsim.sequence import ShimDefinition
 from blochsim.simulators import FSESimulator
 
 CHANNELS, VOXELS = 4, 3
@@ -185,7 +185,7 @@ print(
 # MRD sequence description. The one used here is an SLR 90-degree pulse, 2 ms
 # long, for a 5 mm slice, saved beside this file:
 waveform = np.load(DATA / "slr90.npz")
-excitation = blochsim.rf_definition(
+excitation = blochsim.sequence.rf_definition(
     waveform["samples"],
     dwell_s=float(waveform["dwell_s"]),
     bandwidth_hz=float(waveform["bandwidth_hz"]),
@@ -260,7 +260,7 @@ print(
 # values below are the white matter model of Malik et al. (Magn. Reson. Med.
 # 2018), on a spoiled gradient echo train driven to steady state. Changing the
 # readout of a simulator is a one-line subclass:
-from blochsim import SPGRReadout
+from blochsim.sequence import SPGRReadout
 
 REPETITIONS, SPOILING_STEP = 200, 117.0
 index = np.arange(REPETITIONS)
@@ -349,7 +349,7 @@ print(f"both pools together   {float(abs(np.asarray(three_pool).reshape(-1)[-1])
 # A train that dephases by a whole configuration order every repetition
 # separates the orders and is insensitive to it. A balanced train shows bands.
 # Only the readout changes below:
-from blochsim import bSSFPReadout
+from blochsim.sequence import bSSFPReadout
 
 
 class BalancedMRF(MRFSimulator):

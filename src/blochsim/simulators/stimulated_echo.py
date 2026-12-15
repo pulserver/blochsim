@@ -7,9 +7,8 @@ __all__ = ["StimulatedEchoSimulator"]
 import numpy.typing as npt
 import torch
 
-from .._model import REFOCUSED, Simulator, SpinPhysics
-from ..sequence import Dephase, EventAction, Readout
-from ..sequence._array import as_torch
+from .._model import Simulator
+from ..sequence import REFOCUSED, Dephase, EventAction, Readout
 
 
 class StimulatedEchoSimulator(Simulator):
@@ -72,16 +71,14 @@ class StimulatedEchoSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": "t1_ms",
-            "T2": "t2_ms",
-            "M0": "m0",
-            "B1": "b1",
-            "B0": "b0_hz",
-        },
-        operators=REFOCUSED,
-    )
+    properties = {
+        "T1": "t1_ms",
+        "T2": "t2_ms",
+        "M0": "m0",
+        "B1": "b1",
+        "B0": "b0_hz",
+    }
+    operators = REFOCUSED
     # One order either side of the second pulse and one after the third.
     states = 4
 
@@ -100,7 +97,9 @@ class StimulatedEchoSimulator(Simulator):
             If ``TM`` is less than ``TE / 2``, so the third pulse would play
             before the spin echo, or ``flip`` is neither scalar nor one per pulse.
         """
-        angles = torch.deg2rad(torch.atleast_1d(as_torch(flip)).to(torch.float64))
+        angles = torch.deg2rad(
+            torch.atleast_1d(torch.as_tensor(flip)).to(torch.float64)
+        )
         if angles.numel() == 1:
             angles = angles.expand(3)
         if angles.numel() != 3:

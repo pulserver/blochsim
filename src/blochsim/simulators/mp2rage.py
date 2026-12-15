@@ -10,9 +10,8 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import SPOILED, Simulator, SpinPhysics
-from ..sequence import AdcRole
-from ..sequence._array import arrays, as_torch, matched
+from .._model import Simulator
+from ..sequence import SPOILED, AdcRole
 
 
 class MP2RAGESimulator(Simulator):
@@ -83,23 +82,21 @@ class MP2RAGESimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": "t1_ms",
-            "M0": "m0",
-            "inv_efficiency": "inversion_efficiency",
-        },
-        # Both blocks spoil after each readout, so nothing transverse survives
-        # an interval and no T2 is asked for.
-        fixed={"t2_ms": 100.0},
-        operators=SPOILED,
-    )
+    properties = {
+        "T1": "t1_ms",
+        "M0": "m0",
+        "inv_efficiency": "inversion_efficiency",
+    }
+    # Both blocks spoil after each readout, so nothing transverse survives
+    # an interval and no T2 is asked for.
+    fixed = {"t2_ms": 100.0}
+    operators = SPOILED
     states = 1
     record = "acquired"
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the closed-form signal, two samples along a trailing axis."""
-        return self._signal(properties, **arrays(self.played(**sequence)))
+        return self._signal(properties, **self.tensors(**self.played(**sequence)))
 
     def layout(
         self,
@@ -119,14 +116,14 @@ class MP2RAGESimulator(Simulator):
             If an inversion time falls before its block's first excitation, or if
             the second block does not fit inside ``TRmp2rage``.
         """
-        angle = torch.deg2rad(_shared_or_two(as_torch(flip)))
-        turn = torch.deg2rad(_shared_or_two(matched(phases, angle)))
+        angle = torch.deg2rad(_shared_or_two(torch.as_tensor(flip)))
+        turn = torch.deg2rad(_shared_or_two(self.per_event(phases, angle)))
         before, after = _shots_either_side(nshots)
         before, after = int(before), int(after)
         shots = before + after
-        readout_s = as_torch(TRspgr).flatten()[0] * 1e-3
-        inversion_s = as_torch(TI).flatten() * 1e-3
-        block_s = as_torch(TRmp2rage).flatten()[0] * 1e-3
+        readout_s = torch.as_tensor(TRspgr).flatten()[0] * 1e-3
+        inversion_s = torch.as_tensor(TI).flatten() * 1e-3
+        block_s = torch.as_tensor(TRmp2rage).flatten()[0] * 1e-3
 
         # The same three free-recovery waits the closed form takes: to the
         # first block's sampled shot, between the blocks, and to the end.
@@ -250,7 +247,7 @@ def _shared_or_two(value: torch.Tensor) -> torch.Tensor:
 
 def _shots_either_side(nshots: int | npt.ArrayLike) -> tuple[Any, Any]:
     """Split the readouts into those before and after the sampled one."""
-    counts = as_torch(nshots).flatten()
+    counts = torch.as_tensor(nshots).flatten()
     if counts.numel() == 1:
         half = counts[0] // 2
         return half, half

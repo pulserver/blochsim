@@ -10,9 +10,7 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator, SpinPhysics
-from ..sequence._array import arrays
-from ._contrast import across_contrasts
+from .._model import Simulator
 
 
 class ASLSimulator(Simulator):
@@ -78,20 +76,18 @@ class ASLSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "CBF": None,
-            "ATT": None,
-            "T1": None,
-            "M0": None,
-            "T1_blood": None,
-            "partition": None,
-        },
-    )
+    properties = {
+        "CBF": None,
+        "ATT": None,
+        "T1": None,
+        "M0": None,
+        "T1_blood": None,
+        "partition": None,
+    }
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the closed-form signal."""
-        return self._signal(properties, **arrays(self.played(**sequence)))
+        return self._signal(properties, **self.tensors(**self.played(**sequence)))
 
     def _signal(
         self,
@@ -116,7 +112,7 @@ class ASLSimulator(Simulator):
         pulsed = labelling == "pulsed"
         if efficiency is None:
             efficiency = 0.98 if pulsed else 0.85
-        held = across_contrasts(properties, t)
+        held = self.with_contrast_axis(properties, t)
         time_s = t * 1e-3
         duration_s = tau * 1e-3
         arrival_s = held["ATT"] * 1e-3

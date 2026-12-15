@@ -10,8 +10,8 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import UNBALANCED, Simulator, SpinPhysics
-from ..sequence._array import as_torch, matched
+from .._model import Simulator
+from ..sequence import UNBALANCED
 
 
 class MRFSimulator(Simulator):
@@ -63,16 +63,14 @@ class MRFSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": "t1_ms",
-            "T2": "t2_ms",
-            "M0": "m0",
-            "B1": "b1",
-            "inv_efficiency": "inversion_efficiency",
-        },
-        operators=UNBALANCED,
-    )
+    properties = {
+        "T1": "t1_ms",
+        "T2": "t2_ms",
+        "M0": "m0",
+        "B1": "b1",
+        "inv_efficiency": "inversion_efficiency",
+    }
+    operators = UNBALANCED
     states = 10
     receiver = 1j
 
@@ -85,9 +83,9 @@ class MRFSimulator(Simulator):
         phases: float | npt.ArrayLike = 0.0,
     ) -> list:
         """Return the train: inversion, then an excitation and a readout per TR."""
-        angles = torch.deg2rad(torch.atleast_1d(as_torch(flip)))
-        turns = torch.deg2rad(matched(phases, angles))
-        spacing_s = matched(TR, angles) * 1e-3
+        angles = torch.deg2rad(torch.atleast_1d(torch.as_tensor(flip)))
+        turns = torch.deg2rad(self.per_event(phases, angles))
+        spacing_s = self.per_event(TR, angles) * 1e-3
 
         parts = [self.operators.inversion(duration_s=TI * 1e-3)]
         for index in range(angles.numel()):

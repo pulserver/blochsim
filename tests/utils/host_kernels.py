@@ -604,8 +604,7 @@ def _profiled(voxels: int, states: int) -> None:
 
     import numpy as np
 
-    from blochsim import rf_definition
-    from blochsim.sequence import _builders, _epg_gpu
+    from blochsim.sequence import _builders, _epg_gpu, rf_definition
     from blochsim.sequence._accelerators import _across_the_table
     from blochsim.sequence._transition import (
         SliceTables,

@@ -51,7 +51,7 @@ warnings.filterwarnings("ignore")
 # that :func:`~blochsim.Refocusing` adds by default would spoil it.
 import torch
 
-from blochsim import Delay, Excitation, Refocusing, Spoil
+from blochsim.sequence import Delay, Excitation, Refocusing, Spoil
 
 
 def t2_preparation(echo_time_s, *, spoil_s=2e-3):
@@ -159,7 +159,7 @@ plt.show()
 # :func:`~blochsim.SSFPEchoReadout`. Recording both in one repetition is a
 # double-echo steady state (DESS), and you write it by putting the winding
 # between two samples:
-from blochsim import Dephase, Readout
+from blochsim.sequence import Dephase, Readout
 
 
 def dess_readout(phase_rad=0.0, *, duration_s=0.0):
@@ -191,7 +191,7 @@ class DESS(Simulator):
 # FID train records and the second what an echo train records, since those are
 # the same two samples taken one at a time. Changing the readout handler is all
 # that separates the three simulators:
-from blochsim import SSFPEchoReadout, SSFPFidReadout
+from blochsim.sequence import SSFPEchoReadout, SSFPFidReadout
 
 
 class SSFPFid(DESS):

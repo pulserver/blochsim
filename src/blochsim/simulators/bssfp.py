@@ -10,9 +10,7 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator, SpinPhysics
-from ..sequence._array import arrays
-from ._contrast import across_contrasts
+from .._model import Simulator
 
 
 class bSSFPSimulator(Simulator):
@@ -65,19 +63,17 @@ class bSSFPSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": None,
-            "T2": None,
-            "M0": None,
-            "B0": None,
-            "chemshift": None,
-        },
-    )
+    properties = {
+        "T1": None,
+        "T2": None,
+        "M0": None,
+        "B0": None,
+        "chemshift": None,
+    }
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the closed-form signal."""
-        return self._signal(properties, **arrays(self.played(**sequence)))
+        return self._signal(properties, **self.tensors(**self.played(**sequence)))
 
     def _signal(
         self,
@@ -91,7 +87,7 @@ class bSSFPSimulator(Simulator):
         """Return the transverse magnetization a TE after the excitation."""
         if TE is None:
             TE = TR / 2
-        held = across_contrasts(properties, flip, TR, TE, phase_inc)
+        held = self.with_contrast_axis(properties, flip, TR, TE, phase_inc)
         radians = torch.pi / 180.0
         angle = radians * flip
         cycling = radians * phase_inc

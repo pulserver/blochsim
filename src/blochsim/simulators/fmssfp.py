@@ -7,10 +7,9 @@ __all__ = ["fmSSFPSimulator"]
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator, SpinPhysics
+from .._model import Simulator
 from ..sequence import Readout, module
-from ._pulses import excitation
-from .flash import _per_shot
+from ._pulses import excitation, per_shot
 
 
 class fmSSFPSimulator(Simulator):
@@ -89,15 +88,13 @@ class fmSSFPSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": "t1_ms",
-            "T2": "t2_ms",
-            "M0": "m0",
-            "B1": "b1",
-            "B0": "b0_hz",
-        },
-    )
+    properties = {
+        "T1": "t1_ms",
+        "T2": "t2_ms",
+        "M0": "m0",
+        "B1": "b1",
+        "B0": "b0_hz",
+    }
     # A balanced train winds nothing on, so order zero is the whole state.
     states = 1
 
@@ -132,7 +129,7 @@ class fmSSFPSimulator(Simulator):
             )
         if int(sweeps) < 0:
             raise ValueError(f"sweeps must not be negative, not {sweeps!r}")
-        angles = _per_shot(flip, nshots)
+        angles = per_shot(flip, nshots)
         pulse = excitation(pulse_s, dwell_s, bandwidth_time=bandwidth_time)
 
         played = (int(sweeps) + 1) * int(nshots)
