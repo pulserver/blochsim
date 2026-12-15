@@ -277,6 +277,11 @@ nitpick_ignore_regex = [
     (r"py:(class|func)", r"bartorch\..*"),
 ]
 
+# Publishers refuse automated requests, and the PyTorch pages build their
+# anchors in the browser.
+linkcheck_ignore = [r"https://doi\.org/10\.\d+/.*"]
+linkcheck_anchors = False
+
 # -- Options for HTML output -------------------------------------------------
 
 # The theme to use for HTML and HTML Help pages.  See the documentation for
