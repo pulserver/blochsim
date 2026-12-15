@@ -43,7 +43,7 @@ machine that built this page; the ratios depend on the schedule and the
 hardware.
 ```
 
-### Worked example: one echo of the fast spin echo
+### Derivative of one echo
 
 Take the $n$-th ideal echo, $s(T_2) = e^{-\mathrm{TE}/T_2}$ with $\mathrm{TE} = n\,\mathrm{ESP}$. Forward mode carries a dual number, a value
 and its derivative along one direction, through each operation. Seed $T_2$ with

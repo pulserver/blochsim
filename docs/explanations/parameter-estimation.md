@@ -28,7 +28,7 @@ The choice trades accuracy against cost: a grid grows with the product of the
 parameter ranges, a fit grows by one Jacobian column per parameter, and PERK
 depends on how well its prior covers the tissue.
 
-## Worked example: matching two echoes
+## Matching two echoes
 
 A dictionary holds two atoms, the first two echoes of the fast spin echo for
 two values of $T_2$: $d_1 = (1, 0.5)$, where $e^{-\mathrm{ESP}/T_2} = 0.5$, and

@@ -18,7 +18,7 @@ copying tensors to a card, and a large one can exceed the card's memory. The
 execution policy chooses between the two from the size of the problem and
 the memory that is free, and cuts what does not fit into chunks.
 
-## Worked example: sizing a chunk
+## Chunk size
 
 A fast spin echo of $N$ voxels is split over $G$ cards. Each voxel needs $b$ bytes of
 working memory on the card, and a card keeps a reserve $r$ of its free memory

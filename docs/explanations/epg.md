@@ -9,7 +9,7 @@ sequence as a small linear operator on that list: an RF pulse mixes the states
 within a dephasing order, a gradient moves them from one order to the next, and
 relaxation scales them. The signal is read from one of them. The sections below
 build the formalism from the isochromat picture, in the order a sequence
-applies it, and end with a worked example by hand.
+applies it, and end with the first echo of a fast spin echo computed by hand.
 
 ## Bloch simulation and EPG
 
@@ -190,7 +190,7 @@ longitudinal relaxation on a set of $\tilde Z$ states: every order is scaled
 by $E_1$, and only order zero gains $M_0(1 - E_1)$.
 ```
 
-## Worked example: the first echo of a fast spin echo
+## First echo of a fast spin echo
 
 The smallest sequence with an echo is a 90° pulse, a gradient, a 180° pulse and a
 gradient of the same area. Take no relaxation, both pulses of phase zero, and

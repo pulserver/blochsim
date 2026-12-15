@@ -3,8 +3,7 @@
 ## Simulation in a nutshell
 
 blochsim turns a pulse sequence and a tissue into the signal the scanner would
-record, together with its derivatives. These pages follow one acquisition
-through every stage:
+record, together with its derivatives, in eight stages:
 
 1. a **signal model** states the sequence;
 2. the **extended phase graph** computes its signal;
@@ -15,12 +14,9 @@ through every stage:
 7. **model-based reconstruction** does so from undersampled k-space;
 8. **sequence design** chooses the protocol.
 
-Each stage ends with what it cannot do yet, and that limit is where the next
-one starts.
-
 ## A non-ideal fast spin echo
 
-The running example is a fast spin echo (FSE) of white matter
+Consider a fast spin echo (FSE) of white matter
 ($T_1 = 830$ ms, $T_2 = 80$ ms) at 7 T: a 90° excitation, then eight
 refocusing pulses of nominal 180° spaced by ESP = 10 ms, repeated every
 3 s. At 7 T the transmit field varies across the head, and in this voxel the

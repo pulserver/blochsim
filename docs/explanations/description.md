@@ -21,7 +21,7 @@ supplies the events block by block; a scanner stream supplies them as the
 sequence plays. Both yield the same description, so the same handlers play
 either.
 
-## Worked example: the excitation of a fast spin echo
+## Excitation of a fast spin echo
 
 The fast spin echo file opens with its excitation. Take it to be a block holding a rectangular RF pulse of amplitude 250 Hz and duration 1 ms,
 tagged as an excitation, followed by a block with an ADC of 64 samples 5 ms later.

@@ -27,7 +27,7 @@ problem is linear. Otherwise $M$ is kept as it is and the problem is solved
 by Gauss-Newton: at each step $F(\theta)$ is linearized with the Jacobian of
 $M$, the damped linear problem is solved, and the maps are updated.
 
-## Worked example: three echoes of one voxel
+## Three echoes of one voxel
 
 Take one voxel, full sampling ($P$ and $\mathcal{F}$ identity, one coil) and three
 echoes of the fast spin echo with a known $T_2$, $e^{-\mathrm{ESP}/T_2} = 0.5$, so the

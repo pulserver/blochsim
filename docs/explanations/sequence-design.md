@@ -28,7 +28,7 @@ spread function of an echo train. Either way the cost is a function of the
 simulated signal, so a design needs no more than a simulator and the limits
 the parameters must respect.
 
-## Worked example: the Ernst angle
+## Ernst angle
 
 The spoiled gradient echo signal is
 
