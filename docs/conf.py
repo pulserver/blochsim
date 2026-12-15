@@ -500,6 +500,7 @@ def _readme_for_docs(text: str) -> str:
     theme's light and dark switch does not reach a media query.
     """
     text = text.replace(*README_ASSETS)
+    text = re.sub(r"^\[!\[.*\n", "", text, flags=re.MULTILINE)
     return _PICTURE.sub(
         r'<img class="only-light" \g<attributes>src="\g<light>"\g<rest>>'
         r'<img class="only-dark" \g<attributes>src="\g<dark>"\g<rest>>',

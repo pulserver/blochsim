@@ -12,10 +12,10 @@
 
 <p align="center">One signal model per sequence serves parameter estimation, model-based reconstruction and sequence design.</p>
 
-- Documentation: <https://pulserver.github.io/blochsim/latest/>
-- Source code: <https://github.com/pulserver/blochsim>
-- Bug reports: <https://github.com/pulserver/blochsim/issues>
-- Try it out: [Course, lesson 1](https://pulserver.github.io/blochsim/latest/generated/autoexamples/01-framework/01-first-simulation.html)
+- **Documentation:** <https://pulserver.github.io/blochsim/latest/>
+- **Source code:** <https://github.com/pulserver/blochsim>
+- **Bug reports:** <https://github.com/pulserver/blochsim/issues>
+- **Try it out:** [Course, lesson 1](https://pulserver.github.io/blochsim/latest/generated/autoexamples/01-framework/01-first-simulation.html)
 
 ## Main features
 
