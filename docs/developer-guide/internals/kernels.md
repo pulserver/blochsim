@@ -234,8 +234,7 @@ angles is the approach to steady state: recovery is slow enough there that 300
 repetitions have not reached the state the closed form gives.
 ```
 
-A change to the physics brings a check of the same kind; see
-{ref}`dev-tests`.
+A change to the physics brings a check of the same kind.
 
 ## Scope of the kernels
 
