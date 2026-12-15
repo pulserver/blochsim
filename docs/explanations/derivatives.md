@@ -8,9 +8,10 @@
 - The Cramer-Rao bound and precision-driven sequence design are built on the Jacobian.
 ```
 
-You ask for the derivative of the signal with respect to tissue properties to
-fit, map or bound them, and with respect to the sequence to design it. Both
-are computed by the same fused kernels that compute the signal.
+The derivative of the signal with respect to tissue properties serves to fit,
+map or bound them; the derivative with respect to the sequence serves to
+design it. Both are computed by the same fused kernels that compute the
+signal.
 
 ## Capabilities
 
@@ -82,15 +83,19 @@ hardware.
 Voxels are independent, so a tangent of ones along one property gives that
 property's derivative in every voxel in one pass. The cost scales with the
 number of properties differentiated and not with the voxels or samples. The
-kernels carry a tangent beside each state value (dual arithmetic), so each
+kernels carry a tangent beside each state value (dual numbers: the value and
+its derivative along one direction, propagated through every operator), so each
 operator is differentiated exactly rather than by finite differences.
 
 ### Reverse-mode sequence derivatives
 
 A design cost is one number over tens to hundreds of flip angles. The adjoint
-kernel walks the event stream backwards over the states a forward sweep kept,
-and returns the gradient with respect to every flip angle,
-phase and duration together. No wrapper is needed: the
+kernel walks the event stream backwards and returns the gradient with respect
+to every flip angle, phase and duration together. The forward sweep stores the state only at
+checkpoints, every few events, and the reverse sweep recomputes each stretch
+between two checkpoints from the one before it. Memory therefore grows with the
+number of checkpoints, not with the number of events, at the price of one
+extra forward evaluation of each stretch. No wrapper is needed: the
 engine reads which inputs require a gradient and selects the adjoint kernel.
 
 ### Precision and the Fisher information

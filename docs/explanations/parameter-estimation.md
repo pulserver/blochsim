@@ -8,8 +8,8 @@
 - A grid grows with the product of the parameter ranges; a fit grows by one Jacobian column per parameter.
 ```
 
-You give an estimator the simulator of your acquisition and the range of each
-unknown, and it returns parameter maps from a measured volume.
+An estimator takes the simulator of the acquisition and the range of each
+unknown, and returns parameter maps from a measured volume.
 
 ## Capabilities
 

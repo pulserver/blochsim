@@ -8,8 +8,8 @@
 - A simulator resolves its sequence structure on the first call and rebinds only the numbers on later calls.
 ```
 
-You choose where a simulation, a dictionary match or a model-based
-reconstruction runs. Each simulator accepts scalar and tensor-valued inputs;
+The execution policy sets where a simulation, a dictionary match or a
+model-based reconstruction runs. Each simulator accepts scalar and tensor-valued inputs;
 tensor-valued inputs are simulated in parallel, over multiple CPU threads or on
 every GPU of the machine.
 
@@ -72,6 +72,7 @@ every GPU of the machine.
 
 ## Division of responsibility
 
+- **More than 1024 states on a card.** A GPU launch holds one state order per thread of a block, so a simulation with more than 1024 orders, or a pooled one whose orders times pools pass 1024, is refused with the kernel's name. See {doc}`../developer-guide/internals/kernels`.
 - **Multi-node execution.** Several cards in one process are supported; several processes or machines are not.
 - **Thresholds measured on your machine.** The work below which a call runs where it is is a fixed constant, not measured where it runs.
 - **Memory you keep elsewhere.** The free memory a card reports is what a chunk is sized against; memory another process claims after the call starts is not.

@@ -8,7 +8,7 @@
 - Jacobian products cost one forward-mode or one reverse-mode pass, and the Jacobian is never formed.
 ```
 
-You reconstruct parameter maps directly from k-space, with the signal model
+Parameter maps are reconstructed directly from k-space, with the signal model
 inside the forward operator rather than fitted to images afterwards.
 
 ## Capabilities

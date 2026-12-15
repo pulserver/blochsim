@@ -8,8 +8,8 @@
 - Every term beyond $T_1$ and $T_2$ is a tissue property: $B_1$, $B_0$, $T_2'$, $D$, $v$, and up to five further pools.
 ```
 
-You give a simulator a tissue, and the kernels carry its configuration states
-through every event of the sequence. This page states which physics those
+Given a tissue, the kernels carry its configuration states through every
+event of the sequence. This page states which physics those
 kernels hold. The derivations and the operator-by-operator detail are in
 {doc}`../developer-guide/internals/epg`.
 

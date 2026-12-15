@@ -8,8 +8,8 @@
 - A precision design minimizes a Cramér-Rao bound; an image-quality design minimizes a property of the signal itself.
 ```
 
-You choose protocol parameters, such as flip angles, repetition times or echo
-train lengths, by minimizing a cost computed from what the sequence records.
+Protocol parameters, such as flip angles, repetition times or echo train
+lengths, are chosen by minimizing a cost computed from what the sequence records.
 
 ## Capabilities
 
