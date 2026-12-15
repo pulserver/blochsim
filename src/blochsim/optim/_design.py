@@ -170,8 +170,7 @@ class SequenceDesign(torch.nn.Module):
             Number of updates, at least 1.
         learning_rate : float, default=0.05
             Adam step size on the unconstrained variables, used when
-        ``optimizer_factory`` is ``None``. Above 0.
-
+            ``optimizer_factory`` is ``None``. Above 0.
         optimizer_factory : callable, default=None
             Maps the list of unconstrained variables to a
             :class:`torch.optim.Optimizer`. ``None`` is Adam.

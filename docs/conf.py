@@ -252,6 +252,7 @@ intersphinx_mapping = {
     "numpy": ("https://numpy.org/doc/stable/", None),
     "matplotlib": ("https://matplotlib.org/stable/", None),
     "torch": ("https://docs.pytorch.org/docs/stable/", None),
+    "deepinv": ("https://deepinv.github.io/deepinv/", None),
 }
 
 # Every reference must resolve (-n). Type words in a NumPy ``Parameters``
@@ -259,10 +260,21 @@ intersphinx_mapping = {
 nitpicky = True
 nitpick_ignore_regex = [
     (r"py:class", r"default.*"),
-    (r"py:class", r"(array|array-like|mapping|sequence|callable|iterable|layout|device|model|optional|of|or|and|the)"),
+    (
+        r"py:class",
+        r"(array|array-like|mapping|sequence|callable|iterable|layout|device|model|optional|of|or|and|the)",
+    ),
     (r"py:class", r'[{"].*'),
     (r"py:class", r".*[\"}]"),
     (r"py:obj", r"(array|default.*)"),
+    # Types a caller receives or passes through and never constructs.
+    (
+        r"py:class",
+        r"(SpinPhysics|Estimator|MatchResult|SequenceOptimization|file object|blochsim\..*\._[A-Za-z_.]+)",
+    ),
+    # bartorch builds on this package; its pages are not an inventory this
+    # build can read.
+    (r"py:(class|func)", r"bartorch\..*"),
 ]
 
 # -- Options for HTML output -------------------------------------------------

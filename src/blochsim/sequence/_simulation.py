@@ -167,7 +167,7 @@ class TissueProperties:
 
     ``b1`` and ``b1_phase_rad`` are the transmit field a voxel sees. Where the
     sequence declares a shim they carry one transmit channel each along a
-    leading axis and are combined into that field; see :mod:`._transmit` for
+    leading axis and are combined into that field; see the transmit-field explanation for
     what the array model assumes.
 
     ``bound_fraction`` is the share of the magnetization held by the
