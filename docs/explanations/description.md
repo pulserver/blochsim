@@ -1,5 +1,13 @@
 # Sequence description
 
+```{admonition} TL;DR
+:class: tldr
+
+- A description is the timeline of RF pulses, ADC windows and waits of one repetition.
+- It comes from a layout, a Pulseq file or a scanner stream, and the same simulator plays all three.
+- Gradients are not read from the file: the simulator's handlers supply the dephasing.
+```
+
 The previous pages built the fast spin echo from a layout. The same sequence
 is usually written elsewhere, in a Pulseq file or by the scanner. A sequence written elsewhere is simulated from its Pulseq file or from the
 stream a scanner sends during the acquisition, without restating its

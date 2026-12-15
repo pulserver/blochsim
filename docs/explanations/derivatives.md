@@ -1,5 +1,13 @@
 # Derivatives
 
+```{admonition} TL;DR
+:class: tldr
+
+- Tissue derivatives (forward mode) serve fitting and Cramér-Rao bounds.
+- Sequence derivatives (reverse mode) serve protocol design.
+- Both come from the kernels that compute the signal, never from finite differences.
+```
+
 The fast spin echo of the previous pages returns echoes for a given $T_2$ and
 given refocusing angles. The derivative of the signal with respect to tissue properties serves to fit,
 map or bound them; the derivative with respect to the sequence serves to

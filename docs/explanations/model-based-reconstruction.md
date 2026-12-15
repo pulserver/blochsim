@@ -1,5 +1,13 @@
 # Model-based reconstruction
 
+```{admonition} TL;DR
+:class: tldr
+
+- The signal model sits inside the forward operator, and maps are fitted to k-space directly.
+- A linear route projects onto a temporal subspace; a nonlinear route solves Gauss-Newton steps.
+- Undersampled echo images no longer need to be reconstructed one by one.
+```
+
 The previous page fitted $T_2$ to images of the fast spin echo echoes. Parameter maps are reconstructed directly from k-space, with the signal model
 inside the forward operator rather than fitted to images afterwards.
 

@@ -15,6 +15,12 @@ signals span far fewer directions than there are echoes, so you can
 reconstruct the coefficients along those directions instead. This reduces the
 number of unknowns and couples the echoes.
 
+**Learning objectives**
+
+- Fit a temporal subspace to simulated echo trains with `Subspace`.
+- Reconstruct subspace coefficients from undersampled radial data.
+- Compare gridding, per-echo CG and the subspace in cost and accuracy.
+
 Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation`.
 """
 

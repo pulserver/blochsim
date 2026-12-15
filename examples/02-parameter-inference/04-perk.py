@@ -13,6 +13,12 @@ a fixed set of random Fourier features and reads the estimate off a linear
 combination of them. The cost per voxel does not depend on the number of
 unknown parameters, and the training is paid once.
 
+**Learning objectives**
+
+- Train PERK on signals drawn from a prior.
+- Set the size of the regression and read its effect on the maps.
+- Compare the reported uncertainty with the Cramér-Rao bound.
+
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 """
 

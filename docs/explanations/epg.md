@@ -1,5 +1,13 @@
 # Extended phase graphs
 
+```{admonition} TL;DR
+:class: tldr
+
+- The extended phase graph describes a voxel by a few configuration states instead of many isochromats.
+- RF pulses mix states within an order, gradients shift them between orders, relaxation scales them.
+- It reproduces stimulated echoes exactly; truncating the states trades accuracy for speed.
+```
+
 The FSE of the previous page has a bright second echo that no exponential
 explains. This page builds the model that does. An extended phase graph (EPG) is a way of simulating the signal of a pulse
 sequence without tracking every spin. Instead of integrating the Bloch

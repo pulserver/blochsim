@@ -1,5 +1,13 @@
 # Parameter estimation
 
+```{admonition} TL;DR
+:class: tldr
+
+- Estimation inverts the signal model: from echo images to $T_2$, $B_1$ and $M_0$ maps.
+- Dictionary matching, lookup tables and PERK trade grid size, speed and uncertainty differently.
+- Nuisance parameters such as $B_1$ are estimated alongside, or they bias the map.
+```
+
 The previous pages compute the echoes of the fast spin echo from $T_2$; this
 page inverts them. An estimator takes the simulator of the acquisition and the range of each
 unknown, and returns parameter maps from a measured volume.

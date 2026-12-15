@@ -14,6 +14,12 @@ estimated. You minimize it over the flip angles, then play the designed
 protocol on a BrainWeb slice and compare the error of the fitted maps with the
 bound.
 
+**Learning objectives**
+
+- Compute a Cramér-Rao bound with `crlb` from a simulator's Jacobian.
+- Minimize it over the flip angles of a DESPOT protocol.
+- Check the bound against the error of maps fitted on a BrainWeb slice.
+
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 """
 

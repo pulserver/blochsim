@@ -1,5 +1,13 @@
 # Signal model
 
+```{admonition} TL;DR
+:class: tldr
+
+- A simulator is a sequence (its layout of events) plus the tissue properties it is evaluated at.
+- Ideal refocusing gives an exponential echo train; a 126° pulse at $B_1 = 0.7$ does not, so an exponential fit returns a wrong $T_2$.
+- Handlers decide what each kind of event plays; the layout decides their order and timing.
+```
+
 ## Simulation in a nutshell
 
 blochsim turns a pulse sequence and a tissue into the signal the scanner would

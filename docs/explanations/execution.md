@@ -1,5 +1,13 @@
 # Execution
 
+```{admonition} TL;DR
+:class: tldr
+
+- Tensor-valued tissue inputs are simulated in parallel over CPU threads or GPUs.
+- Large problems are cut into chunks of voxels sized to the free memory of each device.
+- The packed sequence structure is reused across calls that change only values.
+```
+
 Fitting or designing the fast spin echo means simulating it, and its
 derivatives, for every voxel of a volume. The execution policy sets where a simulation, a dictionary match or a
 model-based reconstruction runs. Each simulator accepts scalar and tensor-valued inputs;

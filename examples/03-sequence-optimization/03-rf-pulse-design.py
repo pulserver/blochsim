@@ -9,6 +9,12 @@ at 3 T the transmit field B1 varies by about a fifth either way, and the flip
 angle inside the slice varies with it. You reshape a 90 degree excitation so
 that it stays close to 90 degrees over that range.
 
+**Learning objectives**
+
+- Simulate a sampled RF pulse across the slice and across a range of B1.
+- Optimize its samples by gradient descent through the simulation.
+- Compare the designed and the initial slice profiles.
+
 Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
 :doc:`../01-framework/02-advanced-physics`.
 

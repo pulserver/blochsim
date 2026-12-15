@@ -1,5 +1,13 @@
 # Sequence design
 
+```{admonition} TL;DR
+:class: tldr
+
+- Protocol parameters are chosen by gradient descent on a cost computed from the simulated signal.
+- Limits are kept by bounded parameterizations, and precision costs use the Cramér-Rao bound.
+- The Ernst angle is recovered as the simplest case.
+```
+
 The previous pages simulate, differentiate and invert the fast spin echo for
 fixed refocusing angles. This page chooses them. Protocol parameters, such as flip angles, repetition times or echo train
 lengths, are chosen by minimizing a cost computed from what the sequence records.

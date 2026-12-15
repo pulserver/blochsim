@@ -16,6 +16,12 @@ return the image series. Only the simulation is blochsim's. torchio,
 deepmriprep, SigPy and mri-nufft provide the subject, the segmentation, the
 coils and the encoding.
 
+**Learning objectives**
+
+- Simulate one fingerprint per tissue class and mix them by tissue fraction.
+- Weight the series by coil sensitivities and encode it on a spiral.
+- Produce a training pair of undersampled series and parameter maps.
+
 Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation`.
 """
 
