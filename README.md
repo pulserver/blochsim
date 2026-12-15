@@ -17,6 +17,13 @@
 - **Model-based reconstruction.** The signal model as a factor of the forward operator, linear or nonlinear.
 - **Sequence design.** Flip angles, timings and RF samples optimized against the Cramér-Rao bound.
 
+## How it works
+
+1. Construct a simulator from the sequence parameters: flip angles, TR, echo spacing.
+2. Call `simulate` with the tissue properties; scalars give one voxel, tensors give maps.
+3. The sequence is played once as a stream of events through an EPG state machine, on the CPU or the GPU.
+4. `jacobian` returns tissue derivatives; `backward()` returns sequence derivatives.
+
 ## Installation
 
 ```sh
