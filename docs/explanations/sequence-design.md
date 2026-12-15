@@ -1,9 +1,10 @@
 # Sequence design
 
-Protocol parameters, such as flip angles, repetition times or echo train
+The previous pages simulate, differentiate and invert the fast spin echo for
+fixed refocusing angles. This page chooses them. Protocol parameters, such as flip angles, repetition times or echo train
 lengths, are chosen by minimizing a cost computed from what the sequence records.
 
-## Design as optimization
+## Protocol optimization
 
 Choosing a protocol means choosing parameters such as flip angles, repetition
 times and echo spacing so that the measurement is as useful as possible. The
@@ -44,7 +45,7 @@ closed form. The same loop designs parameters with no
 closed form, such as 120 refocusing angles of an echo train, because the
 gradient comes from the simulator and not from a formula.
 
-## Cost, limits and result
+## Cost functions and limits
 
 ```{figure} /generated/figures/sequence_design.png
 :width: 100%
@@ -85,6 +86,8 @@ be written as a function of three control angles and designed over those.
 `SequenceOptimization`: `parameters`, a dictionary of detached values inside
 their limits, and `loss`, the cost at every step, from which convergence is
 read.
+
+This closes the chain: a signal model defines the fast spin echo, the EPG computes it, a description reads it from a file, derivatives and execution make it fast to differentiate over a volume, estimation and reconstruction invert it, and design chooses its parameters.
 
 ```{note}
 API: {class}`~blochsim.optim.SequenceDesign`, {class}`~blochsim.optim.Bounded`, {func}`~blochsim.optim.crlb`.

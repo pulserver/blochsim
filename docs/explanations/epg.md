@@ -1,6 +1,7 @@
 # Extended phase graphs
 
-An extended phase graph (EPG) is a way of simulating the signal of a pulse
+A signal model lists the events of a sequence; this page explains how the
+events act on the magnetization of a voxel. An extended phase graph (EPG) is a way of simulating the signal of a pulse
 sequence without tracking every spin. Instead of integrating the Bloch
 equations over a population of isochromats, it describes the voxel by a short
 list of numbers, the *configuration states*, and plays each event of the
@@ -189,7 +190,7 @@ longitudinal relaxation on a set of $\tilde Z$ states: every order is scaled
 by $E_1$, and only order zero gains $M_0(1 - E_1)$.
 ```
 
-## Worked example: a spin echo
+## Worked example: the first echo of a fast spin echo
 
 The smallest sequence with an echo is a 90° pulse, a gradient, a 180° pulse and a
 gradient of the same area. Take no relaxation, both pulses of phase zero, and
@@ -260,11 +261,11 @@ Right, the largest error against a 60-order reference, which falls
 geometrically with the number of orders.
 ```
 
-## What a sequence plays
+## Sequences as operator chains
 
 A sequence is a list of events. Each event applies one of the operators above to every voxel: an excitation or refocusing pulse is $\mathbf{T}$, an unbalanced gradient is a shift by one order, a wait is relaxation and, with $B_0$ or $T_2^\prime$ declared, precession, and a readout records $\tilde F^{+}(0)$ and then applies its own dephasing. The simulators blochsim ships and custom signal models ({doc}`signal-model`) differ only in which events they list and with which handler each is played; the states, the operators and the kernels are the same. Because every operator is linear in the states and differentiable in its arguments, the derivative of the signal with respect to the tissue or to the sequence is available from the same pass ({doc}`derivatives`).
 
-## Physics beyond $T_1$ and $T_2$
+## Tissue terms beyond $T_1$ and $T_2$
 
 ```{figure} /generated/figures/epg_mechanism.png
 :width: 100%
@@ -292,6 +293,8 @@ precesses the states interval by interval and $T_2'$ is refused.
 
 The formalism follows Hennig[^1] and Weigel[^2], the second pools Malik et
 al.[^3]
+
+The fast spin echo of the previous page is this chain: one excitation, then for each echo a crusher, a refocusing pulse, a crusher and a readout. The phase graph above is its train. So far the chain came from a layout written in Python; the next page reads the same chain from a Pulseq file or a scanner stream ({doc}`description`).
 
 ```{note}
 API: {class}`~blochsim.Simulator` (`states`), {class}`~blochsim.sequence.TissueProperties`.

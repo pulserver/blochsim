@@ -1,6 +1,7 @@
 # Sequence description
 
-A sequence written elsewhere is simulated from its Pulseq file or from the
+The previous pages built the fast spin echo from a layout. The same sequence
+is usually written elsewhere, in a Pulseq file or by the scanner. A sequence written elsewhere is simulated from its Pulseq file or from the
 stream a scanner sends during the acquisition, without restating its
 parameters. For the signal, a sequence reduces to a timeline of RF pulses, ADC
 windows and waits, each with a timestamp. That timeline is the *description*.
@@ -20,9 +21,9 @@ supplies the events block by block; a scanner stream supplies them as the
 sequence plays. Both yield the same description, so the same handlers play
 either.
 
-## Worked example: a hard pulse and a readout
+## Worked example: the excitation of a fast spin echo
 
-A block holds a rectangular RF pulse of amplitude 250 Hz and duration 1 ms,
+The fast spin echo file opens with its excitation. Take it to be a block holding a rectangular RF pulse of amplitude 250 Hz and duration 1 ms,
 tagged as an excitation, followed by a block with an ADC of 64 samples 5 ms later.
 The pulse is an RF event whose flip angle is the amplitude times the integral
 of its envelope:
@@ -38,7 +39,7 @@ between the end of the pulse and the readout is a wait, played by the delay
 handler with a duration of 4 ms. Timestamps are stored in microseconds and
 converted to seconds and radians at the handlers.
 
-## Description reading
+## Pulseq blocks and events
 
 ```{figure} /generated/figures/sequence_description.png
 :width: 100%
@@ -73,6 +74,8 @@ magnitude of the event amplitude times the envelope's integral, taken on the
 Timestamps count from the start of the repetition read, not of the scan, so a
 description does not depend on where in the file it was taken. The repetition
 lasts the sum of its block durations.
+
+Whether from a layout or a file, the simulator now returns the echoes of the fast spin echo. Fitting $T_2$ to those echoes, or choosing the refocusing angles, needs more than the echoes: it needs how they change with $T_2$ and with the angles ({doc}`derivatives`).
 
 ```{note}
 API: {meth}`~blochsim.Simulator.from_pulseq`, {meth}`~blochsim.Simulator.from_description`.

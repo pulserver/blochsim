@@ -1,10 +1,11 @@
 # Signal model
 
-Given a sequence and a tissue, blochsim returns the signal and its
-derivatives. A sequence is written once, as a signal model; the shipped
+These pages follow one sequence, a fast spin echo, from its signal to its
+derivatives, its parameter maps and its design. Given a sequence and a tissue,
+blochsim returns the signal and its derivatives. A sequence is written once, as a signal model; the shipped
 simulators use only the public API a new model uses.
 
-## Sequence, tissue and signal
+## Sequences, tissues and signals
 
 An MR sequence, as far as the signal is concerned, is a timeline of three
 kinds of event: RF pulses, waits during which gradients wind the magnetization
@@ -35,28 +36,30 @@ The handlers supply what the file leaves out: whether a readout is followed by
 a spoiler, a rewinder or nothing. The same handlers therefore play a layout
 written in Python and a description read from elsewhere.
 
-## Worked example: saturation recovery
+## Worked example: a fast spin echo
 
-A saturation pulse sets the longitudinal magnetization to zero, the voxel
-recovers for a time $T_S$, and an excitation of flip angle $\alpha$ reads it. With
-perfect spoiling, the signal at each $T_S$ is
+The running example of these pages is a fast spin echo (FSE) in white matter:
+a 90° excitation, then a train of refocusing pulses spaced by the echo spacing
+ESP, with one echo midway between consecutive pulses. With ideal 180° refocusing
+and crushers around each pulse, the $n$-th echo is
 
 $$
-s(T_S) = M_0 \left(1 - e^{-T_S/T_1}\right) \sin\alpha ,
+s_n = M_0\, e^{-n\,\mathrm{ESP}/T_2},
 $$
 
-where $M_0$ is the equilibrium magnetization (the unit of the signal), $T_S$ the
-recovery time in ms, $T_1$ the longitudinal relaxation time in ms and $\alpha$ the
-flip angle in rad. For $T_1 = 830$ ms, $\alpha = 10°$ and $T_S = 400$ ms the
-factor is $(1 - e^{-0.482}) \sin 10° = 0.383 \times 0.174 = 0.067$.
+where $M_0$ is the equilibrium magnetization (the unit of the signal), $n$ the
+echo number, ESP the echo spacing in ms and $T_2$ the transverse relaxation time
+in ms. For ESP = 10 ms and $T_2 = 80$ ms the first three echoes are 0.882, 0.779
+and 0.687.
 
-As a signal model, the sequence is three handlers and a layout. The saturation
-handler plays a 90° pulse and a spoiler, the delay handler lets the voxel
-recover for $T_S$, and the excitation and readout handlers play $\alpha$ and
-record. The layout lists, for each $T_S$, saturation, delay, excitation and
-readout. The simulator plays these events in order on the state of the voxel
-({doc}`epg`) and returns one sample per readout; its magnitude agrees with $s(T_S)$ to
-float32 round-off, and its phase is the transverse phase left by the excitation.
+As a signal model, the FSE is three handlers and a layout. The excitation
+handler plays the 90° pulse; the refocusing handler plays each refocusing pulse
+between its crushers; the readout handler records the echo. The layout lists the
+excitation, then for each echo a refocusing pulse and a readout. The simulator
+plays these events on the state of the voxel and returns one sample per echo,
+which matches $s_n$ in magnitude to float32 round-off. With refocusing angles
+below 180°, stimulated echoes add to each sample and no closed form remains;
+the next page shows how the simulator computes them.
 
 ## Conventions
 
@@ -65,7 +68,7 @@ float32 round-off, and its phase is the transverse phase left by the excitation.
 - Tissue properties are scalars (one voxel) or tensors (a map); every voxel is simulated at once.
 - Naming a tissue property in a call turns its physics on; a property left out costs nothing.
 
-## Signal model construction
+## Handlers and layout
 
 ```{figure} /generated/figures/signal_model.png
 :width: 100%

@@ -1,11 +1,12 @@
 # Derivatives
 
-The derivative of the signal with respect to tissue properties serves to fit,
+The fast spin echo of the previous pages returns echoes for a given $T_2$ and
+given refocusing angles. The derivative of the signal with respect to tissue properties serves to fit,
 map or bound them; the derivative with respect to the sequence serves to
 design it. Both are computed by the same fused kernels that compute the
 signal.
 
-## Derivatives of a signal model
+## Jacobians of a signal model
 
 A signal $s(\theta, p)$ depends on tissue properties $\theta$ and sequence
 parameters $p$. Its derivative with respect to $\theta$ is the Jacobian
@@ -42,9 +43,9 @@ machine that built this page; the ratios depend on the schedule and the
 hardware.
 ```
 
-### Worked example: a transverse decay
+### Worked example: one echo of the fast spin echo
 
-Take $s(T_2) = e^{-\mathrm{TE}/T_2}$. Forward mode carries a dual number, a value
+Take the $n$-th ideal echo, $s(T_2) = e^{-\mathrm{TE}/T_2}$ with $\mathrm{TE} = n\,\mathrm{ESP}$. Forward mode carries a dual number, a value
 and its derivative along one direction, through each operation. Seed $T_2$ with
 derivative one, $T_2 + \varepsilon$ with $\varepsilon^2 = 0$. Then
 
@@ -55,7 +56,7 @@ s = e^{-\mathrm{TE}/T_2}\left(1 + \varepsilon\,\frac{\mathrm{TE}}{T_2^2}\right),
 $$
 
 and the coefficient of $\varepsilon$ is $\partial s / \partial T_2 = (\mathrm{TE}/T_2^2)\, e^{-\mathrm{TE}/T_2}$. For
-$\mathrm{TE} = T_2 = 80$ ms this is $e^{-1}/80 = 0.0046$ per ms.
+the eighth echo at ESP = 10 ms, $\mathrm{TE} = T_2 = 80$ ms, this is $e^{-1}/80 = 0.0046$ per ms.
 
 Reverse mode computes the same number for a cost. With $L = (s - s_0)^2$, where $s_0$
 is a target signal, the backward pass starts at $\partial L / \partial s = 2(s - s_0)$ and
@@ -97,6 +98,8 @@ and $\sigma^2$ the noise variance of each channel, in the squared unit of the
 signal. {func}`~blochsim.optim.crlb` returns the diagonal of $F^{-1}$. A design that minimizes a bound therefore differentiates a Jacobian
 with respect to the sequence: forward mode inside reverse mode, both in the
 kernels.
+
+A Jacobian for one voxel is cheap; a brain holds hundreds of thousands of voxels, and a dictionary or a reconstruction simulates the fast spin echo for all of them at every step. How that work is spread over CPU threads and GPUs is the subject of {doc}`execution`.
 
 ```{note}
 API: {meth}`~blochsim.Simulator.jacobian`, {func}`~blochsim.optim.crlb`.

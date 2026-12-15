@@ -1,6 +1,7 @@
 # Execution
 
-The execution policy sets where a simulation, a dictionary match or a
+Fitting or designing the fast spin echo means simulating it, and its
+derivatives, for every voxel of a volume. The execution policy sets where a simulation, a dictionary match or a
 model-based reconstruction runs. Each simulator accepts scalar and tensor-valued inputs;
 tensor-valued inputs are simulated in parallel, over multiple CPU threads or on
 every GPU of the machine.
@@ -19,7 +20,7 @@ the memory that is free, and cuts what does not fit into chunks.
 
 ## Worked example: sizing a chunk
 
-A simulation of $N$ voxels is split over $G$ cards. Each voxel needs $b$ bytes of
+A fast spin echo of $N$ voxels is split over $G$ cards. Each voxel needs $b$ bytes of
 working memory on the card, and a card keeps a reserve $r$ of its free memory
 for other processes. A chunk holds at most
 
@@ -33,7 +34,7 @@ each card works through its share in chunks of $n$ voxels, one after another,
 and writes each result into place before the next. The number of voxels a call
 can carry is therefore bounded by time, not by memory.
 
-## Execution policy
+## Execution routes
 
 ```{figure} /generated/figures/execution_policy.png
 :width: 100%
@@ -71,6 +72,8 @@ rebuild only the durations, flip angles, phases and sample times, from an
 affine map of the arguments; where that map does not hold, the simulator packs
 every call instead. A rebound call agrees with a fresh packing to float32
 round-off, since the same product is formed in a different order.
+
+With the echoes and their derivatives available for a whole volume, the measured echoes can be turned back into a $T_2$ map ({doc}`parameter-estimation`).
 
 ```{note}
 API: {func}`~blochsim.cuda_available`, the `execution=` argument of {meth}`~blochsim.Simulator.simulate`.

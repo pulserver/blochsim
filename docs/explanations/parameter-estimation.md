@@ -1,9 +1,10 @@
 # Parameter estimation
 
-An estimator takes the simulator of the acquisition and the range of each
+The previous pages compute the echoes of the fast spin echo from $T_2$; this
+page inverts them. An estimator takes the simulator of the acquisition and the range of each
 unknown, and returns parameter maps from a measured volume.
 
-## Estimation as an inverse problem
+## The inverse problem
 
 A simulator gives the signal $s(\theta)$ of a tissue with properties
 $\theta$. Parameter estimation is the inverse: given a measured $y$, find the
@@ -27,10 +28,11 @@ The choice trades accuracy against cost: a grid grows with the product of the
 parameter ranges, a fit grows by one Jacobian column per parameter, and PERK
 depends on how well its prior covers the tissue.
 
-## Worked example: matching one voxel
+## Worked example: matching two echoes
 
-A dictionary holds two atoms for a two-sample measurement,
-$d_1 = (1, 0.5)$ and $d_2 = (1, 1)$, from two values of the unknown property. The
+A dictionary holds two atoms, the first two echoes of the fast spin echo for
+two values of $T_2$: $d_1 = (1, 0.5)$, where $e^{-\mathrm{ESP}/T_2} = 0.5$, and
+$d_2 = (1, 1)$, the limit of a very long $T_2$. The
 measurement is $y = (0.9, 0.6)$. Matching normalizes the atoms and the
 measurement and compares them by inner product:
 
@@ -39,7 +41,7 @@ $$
 $$
 
 giving the scores $\hat y \cdot \hat d_1 = 0.992$ and $\hat y \cdot \hat d_2 = 0.980$. The
-voxel takes the property of $d_1$. The scale of the match gives $M_0$:
+voxel takes the $T_2$ of $d_1$. The scale of the match gives $M_0$:
 
 $$
 \hat M_0 = \frac{\lVert y \rVert \, (\hat y \cdot \hat d_1)}{\lVert d_1 \rVert} = \frac{1.082 \times 0.992}{1.118} = 0.96,
@@ -50,7 +52,7 @@ of $y$ on $d_1$. With more atoms the match is one matrix product per voxel;
 the property is read from the best-scoring row and is limited by the grid
 spacing.
 
-## Estimators
+## Estimator properties
 
 ```{figure} /generated/figures/parameter_estimation.png
 :width: 100%
@@ -83,6 +85,8 @@ so its uncertainty includes the bias toward the prior; it holds at the signal
 amplitude it was trained at. It is read against {func}`~blochsim.optim.crlb`,
 the bound for an unbiased estimator. Grid methods raise
 `NotImplementedError` when asked for one.
+
+Each estimator here works on images, one per echo. When the echoes are undersampled, those images alias, and the $T_2$ map inherits the artifacts. The next page fits the map to the k-space directly ({doc}`model-based-reconstruction`).
 
 ```{note}
 API: {class}`~blochsim.estimators.DictionaryMatcher`, {class}`~blochsim.estimators.PERK`, {class}`~blochsim.estimators.LookupTable`.

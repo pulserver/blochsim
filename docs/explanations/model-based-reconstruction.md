@@ -1,9 +1,9 @@
 # Model-based reconstruction
 
-Parameter maps are reconstructed directly from k-space, with the signal model
+The previous page fitted $T_2$ to images of the fast spin echo echoes. Parameter maps are reconstructed directly from k-space, with the signal model
 inside the forward operator rather than fitted to images afterwards.
 
-## From images to k-space
+## Fitting in k-space
 
 Parameter maps are usually estimated in two steps: reconstruct one image per
 contrast, then fit the signal model in each voxel. When the contrasts are
@@ -27,10 +27,11 @@ problem is linear. Otherwise $M$ is kept as it is and the problem is solved
 by Gauss-Newton: at each step $F(\theta)$ is linearized with the Jacobian of
 $M$, the damped linear problem is solved, and the maps are updated.
 
-## Worked example: one voxel, three contrasts
+## Worked example: three echoes of one voxel
 
-Take one voxel, full sampling ($P$ and $\mathcal{F}$ identity, one coil) and a signal
-model with known shape $m = (1, 0.5, 0.25)$ across three contrasts, so the only
+Take one voxel, full sampling ($P$ and $\mathcal{F}$ identity, one coil) and three
+echoes of the fast spin echo with a known $T_2$, $e^{-\mathrm{ESP}/T_2} = 0.5$, so the
+shape is $m = (1, 0.5, 0.25)$, so the only
 unknown is $M_0$. The forward operator is $y = M_0\, m$. With the measurement
 $y = (2.1, 0.9, 0.55)$, the least-squares map is
 
@@ -46,7 +47,7 @@ $m$ becomes the Jacobian $J$ and the same normal equations
 $(J^\mathsf{H} J + \lambda I)\,\delta = J^\mathsf{H} r$ give each Gauss-Newton step $\delta$, where
 $r$ is the residual in k-space and $\lambda$ the damping.
 
-## Forward operator and routes
+## Linear and nonlinear routes
 
 ```{figure} /generated/figures/model_based_reconstruction.png
 :width: 100%
@@ -96,6 +97,8 @@ the three products bartorch's `nlop.ModelOperator` hands to BART, so the loop
 is BART's iteratively regularized Gauss-Newton method. Composing through
 `physics()` instead lets deepinv differentiate the whole chain by autograd,
 which gives up these analytic products.
+
+The precision of the $T_2$ map, from images or from k-space, depends on the refocusing angles and the echo spacing of the fast spin echo. The last page chooses them ({doc}`sequence-design`).
 
 ```{note}
 API: {class}`~blochsim.ModelOperator`, {class}`~blochsim.Subspace`.
