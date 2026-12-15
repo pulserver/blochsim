@@ -175,17 +175,14 @@ def compose_spinor(
         Transverse field per sample, in radians per sample: a tensor with the
         sample axis first, or an iterable of per-sample tensors.
     turn_z : torch.Tensor or iterable of torch.Tensor
-        Longitudinal turn per sample, in radians, one per spin. A tensor holds
-        for every sample (a static gradient); an iterable gives one tensor per
-        sample.
+        Longitudinal turn per sample, in rad, one per spin: one tensor for all
+        samples, or an iterable of one per sample.
 
     Returns
     -------
     a, b : torch.Tensor
-        Complex128, shaped like the turn. Each sample rotates right-handedly by
-        the length of the effective-field vector, so a spin along ``+z`` ends
-        with ``Mxy = -2 conj(a b)`` and ``Mz = |a|^2 - |b|^2``. A real drive of
-        area ``t`` on resonance gives ``(cos(t/2), -i sin(t/2))``.
+        Cayley-Klein pair (complex128), shaped like the turn: ``Mxy = -2 conj(a b)``
+        and ``Mz = |a|^2 - |b|^2`` for a spin starting along ``+z``.
 
     Raises
     ------
@@ -618,9 +615,8 @@ def dynamic_pair(
     Returns
     -------
     a, b : torch.Tensor
-        Cayley-Klein pair in ``complex64``, one entry per voxel and location
-        with **locations fastest** -- ``voxel * locations + location``, which
-        is how the kernels index an atom across a slice.
+        Cayley-Klein pair in ``complex64``, one entry per voxel and location,
+        locations fastest (``voxel * locations + location``).
 
     Raises
     ------

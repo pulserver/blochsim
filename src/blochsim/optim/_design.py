@@ -37,9 +37,8 @@ class Bounded:
         Starting value, in the parameter's units; its shape is the shape the
         cost receives.
     lower, upper : float or array-like
-        Limits, scalar or broadcastable to ``initial``, in the parameter's
-        units. ``lower`` must be below ``upper`` at every element; ``initial``
-        is clamped just inside them.
+        Limits broadcastable to ``initial``, in the parameter's units, with
+        ``lower < upper``; ``initial`` is clamped inside them.
 
     Examples
     --------
@@ -79,13 +78,11 @@ class SequenceDesign(torch.nn.Module):
     Parameters
     ----------
     cost : callable
-        Called with the designed parameters by keyword, each a tensor inside
-        its limits; returns a one-element tensor, differentiable with respect
-        to them.
+        Called with the designed parameters by keyword; returns a differentiable
+        one-element tensor.
     **parameters : Bounded or array-like
-        One entry per designed parameter, under the keyword the cost reads it
-        by. A :class:`Bounded` carries its limits; a bare array is unbounded.
-        At least one.
+        At least one designed parameter, under the keyword the cost reads; a
+        :class:`Bounded` carries limits, a bare array is unbounded.
 
     Raises
     ------
@@ -224,9 +221,8 @@ def crlb(
     Parameters
     ----------
     jacobian : torch.Tensor
-        ``(..., parameters, samples)``, derivative of the signal with respect
-        to each parameter. Real and imaginary parts count as separate
-        measurements.
+        ``(..., parameters, samples)`` signal derivatives; real and imaginary parts
+        count as separate measurements.
     noise_variance : float, default=1.0
         Variance of the noise per real measurement, in signal units squared.
 

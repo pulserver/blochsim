@@ -538,10 +538,8 @@ def busse_flips(
     max_flip : float or array-like, default=120.0
         Flip angle of the first and the last pulse, in degrees.
     centre_echo : int or array-like, default=None
-        Zero-based index of the pulse whose echo samples the centre of
-        k-space, startup pulses included. By default the middle of what
-        follows the startup pulses,
-        ``startup_echoes + (length - startup_echoes - 1) // 2``.
+        Zero-based pulse whose echo samples the k-space centre, startup pulses
+        included. Default: middle of the post-startup train.
     startup_echoes : int or array-like, default=6
         Leading pulses whose echoes are not acquired; they only place the
         default centre echo.
@@ -559,10 +557,8 @@ def busse_flips(
         Flip angles in degrees: shape ``(length,)`` for one train, and
         ``(..., max(length))`` for a batch, zero past each train's last pulse.
     jacobian : numpy.ndarray
-        Only with ``jacobian``: shape ``(..., max(length), 3)``, in degrees per
-        degree of ``min_flip``, ``centre_flip`` and ``max_flip``. It is exact,
-        carried through the inversion with the angles, and holds where the
-        lowest angle stays at the same echo.
+        Only with ``jacobian``: ``(..., max(length), 3)``, exact derivatives in
+        degrees per degree of ``min_flip``, ``centre_flip`` and ``max_flip``.
 
     Raises
     ------

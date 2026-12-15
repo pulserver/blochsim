@@ -20,3 +20,10 @@
    {%- endfor %}
    {% endif %}
    {% endblock %}
+
+{% if fullname not in ("blochsim.Simulator",) %}
+..  _sphx_glr_backref_{{fullname}}:
+
+.. minigallery:: {{fullname}}
+   :add-heading:
+{% endif %}

@@ -22,13 +22,11 @@ class LookupTable(Estimator):
     Parameters
     ----------
     acquisition : Simulator, default=None
-        The sequence being inverted, with every property that is neither
-        unknown nor measured separately already fixed. Omit to give signals
-        to :meth:`fit`.
+        The sequence being inverted, with every non-estimated property fixed.
+        Omit to give signals to :meth:`fit`.
     combine : callable, default=None
-        Reduces ``(..., contrasts)`` signals to the ``(...)`` values the curve
-        is in, for example the MP2RAGE unified image. Not needed for a
-        single-contrast model.
+        Reduces ``(..., contrasts)`` signals to the curve's ``(...)`` values, e.g.
+        the MP2RAGE uniform image. Not needed for one contrast.
     monotonic : bool, default=True
         Keep only the longest monotonic run of the curve.
 
@@ -112,9 +110,7 @@ class LookupTable(Estimator):
         Parameters
         ----------
         signals : torch.Tensor
-            ``(samples, contrasts)``. Several contrasts are reduced to one by
-            the ``combine`` given to the constructor; without one, a single
-            column is expected.
+            ``(samples, contrasts)``, reduced by ``combine``; one column without it.
         parameters : torch.Tensor
             ``(samples, 1)`` or ``(samples,)`` -- the single unknown.
         known : torch.Tensor, default=None

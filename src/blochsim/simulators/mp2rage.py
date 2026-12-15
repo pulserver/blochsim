@@ -37,9 +37,8 @@ class MP2RAGESimulator(Simulator):
     TRmp2rage : float or array-like
         Repetition time of the whole inversion block, in ms.
     nshots : int or array-like
-        Readouts per block. A scalar is the total and is split evenly around the
-        sampled shot; ``(before, after)`` gives the readouts before the sampled
-        shot and from it onward, the sampled shot included in ``after``.
+        Readouts per block: a total split evenly around the sampled shot, or
+        ``(before, after)`` with the sampled shot counted in ``after``.
     phases : float or array-like, default=0.0
         Excitation phases, in degrees; scalar, or one per block. Read by
         :meth:`layout` only.

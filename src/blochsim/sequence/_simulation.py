@@ -258,9 +258,8 @@ class TissueProperties:
     pool_c_shift_hz, pool_d_shift_hz, pool_e_shift_hz : float or array-like, default=0.0
         How far each sits off the free water, in Hz.
     t2_prime_ms : float or array-like, default=inf
-        The Lorentzian field spread across the voxel, as the reciprocal of its
-        angular half-width, in milliseconds. Infinite by default, which is no
-        spread at all.
+        Lorentzian intravoxel field spread, as the reciprocal angular half-width in
+        ms; ``inf`` is none.
 
     Examples
     --------
@@ -479,9 +478,8 @@ class EpgEngine:
         tissue : TissueProperties
             Tissue and transmit-field properties, broadcast over voxels.
         repetitions : int or "auto", default=1
-            Playings of the description; the last is recorded. ``"auto"``
-            extrapolates the steady state from a few playings (a settled
-            signal is a constant plus decaying modes).
+            Playings of the description, the last recorded; ``"auto"`` extrapolates the
+            steady state.
         record : {"all", "acquired", "echo"}, default="all"
             Which ADC events are recorded.
         nstates : int, default=None

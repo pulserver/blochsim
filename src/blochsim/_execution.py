@@ -213,13 +213,11 @@ def execution_device(
     Parameters
     ----------
     target : {"auto", "cpu"}, torch.device or sequence of device, default="auto"
-        ``"auto"`` decides per call from the free memory of all visible CUDA
-        devices. ``"cpu"`` (or CPU devices only) keeps work on the host.
-        Named CUDA devices restrict the choice to them, whatever the size.
+        ``"auto"`` picks from the free memory of all CUDA devices; ``"cpu"`` keeps
+        work on the host; named devices restrict the choice.
     stream : bool, default=None
-        ``True`` sizes chunks to the budget alone. ``False`` gives each device
-        one even share and fails when it does not fit. ``None`` takes the
-        narrower of the two.
+        ``True`` sizes chunks to the budget, ``False`` gives each device one even
+        share, ``None`` the narrower of the two.
     budget_bytes : int, default=None
         Cap on device memory held while streaming, in bytes. ``None`` uses the
         smallest free memory among the devices less ``reserve_bytes``.

@@ -95,9 +95,7 @@ class Subspace:
         Parameters
         ----------
         signals : torch.Tensor
-            Signals of shape ``(..., contrasts)``. The result is computed in
-            the wider of the signals' and the basis's dtypes, on the signals'
-            device.
+            Signals ``(..., contrasts)``; computed in the wider dtype, on their device.
 
         Returns
         -------

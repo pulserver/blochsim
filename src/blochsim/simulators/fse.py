@@ -42,10 +42,8 @@ class FSESimulator(Simulator):
     states : int, default=10
         Configuration states kept by the EPG simulation.
     repetitions : int or "auto", default=2
-        Playings of the train. The first leaves the longitudinal magnetization the
-        TR recovers to, and the second, which is recorded, starts from it; that is
-        the steady state after a 90 degree excitation. Another excitation needs
-        ``"auto"``.
+        Playings of the train; the second, recorded, starts from the recovered
+        steady state of a 90 degree excitation. Other excitations need ``"auto"``.
 
     Other Parameters
     ----------------
@@ -190,9 +188,7 @@ class HyperechoSimulator(FSESimulator):
     TR : float or array-like, default=1e6
         Repetition time, in ms.
     states : int, default=None
-        Configuration states kept. When not given, sized from the whole winding,
-        since the hyperecho is brought back from the highest order the first half
-        reached.
+        Configuration states kept; sized from the whole winding when not given.
     repetitions : int or "auto", default=2
         Playings of the train; the last is the signal.
 

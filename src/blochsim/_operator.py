@@ -47,13 +47,11 @@ class ModelOperator(torch.nn.Module):
     *unknown : str
         Names of the properties solved for, in channel order. At least one.
     bounds : mapping, default=None
-        ``{name: (low, high)}`` in the property's units; either end may be
-        ``None``, and ``None`` leaves every unknown unbounded. Enforced by
-        solving for a transformed variable, so no iterate leaves the bounds.
+        ``{name: (low, high)}`` in the property's units, either end ``None``;
+        iterates never leave them. ``None`` leaves every unknown unbounded.
     scale : mapping, default=None
-        ``{name: value}``, step scale of an unbounded parameter in its own
-        units; unlisted ones use 1. Bounded parameters are scaled by their
-        interval.
+        ``{name: value}`` step scale of unbounded parameters, in their units;
+        default 1. Bounded parameters are scaled by their interval.
     amplitude : bool, default=True
         Carry a complex amplitude multiplying the model output, as two extra
         channels (real, imaginary).
@@ -61,10 +59,8 @@ class ModelOperator(torch.nn.Module):
         Basis the prediction is projected onto, to solve in the temporal
         basis rather than in the contrasts.
     execution : {"auto", "cpu"}, torch.device or sequence of device, default=None
-        Where the per-voxel work runs. ``"auto"``, which ``None`` stands for,
-        runs a small volume where the maps are and cuts a larger one into
-        chunks of voxels spread over every CUDA device; the answer comes back
-        where the maps are. ``"cpu"`` or named devices force the choice.
+        Where the per-voxel work runs. ``"auto"`` (``None``) splits large volumes over
+        every CUDA device; the answer comes back where the maps are.
 
     Raises
     ------
@@ -167,9 +163,8 @@ class ModelOperator(torch.nn.Module):
         shape : sequence of int, default=()
             Voxel shape. Empty gives one voxel.
         **values : float or array-like
-            ``{name: value}`` in the property's units, scalar or broadcastable
-            to ``shape``. An unknown left out starts at the middle of its
-            two-sided bound. ``amplitude`` (complex) defaults to 1.
+            ``{name: value}`` in the property's units, broadcastable to ``shape``;
+            unknowns left out start mid-bound, ``amplitude`` at 1.
 
         Returns
         -------

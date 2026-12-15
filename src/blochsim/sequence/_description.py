@@ -215,15 +215,13 @@ class SequenceEvent:
         use : RfUse
             Pulseq RF-use tag; selects the operator a model plays it with.
         amplitude_hz : float or torch.Tensor
-            Amplitude of the occurrence, in the units the definition is
-            normalized to. For the definitions built here and for a Pulseq
-            file it is the flip angle in radians.
+            Amplitude in the definition's normalization: the flip angle in rad for
+            definitions built here and for Pulseq files.
         phase_rad : float or torch.Tensor, default=0.0
             Phase offset, in radians.
         frequency_hz : float or torch.Tensor, default=0.0
-            Frequency offset from the centre frequency, in Hz. Under a
-            slice-select gradient it is read against the frequency that
-            gradient puts at the simulated voxel.
+            Offset from the centre frequency, in Hz, read under a slice-select gradient
+            against the frequency at the simulated voxel.
         shim_id : int, default=0
             Key of the :class:`ShimDefinition` driving the channels; 0 for none.
         slice_select_gradient_hz_per_m : float or torch.Tensor, default=0.0
@@ -1003,9 +1001,8 @@ class SequenceDescription:
             A ``.seq`` file, or an in-memory pypulseq or pypulseqpp
             ``Sequence``.
         **settings
-            ``tr_index``, ``subsequence_index``, ``crusher_dephasing_rad`` and
-            ``voxel_size_m``, as for ``read_pulseq_description``: ``tr_index``
-            is the repetition to read, in whole ``TRSize`` windows.
+            ``tr_index`` (repetition to read, in ``TRSize`` windows),
+            ``subsequence_index``, ``crusher_dephasing_rad``, ``voxel_size_m``.
 
         Returns
         -------

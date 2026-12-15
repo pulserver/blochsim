@@ -77,3 +77,57 @@ def test_a_public_object_documents_parameters_returns_and_an_example(name):
         for method, member in _methods(obj):
             gaps = _missing(member, method=True)
             assert not gaps, f"{name}.{method} lacks {gaps}"
+
+
+ENTRY_SECTIONS = (
+    "Parameters",
+    "Other Parameters",
+    "Returns",
+    "Yields",
+    "Attributes",
+    "Tissue properties",
+)
+MAX_ENTRY_LINES = 2
+
+
+def _entries(doc):
+    """``(section, entry, description lines)`` for every entry of a listing section."""
+    lines = doc.splitlines()
+    for index, line in enumerate(lines[:-1]):
+        underline = lines[index + 1].strip()
+        if line.strip() not in ENTRY_SECTIONS or set(underline) != {"-"}:
+            continue
+        base = entry = None
+        rest = lines[index + 2 :]
+        for position, body in enumerate(rest):
+            if not body.strip():
+                continue
+            indent = len(body) - len(body.lstrip())
+            if base is None:
+                base = indent
+            following = rest[position + 1].strip() if position + 1 < len(rest) else ""
+            if indent < base or (following and set(following) == {"-"}):
+                break
+            if indent == base:
+                if entry:
+                    yield entry
+                entry = [line.strip(), body.strip(), 0]
+            elif entry:
+                entry[2] += 1
+        if entry:
+            yield entry
+
+
+@pytest.mark.parametrize("name", sorted(PUBLIC))
+def test_a_parameter_or_return_is_described_in_at_most_two_lines(name):
+    obj = PUBLIC[name]
+    documented = [(name, obj)]
+    if inspect.isclass(obj):
+        documented += [(f"{name}.{m}", member) for m, member in _methods(obj)]
+    long = [
+        f"{where}: {section} {entry!r} ({count} lines)"
+        for where, member in documented
+        for section, entry, count in _entries(inspect.getdoc(member) or "")
+        if count > MAX_ENTRY_LINES
+    ]
+    assert not long, "\n".join(long)

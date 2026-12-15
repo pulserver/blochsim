@@ -67,9 +67,8 @@ def read_mrd_description(
         The MRD XML header, ``None`` if the stream carried none before the
         description.
     descriptions : list of SequenceDescription
-        One per file of the sequence chain, in play order. RF definitions carry
-        the envelope normalised to a peak of one, played at the event's
-        ``amplitude_hz``, and their sample times in units of the RF raster.
+        One per file of the sequence chain, in play order; RF envelopes have unit
+        peak and sample times in RF raster units.
 
     Raises
     ------

@@ -30,9 +30,8 @@ class MPRAGESimulator(Simulator):
     TRspgr : float or array-like
         Repetition time of one readout, in ms.
     nshots : int or array-like
-        Readouts in the block. A scalar is the total, sampled shot included, split
-        evenly around it; ``(before, after)`` gives the readouts before and after
-        the sampled shot, so the block holds ``before + after + 1``.
+        Readouts in the block: a total split evenly around the sampled shot, or
+        ``(before, after)``, giving ``before + after + 1``.
     phases : float or array-like, default=0.0
         Excitation phases, in degrees; scalar or one per shot.
     states : int, default=1

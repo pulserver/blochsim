@@ -37,8 +37,8 @@ class EventOperators:
     decides which :class:`~blochsim.sequence.RfUse` and
     :class:`~blochsim.sequence.EventAction` its events carry. Assigning one
     selects, for example, a readout followed by an unbalanced gradient or a
-    shaped excitation. The presets :data:`BALANCED_OPERATORS`, :data:`UNBALANCED_OPERATORS`,
-    :data:`SPOILED_OPERATORS` and :data:`REFOCUSED_OPERATORS` cover the standard sequence
+    shaped excitation. The presets ``BALANCED_OPERATORS``, ``UNBALANCED_OPERATORS``,
+    ``SPOILED_OPERATORS`` and ``REFOCUSED_OPERATORS`` cover the standard sequence
     families.
 
     Parameters

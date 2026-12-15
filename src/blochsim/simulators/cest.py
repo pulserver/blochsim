@@ -34,8 +34,7 @@ class LorentzianSimulator(Simulator):
         Number of Lorentzian lines; at least 1.
     offsets : array-like
         Saturation offsets from water, in the unit of the pool widths and shifts
-        (conventionally ppm). Passed by keyword, as for any
-        :class:`~blochsim.Simulator`.
+        (conventionally ppm). Passed by keyword.
     **values
         Properties or protocol arguments to fix.
 
@@ -157,9 +156,8 @@ class CESTSimulator(Simulator):
     B0 : float or array-like, default=0.0
         Off-resonance, in Hz.
     poolB_fraction, poolB_exchange, poolB_T1, poolB_T2, poolB_shift : float or array-like
-        An exchanging pool: fraction of ``M0``, exchange rate in Hz, T1 and T2 in
-        ms, chemical shift from the free water in Hz. Further pools take
-        ``poolC_*`` to ``poolE_*``.
+        Exchanging pool: fraction of ``M0``, exchange rate (Hz), T1 and T2 (ms),
+        shift from water (Hz). Further pools take ``poolC_*`` to ``poolE_*``.
 
     Notes
     -----

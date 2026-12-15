@@ -48,9 +48,8 @@ class DictionaryMatcher(Estimator):
     Parameters
     ----------
     acquisition : Simulator, default=None
-        The sequence being inverted, with every property that is neither
-        unknown nor measured separately already fixed. Omit to give
-        ``dictionary`` or signals to :meth:`fit`.
+        The sequence being inverted, with every non-estimated property fixed.
+        Omit to give ``dictionary`` or signals to :meth:`fit`.
     dictionary : torch.Tensor, default=None
         Atoms ``(n_atoms, n_contrasts)``, real or complex.
     parameters : torch.Tensor, default=None
@@ -63,24 +62,17 @@ class DictionaryMatcher(Estimator):
     top_k : int, default=1
         Candidates kept by :meth:`match`; the first is the estimate.
     groups : int, default=None
-        Cluster the dictionary into this many groups and score group
-        representatives first, discarding groups before scoring their atoms
-        [1]_. See :attr:`grouping`.
+        Cluster the dictionary into this many groups and score their
+        representatives first [1]_. See :attr:`grouping`.
     prune : float, default=5e-3
-        Fraction below its best group score within which a voxel still
-        considers a group. Larger keeps more groups. The default was tuned on
-        280 groups of 700 atoms; raise it for smaller dictionaries.
+        Fraction below its best group score within which a voxel still considers a
+        group. Raise it for small dictionaries.
     coarse : int, default=None
-        For a dictionary simulated on a lattice of parameter values (a
-        product of one list per parameter, some combinations possibly left
-        out), score every ``coarse``-th value along each parameter first,
-        then the ``2 coarse + 1`` values around the winner along each. Needs
-        ``parameters``; not with ``groups``. See :attr:`lattice`.
+        Lattice search step: score every ``coarse``-th value per parameter, then the
+        neighbourhood of the winner. Needs ``parameters``; not with ``groups``.
     refine : bool, default=True
-        With ``coarse``, search around the coarse winner; ``False`` returns
-        the coarse lattice's best atoms alone, which an iterative
-        reconstruction can match against until its last iteration. An
-        attribute that may be set between calls.
+        With ``coarse``, search around the coarse winner; ``False`` returns the
+        coarse lattice's best atoms. May be set between calls.
 
     Notes
     -----

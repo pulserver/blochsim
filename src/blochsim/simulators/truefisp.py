@@ -41,9 +41,8 @@ class TrueFISPSimulator(Simulator):
     half_alpha : bool, default=True
         Prepare the train with an alpha/2 pulse.
     preparation : float, default=None
-        Time, in ms, from the start of the alpha/2 pulse to the start of the first
-        pulse. ``TR / 2`` when not given. Zero is an instantaneous alpha/2
-        rotation at the start of the train.
+        Time from the alpha/2 pulse to the first pulse, in ms; ``TR / 2`` by
+        default, zero for an instantaneous alpha/2 rotation.
     inversion : {None, "ideal", "adiabatic"}, default=None
         Preparation before the alpha/2 pulse: none, an instantaneous inversion
         scaled by ``inv_efficiency``, or a sampled hyperbolic secant.

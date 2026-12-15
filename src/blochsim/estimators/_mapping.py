@@ -141,9 +141,7 @@ class Estimator(torch.nn.Module):
         chunk : int, default=4096
             Samples simulated at a time.
         signals : torch.Tensor, default=None
-            Training signals ``(samples, contrasts)``, used instead of
-            simulating. :meth:`map` then returns a tensor unless names were
-            given.
+            Training signals ``(samples, contrasts)`` used instead of simulating.
         parameters : torch.Tensor, default=None
             Unknowns ``(samples, unknowns)`` accompanying ``signals``.
         **ranges
@@ -340,10 +338,8 @@ class Estimator(torch.nn.Module):
             Also return the uncertainty of each map; see
             :meth:`uncertainty_of`.
         execution : {"auto", "cpu"}, torch.device or sequence of device, default=None
-            Where the per-voxel work runs. ``"auto"``, which ``None`` stands
-            for, runs a small volume where ``volume`` is and cuts a larger one
-            into chunks of voxels spread over every CUDA device; the maps come
-            back where ``volume`` is.
+            Where the per-voxel work runs. ``"auto"`` (``None``) splits large volumes
+            over every CUDA device; maps come back where ``volume`` is.
 
         Returns
         -------

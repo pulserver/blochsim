@@ -384,25 +384,20 @@ class Simulator(_SignalModel):
     Parameters
     ----------
     **protocol : float or array-like
-        Protocol parameters (the arguments of :meth:`~blochsim.Simulator.layout`) and tissue
-        properties to fix. Arrays may be NumPy, CuPy or torch; the signal is
-        returned in the library they were given in.
+        Protocol parameters and tissue properties to fix. NumPy, CuPy or torch;
+        the signal comes back in the same library.
     states : int, default=None
         Configuration orders carried by the extended-phase-graph simulation.
         ``None`` sizes them from the dephasing in the sequence.
     repetitions : int or "auto", default=None
-        Playings of the sequence; the last is recorded. ``None`` takes the
-        class's own (1 unless it declares otherwise); ``"auto"`` extrapolates
-        the steady state from a few playings.
+        Playings of the sequence, the last recorded; ``None`` takes the class's own,
+        ``"auto"`` extrapolates the steady state.
     record : {"all", "acquired", "echo"}, default="all"
         Which ADC events the signal holds: every one, those that acquire data,
         or those flagged as echoes.
     execution : str, torch.device or sequence of device, default=None
-        ``"auto"``, ``"cpu"`` or CUDA device(s). ``"auto"``, which ``None``
-        stands for, runs a small problem where the tissue tensors are and cuts
-        a larger one into chunks of voxels spread over every CUDA device; the
-        signal comes back where the tissue tensors are. A call that carries
-        a gradient runs where its tensors are unless a target is named.
+        ``"auto"`` (``None``), ``"cpu"`` or CUDA device(s); ``"auto"`` splits large
+        problems over every CUDA device and returns where the tissue tensors are.
     pulse : RfDefinition, default=None
         RF waveform replacing the ideal hard pulse of definition 0, which the
         shipped operators play.
@@ -410,9 +405,8 @@ class Simulator(_SignalModel):
         Transmit shims by ``shim_id``. By default one channel drives every
         pulse alike.
     across_slice : int or ExactSliceProfile, default=None
-        Number of positions across the slice at which a shaped ``pulse`` is
-        integrated, or an ``integrate_slice_profile()``. ``None`` uses the slice
-        centre only.
+        Positions across the slice to integrate a shaped ``pulse`` at, or an
+        ``integrate_slice_profile()``. ``None`` uses the slice centre.
     resolve : bool, default=True
         Reuse the packed event structure across calls that change only
         values. ``False`` rebuilds it every call.
@@ -421,17 +415,11 @@ class Simulator(_SignalModel):
     voxel_size_m : float, default=None
         Voxel size along the unbalanced gradient, in m.
     slice_position_m : float, default=None
-        Position of the simulated voxel along the slice-select axis, in m.
-        A pulse played under a slice-select gradient reaches it at the
-        frequency that gradient puts there, so a pulse selecting another
-        slice saturates the semisolid pool here rather than exciting it.
-        ``None`` places the voxel in the first excited slice.
+        Voxel position along the slice-select axis, in m, where off-slice pulses
+        saturate the semisolid pool. ``None`` is the first excited slice.
     lineshape : {"carrier", "spectral"}, default="carrier"
-        How the semisolid pool absorbs a pulse. ``"carrier"`` reads its
-        lineshape at the frequency the pulse is played at. ``"spectral"``
-        reads it across the power spectrum of each shaped pulse whose
-        spectrum is wide against that lineshape -- a multiband pulse, or a
-        short one played near resonance -- and at the carrier elsewhere.
+        Semisolid absorption read at the pulse carrier, or across the power
+        spectrum of spectrally wide pulses (``"spectral"``).
 
     Other Parameters
     ----------------
@@ -637,9 +625,8 @@ class Simulator(_SignalModel):
         Parameters
         ----------
         **values
-            Tissue properties, protocol arguments and run settings (those of
-            the constructor, e.g. ``pulse`` and ``states``), under the names
-            :meth:`simulate` takes. Fixed values replace earlier ones.
+            Tissue properties, protocol arguments and run settings, as :meth:`simulate`
+            takes them; they replace earlier fixed values.
 
         Returns
         -------
