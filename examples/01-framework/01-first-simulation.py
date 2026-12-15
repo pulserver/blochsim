@@ -175,6 +175,11 @@ for states in (10, 24, 32):
 on_cpu = fse.simulate(flip=flip, T1=1000.0, T2=T2, execution="cpu")
 
 # %%
+# On a machine with a card, ``fse.to("cuda")`` moves the simulator, and tensors
+# given on the same device are simulated there, with the signal returned on it.
+# The GPU kernels are an optional install, covered in the user guide.
+
+# %%
 # The first call resolves the sequence structure; later calls only rebind
 # numerical values. Construct a simulator once and reuse it inside loops.
 #

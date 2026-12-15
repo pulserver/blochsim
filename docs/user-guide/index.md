@@ -1,33 +1,28 @@
 # User guide
 
-Supported platforms, installation and support.
-
 ```{contents}
 :local:
 :depth: 2
 ```
 
-## Supported platforms
+## Requirements
 
-BlochSim supports Python 3.10 and later; CI tests 3.10 and 3.14 on Linux,
-macOS and Windows. One wheel per platform serves every supported interpreter,
-because the kernels are built against the CPython stable ABI.
+- Python 3.10 or later.
+- PyTorch.
+- A C++17 compiler and CMake, only when installing from source.
 
 | Platform | Wheels | GPU kernels |
 | --- | --- | --- |
-| Linux | x86-64 and aarch64, glibc and musl | x86-64, through the `cu11`, `cu12` or `cu13` extra (`cu11` for an NVIDIA driver older than CUDA 12 needs, with torch's cu118 build) |
-| macOS | Apple silicon and Intel | none |
-| Windows | x86-64 | none |
+| Linux | x86-64 and aarch64, glibc and musl | x86-64 |
+| macOS | arm64 and x86-64 | none |
+| Windows | AMD64 | none |
 
-Elsewhere, `pip` builds the C++ kernels from source, which needs a C++17
-compiler and CMake. There is no pure-Python fallback.
+One wheel per platform serves every supported Python version. There is no
+pure-Python fallback.
 
 ## Installation
 
-### Virtual environment
-
-Install into an environment of its own, so the PyTorch, NumPy and SciPy
-versions a simulation pins stay apart from the rest of the machine.
+Create an environment, install PyTorch, then install BlochSim.
 
 ::::{tab-set}
 
@@ -49,7 +44,7 @@ conda create -n blochsim python=3.12
 conda activate blochsim
 ```
 
-Install BlochSim with `pip` inside the environment; there is no conda package.
+BlochSim has no conda package; install it with `pip`.
 :::
 
 :::{tab-item} uv
@@ -60,54 +55,46 @@ uv venv --python 3.12 ~/envs/blochsim
 source ~/envs/blochsim/bin/activate
 ```
 
-Read `uv pip install` for `pip install` below.
+Use `uv pip install` for `pip install` below.
 :::
 
 ::::
 
 ### PyTorch
 
-Install PyTorch first. A CPU build and a CUDA build share a name and a
-version, and differ only in the index they come from, so `pip` cannot choose
-for you.
+A CPU build and a CUDA build of PyTorch share a name and version and differ in
+the index they come from.
 
 ::::{tab-set}
 
-:::{tab-item} CPU only
+:::{tab-item} CPU
 :sync: cpu
 
 ```sh
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 ```
-
-Everything in BlochSim runs on the CPU, on threaded C++ kernels.
 :::
 
 :::{tab-item} NVIDIA GPU
 :sync: cuda
 
-Pick the CUDA tag your driver supports on
-[pytorch.org](https://pytorch.org/get-started/locally/); `cu128` stands for it
-below:
-
 ```sh
 pip install torch --index-url https://download.pytorch.org/whl/cu128
 ```
+
+Replace `cu128` with the tag for the installed driver, from
+[pytorch.org](https://pytorch.org/get-started/locally/).
 :::
 
-:::{tab-item} Apple silicon
+:::{tab-item} macOS
 :sync: mac
 
 ```sh
 pip install torch
 ```
-
-There is no Metal path; the simulation runs on the CPU kernels.
 :::
 
 ::::
-
-Check the build before installing on top of it:
 
 ```sh
 python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"
@@ -120,72 +107,57 @@ A CUDA build prints a CUDA version and `True`; a CPU build prints `None` and
 
 ```sh
 pip install blochsim            # CPU kernels
-pip install "blochsim[cu12]"    # plus the GPU kernels, for a CUDA 12 PyTorch
-pip install "blochsim[cu13]"    # plus the GPU kernels, for a CUDA 13 PyTorch
+pip install "blochsim[cu12]"    # plus GPU kernels, for a CUDA 12 PyTorch
 ```
 
-The GPU kernels are compiled ahead of time and need a driver, not the CUDA
-toolkit. Install the extra that matches PyTorch's CUDA major version; BlochSim
-refuses a mismatched one and names the extra to install. The `examples` extra
-brings the packages the gallery imports.
+| Extra | PyTorch build |
+| --- | --- |
+| `cu11` | CUDA 11.8 |
+| `cu12` | CUDA 12 |
+| `cu13` | CUDA 13 |
+| `examples` | Packages the gallery imports |
 
-Check that BlochSim runs on the card:
+The GPU kernels need an NVIDIA driver, not the CUDA toolkit. BlochSim refuses
+an extra that does not match PyTorch's CUDA major version and names the one to
+install.
 
 ```sh
 python -c "import blochsim; print(blochsim.cuda_available())"
 ```
 
-`True` needs both a CUDA device and the GPU kernels. Without the kernels, a
-CUDA build of PyTorch still runs every simulation of host tensors on the CPU
-kernels, and the first one large enough for a card warns with the extra to
-install.
+`True` needs a CUDA device and the GPU kernels. Without the kernels, a CUDA
+build of PyTorch runs every simulation on the CPU kernels, and the first call
+large enough for a card warns with the extra to install.
 
-Check the installation by simulating a fast spin echo for three tissues:
+## Configuration
 
-```python
-import torch
-from blochsim.simulators import FSESimulator
+| Variable | Effect |
+| --- | --- |
+| `BLOCHSIM_NUM_THREADS` | CPU kernel threads; default `torch.get_num_threads()` |
 
-acquisition = FSESimulator(
-    ESP=5.0,  # ms
-    TR=3000.0,  # ms
-    T1=torch.tensor([830.0, 1330.0, 4000.0]),  # ms
-    T2=torch.tensor([80.0, 110.0, 2000.0]),  # ms
-)
-signal = acquisition.simulate(flip=torch.full((48,), 60.0))
-print(signal.shape)  # torch.Size([3, 48])
-```
+## Limits
 
-On a GPU, move the simulator and give it tensors on the same device:
+- GPU kernels: Linux x86-64 only. No Metal path; macOS runs the CPU kernels.
+- A GPU launch holds at most 1024 state orders per block; a simulation with
+  more, or a pooled one whose orders times pools exceed 1024, is refused.
+- Several GPUs in one process are used; several processes or machines are not.
 
-```python
-acquisition = acquisition.to("cuda")
-signal = acquisition.simulate(flip=torch.full((48,), 60.0, device="cuda"))
-```
+## Support
 
-## Getting help
+Questions go to
+[Discussions](https://github.com/pulserver/blochsim/discussions). Bugs and
+requests go to [Issues](https://github.com/pulserver/blochsim/issues/new/choose);
+the form asks for:
 
-Ask questions in
-[Discussions](https://github.com/pulserver/blochsim/discussions): how to model
-a sequence, whether a signal is expected, which estimator suits a problem.
-
-Report bugs in
-[Issues](https://github.com/pulserver/blochsim/issues/new/choose). The form
-asks for:
-
-- the shortest script that reproduces it;
-- what you expected, and the reference you compare against: a closed form, a
-  published figure or another simulator;
-- the full traceback, if it raises;
-- the environment, as the form's command prints it;
+- a minimal script that reproduces it;
+- the expected result and its reference: a closed form, a published figure or
+  another simulator;
+- the full traceback;
+- the environment, from the command the form prints;
 - whether it happens on the CPU kernels, the GPU kernels, or both.
 
-Request a sequence, a physical effect or an estimator through the same form,
-naming the paper the model comes from and the figure it should reproduce.
-
-Report a vulnerability privately, as a draft advisory from the repository's
+Report vulnerabilities as a draft advisory from the
 [Security tab](https://github.com/pulserver/blochsim/security/advisories/new)
-or by email to the address in the
+or to the address in the
 [security policy](https://github.com/pulserver/blochsim/blob/main/SECURITY.md).
-The kernels index raw pointers, so an out-of-bounds read or write reachable
-from ordinary arguments belongs there. Wrong physics is a bug report.
+Wrong physics is a bug report.
