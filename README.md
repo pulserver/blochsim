@@ -8,20 +8,34 @@
   <img src="https://raw.githubusercontent.com/pulserver/blochsim/main/docs/_static/blochsim-logo.svg" alt="blochsim" width="420">
 </picture></p>
 
-**Differentiable, GPU-accelerated simulation of MR sequences in PyTorch.**
+<p align="center"><b>blochsim is a Python library for simulating MR sequences, and their derivatives, in PyTorch on CPU and GPU.</b></p>
+
+<p align="center">One signal model per sequence serves parameter estimation, model-based reconstruction and sequence design.</p>
+
+- Documentation: <https://pulserver.github.io/blochsim/latest/>
+- Source code: <https://github.com/pulserver/blochsim>
+- Bug reports: <https://github.com/pulserver/blochsim/issues>
+- Try it out: [Course, lesson 1](https://pulserver.github.io/blochsim/latest/generated/autoexamples/01-framework/01-first-simulation.html)
+
+## Main features
 
 - **Shipped signal models.** Spin echo, FSE, SPGR, bSSFP, MPRAGE, MP2RAGE, MR fingerprinting, Look-Locker, CEST, ASL and more.
-- **Derivatives.** Jacobians with respect to tissue properties and `backward()` through the sequence, from the same fused kernels.
-- **Pulseq and MRD.** A `.seq` file or a scanner's sequence description is simulated without restating its parameters.
+- **Derivatives.** Jacobians with respect to tissue properties and `backward()` through the sequence.
+- **Pulseq and MRD input.** A `.seq` file or a scanner's sequence description is simulated without restating its parameters.
 - **Parameter estimation.** Dictionary matching, lookup tables and PERK.
 - **Model-based reconstruction.** The signal model as a factor of the forward operator, linear or nonlinear.
 - **Sequence design.** Flip angles, timings and RF samples optimized against the Cramér-Rao bound.
 
+<p align="center"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pulserver/blochsim/main/docs/_static/blochsim-overview-dark.png">
+  <img src="https://raw.githubusercontent.com/pulserver/blochsim/main/docs/_static/blochsim-overview.png" alt="A description from the layout, a Pulseq file or an MRD stream, played by the handlers into the signal and its derivatives." width="720">
+</picture></p>
+
 ## How it works
 
-1. Construct a simulator from the sequence parameters: flip angles, TR, echo spacing.
-2. Call `simulate` with the tissue properties; scalars give one voxel, tensors give maps.
-3. The sequence is played once as a stream of events through an EPG state machine, on the CPU or the GPU.
+1. The user constructs a simulator from the sequence parameters: flip angles, TR, echo spacing.
+2. `simulate` takes the tissue properties; scalars give one voxel, tensors give maps.
+3. blochsim plays the sequence once as a stream of events through an EPG state machine, on the CPU or the GPU.
 4. `jacobian` returns tissue derivatives; `backward()` returns sequence derivatives.
 
 ## Installation
@@ -30,6 +44,8 @@
 pip install blochsim
 pip install "blochsim[cu12]"  # GPU kernels, beside a CUDA 12 build of PyTorch
 ```
+
+Requires Python 3.10 or later and PyTorch.
 
 ## Usage
 
@@ -65,9 +81,11 @@ signal, dT2 = fse.jacobian("T2", flip=flip, T1=1000.0, T2=80.0)
 }
 ```
 
+The state machine is the extended phase graph formalism ([Weigel, 2015](https://doi.org/10.1002/jmri.24619)).
+
 ## Contributing
 
-See the [developer guide](https://pulserver.github.io/blochsim/latest/developer-guide/index.html).
+Contributions are welcome; see the [developer guide](https://pulserver.github.io/blochsim/latest/developer-guide/index.html).
 
 ## License
 
