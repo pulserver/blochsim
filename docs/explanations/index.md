@@ -1,6 +1,6 @@
 # Explanations
 
-The pages follow one scan: a fast spin echo of white matter at 7 T, eight refocusing pulses of nominal 180° that reach only 126° where $B_1 = 0.7$.
+blochsim computes the signal a pulse sequence records from a tissue, with the extended phase graph formalism carrying the stimulated echoes that imperfect pulses create. The sequence comes either from a layout written in Python or from its Pulseq file, and the same kernels return the derivatives of the signal with respect to tissue properties and sequence parameters, for one voxel or a whole volume. Those derivatives turn the simulator into parameter estimation from images, model-based reconstruction from k-space and protocol design. The pages below follow one fast spin echo of white matter at 7 T, whose nominal 180° refocusing pulses reach only 126° where $B_1 = 0.7$, from its echoes to a $T_2$ map and the refocusing angles that measure it best.
 
 | Page | Question it answers |
 | --- | --- |
