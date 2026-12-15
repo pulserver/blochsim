@@ -21,9 +21,9 @@
 
 - **Shipped signal models.** Spin echo, FSE, SPGR, bSSFP, MPRAGE, MP2RAGE, MR fingerprinting, Look-Locker, CEST, ASL and more.
 - **Derivatives.** Jacobians with respect to tissue properties and `backward()` through the sequence.
-- **Pulseq and MRD input.** A `.seq` file or a scanner's sequence description is simulated without restating its parameters.
+- **Pulseq and MRD input.** A `.seq` file, as written by [pypulseqpp](https://pulserver.github.io/pypulseqpp/stable/), or a scanner's sequence description from [pulserver](https://pulserver.github.io/pulserver/stable/) is simulated without restating its parameters.
 - **Parameter estimation.** Dictionary matching, lookup tables and PERK.
-- **Model-based reconstruction.** The signal model as a factor of the forward operator, linear or nonlinear.
+- **Model-based reconstruction.** The signal model as a factor of the forward operator, linear or nonlinear, with the encoding and solvers of [bartorch](https://pulserver.github.io/bartorch/stable/).
 - **Sequence design.** Flip angles, timings and RF samples optimized against the Cramér-Rao bound.
 
 <p align="center"><picture>
