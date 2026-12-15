@@ -11,7 +11,7 @@ import numpy.typing as npt
 import torch
 
 from .._model import Simulator
-from ..sequence import Delay, Excitation, Readout, SampledPulse, Spoil
+from ..sequence import AdcSample, Delay, Excitation, SampledPulse, Spoil
 from ._pulses import sample_count
 from .gradient_echo import GAMMA_BAR_HZ_PER_T
 
@@ -239,7 +239,12 @@ class CESTSimulator(Simulator):
             )
             if pulse < npulses - 1 and interpulse_delay > 0:
                 parts.append(Delay(1e-3 * interpulse_delay))
-        parts += [Spoil(), Delay(1e-3 * recovery), Excitation(torch.pi / 2), Readout()]
+        parts += [
+            Spoil(),
+            Delay(1e-3 * recovery),
+            Excitation(torch.pi / 2),
+            AdcSample(),
+        ]
         return parts
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:

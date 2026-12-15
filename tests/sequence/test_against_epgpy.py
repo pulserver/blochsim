@@ -23,11 +23,11 @@ import numpy as np
 import pytest
 
 from blochsim.sequence import (
+    AdcSample,
     Delay,
-    Dephase,
+    DephasingGradient,
     EpgEngine,
     Excitation,
-    Readout,
     Refocusing,
     SequenceDescription,
     TissueProperties,
@@ -87,7 +87,7 @@ def test_a_refocused_train_agrees_echo_for_echo(flip_deg: float) -> None:
             Delay(spacing_ms / 2 * 1e-3),
             Refocusing(math.radians(flip_deg), 0.0),
             Delay(spacing_ms / 2 * 1e-3),
-            Readout(0.0),
+            AdcSample(0.0),
         ]
 
     theirs, ours = _epgpy(theirs), _blochsim(ours)
@@ -123,9 +123,9 @@ def test_a_spoiled_train_agrees_over_two_hundred_repetitions() -> None:
         for index in range(repetitions)
         for part in (
             Excitation(math.radians(flip_deg), math.radians(float(phases[index]))),
-            Readout(math.radians(float(phases[index]))),
+            AdcSample(math.radians(float(phases[index]))),
             Delay(tr_ms * 1e-3),
-            Dephase(),
+            DephasingGradient(),
         )
     ]
 

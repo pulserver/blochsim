@@ -2,7 +2,7 @@
 
 The kernels read one action word per event: a winding before it, a winding
 after it, or ideal spoiling. Writing that winding as an operator of its own,
-so a Readout followed by a crusher is a composite rather than a keyword, is a
+so a AdcSample followed by a crusher is a composite rather than a keyword, is a
 change of spelling and nothing else -- which is checkable to the bit, and is
 checked that way here. ``allclose`` would pass for two different sequences
 that happen to agree; only the same events give the same bits.
@@ -15,20 +15,20 @@ import torch
 
 from blochsim.sequence import (
     AdcRole,
+    AdcSample,
     Delay,
-    Dephase,
+    DephasingGradient,
     EpgEngine,
     EventAction,
     Excitation,
-    Readout,
+    FISPSample,
     Refocusing,
     SequenceDescription,
-    SPGRReadout,
+    SPGRSample,
     Spoil,
-    SSFPFidReadout,
     TissueProperties,
-    bSSFPReadout,
-    compose,
+    arrange_operators,
+    bSSFPSample,
     ideal_rf_definition,
     operator,
 )
@@ -44,7 +44,7 @@ SHOTS = 6
 
 def _described(modules):
     """A description over the modules given, with the ideal hard pulse."""
-    events, duration_s = compose(*modules)
+    events, duration_s = arrange_operators(*modules)
     return SequenceDescription(
         subsequence_index=0,
         tr_duration_us=1e6 * duration_s,
@@ -64,9 +64,9 @@ def _run(modules, nstates=10):
 @pytest.mark.parametrize(
     ("action", "composite"),
     [
-        (EventAction.SHIFT_AFTER, SSFPFidReadout),
-        (EventAction.SPOIL_AFTER, SPGRReadout),
-        (EventAction.NONE, bSSFPReadout),
+        (EventAction.SHIFT_AFTER, FISPSample),
+        (EventAction.SPOIL_AFTER, SPGRSample),
+        (EventAction.NONE, bSSFPSample),
     ],
     ids=["ssfp-fid", "spgr", "bssfp"],
 )
@@ -75,7 +75,7 @@ def test_a_composite_readout_is_its_action_word(action, composite) -> None:
     keyword = [
         part
         for _ in range(SHOTS)
-        for part in (Excitation(FLIP), Readout(action=action, duration_s=TR))
+        for part in (Excitation(FLIP), AdcSample(action=action, duration_s=TR))
     ]
     composed = [
         part
@@ -90,14 +90,14 @@ def test_a_crusher_pair_is_the_refocusing_keyword() -> None:
     keyword = [Excitation(FLIP, torch.pi / 2)]
     composed = [Excitation(FLIP, torch.pi / 2)]
     for _ in range(SHOTS):
-        keyword += [Delay(TR / 2), Refocusing(REFOCUS), Delay(TR / 2), Readout()]
+        keyword += [Delay(TR / 2), Refocusing(REFOCUS), Delay(TR / 2), AdcSample()]
         composed += [
             Delay(TR / 2),
-            Dephase(),
+            DephasingGradient(),
             Refocusing(REFOCUS, crushed=False),
-            Dephase(),
+            DephasingGradient(),
             Delay(TR / 2),
-            Readout(),
+            AdcSample(),
         ]
     assert torch.equal(_run(keyword), _run(composed))
 
@@ -115,7 +115,7 @@ def test_the_spelling_is_a_choice_and_not_a_coincidence() -> None:
                 for part in (Excitation(FLIP), composite(duration_s=TR))
             ]
         )
-        for composite in (bSSFPReadout, SSFPFidReadout, SPGRReadout)
+        for composite in (bSSFPSample, FISPSample, SPGRSample)
     ]
     scale = max(float(answer.abs().max()) for answer in answers)
     for first in range(len(answers)):
@@ -126,7 +126,7 @@ def test_the_spelling_is_a_choice_and_not_a_coincidence() -> None:
 
 def test_spoiling_and_winding_are_different_things() -> None:
     """One discards the transverse orders, the other moves them along."""
-    wound = Dephase().emit(0.0)[0]
+    wound = DephasingGradient().emit(0.0)[0]
     spoiled = Spoil().emit(0.0)[0]
     assert wound.action is EventAction.CRUSH_AFTER
     assert spoiled.action is EventAction.SPOIL_AFTER
@@ -143,7 +143,7 @@ def test_every_new_operator_is_reachable_by_name(name) -> None:
 
 def test_a_composite_holds_the_repetition_it_is_given() -> None:
     """The sample is at the start of the module and the rest is the wait."""
-    played = SSFPFidReadout(duration_s=TR)
+    played = FISPSample(duration_s=TR)
     assert played.duration_s == TR
     events = played.emit(0.0)
     assert [event.type.name for event in events] == ["ADC", "WAIT", "WAIT"]

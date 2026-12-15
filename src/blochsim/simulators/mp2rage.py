@@ -11,7 +11,7 @@ import numpy.typing as npt
 import torch
 
 from .._model import Simulator
-from ..sequence import SPOILED, AdcRole
+from ..sequence import SPOILED_OPERATORS, AdcRole
 
 
 class MP2RAGESimulator(Simulator):
@@ -90,7 +90,7 @@ class MP2RAGESimulator(Simulator):
     # Both blocks spoil after each readout, so nothing transverse survives
     # an interval and no T2 is asked for.
     fixed = {"t2_ms": 100.0}
-    operators = SPOILED
+    operators = SPOILED_OPERATORS
     states = 1
     record = "acquired"
 

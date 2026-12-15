@@ -18,7 +18,7 @@ from test_offload import _seeds, _volume  # noqa: E402
 import blochsim
 import blochsim._execution as _policy
 from blochsim import _gpu_launch
-from blochsim.sequence import execution
+from blochsim.sequence import execution_device
 from blochsim.sequence._accelerators import (
     _FLOAT_INPUTS,
     _bytes_per_voxel,
@@ -39,7 +39,7 @@ cuda_only = pytest.mark.skipif(
 
 def _decide(kind, voxels, **arguments):
     events, prepared, outputs = _volume(voxels)
-    with execution(**arguments):
+    with execution_device(**arguments):
         return _choose(kind, prepared, events, outputs, STATES, 1)
 
 
@@ -323,7 +323,7 @@ def test_every_route_gives_the_same_answer(arguments):
         (voxels, outputs), generator=generator, dtype=torch.complex64
     )
     expected = _all_four(prepared, events, outputs, seeds, cotangent)
-    with execution(**arguments):
+    with execution_device(**arguments):
         actual = _all_four(prepared, events, outputs, seeds, cotangent)
 
     for reference, result in zip(expected[:2], actual[:2], strict=True):
@@ -360,7 +360,7 @@ def test_a_device_resident_call_can_be_forced_back_to_the_host():
     device_events = tuple(value.cuda() for value in events)
     device_tissue = tuple(value.cuda() for value in prepared)
     expected = _run_packed(prepared, events, STATES, outputs, 0, real_axis=1)
-    with execution("cpu"):
+    with execution_device("cpu"):
         actual = _run_packed(
             device_tissue, device_events, STATES, outputs, 0, real_axis=1
         )
@@ -375,39 +375,39 @@ def test_a_device_resident_call_can_be_forced_back_to_the_host():
 
 def test_an_empty_device_list_is_refused():
     with pytest.raises(ValueError, match="at least one device"):
-        with execution([]):
+        with execution_device([]):
             pass
 
 
 def test_a_device_that_is_neither_cuda_nor_the_host_is_refused():
     with pytest.raises(ValueError, match="CUDA devices or 'cpu'"):
-        with execution(["meta"]):
+        with execution_device(["meta"]):
             pass
 
 
 @pytest.mark.parametrize("arguments", [{"lanes": 0}, {"budget_bytes": 0}])
 def test_nonsense_settings_are_refused(arguments):
     with pytest.raises(ValueError):
-        with execution("cuda", **arguments):
+        with execution_device("cuda", **arguments):
             pass
 
 
 def test_naming_the_host_as_a_device_means_the_host():
-    with execution(["cpu"]):
+    with execution_device(["cpu"]):
         assert _policy._EXECUTION.target == "cpu"
 
 
 def test_the_previous_setting_comes_back_after_a_failure():
     with pytest.raises(RuntimeError):
-        with execution("cpu"):
+        with execution_device("cpu"):
             raise RuntimeError("boom")
 
     assert _policy._EXECUTION is _policy._DEFAULT
 
 
 def test_blocks_nest():
-    with execution("cpu"):
-        with execution("auto"):
+    with execution_device("cpu"):
+        with execution_device("auto"):
             assert _policy._EXECUTION.target == "auto"
         assert _policy._EXECUTION.target == "cpu"
     assert _policy._EXECUTION is _policy._DEFAULT

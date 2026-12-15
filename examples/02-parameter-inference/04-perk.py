@@ -278,7 +278,7 @@ RANK = 4
 
 # sphinx_gallery_start_ignore
 ranks = (1, 2, 3, 4, 6, 8, 12, 16, 24, 32)
-outside = [1 - Subspace.fit(training_signals, rank).retained for rank in ranks]
+outside = [1 - Subspace.fit(training_signals, rank).retained_energy for rank in ranks]
 noise_energy = (
     NOISE_STD**2 * CONTRASTS / float(training_signals.square().sum(-1).mean())
 )

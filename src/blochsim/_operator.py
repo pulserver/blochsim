@@ -26,7 +26,7 @@ import torch
 
 from ._bounds import bound_of, to_free, to_natural, widen
 from ._derivative import forward_mode
-from ._execution import PER_VOXEL_CROSSOVER, execution, per_voxel
+from ._execution import PER_VOXEL_CROSSOVER, execution_device, per_voxel
 
 #: What the amplitude occupies, when it is carried: real part then imaginary.
 _AMPLITUDE = ("amplitude.real", "amplitude.imag")
@@ -474,7 +474,9 @@ class ModelOperator(torch.nn.Module):
             frames = contrasts if self.subspace is None else self.subspace.contrasts
             simulated = frames * 8 * (2 + len(self.unknown))
             policy = (
-                nullcontext() if self.execution is None else execution(self.execution)
+                nullcontext()
+                if self.execution is None
+                else execution_device(self.execution)
             )
             with torch.no_grad(), policy:
                 answer = per_voxel(

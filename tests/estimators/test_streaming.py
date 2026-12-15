@@ -12,7 +12,7 @@ import pytest
 import torch
 
 from blochsim.estimators import PERK, DictionaryMatcher, _perk
-from blochsim.sequence import execution
+from blochsim.sequence import execution_device
 from blochsim.simulators import MRFSimulator
 
 CUDA = pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA is unavailable")
@@ -66,7 +66,7 @@ def test_a_mapping_is_the_same_wherever_it_runs(estimator, volume, policy) -> No
     """The policy chooses a place, not an answer."""
     expected = estimator(volume)
 
-    with execution(**policy):
+    with execution_device(**policy):
         got = estimator(volume)
 
     assert got.device == expected.device
@@ -88,7 +88,7 @@ def test_a_match_is_the_same_wherever_it_runs(matcher, volume, policy) -> None:
     """Indices are exact, so a moved match has nothing to hide behind."""
     expected = matcher.match(volume)
 
-    with execution(**policy):
+    with execution_device(**policy):
         got = matcher.match(volume)
 
     assert torch.equal(got.indices, expected.indices)
@@ -112,7 +112,7 @@ def test_a_small_budget_really_does_split_the_volume(
         )[1],
     )
 
-    with execution(target="cuda", stream=True, budget_bytes=1 << 16):
+    with execution_device(target="cuda", stream=True, budget_bytes=1 << 16):
         estimator(volume)
 
     assert len(chunks) > 1
@@ -135,7 +135,7 @@ def test_a_volume_that_fits_crosses_in_one_piece(
         )[1],
     )
 
-    with execution(target="cuda", stream=False):
+    with execution_device(target="cuda", stream=False):
         estimator(volume)
 
     assert chunks == [VOXELS]
@@ -156,7 +156,7 @@ def test_two_cards_each_take_a_share(estimator, volume, monkeypatch) -> None:
     )
     expected = estimator(volume)
 
-    with execution(target=["cuda:0", "cuda:1"], stream=False):
+    with execution_device(target=["cuda:0", "cuda:1"], stream=False):
         got = estimator(volume)
 
     assert len(set(seen)) == 2
@@ -173,7 +173,7 @@ def test_a_gradient_keeps_the_ordinary_route(estimator, monkeypatch) -> None:
     )
     measured = torch.randn(64, CONTRASTS, requires_grad=True)
 
-    with execution(target="cuda", stream=True, budget_bytes=1 << 16):
+    with execution_device(target="cuda", stream=True, budget_bytes=1 << 16):
         estimator(measured).sum().backward()
 
     assert measured.grad is not None
@@ -194,7 +194,7 @@ def test_a_whole_mapping_runs_under_a_policy() -> None:
     measured = mapping.acquisition.simulate(**truth)
     expected = mapping(measured)
 
-    with execution(target="cuda", stream=True, budget_bytes=1 << 16):
+    with execution_device(target="cuda", stream=True, budget_bytes=1 << 16):
         got = mapping(measured)
 
     for name in truth:
@@ -216,7 +216,7 @@ def test_a_fit_gives_the_same_estimator_wherever_it_runs() -> None:
     targets = torch.stack((signals.sum(-1), signals.square().mean(-1)), dim=-1)
 
     here = PERK(n_features=256, feature_seed=6).fit(signals=signals, parameters=targets)
-    with execution(target="cuda"):
+    with execution_device(target="cuda"):
         there = PERK(n_features=256, feature_seed=6).fit(
             signals=signals, parameters=targets
         )
@@ -243,7 +243,7 @@ def test_a_fit_on_a_card_reaches_it(monkeypatch) -> None:
         )[1],
     )
 
-    with execution(target="cuda"):
+    with execution_device(target="cuda"):
         PERK(n_features=128, feature_seed=6).fit(signals=signals, parameters=targets)
 
     assert seen and set(seen) == {"cuda"}

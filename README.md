@@ -80,7 +80,7 @@ Here is saturation recovery, which saturates, waits, and reads what came back:
 ```python
 import torch
 
-from blochsim import Delay, Excitation, SPGRReadout, Spoil
+from blochsim import Delay, Excitation, SPGRSample, Spoil
 from blochsim import Simulator
 
 
@@ -93,7 +93,7 @@ class SaturationRecovery(Simulator):
     saturation = Saturate  # plays a saturation pulse
     excitation = Excitation  # plays an excitation pulse
     delay = Delay  # plays a wait
-    readout = SPGRReadout  # plays a readout, then spoils
+    readout = SPGRSample  # plays a readout, then spoils
     states = 1
 
     def layout(self, *, TS, flip):

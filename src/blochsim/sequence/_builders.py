@@ -20,7 +20,14 @@ from ._description import (
     SequenceDescription,
     ideal_rf_definition,
 )
-from ._operators import Excitation, Inversion, Readout, Refocusing, compose, module
+from ._operators import (
+    AdcSample,
+    Excitation,
+    Inversion,
+    Refocusing,
+    arrange_operators,
+    combine_operators,
+)
 
 
 def fse_description(
@@ -63,10 +70,10 @@ def fse_description(
         modules.append(
             (
                 echo_time_s,
-                Readout(phases[..., index], role=AdcRole.ECHO_CENTER),
+                AdcSample(phases[..., index], role=AdcRole.ECHO_CENTER),
             )
         )
-    events, _ = compose(*modules)
+    events, _ = arrange_operators(*modules)
 
     train_duration = echo_train_length * echo_spacing_s
     duration = train_duration if repetition_time_s is None else repetition_time_s
@@ -108,13 +115,13 @@ def mrf_description(
     for index in range(flip.numel()):
         modules.append(Excitation(flip[index], phases[index]))
         modules.append(
-            Readout(
+            AdcSample(
                 phases[index],
                 action=EventAction.SHIFT_AFTER,
                 duration_s=repetition_time[index],
             )
         )
-    events, current_s = compose(*modules)
+    events, current_s = arrange_operators(*modules)
 
     return SequenceDescription(
         subsequence_index=0,
@@ -208,17 +215,17 @@ def spgr_description(
     # The sample sits a TE into a repetition that runs from the pulse, so a
     # shot is one module with the readout offset inside it.
     shots = [
-        module(
+        combine_operators(
             Excitation(flip[index], phases[index]),
             (
                 echo_time[index],
-                Readout(phases[index], action=EventAction.SPOIL_AFTER),
+                AdcSample(phases[index], action=EventAction.SPOIL_AFTER),
             ),
             duration_s=repetition_time[index],
         )
         for index in range(flip.numel())
     ]
-    events, current_s = compose(
+    events, current_s = arrange_operators(
         *shots, start_s=torch.zeros((), device=flip.device, dtype=flip.dtype)
     )
     return SequenceDescription(
@@ -251,7 +258,7 @@ def _inversion_prepared_gre_description(
         acquired = center_index is None or index == center_index
         modules.append(Excitation(flip[index], phases[index]))
         modules.append(
-            Readout(
+            AdcSample(
                 phases[index],
                 role=AdcRole.SINGLE if acquired else AdcRole.NON_ACQUIRED,
                 is_echo=acquired,
@@ -259,7 +266,7 @@ def _inversion_prepared_gre_description(
                 duration_s=repetition_time[index],
             )
         )
-    events, current_s = compose(*modules)
+    events, current_s = arrange_operators(*modules)
     return SequenceDescription(
         subsequence_index=0,
         tr_duration_us=1e6 * current_s,

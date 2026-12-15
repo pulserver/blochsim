@@ -8,7 +8,7 @@ import numpy.typing as npt
 import torch
 
 from .._model import Simulator
-from ..sequence import Readout, module
+from ..sequence import AdcSample, combine_operators
 from ._pulses import excitation, half_alpha_parts, inversion_parts, per_shot
 
 
@@ -167,9 +167,9 @@ class TrueFISPSimulator(Simulator):
         for shot, angle in enumerate(angles.unbind(0)):
             turn = torch.pi * (shot % 2)
             parts.append(
-                module(
+                combine_operators(
                     pulse(angle, turn),
-                    (pulse_s / 2 + echo_s, Readout(turn)),
+                    (pulse_s / 2 + echo_s, AdcSample(turn)),
                     duration_s=repetition_s,
                 )
             )

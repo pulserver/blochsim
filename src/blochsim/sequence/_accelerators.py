@@ -21,7 +21,7 @@ from .._execution import (
     _Choice,
     choose,
     cut,
-    execution,  # noqa: F401  -- re-exported: this is where callers look for it
+    execution_device,  # noqa: F401  -- re-exported: this is where callers look for it
     in_chunks,
     offload,  # noqa: F401
     restored,

@@ -195,14 +195,14 @@ excitation = blochsim.sequence.rf_definition(
 # Give it to a simulator as ``pulse``. ``across_slice`` is the number of
 # positions through the slice the pulse is integrated at. Without it the pulse
 # is evaluated at the slice centre only, which reproduces the hard-pulse answer:
-REFOCUSED = dict(ESP=5.0, TR=3000.0, T1=830.0, T2=80.0, states=48)
+REFOCUSED_OPERATORS = dict(ESP=5.0, TR=3000.0, T1=830.0, T2=80.0, states=48)
 angles = torch.full((48,), 150.0)
 
-hard = FSESimulator(**REFOCUSED).simulate(flip=angles)
-centre = FSESimulator(**REFOCUSED, pulse=excitation).simulate(flip=angles)
-across = FSESimulator(**REFOCUSED, pulse=excitation, across_slice=21).simulate(
-    flip=angles
-)
+hard = FSESimulator(**REFOCUSED_OPERATORS).simulate(flip=angles)
+centre = FSESimulator(**REFOCUSED_OPERATORS, pulse=excitation).simulate(flip=angles)
+across = FSESimulator(
+    **REFOCUSED_OPERATORS, pulse=excitation, across_slice=21
+).simulate(flip=angles)
 
 # sphinx_gallery_start_ignore
 positions = torch.linspace(-1.0, 1.0, 121, dtype=torch.float64)
@@ -258,7 +258,7 @@ print(
 # values below are the white matter model of Malik et al. (Magn. Reson. Med.
 # 2018), on a spoiled gradient echo train driven to steady state. Changing the
 # readout of a simulator is a one-line subclass:
-from blochsim.sequence import SPGRReadout
+from blochsim.sequence import SPGRSample
 
 REPETITIONS, SPOILING_STEP = 200, 117.0
 index = np.arange(REPETITIONS)
@@ -268,7 +268,7 @@ BOUND = dict(bound_exchange=4.3, bound_T1=779.0)
 
 
 class SpoiledMRF(MRFSimulator):
-    readout = SPGRReadout
+    readout = SPGRSample
 
 
 spoiled = SpoiledMRF(
@@ -347,11 +347,11 @@ print(f"both pools together   {float(abs(np.asarray(three_pool).reshape(-1)[-1])
 # A train that dephases by a whole configuration order every repetition
 # separates the orders and is insensitive to it. A balanced train shows bands.
 # Only the readout changes below:
-from blochsim.sequence import bSSFPReadout
+from blochsim.sequence import bSSFPSample
 
 
 class BalancedMRF(MRFSimulator):
-    readout = bSSFPReadout
+    readout = bSSFPSample
 
 
 offsets_hz = torch.linspace(-150.0, 150.0, 121)

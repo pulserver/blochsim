@@ -9,8 +9,8 @@ model interface that estimators, reconstruction and sequence design consume.
 
 A subclass states its tissue properties (`properties`), the values it holds
 fixed (`fixed`) and an operator preset (`operators`, one of
-`SPOILED`, `UNBALANCED`,
-`BALANCED`, `REFOCUSED`) as
+`SPOILED_OPERATORS`, `UNBALANCED_OPERATORS`,
+`BALANCED_OPERATORS`, `REFOCUSED_OPERATORS`) as
 class attributes, binds a handler to each kind of event it plays otherwise, and implements
 {meth}`~Simulator.layout`, which returns the operators of one repetition in
 playing order. A protocol with a closed form implements
@@ -25,7 +25,7 @@ copy, and a call overrides both. See {doc}`../explanations/signal-model`.
 class SSFPMRF(Simulator):
     excitation = Excitation
     inversion = Inversion
-    readout = SSFPFidReadout
+    readout = FISPSample
     states = 10
 
     def layout(self, *, flip, TR, TI=0.0):
@@ -71,7 +71,7 @@ composing them with `@`.
 | `saturation` | RF, use *saturation* | `Saturation` |
 | `preparation` | RF, use *preparation* | `Excitation` |
 | `other` | RF, use *other* | `Excitation` |
-| `readout` | ADC, with the gradients after it | `Readout` |
+| `readout` | ADC, with the gradients after it | `AdcSample` |
 | `delay` | wait, with or without a gradient | `Delay` |
 
 ## Model operator
@@ -89,7 +89,7 @@ See {doc}`../explanations/model-based-reconstruction`.
 
 ## Temporal basis
 
-{attr}`Subspace.modes` gives the basis in the layout a subspace operator reads.
+{attr}`Subspace.basis_transposed` gives the basis in the layout a subspace operator reads.
 The same basis serves the estimators on {doc}`estimators`.
 
 | Object | Description |

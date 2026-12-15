@@ -11,7 +11,7 @@ import numpy.typing as npt
 import torch
 
 from .._model import Simulator
-from ..sequence import EventAction, Readout, module
+from ..sequence import AdcSample, EventAction, combine_operators
 from ._pulses import excitation, inversion_parts, per_shot
 
 
@@ -164,9 +164,9 @@ class FLASHSimulator(Simulator):
             after = EventAction.SHIFT_AFTER
         for angle, turn in zip(angles.unbind(0), turns.tolist(), strict=True):
             parts.append(
-                module(
+                combine_operators(
                     pulse(angle, turn),
-                    (pulse_s / 2 + echo_s, Readout(turn, action=after)),
+                    (pulse_s / 2 + echo_s, AdcSample(turn, action=after)),
                     duration_s=repetition_s,
                 )
             )

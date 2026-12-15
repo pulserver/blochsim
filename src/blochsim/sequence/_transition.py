@@ -36,7 +36,7 @@ __all__ = [
     "carrier_ramp",
     "compose_spinor",
     "dynamic_pair",
-    "exact_slice_profile",
+    "integrate_slice_profile",
     "transition_table",
 ]
 
@@ -867,8 +867,8 @@ class ExactSliceProfile:
 
     Examples
     --------
-    >>> from blochsim.sequence import exact_slice_profile
-    >>> profile = exact_slice_profile(11)
+    >>> from blochsim.sequence import integrate_slice_profile
+    >>> profile = integrate_slice_profile(11)
     >>> profile.positions().shape
     torch.Size([11])
     """
@@ -898,7 +898,7 @@ class ExactSliceProfile:
         return torch.as_tensor(self.points, dtype=torch.float64).reshape(-1)
 
 
-def exact_slice_profile(
+def integrate_slice_profile(
     points: int | torch.Tensor = 21,
     *,
     extent: float = 2.0,
@@ -937,11 +937,11 @@ def exact_slice_profile(
     Examples
     --------
     >>> import numpy as np
-    >>> from blochsim.sequence import exact_slice_profile, rf_definition
+    >>> from blochsim.sequence import integrate_slice_profile, rf_definition
     >>> from blochsim.simulators import FSESimulator
     >>> pulse = rf_definition(np.hanning(200), dwell_s=1e-5, bandwidth_hz=2000.0)
     >>> sequence = FSESimulator(
-    ...     flip=[150.0] * 4, ESP=5.0, pulse=pulse, across_slice=exact_slice_profile(11)
+    ...     flip=[150.0] * 4, ESP=5.0, pulse=pulse, across_slice=integrate_slice_profile(11)
     ... )
     """
     return ExactSliceProfile(
@@ -953,7 +953,7 @@ def across_the_slice(asked: Any) -> ExactSliceProfile | None:
     """Where across the slice to work a shaped pulse out, from what was asked.
 
     How many positions to sample is the common way to ask and is spelled as
-    one; :func:`exact_slice_profile` is there for the rest -- which positions,
+    one; :func:`integrate_slice_profile` is there for the rest -- which positions,
     how wide, how finely to tabulate -- and passes through.
 
     Nothing else is taken. A response is not proportional to the pulse driving
@@ -982,12 +982,12 @@ def across_the_slice(asked: Any) -> ExactSliceProfile | None:
         raise TypeError(
             f"across_slice says where across the slice to integrate the "
             f"sequence's own pulse: how many positions, or "
-            f"exact_slice_profile() to say which. Got {type(asked).__name__}. "
+            f"integrate_slice_profile() to say which. Got {type(asked).__name__}. "
             f"An array of flip-angle scalings treats a Bloch response as "
             f"proportional to the pulse driving it, which it is not; give the "
             f"RF definition its waveform instead"
         )
-    return exact_slice_profile(asked)
+    return integrate_slice_profile(asked)
 
 
 @dataclass(frozen=True)

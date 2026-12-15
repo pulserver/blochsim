@@ -27,7 +27,7 @@ import torch
 from figure_style import FOREGROUND, STYLE
 
 from blochsim import Simulator
-from blochsim.sequence import Delay, EventAction, Excitation, SPGRReadout
+from blochsim.sequence import Delay, EventAction, Excitation, SPGRSample
 from blochsim.simulators import FSESimulator, MRFSimulator, SPGRSimulator
 
 #: The example sequence the description figures are read from.
@@ -766,7 +766,7 @@ def pipeline():
     """From the sequence you write to the signal, and where each piece runs."""
     figure, axis = plt.subplots(figsize=(PAGE_WIDTH, 3.0))
     stages = [
-        ("operators", "Excitation, Readout,\nDephase, Delay", TRANSVERSE),
+        ("operators", "Excitation, AdcSample,\nDephase, Delay", TRANSVERSE),
         ("description", "events, timestamps,\naction words", TRANSVERSE),
         ("packed buffers", "one array per\nevent field", ACCENT),
         ("fused kernel", "one program\nper voxel", LONGITUDINAL),
@@ -1297,7 +1297,7 @@ class _SpoiledTrain(Simulator):
     """A spoiled gradient echo played out, rather than solved."""
 
     excitation = Excitation
-    readout = SPGRReadout
+    readout = SPGRSample
     states = 4
 
     def layout(self, *, flip, TR, repeats):
@@ -1306,7 +1306,7 @@ class _SpoiledTrain(Simulator):
         parts = []
         for _ in range(int(repeats)):
             parts.append(Excitation(angle))
-            parts.append(SPGRReadout(duration_s=TR * 1e-3))
+            parts.append(SPGRSample(duration_s=TR * 1e-3))
             parts.append(Delay(0.0))
         return parts
 

@@ -66,11 +66,11 @@ TISSUES = ("white matter", "grey matter", "CSF")
 #
 # Saturation recovery uses four. The saturation handler is a 90-degree pulse
 # composed with a spoiler through ``@``. The readout is
-# :func:`~blochsim.sequence.SPGRReadout`, a sample followed by ideal transverse
+# :func:`~blochsim.sequence.SPGRSample`, a sample followed by ideal transverse
 # spoiling:
 import torch
 
-from blochsim.sequence import Delay, Excitation, SPGRReadout, Spoil
+from blochsim.sequence import Delay, Excitation, SPGRSample, Spoil
 from blochsim import Simulator
 
 
@@ -83,7 +83,7 @@ class SaturationRecovery(Simulator):
     saturation = Saturate  # plays a saturation pulse
     excitation = Excitation  # plays an excitation pulse
     delay = Delay  # plays a wait
-    readout = SPGRReadout  # plays a readout, then spoils
+    readout = SPGRSample  # plays a readout, then spoils
     states = 1
 
 

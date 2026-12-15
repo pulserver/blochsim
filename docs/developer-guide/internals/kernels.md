@@ -49,7 +49,7 @@ marked as echo centres, which is how a reconstruction selects samples without
 counting events.
 ```
 
-The operators (`Excitation`, `Refocusing`, `Readout`, `Dephase`, `Spoil`,
+The operators (`Excitation`, `Refocusing`, `AdcSample`, `DephasingGradient`, `Spoil`,
 `Delay` and the readout modules built from them) emit exactly this
 vocabulary, so a module written outside the package -- a T2 preparation, an
 MT saturation, a shaped pulse -- reaches the kernels unchanged.

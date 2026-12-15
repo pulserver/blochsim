@@ -608,7 +608,7 @@ def _profiled(voxels: int, states: int) -> None:
     from blochsim.sequence._accelerators import _across_the_table
     from blochsim.sequence._transition import (
         SliceTables,
-        exact_slice_profile,
+        integrate_slice_profile,
         transition_table,
     )
     from utils.packed_reference import simulate_packed
@@ -623,7 +623,7 @@ def _profiled(voxels: int, states: int) -> None:
     events, outputs = _events(
         _builders.fse_description(torch.full((echoes,), math.radians(150.0)), 8e-3)
     )
-    asked = exact_slice_profile(3)
+    asked = integrate_slice_profile(3)
     table = transition_table(
         pulse,
         asked.positions(),

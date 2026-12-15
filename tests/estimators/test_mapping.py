@@ -103,7 +103,7 @@ def test_a_subspace_maps_as_well_as_the_contrasts_it_replaces() -> None:
     compressed = _fitted(DictionaryMatcher, rank=6, samples=1024)
     volume = full.acquisition.simulate(**truth)
 
-    assert compressed.subspace.retained > 0.999
+    assert compressed.subspace.retained_energy > 0.999
     assert full.subspace is None
     for name in truth:
         assert torch.allclose(full(volume)[name], compressed(volume)[name], rtol=0.1)

@@ -24,7 +24,7 @@ from blochsim.sequence import (
     EventType,
     Excitation,
     RfUse,
-    SPGRReadout,
+    SPGRSample,
     read_mrd_description,
 )
 from blochsim.sequence._mrd import description_from_waveforms
@@ -194,7 +194,7 @@ def test_a_described_sequence_drives_the_spoiled_gradient_echo_steady_state(writ
 
     class Gre(Simulator):
         excitation = Excitation
-        readout = SPGRReadout
+        readout = SPGRSample
         states = 1
 
     _, (described,) = read_mrd_description(_stream([written]))

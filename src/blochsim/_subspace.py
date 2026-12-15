@@ -63,7 +63,7 @@ class Subspace:
         return int(self.basis.shape[0])
 
     @property
-    def retained(self) -> float:
+    def retained_energy(self) -> float:
         """Fraction of the fitted signals' energy the basis keeps.
 
         One minus this is the relative squared error of projecting the fitted
@@ -74,7 +74,7 @@ class Subspace:
         return 1.0 if total == 0.0 else float(energy[: self.rank].sum()) / total
 
     @property
-    def modes(self) -> torch.Tensor:
+    def basis_transposed(self) -> torch.Tensor:
         """The basis conjugate-transposed, ``(rank, contrasts)``: mri-nufft's ``MRISubspace`` layout.
 
         ``MRISubspace`` expands ``image_t = sum_k conj(modes[k, t]) c_k`` and

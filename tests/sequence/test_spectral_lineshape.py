@@ -32,10 +32,10 @@ from scipy.integrate import quad
 
 from blochsim import Simulator
 from blochsim.sequence import (
+    AdcSample,
     Delay,
     EpgEngine,
     Excitation,
-    Readout,
     Saturation,
     Spoil,
     TissueProperties,
@@ -147,7 +147,7 @@ def _recovered(definition, flip_rad, offset_hz, *, lineshape, **tissue):
                 Saturation(1, flip_rad, offset_hz=offset_hz),
                 Delay(50e-3),
                 Excitation(math.pi / 2),
-                Readout(),
+                AdcSample(),
             ]
 
     signal = Probe(lineshape=lineshape).simulate(**{**TWO_POOLS, **tissue})
@@ -165,7 +165,10 @@ def test_a_wide_pulse_reads_the_lineshape_across_its_spectrum(bands_hz, offset_h
 
     class Probe(_playing(definition)):
         def layout(self):
-            return [Saturation(1, math.radians(500.0), offset_hz=offset_hz), Readout()]
+            return [
+                Saturation(1, math.radians(500.0), offset_hz=offset_hz),
+                AdcSample(),
+            ]
 
     description = Probe().describe()
     reach_hz = largest_pulse_offset(description)
@@ -220,7 +223,7 @@ def test_a_narrow_pulse_reads_the_carrier():
 
     class Probe(_playing(definition)):
         def layout(self):
-            return [Saturation(1, math.radians(600.0), offset_hz=2e3), Readout()]
+            return [Saturation(1, math.radians(600.0), offset_hz=2e3), AdcSample()]
 
     description = Probe().describe()
     reach_hz = largest_pulse_offset(description)
@@ -273,7 +276,7 @@ def test_a_spectral_run_is_differentiable_in_the_off_resonance():
                 Saturation(1, math.radians(600.0), offset_hz=3e3),
                 Delay(50e-3),
                 Excitation(math.pi / 2),
-                Readout(),
+                AdcSample(),
             ]
 
     probe = Probe(lineshape="spectral")
@@ -319,7 +322,7 @@ def _engine_run(**tissue):
 
     class Probe(_playing(definition)):
         def layout(self):
-            return [Saturation(1, math.radians(400.0), offset_hz=3e3), Readout()]
+            return [Saturation(1, math.radians(400.0), offset_hz=3e3), AdcSample()]
 
     return EpgEngine().simulate(
         Probe().describe(),
@@ -389,7 +392,7 @@ def test_the_card_reads_the_stretches_the_host_reads(exchanging):
                 Spoil(),
                 Delay(5e-3),
                 Excitation(math.radians(20.0)),
-                Readout(),
+                AdcSample(),
             ]
 
     description = Mixed().describe()
@@ -444,7 +447,7 @@ def test_a_single_pool_is_untouched_by_every_semisolid_setting():
                 Saturation(1, math.radians(600.0), offset_hz=3e3),
                 Delay(5e-3),
                 Excitation(math.pi / 6),
-                Readout(),
+                AdcSample(),
             ]
 
     free = {"T1": 1000.0, "T2": 50.0, "B0": torch.tensor([0.0, 50.0])}

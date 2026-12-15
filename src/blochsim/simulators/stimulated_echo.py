@@ -8,7 +8,7 @@ import numpy.typing as npt
 import torch
 
 from .._model import Simulator
-from ..sequence import REFOCUSED, Dephase, EventAction, Readout
+from ..sequence import REFOCUSED_OPERATORS, AdcSample, DephasingGradient, EventAction
 
 
 class StimulatedEchoSimulator(Simulator):
@@ -78,7 +78,7 @@ class StimulatedEchoSimulator(Simulator):
         "B1": "b1",
         "B0": "b0_hz",
     }
-    operators = REFOCUSED
+    operators = REFOCUSED_OPERATORS
     # One order either side of the second pulse and one after the third.
     states = 4
 
@@ -113,8 +113,8 @@ class StimulatedEchoSimulator(Simulator):
         return [
             (0.0, self.operators.excitation(angles[0])),
             (echo_s / 2, self.operators.refocusing(angles[1])),
-            (echo_s, Readout(action=EventAction.SPOIL_AFTER)),
+            (echo_s, AdcSample(action=EventAction.SPOIL_AFTER)),
             (echo_s / 2 + mixing_s, self.operators.excitation(angles[2])),
-            (3 * echo_s / 4 + mixing_s, Dephase()),
-            (echo_s + mixing_s, Readout()),
+            (3 * echo_s / 4 + mixing_s, DephasingGradient()),
+            (echo_s + mixing_s, AdcSample()),
         ]

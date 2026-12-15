@@ -21,21 +21,21 @@ sample, with relaxation, precession and exchange between samples.
 
 | Object | Description |
 | --- | --- |
-| {obj}`~blochsim.sequence.Operator` | One module of a sequence: the events it plays and the time it spans. |
+| {obj}`~blochsim.sequence.SequenceModule` | One module of a sequence: the events it plays and the time it spans. |
 | {obj}`~blochsim.sequence.Excitation` | Excitation pulse. |
 | {obj}`~blochsim.sequence.Refocusing` | Refocusing pulse, between crusher gradients by default. |
 | {obj}`~blochsim.sequence.Inversion` | Ideal inversion pulse. |
 | {obj}`~blochsim.sequence.Saturation` | Off-resonance saturation pulse that deposits power in a semisolid pool. |
 | {obj}`~blochsim.sequence.SampledPulse` | Shaped pulse played as one hard pulse per sample, with free evolution between. |
-| {obj}`~blochsim.sequence.Readout` | One ADC sample of the transverse magnetization. |
+| {obj}`~blochsim.sequence.AdcSample` | One ADC sample of the transverse magnetization. |
 | {obj}`~blochsim.sequence.Delay` | Delay, optionally carrying a gradient action. |
-| {obj}`~blochsim.sequence.Dephase` | Unbalanced gradient of zero duration. |
+| {obj}`~blochsim.sequence.DephasingGradient` | Unbalanced gradient of zero duration. |
 | {obj}`~blochsim.sequence.Spoil` | Ideal transverse spoiling of zero duration. |
-| {obj}`~blochsim.sequence.bSSFPReadout` | Balanced SSFP readout: a sample, then the rest of the repetition time. |
-| {obj}`~blochsim.sequence.SSFPFidReadout` | Unbalanced SSFP readout (FISP): a sample, then one unbalanced gradient. |
-| {obj}`~blochsim.sequence.SSFPEchoReadout` | Reversed SSFP readout (PSIF): one unbalanced gradient, then a sample. |
-| {obj}`~blochsim.sequence.SPGRReadout` | Spoiled gradient-echo readout: a sample, then ideal transverse spoiling. |
-| {obj}`~blochsim.sequence.FSEReadout` | Fast spin-echo readout: the sample at a spin echo, marked as the echo centre. |
+| {obj}`~blochsim.sequence.bSSFPSample` | Balanced SSFP readout: a sample, then the rest of the repetition time. |
+| {obj}`~blochsim.sequence.FISPSample` | Unbalanced SSFP readout (FISP): a sample, then one unbalanced gradient. |
+| {obj}`~blochsim.sequence.PSIFSample` | Reversed SSFP readout (PSIF): one unbalanced gradient, then a sample. |
+| {obj}`~blochsim.sequence.SPGRSample` | Spoiled gradient-echo readout: a sample, then ideal transverse spoiling. |
+| {obj}`~blochsim.sequence.FSESample` | Fast spin-echo readout: the sample at a spin echo, marked as the echo centre. |
 
 ## Pulses and shims
 
@@ -77,26 +77,26 @@ carries ahead of its first acquisition, and
 | {obj}`~blochsim.sequence.AdcRole` | Role of an ADC event among those that make up one echo. |
 | {obj}`~blochsim.sequence.EventAction` | What the sequence does around an event, beyond the event itself. |
 | {obj}`~blochsim.sequence.ideal_rf_definition` | Return the definition of a pulse that turns instantly and selects nothing. |
-| {obj}`~blochsim.sequence.exact_slice_profile` | Ask for a pulse to be integrated across the slice. |
+| {obj}`~blochsim.sequence.integrate_slice_profile` | Ask for a pulse to be integrated across the slice. |
 | {obj}`~blochsim.sequence.ExactSliceProfile` | Where across the slice a pulse is integrated. |
 
 ## Presets and registry
 
 Four operator sets cover the standard sequence families, and a class assigns
-one as `operators`. `SPOILED` plays a spoiled gradient-echo readout,
-`UNBALANCED` an unbalanced SSFP readout, `BALANCED` a balanced one and
-`REFOCUSED` a refocused train with crushers. {func}`compose` lays operators
-out in time, {func}`module` packages several as one, and the registry names an
+one as `operators`. `SPOILED_OPERATORS` plays a spoiled gradient-echo readout,
+`UNBALANCED_OPERATORS` an unbalanced SSFP readout, `BALANCED_OPERATORS` a balanced one and
+`REFOCUSED_OPERATORS` a refocused train with crushers. {func}`arrange_operators` lays operators
+out in time, {func}`combine_operators` packages several as one, and the registry names an
 operator so a description can refer to it.
 
 | Object | Description |
 | --- | --- |
-| `SPOILED` | Operators of a spoiled gradient-echo sequence. |
-| `UNBALANCED` | Operators of an unbalanced SSFP sequence. |
-| `BALANCED` | Operators of a balanced SSFP sequence. |
-| `REFOCUSED` | Operators of a refocused echo train. |
-| {obj}`~blochsim.sequence.compose` | Lay operators out in time and return their events and end time. |
-| {obj}`~blochsim.sequence.module` | Package operators as one operator. |
+| `SPOILED_OPERATORS` | Operators of a spoiled gradient-echo sequence. |
+| `UNBALANCED_OPERATORS` | Operators of an unbalanced SSFP sequence. |
+| `BALANCED_OPERATORS` | Operators of a balanced SSFP sequence. |
+| `REFOCUSED_OPERATORS` | Operators of a refocused echo train. |
+| {obj}`~blochsim.sequence.arrange_operators` | Lay operators out in time and return their events and end time. |
+| {obj}`~blochsim.sequence.combine_operators` | Package operators as one operator. |
 | {obj}`~blochsim.sequence.register_operator` | Register an operator factory under a name. |
 | {obj}`~blochsim.sequence.operator` | Return the registered operator factory for a name. |
 | {obj}`~blochsim.sequence.operator_names` | Return every registered operator name, in registration order. |
@@ -109,4 +109,4 @@ operator so a description can refer to it.
 | {obj}`~blochsim.sequence.SimulationResult` | What one run of an engine recorded. |
 | {obj}`~blochsim.sequence.pack_description` | Pack a description's events into the buffers a kernel reads. |
 | {obj}`~blochsim.sequence.simulate_subspace` | Simulate a dictionary and return its leading temporal basis. |
-| {obj}`~blochsim.sequence.execution` | Set where per-voxel work runs inside the block. |
+| {obj}`~blochsim.sequence.execution_device` | Set where per-voxel work runs inside the block. |

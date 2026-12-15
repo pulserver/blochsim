@@ -28,23 +28,23 @@ from blochsim.sequence import (
     operator,
 )
 from blochsim.sequence._fixed_point import carries_one_order
-from blochsim.sequence._operators import compose
+from blochsim.sequence._operators import arrange_operators
 
 TR_S, TE_S, FLIP_DEG = 5e-3, 2.5e-3, 30.0
 
 Excitation = operator("excitation")
-Readout = operator("readout")
+AdcSample = operator("readout")
 Delay = operator("delay")
 
 
 def _balanced(flip_deg=FLIP_DEG, alternating=True):
     """A balanced repetition, read half a repetition time after the pulse."""
     turn = np.deg2rad(flip_deg)
-    half = [Delay(TE_S), Readout(0.0), Delay(TR_S - TE_S)]
+    half = [Delay(TE_S), AdcSample(0.0), Delay(TR_S - TE_S)]
     parts = [Excitation(turn, 0.0), *half]
     if alternating:
         parts += [Excitation(turn, np.pi), *half]
-    events, duration = compose(*parts)
+    events, duration = arrange_operators(*parts)
     return SequenceDescription(
         subsequence_index=0,
         tr_duration_us=1e6 * duration,

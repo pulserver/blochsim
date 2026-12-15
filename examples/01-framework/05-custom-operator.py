@@ -145,7 +145,7 @@ plt.show()
 # follows, and more of it does so after the longer preparations, which leave
 # less behind.
 #
-# Readout
+# AdcSample
 # -------
 #
 # The shipped readouts differ in what they play around the sample. In an
@@ -155,16 +155,21 @@ plt.show()
 # next pulse will refocus the previous excitation: an echo, and far more
 # strongly T2-weighted.
 #
-# blochsim ships these as :func:`~blochsim.sequence.SSFPFidReadout` and
-# :func:`~blochsim.sequence.SSFPEchoReadout`. Recording both in one repetition is a
+# blochsim ships these as :func:`~blochsim.sequence.FISPSample` and
+# :func:`~blochsim.sequence.PSIFSample`. Recording both in one repetition is a
 # double-echo steady state (DESS), and you write it by putting the winding
 # between two samples:
-from blochsim.sequence import Dephase, Readout
+from blochsim.sequence import DephasingGradient, AdcSample
 
 
 def dess_readout(phase_rad=0.0, *, duration_s=0.0):
     """Two samples, with the winding between them, then a wait."""
-    return Readout(phase_rad) @ Dephase() @ Readout(phase_rad) @ Delay(duration_s)
+    return (
+        AdcSample(phase_rad)
+        @ DephasingGradient()
+        @ AdcSample(phase_rad)
+        @ Delay(duration_s)
+    )
 
 
 # %%
@@ -191,15 +196,15 @@ class DESS(Simulator):
 # FID train records and the second what an echo train records, since those are
 # the same two samples taken one at a time. Changing the readout handler is all
 # that separates the three simulators:
-from blochsim.sequence import SSFPEchoReadout, SSFPFidReadout
+from blochsim.sequence import PSIFSample, FISPSample
 
 
 class SSFPFid(DESS):
-    readout = SSFPFidReadout
+    readout = FISPSample
 
 
 class SSFPEcho(DESS):
-    readout = SSFPEchoReadout
+    readout = PSIFSample
 
 
 def played(sequence, T1=1000.0):
@@ -209,12 +214,8 @@ def played(sequence, T1=1000.0):
 
 both = played(DESS)
 fid, echo = both[..., 0::2], both[..., 1::2]
-print(
-    f"first sample against SSFPFidReadout:   {(fid - played(SSFPFid)).abs().max():.1e}"
-)
-print(
-    f"second sample against SSFPEchoReadout: {(echo - played(SSFPEcho)).abs().max():.1e}"
-)
+print(f"first sample against FISPSample:   {(fid - played(SSFPFid)).abs().max():.1e}")
+print(f"second sample against PSIFSample: {(echo - played(SSFPEcho)).abs().max():.1e}")
 
 # %%
 # Both samples agree exactly with the corresponding single-sample sequences.
@@ -277,4 +278,4 @@ print(f"at T2 = 40 ms the ratio moves {spread:.2f} over a 3.3x range in T1")
 #    train that follows it against exp(-TE/T2). A DESS readout: sample, dephase,
 #    sample, wait. Use it as the readout handler of a steady-state Simulator
 #    (30 degrees, TR 20 ms) and check its two samples against the shipped
-#    SSFPFidReadout and SSFPEchoReadout.
+#    FISPSample and PSIFSample.

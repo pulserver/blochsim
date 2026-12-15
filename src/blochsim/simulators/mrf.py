@@ -11,7 +11,7 @@ import numpy.typing as npt
 import torch
 
 from .._model import Simulator
-from ..sequence import UNBALANCED
+from ..sequence import UNBALANCED_OPERATORS
 
 
 class MRFSimulator(Simulator):
@@ -70,7 +70,7 @@ class MRFSimulator(Simulator):
         "B1": "b1",
         "inv_efficiency": "inversion_efficiency",
     }
-    operators = UNBALANCED
+    operators = UNBALANCED_OPERATORS
     states = 10
     receiver = 1j
 

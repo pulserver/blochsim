@@ -8,7 +8,7 @@ import numpy.typing as npt
 import torch
 
 from .._model import Simulator
-from ..sequence import Readout, module
+from ..sequence import AdcSample, combine_operators
 from ._pulses import excitation, per_shot
 
 
@@ -142,12 +142,14 @@ class fmSSFPSimulator(Simulator):
         for shot, turn in enumerate(turns):
             angle = angles[shot % int(nshots)]
             if shot < recorded:
-                parts.append(module(pulse(angle, turn), duration_s=repetition_s))
+                parts.append(
+                    combine_operators(pulse(angle, turn), duration_s=repetition_s)
+                )
             else:
                 parts.append(
-                    module(
+                    combine_operators(
                         pulse(angle, turn),
-                        (pulse_s / 2 + echo_s, Readout(turn)),
+                        (pulse_s / 2 + echo_s, AdcSample(turn)),
                         duration_s=repetition_s,
                     )
                 )

@@ -248,7 +248,9 @@ grid = torch.linspace(20.0, 400.0, 500)
 mapping = DictionaryMatcher(simulator).fit(T2=grid, M0=1.0, rank=RANK, seed=0)
 
 # sphinx_gallery_start_ignore
-print(f"rank {RANK} of {ECHOES} keeps {mapping.subspace.retained:.6f} of the signal")
+print(
+    f"rank {RANK} of {ECHOES} keeps {mapping.subspace.retained_energy:.6f} of the signal"
+)
 
 
 def clock():

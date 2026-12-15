@@ -238,7 +238,7 @@ A sequence is a list of events. Each event applies one of the operators above to
 - **Plays an unbalanced gradient as a shift by one order, and ideal spoiling as the loss of every transverse order.**
 
   :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.sequence.Dephase`, {func}`~blochsim.sequence.Spoil`. Tests: *the hyperecho train matches crushed isochromats*; *rf spoiled flash matches crushed isochromats* (`test_epg_trains.py`).
+  Code: {func}`~blochsim.sequence.DephasingGradient`, {func}`~blochsim.sequence.Spoil`. Tests: *the hyperecho train matches crushed isochromats*; *rf spoiled flash matches crushed isochromats* (`test_epg_trains.py`).
   :::
 - **Scales each flip angle by $B_1$, turns its axis by the transmit phase, and combines per-channel sensitivities with a static RF shim.**
 
@@ -248,7 +248,7 @@ A sequence is a list of events. Each event applies one of the operators above to
 - **Integrates a shaped pulse into the rotation it performs across the slice, or per voxel when its channel weights vary while it plays; a pulse selecting more than `NONSELECTIVE_THICKNESS_M` (20 mm) is taken at its centre rotation, a slab the encoding resolves.**
 
   :::{dropdown} Show code and tests
-  Code: `exact_slice_profile`, `transition_table`, `dynamic_pair`. Tests: *the slice shows up when the pulse selects one*; *a slab thicker than the threshold is profiled as its centre* (`test_exact_profile.py`); *the pair is what exponentiating each sample gives* (`test_dynamic_transmit.py`).
+  Code: `integrate_slice_profile`, `transition_table`, `dynamic_pair`. Tests: *the slice shows up when the pulse selects one*; *a slab thicker than the threshold is profiled as its centre* (`test_exact_profile.py`); *the pair is what exponentiating each sample gives* (`test_dynamic_transmit.py`).
   :::
 - **Plays a waveform sample by sample, with relaxation, precession and exchange between samples.**
 

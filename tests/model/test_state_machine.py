@@ -16,10 +16,10 @@ import pytest
 import torch
 
 from blochsim._model import (
-    BALANCED,
-    REFOCUSED,
-    SPOILED,
-    UNBALANCED,
+    BALANCED_OPERATORS,
+    REFOCUSED_OPERATORS,
+    SPOILED_OPERATORS,
+    UNBALANCED_OPERATORS,
     EventOperators,
     Simulator,
     SpinPhysics,
@@ -74,7 +74,8 @@ def test_a_trigger_is_a_choice() -> None:
     sequence without deciding anything about it.
     """
     answers = [
-        _with(table).simulate(**TISSUE) for table in (BALANCED, UNBALANCED, SPOILED)
+        _with(table).simulate(**TISSUE)
+        for table in (BALANCED_OPERATORS, UNBALANCED_OPERATORS, SPOILED_OPERATORS)
     ]
     scale = max(float(answer.abs().max()) for answer in answers)
     assert scale > 0.0
@@ -85,9 +86,9 @@ def test_a_trigger_is_a_choice() -> None:
 
 def test_swapping_a_trigger_back_restores_the_answer_to_the_bit() -> None:
     """The binding is the whole of the difference; nothing else is carried."""
-    first = _with(UNBALANCED).simulate(**TISSUE)
-    _ = _with(SPOILED).simulate(**TISSUE)
-    again = _with(UNBALANCED).simulate(**TISSUE)
+    first = _with(UNBALANCED_OPERATORS).simulate(**TISSUE)
+    _ = _with(SPOILED_OPERATORS).simulate(**TISSUE)
+    again = _with(UNBALANCED_OPERATORS).simulate(**TISSUE)
     assert torch.equal(first, again)
 
 
@@ -98,7 +99,7 @@ def test_the_trigger_leaves_the_description_ordinary() -> None:
     keeps the whole fused path -- packing, the feature mask, the subspace
     verdict, offload -- available to a protocol nobody shipped.
     """
-    described = _with(UNBALANCED).describe(flip=FLIP, TR=10.0)
+    described = _with(UNBALANCED_OPERATORS).describe(flip=FLIP, TR=10.0)
     kinds = {event.type for event in described.events}
     assert kinds <= {EventType.RF, EventType.ADC, EventType.WAIT}
     wound = [
@@ -140,7 +141,7 @@ def test_a_description_handed_over_whole_skips_the_layout() -> None:
     is played back through the same handlers that would have laid it down, so
     the answer is the one the protocol itself gives.
     """
-    protocol = _with(UNBALANCED)
+    protocol = _with(UNBALANCED_OPERATORS)
     described = protocol.describe(flip=FLIP, TR=10.0)
 
     handed = Simulator.from_description(described, protocol.model, states=8)
@@ -165,12 +166,12 @@ def test_which_simulator_reads_a_stream_is_what_decides_the_dephasing() -> None:
     same events read as a refocused train and as an unbalanced one have to
     give different answers, or the choice was doing nothing.
     """
-    refocused = _with(REFOCUSED)
+    refocused = _with(REFOCUSED_OPERATORS)
     described = refocused.describe(flip=FLIP, TR=10.0)
 
     as_refocused = Simulator.from_description(described, refocused.model, states=8)
     as_unbalanced = Simulator.from_description(
-        described, _with(UNBALANCED).model, states=8
+        described, _with(UNBALANCED_OPERATORS).model, states=8
     )
 
     one = as_refocused.simulate(**TISSUE)
@@ -180,7 +181,7 @@ def test_which_simulator_reads_a_stream_is_what_decides_the_dephasing() -> None:
 
 def test_a_handed_over_description_agrees_with_the_engine_directly() -> None:
     """Nothing is added between a stream and the kernels."""
-    protocol = _with(SPOILED)
+    protocol = _with(SPOILED_OPERATORS)
     described = protocol.describe(flip=FLIP, TR=10.0)
     handed = Simulator.from_description(described, protocol.model, states=8)
 
@@ -205,11 +206,11 @@ def test_the_protocol_may_be_overridden_per_call() -> None:
 
 def test_a_trigger_table_defaults_to_the_bare_operators() -> None:
     """An unassigned slot is the plain event, not a surprise."""
-    from blochsim.sequence import Excitation, Readout
+    from blochsim.sequence import AdcSample, Excitation
 
     table = EventOperators()
     assert table.excitation is Excitation
-    assert table.readout is Readout
+    assert table.readout is AdcSample
 
 
 def test_every_shipped_table_says_something() -> None:
@@ -219,10 +220,10 @@ def test_every_shipped_table_says_something() -> None:
     differ from the bare one and from its siblings.
     """
     tables = {
-        "balanced": BALANCED,
-        "unbalanced": UNBALANCED,
-        "spoiled": SPOILED,
-        "refocused": REFOCUSED,
+        "balanced": BALANCED_OPERATORS,
+        "unbalanced": UNBALANCED_OPERATORS,
+        "spoiled": SPOILED_OPERATORS,
+        "refocused": REFOCUSED_OPERATORS,
     }
     for name, table in tables.items():
         assert table != EventOperators(), f"{name} decides nothing"
@@ -231,7 +232,7 @@ def test_every_shipped_table_says_something() -> None:
 
 def test_the_definitions_come_from_the_model() -> None:
     """A pulse is physics, so the RF resources travel with the model."""
-    described = _with(UNBALANCED).describe(flip=FLIP, TR=10.0)
+    described = _with(UNBALANCED_OPERATORS).describe(flip=FLIP, TR=10.0)
     assert set(described.rf_definitions) == {0}
     assert described.rf_definitions[0] == ideal_rf_definition()
 
@@ -249,7 +250,7 @@ def test_a_gradient_standing_on_its_own_does_not_survive_the_round_trip() -> Non
     from blochsim.sequence import Delay, EventAction, Excitation, Spoil
 
     class Prepared(Simulator):
-        model = _with(SPOILED).model
+        model = _with(SPOILED_OPERATORS).model
         states = 1
 
         def layout(self, *, TS, flip):

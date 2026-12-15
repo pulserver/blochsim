@@ -13,7 +13,7 @@ import pytest
 import torch
 
 from blochsim import _gpu_launch
-from blochsim.sequence import EpgEngine, exact_slice_profile, rf_definition
+from blochsim.sequence import EpgEngine, integrate_slice_profile, rf_definition
 from blochsim.sequence._builders import fse_description
 from blochsim.sequence._simulation import TissueProperties
 
@@ -53,7 +53,7 @@ def _forward(phase: float, profiled: bool = False) -> torch.Tensor:
     across = None
     if profiled:
         description = _sinc_pulse(description)
-        across = exact_slice_profile(9)
+        across = integrate_slice_profile(9)
     return (
         EpgEngine()
         .simulate(

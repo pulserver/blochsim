@@ -31,7 +31,7 @@ from typing import Any
 import torch
 
 from ._description import EventAction, SequenceDescription
-from ._operators import compose, operator
+from ._operators import arrange_operators, operator
 
 # Equilibrium, and three turns of it. Their augmented rows have to span four
 # dimensions for the map to be determined, which these do: two quarter turns
@@ -153,7 +153,9 @@ def _probed(
     events: list[Any] = []
     at: Any = 0.0
     if flip_rad:
-        prepared, _ = compose(excitation(flip_rad, phase_rad, definition_id=probe))
+        prepared, _ = arrange_operators(
+            excitation(flip_rad, phase_rad, definition_id=probe)
+        )
         events.extend(prepared)
     for _ in range(playings):
         events.extend(
@@ -161,7 +163,7 @@ def _probed(
             for event in description.events
         )
         at = at + description.tr_duration_us
-    probed, _ = compose(
+    probed, _ = arrange_operators(
         readout(0.0),
         excitation(0.5 * math.pi, 0.0, definition_id=probe),
         readout(0.0),

@@ -55,7 +55,7 @@ written in Python and a description read from elsewhere.
 - **Composes operators with `@`, each starting where the previous one ends.**
 
   :::{dropdown} Show code and tests
-  Code: `Operator.__matmul__`. Test: *a bare operator follows the one before it* (`test_operators.py`).
+  Code: `SequenceModule.__matmul__`. Test: *a bare operator follows the one before it* (`test_operators.py`).
   :::
 - **Takes the sequence parameters at construction, and lets a call override them.**
 
@@ -116,7 +116,7 @@ derivatives.
 
 `properties` maps the names a call takes to tissue fields, and `fixed` holds
 the fields the model keeps at one value. `operators` picks a preset of event
-operators: `SPOILED`, `UNBALANCED`, `BALANCED` or `REFOCUSED`. A class
+operators: `SPOILED_OPERATORS`, `UNBALANCED_OPERATORS`, `BALANCED_OPERATORS` or `REFOCUSED_OPERATORS`. A class
 attribute named after a kind of event overrides the preset's operator for that
 event. A pulse is played by the handler its Pulseq RF use names:
 `excitation`, `refocusing`, `inversion`, `saturation`, `preparation` or
@@ -124,8 +124,8 @@ event. A pulse is played by the handler its Pulseq RF use names:
 `readout` and a wait by `delay`. A description carries no gradient events: a
 gradient is an action of the event it follows or precedes, so the handler
 decides, for example, whether a readout is followed by an unbalanced gradient,
-ideal spoiling or a rewinder. The built-in readouts `SPGRReadout`,
-`SSFPFidReadout`, `bSSFPReadout` and `FSEReadout` cover the four sequence
+ideal spoiling or a rewinder. The built-in readouts `SPGRSample`,
+`FISPSample`, `bSSFPSample` and `FSESample` cover the four sequence
 families.
 
 ### Layout

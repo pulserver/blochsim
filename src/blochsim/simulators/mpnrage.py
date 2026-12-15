@@ -9,7 +9,7 @@ import numpy.typing as npt
 import torch
 
 from .._model import Simulator
-from ..sequence import SPOILED
+from ..sequence import SPOILED_OPERATORS
 
 
 class MPnRAGESimulator(Simulator):
@@ -65,7 +65,7 @@ class MPnRAGESimulator(Simulator):
     # The train samples at the pulse and spoils after it, so no transverse
     # magnetization survives an interval and no T2 is asked for.
     fixed = {"t2_ms": 100.0}
-    operators = SPOILED
+    operators = SPOILED_OPERATORS
     states = 1
     receiver = 1j
 

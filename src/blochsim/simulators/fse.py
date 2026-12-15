@@ -11,7 +11,7 @@ import numpy.typing as npt
 import torch
 
 from .._model import Simulator
-from ..sequence import REFOCUSED
+from ..sequence import REFOCUSED_OPERATORS
 
 
 class FSESimulator(Simulator):
@@ -69,7 +69,7 @@ class FSESimulator(Simulator):
     """
 
     properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
-    operators = REFOCUSED
+    operators = REFOCUSED_OPERATORS
     states = 10
     # The first playing leaves the longitudinal magnetization the TR recovers
     # to, and the second, which is recorded, starts from it. A 90 degree

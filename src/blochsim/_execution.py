@@ -21,7 +21,7 @@ the cards only where blochsim's GPU kernels load (:func:`cuda_available`).
 
 from __future__ import annotations
 
-__all__ = ["cuda_available", "execution", "offload"]
+__all__ = ["cuda_available", "execution_device", "offload"]
 
 import warnings
 from collections.abc import Callable, Iterator, Sequence
@@ -195,7 +195,7 @@ def offload(
 
 
 @contextmanager
-def execution(
+def execution_device(
     target: str | torch.device | Sequence[torch.device | str] = "auto",
     *,
     stream: bool | None = None,
@@ -241,9 +241,9 @@ def execution(
 
     Examples
     --------
-    >>> from blochsim.sequence import execution
+    >>> from blochsim.sequence import execution_device
     >>> from blochsim.simulators import FSESimulator
-    >>> with execution("cpu"):
+    >>> with execution_device("cpu"):
     ...     signal = FSESimulator(flip=[150.0] * 4, ESP=5.0).simulate(T1=1000.0, T2=80.0)
     """
     global _EXECUTION

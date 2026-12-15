@@ -36,12 +36,12 @@ from __future__ import annotations
 
 __all__ = [
     "Simulator",
-    "BALANCED",
-    "REFOCUSED",
-    "SPOILED",
+    "BALANCED_OPERATORS",
+    "REFOCUSED_OPERATORS",
+    "SPOILED_OPERATORS",
     "SpinPhysics",
     "EventOperators",
-    "UNBALANCED",
+    "UNBALANCED_OPERATORS",
 ]
 
 from collections.abc import Mapping, Sequence
@@ -57,24 +57,24 @@ from .._execution import without_policy
 from ..sequence import (
     EpgEngine,
     EventType,
-    Operator,
     RfDefinition,
     RfUse,
     SequenceDescription,
     SequenceEvent,
+    SequenceModule,
     ShimDefinition,
     TissueProperties,
-    compose,
-    execution,
+    arrange_operators,
+    execution_device,
     ideal_rf_definition,
 )
 from ..sequence._accelerators import event_offsets
 from ..sequence._array import arrays, as_torch, brought, is_array, matched, read
 from ..sequence._event_operators import (
-    BALANCED,
-    REFOCUSED,
-    SPOILED,
-    UNBALANCED,
+    BALANCED_OPERATORS,
+    REFOCUSED_OPERATORS,
+    SPOILED_OPERATORS,
+    UNBALANCED_OPERATORS,
     EventOperators,
 )
 from ..sequence._lineshape import absorption_mode
@@ -99,7 +99,7 @@ RUN_SETTINGS = (
     "repetitions",
     "record",
     "device",
-    "execution",
+    "execution_device",
     "pulse",
     "shims",
     "across_slice",
@@ -144,7 +144,7 @@ def realised(
             parts.append((when, _adc_operator(event, physics.operators)))
     if not parts:
         return description
-    events, _played_s = compose(*parts)
+    events, _played_s = arrange_operators(*parts)
     return replace(description, events=events)
 
 
@@ -278,8 +278,8 @@ class SpinPhysics:
         signal without reaching the tissue, as for a closed form. Tissue
         fields not named here are still accepted under their public names.
     operators : EventOperators, default=EventOperators()
-        Operator factory for each kind of event: one of ``BALANCED``,
-        ``UNBALANCED``, ``SPOILED``, ``REFOCUSED``, or a custom
+        SequenceModule factory for each kind of event: one of ``BALANCED_OPERATORS``,
+        ``UNBALANCED_OPERATORS``, ``SPOILED_OPERATORS``, ``REFOCUSED_OPERATORS``, or a custom
         ``EventOperators``.
     fixed : mapping, default={}
         ``{tissue field: value}`` pinned rather than exposed, such as the
@@ -364,12 +364,12 @@ class Simulator(_SignalModel):
       each mapped to a :class:`~blochsim.sequence.TissueProperties` field.
     - ``fixed``: ``{field: value}``, properties held at one value.
     - ``operators``: a preset of event operators,
-      ``SPOILED``, ``UNBALANCED``,
-      ``BALANCED`` or ``REFOCUSED``.
+      ``SPOILED_OPERATORS``, ``UNBALANCED_OPERATORS``,
+      ``BALANCED_OPERATORS`` or ``REFOCUSED_OPERATORS``.
     - ``excitation``, ``refocusing``, ``inversion``, ``saturation``,
       ``preparation``, ``other``, ``readout``, ``delay``: one operator per
       kind of event, overriding the preset's. A handler is a callable
-      returning an :class:`~blochsim.sequence.Operator`. It plays that event
+      returning an :class:`~blochsim.sequence.SequenceModule`. It plays that event
       in :meth:`~blochsim.Simulator.layout` (as ``self.operators.<name>``) and in a description or
       Pulseq file read by :meth:`from_description` or :meth:`from_pulseq`. An
       RF pulse with no Pulseq use is played by ``excitation``; ``readout``
@@ -411,7 +411,7 @@ class Simulator(_SignalModel):
         pulse alike.
     across_slice : int or ExactSliceProfile, default=None
         Number of positions across the slice at which a shaped ``pulse`` is
-        integrated, or an ``exact_slice_profile()``. ``None`` uses the slice
+        integrated, or an ``integrate_slice_profile()``. ``None`` uses the slice
         centre only.
     resolve : bool, default=True
         Reuse the packed event structure across calls that change only
@@ -474,14 +474,14 @@ class Simulator(_SignalModel):
 
     >>> import math
     >>> from blochsim import Simulator
-    >>> from blochsim.sequence import SPOILED, Excitation, Readout, module
+    >>> from blochsim.sequence import SPOILED_OPERATORS, Excitation, AdcSample, combine_operators
     >>> class Flash(Simulator):
     ...     properties = {"T1": "t1_ms", "T2": "t2_ms"}
-    ...     operators = SPOILED
+    ...     operators = SPOILED_OPERATORS
     ...
     ...     def layout(self, *, flip, TR, TE):
     ...         pulse = Excitation(math.radians(flip))
-    ...         return [module(pulse, (1e-3 * TE, Readout()), duration_s=1e-3 * TR)]
+    ...         return [combine_operators(pulse, (1e-3 * TE, AdcSample()), duration_s=1e-3 * TR)]
     >>> sequence = Flash(flip=10.0, TR=10.0, TE=4.0, repetitions=200)
     >>> sequence.simulate(T1=1000.0, T2=80.0).shape
     torch.Size([1])
@@ -532,7 +532,7 @@ class Simulator(_SignalModel):
         """Gather the physics declared in the class body into ``model``.
 
         ``properties`` (a mapping), ``operators`` (a preset such as
-        ``SPOILED``), ``fixed``, ``definitions`` and the
+        ``SPOILED_OPERATORS``), ``fixed``, ``definitions`` and the
         handler slots named in the class body replace the base class's; what
         is not named is inherited. A ``model`` defined in the class body takes
         precedence over all of them.
@@ -860,7 +860,9 @@ class Simulator(_SignalModel):
 
     # -- what a protocol says -----------------------------------------------
 
-    def layout(self, **protocol: Any) -> Sequence[Operator | tuple[Any, Operator]]:
+    def layout(
+        self, **protocol: Any
+    ) -> Sequence[SequenceModule | tuple[Any, SequenceModule]]:
         """Return the operators of one repetition in playing order.
 
         A bare operator starts where the previous one ended; an
@@ -876,7 +878,7 @@ class Simulator(_SignalModel):
 
         Returns
         -------
-        sequence of Operator or (float, Operator)
+        sequence of SequenceModule or (float, SequenceModule)
             Operators from :attr:`operators`.
 
         Raises
@@ -955,7 +957,7 @@ class Simulator(_SignalModel):
         if self._described is not None:
             return self._described
         protocol = {**self.protocol, **protocol}
-        events, played_s = compose(*self.layout(**protocol))
+        events, played_s = arrange_operators(*self.layout(**protocol))
         return SequenceDescription(
             subsequence_index=0,
             tr_duration_us=1e6 * self.repetition_s(played_s, **protocol),
@@ -1104,7 +1106,7 @@ class Simulator(_SignalModel):
             across_slice=profile,
         )
         if target is not None:
-            block = execution(target)
+            block = execution_device(target)
         elif _carries_a_gradient(properties, given):
             block = without_policy()
         else:

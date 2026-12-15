@@ -57,7 +57,7 @@ $M$, the damped linear problem is solved, and the maps are updated.
 - **Hands the temporal basis to a subspace encoding operator, and reads maps from the coefficients it returns.**
 
   :::{dropdown} Show code and tests
-  Code: {attr}`~blochsim.Subspace.modes`, {meth}`~blochsim.estimators.DictionaryMatcher.from_coefficients`. Tests: *the basis goes out in the layout the encoding reads*; *one mapping supplies the basis and reads what comes back* (`test_subspace_route.py`).
+  Code: {attr}`~blochsim.Subspace.basis_transposed`, {meth}`~blochsim.estimators.DictionaryMatcher.from_coefficients`. Tests: *the basis goes out in the layout the encoding reads*; *one mapping supplies the basis and reads what comes back* (`test_subspace_route.py`).
   :::
 - **Converts to a deepinv physics, so deepinv's optimizers and priors apply to the composed chain.**
 
@@ -98,7 +98,7 @@ axis 1, as deepinv and mri-nufft lay it out.
 ### Linear route
 
 An estimator fitted with `rank` carries a {class}`~blochsim.Subspace`.
-{attr}`~blochsim.Subspace.modes` gives the basis as `(rank, contrasts)`, the
+{attr}`~blochsim.Subspace.basis_transposed` gives the basis as `(rank, contrasts)`, the
 layout mri-nufft's `MRISubspace` reads; BART's `pics -B` and bartorch's
 `basis=` contract without its conjugate and read `subspace.basis.mT`. The reconstruction
 is linear in the coefficients, has one minimum and needs no starting point.

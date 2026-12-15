@@ -59,7 +59,7 @@ def _operators(basis, cartesian):
         squeeze_dims=False,
     )
     single = build(cartesian, (SIZE, SIZE), n_coils=1, squeeze_dims=False)
-    return MRISubspace(stacked, basis.modes.numpy()), single
+    return MRISubspace(stacked, basis.basis_transposed.numpy()), single
 
 
 def test_the_basis_goes_out_in_the_layout_the_encoding_reads(basis, cartesian) -> None:
