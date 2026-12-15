@@ -57,7 +57,7 @@ def read_mrd_description(
 
     Parameters
     ----------
-    stream : binary file-like
+    stream : file object
         The stream, read with ``read(n)``: an open file, or a socket's
         ``makefile("rb")``.
 

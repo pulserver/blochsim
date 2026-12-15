@@ -329,7 +329,7 @@ class ModelOperator(torch.nn.Module):
         )
 
     def physics(self, **kwargs: Any) -> Any:
-        """Wrap the operator as a :class:`deepinv.physics.Physics`.
+        """Wrap the operator as a ``deepinv.physics.Physics``.
 
         The channel axis moves to the front: ``(batch, channels, *xyz)`` in,
         ``(batch, contrasts, *xyz)`` out. ``encoding * operator.physics()``
@@ -338,7 +338,7 @@ class ModelOperator(torch.nn.Module):
         Parameters
         ----------
         **kwargs
-            Passed to :class:`deepinv.physics.Physics`, e.g. a noise model.
+            Passed to ``deepinv.physics.Physics``, e.g. a noise model.
 
         Returns
         -------

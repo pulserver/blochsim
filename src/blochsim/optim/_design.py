@@ -244,7 +244,7 @@ def crlb(
     ------
     ValueError
         If the Jacobian has no parameter axis, or ``singular`` is invalid.
-    torch.linalg.LinAlgError
+    RuntimeError
         If the Fisher matrix is singular and ``singular="raise"``.
 
     Examples

@@ -1,11 +1,11 @@
 """What the spins are, and what each kind of event does to them.
 
 A signal model made of a state machine splits in two. A
-:class:`SpinPhysics` says what a voxel holds -- which tissue properties
+``SpinPhysics`` says what a voxel holds -- which tissue properties
 are exposed, and so which physics the kernels carry -- and what each kind of
 event is realized as: whether an excitation is ideal or integrated from a
 waveform, whether a readout is followed by an unbalanced gradient, by ideal
-spoiling, or by nothing. A :class:`Simulator` says what order the
+spoiling, or by nothing. A :class:`~blochsim.Simulator` says what order the
 events are played in.
 
 Splitting them is what lets one be changed without the other. The MRF timing
@@ -21,13 +21,13 @@ an operator slot again. There is no interpretation at run time and none per
 event.
 
 Three vocabularies name a pulse along that path, and they are not the same
-vocabulary at three sizes. :class:`EventOperators` has one slot per role a
+vocabulary at three sizes. ``EventOperators`` has one slot per role a
 sequence is written in terms of, and its values are operator factories, read
 only while a description is being assembled. Each factory emits events tagged
 with an :class:`~blochsim.sequence.RfUse`, which is what a Pulseq file
 carries, and with an :class:`~blochsim.sequence.EventAction`, which is the bit
 field the kernels read. The three do not line up one to one and are not meant
-to: the :attr:`~EventOperators.saturation` slot plays a pulse tagged
+to: the ``EventOperators.saturation`` slot plays a pulse tagged
 ``RfUse.EXCITATION``, because what the scanner is told about a pulse and what
 role the sequence gives it are separate questions.
 """
@@ -266,7 +266,7 @@ _HANDLER_SLOTS = (
 class SpinPhysics:
     """The tissue properties a model exposes and the operators that realize its events.
 
-    A :class:`Simulator` subclass assigns one as its ``model``. The properties
+    A :class:`~blochsim.Simulator` subclass assigns one as its ``model``. The properties
     are the keys a caller may pass to :meth:`Simulator.simulate`; the
     operators decide what each kind of event does to the spins (ideal or
     shaped excitation, balanced, unbalanced or spoiled readout).
@@ -278,9 +278,9 @@ class SpinPhysics:
         signal without reaching the tissue, as for a closed form. Tissue
         fields not named here are still accepted under their public names.
     operators : EventOperators, default=EventOperators()
-        Operator factory for each kind of event: one of :data:`BALANCED`,
-        :data:`UNBALANCED`, :data:`SPOILED`, :data:`REFOCUSED`, or a custom
-        :class:`EventOperators`.
+        Operator factory for each kind of event: one of ``BALANCED``,
+        ``UNBALANCED``, ``SPOILED``, ``REFOCUSED``, or a custom
+        ``EventOperators``.
     fixed : mapping, default={}
         ``{tissue field: value}`` pinned rather than exposed, such as the
         ``t2_ms`` a spoiled sequence does not depend on.
@@ -353,7 +353,7 @@ class Simulator(_SignalModel):
     """Base class of a pulse sequence protocol and its signal model.
 
     A subclass declares its physics as class attributes and implements
-    :meth:`layout`, which returns the events of one repetition from the
+    :meth:`~blochsim.Simulator.layout`, which returns the events of one repetition from the
     protocol parameters; a closed-form signal implements :meth:`evaluate`
     instead. :meth:`simulate` returns the complex signal of the recorded ADC
     events, :meth:`jacobian` its derivative with respect to tissue properties.
@@ -364,13 +364,13 @@ class Simulator(_SignalModel):
       each mapped to a :class:`~blochsim.sequence.TissueProperties` field.
     - ``fixed``: ``{field: value}``, properties held at one value.
     - ``operators``: a preset of event operators,
-      :data:`~blochsim.sequence.SPOILED`, :data:`~blochsim.sequence.UNBALANCED`,
-      :data:`~blochsim.sequence.BALANCED` or :data:`~blochsim.sequence.REFOCUSED`.
+      ``SPOILED``, ``UNBALANCED``,
+      ``BALANCED`` or ``REFOCUSED``.
     - ``excitation``, ``refocusing``, ``inversion``, ``saturation``,
       ``preparation``, ``other``, ``readout``, ``delay``: one operator per
       kind of event, overriding the preset's. A handler is a callable
       returning an :class:`~blochsim.sequence.Operator`. It plays that event
-      in :meth:`layout` (as ``self.operators.<name>``) and in a description or
+      in :meth:`~blochsim.Simulator.layout` (as ``self.operators.<name>``) and in a description or
       Pulseq file read by :meth:`from_description` or :meth:`from_pulseq`. An
       RF pulse with no Pulseq use is played by ``excitation``; ``readout``
       plays an ADC event and the gradients after it.
@@ -384,7 +384,7 @@ class Simulator(_SignalModel):
     Parameters
     ----------
     **protocol : float or array-like
-        Protocol parameters (the arguments of :meth:`layout`) and tissue
+        Protocol parameters (the arguments of :meth:`~blochsim.Simulator.layout`) and tissue
         properties to fix. Arrays may be NumPy, CuPy or torch; the signal is
         returned in the library they were given in.
     states : int, default=None
@@ -519,7 +519,7 @@ class Simulator(_SignalModel):
     _resolving: bool = True
 
     def __new__(cls, *args: Any, **kwargs: Any) -> Simulator:
-        """Refuse to instantiate :class:`Simulator` itself."""
+        """Refuse to instantiate :class:`~blochsim.Simulator` itself."""
         if cls is Simulator:
             raise TypeError(
                 "Simulator is what a sequence is written against, not a "
@@ -529,10 +529,10 @@ class Simulator(_SignalModel):
         return super().__new__(cls)
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
-        """Gather the physics declared in the class body into :attr:`model`.
+        """Gather the physics declared in the class body into ``model``.
 
         ``properties`` (a mapping), ``operators`` (a preset such as
-        :data:`~blochsim.sequence.SPOILED`), ``fixed``, ``definitions`` and the
+        ``SPOILED``), ``fixed``, ``definitions`` and the
         handler slots named in the class body replace the base class's; what
         is not named is inherited. A ``model`` defined in the class body takes
         precedence over all of them.
@@ -662,7 +662,7 @@ class Simulator(_SignalModel):
 
     @property
     def operators(self) -> EventOperators:
-        """The :class:`EventOperators` of :attr:`model`, read by :meth:`layout`."""
+        """The ``EventOperators`` of ``model``, read by :meth:`~blochsim.Simulator.layout`."""
         return self.model.operators
 
     @staticmethod
@@ -766,7 +766,7 @@ class Simulator(_SignalModel):
 
     @property
     def variables(self) -> tuple[str, ...]:
-        """Names of the :meth:`layout` parameters: the protocol a call takes."""
+        """Names of the :meth:`~blochsim.Simulator.layout` parameters, the protocol a call takes."""
         from inspect import Parameter, signature
 
         return tuple(
@@ -899,7 +899,7 @@ class Simulator(_SignalModel):
         played_s : float or torch.Tensor
             Span covered by the layout, in seconds.
         **protocol
-            The arguments of :meth:`layout`.
+            The arguments of :meth:`~blochsim.Simulator.layout`.
 
         Returns
         -------
@@ -910,7 +910,7 @@ class Simulator(_SignalModel):
         return played_s
 
     def played(self, **sequence: Any) -> dict[str, Any]:
-        """Return the protocol arguments of :meth:`layout`, arrays as torch tensors.
+        """Return the protocol arguments of :meth:`~blochsim.Simulator.layout`, arrays as torch tensors.
 
         The constructor's protocol overridden by ``sequence``; run settings are
         dropped.
@@ -923,7 +923,7 @@ class Simulator(_SignalModel):
         Returns
         -------
         dict
-            ``{name: value}`` for every protocol argument :meth:`layout` receives.
+            ``{name: value}`` for every protocol argument :meth:`~blochsim.Simulator.layout` receives.
         """
         given = {
             name: value for name, value in sequence.items() if name not in RUN_SETTINGS
@@ -943,7 +943,7 @@ class Simulator(_SignalModel):
         Parameters
         ----------
         **protocol
-            Arguments of :meth:`layout`.
+            Arguments of :meth:`~blochsim.Simulator.layout`.
 
         Returns
         -------
@@ -1038,7 +1038,7 @@ class Simulator(_SignalModel):
         Raises
         ------
         ValueError
-            If called on :class:`Simulator` itself, which names no handlers and
+            If called on :class:`~blochsim.Simulator` itself, which names no handlers and
             so says nothing about how the stream is to be read.
         """
         if cls is Simulator and model is None:

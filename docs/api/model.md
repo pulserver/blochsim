@@ -9,8 +9,8 @@ model interface that estimators, reconstruction and sequence design consume.
 
 A subclass states its tissue properties (`properties`), the values it holds
 fixed (`fixed`) and an operator preset (`operators`, one of
-{data}`~blochsim.sequence.SPOILED`, {data}`~blochsim.sequence.UNBALANCED`,
-{data}`~blochsim.sequence.BALANCED`, {data}`~blochsim.sequence.REFOCUSED`) as
+`SPOILED`, `UNBALANCED`,
+`BALANCED`, `REFOCUSED`) as
 class attributes, binds a handler to each kind of event it plays otherwise, and implements
 {meth}`~Simulator.layout`, which returns the operators of one repetition in
 playing order. A protocol with a closed form implements

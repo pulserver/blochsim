@@ -108,7 +108,7 @@ class _SignalModel(ABC):
 
     @property
     def accepts(self) -> tuple[str, ...]:
-        """Names of every property a call may give: the declared ones and all tissue fields."""
+        """Names of every property a call may give, the declared ones and all tissue fields."""
         return tuple(dict.fromkeys((*self.exposes, *PUBLIC_PROPERTIES)))
 
     def bind(self, **values: Any) -> Any:
@@ -158,7 +158,7 @@ class _SignalModel(ABC):
         ----------
         **values : float or array-like
             Tissue properties and sequence arguments. Properties broadcast to
-            the voxel shape; values override those in :attr:`bound`.
+            the voxel shape; values override those in ``bound``.
 
         Returns
         -------

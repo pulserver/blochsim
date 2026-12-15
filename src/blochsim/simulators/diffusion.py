@@ -22,7 +22,7 @@ class DiffusionSimulator(Simulator):
 
     The signal is ``M0 exp(-b D)`` for an isotropic ``D`` [1]_. With
     ``directions`` it is ``M0 exp(-b g^T D g)`` for unit gradient directions ``g``,
-    and the six entries of :data:`TENSOR` are the properties in place of ``D``.
+    and the six entries of ``TENSOR`` are the properties in place of ``D``.
     Relaxation is not modelled: the signal is relative to the ``b = 0`` value
     ``M0``, and real.
 

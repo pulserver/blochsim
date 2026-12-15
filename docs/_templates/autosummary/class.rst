@@ -5,6 +5,7 @@
 .. autoclass:: {{ objname }}
    :members:
    :show-inheritance:
+   :inherited-members: Module
    :special-members: __call__, __add__, __mul__, __matmul__
 
    {% block methods %}

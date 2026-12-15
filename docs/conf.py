@@ -251,7 +251,19 @@ intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
     "numpy": ("https://numpy.org/doc/stable/", None),
     "matplotlib": ("https://matplotlib.org/stable/", None),
+    "torch": ("https://docs.pytorch.org/docs/stable/", None),
 }
+
+# Every reference must resolve (-n). Type words in a NumPy ``Parameters``
+# entry that name no object are prose, not links.
+nitpicky = True
+nitpick_ignore_regex = [
+    (r"py:class", r"default.*"),
+    (r"py:class", r"(array|array-like|mapping|sequence|callable|iterable|layout|device|model|optional|of|or|and|the)"),
+    (r"py:class", r'[{"].*'),
+    (r"py:class", r".*[\"}]"),
+    (r"py:obj", r"(array|default.*)"),
+]
 
 # -- Options for HTML output -------------------------------------------------
 
@@ -401,7 +413,7 @@ def _say_what_is_not_executed(app) -> None:
     """Name each example this build renders without running, and what it needs."""
     logger = sphinx.util.logging.getLogger(__name__)
     for script, missing in UNRUNNABLE.items():
-        logger.warning(
+        logger.info(
             "[gallery] %s is built without its output: no %s",
             script.name,
             ", ".join(missing),

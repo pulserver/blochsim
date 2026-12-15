@@ -999,7 +999,7 @@ class SequenceDescription:
 
         Parameters
         ----------
-        source : str, Path or sequence
+        source : str, pathlib.Path or sequence
             A ``.seq`` file, or an in-memory pypulseq or pypulseqpp
             ``Sequence``.
         **settings

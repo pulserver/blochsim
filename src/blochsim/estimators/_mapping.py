@@ -35,7 +35,7 @@ class Estimator(torch.nn.Module):
     """Base class of the mapping methods.
 
     :meth:`fit` names the unknowns and draws the training set from
-    :attr:`acquisition`; :meth:`map` returns one named map per unknown. A new
+    ``acquisition``; :meth:`map` returns one named map per unknown. A new
     method subclasses this and implements ``_fit_arrays`` and
     ``_estimate_arrays``, which see signals and parameters as matrices.
 
@@ -111,7 +111,7 @@ class Estimator(torch.nn.Module):
     ) -> Any:
         """Fit the estimator over a sampling of the tissue it will meet.
 
-        Training signals are simulated from :attr:`acquisition` unless
+        Training signals are simulated from ``acquisition`` unless
         ``signals`` is given.
 
         Parameters

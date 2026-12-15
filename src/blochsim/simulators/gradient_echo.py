@@ -57,7 +57,7 @@ def fat_modulation(
     field_strength : float or torch.Tensor
         Main field in T.
     spectrum : str
-        A key of :data:`FAT_SPECTRA`.
+        A key of ``FAT_SPECTRA``.
 
     Returns
     -------
@@ -68,7 +68,7 @@ def fat_modulation(
     Raises
     ------
     ValueError
-        If ``spectrum`` is not a key of :data:`FAT_SPECTRA`.
+        If ``spectrum`` is not a key of ``FAT_SPECTRA``.
     """
     if spectrum not in FAT_SPECTRA:
         raise ValueError(
@@ -129,7 +129,7 @@ class MultiGradientEchoSimulator(Simulator):
     field_strength : float or array-like, default=3.0
         Main field, in T; sets the fat peak frequencies.
     fat_spectrum : str, default="hamilton2011"
-        Fat spectrum, a key of :data:`~blochsim.simulators.gradient_echo.FAT_SPECTRA`.
+        Fat spectrum, a key of ``FAT_SPECTRA``.
 
     Other Parameters
     ----------------
@@ -208,7 +208,7 @@ class IRMultiGradientEchoSimulator(Simulator):
     field_strength : float or array-like, default=3.0
         Main field, in T; sets the fat peak frequencies.
     fat_spectrum : str, default="hamilton2011"
-        Fat spectrum, a key of :data:`~blochsim.simulators.gradient_echo.FAT_SPECTRA`.
+        Fat spectrum, a key of ``FAT_SPECTRA``.
 
     Other Parameters
     ----------------

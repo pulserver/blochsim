@@ -64,3 +64,49 @@ carries ahead of its first acquisition, and
 | --- | --- |
 | {obj}`~blochsim.sequence.SequenceDescription` | Event stream and RF resources of one repetition of a sequence. |
 | {obj}`~blochsim.sequence.read_mrd_description` | Read an MRD stream up to its sequence description. |
+
+| Object | Description |
+| --- | --- |
+| {obj}`~blochsim.sequence.SequenceEvent` | One WAIT, RF or ADC event of a description. |
+| {obj}`~blochsim.sequence.RfDefinition` | RF waveform and timing that RF events refer to. |
+| {obj}`~blochsim.sequence.RfShape` | One Pulseq shape, derivative and run-length encoded. |
+| {obj}`~blochsim.sequence.TissueProperties` | Tissue and transmit-field properties of a voxel. |
+| {obj}`~blochsim.sequence.EventType` | Kind of an event, in the numbering of Pulserver sequence-description streams. |
+| {obj}`~blochsim.sequence.RfUse` | Pulseq RF-use tag of a pulse. |
+| {obj}`~blochsim.sequence.RfMode` | How a pulse's rotation is reached. |
+| {obj}`~blochsim.sequence.AdcRole` | Role of an ADC event among those that make up one echo. |
+| {obj}`~blochsim.sequence.EventAction` | What the sequence does around an event, beyond the event itself. |
+| {obj}`~blochsim.sequence.ideal_rf_definition` | Return the definition of a pulse that turns instantly and selects nothing. |
+| {obj}`~blochsim.sequence.exact_slice_profile` | Ask for a pulse to be integrated across the slice. |
+| {obj}`~blochsim.sequence.ExactSliceProfile` | Where across the slice a pulse is integrated. |
+
+## Presets and registry
+
+Four operator sets cover the standard sequence families, and a class assigns
+one as `operators`. `SPOILED` plays a spoiled gradient-echo readout,
+`UNBALANCED` an unbalanced SSFP readout, `BALANCED` a balanced one and
+`REFOCUSED` a refocused train with crushers. {func}`compose` lays operators
+out in time, {func}`module` packages several as one, and the registry names an
+operator so a description can refer to it.
+
+| Object | Description |
+| --- | --- |
+| `SPOILED` | Operators of a spoiled gradient-echo sequence. |
+| `UNBALANCED` | Operators of an unbalanced SSFP sequence. |
+| `BALANCED` | Operators of a balanced SSFP sequence. |
+| `REFOCUSED` | Operators of a refocused echo train. |
+| {obj}`~blochsim.sequence.compose` | Lay operators out in time and return their events and end time. |
+| {obj}`~blochsim.sequence.module` | Package operators as one operator. |
+| {obj}`~blochsim.sequence.register_operator` | Register an operator factory under a name. |
+| {obj}`~blochsim.sequence.operator` | Return the registered operator factory for a name. |
+| {obj}`~blochsim.sequence.operator_names` | Return every registered operator name, in registration order. |
+
+## Engine
+
+| Object | Description |
+| --- | --- |
+| {obj}`~blochsim.sequence.EpgEngine` | Run a description on the fused EPG kernels. |
+| {obj}`~blochsim.sequence.SimulationResult` | What one run of an engine recorded. |
+| {obj}`~blochsim.sequence.pack_description` | Pack a description's events into the buffers a kernel reads. |
+| {obj}`~blochsim.sequence.simulate_subspace` | Simulate a dictionary and return its leading temporal basis. |
+| {obj}`~blochsim.sequence.execution` | Set where per-voxel work runs inside the block. |
