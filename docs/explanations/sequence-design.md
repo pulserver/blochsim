@@ -78,8 +78,7 @@ bound by its parameter squared makes the terms dimensionless; taking the
 logarithm makes the gradient independent of the noise level. A block that is
 blind to a parameter contributes a zero row, and the Fisher matrix sums the
 information of all blocks. An image-quality design reads the signal alone, for
-example the width of the point spread function an echo train produces. How the
-gradient of either cost is computed is in {doc}`derivatives`.
+example the width of the point spread function an echo train produces.
 
 ### Limits and parameterization
 

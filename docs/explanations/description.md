@@ -10,9 +10,9 @@
 
 A sequence written elsewhere is simulated from its Pulseq file or from the
 stream a scanner sends during the acquisition, without restating its
-parameters. This page states what such a description gives a simulator. How
-the handlers then play it is on {doc}`signal-model`; the reading rules and the
-wire format are in {doc}`../developer-guide/internals/description`.
+parameters.
+
+Related: {doc}`signal-model`, {doc}`../developer-guide/internals/description`.
 
 ## Capabilities
 
@@ -101,8 +101,7 @@ Events name a definition rather than carry a waveform. Rows of the Pulseq RF
 library that differ only in amplitude, phase or frequency, as RF spoiling
 writes them, share one definition. The flip angle is $2\pi$ times the
 magnitude of the event amplitude times the envelope's integral, taken on the
-`RadiofrequencyRasterTime` the description carries. Which rotation the
-kernels perform with the definition is on {doc}`epg`.
+`RadiofrequencyRasterTime` the description carries.
 
 ### Timing
 

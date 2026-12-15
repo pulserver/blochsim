@@ -1,105 +1,10 @@
 # Extended phase graphs: operators
 
-The configuration-state formalism blochsim's kernels implement, operator by
-operator, and how each tissue term enters. What the kernels hold and leave out
-is summarised on {doc}`../../explanations/epg`; how the operators are packed and
-run is {doc}`kernels`. The notation is Weigel's review [^2].
-
-## Dephasing
-
-A voxel is an ensemble of isochromats. A gradient gives each a Larmor
-frequency that depends on its position, so over an interval the phase they
-acquire is linear in position: the ensemble winds into a helix and the voxel
-sum falls. A gradient of the opposite sign unwinds it.
-
-```{figure} /generated/figures/dephasing_helix.png
-:width: 100%
-:alt: Isochromats fanning out in the transverse plane as a gradient winds them.
-
-Isochromats across one voxel, in the transverse plane, after gradient areas
-winding zero, a quarter, one and three turns across it. The arrow is their
-sum, which is the signal. Past one full turn the sum is near zero while the
-ensemble remains ordered.
-```
-
-The winding is $k = \gamma \int G\,\mathrm{d}t$, the k-space coordinate of
-imaging. A gradient acts on the ensemble only by changing $k$.
-
-## Configuration states
-
-Because the phase is linear in position, the transverse magnetization across
-the voxel is a sum of spatial harmonics labelled by $k$. With
-$M^{+}(r) = M_x + iM_y$, the **configuration states** are
-
-$$
-\tilde F^{+}(k) = \int_V M^{+}(r)\, e^{-ikr}\, \mathrm{d}^3r ,
-$$
-
-and the measured signal is $\tilde F^{+}(0)$. This is the configuration-state
-treatment of echo trains of Hennig [^1].
-
-```{figure} /generated/figures/configuration_states.png
-:width: 100%
-:alt: A spatially modulated magnetization profile beside its few Fourier coefficients.
-
-Left, the transverse magnetization across a voxel part-way through a
-sequence. Right, the same state as configuration amplitudes. A sequence that
-winds by whole turns populates only integer orders.
-```
-
-The cost of the simulation is the number of orders the sequence populates, not
-a spatial resolution.
-
-## Transverse and longitudinal states
-
-The two conjugate halves of the transverse magnetization move in opposite
-directions under a gradient and are tracked separately as $\tilde F^{+}(k)$
-and $\tilde F^{-}(k)$. Longitudinal magnetization is modulated across the
-voxel too -- a pulse can store a dephased transverse state along $z$, where it
-neither dephases further nor decays with $T_2$ -- so it has states
-$\tilde Z(k)$.
-
-```{figure} /generated/figures/state_ladder.png
-:width: 100%
-:alt: A grid of F-plus, F-minus and Z states over dephasing orders zero to four.
-
-The state of a voxel: three families over the integer dephasing orders. A
-gradient moves populations along the rows in opposite directions; an RF pulse
-mixes them within a column. At order zero $\tilde F^{+}(0)$ and
-$\tilde F^{-}(0)$ are complex conjugates, which is why order zero needs a rule
-of its own in the shift.
-```
+The configuration-state operators blochsim's kernels implement, and how each tissue term enters. Formalism: {doc}`../../explanations/epg`. Packing and kernels: {doc}`kernels`. The notation is Weigel's review [^2].
 
 ## RF pulses
 
-### Instantaneous rotation
-
-A hard pulse of flip angle $\alpha$ and phase $\varphi$ acts identically on
-every order, as one 3x3 matrix applied to each column:
-
-$$
-\begin{pmatrix}\tilde F^{+}\\ \tilde F^{-}\\ \tilde Z\end{pmatrix}
-\leftarrow
-\mathbf{T}(\alpha, \varphi)
-\begin{pmatrix}\tilde F^{+}\\ \tilde F^{-}\\ \tilde Z\end{pmatrix} .
-$$
-
-```{figure} /generated/figures/rf_operator.png
-:width: 100%
-:alt: The magnitude of the EPG rotation matrix at 30, 90 and 180 degrees.
-
-The magnitude of $\mathbf{T}$ at three flip angles. 180° swaps the two
-transverse families and inverts $\tilde Z$. 90° refocuses half, leaves half
-dephasing, converts longitudinal magnetization into transverse, and stores half
-of the transverse along $z$. A small flip angle leaves most of each state in
-place.
-```
-
-Every pulse other than 0° and 180° splits each populated state three ways, so
-the number of pathways grows with each pulse until relaxation and truncation
-remove the weakest.
-
-The flip angle is the prescribed one times the voxel's $B_1$
+A hard pulse's flip angle is the prescribed one times the voxel's $B_1$
 (`b1`), and the phase is the event's plus the voxel's transmit phase
 (`b1_phase_rad`). An inversion is scaled by `inversion_efficiency`.
 
@@ -189,23 +94,6 @@ pulse is refused.
 
 ## Gradients
 
-A gradient changes the winding, which in this basis is a shift by whole orders:
-
-$$
-\tilde F^{+}(k) \rightarrow \tilde F^{+}(k + \Delta k), \qquad
-\tilde Z(k) \rightarrow \tilde Z(k).
-$$
-
-```{figure} /generated/figures/shift_operator.png
-:width: 100%
-:alt: Transverse state populations before and after a one-order shift.
-
-One unbalanced gradient. Transverse states move up one order in
-$\tilde F^{+}$ and down one in $\tilde F^{-}$. The order-zero entry
-of $\tilde F^{+}$ is refilled with the conjugate of the state that moves down
-to order zero in $\tilde F^{-}$.
-```
-
 The event action word (`EventAction`) says which shifts the sequence makes:
 `CRUSH_BEFORE` and `CRUSH_AFTER` around a refocusing pulse, `SHIFT_AFTER`
 after a readout. `SPOIL_AFTER` sets every transverse order to zero instead,
@@ -216,71 +104,15 @@ and flow are scaled by.
 
 ## Relaxation and recovery
 
-Between events transverse states decay by $E_2 = e^{-\Delta t / T_2}$ and
-longitudinal states by $E_1 = e^{-\Delta t / T_1}$. Recovery adds
-magnetization with no spatial modulation, so it enters $\tilde Z(0)$ alone.
-
-```{figure} /generated/figures/relaxation.png
-:width: 100%
-:alt: Relaxation curves, and longitudinal state populations before and after an interval.
-
-Left, the two attenuation factors for white matter at 3 T. Right, 100 ms of
-longitudinal relaxation on a set of $\tilde Z$ states: every order is scaled
-by $E_1$, and only order zero gains $M_0(1 - E_1)$.
-```
-
 Relaxation times enter as rates $1000 / T$; a non-positive time is clamped to
 a small positive value, so a voxel of zeros in a measured map gives no signal
 rather than NaN.
 
-## Phase graph
-
-Plotting $k$ against time draws the pathways. Between pulses every
-transverse pathway moves at a rate set by the gradients; at each pulse it
-continues, reverses, or is stored along $z$. Wherever a transverse pathway
-crosses $k = 0$ there is an echo, and the sample is the sum of every pathway
-crossing there.
-
-```{figure} /generated/figures/phase_graph.png
-:width: 100%
-:alt: A phase graph of a refocused train above the echo amplitudes blochsim computes.
-
-Above, the phase graph of six refocusing pulses: solid lines are transverse
-pathways, dotted lines magnetization stored along $z$, dashed verticals the
-pulses. Below, the echo amplitudes blochsim computes. From the fourth pulse
-on, each echo contains direct spin echoes and stimulated echoes.
-```
-
-With refocusing angles other than 180°, stimulated-echo pathways spend part
-of their time along $z$ and arrive with less $T_2$ decay than their echo time
-suggests, so the train is not mono-exponential.
-
-```{figure} /generated/figures/mono_exponential.png
-:width: 100%
-:alt: Echo trains at three refocusing angles, and the T2 a mono-exponential fit returns for each.
-
-Left, a 48-echo train at three refocusing angles beside $e^{-t/T_2}$. Right,
-the $T_2$ a mono-exponential fit of each train returns. Only the 180° train
-recovers the true value.
-```
-
 ## Truncation
 
-After $n$ shifts no state beyond order $n$ exists, and attenuation makes the
-far orders negligible before that. The orders carried are `states` on a
-{class}`~blochsim.Simulator` and `nstates` on `EpgEngine.simulate`; a
-simulator refuses `nstates`. Left unset, the count is
+The orders carried are `states` on a {class}`~blochsim.Simulator` and `nstates` on `EpgEngine.simulate`; a simulator refuses `nstates`. Left unset, the count is
 $\max(8, \min(64, 1 + n_\mathrm{rep} n_\mathrm{shift}))$ for $n_\mathrm{rep}$
 repetitions of $n_\mathrm{shift}$ shift actions each.
-
-```{figure} /generated/figures/truncation.png
-:width: 100%
-:alt: An unbalanced train simulated with different numbers of configuration orders, and the error of each.
-
-Left, an unbalanced fingerprinting train carried with 2, 6 and 20 orders.
-Right, the largest error against a 60-order reference, which falls
-geometrically with the number of orders.
-```
 
 ## Off-resonance and field spread
 

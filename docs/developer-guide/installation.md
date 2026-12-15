@@ -83,7 +83,6 @@ python -c "import blochsim._epg_cpu as k; print(k.__file__)"
 | `src/blochsim/simulators/`, `estimators/`, `optim/` | Shipped sequences, and what is built on them. |
 | `tests/`, `examples/`, `docs/` | Tests mirrored by subpackage, gallery scripts, Sphinx sources. |
 
-Read {doc}`internals/kernels` before changing any of the kernels.
 
 ## Pre-commit hooks
 
@@ -122,4 +121,4 @@ python -m http.server --directory docs/build/html 8000
 
 The build executes every gallery example and re-renders the explanation
 figures from `docs/explanation_figures.py` with the BlochSim in your working
-tree. Adding a figure or an example is described in {doc}`documentation`.
+tree.

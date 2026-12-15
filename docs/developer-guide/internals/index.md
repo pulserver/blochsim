@@ -1,7 +1,6 @@
 # Internals
 
-Derivations, format rules and kernels behind the
-{doc}`explanation pages <../../explanations/index>`.
+Derivations, format rules and kernels.
 
 | Page | Contents |
 | --- | --- |

@@ -1,7 +1,6 @@
 # Documentation
 
-How the pages under `docs/` and the gallery under `examples/` are written and
-built. The build itself is in {doc}`installation`.
+Conventions for the pages under `docs/` and the gallery under `examples/`.
 
 ```{contents}
 :local:

@@ -1,9 +1,8 @@
 # Sequence description: reading rules
 
-How a Pulseq file and an MRD stream are read into a
-{class}`~blochsim.sequence.SequenceDescription`. What a description gives a simulator
-is summarised on {doc}`../../explanations/description`; how it is packed for the
-kernels is {doc}`kernels`.
+Reading rules for a Pulseq file and an MRD stream into a
+{class}`~blochsim.sequence.SequenceDescription`. Concept:
+{doc}`../../explanations/description`.
 
 ## Events
 
@@ -83,8 +82,8 @@ collapse onto one definition.
 
 A definition can carry a phase per sample, sample times of its own, a
 slice-select gradient per sample, up to eight frequency bands, and one envelope
-per transmit channel. Which of those are present decides the rotation mode;
-see {doc}`epg`.
+per transmit channel. Which of those are present decides the rotation mode
+({doc}`epg`).
 
 ### Flip angle
 

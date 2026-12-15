@@ -102,8 +102,7 @@ families.
 `layout` takes the sequence parameters in milliseconds and degrees, and
 returns the operators of one repetition, built through `self.operators`, in
 seconds and radians. The first call builds the description; later calls
-rebind the numbers onto it. What is read from a file or stream is in
-{doc}`description`, and the tissue physics in {doc}`epg`.
+rebind the numbers onto it.
 
 ## Examples
 

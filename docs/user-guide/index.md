@@ -1,7 +1,6 @@
 # User guide
 
-The platforms BlochSim supports, its installation, and where to ask for help.
-A first simulation is lesson 1 of the {doc}`Course <../examples/course>`.
+Supported platforms, installation and support.
 
 ```{contents}
 :local:

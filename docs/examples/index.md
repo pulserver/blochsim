@@ -1,8 +1,7 @@
 # Examples
 
 Executed when the documentation is built: every figure and number comes from
-the code on the page. Concepts are in {doc}`/explanations/index`, interfaces
-in {doc}`/api/index`.
+the code on the page.
 
 | Section | Contents |
 | --- | --- |

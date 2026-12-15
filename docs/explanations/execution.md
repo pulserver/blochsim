@@ -114,9 +114,8 @@ The first call walks the layout and packs the event stream. Later calls
 rebuild only the durations, flip angles, phases and sample times, from an
 affine map of the arguments; where that map does not hold, the simulator packs
 every call instead. A rebound call agrees with a fresh packing to float32
-round-off, since the same product is formed in a different order. What each
-declared tissue property costs is on {doc}`signal-model`; the packed buffers
-and the kernels are on {doc}`../developer-guide/internals/kernels`.
+round-off, since the same product is formed in a different order. Related: {doc}`signal-model`,
+{doc}`../developer-guide/internals/kernels`.
 
 ## Examples
 
