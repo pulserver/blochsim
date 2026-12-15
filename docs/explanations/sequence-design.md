@@ -11,6 +11,24 @@
 Protocol parameters, such as flip angles, repetition times or echo train
 lengths, are chosen by minimizing a cost computed from what the sequence records.
 
+## Design as optimization
+
+Choosing a protocol means choosing parameters such as flip angles, repetition
+times and echo spacing so that the measurement is as useful as possible. The
+simulator gives the signal for any candidate protocol, so the choice is an
+optimization: write a cost that is low for a good protocol, differentiate it
+with respect to the parameters ({doc}`derivatives`), and descend.
+
+What *useful* means is the cost. For quantitative mapping it is precision. The
+Cramér-Rao bound $\operatorname{var}(\hat\theta_j) \ge [F^{-1}]_{jj}$ is
+the lowest variance any unbiased estimator of $\theta_j$ can reach with this
+protocol, where $F$ is the Fisher information of the signal. A protocol that
+minimizes the bound makes the parameters least sensitive to noise. For image
+quality it is a property of the signal itself, such as the width of the point
+spread function of an echo train. Either way the cost is a function of the
+simulated signal, so a design needs no more than a simulator and the limits
+the parameters must respect.
+
 ## Capabilities
 
 ::::{container} capabilities

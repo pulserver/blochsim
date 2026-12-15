@@ -11,6 +11,30 @@
 Parameter maps are reconstructed directly from k-space, with the signal model
 inside the forward operator rather than fitted to images afterwards.
 
+## From images to k-space
+
+Parameter maps are usually estimated in two steps: reconstruct one image per
+contrast, then fit the signal model in each voxel. When the contrasts are
+undersampled, the first step produces aliased images and the second fits their
+artifacts. Model-based reconstruction fits the maps directly to the measured
+k-space $y$. The forward operator maps parameter maps $\theta$ to the k-space
+that would be measured:
+
+$$
+y = P\,\mathcal{F}\,C\,M(\theta),
+$$
+
+where $M$ is the signal model of the sequence, $C$ the coil sensitivities,
+$\mathcal{F}$ the Fourier transform and $P$ the sampling of each contrast.
+The unknowns are the few maps rather than one image per contrast, so
+undersampling that makes each contrast ill-posed can leave the maps determined.
+
+Two routes follow. If the signal evolution lies in a low-dimensional temporal
+subspace, $M$ is replaced by a basis and the unknowns are the coefficients; the
+problem is linear. Otherwise $M$ is kept as it is and the problem is solved
+by Gauss-Newton: at each step $F(\theta)$ is linearized with the Jacobian of
+$M$, the damped linear problem is solved, and the maps are updated.
+
 ## Capabilities
 
 ::::{container} capabilities

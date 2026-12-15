@@ -308,7 +308,7 @@ def relaxation():
         title="100 ms of longitudinal relaxation",
         xticks=orders,
     )
-    axes[1].legend()
+    axes[1].legend(loc="upper right")
     return figure
 
 
@@ -433,7 +433,7 @@ def mono_exponential():
         ylabel="fitted $T_2$ [ms]",
         title=r"a mono-exponential fit of each train",
     )
-    axes[1].legend()
+    axes[1].legend(loc="upper right")
     return figure
 
 
@@ -475,6 +475,71 @@ def truncation():
         ylabel="largest error vs 60 orders",
         title="what truncation costs",
     )
+    axes[1].grid(alpha=0.3)
+    return figure
+
+
+def bloch_versus_epg():
+    """An echo train by isochromat summation and by configuration states."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tests/utils"))
+    from isochromats import cpmg_echoes
+
+    echoes, flip = 48, 120.0
+    angles = np.full(echoes, flip)
+    tissue = dict(T1=T1_MS, T2=T2_MS)
+    reference = np.abs(cpmg_echoes(angles, ESP=10.0, count=8192, **tissue))
+
+    def epg(orders):
+        simulator = FSESimulator(ESP=10.0, TR=1e5, states=orders)
+        return simulator.simulate(
+            flip=torch.as_tensor(angles, dtype=torch.float32), **tissue
+        )
+
+    def error(signal):
+        return float(np.abs(np.abs(signal) - reference).max() / reference.max())
+
+    counts = [4, 8, 16, 24, 32, 48, 64]
+    figure, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 3.0))
+    axes[0].plot(reference, color=INK, lw=2.0, label="8192 isochromats")
+    axes[0].plot(
+        np.abs(cpmg_echoes(angles, ESP=10.0, count=16, **tissue)),
+        color=LONGITUDINAL,
+        lw=1.2,
+        label="16 isochromats",
+    )
+    axes[0].plot(
+        epg(32).abs().numpy().ravel(),
+        "--",
+        color=TRANSVERSE,
+        lw=1.3,
+        label="EPG, 32 orders",
+    )
+    axes[0].set(xlabel="echo", ylabel="|echo|", title="a 120° echo train")
+    axes[0].legend()
+
+    axes[1].semilogy(
+        counts,
+        [
+            error(cpmg_echoes(angles, ESP=10.0, count=n, **tissue)) + 1e-12
+            for n in counts
+        ],
+        "o-",
+        color=LONGITUDINAL,
+        label="isochromats",
+    )
+    axes[1].semilogy(
+        counts,
+        [error(epg(n).numpy().ravel()) + 1e-12 for n in counts],
+        "o-",
+        color=TRANSVERSE,
+        label="configuration orders",
+    )
+    axes[1].set(
+        xlabel="isochromats, or orders carried",
+        ylabel="largest error",
+        title="what each costs",
+    )
+    axes[1].legend(loc="upper right")
     axes[1].grid(alpha=0.3)
     return figure
 
@@ -546,7 +611,7 @@ def diffusion():
         ylabel="signal, relative to no diffusion",
         title=r"a 120$^\circ$ train between crushers",
     )
-    axes[1].legend()
+    axes[1].legend(loc="upper right")
     return figure
 
 
@@ -1930,6 +1995,7 @@ FIGURES = {
     "phase_graph": phase_graph,
     "mono_exponential": mono_exponential,
     "truncation": truncation,
+    "bloch_versus_epg": bloch_versus_epg,
     "diffusion": diffusion,
     "two_pool": two_pool,
     # the signal model page

@@ -11,6 +11,30 @@
 An estimator takes the simulator of the acquisition and the range of each
 unknown, and returns parameter maps from a measured volume.
 
+## Estimation as an inverse problem
+
+A simulator gives the signal $s(\theta)$ of a tissue with properties
+$\theta$. Parameter estimation is the inverse: given a measured $y$, find the
+$\theta$ that explains it. Because the signal is not an invertible formula for
+most sequences, every estimator uses simulations of the sequence:
+
+- **Dictionary matching** simulates $s(\theta)$ on a grid, normalizes each
+  signal, and for each voxel picks the grid point whose signal has the largest
+  inner product with the measurement. The scale of the match gives $M_0$. The
+  precision is limited by the grid spacing.
+- **Lookup tables** apply when one property is unknown and some combination of
+  the measurements, such as the MP2RAGE ratio, is monotonic in it. The
+  simulated curve is inverted by interpolation.
+- **PERK** simulates training examples from a prior over the properties and
+  learns a kernel regression from signal features to properties. Mapping is one
+  projection per voxel, and the regression also estimates its own uncertainty.
+- **Nonlinear least squares** descends the misfit $\lVert y - s(\theta)\rVert^2$
+  with the Jacobian ({doc}`derivatives`), one voxel at a time.
+
+The choice trades accuracy against cost: a grid grows with the product of the
+parameter ranges, a fit grows by one Jacobian column per parameter, and PERK
+depends on how well its prior covers the tissue.
+
 ## Capabilities
 
 ::::{container} capabilities

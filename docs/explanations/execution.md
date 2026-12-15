@@ -13,6 +13,18 @@ model-based reconstruction runs. Each simulator accepts scalar and tensor-valued
 tensor-valued inputs are simulated in parallel, over multiple CPU threads or on
 every GPU of the machine.
 
+## Parallelism over voxels
+
+Voxels do not interact, so a simulation of $N$ voxels is $N$ independent
+evaluations of the same event stream. BlochSim parallelizes over them. On the
+CPU the voxels are divided among threads. On a GPU each thread block takes a
+group of voxels and walks the event stream once, keeping the state in
+registers, which is why a large volume runs much faster than one voxel at a
+time. A small simulation does not repay the cost of launching a kernel or
+copying tensors to a card, and a large one can exceed the card's memory. The
+execution policy chooses between the two from the size of the problem and
+the memory that is free, and cuts what does not fit into chunks.
+
 ## Capabilities
 
 ::::{container} capabilities

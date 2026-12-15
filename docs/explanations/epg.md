@@ -34,6 +34,17 @@ reproduce the isochromat result, which is why the EPG is the standard fast
 simulator for them. It is exact for these sequences up to truncation; what it
 cannot represent is listed under *Division of responsibility*.
 
+```{figure} /generated/figures/bloch_versus_epg.png
+:width: 100%
+:alt: Echo amplitudes of a 120 degree train from isochromat summation and from the EPG, and the error of each against the number of isochromats or orders.
+
+The same 48-echo train summed over 8192 isochromats, over 16, and carried as
+32 configuration orders. Right, the error against the number of isochromats or
+orders; the isochromat sum converges once there are as many as the longest
+winding of the train, and the EPG once it carries every order the train
+populates.
+```
+
 ## Dephasing
 
 A voxel is an ensemble of isochromats. A gradient gives each a Larmor

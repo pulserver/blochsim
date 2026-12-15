@@ -13,6 +13,26 @@ map or bound them; the derivative with respect to the sequence serves to
 design it. Both are computed by the same fused kernels that compute the
 signal.
 
+## Derivatives of a signal model
+
+A signal $s(\theta, p)$ depends on tissue properties $\theta$ and sequence
+parameters $p$. Its derivative with respect to $\theta$ is the Jacobian
+$J_{ij} = \partial s_i / \partial \theta_j$: how much each sample moves when
+a property changes. A fit follows it downhill to find the properties that
+explain a measurement, and the Cramér-Rao bound is built from it ({func}`~blochsim.optim.crlb`).
+The derivative with respect to $p$ tells a design how to change the flip angles
+or timings to lower a cost.
+
+The two derivatives are computed differently because their shapes differ.
+There are few tissue properties and many samples, so each property is
+differentiated in its own pass, and the passes run side by side over all
+voxels: *forward mode*. There are many sequence parameters and one cost, so
+a single backward pass that yields the derivative with respect to every
+parameter at once is cheaper: *reverse mode*, the same algorithm as
+backpropagation in a neural network. Finite differences are not used. They
+need one extra simulation per parameter, and their accuracy depends on a step
+that has to be chosen.
+
 ## Capabilities
 
 ::::{container} capabilities
