@@ -1,4 +1,4 @@
 Course
 ------
 
-The five lessons, in order.
+The seven lessons, in order.

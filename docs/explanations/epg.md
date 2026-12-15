@@ -334,7 +334,7 @@ API: {class}`~blochsim.Simulator` (`states`), {class}`~blochsim.sequence.TissueP
 ```{tip}
 Gallery:
 
-- {doc}`../generated/autoexamples/01-framework/02-advanced-physics`: each tissue term added to a fingerprinting train in turn.
+- {doc}`../generated/autoexamples/01-framework/05-advanced-physics`: each tissue term added to a fingerprinting train in turn.
 - {doc}`../generated/autoexamples/03-sequence-optimization/01-echo-train-design`: refocusing flip angles of a fast spin echo designed through its simulated echo train.
 - {doc}`../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design`: a slice-selective pulse designed through the Cayley–Klein rotation of its samples.
 ```

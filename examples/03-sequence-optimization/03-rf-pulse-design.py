@@ -16,7 +16,7 @@ that it stays close to 90 degrees over that range.
 - Compare the designed and the initial slice profiles.
 
 Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
-:doc:`../01-framework/02-advanced-physics`.
+:doc:`../01-framework/05-advanced-physics`.
 
 .. [1] Conolly S, Nishimura D, Macovski A. Optimal control solutions to the
    magnetic resonance selective excitation problem. IEEE Trans Med Imaging

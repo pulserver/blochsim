@@ -5,7 +5,7 @@ the code on the page.
 
 | Section | Contents |
 | --- | --- |
-| {doc}`course` | Five lessons, read in order, from a shipped sequence to a custom signal model and operator |
+| {doc}`course` | Seven lessons, read in order, from a shipped simulator to writing simulators and operators in the shipped form |
 | {doc}`applications` | Standalone examples: parameter mapping, sequence design, model-based reconstruction, synthetic data |
 
 ```{toctree}

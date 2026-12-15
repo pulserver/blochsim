@@ -1,9 +1,9 @@
 """
 ==================
-5. Custom operator
+7. Custom operator
 ==================
 
-In lesson 3 you wrote a sequence from the operators that ship with blochsim.
+In lessons 2 and 3 you wrote sequences from the operators that ship with blochsim.
 In this lesson you write two operators of your own: a T2 preparation, and a
 readout that records two samples in one repetition. An operator is a Python
 function that returns events, and ``@`` composes operators into one. No kernel
@@ -16,7 +16,7 @@ changes, and the new operators work in any simulator.
 - Write a readout that takes two samples per repetition.
 - Check an operator against a closed form or a shipped sequence.
 
-Previous: :doc:`04-description-based-simulation`.
+Previous: :doc:`06-description-based-simulation`.
 """
 
 # %%
@@ -74,28 +74,34 @@ def t2_preparation(echo_time_s, *, spoil_s=2e-3):
 #
 # An operator goes into a layout like any other. The preparation leaves the
 # weighted magnetization along z, and the fast spin echo that follows excites
-# it as it would any other longitudinal magnetization. The handlers are the
-# defaults, so the layout only uses ``self.operators`` for the pulses and the
-# readout of the train:
+# it as it would any other longitudinal magnetization. The class is the fast
+# spin echo of lesson 3, with the preparation played first and the train
+# placed after it:
 from blochsim import Simulator
+from blochsim.sequence import REFOCUSED_OPERATORS
+
+SPOIL_S = 2e-3
 
 
 class T2PreparedFSE(Simulator):
+    properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
+    operators = REFOCUSED_OPERATORS
     states = 8
 
     def layout(self, *, TE_prep, ESP, ETL):
-        half = Delay(0.5 * ESP * 1e-3)
+        prep_s = TE_prep * 1e-3
+        start_s = prep_s + SPOIL_S
+        spacing_s = ESP * 1e-3
         parts = [
-            t2_preparation(TE_prep * 1e-3),
-            self.operators.excitation(0.5 * torch.pi, 0.5 * torch.pi),
+            t2_preparation(prep_s, spoil_s=SPOIL_S),
+            (start_s, self.operators.excitation(0.5 * torch.pi, 0.5 * torch.pi)),
         ]
-        for _ in range(ETL):
-            parts += [
-                half,
-                self.operators.refocusing(torch.pi, 0.5 * torch.pi),
-                half,
-                self.operators.readout(0.5 * torch.pi),
-            ]
+        for index in range(ETL):
+            echo_s = start_s + (index + 1) * spacing_s
+            parts.append(
+                (echo_s - 0.5 * spacing_s, self.operators.refocusing(torch.pi))
+            )
+            parts.append((echo_s, self.operators.readout()))
         return parts
 
 
@@ -173,14 +179,18 @@ def dess_readout(phase_rad=0.0, *, duration_s=0.0):
 
 
 # %%
-# Use it as the readout handler of a steady-state sequence. The sequence is one
-# excitation and one readout per repetition, with the repetition time as the
-# readout's wait:
+# A handler named as a class attribute replaces the preset's operator for that
+# kind of event, so the new readout is one line on top of
+# ``UNBALANCED_OPERATORS``. The sequence is one excitation and one readout per
+# repetition, with the repetition time as the readout's wait:
+from blochsim.sequence import UNBALANCED_OPERATORS
+
 FLIP, TR, REPETITIONS = 30.0, 20.0, 64
 
 
 class DESS(Simulator):
-    excitation = Excitation
+    properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
+    operators = UNBALANCED_OPERATORS
     readout = dess_readout
     states = 24
 
@@ -194,9 +204,9 @@ class DESS(Simulator):
 # %%
 # Check it against the shipped readouts. The first sample has to be what an
 # FID train records and the second what an echo train records, since those are
-# the same two samples taken one at a time. Changing the readout handler is all
-# that separates the three simulators:
-from blochsim.sequence import PSIFSample, FISPSample
+# the same two samples taken one at a time. The readout handler is all that
+# separates the three simulators:
+from blochsim.sequence import FISPSample, PSIFSample
 
 
 class SSFPFid(DESS):

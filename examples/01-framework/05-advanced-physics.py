@@ -1,9 +1,9 @@
 """
 ===================
-2. Advanced physics
+5. Advanced physics
 ===================
 
-In lesson 1 a tissue was T1 and T2. A voxel has more properties than that, and
+In lessons 1 to 4 a tissue was T1 and T2. A voxel has more properties than that, and
 each one adds a term to the physics. In this lesson you add them to a
 fingerprinting train one at a time: the transmit field and the array that
 produces it, the shaped pulse of a real slice selection, a second exchanging
@@ -18,8 +18,9 @@ flow.
 - Add an exchanging pool and a bound pool to a voxel.
 - Know that a property held at its neutral value costs nothing.
 
-Previous: :doc:`01-first-simulation`. Next: :doc:`03-custom-signal-model`,
-where you write a sequence of your own.
+Previous: :doc:`04-closed-form-signal-model`. Next:
+:doc:`06-description-based-simulation`, where the events come from a Pulseq
+file or a scanner.
 """
 
 # %%
@@ -195,14 +196,14 @@ excitation = blochsim.sequence.rf_definition(
 # Give it to a simulator as ``pulse``. ``across_slice`` is the number of
 # positions through the slice the pulse is integrated at. Without it the pulse
 # is evaluated at the slice centre only, which reproduces the hard-pulse answer:
-REFOCUSED_OPERATORS = dict(ESP=5.0, TR=3000.0, T1=830.0, T2=80.0, states=48)
+PROTOCOL = dict(ESP=5.0, TR=3000.0, T1=830.0, T2=80.0, states=48)
 angles = torch.full((48,), 150.0)
 
-hard = FSESimulator(**REFOCUSED_OPERATORS).simulate(flip=angles)
-centre = FSESimulator(**REFOCUSED_OPERATORS, pulse=excitation).simulate(flip=angles)
-across = FSESimulator(
-    **REFOCUSED_OPERATORS, pulse=excitation, across_slice=21
-).simulate(flip=angles)
+hard = FSESimulator(**PROTOCOL).simulate(flip=angles)
+centre = FSESimulator(**PROTOCOL, pulse=excitation).simulate(flip=angles)
+across = FSESimulator(**PROTOCOL, pulse=excitation, across_slice=21).simulate(
+    flip=angles
+)
 
 # sphinx_gallery_start_ignore
 positions = torch.linspace(-1.0, 1.0, 121, dtype=torch.float64)
@@ -257,8 +258,8 @@ print(
 # Five properties describe an exchanging free pool and three a bound pool. The
 # values below are the white matter model of Malik et al. (Magn. Reson. Med.
 # 2018), on a spoiled gradient echo train driven to steady state. Changing the
-# readout of a simulator is a one-line subclass:
-from blochsim.sequence import SPGRSample
+# preset of a simulator (lesson 2) is a one-line subclass:
+from blochsim.sequence import SPOILED_OPERATORS
 
 REPETITIONS, SPOILING_STEP = 200, 117.0
 index = np.arange(REPETITIONS)
@@ -268,7 +269,7 @@ BOUND = dict(bound_exchange=4.3, bound_T1=779.0)
 
 
 class SpoiledMRF(MRFSimulator):
-    readout = SPGRSample
+    operators = SPOILED_OPERATORS
 
 
 spoiled = SpoiledMRF(
@@ -346,12 +347,12 @@ print(f"both pools together   {float(abs(np.asarray(three_pool).reshape(-1)[-1])
 # between events, and whether that reaches the signal depends on the sequence.
 # A train that dephases by a whole configuration order every repetition
 # separates the orders and is insensitive to it. A balanced train shows bands.
-# Only the readout changes below:
-from blochsim.sequence import bSSFPSample
+# Only the preset changes below:
+from blochsim.sequence import BALANCED_OPERATORS
 
 
 class BalancedMRF(MRFSimulator):
-    readout = bSSFPSample
+    operators = BALANCED_OPERATORS
 
 
 offsets_hz = torch.linspace(-150.0, 150.0, 121)

@@ -15,8 +15,8 @@ angle, and compute the derivative of the signal with respect to T2.
 - Take the derivative of the signal with respect to a tissue property.
 - Choose how many configuration states to keep, and where the simulation runs.
 
-Next: :doc:`02-advanced-physics`, where the same sequence meets B1, off
-resonance, magnetization transfer, diffusion and flow.
+Next: :doc:`02-sequence-operators`, where you build a sequence from the
+operators every shipped simulator is written with.
 """
 
 # %%

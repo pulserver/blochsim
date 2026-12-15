@@ -153,7 +153,9 @@ API: {class}`~blochsim.Simulator`, {func}`~blochsim.simulate`, {func}`~blochsim.
 Gallery:
 
 - {doc}`../generated/autoexamples/01-framework/01-first-simulation`: a shipped simulator over three tissues.
-- {doc}`../generated/autoexamples/01-framework/03-custom-signal-model`: a new signal model against its closed form.
-- {doc}`../generated/autoexamples/01-framework/04-description-based-simulation`: one description, two sets of handlers.
-- {doc}`../generated/autoexamples/01-framework/05-custom-operator`: new operators composed with `@`.
+- {doc}`../generated/autoexamples/01-framework/02-sequence-operators`: operators, presets and a spin echo built from them.
+- {doc}`../generated/autoexamples/01-framework/03-custom-signal-model`: the fast spin echo rebuilt in the shipped form, and a saturation recovery against its closed form.
+- {doc}`../generated/autoexamples/01-framework/04-closed-form-signal-model`: a closed-form spin echo against the shipped one.
+- {doc}`../generated/autoexamples/01-framework/06-description-based-simulation`: one description, two sets of handlers.
+- {doc}`../generated/autoexamples/01-framework/07-custom-operator`: new operators composed with `@`.
 ```

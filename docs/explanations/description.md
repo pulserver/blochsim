@@ -118,6 +118,6 @@ API: {meth}`~blochsim.Simulator.from_pulseq`, {meth}`~blochsim.Simulator.from_de
 ```{tip}
 Gallery:
 
-- {doc}`../generated/autoexamples/01-framework/04-description-based-simulation`: a description inspected, then simulated from a Pulseq file and through two sets of handlers.
-- {doc}`../generated/autoexamples/01-framework/02-advanced-physics`: a shaped pulse from an RF definition, integrated across the slice.
+- {doc}`../generated/autoexamples/01-framework/06-description-based-simulation`: a description inspected, then simulated from a Pulseq file and through two sets of handlers.
+- {doc}`../generated/autoexamples/01-framework/05-advanced-physics`: a shaped pulse from an RF definition, integrated across the slice.
 ```
