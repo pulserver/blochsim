@@ -96,7 +96,7 @@ plt.show()
 #
 # On a parallel-transmit system the field in a voxel is the complex sum of what
 # the channels put there. ``B1`` and ``B1phase`` then have one row per channel,
-# and a :class:`~blochsim.ShimDefinition` gives the amplitude and phase each
+# and a :class:`~blochsim.sequence.ShimDefinition` gives the amplitude and phase each
 # channel is driven at.
 #
 # Take four channels whose sensitivities are a quarter turn apart in phase.
@@ -205,14 +205,12 @@ across = FSESimulator(**REFOCUSED, pulse=excitation, across_slice=21).simulate(
 )
 
 # sphinx_gallery_start_ignore
-from blochsim.sequence._transition import transition_table  # noqa: E402
-
 positions = torch.linspace(-1.0, 1.0, 121, dtype=torch.float64)
-table = transition_table(excitation, positions, bins=64, rf_raster_time_s=1e-6)
-_a, b = table.at(
-    torch.arange(positions.numel()),
-    torch.full((positions.numel(),), 0.5 * math.pi, dtype=torch.float64),
-)
+samples = torch.as_tensor(waveform["samples"], dtype=torch.complex128)
+dwell_s = float(waveform["dwell_s"])
+drive = 0.5 * math.pi * samples / samples.sum()  # 90 degrees on resonance
+offset_hz = positions * float(waveform["bandwidth_hz"])
+_a, b = blochsim.sequence.compose_spinor(drive, -2 * math.pi * offset_hz * dwell_s)
 turned_deg = torch.rad2deg(2.0 * torch.arcsin(b.abs().clamp(max=1.0)))
 
 fig, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 0.38 * PAGE_WIDTH))

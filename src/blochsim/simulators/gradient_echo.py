@@ -131,8 +131,8 @@ class MultiGradientEchoSimulator(Simulator):
     fat_spectrum : str, default="hamilton2011"
         Fat spectrum, a key of :data:`~blochsim.simulators.gradient_echo.FAT_SPECTRA`.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T2star : float or array-like, default=None
         Transverse relaxation time of water, in ms; no decay when not given.
     fat_T2star : float or array-like, default=None
@@ -210,8 +210,8 @@ class IRMultiGradientEchoSimulator(Simulator):
     fat_spectrum : str, default="hamilton2011"
         Fat spectrum, a key of :data:`~blochsim.simulators.gradient_echo.FAT_SPECTRA`.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1 : float or array-like
         Longitudinal relaxation time of water, in ms.
     fat_T1 : float or array-like, default=None

@@ -33,8 +33,8 @@ class HSFPSimulator(Simulator):
         Factor applied to the magnetization between passes: -1 for an
         inversion, 1 for none.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0

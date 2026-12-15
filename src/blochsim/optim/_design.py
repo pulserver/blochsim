@@ -40,6 +40,16 @@ class Bounded:
         Limits, scalar or broadcastable to ``initial``, in the parameter's
         units. ``lower`` must be below ``upper`` at every element; ``initial``
         is clamped just inside them.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from blochsim.optim import Bounded, SequenceDesign
+    >>> design = SequenceDesign(
+    ...     lambda flip: (flip**2).sum(), flip=Bounded(torch.full((4,), 30.0), 1.0, 90.0)
+    ... )
+    >>> design.values()["flip"].shape
+    torch.Size([4])
     """
 
     initial: Any
@@ -112,7 +122,13 @@ class SequenceDesign(torch.nn.Module):
         self.raw = torch.nn.ParameterDict(raw)
 
     def values(self) -> dict[str, torch.Tensor]:
-        """Return the parameters as passed to the cost, inside their limits."""
+        """Return the parameters as passed to the cost, inside their limits.
+
+        Returns
+        -------
+        dict
+            ``{name: tensor}``, differentiable with respect to the optimized variables.
+        """
         return {
             name: _constrained(value, self._limits[name])
             for name, value in self.raw.items()
@@ -230,6 +246,15 @@ def crlb(
         If the Jacobian has no parameter axis, or ``singular`` is invalid.
     torch.linalg.LinAlgError
         If the Fisher matrix is singular and ``singular="raise"``.
+
+    Examples
+    --------
+    >>> from blochsim.optim import crlb
+    >>> from blochsim.simulators import FSESimulator
+    >>> sequence = FSESimulator(flip=[150.0] * 8, ESP=10.0)
+    >>> _, jacobian = sequence.jacobian(("T2", "M0"), T1=1000.0, T2=80.0, M0=1.0)
+    >>> crlb(jacobian, noise_variance=1e-4).shape
+    torch.Size([2])
     """
     if jacobian.ndim < 2:
         raise ValueError("a Jacobian is (..., parameters, samples)")

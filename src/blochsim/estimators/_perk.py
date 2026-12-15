@@ -74,6 +74,17 @@ class PERK(Estimator):
        "Dictionary-free MRI PERK: parameter estimation via regression with
        kernels", IEEE Transactions on Medical Imaging 37.9 (2018),
        pp. 2103-2114. https://doi.org/10.1109/TMI.2018.2817547
+
+    Examples
+    --------
+    >>> import torch
+    >>> from blochsim.estimators import PERK
+    >>> from blochsim.simulators import FSESimulator
+    >>> sequence = FSESimulator(flip=[150.0] * 8, ESP=10.0)
+    >>> perk = PERK(sequence).fit(T2=(20.0, 200.0), T1=1000.0, M0=1.0, samples=2000, seed=0)
+    >>> measured = sequence.simulate(T1=1000.0, T2=torch.tensor([60.0, 120.0]), M0=1.0)
+    >>> sorted(perk(measured))
+    ['M0', 'T1', 'T2']
     """
 
     def __init__(

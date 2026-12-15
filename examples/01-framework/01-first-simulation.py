@@ -1,7 +1,7 @@
 """
-========================
-1. Your first simulation
-========================
+================================
+1. Simulating a shipped sequence
+================================
 
 blochsim computes the signal of an MR sequence for given tissue properties,
 together with its derivatives with respect to those properties and to the
@@ -178,10 +178,9 @@ on_cpu = fse.simulate(flip=flip, T1=1000.0, T2=T2, execution="cpu")
 # The first call resolves the sequence structure; later calls only rebind
 # numerical values. Construct a simulator once and reuse it inside loops.
 #
-# Each shipped sequence also has a functional form, convenient for one-off
-# calls:
+# :func:`blochsim.simulate` runs any simulator in one call, with or without
+# its Jacobian:
 from blochsim import simulate
-from blochsim.simulators import FSESimulator
 
 signal, dT2 = simulate(
     FSESimulator(), flip=flip, ESP=5.0, TR=3000.0, T1=1000.0, T2=T2, diff="T2"

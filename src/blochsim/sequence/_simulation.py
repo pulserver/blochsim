@@ -259,6 +259,12 @@ class TissueProperties:
         The Lorentzian field spread across the voxel, as the reciprocal of its
         angular half-width, in milliseconds. Infinite by default, which is no
         spread at all.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from blochsim.sequence import TissueProperties
+    >>> tissue = TissueProperties(t1_ms=1000.0, t2_ms=torch.linspace(20.0, 200.0, 50))
     """
 
     t1_ms: Any
@@ -317,6 +323,16 @@ class SimulationResult:
         Which playing of the stream each sample belongs to.
     echo : torch.Tensor
         Which echo within its repetition each sample is.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import EpgEngine, TissueProperties
+    >>> from blochsim.simulators import FSESimulator
+    >>> description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)
+    >>> tissue = TissueProperties(t1_ms=1000.0, t2_ms=80.0)
+    >>> result = EpgEngine().simulate(description, tissue)
+    >>> result.signal.shape
+    torch.Size([4])
     """
 
     signal: torch.Tensor
@@ -329,26 +345,44 @@ class SimulationResult:
 class EpgEngine:
     """Run a :class:`SequenceDescription` on the fused EPG kernels.
 
-    This is the direct route, for when what you hold is a description rather
-    than a simulator: one a builder such as
-    :func:`~blochsim.fse_description` emitted, one assembled from operators by
-    hand, or one that arrived from a scanner. A
-    :class:`~blochsim.Simulator` wraps this and is what most sequences
-    are written as -- it fixes tissue and protocol on itself, and adds
-    :meth:`~blochsim.Simulator.jacobian`, binding and device
-    placement. Nothing here does any of that: give it a description and a
-    tissue, get a :class:`SimulationResult` back.
+    For a description held directly: one from
+    :meth:`~blochsim.Simulator.describe`, one composed from operators, or one
+    read from a scanner. :class:`~blochsim.Simulator` wraps this engine and
+    adds fixed tissue and protocol, :meth:`~blochsim.Simulator.jacobian` and
+    device placement.
 
-    What a sequence plays around each event is carried by the events
-    themselves, so every description runs here whatever assembled it.
+    Examples
+    --------
+    >>> from blochsim.sequence import EpgEngine, TissueProperties
+    >>> from blochsim.simulators import FSESimulator
+    >>> description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)
+    >>> tissue = TissueProperties(t1_ms=1000.0, t2_ms=80.0)
+    >>> EpgEngine().simulate(description, tissue).signal.shape
+    torch.Size([4])
     """
 
     def shifts_per_repetition(self, description: SequenceDescription) -> int:
-        """How far the sequence winds the states on in one repetition.
+        """Return how many configuration orders one repetition winds on.
 
-        Read off the actions the description carries, so a state matrix is
-        sized by what the sequence plays rather than by which policy is
-        driving it.
+        Counted from the actions the events carry.
+
+        Parameters
+        ----------
+        description : SequenceDescription
+            The sequence.
+
+        Returns
+        -------
+        int
+            Dephasing actions per repetition.
+
+        Examples
+        --------
+        >>> from blochsim.sequence import EpgEngine, TissueProperties
+        >>> from blochsim.simulators import FSESimulator
+        >>> description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)
+        >>> EpgEngine().shifts_per_repetition(description)
+        8
         """
         winding = EventAction.CRUSH_BEFORE | EventAction.CRUSH_AFTER
         winding |= EventAction.SHIFT_AFTER
@@ -434,34 +468,60 @@ class EpgEngine:
         _every: bool = False,
         _receiver: complex = 1.0,
     ) -> SimulationResult:
-        """Walk an event stream and record selected ADC signals.
+        """Play a description on a tissue and record its ADC samples.
 
-        ``repetitions`` plays the description that many times and records the
-        last, which is how a sequence is carried into the state a scanner plays
-        it in. ``"auto"`` reads that state off a handful of playings instead of
-        running to it: a settled signal is a constant plus decaying modes, and
-        finitely many terms fix its limit. On a spoiled train that is thirteen
-        playings where reaching the same answer by running takes hundreds.
+        Parameters
+        ----------
+        description : SequenceDescription
+            The event stream of one repetition.
+        tissue : TissueProperties
+            Tissue and transmit-field properties, broadcast over voxels.
+        repetitions : int or "auto", default=1
+            Playings of the description; the last is recorded. ``"auto"``
+            extrapolates the steady state from a few playings (a settled
+            signal is a constant plus decaying modes).
+        record : {"all", "acquired", "echo"}, default="all"
+            Which ADC events are recorded.
+        nstates : int, default=None
+            Configuration orders carried. ``None`` sizes them from the
+            dephasing the description plays.
+        across_slice : ExactSliceProfile, default=None
+            Positions across the slice at which shaped pulses are integrated.
+            ``None`` uses the slice centre.
+        rf_raster_time_s : float, default=None
+            Raster the RF sample times count in, in seconds. ``None`` uses the
+            description's own.
+        device : str or torch.device, default=None
+            Device to run on. ``None`` follows the tissue.
+        lineshape : {"carrier", "spectral"}, default="carrier"
+            How a semisolid pool absorbs a pulse: at the carrier frequency, or
+            across the power spectrum of each wide-band shaped pulse.
+        events : object, default=None
+            Packed buffers from :func:`pack_description` of this same
+            description, reused across calls that change only values.
 
-        ``events`` is the description's stream already packed into buffers, for
-        a caller that holds the structure fixed and rebuilds only what varies;
-        see :mod:`blochsim.optim`. It must be the packing of ``description``.
-
-        ``rf_raster_time_s`` is the raster the RF sample times count in, the
-        description's own ``rf_raster_time_s`` by default: a pulse integrated
-        on another raster turns through another angle.
-
-        ``lineshape`` is how a semisolid pool absorbs a pulse: ``"carrier"``
-        reads its lineshape at the frequency the pulse is played at, and
-        ``"spectral"`` across the power spectrum of each shaped pulse whose
-        spectrum is wide against that lineshape.
+        Returns
+        -------
+        SimulationResult
+            The recorded signal, ``(..., samples)``, and its sample labels.
 
         Raises
         ------
-            RuntimeError: if no fused kernel can take this tissue -- a device
-                that has none, or a build without the extension.
-            ValueError: if ``lineshape`` is neither mode, or the tissue's
-                ``t2_bound_ms`` varies across voxels or carries a derivative.
+        RuntimeError
+            If no fused kernel can take this tissue: a device without one, or
+            a build without the extension.
+        ValueError
+            If ``lineshape`` is neither mode, or the tissue's ``t2_bound_ms``
+            varies across voxels or carries a derivative.
+
+        Examples
+        --------
+        >>> from blochsim.sequence import EpgEngine, TissueProperties
+        >>> from blochsim.simulators import FSESimulator
+        >>> description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)
+        >>> tissue = TissueProperties(t1_ms=1000.0, t2_ms=80.0)
+        >>> EpgEngine().simulate(description, tissue, repetitions=3).signal.shape
+        torch.Size([4])
         """
         lineshape = absorption_mode(lineshape)
         if rf_raster_time_s is None:
@@ -593,7 +653,34 @@ def simulate_subspace(
     device: torch.device | str | None = None,
     lineshape: str = "carrier",
 ) -> Subspace:
-    """Simulate a dictionary and return its leading temporal basis."""
+    """Simulate a dictionary and return its leading temporal basis.
+
+    Parameters
+    ----------
+    description : SequenceDescription
+        The sequence.
+    tissue : TissueProperties
+        One atom of the dictionary per voxel.
+    rank : int
+        Basis vectors kept.
+    repetitions, record, nstates, across_slice, rf_raster_time_s, device, lineshape
+        As for :meth:`EpgEngine.simulate`.
+
+    Returns
+    -------
+    Subspace
+        The basis, with the dictionary and the simulation it was fitted to.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from blochsim.sequence import TissueProperties, simulate_subspace
+    >>> from blochsim.simulators import FSESimulator
+    >>> description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)
+    >>> tissue = TissueProperties(t1_ms=1000.0, t2_ms=torch.linspace(20.0, 200.0, 50))
+    >>> simulate_subspace(description, tissue, rank=2).basis.shape
+    torch.Size([4, 2])
+    """
     result = EpgEngine().simulate(
         description,
         tissue,

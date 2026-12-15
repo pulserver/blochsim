@@ -59,8 +59,8 @@ class FLASHSimulator(Simulator):
         Configuration states kept. When not given, one under ideal spoiling and
         up to one per repetition, to the engine's limit, under RF spoiling.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0

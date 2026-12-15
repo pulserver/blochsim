@@ -76,6 +76,12 @@ def read_mrd_description(
     ValueError
         If any other message, or the end of the stream, comes before the
         description.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import read_mrd_description
+    >>> with open("scan.mrd", "rb") as stream:  # doctest: +SKIP
+    ...     header, descriptions = read_mrd_description(stream)
     """
     header = None
     collected: list[tuple[int, np.ndarray]] = []

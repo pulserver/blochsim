@@ -49,7 +49,7 @@ SEQ_FILE = next(
 # Sequence description
 # --------------------
 #
-# A *sequence description* (:class:`~blochsim.SequenceDescription`) lists the
+# A *sequence description* (:class:`~blochsim.sequence.SequenceDescription`) lists the
 # events of one repetition: RF pulses, ADC windows and waits, each with its
 # timestamp and parameters (flip angle, phase, RF definition). It is the input
 # of every simulation.
@@ -129,7 +129,7 @@ plt.show()
 # --------------
 #
 # During acquisition, pulserver streams the description of the running
-# sequence with the raw data. :func:`~blochsim.read_mrd_description` reads it
+# sequence with the raw data. :func:`~blochsim.sequence.read_mrd_description` reads it
 # from an MRD stream, and ``from_description`` simulates it as above. A
 # reconstruction can thus simulate the sequence that was actually played.
 #

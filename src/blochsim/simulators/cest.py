@@ -39,8 +39,8 @@ class LorentzianSimulator(Simulator):
     **values
         Properties or protocol arguments to fix.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     M0 : float or array-like, default=1.0
         Water signal off saturation.
     pool1_amplitude, pool2_amplitude, ... : float or array-like
@@ -146,8 +146,8 @@ class CESTSimulator(Simulator):
         Configuration states kept; the rotating-frame pulses and spoiled delay
         leave nothing above order zero.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2 : float or array-like
         Relaxation times of the free water, in ms.
     M0 : float or array-like, default=1.0

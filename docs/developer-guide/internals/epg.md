@@ -50,7 +50,7 @@ winds by whole turns populates only integer orders.
 The cost of the simulation is the number of orders the sequence populates, not
 a spatial resolution.
 
-## Three families of state
+## Transverse and longitudinal states
 
 The two conjugate halves of the transverse magnetization move in opposite
 directions under a gradient and are tracked separately as $\tilde F^{+}(k)$
@@ -157,7 +157,7 @@ water's rotation and the semisolid pool's lineshape read this offset.
 The rotation integrates the envelope with the phase ramp
 $e^{-2\pi i \Delta f (t - t_\text{mid})}$, from the middle of the pulse where
 the event sits, so the event's phase is the phase there and
-{func}`~blochsim.SampledPulse` plays the same pulse the same way. A table is
+{func}`~blochsim.sequence.SampledPulse` plays the same pulse the same way. A table is
 built per shape and offset. A rectangle played off resonance is tabulated
 too: it turns about a field tilted towards $z$, by the Rabi formula, and well past
 its bandwidth by little more than the Bloch–Siegert phase. A selective pulse
@@ -175,7 +175,7 @@ slice.
 
 This is the hybrid Bloch–EPG treatment of Guenthner et al. [^4]. A tabulated
 pair is a pure rotation: relaxation, precession and exchange during the pulse
-are not in it. {func}`~blochsim.SampledPulse` plays the waveform as one hard
+are not in it. {func}`~blochsim.sequence.SampledPulse` plays the waveform as one hard
 pulse per sample with free precession between them instead, which is second
 order in the dwell.
 

@@ -33,8 +33,8 @@ class bSSFPSimulator(Simulator):
         Phase-cycling increment of the excitation between repetitions, in
         degrees.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0

@@ -4,7 +4,7 @@
 :class: tldr
 
 - A sequence description is one repetition as WAIT, RF and ADC events, timestamped in microseconds, with the RF definitions its pulses name.
-- A Pulseq file and the MRD stream pulserver sends are read into the same {class}`~blochsim.SequenceDescription`.
+- A Pulseq file and the MRD stream pulserver sends are read into the same {class}`~blochsim.sequence.SequenceDescription`.
 - Gradients are not events: the handlers of the simulator a description is given to supply the dephasing.
 ```
 
@@ -21,12 +21,12 @@ wire format are in {doc}`../developer-guide/internals/description`.
 - **Reads one repetition of a Pulseq file, as many blocks as its `TRSize` definition states, one event per block.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SequenceDescription.from_pulseq`. Tests: *the stream is the blocks the file lists*; *a file without a declared repetition is refused* (`test_pulseq_reader.py`).
+  Code: {meth}`~blochsim.sequence.SequenceDescription.from_pulseq`. Tests: *the stream is the blocks the file lists*; *a file without a declared repetition is refused* (`test_pulseq_reader.py`).
   :::
 - **Reads a sequence held in memory by pypulseq or pypulseqpp as it reads the file that sequence writes.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SequenceDescription.from_pulseq`. Test: *a sequence in memory reads as the file it writes* (`test_pulseq_reader.py`).
+  Code: {meth}`~blochsim.sequence.SequenceDescription.from_pulseq`. Test: *a sequence in memory reads as the file it writes* (`test_pulseq_reader.py`).
   :::
 - **Takes the repetition named by `tr_index` or by the file's `TRRef`, and otherwise the first that acquires, provided every repetition plays the same pulses.**
 
@@ -36,7 +36,7 @@ wire format are in {doc}`../developer-guide/internals/description`.
 - **Stamps an RF event at the isocentre of its pulse, with the flip angle the envelope integrates to on the declared RF raster.**
 
   :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.rf_definition`. Tests: *the pulse reads back at the angle it was written at* (`test_pulseq_reader.py`); *the dwell need not be the raster* (`test_rf_definition.py`).
+  Code: {func}`~blochsim.sequence.rf_definition`. Tests: *the pulse reads back at the angle it was written at* (`test_pulseq_reader.py`); *the dwell need not be the raster* (`test_rf_definition.py`).
   :::
 - **Makes a pulse played under a slice-select gradient slice selective, with slice positions in units of the excitation's thickness.**
 
@@ -56,7 +56,7 @@ wire format are in {doc}`../developer-guide/internals/description`.
 - **Decodes the description pulserver sends on an MRD stream, one per file of the sequence chain, in play order.**
 
   :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.read_mrd_description`, {func}`~blochsim.description_from_waveforms`. Tests: *a written stream reads back into the rows it was built from*; *every file of a chain is read in play order*; *a stream whose data arrives first is refused*; *the physiological waveforms ahead of the description are passed over*; *a kept series reads its description from its waveforms*; *a pulse is integrated on the raster its description states* (`test_mrd_reader.py`).
+  Code: {func}`~blochsim.sequence.read_mrd_description`. Tests: *a written stream reads back into the rows it was built from*; *every file of a chain is read in play order*; *a stream whose data arrives first is refused*; *the physiological waveforms ahead of the description are passed over*; *a kept series reads its description from its waveforms*; *a pulse is integrated on the raster its description states* (`test_mrd_reader.py`).
   :::
 - **Reproduces the spoiled gradient-echo steady state from a description read either way.**
 

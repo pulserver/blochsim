@@ -191,6 +191,14 @@ def compose_spinor(
     ------
     ValueError
         If an iterable ``turn_z`` and ``drive`` differ in length.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from blochsim.sequence import compose_spinor
+    >>> a, b = compose_spinor(torch.full((100,), torch.pi / 200 + 0j), torch.zeros(1))
+    >>> round(float(abs(b[0]) ** 2), 6)  # a 90-degree pulse: |b|^2 = 1/2
+    0.5
     """
     if not isinstance(turn_z, torch.Tensor):
         turn_z = list(turn_z)
@@ -509,7 +517,7 @@ def carrier_ramp(dwell: torch.Tensor, carrier_hz: float) -> torch.Tensor:
     In the frame the simulation runs in, a pulse played ``carrier_hz`` off the
     spins it acts on is its envelope with a phase that falls at ``2 pi
     carrier_hz`` radians per second -- the same ramp
-    :func:`~blochsim.SampledPulse` gives its samples. It is measured from the
+    :func:`~blochsim.sequence.SampledPulse` gives its samples. It is measured from the
     middle of the pulse, where the instantaneous event it stands for sits, so
     the event's own phase is the phase there.
 
@@ -856,6 +864,13 @@ class ExactSliceProfile:
     theta_max : float, default=2 * pi
         Largest effective flip the table covers, in radians. A sequence that
         drives a pulse past this is refused rather than saturated.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import exact_slice_profile
+    >>> profile = exact_slice_profile(11)
+    >>> profile.positions().shape
+    torch.Size([11])
     """
 
     points: int | torch.Tensor = 21
@@ -864,7 +879,13 @@ class ExactSliceProfile:
     theta_max: float = 2.0 * torch.pi
 
     def positions(self) -> torch.Tensor:
-        """Return the sampled slice positions, ``(points,)`` float64, in slice thicknesses."""
+        """Return the sampled slice positions, ``(points,)`` float64, in slice thicknesses.
+
+        Returns
+        -------
+        torch.Tensor
+            ``(points,)``, in slice thicknesses from the slice centre.
+        """
         if isinstance(self.points, int):
             if self.points < 1:
                 raise ValueError(
@@ -912,6 +933,16 @@ def exact_slice_profile(
     ExactSliceProfile
         The request, resolved against the sequence's RF definition at
         simulation time.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from blochsim.sequence import exact_slice_profile, rf_definition
+    >>> from blochsim.simulators import FSESimulator
+    >>> pulse = rf_definition(np.hanning(200), dwell_s=1e-5, bandwidth_hz=2000.0)
+    >>> sequence = FSESimulator(
+    ...     flip=[150.0] * 4, ESP=5.0, pulse=pulse, across_slice=exact_slice_profile(11)
+    ... )
     """
     return ExactSliceProfile(
         points=points, extent=extent, bins=bins, theta_max=theta_max

@@ -352,31 +352,28 @@ class SpinPhysics:
 class Simulator(_SignalModel):
     """Base class of a pulse sequence protocol and its signal model.
 
-    A subclass sets :attr:`model`, which says which tissue properties are
-    exposed and how each kind of event is played, and implements
+    A subclass declares its physics as class attributes and implements
     :meth:`layout`, which returns the events of one repetition from the
-    protocol parameters. A closed-form signal implements :meth:`evaluate`
-    instead. :meth:`simulate` returns the complex signal of the ADC events
-    recorded, and :meth:`jacobian` its derivative with respect to tissue
-    properties.
+    protocol parameters; a closed-form signal implements :meth:`evaluate`
+    instead. :meth:`simulate` returns the complex signal of the recorded ADC
+    events, :meth:`jacobian` its derivative with respect to tissue properties.
 
-    Handlers
-    --------
-    A class attribute named after a kind of event binds the operator that
-    plays it, both in :meth:`layout` (as ``self.operators.<name>``) and in a
-    description or Pulseq file simulated with :meth:`from_description` or
-    :meth:`from_pulseq`:
+    Class attributes:
 
+    - ``properties``: ``{name: field}``, the tissue properties a call takes,
+      each mapped to a :class:`~blochsim.sequence.TissueProperties` field.
+    - ``fixed``: ``{field: value}``, properties held at one value.
+    - ``operators``: a preset of event operators,
+      :data:`~blochsim.sequence.SPOILED`, :data:`~blochsim.sequence.UNBALANCED`,
+      :data:`~blochsim.sequence.BALANCED` or :data:`~blochsim.sequence.REFOCUSED`.
     - ``excitation``, ``refocusing``, ``inversion``, ``saturation``,
-      ``preparation``, ``other``: an RF event with that Pulseq RF use. A pulse
-      with no use is played by ``excitation``.
-    - ``readout``: an ADC event, with the gradients after it that its
-      repetition plays (balanced, unbalanced or spoiled).
-    - ``delay``: a wait, with or without a gradient.
-
-    A handler is a callable returning an :class:`~blochsim.Operator`: one of
-    the built-in operators, or a function composing them with ``@``. Handlers
-    not named keep their defaults (``Excitation`` for the last two RF uses).
+      ``preparation``, ``other``, ``readout``, ``delay``: one operator per
+      kind of event, overriding the preset's. A handler is a callable
+      returning an :class:`~blochsim.sequence.Operator`. It plays that event
+      in :meth:`layout` (as ``self.operators.<name>``) and in a description or
+      Pulseq file read by :meth:`from_description` or :meth:`from_pulseq`. An
+      RF pulse with no Pulseq use is played by ``excitation``; ``readout``
+      plays an ADC event and the gradients after it.
 
     The constructor fixes the keywords :meth:`simulate` takes, as protocol
     parameters, tissue properties or run settings; a call overrides them.
@@ -436,8 +433,8 @@ class Simulator(_SignalModel):
         spectrum is wide against that lineshape -- a multiband pulse, or a
         short one played near resonance -- and at the carrier elsewhere.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2 : float or array-like
         Longitudinal and transverse relaxation times, in ms.
     M0 : float or array-like, default=1.0
@@ -470,6 +467,24 @@ class Simulator(_SignalModel):
     ----------
     protocol : mapping
         Protocol parameters fixed by the constructor, as torch tensors.
+
+    Examples
+    --------
+    A spoiled gradient echo, one excitation and one readout per repetition:
+
+    >>> import math
+    >>> from blochsim import Simulator
+    >>> from blochsim.sequence import SPOILED, Excitation, Readout, module
+    >>> class Flash(Simulator):
+    ...     properties = {"T1": "t1_ms", "T2": "t2_ms"}
+    ...     operators = SPOILED
+    ...
+    ...     def layout(self, *, flip, TR, TE):
+    ...         pulse = Excitation(math.radians(flip))
+    ...         return [module(pulse, (1e-3 * TE, Readout()), duration_s=1e-3 * TR)]
+    >>> sequence = Flash(flip=10.0, TR=10.0, TE=4.0, repetitions=200)
+    >>> sequence.simulate(T1=1000.0, T2=80.0).shape
+    torch.Size([1])
     """
 
     model: SpinPhysics = SpinPhysics()
@@ -657,6 +672,22 @@ class Simulator(_SignalModel):
         For a closed-form :meth:`evaluate`, whose arithmetic is torch's: pass
         it what :meth:`played` returns. Strings, booleans and ``None`` are
         returned unchanged.
+
+        Parameters
+        ----------
+        **values
+            Protocol values, numbers or arrays.
+
+        Returns
+        -------
+        dict
+            The same names, each number or array a :class:`torch.Tensor`.
+
+        Examples
+        --------
+        >>> from blochsim import Simulator
+        >>> Simulator.tensors(flip=10.0, TR=5.0, label="a")["flip"]
+        tensor(10.)
         """
         return arrays(values)
 
@@ -682,6 +713,16 @@ class Simulator(_SignalModel):
         -------
         dict
             The properties, ready to broadcast against the sequence values.
+
+        Examples
+        --------
+        >>> import torch
+        >>> from blochsim import Simulator
+        >>> held = Simulator.with_contrast_axis(
+        ...     {"T1": torch.tensor([800.0, 1200.0])}, torch.tensor([5.0, 10.0, 15.0])
+        ... )
+        >>> held["T1"].shape
+        torch.Size([2, 1])
         """
         shape = torch.broadcast_shapes(*(as_torch(value).shape for value in sequence))
         if not shape:
@@ -696,11 +737,30 @@ class Simulator(_SignalModel):
         a single value the train shares; both come back with the shape and
         dtype of ``reference``.
 
+        Parameters
+        ----------
+        value : float or array-like
+            One value, or one value per entry of ``reference``.
+        reference : torch.Tensor
+            The per-event values the result is matched to.
+
+        Returns
+        -------
+        torch.Tensor
+            ``value`` with the shape and dtype of ``reference``.
+
         Raises
         ------
         ValueError
             If ``value`` has more than one entry and its shape differs from
             ``reference``'s.
+
+        Examples
+        --------
+        >>> import torch
+        >>> from blochsim import Simulator
+        >>> Simulator.per_event(180.0, torch.zeros(3))
+        tensor([180., 180., 180.])
         """
         return matched(value, reference)
 
@@ -840,6 +900,11 @@ class Simulator(_SignalModel):
             Span covered by the layout, in seconds.
         **protocol
             The arguments of :meth:`layout`.
+
+        Returns
+        -------
+        float or torch.Tensor
+            Repetition time, in seconds.
         """
         del protocol
         return played_s
@@ -854,6 +919,11 @@ class Simulator(_SignalModel):
         ----------
         **sequence
             Protocol arguments of this call.
+
+        Returns
+        -------
+        dict
+            ``{name: value}`` for every protocol argument :meth:`layout` receives.
         """
         given = {
             name: value for name, value in sequence.items() if name not in RUN_SETTINGS

@@ -25,12 +25,12 @@ kernels hold. The derivations and the operator-by-operator detail are in
 - **Plays an unbalanced gradient as a shift by one order, and ideal spoiling as the loss of every transverse order.**
 
   :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.Dephase`, {func}`~blochsim.Spoil`. Tests: *the hyperecho train matches crushed isochromats*; *rf spoiled flash matches crushed isochromats* (`test_epg_trains.py`).
+  Code: {func}`~blochsim.sequence.Dephase`, {func}`~blochsim.sequence.Spoil`. Tests: *the hyperecho train matches crushed isochromats*; *rf spoiled flash matches crushed isochromats* (`test_epg_trains.py`).
   :::
 - **Scales each flip angle by $B_1$, turns its axis by the transmit phase, and combines per-channel sensitivities with a static RF shim.**
 
   :::{dropdown} Show code and tests
-  Code: `transmit_field`, {class}`~blochsim.ShimDefinition`. Tests: *channels in antiphase cancel*; *the field is the complex sum written out* (`test_transmit_array.py`).
+  Code: `transmit_field`, {class}`~blochsim.sequence.ShimDefinition`. Tests: *channels in antiphase cancel*; *the field is the complex sum written out* (`test_transmit_array.py`).
   :::
 - **Integrates a shaped pulse into the rotation it performs across the slice, or per voxel when its channel weights vary while it plays; a pulse selecting more than `NONSELECTIVE_THICKNESS_M` (20 mm) is taken at its centre rotation, a slab the encoding resolves.**
 
@@ -40,7 +40,7 @@ kernels hold. The derivations and the operator-by-operator detail are in
 - **Plays a waveform sample by sample, with relaxation, precession and exchange between samples.**
 
   :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.SampledPulse`. Test: *truefisp matches the bloch mcconnell equations* (`test_sampled_pulses.py`).
+  Code: {func}`~blochsim.sequence.SampledPulse`. Test: *truefisp matches the bloch mcconnell equations* (`test_sampled_pulses.py`).
   :::
 - **Applies a voxel's off-resonance $B_0$ and a Lorentzian field spread of width $1/T_2'$ within it.**
 
@@ -65,7 +65,7 @@ kernels hold. The derivations and the operator-by-operator detail are in
 - **Gradient moments other than one per sequence.** Every unbalanced gradient winds one order, and diffusion and flow are scaled by one crusher moment, `crusher_dephasing_rad` across `voxel_size_m`. A bipolar pair or a velocity-encoding lobe has no representation.
 - **Isochromat simulation.** A field distribution within the voxel is the Lorentzian $T_2'$ term on the samples, not a spatial ensemble.
 - **Exchange between second pools.** Each exchanges with the free water alone, and the semisolid pool's $T_2$ takes one value per run.
-- **Relaxation during a tabulated rotation.** A slice-profile or per-voxel rotation is a pure rotation; {func}`~blochsim.SampledPulse` is the route when relaxation during the pulse matters.
+- **Relaxation during a tabulated rotation.** A slice-profile or per-voxel rotation is a pure rotation; {func}`~blochsim.sequence.SampledPulse` is the route when relaxation during the pulse matters.
 
 ## Method
 

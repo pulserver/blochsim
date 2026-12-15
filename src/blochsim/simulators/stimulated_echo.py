@@ -36,8 +36,8 @@ class StimulatedEchoSimulator(Simulator):
         Configuration states: one order either side of the second pulse and one
         after the third.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0

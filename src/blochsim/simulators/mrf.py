@@ -38,8 +38,8 @@ class MRFSimulator(Simulator):
     repetitions : int or "auto", default=1
         Playings of the train; the last is the signal.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0

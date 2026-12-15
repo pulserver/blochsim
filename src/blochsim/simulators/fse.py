@@ -47,8 +47,8 @@ class FSESimulator(Simulator):
         the steady state after a 90 degree excitation. Another excitation needs
         ``"auto"``.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0
@@ -196,8 +196,8 @@ class HyperechoSimulator(FSESimulator):
     repetitions : int or "auto", default=2
         Playings of the train; the last is the signal.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0

@@ -32,8 +32,8 @@ class SPGRSimulator(Simulator):
     TE : float or array-like
         Echo time, in ms.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2star : float or array-like
         Longitudinal relaxation time and effective transverse relaxation time, in ms.
     M0 : float or array-like, default=1.0

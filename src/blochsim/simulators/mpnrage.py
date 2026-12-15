@@ -34,8 +34,8 @@ class MPnRAGESimulator(Simulator):
     states : int, default=1
         Configuration states; only the longitudinal state is carried.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1 : float or array-like
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0

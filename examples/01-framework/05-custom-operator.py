@@ -48,7 +48,7 @@ warnings.filterwarnings("ignore")
 # Each of those steps is an operator that ships with blochsim, so ``@`` is all
 # you write. The refocusing pulse is requested without crushers
 # (``crushed=False``): this refocusing must form an echo, and the crusher pair
-# that :func:`~blochsim.Refocusing` adds by default would spoil it.
+# that :func:`~blochsim.sequence.Refocusing` adds by default would spoil it.
 import torch
 
 from blochsim.sequence import Delay, Excitation, Refocusing, Spoil
@@ -155,8 +155,8 @@ plt.show()
 # next pulse will refocus the previous excitation: an echo, and far more
 # strongly T2-weighted.
 #
-# blochsim ships these as :func:`~blochsim.SSFPFidReadout` and
-# :func:`~blochsim.SSFPEchoReadout`. Recording both in one repetition is a
+# blochsim ships these as :func:`~blochsim.sequence.SSFPFidReadout` and
+# :func:`~blochsim.sequence.SSFPEchoReadout`. Recording both in one repetition is a
 # double-echo steady state (DESS), and you write it by putting the winding
 # between two samples:
 from blochsim.sequence import Dephase, Readout

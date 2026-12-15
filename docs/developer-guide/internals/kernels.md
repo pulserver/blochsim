@@ -1,6 +1,6 @@
 # Kernels
 
-How a {class}`~blochsim.SequenceDescription` becomes packed buffers, and how
+How a {class}`~blochsim.sequence.SequenceDescription` becomes packed buffers, and how
 the fused CPU and CUDA kernels run them. The physics is on
 {doc}`../../explanations/epg`; derivatives and device placement are on
 {doc}`../../explanations/derivatives` and {doc}`../../explanations/execution`.

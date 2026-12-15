@@ -7,7 +7,11 @@
 {class}`Simulator` is the base class of a pulse sequence protocol and the only
 model interface that estimators, reconstruction and sequence design consume.
 
-A subclass binds a handler to each kind of event it plays and implements
+A subclass states its tissue properties (`properties`), the values it holds
+fixed (`fixed`) and an operator preset (`operators`, one of
+{data}`~blochsim.sequence.SPOILED`, {data}`~blochsim.sequence.UNBALANCED`,
+{data}`~blochsim.sequence.BALANCED`, {data}`~blochsim.sequence.REFOCUSED`) as
+class attributes, binds a handler to each kind of event it plays otherwise, and implements
 {meth}`~Simulator.layout`, which returns the operators of one repetition in
 playing order. A protocol with a closed form implements
 {meth}`~Simulator.evaluate` instead. The same operators interpret a description
@@ -51,11 +55,12 @@ class JointRelaxometry(Simulator):
 | Object | Description |
 | --- | --- |
 | {obj}`~blochsim.Simulator` | Base class of a pulse sequence protocol and its signal model. |
+| {obj}`~blochsim.simulate` | Return a simulator's signal, and its Jacobian when ``diff`` is given. |
 
 ## Handlers
 
 A class attribute named after a kind of event binds the operator that plays
-it. A handler is a built-in operator from {doc}`sequence` or a function
+it, overriding the preset's. A handler is a built-in operator from {doc}`sequence` or a function
 composing them with `@`.
 
 | Attribute | Event | Default |

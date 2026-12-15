@@ -64,8 +64,8 @@ class LookLockerSimulator(Simulator):
     from_steady_state : bool, default=False
         Invert the steady state rather than the equilibrium magnetization.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1 : float or array-like
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0
@@ -149,8 +149,8 @@ class MOLLISimulator(Simulator):
     short_TR : bool, default=False
         Take the steady state as ``M0 R1 / R1*``, its ``TR << T1`` limit.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1 : float or array-like
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0
@@ -239,8 +239,8 @@ class IRbSSFPSimulator(Simulator):
         Time of each readout after the inversion, in ms: ``TR`` times the readout
         index.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0

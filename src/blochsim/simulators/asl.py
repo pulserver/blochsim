@@ -36,8 +36,8 @@ class ASLSimulator(Simulator):
         Labelling efficiency; 0.85 for continuous and 0.98 for pulsed labelling
         when not given.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     CBF : float or array-like
         Cerebral blood flow, in ml/100 g/min.
     ATT : float or array-like

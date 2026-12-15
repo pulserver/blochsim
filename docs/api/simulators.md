@@ -7,7 +7,8 @@
 The sequences that ship with BlochSim, as {class}`~blochsim.Simulator`
 subclasses. A constructor fixes protocol arguments, the keywords of
 {meth}`~blochsim.Simulator.simulate`; tissue properties are given at the
-call. See the {doc}`../explanations/signal-model` page.
+call; {func}`~blochsim.simulate` runs any of them, with or without the
+Jacobian. See {doc}`../explanations/signal-model`.
 
 ## Closed form
 
@@ -48,28 +49,3 @@ Trains that are played out event by event on the extended phase graph engine ({d
 | {obj}`~blochsim.simulators.TrueFISPSimulator` | Balanced SSFP (TrueFISP, FIESTA) train from equilibrium, optionally inverted first. |
 | {obj}`~blochsim.simulators.fmSSFPSimulator` | Frequency-modulated balanced SSFP (fmSSFP) train. |
 | {obj}`~blochsim.simulators.CESTSimulator` | Chemical exchange saturation transfer (CEST) Z-spectrum by Bloch-McConnell simulation. |
-
-## Functional wrappers
-
-The `*_sim` functions evaluate a subset of the simulators in one call, with an
-optional Jacobian. They are not an extension API: new sequence families are
-{class}`~blochsim.Simulator` subclasses. The classes are preferred when a
-sequence is reused, bound to a protocol, or passed to an estimator,
-reconstruction or design object.
-
-### Closed-form wrappers
-
-| Object | Description |
-| --- | --- |
-| {obj}`~blochsim.bssfp_sim` | Simulate the balanced SSFP steady-state signal. |
-| {obj}`~blochsim.spgr_sim` | Simulate the spoiled gradient-echo steady-state signal. |
-
-### State-machine wrappers
-
-| Object | Description |
-| --- | --- |
-| {obj}`~blochsim.fse_sim` | Simulate a fast spin echo train. |
-| {obj}`~blochsim.mprage_sim` | Simulate the sampled MPRAGE shot in closed form. |
-| {obj}`~blochsim.mp2rage_sim` | Simulate the two MP2RAGE blocks in closed form. |
-| {obj}`~blochsim.mpnrage_sim` | Simulate an MPnRAGE train, every shot read. |
-| {obj}`~blochsim.mrf_sim` | Simulate an unbalanced SSFP MR fingerprinting train. |

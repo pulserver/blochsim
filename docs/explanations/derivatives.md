@@ -24,7 +24,7 @@ are computed by the same fused kernels that compute the signal.
 - **Takes the same request as `diff=` in each functional form, returning `(signal, jacobian)` instead of the signal.**
 
   :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.spgr_sim`, {func}`~blochsim.fse_sim` and the other `*_sim` functions. Tests: *scalar derivative*; *multiple gradient* (`test_spgr_func.py`).
+  Code: {func}`~blochsim.simulate`, {meth}`~blochsim.Simulator.jacobian`. Tests: *scalar derivative*; *multiple gradient* (`test_spgr_func.py`).
   :::
 - **Collapses the parameter axis for a single name and keeps it, before the samples, for a sequence of names.**
 

@@ -48,7 +48,7 @@ and a signal-model simulator has no reason to carry a coil.
 | [snapMRF](https://github.com/dongwang881107/snapMRF) | EPG, with matching | CUDA C | CUDA | -- | Command line |
 | **BlochSim** | EPG, and closed forms | Python, PyTorch, C++ and CUDA kernels | CPU threads, CUDA, several cards | Automatic: forward, reverse, and forward over reverse | Python, or a description |
 
-## Where each one is the better tool
+## Choosing a simulator
 
 **A sequence you are developing, and the image it makes.** KomaMRI, JEMRIS,
 CMRsim or MRzero-Core. They read the waveforms you will play, carry the spins

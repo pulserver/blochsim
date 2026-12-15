@@ -34,8 +34,8 @@ class DiffusionSimulator(Simulator):
         Unit gradient directions of shape ``(len(b), 3)``, one per b-value; selects
         the tensor model.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     D : float or array-like
         Apparent diffusion coefficient, in um^2/ms; read when ``directions`` is
         not given.

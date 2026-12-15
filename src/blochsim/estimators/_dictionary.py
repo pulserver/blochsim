@@ -99,6 +99,19 @@ class DictionaryMatcher(Estimator):
     .. [1] Cauley, S. F., Setsompop, K., Ma, D., et al., "Fast group matching
        for MR fingerprinting reconstruction", Magnetic Resonance in Medicine
        74.2 (2015), pp. 523-528. https://doi.org/10.1002/mrm.25439
+
+    Examples
+    --------
+    >>> import torch
+    >>> from blochsim.estimators import DictionaryMatcher
+    >>> from blochsim.simulators import FSESimulator
+    >>> sequence = FSESimulator(flip=[150.0] * 8, ESP=10.0)
+    >>> matcher = DictionaryMatcher(sequence).fit(
+    ...     T2=torch.linspace(20.0, 200.0, 91), T1=1000.0, M0=1.0
+    ... )
+    >>> measured = sequence.simulate(T1=1000.0, T2=torch.tensor([60.0, 120.0]), M0=1.0)
+    >>> matcher(measured)["T2"]
+    tensor([ 60., 120.])
     """
 
     def __init__(

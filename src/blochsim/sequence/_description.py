@@ -29,7 +29,14 @@ _trapezoid = getattr(np, "trapezoid", None) or np.trapz
 
 
 class EventType(IntEnum):
-    """Kind of a state-machine event, in the numbering of Pulserver SEQDESC streams."""
+    """Kind of a state-machine event, in the numbering of Pulserver SEQDESC streams.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import EventType
+    >>> EventType.RF.name
+    'RF'
+    """
 
     WAIT = 0
     RF = 1
@@ -51,6 +58,14 @@ class EventAction(IntFlag):
 
     The values are the bits the packed action word carries, so a description
     and a kernel never hold two numberings of the same fact.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import EventAction
+    >>> EventAction.SPOIL_AFTER.name
+    'SPOIL_AFTER'
+    >>> EventAction.CRUSH_BEFORE | EventAction.CRUSH_AFTER
+    <EventAction.CRUSH_BEFORE|CRUSH_AFTER: 3>
     """
 
     NONE = 0
@@ -69,6 +84,12 @@ class RfMode(IntEnum):
     voxel, which is what a pulse whose channel weights vary while it plays
     needs -- and which subsumes a profile, since a rotation integrated at the
     voxel's own position is one.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import RfMode
+    >>> RfMode.INSTANT.name
+    'INSTANT'
     """
 
     INSTANT = 0
@@ -82,6 +103,12 @@ class RfUse(IntEnum):
     The whole tag set, not the subset the operators that ship here happen to
     emit. A file written elsewhere may carry any of them, and an operator
     written later may emit one nothing emits today.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import RfUse
+    >>> RfUse.REFOCUSING.name
+    'REFOCUSING'
     """
 
     UNKNOWN = 0
@@ -99,6 +126,12 @@ class AdcRole(IntEnum):
     ``NON_ACQUIRED`` is a window that is not sampled, ``SINGLE`` an echo read
     by one event, ``ECHO_CENTER`` the event of a multi-event echo that sits at
     its centre, and ``NON_CENTER`` the others.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import AdcRole
+    >>> AdcRole.ECHO_CENTER.name
+    'ECHO_CENTER'
     """
 
     NON_ACQUIRED = 0
@@ -127,6 +160,14 @@ class SequenceEvent:
     action : EventAction
         What the sequence does around it -- the crushers a refocusing pulse
         sits between, the gradient or the ideal spoiling after a readout.
+
+    Examples
+    --------
+    >>> from blochsim.simulators import FSESimulator
+    >>> description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)
+    >>> event = description.events[0]
+    >>> event.type.name, event.timestamp_us
+    ('RF', 0.0)
     """
 
     type: EventType
@@ -323,6 +364,12 @@ class RfShape:
         How many samples the shape decodes to.
     samples : array-like
         The encoded samples, decoded by :meth:`decompress`.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from blochsim.sequence import RfShape
+    >>> shape = RfShape(3, np.ones(3))
     """
 
     num_uncompressed: int
@@ -376,6 +423,14 @@ class RfDefinition:
     gradient : RfShape, default=None
         The slice-select gradient per sample, in units ``bandwidth_hz`` is
         quoted at. ``None`` where the gradient holds.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from blochsim.sequence import rf_definition
+    >>> pulse = rf_definition(np.ones(100), dwell_s=1e-5)
+    >>> pulse.complex_envelope().shape
+    (100,)
     """
 
     id: int
@@ -461,6 +516,18 @@ class RfDefinition:
 
         ``(samples,)`` for a pulse every channel plays alike, ``(channels,
         samples)`` for one whose channels each carry their own waveform.
+
+        Returns
+        -------
+        numpy.ndarray
+            Complex envelope, normalized as by :func:`rf_definition`.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> from blochsim.sequence import rf_definition
+        >>> rf_definition(np.ones(100), dwell_s=1e-5).complex_envelope().shape
+        (100,)
         """
         channels = self.channel_envelopes()
         return channels[0] if self.channel_count == 1 else channels
@@ -471,6 +538,18 @@ class RfDefinition:
         The sum over channels, ``(samples,)``. This is the shape the flip
         angle, the integral and the saturation are all read against, so each
         keeps the meaning it has for a pulse driving a single channel.
+
+        Returns
+        -------
+        numpy.ndarray
+            Complex envelope, normalized as by :func:`rf_definition`.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> from blochsim.sequence import rf_definition
+        >>> rf_definition(np.ones(100), dwell_s=1e-5).combined_envelope().shape
+        (100,)
         """
         return self.channel_envelopes().sum(axis=0)
 
@@ -579,6 +658,16 @@ class RfDefinition:
         sample times say what an event's amplitude means and nothing about how
         long it plays. A pulse with no duration has no bandwidth to be played
         off, which is why its rotation ignores the event's frequency.
+
+        Returns
+        -------
+        bool
+
+        Examples
+        --------
+        >>> from blochsim.sequence import ideal_rf_definition
+        >>> ideal_rf_definition().is_ideal()
+        True
         """
         cached = getattr(self, "_ideal_cache", None)
         if cached is not None:
@@ -777,6 +866,11 @@ class ShimDefinition:
         Weight per transmit channel.
     phases_rad : tuple of float
         Phase per transmit channel, in radians.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import ShimDefinition
+    >>> shim = ShimDefinition(1, magnitudes=(1.0, 1.0), phases_rad=(0.0, 1.57))
     """
 
     id: int
@@ -824,6 +918,13 @@ class SequenceDescription:
     slice_position_m : float, default=None
         Position of the simulated voxel along the slice-select axis, in
         metres.
+
+    Examples
+    --------
+    >>> from blochsim.simulators import FSESimulator
+    >>> description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)
+    >>> len(description.events)
+    13
     """
 
     subsequence_index: int
@@ -1093,6 +1194,14 @@ def rf_definition(
         If the envelope is empty, ``dwell_s`` or ``rf_raster_time_s`` is not
         positive, the band count is outside one to eight, or the waveform
         integrates to zero.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from blochsim.sequence import rf_definition
+    >>> pulse = rf_definition(np.hanning(200), dwell_s=1e-5, bandwidth_hz=2000.0)
+    >>> pulse.bandwidth_hz
+    2000.0
     """
     samples = np.asarray(waveform)
     if samples.ndim == 1:
@@ -1177,6 +1286,12 @@ def ideal_rf_definition(definition_id: int = 0) -> RfDefinition:
     -------
     RfDefinition
         The ideal hard pulse.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import ideal_rf_definition
+    >>> ideal_rf_definition().bandwidth_hz
+    0.0
     """
     duration_us = 1e6 / (2.0 * np.pi)
     return RfDefinition(

@@ -57,8 +57,8 @@ signal, dT2 = fse.jacobian("T2", flip=flip, T1=1000.0, T2=80.0)
 
 - `signal` has one row per voxel and one column per echo.
 - Times are in milliseconds and angles in degrees, as on a scanner console.
-- Every shipped simulator also has a function form for one-off calls, such
-  as `blochsim.fse_sim(...)`.
+- `blochsim.simulate(simulator, diff=None, **values)` runs any simulator,
+  with or without its Jacobian.
 
 ## Custom signal models
 

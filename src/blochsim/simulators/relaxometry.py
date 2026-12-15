@@ -35,8 +35,8 @@ class InversionRecoverySimulator(Simulator):
     TR : float or array-like, default=None
         Repetition time, in ms. Fully relaxed at each inversion when not given.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1 : float or array-like
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0
@@ -100,8 +100,8 @@ class MultiEchoSimulator(Simulator):
     TE : float or array-like
         Echo times, in ms; the trailing axis of the signal.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T2 : float or array-like
         Transverse relaxation time, in ms.
     M0 : float or array-like, default=1.0
@@ -156,8 +156,8 @@ class DoubleAngleSimulator(Simulator):
     flip : float or array-like
         Nominal flip angles, in degrees; the trailing axis of the signal.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     B1 : float or array-like
         Transmit field, as a fraction of the nominal flip angle.
     M0 : float or array-like, default=1.0

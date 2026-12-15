@@ -3,20 +3,20 @@
 ```{admonition} TL;DR
 :class: tldr
 
-- A signal model is a {class}`~blochsim.Simulator` subclass: a handler per kind of event, and a layout of one repetition.
+- A signal model is a {class}`~blochsim.Simulator` subclass: its tissue properties and event operators as class attributes, and a layout of one repetition.
 - The layout is the default description; a Pulseq file or an MRD stream can replace it, and the handlers still play every event.
 - Batching, derivatives, devices, estimation and design are written once against this interface.
 ```
 
-You give blochsim a sequence and a tissue, and it returns the signal and its
-derivatives. The sequence is written once, as a signal model, and the 26
-shipped simulators are written the same way as any you add.
+Given a sequence and a tissue, blochsim returns the signal and its
+derivatives. A sequence is written once, as a signal model; the shipped
+simulators use only the public API a new model uses.
 
 ## Capabilities
 
 ::::{container} capabilities
 
-- **Builds a sequence from a subclass that names its handlers and implements `layout`.**
+- **Builds a sequence from a subclass that states its properties and operators and implements `layout`.**
 
   :::{dropdown} Show code and tests
   Code: {class}`~blochsim.Simulator`. Tests: *a protocol with no layout says so*; *a trigger table defaults to the bare operators* (`test_state_machine.py`).
@@ -81,10 +81,13 @@ handlers play its events, and the kernels return the signal and its
 derivatives.
 ```
 
-### Handlers
+### Properties and operators
 
-A handler is the operator for one kind of event, bound by a class attribute of
-that name. A pulse is played by the handler its Pulseq RF use names:
+`properties` maps the names a call takes to tissue fields, and `fixed` holds
+the fields the model keeps at one value. `operators` picks a preset of event
+operators: `SPOILED`, `UNBALANCED`, `BALANCED` or `REFOCUSED`. A class
+attribute named after a kind of event overrides the preset's operator for that
+event. A pulse is played by the handler its Pulseq RF use names:
 `excitation`, `refocusing`, `inversion`, `saturation`, `preparation` or
 `other`, and a pulse with no use by `excitation`. An ADC event is played by
 `readout` and a wait by `delay`. A description carries no gradient events: a

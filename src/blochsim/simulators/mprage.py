@@ -40,8 +40,8 @@ class MPRAGESimulator(Simulator):
     record : {"all", "acquired"}, default="acquired"
         Samples recorded: only the sampled shot.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1 : float or array-like
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0

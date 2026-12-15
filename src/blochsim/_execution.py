@@ -224,7 +224,7 @@ def execution(
         Cap on device memory held while streaming, in bytes. ``None`` uses the
         smallest free memory among the devices less ``reserve_bytes``.
     lanes : int, default=1
-        Chunks in flight per device, as for :func:`offload`.
+        Chunks in flight per device.
     reserve_bytes : int, default=536870912
         Memory left free on each device, in bytes (512 MiB).
 
@@ -233,6 +233,18 @@ def execution(
     ValueError
         If the device list is empty or contains a non-CUDA device, or if
         ``budget_bytes`` or ``lanes`` is not positive.
+
+    Returns
+    -------
+    contextlib.AbstractContextManager
+        The block the policy holds in.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import execution
+    >>> from blochsim.simulators import FSESimulator
+    >>> with execution("cpu"):
+    ...     signal = FSESimulator(flip=[150.0] * 4, ESP=5.0).simulate(T1=1000.0, T2=80.0)
     """
     global _EXECUTION
     if lanes <= 0:
@@ -282,6 +294,15 @@ def cuda_available() -> bool:
         A GPU build is installed for another CUDA major version than torch's,
         or from another blochsim release; the message names the extra to
         install.
+
+    Returns
+    -------
+    bool
+
+    Examples
+    --------
+    >>> from blochsim import cuda_available
+    >>> device = "cuda" if cuda_available() else "cpu"
     """
     return torch.cuda.is_available() and _gpu_launch.available()
 

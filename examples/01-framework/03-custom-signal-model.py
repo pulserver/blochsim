@@ -66,7 +66,7 @@ TISSUES = ("white matter", "grey matter", "CSF")
 #
 # Saturation recovery uses four. The saturation handler is a 90-degree pulse
 # composed with a spoiler through ``@``. The readout is
-# :func:`~blochsim.SPGRReadout`, a sample followed by ideal transverse
+# :func:`~blochsim.sequence.SPGRReadout`, a sample followed by ideal transverse
 # spoiling:
 import torch
 
@@ -156,7 +156,7 @@ plt.show()
 # --------------------
 #
 # ``describe`` returns the events your layout produced, with their
-# timestamps, as a :class:`~blochsim.SequenceDescription`; ``plot`` displays
+# timestamps, as a :class:`~blochsim.sequence.SequenceDescription`; ``plot`` displays
 # them. This is the first thing to inspect when a result is unexpected:
 description = recovery.describe(TS=[50.0, 100.0, 200.0], flip=10.0)
 
