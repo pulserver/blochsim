@@ -100,8 +100,8 @@ class bSSFPSimulator(Simulator):
         offset = 2 * torch.pi * (held.get("chemshift", 0.0) - held.get("B0", 0.0))
 
         recovery = torch.exp(-1e3 / held["T1"] * repetition_s)
-        decay = torch.exp(-1e3 / held["T2"] * echo_s)
-        turn = torch.exp(1j * offset * echo_s)
+        decay = torch.exp(-1e3 / held["T2"] * repetition_s)
+        turn = torch.exp(-1e3 / held["T2"] * echo_s + 1j * offset * echo_s)
 
         # What a voxel accrues across one repetition, phase cycling included.
         accrued = offset * repetition_s + cycling
@@ -114,4 +114,4 @@ class bSSFPSimulator(Simulator):
         along = -density * (1 - recovery) * decay * sin_a * sin_t / den
         across = density * (1 - recovery) * sin_a * (1 - decay * cos_t) / den
 
-        return (along + 1j * across) * decay * turn
+        return (along + 1j * across) * turn
