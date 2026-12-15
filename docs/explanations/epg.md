@@ -1,22 +1,14 @@
 # Extended phase graphs
 
-```{admonition} TL;DR
-:class: tldr
-
-- A voxel is held as configuration states over integer dephasing orders; the signal is the order-zero transverse state.
-- Pulses rotate within an order, gradients shift between orders, and relaxation, exchange, diffusion and flow act between events.
-- Every term beyond $T_1$ and $T_2$ is a tissue property: $B_1$, $B_0$, $T_2'$, $D$, $v$, and up to five further pools.
-```
-
 An extended phase graph (EPG) is a way of simulating the signal of a pulse
 sequence without tracking every spin. Instead of integrating the Bloch
 equations over a population of isochromats, it describes the voxel by a short
 list of numbers, the *configuration states*, and plays each event of the
 sequence as a small linear operator on that list: an RF pulse mixes the states
 within a dephasing order, a gradient moves them from one order to the next, and
-relaxation scales them. The signal is read from one of them. The sections build
-the formalism from the isochromat picture, in the order a sequence applies it.
-Operator detail: {doc}`../developer-guide/internals/epg`.
+relaxation scales them. The signal is read from one of them. The sections below
+build the formalism from the isochromat picture, in the order a sequence
+applies it, and end with a worked example by hand.
 
 ## Bloch simulation and EPG
 
@@ -31,8 +23,7 @@ integer harmonics are populated, and their number is set by how many gradients
 the sequence plays, not by a spatial resolution. For echo trains, spoiled and
 balanced steady states and fingerprinting sequences, a few tens of states
 reproduce the isochromat result, which is why the EPG is the standard fast
-simulator for them. It is exact for these sequences up to truncation; what it
-cannot represent is listed under *Division of responsibility*.
+simulator for them. It is exact for these sequences up to truncation.
 
 ```{figure} /generated/figures/bloch_versus_epg.png
 :width: 100%
@@ -43,6 +34,12 @@ The same 48-echo train summed over 8192 isochromats, over 16, and carried as
 orders; the isochromat sum converges once there are as many as the longest
 winding of the train, and the EPG once it carries every order the train
 populates.
+```
+
+```{attention}
+The EPG carries one crusher moment per sequence, so a bipolar gradient pair or a
+velocity-encoding lobe has no representation, and a field distribution within
+the voxel is a Lorentzian line width, not a spatial ensemble.
 ```
 
 ## Dephasing
@@ -64,6 +61,7 @@ ensemble remains ordered.
 
 The winding is $k = \gamma \int G\,\mathrm{d}t$, the k-space coordinate of
 imaging. A gradient acts on the ensemble only by changing $k$.
+
 ## Configuration states
 
 Because the phase is linear in position, the transverse magnetization across
@@ -76,6 +74,12 @@ $$
 
 and the measured signal is $\tilde F^{+}(0)$. This is the configuration-state
 treatment of echo trains of Hennig [^1].
+
+Where:
+
+- $M^{+}(r) = M_x(r) + iM_y(r)$ is the transverse magnetization at position $r$, dimensionless in units of $M_0$.
+- $k$ is the dephasing order, the winding of the helix across the voxel, in rad per unit length.
+- $V$ is the voxel volume.
 
 ```{figure} /generated/figures/configuration_states.png
 :width: 100%
@@ -107,6 +111,7 @@ mixes them within a column. At order zero $\tilde F^{+}(0)$ and
 $\tilde F^{-}(0)$ are complex conjugates, which is why order zero needs a rule
 of its own in the shift.
 ```
+
 ## RF pulses
 
 A hard pulse of flip angle $\alpha$ and phase $\varphi$ acts identically on
@@ -118,6 +123,8 @@ $$
 \mathbf{T}(\alpha, \varphi)
 \begin{pmatrix}\tilde F^{+}\\ \tilde F^{-}\\ \tilde Z\end{pmatrix} .
 $$
+
+Where $\alpha$ is the flip angle in rad and $\varphi$ the RF phase in rad.
 
 ```{figure} /generated/figures/rf_operator.png
 :width: 100%
@@ -153,6 +160,8 @@ $$
 \tilde Z(k) \rightarrow \tilde Z(k).
 $$
 
+Where $\Delta k$ is the winding the gradient adds, in whole orders.
+
 ```{figure} /generated/figures/shift_operator.png
 :width: 100%
 :alt: Transverse state populations before and after a one-order shift.
@@ -169,6 +178,8 @@ Between events transverse states decay by $E_2 = e^{-\Delta t / T_2}$ and
 longitudinal states by $E_1 = e^{-\Delta t / T_1}$. Recovery adds
 magnetization with no spatial modulation, so it enters $\tilde Z(0)$ alone.
 
+Where $\Delta t$ is the interval in ms, $T_1$ and $T_2$ are the longitudinal and transverse relaxation times in ms, and $E_1$, $E_2$ are the attenuation factors, dimensionless.
+
 ```{figure} /generated/figures/relaxation.png
 :width: 100%
 :alt: Relaxation curves, and longitudinal state populations before and after an interval.
@@ -177,6 +188,33 @@ Left, the two attenuation factors for white matter at 3 T. Right, 100 ms of
 longitudinal relaxation on a set of $\tilde Z$ states: every order is scaled
 by $E_1$, and only order zero gains $M_0(1 - E_1)$.
 ```
+
+## Worked example: a spin echo
+
+The smallest sequence with an echo is a 90° pulse, a gradient, a 180° pulse and a
+gradient of the same area. Take no relaxation, both pulses of phase zero, and
+write the state at each order as $(\tilde F^{+}, \tilde F^{-}, \tilde Z)$.
+Only the orders that are populated are listed.
+
+1. Equilibrium: $k = 0$ holds $(0, 0, 1)$.
+2. 90° pulse. $\mathbf{T}(90°, 0)$ turns $\tilde Z$ into transverse states:
+   $k = 0$ holds $(-i, i, 0)$. The signal $\tilde F^{+}(0)$ has magnitude one.
+3. Gradient, $\Delta k = +1$. $\tilde F^{+}$ moves up one order and $\tilde F^{-}$
+   down one: $k = 1$ holds $(-i, 0, 0)$ and $k = -1$ holds $(0, i, 0)$. Order zero
+   is empty, so the signal is zero: the voxel is dephased, though no
+   magnetization was lost.
+4. 180° pulse. $\mathbf{T}(180°, 0)$ swaps $\tilde F^{+}$ and $\tilde F^{-}$ within each
+   order and inverts $\tilde Z$: $k = 1$ holds $(0, -i, 0)$ and $k = -1$ holds
+   $(i, 0, 0)$.
+5. Gradient, $\Delta k = +1$. The $\tilde F^{+}$ state at $k = -1$ moves to $k = 0$
+   and the $\tilde F^{-}$ state at $k = 1$ moves to $k = 0$: $k = 0$ holds
+   $(i, -i, 0)$.
+
+The signal $\tilde F^{+}(0) = i$ has magnitude one again: the echo. The
+pulse reversed the sign of the winding, so the second gradient unwound what the
+first wound. With relaxation, each interval in between multiplies the transverse
+states by $E_2$, and the echo has magnitude $e^{-\mathrm{TE}/T_2}$. The signs
+follow the rotation convention of $\mathbf{T}$; the magnitudes do not depend on it.
 
 ## Phase graph and echoes
 
@@ -226,60 +264,6 @@ geometrically with the number of orders.
 
 A sequence is a list of events. Each event applies one of the operators above to every voxel: an excitation or refocusing pulse is $\mathbf{T}$, an unbalanced gradient is a shift by one order, a wait is relaxation and, with $B_0$ or $T_2^\prime$ declared, precession, and a readout records $\tilde F^{+}(0)$ and then applies its own dephasing. The simulators blochsim ships and custom signal models ({doc}`signal-model`) differ only in which events they list and with which handler each is played; the states, the operators and the kernels are the same. Because every operator is linear in the states and differentiable in its arguments, the derivative of the signal with respect to the tissue or to the sequence is available from the same pass ({doc}`derivatives`).
 
-## Capabilities
-
-::::{container} capabilities
-
-- **Carries the states $F^+_k$, $F^-_k$ and $Z_k$ up to the order set by `states`.**
-
-  :::{dropdown} Show code and tests
-  Code: {class}`~blochsim.Simulator` (`states`), `EpgEngine.simulate` (`nstates`). Tests: *a refocused train agrees echo for echo*; *a spoiled train agrees over two hundred repetitions* (`test_against_epgpy.py`).
-  :::
-- **Plays an unbalanced gradient as a shift by one order, and ideal spoiling as the loss of every transverse order.**
-
-  :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.sequence.DephasingGradient`, {func}`~blochsim.sequence.Spoil`. Tests: *the hyperecho train matches crushed isochromats*; *rf spoiled flash matches crushed isochromats* (`test_epg_trains.py`).
-  :::
-- **Scales each flip angle by $B_1$, turns its axis by the transmit phase, and combines per-channel sensitivities with a static RF shim.**
-
-  :::{dropdown} Show code and tests
-  Code: `transmit_field`, {class}`~blochsim.sequence.ShimDefinition`. Tests: *channels in antiphase cancel*; *the field is the complex sum written out* (`test_transmit_array.py`).
-  :::
-- **Integrates a shaped pulse into the rotation it performs across the slice, or per voxel when its channel weights vary while it plays; a pulse selecting more than `NONSELECTIVE_THICKNESS_M` (20 mm) is taken at its centre rotation, a slab the encoding resolves.**
-
-  :::{dropdown} Show code and tests
-  Code: `integrate_slice_profile`, `transition_table`, `dynamic_pair`. Tests: *the slice shows up when the pulse selects one*; *a slab thicker than the threshold is profiled as its centre* (`test_exact_profile.py`); *the pair is what exponentiating each sample gives* (`test_dynamic_transmit.py`).
-  :::
-- **Plays a waveform sample by sample, with relaxation, precession and exchange between samples.**
-
-  :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.sequence.SampledPulse`. Test: *truefisp matches the bloch mcconnell equations* (`test_sampled_pulses.py`).
-  :::
-- **Applies a voxel's off-resonance $B_0$ and a Lorentzian field spread of width $1/T_2'$ within it.**
-
-  :::{dropdown} Show code and tests
-  Code: `TissueProperties` (`b0_hz`, `t2_prime_ms`). Tests: *a gradient echo decays at t2 star*; *a spin echo is left exactly as it stands* (`test_static_spread.py`); *the unrefocused time reproduces what the states compute* (`test_unrefocused_time.py`).
-  :::
-- **Couples to the free water a semisolid pool, saturated through a super-Lorentzian lineshape, and up to four chemically exchanging pools with their own $T_1$, $T_2$ and chemical shift.**
-
-  :::{dropdown} Show code and tests
-  Code: `TissueProperties` (`bound_fraction`, `pool_b_fraction` to `pool_e_fraction`), `lineshape_table`. Tests: *the canonical saturation matches the literature number* (`test_bound_pool.py`); *exchange washes the beat out* (`test_exchange.py`); *fast exchange precesses at the population average shift* (`test_many_pools.py`).
-  :::
-- **Damps each order by diffusion and turns it through a flow phase, both weighted by its order, and replaces spins that leave the voxel with relaxed, unexcited ones.**
-
-  :::{dropdown} Show code and tests
-  Code: `TissueProperties` (`diffusion_um2_per_ms`, `velocity_m_per_s`). Tests: *a declared crusher actually damps* (`test_diffusion_kernels.py`); *flow actually moves the signal* (`test_flow_kernels.py`); *washout only shrinks the signal* (`test_washout_kernels.py`).
-  :::
-
-::::
-
-## Division of responsibility
-
-- **Gradient moments other than one per sequence.** Every unbalanced gradient winds one order, and diffusion and flow are scaled by one crusher moment, `crusher_dephasing_rad` across `voxel_size_m`. A bipolar pair or a velocity-encoding lobe has no representation.
-- **Isochromat simulation.** A field distribution within the voxel is the Lorentzian $T_2'$ term on the samples, not a spatial ensemble.
-- **Exchange between second pools.** Each exchanges with the free water alone, and the semisolid pool's $T_2$ takes one value per run.
-- **Relaxation during a tabulated rotation.** A slice-profile or per-voxel rotation is a pure rotation; {func}`~blochsim.sequence.SampledPulse` is the route when relaxation during the pulse matters.
-
 ## Physics beyond $T_1$ and $T_2$
 
 ```{figure} /generated/figures/epg_mechanism.png
@@ -309,11 +293,17 @@ precesses the states interval by interval and $T_2'$ is refused.
 The formalism follows Hennig[^1] and Weigel[^2], the second pools Malik et
 al.[^3]
 
-## Examples
+```{note}
+API: {class}`~blochsim.Simulator` (`states`), {class}`~blochsim.sequence.TissueProperties`.
+```
+
+```{tip}
+Gallery:
 
 - {doc}`../generated/autoexamples/01-framework/02-advanced-physics`: each tissue term added to a fingerprinting train in turn.
 - {doc}`../generated/autoexamples/03-sequence-optimization/01-echo-train-design`: refocusing flip angles of a fast spin echo designed through its simulated echo train.
 - {doc}`../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design`: a slice-selective pulse designed through the Cayley–Klein rotation of its samples.
+```
 
 ## References
 

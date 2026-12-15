@@ -308,7 +308,7 @@ def relaxation():
         title="100 ms of longitudinal relaxation",
         xticks=orders,
     )
-    axes[1].legend(loc="upper right")
+    axes[1].legend(loc="lower left")
     return figure
 
 
@@ -433,7 +433,7 @@ def mono_exponential():
         ylabel="fitted $T_2$ [ms]",
         title=r"a mono-exponential fit of each train",
     )
-    axes[1].legend(loc="upper right")
+    axes[1].legend(loc="lower left")
     return figure
 
 
@@ -539,7 +539,7 @@ def bloch_versus_epg():
         ylabel="largest error",
         title="what each costs",
     )
-    axes[1].legend(loc="upper right")
+    axes[1].legend(loc="lower left")
     axes[1].grid(alpha=0.3)
     return figure
 
@@ -611,7 +611,7 @@ def diffusion():
         ylabel="signal, relative to no diffusion",
         title=r"a 120$^\circ$ train between crushers",
     )
-    axes[1].legend(loc="upper right")
+    axes[1].legend(loc="lower left")
     return figure
 
 

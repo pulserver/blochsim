@@ -1,13 +1,5 @@
 # Derivatives
 
-```{admonition} TL;DR
-:class: tldr
-
-- Derivatives with respect to tissue properties are forward mode: {meth}`~blochsim.Simulator.jacobian`, one pass per property.
-- Derivatives with respect to sequence parameters are reverse mode: {meth}`torch.Tensor.backward` on a cost built from the signal.
-- The Cramer-Rao bound and precision-driven sequence design are built on the Jacobian.
-```
-
 The derivative of the signal with respect to tissue properties serves to fit,
 map or bound them; the derivative with respect to the sequence serves to
 design it. Both are computed by the same fused kernels that compute the
@@ -17,8 +9,13 @@ signal.
 
 A signal $s(\theta, p)$ depends on tissue properties $\theta$ and sequence
 parameters $p$. Its derivative with respect to $\theta$ is the Jacobian
-$J_{ij} = \partial s_i / \partial \theta_j$: how much each sample moves when
-a property changes. A fit follows it downhill to find the properties that
+$$
+J_{ij} = \frac{\partial s_i}{\partial \theta_j},
+$$
+
+where $s_i$ is the $i$-th sample of the signal, in units of $M_0$, and $\theta_j$ the
+$j$-th tissue property, in its own unit (ms for $T_1$ and $T_2$, Hz for $B_0$).
+Each entry is how much a sample moves when a property changes. A fit follows it downhill to find the properties that
 explain a measurement, and the Cramér-Rao bound is built from it ({func}`~blochsim.optim.crlb`).
 The derivative with respect to $p$ tells a design how to change the flip angles
 or timings to lower a cost.
@@ -33,60 +30,7 @@ backpropagation in a neural network. Finite differences are not used. They
 need one extra simulation per parameter, and their accuracy depends on a step
 that has to be chosen.
 
-## Capabilities
-
-::::{container} capabilities
-
-- **Returns the signal and its Jacobian with respect to the tissue properties you name, for every voxel at once.**
-
-  :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.jacobian`. Tests: *jacobian matches finite differences*; *signal matches undifferentiated call* (`test_jacobian_contract.py`).
-  :::
-- **Takes the same request as `diff=` in each functional form, returning `(signal, jacobian)` instead of the signal.**
-
-  :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.simulate`, {meth}`~blochsim.Simulator.jacobian`. Tests: *scalar derivative*; *multiple gradient* (`test_spgr_func.py`).
-  :::
-- **Collapses the parameter axis for a single name and keeps it, before the samples, for a sequence of names.**
-
-  :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.jacobian`. Test: *jacobian shapes* (`test_jacobian_contract.py`).
-  :::
-- **Refuses to differentiate a property the call did not give, and points to `backward()` for a sequence argument.**
-
-  :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.jacobian`. Test: *differentiating a property the call did not give says so* (`test_signal_model.py`).
-  :::
-- **Differentiates a cost back to flip angles, phases and event durations through a fused adjoint kernel.**
-
-  :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.simulate`. Tests: *a cost differentiates back to the sequence* (`test_signal_model.py`); *only duration flip and phase carry an event gradient* (`test_parameters.py`); *fused vjp matches the reference* (`test_vjp.py`).
-  :::
-- **Differentiates a cost that already contains a Jacobian, with both passes in the kernels.**
-
-  :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.jacobian` under {meth}`torch.Tensor.backward`. Tests: *forward over reverse matches the reference*; *the second pass reaches the kernels* (`test_vjp.py`).
-  :::
-- **Computes the Cramer-Rao bound from a Jacobian, counting the real and imaginary channels as separate measurements.**
-
-  :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.optim.crlb`. Tests: *the bound is the variance a fit actually reaches*; *a complex signal counts both channels*; *parameters no sequence can tell apart are refused* (`test_design.py`).
-  :::
-- **Minimizes a precision cost over bounded sequence parameters.**
-
-  :::{dropdown} Show code and tests
-  Code: {class}`~blochsim.optim.SequenceDesign`, {class}`~blochsim.optim.Bounded`. Tests: *a design lowers the cost it was given*; *the limits hold at every step* (`test_design.py`).
-  :::
-
-::::
-
-## Division of responsibility
-
-- **Derivatives beyond the second order.** A third is refused rather than returned incomplete (*a third derivative is refused*, `test_vjp.py`).
-- **Forward mode with respect to sequence parameters** through {meth}`~blochsim.Simulator.jacobian`, and reverse mode through NumPy or CuPy inputs: a gradient belongs to a torch tensor (*reverse mode still needs torch*, `test_array_backends.py`).
-- **A full Jacobian with respect to the sequence.** Each reverse-mode pass gives the gradient of one scalar cost.
-
-## Method
+## Forward and reverse mode
 
 ```{figure} /generated/figures/derivative_cost.png
 :width: 100%
@@ -120,18 +64,29 @@ engine reads which inputs require a gradient and selects the adjoint kernel.
 
 ### Precision and the Fisher information
 
-For independent Gaussian noise of variance $\sigma^2$ on the real and imaginary
-channels, the Fisher information is
-$F = \operatorname{Re}(J^\mathsf{H} J) / \sigma^2$, with $J$ the Jacobian of
-the signal, and {func}`~blochsim.optim.crlb` returns the diagonal of
-$F^{-1}$. A design that minimizes a bound therefore differentiates a Jacobian
+For independent Gaussian noise on the real and imaginary channels, the Fisher
+information is
+
+$$
+F = \frac{\operatorname{Re}(J^\mathsf{H} J)}{\sigma^2},
+$$
+
+where $J$ is the Jacobian of the signal, $J^\mathsf{H}$ its conjugate transpose
+and $\sigma^2$ the noise variance of each channel, in the squared unit of the
+signal. {func}`~blochsim.optim.crlb` returns the diagonal of $F^{-1}$. A design that minimizes a bound therefore differentiates a Jacobian
 with respect to the sequence: forward mode inside reverse mode, both in the
 kernels.
 
-## Examples
+```{note}
+API: {meth}`~blochsim.Simulator.jacobian`, {func}`~blochsim.optim.crlb`.
+```
+
+```{tip}
+Gallery:
 
 - {doc}`../generated/autoexamples/01-framework/01-first-simulation`: a Jacobian from a functional form.
 - {doc}`../generated/autoexamples/02-parameter-inference/04-perk`: a reported uncertainty against the Cramer-Rao bound.
 - {doc}`../generated/autoexamples/03-sequence-optimization/01-echo-train-design`: reverse mode on a refocusing train.
 - {doc}`../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion`: the Jacobian inside a model-based reconstruction.
 - {doc}`../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry`: a schedule designed for Cramer-Rao precision.
+```

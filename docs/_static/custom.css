@@ -47,6 +47,8 @@ div.highlight-text .copybtn {
 }
 .bd-article td p,
 .bd-article th p,
+.bd-article figcaption p,
+.bd-article .caption-text,
 .bd-article .admonition-title {
   text-align: left;
 }

@@ -1,13 +1,5 @@
 # Sequence design
 
-```{admonition} TL;DR
-:class: tldr
-
-- A design is a simulator with the tissue fixed on it, a cost you write as a function of the protocol parameters, and those parameters with their limits.
-- {class}`~blochsim.optim.SequenceDesign` minimizes the cost by gradient descent; the gradient is reverse-mode autograd through the simulator.
-- A precision design minimizes a Cramér-Rao bound; an image-quality design minimizes a property of the signal itself.
-```
-
 Protocol parameters, such as flip angles, repetition times or echo train
 lengths, are chosen by minimizing a cost computed from what the sequence records.
 
@@ -20,60 +12,22 @@ optimization: write a cost that is low for a good protocol, differentiate it
 with respect to the parameters ({doc}`derivatives`), and descend.
 
 What *useful* means is the cost. For quantitative mapping it is precision. The
-Cramér-Rao bound $\operatorname{var}(\hat\theta_j) \ge [F^{-1}]_{jj}$ is
-the lowest variance any unbiased estimator of $\theta_j$ can reach with this
-protocol, where $F$ is the Fisher information of the signal. A protocol that
+Cramér-Rao bound
+
+$$
+\operatorname{var}(\hat\theta_j) \ge [F^{-1}]_{jj}
+$$
+
+is the lowest variance any unbiased estimator $\hat\theta_j$ of the tissue
+property $\theta_j$ can reach with this protocol, where $F$ is the Fisher
+information of the signal ({doc}`derivatives`). A protocol that
 minimizes the bound makes the parameters least sensitive to noise. For image
 quality it is a property of the signal itself, such as the width of the point
 spread function of an echo train. Either way the cost is a function of the
 simulated signal, so a design needs no more than a simulator and the limits
 the parameters must respect.
 
-## Capabilities
-
-::::{container} capabilities
-
-- **Minimizes a cost over named protocol parameters, each passed to the cost by keyword.**
-
-  :::{dropdown} Show code and tests
-  Code: {class}`~blochsim.optim.SequenceDesign`. Tests: *a design lowers the cost it was given*; *several parameters are designed together* (`test_design.py`).
-  :::
-- **Keeps each parameter strictly between its limits at every step.**
-
-  :::{dropdown} Show code and tests
-  Code: {class}`~blochsim.optim.Bounded`. Test: *the limits hold at every step* (`test_design.py`).
-  :::
-- **Computes the Cramér-Rao bound from a signal Jacobian, and refuses parameters the sequence cannot separate.**
-
-  :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.optim.crlb`. Tests: *the bound is the variance a fit actually reaches*; *parameters no sequence can tell apart are refused* (`test_design.py`).
-  :::
-- **Designs one train per shot in a single batched simulation.**
-
-  :::{dropdown} Show code and tests
-  Code: {class}`~blochsim.optim.SequenceDesign`, {class}`~blochsim.optim.Bounded`. Test: *a batch of trains is designed in one simulation* (`test_design.py`).
-  :::
-- **Reuses the event structure across the calls of a design loop, rebuilding only the values that change.**
-
-  :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.simulate`. Tests: *a resolved simulator answers what the plain one does* (`test_binding.py`); *an image quality design fits in its budget* (`test_design.py`).
-  :::
-- **Returns the cost at every step, and stops early when a callback returns `True`.**
-
-  :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.optim.SequenceDesign.minimize`. Test: *a callback can stop early* (`test_design.py`).
-  :::
-
-::::
-
-## Division of responsibility
-
-- **Hardware and safety limits** other than box limits on a parameter: gradient, PNS and SAR constraints enter as penalty terms you write, or are checked by sequence design tools such as pypulseqpp.
-- **Global optimization.** The optimizer descends from the starting values, and the result depends on them.
-- **Predefined costs** other than {func}`~blochsim.optim.crlb`. A blur, contrast or power term is a function you write.
-- **Writing the designed protocol** to a Pulseq file.
-
-## Method
+## Cost, limits and result
 
 ```{figure} /generated/figures/sequence_design.png
 :width: 100%
@@ -115,8 +69,14 @@ be written as a function of three control angles and designed over those.
 their limits, and `loss`, the cost at every step, from which convergence is
 read.
 
-## Examples
+```{note}
+API: {class}`~blochsim.optim.SequenceDesign`, {class}`~blochsim.optim.Bounded`, {func}`~blochsim.optim.crlb`.
+```
+
+```{tip}
+Gallery:
 
 - {doc}`../generated/autoexamples/03-sequence-optimization/01-echo-train-design`: refocusing angles of a fast spin echo designed for sharpness, contrast and RF power, then a segmented 3D protocol.
 - {doc}`../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry`: a DESPOT protocol designed against the Cramér-Rao bound and checked by fitting a BrainWeb slice.
 - {doc}`../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design`: the samples of a slice-selective pulse designed through a Bloch simulation over a range of B1.
+```

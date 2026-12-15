@@ -1,13 +1,5 @@
 # Model-based reconstruction
 
-```{admonition} TL;DR
-:class: tldr
-
-- blochsim supplies the signal model of the forward operator; the encoding and the Gauss-Newton loop that inverts it come from bartorch or another library.
-- The linear route reconstructs coefficients in a temporal subspace; the nonlinear route solves for the parameter maps themselves.
-- Jacobian products cost one forward-mode or one reverse-mode pass, and the Jacobian is never formed.
-```
-
 Parameter maps are reconstructed directly from k-space, with the signal model
 inside the forward operator rather than fitted to images afterwards.
 
@@ -24,7 +16,7 @@ $$
 y = P\,\mathcal{F}\,C\,M(\theta),
 $$
 
-where $M$ is the signal model of the sequence, $C$ the coil sensitivities,
+where $y$ is the measured k-space, $\theta$ the parameter maps, $M$ the signal model of the sequence, $C$ the coil sensitivities,
 $\mathcal{F}$ the Fourier transform and $P$ the sampling of each contrast.
 The unknowns are the few maps rather than one image per contrast, so
 undersampling that makes each contrast ill-posed can leave the maps determined.
@@ -35,45 +27,7 @@ problem is linear. Otherwise $M$ is kept as it is and the problem is solved
 by Gauss-Newton: at each step $F(\theta)$ is linearized with the Jacobian of
 $M$, the damped linear problem is solved, and the maps are updated.
 
-## Capabilities
-
-::::{container} capabilities
-
-- **Wraps any simulator as an operator from parameter maps to contrast images, with a complex amplitude for proton density and receive phase.**
-
-  :::{dropdown} Show code and tests
-  Code: {class}`~blochsim.ModelOperator`. Tests: *the operator is the model*; *the amplitude costs no pass* (`test_operator.py`).
-  :::
-- **Applies the Jacobian and its adjoint without forming it.**
-
-  :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.ModelOperator.A_jvp`, {meth}`~blochsim.ModelOperator.A_vjp`. Tests: *the directional derivative is the jacobian contracted*; *the adjoint is the adjoint* (`test_operator.py`).
-  :::
-- **Keeps box bounds at every point it is evaluated at, by solving for a transformed variable, and imposes an equality constraint by writing the model on what is free.**
-
-  :::{dropdown} Show code and tests
-  Code: `ModelOperator(bounds=...)`. Tests: *a bound holds however far the variable goes* (`test_operator.py`); *an equality constraint is the model written on what is free* (`test_constraints.py`).
-  :::
-- **Hands the temporal basis to a subspace encoding operator, and reads maps from the coefficients it returns.**
-
-  :::{dropdown} Show code and tests
-  Code: {attr}`~blochsim.Subspace.basis_transposed`, {meth}`~blochsim.estimators.DictionaryMatcher.from_coefficients`. Tests: *the basis goes out in the layout the encoding reads*; *one mapping supplies the basis and reads what comes back* (`test_subspace_route.py`).
-  :::
-- **Converts to a deepinv physics, so deepinv's optimizers and priors apply to the composed chain.**
-
-  :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.ModelOperator.physics`. Tests: *it composes with a linear encoding operator*; *a deepinv optimizer drives the composed operator* (`test_deepinv.py`).
-  :::
-
-::::
-
-## Division of responsibility
-
-- **The encoding**: sampling, non-uniform FFT, coil sensitivities, density compensation. bartorch's operators, mri-nufft's and deepinv's `LinearPhysics` all compose with the model operator.
-- **The solver.** bartorch's `nlop.ModelOperator` turns the model operator into a BART nonlinear operator; `nlop.IRGNM` inverts it under an encoding, `apps.moba` from k-space and `apps.mobafit` voxel by voxel from images.
-- **Regularizers**, which enter through the linear solver of each Gauss-Newton step (`IRGNM(inner=...)`).
-
-## Method
+## Forward operator and routes
 
 ```{figure} /generated/figures/model_based_reconstruction.png
 :width: 100%
@@ -89,8 +43,14 @@ bartorch's `nlop.IRGNM`. Errors are the mean relative T2 error inside the phanto
 
 ### Forward operator
 
-The forward operator is the chain $F = P\,\mathcal{F}\,C\,M$ of sampling,
-Fourier encoding, coil sensitivities and the signal model. Only $M$ depends on
+The forward operator is the chain
+
+$$
+F = P\,\mathcal{F}\,C\,M
+$$
+
+of sampling $P$, Fourier encoding $\mathcal{F}$, coil sensitivities $C$ and the
+signal model $M$. Only $M$ depends on
 the sequence. {class}`~blochsim.ModelOperator` is $M$: maps in `(..., channels)`,
 images out in `(..., contrasts)`. The encoding receives the contrast axis at
 axis 1, as deepinv and mri-nufft lay it out.
@@ -118,7 +78,13 @@ is BART's iteratively regularized Gauss-Newton method. Composing through
 `physics()` instead lets deepinv differentiate the whole chain by autograd,
 which gives up these analytic products.
 
-## Examples
+```{note}
+API: {class}`~blochsim.ModelOperator`, {class}`~blochsim.Subspace`.
+```
+
+```{tip}
+Gallery:
 
 - {doc}`../generated/autoexamples/04-model-based-imaging/01-linear-subspace`: radial multi-echo T2 by gridding, per-echo CG, and a rank-3 subspace with mri-nufft.
 - {doc}`../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion`: the same data reconstructed by bartorch's Gauss-Newton method with the model inside the operator.
+```

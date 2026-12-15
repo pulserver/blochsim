@@ -1,13 +1,5 @@
 # Execution
 
-```{admonition} TL;DR
-:class: tldr
-
-- A small call runs where its tensors are; a large one is cut into chunks of voxels and spread over every GPU, where the GPU kernels are installed.
-- A card holds one chunk at a time, sized to its free memory, so a volume of any size runs; the answer comes back where the tensors are.
-- A simulator resolves its sequence structure on the first call and rebinds only the numbers on later calls.
-```
-
 The execution policy sets where a simulation, a dictionary match or a
 model-based reconstruction runs. Each simulator accepts scalar and tensor-valued inputs;
 tensor-valued inputs are simulated in parallel, over multiple CPU threads or on
@@ -25,71 +17,7 @@ copying tensors to a card, and a large one can exceed the card's memory. The
 execution policy chooses between the two from the size of the problem and
 the memory that is free, and cuts what does not fit into chunks.
 
-## Capabilities
-
-::::{container} capabilities
-
-- **Runs a call too small to repay a launch where its tensors are, and a call carrying a gradient through a simulator there too.**
-
-  :::{dropdown} Show code and tests
-  Code: `blochsim/_execution.py`. Tests: *work too small to repay a launch runs where its tensors are* (`test_execution.py`); *a gradient through a simulator runs where its tensors are* (`test_chunks.py`).
-  :::
-- **Runs the host kernels over a pool of `torch.get_num_threads()` threads, or `BLOCHSIM_NUM_THREADS`, with the same answer at any count.**
-
-  :::{dropdown} Show code and tests
-  Code: `blochsim/_threads.hpp`. Tests: *fused vjp matches the reference*; *fused vjp is bitwise deterministic* (`test_vjp.py`).
-  :::
-- **Cuts a larger call into chunks of voxels and deals them to every GPU, whether the tensors are on the host or on a card.**
-
-  :::{dropdown} Show code and tests
-  Code: `blochsim/_execution.py`. Tests: *work that fits is shared evenly between the cards*; *a volume larger than the card is cut into chunks* (`test_execution.py`); *a device resident volume is chunked on its card and stays there* (`test_offload.py`).
-  :::
-- **Sizes a chunk to the smallest card's free memory less a reserve, so the cards hold a bounded share of the volume at a time.**
-
-  :::{dropdown} Show code and tests
-  Code: `blochsim/_execution.py`. Tests: *the reserve is left alone* (`test_execution.py`); *the device footprint stays inside the budget*; *the adjoint footprint stays inside the budget* (`test_offload.py`).
-  :::
-- **Cuts every physics a voxel carries with it: transmit shims, slice profiles, per-voxel rotations, semisolid, exchanging and tabulated pools, diffusion and flow.**
-
-  :::{dropdown} Show code and tests
-  Code: `blochsim/sequence/_accelerators.py`. Tests: *a chunked pass matches the whole volume*; *tabulated pools chunk like the whole volume*; *a chunk holds whole voxels when a table is read*; *a rotation per voxel is cut with its voxels* (`test_chunks.py`).
-  :::
-- **Keeps a call on the host, with one warning naming the extra to install, where torch sees a card but the GPU kernels are not installed; `cuda_available()` says which.**
-
-  :::{dropdown} Show code and tests
-  Code: `blochsim/_execution.py`, {func}`~blochsim.cuda_available`. Tests: *without the gpu kernels work past the crossover stays on the host*; *the missing gpu kernels are warned of once*; *without the gpu kernels a host simulation past the crossover runs*; *cuda is available only where torch sees a card and the kernels load* (`test_execution.py`).
-  :::
-- **Runs on the host or on named devices whatever the size, under `execution="cpu"` or `execution="cuda:0"`.**
-
-  :::{dropdown} Show code and tests
-  Code: `blochsim/_execution.py`. Tests: *the host can be demanded whatever the size*; *a named device is used however small the work*; *a device resident call can be forced back to the host* (`test_execution.py`).
-  :::
-- **Returns the same signal, Jacobian and gradient on every route.**
-
-  :::{dropdown} Show code and tests
-  Code: `blochsim/_execution.py`. Tests: *every route gives the same answer* (`test_execution.py`); *a streamed real adjoint matches the cpu run* (`test_offload.py`).
-  :::
-- **Applies the same policy to dictionary matching, PERK and the model operator of a reconstruction.**
-
-  :::{dropdown} Show code and tests
-  Code: {class}`~blochsim.estimators.DictionaryMatcher`, {class}`~blochsim.estimators.PERK`, {class}`~blochsim.ModelOperator`. Tests: *a match is the same wherever it runs*; *a mapping is the same wherever it runs*; *a small budget really does split the volume* (`test_streaming.py`); *a policy changes where the work runs and nothing else* (`test_operator.py`).
-  :::
-- **Resolves the sequence structure once and rebinds the numbers on later calls (`resolve=True`, the default).**
-
-  :::{dropdown} Show code and tests
-  Code: {class}`~blochsim.Simulator`. Tests: *a resolved simulator stops packing*; *a resolved simulator answers what the plain one does*; *a layout the map cannot follow is refused* (`test_binding.py`).
-  :::
-
-::::
-
-## Division of responsibility
-
-- **More than 1024 states on a card.** A GPU launch holds one state order per thread of a block, so a simulation with more than 1024 orders, or a pooled one whose orders times pools pass 1024, is refused with the kernel's name. See {doc}`../developer-guide/internals/kernels`.
-- **Multi-node execution.** Several cards in one process are supported; several processes or machines are not.
-- **Thresholds measured on your machine.** The work below which a call runs where it is is a fixed constant, not measured where it runs.
-- **Memory you keep elsewhere.** The free memory a card reports is what a chunk is sized against; memory another process claims after the call starts is not.
-
-## Method
+## Execution policy
 
 ```{figure} /generated/figures/execution_policy.png
 :width: 100%
@@ -126,11 +54,16 @@ The first call walks the layout and packs the event stream. Later calls
 rebuild only the durations, flip angles, phases and sample times, from an
 affine map of the arguments; where that map does not hold, the simulator packs
 every call instead. A rebound call agrees with a fresh packing to float32
-round-off, since the same product is formed in a different order. Related: {doc}`signal-model`,
-{doc}`../developer-guide/internals/kernels`.
+round-off, since the same product is formed in a different order.
 
-## Examples
+```{note}
+API: {func}`~blochsim.cuda_available`, the `execution=` argument of {meth}`~blochsim.Simulator.simulate`.
+```
+
+```{tip}
+Gallery:
 
 - {doc}`../generated/autoexamples/01-framework/01-first-simulation`: a simulation forced onto the host.
 - {doc}`../generated/autoexamples/02-parameter-inference/01-dictionary-matching`: a dictionary match under `execution="auto"`.
 - {doc}`../generated/autoexamples/03-sequence-optimization/01-echo-train-design`: a design loop over a resolved structure.
+```
