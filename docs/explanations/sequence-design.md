@@ -87,7 +87,7 @@ be written as a function of three control angles and designed over those.
 their limits, and `loss`, the cost at every step, from which convergence is
 read.
 
-This closes the chain: a signal model defines the fast spin echo, the EPG computes it, a description reads it from a file, derivatives and execution make it fast to differentiate over a volume, estimation and reconstruction invert it, and design chooses its parameters.
+The FSE has now been modelled, computed with its stimulated echoes, read from its file, differentiated, run over a volume, inverted into a $T_2$ map from images and from k-space, and its refocusing train designed. Every stage uses the same signal model.
 
 ```{note}
 API: {class}`~blochsim.optim.SequenceDesign`, {class}`~blochsim.optim.Bounded`, {func}`~blochsim.optim.crlb`.

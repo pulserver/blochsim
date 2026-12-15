@@ -73,7 +73,7 @@ affine map of the arguments; where that map does not hold, the simulator packs
 every call instead. A rebound call agrees with a fresh packing to float32
 round-off, since the same product is formed in a different order.
 
-With the echoes and their derivatives available for a whole volume, the measured echoes can be turned back into a $T_2$ map ({doc}`parameter-estimation`).
+The FSE, with $B_1$ and its derivatives, can now be simulated for a whole volume. Simulation runs from tissue to signal; a measurement runs the other way, from the echoes to a $T_2$ map ({doc}`parameter-estimation`).
 
 ```{note}
 API: {func}`~blochsim.cuda_available`, the `execution=` argument of {meth}`~blochsim.Simulator.simulate`.

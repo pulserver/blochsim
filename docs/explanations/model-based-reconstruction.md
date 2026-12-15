@@ -98,7 +98,7 @@ is BART's iteratively regularized Gauss-Newton method. Composing through
 `physics()` instead lets deepinv differentiate the whole chain by autograd,
 which gives up these analytic products.
 
-The precision of the $T_2$ map, from images or from k-space, depends on the refocusing angles and the echo spacing of the fast spin echo. The last page chooses them ({doc}`sequence-design`).
+The map is now limited by the noise and by how much each echo says about $T_2$ and $B_1$, which the protocol decides: the refocusing angles and the echo spacing. Choosing them is the last stage ({doc}`sequence-design`).
 
 ```{note}
 API: {class}`~blochsim.ModelOperator`, {class}`~blochsim.Subspace`.

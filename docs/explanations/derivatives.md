@@ -99,7 +99,7 @@ signal. {func}`~blochsim.optim.crlb` returns the diagonal of $F^{-1}$. A design 
 with respect to the sequence: forward mode inside reverse mode, both in the
 kernels.
 
-A Jacobian for one voxel is cheap; a brain holds hundreds of thousands of voxels, and a dictionary or a reconstruction simulates the fast spin echo for all of them at every step. How that work is spread over CPU threads and GPUs is the subject of {doc}`execution`.
+The Jacobian of one voxel takes one pass per tissue property. A $T_2$ map needs it, or the signal, for every voxel of a brain, and a dictionary or a reconstruction needs it at every step; one voxel at a time is too slow ({doc}`execution`).
 
 ```{note}
 API: {meth}`~blochsim.Simulator.jacobian`, {func}`~blochsim.optim.crlb`.

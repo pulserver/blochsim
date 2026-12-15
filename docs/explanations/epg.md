@@ -1,7 +1,7 @@
 # Extended phase graphs
 
-A signal model lists the events of a sequence; this page explains how the
-events act on the magnetization of a voxel. An extended phase graph (EPG) is a way of simulating the signal of a pulse
+The FSE of the previous page has a bright second echo that no exponential
+explains. This page builds the model that does. An extended phase graph (EPG) is a way of simulating the signal of a pulse
 sequence without tracking every spin. Instead of integrating the Bloch
 equations over a population of isochromats, it describes the voxel by a short
 list of numbers, the *configuration states*, and plays each event of the
@@ -294,7 +294,7 @@ precesses the states interval by interval and $T_2'$ is refused.
 The formalism follows Hennig[^1] and Weigel[^2], the second pools Malik et
 al.[^3]
 
-The fast spin echo of the previous page is this chain: one excitation, then for each echo a crusher, a refocusing pulse, a crusher and a readout. The phase graph above is its train. So far the chain came from a layout written in Python; the next page reads the same chain from a Pulseq file or a scanner stream ({doc}`description`).
+The EPG reproduces the real FSE train, stimulated echoes included, but only for a sequence written as a layout in Python. The scan that runs on the scanner is a Pulseq file, with its own timings and pulse shapes; restating it by hand invites mismatch. The next page reads the file itself ({doc}`description`).
 
 ```{note}
 API: {class}`~blochsim.Simulator` (`states`), {class}`~blochsim.sequence.TissueProperties`.

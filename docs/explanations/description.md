@@ -75,7 +75,7 @@ Timestamps count from the start of the repetition read, not of the scan, so a
 description does not depend on where in the file it was taken. The repetition
 lasts the sum of its block durations.
 
-Whether from a layout or a file, the simulator now returns the echoes of the fast spin echo. Fitting $T_2$ to those echoes, or choosing the refocusing angles, needs more than the echoes: it needs how they change with $T_2$ and with the angles ({doc}`derivatives`).
+The simulator now returns the echoes of the scan that actually ran. Echoes alone do not give $T_2$, nor say which refocusing angles would measure it best: both need to know how the echoes change when $T_2$ or the angles change ({doc}`derivatives`).
 
 ```{note}
 API: {meth}`~blochsim.Simulator.from_pulseq`, {meth}`~blochsim.Simulator.from_description`.

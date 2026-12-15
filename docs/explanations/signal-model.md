@@ -1,9 +1,64 @@
 # Signal model
 
-These pages follow one sequence, a fast spin echo, from its signal to its
-derivatives, its parameter maps and its design. Given a sequence and a tissue,
-blochsim returns the signal and its derivatives. A sequence is written once, as a signal model; the shipped
-simulators use only the public API a new model uses.
+## Simulation in a nutshell
+
+blochsim turns a pulse sequence and a tissue into the signal the scanner would
+record, together with its derivatives. These pages follow one acquisition
+through every stage:
+
+1. a **signal model** states the sequence;
+2. the **extended phase graph** computes its signal;
+3. a **sequence description** reads the same sequence from a file;
+4. **derivatives** say how the signal changes with tissue and protocol;
+5. an **execution policy** runs all of it over a whole volume;
+6. **parameter estimation** inverts the signal into maps;
+7. **model-based reconstruction** does so from undersampled k-space;
+8. **sequence design** chooses the protocol.
+
+Each stage ends with what it cannot do yet, and that limit is where the next
+one starts.
+
+## A non-ideal fast spin echo
+
+The running example is a fast spin echo (FSE) of white matter
+($T_1 = 830$ ms, $T_2 = 80$ ms) at 7 T: a 90° excitation, then eight
+refocusing pulses of nominal 180° spaced by ESP = 10 ms, repeated every
+3 s. At 7 T the transmit field varies across the head, and in this voxel the
+pulses reach only 70 % of their nominal angle ($B_1 = 0.7$): the refocusing
+pulses are 126°, not 180°.
+
+With ideal refocusing, the $n$-th echo has a closed form,
+
+$$
+s_n = M_0\, e^{-n\,\mathrm{ESP}/T_2},
+$$
+
+where $M_0$ is the equilibrium magnetization (the unit of the signal), $n$ the
+echo number, ESP the echo spacing in ms and $T_2$ the transverse relaxation time
+in ms. The shipped simulator gives both cases:
+
+```python
+import torch
+from blochsim.simulators import FSESimulator
+
+fse = FSESimulator(ESP=10.0, TR=3000.0)  # ms
+flip = torch.full((8,), 180.0)  # degrees
+ideal = fse.simulate(flip=flip, T1=830.0, T2=80.0)
+real = fse.simulate(flip=flip, T1=830.0, T2=80.0, B1=0.7)
+```
+
+```text
+|ideal|: 0.856 0.756 0.667 0.589 0.519 0.458 0.404 0.357
+|real| : 0.608 0.673 0.522 0.500 0.441 0.391 0.346 0.321
+```
+
+- The ideal train is the closed form, scaled by about 3 % by the incomplete
+  $T_1$ recovery over the 3 s repetition.
+- The real train is not a decaying exponential: the second echo is brighter
+  than the first. Pulses below 180° split the magnetization into pathways that
+  are refocused at later echoes, the stimulated echoes.
+- Fitting $e^{-n\,\mathrm{ESP}/T_2}$ to the real train therefore returns a wrong
+  $T_2$. A model of the scan has to carry those pathways.
 
 ## Sequences, tissues and signals
 
@@ -35,31 +90,6 @@ file or a scanner stream carries pulses, readouts and timing but no gradients.
 The handlers supply what the file leaves out: whether a readout is followed by
 a spoiler, a rewinder or nothing. The same handlers therefore play a layout
 written in Python and a description read from elsewhere.
-
-## Worked example: a fast spin echo
-
-The running example of these pages is a fast spin echo (FSE) in white matter:
-a 90° excitation, then a train of refocusing pulses spaced by the echo spacing
-ESP, with one echo midway between consecutive pulses. With ideal 180° refocusing
-and crushers around each pulse, the $n$-th echo is
-
-$$
-s_n = M_0\, e^{-n\,\mathrm{ESP}/T_2},
-$$
-
-where $M_0$ is the equilibrium magnetization (the unit of the signal), $n$ the
-echo number, ESP the echo spacing in ms and $T_2$ the transverse relaxation time
-in ms. For ESP = 10 ms and $T_2 = 80$ ms the first three echoes are 0.882, 0.779
-and 0.687.
-
-As a signal model, the FSE is three handlers and a layout. The excitation
-handler plays the 90° pulse; the refocusing handler plays each refocusing pulse
-between its crushers; the readout handler records the echo. The layout lists the
-excitation, then for each echo a refocusing pulse and a readout. The simulator
-plays these events on the state of the voxel and returns one sample per echo,
-which matches $s_n$ in magnitude to float32 round-off. With refocusing angles
-below 180°, stimulated echoes add to each sample and no closed form remains;
-the next page shows how the simulator computes them.
 
 ## Conventions
 
@@ -101,6 +131,13 @@ families.
 returns the operators of one repetition, built through `self.operators`, in
 seconds and radians. The first call builds the description; later calls
 rebind the numbers onto it.
+
+For the FSE, the excitation handler plays the 90° pulse, the refocusing handler
+plays each refocusing pulse between its crushers, and the readout handler
+records the echo. The layout lists the excitation, then for each echo a
+refocusing pulse and a readout.
+
+A signal model states which events the FSE plays and in which order. It does not say what a 126° refocusing pulse does to the magnetization, which is what produces the bright second echo. The extended phase graph computes that ({doc}`epg`).
 
 ```{note}
 API: {class}`~blochsim.Simulator`, {func}`~blochsim.simulate`, {func}`~blochsim.sequence.combine_operators`.

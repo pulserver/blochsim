@@ -52,6 +52,11 @@ of $y$ on $d_1$. With more atoms the match is one matrix product per voxel;
 the property is read from the best-scoring row and is limited by the grid
 spacing.
 
+For the real FSE, the dictionary also spans $B_1$ as a nuisance parameter. A
+voxel at $B_1 = 0.7$ is then matched to an atom that carries the same
+stimulated echoes, so its $T_2$ is read correctly where an exponential fit is
+not.
+
 ## Estimator properties
 
 ```{figure} /generated/figures/parameter_estimation.png
@@ -86,7 +91,7 @@ amplitude it was trained at. It is read against {func}`~blochsim.optim.crlb`,
 the bound for an unbiased estimator. Grid methods raise
 `NotImplementedError` when asked for one.
 
-Each estimator here works on images, one per echo. When the echoes are undersampled, those images alias, and the $T_2$ map inherits the artifacts. The next page fits the map to the k-space directly ({doc}`model-based-reconstruction`).
+Every estimator here needs one image per echo. An FSE acquired fast leaves each echo undersampled, the echo images alias, and the $T_2$ map inherits the aliasing. The next page fits the map to the k-space instead ({doc}`model-based-reconstruction`).
 
 ```{note}
 API: {class}`~blochsim.estimators.DictionaryMatcher`, {class}`~blochsim.estimators.PERK`, {class}`~blochsim.estimators.LookupTable`.
