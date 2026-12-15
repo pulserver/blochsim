@@ -12,12 +12,7 @@ pre-commit install
 The install compiles the C++ kernels and needs a C++17 compiler and CMake. The
 CUDA toolkit is needed only to compile the GPU kernels; on Linux they are also
 compiled for the host, so they are tested without a card. A C++ edit needs the
-install again, and a failed compile leaves the previous extension importable:
-
-```bash
-pip install -e ".[dev]" ; echo "exit: $?"
-python -c "import blochsim._epg_cpu as k; print(k.__file__)"
-```
+install again.
 
 ## Repo structure
 
