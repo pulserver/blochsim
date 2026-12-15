@@ -146,7 +146,7 @@ plt.show()
 # less behind.
 #
 # AdcSample
-# -------
+# ---------
 #
 # The shipped readouts differ in what they play around the sample. In an
 # unbalanced steady-state train each repetition winds every configuration order
