@@ -6,6 +6,7 @@
 .. autoclass:: LookLockerSimulator
    :members:
    :show-inheritance:
+   :inherited-members: Module
    :special-members: __call__, __add__, __mul__, __matmul__
 
    
@@ -23,8 +24,17 @@
       ~LookLockerSimulator.from_pulseq
       ~LookLockerSimulator.jacobian
       ~LookLockerSimulator.layout
+      ~LookLockerSimulator.per_event
       ~LookLockerSimulator.played
       ~LookLockerSimulator.repetition_s
       ~LookLockerSimulator.simulate
+      ~LookLockerSimulator.tensors
+      ~LookLockerSimulator.with_contrast_axis
    
    
+
+
+..  _sphx_glr_backref_blochsim.simulators.LookLockerSimulator:
+
+.. minigallery:: blochsim.simulators.LookLockerSimulator
+   :add-heading:

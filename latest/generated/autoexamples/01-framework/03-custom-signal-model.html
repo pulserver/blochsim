@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=a20394c5" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=b3217075" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -69,8 +69,8 @@
     <link rel="icon" href="../../../_static/blochsim-mark.svg"/>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="4. Description-based simulation" href="04-description-based-simulation.html" />
-    <link rel="prev" title="2. Advanced physics" href="02-advanced-physics.html" />
+    <link rel="next" title="4. Closed-form signal model" href="04-closed-form-signal-model.html" />
+    <link rel="prev" title="2. Sequence operators" href="02-sequence-operators.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="latest" />
@@ -195,22 +195,18 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="../../../index.html">
-                    Homepage
+                    BlochSim
                 </a>
             </li>
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/style.html">Style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/terminology.html">Terminology</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/epg.html">Extended phase graphs: operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/description.html">Sequence description: reading rules</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/kernels.html">Kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/capabilities.html">Capabilities and limits</a></li>
 </ul>
 </details></li>
 </ul>
@@ -228,14 +224,19 @@
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="01-first-simulation.html">1. Your first simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="02-advanced-physics.html">2. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">3. Custom signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="04-description-based-simulation.html">4. Description-based simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="05-custom-operator.html">5. Custom operator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="07-custom-operator.html">7. Custom operator</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
@@ -243,6 +244,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
@@ -481,9 +483,9 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence">Sequence</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#handlers">Handlers</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#layout">Layout</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#class-attributes">Class attributes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fast-spin-echo">Fast spin echo</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#saturation-recovery">Saturation recovery</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#simulation">Simulation</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-description">Sequence description</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#derivatives">Derivatives</a></li>
@@ -507,110 +509,172 @@ to download the full example code or to run this example in your browser via Bin
 </div>
 <section class="sphx-glr-example-title" id="custom-signal-model">
 <span id="sphx-glr-generated-autoexamples-01-framework-03-custom-signal-model-py"></span><h1>3. Custom signal model<a class="headerlink" href="#custom-signal-model" title="Link to this heading">#</a></h1>
-<p>Lessons 1 and 2 used shipped simulators. This lesson implements a new one,
-saturation recovery, by subclassing <a class="reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a>. The
-resulting class supports the same features as a shipped simulator: batched
-tissue inputs, derivatives with respect to tissue and sequence parameters, and
-the additional physics of lesson 2.</p>
+<p>Lesson 2 simulated a spin echo from operators through a minimal
+<a class="reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a>. A shipped simulator is the same kind of class,
+with a few class attributes that state its tissue, its sequence family and
+how it repeats. In this lesson you write two in that form: the fast spin echo
+of lesson 1, checked against <a class="reference internal" href="../../blochsim.simulators.FSESimulator.html#blochsim.simulators.FSESimulator" title="blochsim.simulators.FSESimulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">FSESimulator</span></code></a>, and
+a saturation recovery, checked against its closed form.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
-<li><p>Define the handlers, which map each kind of event to an operator.</p></li>
-<li><p>Define the layout, the ordered events of one repetition.</p></li>
-<li><p>Validate the model against its closed-form solution.</p></li>
-<li><p>Inspect the generated sequence description.</p></li>
-<li><p>Differentiate with respect to tissue and sequence parameters.</p></li>
+<li><p>Declare the tissue properties, the operator preset, the configuration states
+and the playings of a simulator as class attributes.</p></li>
+<li><p>Write a layout of timed events from the sequence parameters, in ms and
+degrees, converted to SI units.</p></li>
+<li><p>Set the repetition time with <code class="docutils literal notranslate"><span class="pre">repetition_s</span></code>, and hold a property fixed.</p></li>
+<li><p>Inspect the generated description, and differentiate with respect to tissue
+and sequence parameters.</p></li>
 </ul>
-<p>Previous: <a class="reference internal" href="02-advanced-physics.html"><span class="doc">2. Advanced physics</span></a>. Next:
-<a class="reference internal" href="04-description-based-simulation.html"><span class="doc">4. Description-based simulation</span></a>, where the events are read from a Pulseq
-file or a scanner instead of the layout.</p>
+<p>Previous: <a class="reference internal" href="02-sequence-operators.html"><span class="doc">2. Sequence operators</span></a>. Next: <a class="reference internal" href="04-closed-form-signal-model.html"><span class="doc">4. Closed-form signal model</span></a>,
+where the signal comes from a formula instead of a layout.</p>
 <div class="colab-button">
             <a href="https://colab.research.google.com/github/pulserver/blochsim/blob/gh-pages/latest/notebooks/generated/autoexamples/01-framework/03-custom-signal-model.ipynb" target="_blank">
                 <img src="https://colab.research.google.com/assets/colab-badge.svg"
                 alt="Open In Colab"/>
             </a>
         </div>
-        <section id="sequence">
-<h2>Sequence<a class="headerlink" href="#sequence" title="Link to this heading">#</a></h2>
-<p>Each block of the sequence is a 90-degree pulse followed by a spoiler, which
-nulls the magnetization; a saturation time TS of free recovery; and a
-low-flip-angle spoiled readout. Over a set of saturation times the signal is</p>
-<div class="math notranslate nohighlight">
-\[S(T_S) = M_0 \sin\alpha \, \left(1 - e^{-T_S/T_1}\right).\]</div>
-<p>which serves as the reference for the simulation.</p>
+        <section id="class-attributes">
+<h2>Class attributes<a class="headerlink" href="#class-attributes" title="Link to this heading">#</a></h2>
+<p>A simulator states its physics as class attributes:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">properties</span></code>: the tissue properties a call takes, each mapped to its
+field of <a class="reference internal" href="../../blochsim.sequence.TissueProperties.html#blochsim.sequence.TissueProperties" title="blochsim.sequence.TissueProperties"><code class="xref py py-class docutils literal notranslate"><span class="pre">TissueProperties</span></code></a> (<code class="docutils literal notranslate"><span class="pre">&quot;T1&quot;:</span> <span class="pre">&quot;t1_ms&quot;</span></code>).
+Properties of lesson 5 that are not listed, such as <code class="docutils literal notranslate"><span class="pre">B0</span></code>, are still
+accepted.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fixed</span></code>: fields held at one value, for a property the sequence is not
+sensitive to.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">operators</span></code>: the preset of lesson 2 that plays each kind of event.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">states</span></code>: the configuration states kept; <code class="docutils literal notranslate"><span class="pre">None</span></code> sizes them from the
+sequence.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">repetitions</span></code>: how many times the layout is played before the signal is
+recorded from the last playing.</p></li>
+</ul>
+<p>The sequence parameters are the keyword arguments of <code class="docutils literal notranslate"><span class="pre">layout</span></code>, in the units
+a user writes (ms, degrees); the layout converts them to the SI units of the
+operators.</p>
 </section>
-<section id="handlers">
-<h2>Handlers<a class="headerlink" href="#handlers" title="Link to this heading">#</a></h2>
-<p>A sequence consists of RF, ADC and wait events. The <em>handlers</em> define the
-operator that plays each kind of event. They are class attributes of the
-simulator, one per kind:
-<code class="docutils literal notranslate"><span class="pre">excitation</span></code>, <code class="docutils literal notranslate"><span class="pre">refocusing</span></code>, <code class="docutils literal notranslate"><span class="pre">inversion</span></code>, <code class="docutils literal notranslate"><span class="pre">saturation</span></code>, <code class="docutils literal notranslate"><span class="pre">readout</span></code>
-and <code class="docutils literal notranslate"><span class="pre">delay</span></code> (free precession with no RF and no ADC). Unset handlers keep
-their defaults.</p>
-<p>Saturation recovery uses four. The saturation handler is a 90-degree pulse
-composed with a spoiler through <code class="docutils literal notranslate"><span class="pre">&#64;</span></code>. The readout is
-<a class="reference internal" href="../../blochsim.SPGRReadout.html#blochsim.SPGRReadout" title="blochsim.SPGRReadout"><code class="xref py py-func docutils literal notranslate"><span class="pre">SPGRReadout()</span></code></a>, a sample followed by ideal transverse
-spoiling:</p>
+<section id="fast-spin-echo">
+<h2>Fast spin echo<a class="headerlink" href="#fast-spin-echo" title="Link to this heading">#</a></h2>
+<p>A fast spin echo (FSE) is a 90-degree excitation, then one refocusing pulse
+per echo, spaced ESP, with each echo midway between two pulses. Its readouts
+sample at the echo and play no gradient, and its refocusing pulses are
+crushed: the <code class="docutils literal notranslate"><span class="pre">REFOCUSED_OPERATORS</span></code> preset. The pulses are placed at the
+times they are timed from, <code class="docutils literal notranslate"><span class="pre">(offset_s,</span> <span class="pre">operator)</span></code>, so the echoes fall at
+multiples of ESP whatever each operator’s duration.</p>
+<p>A scanner repeats the train every TR. The first playing starts from
+equilibrium; the second starts from what the first left after the TR
+recovered it. <code class="docutils literal notranslate"><span class="pre">repetitions</span> <span class="pre">=</span> <span class="pre">2</span></code> plays the train twice, and <code class="docutils literal notranslate"><span class="pre">repetition_s</span></code>
+returns the TR in seconds, so the recovery is TR long rather than the span of
+the train. <code class="docutils literal notranslate"><span class="pre">per_event</span></code> turns a scalar phase into one per pulse:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="w">
 </span><span class="w">
-</span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-function reference internal" href="../../blochsim.Delay.html#blochsim.Delay" title="blochsim.Delay"><span class="n">Delay</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-function reference internal" href="../../blochsim.Excitation.html#blochsim.Excitation" title="blochsim.Excitation"><span class="n">Excitation</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-function reference internal" href="../../blochsim.SPGRReadout.html#blochsim.SPGRReadout" title="blochsim.SPGRReadout"><span class="n">SPGRReadout</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-function reference internal" href="../../blochsim.Spoil.html#blochsim.Spoil" title="blochsim.Spoil"><span class="n">Spoil</span></a><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><span class="n">Simulator</span></a><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">REFOCUSED_OPERATORS</span><span class="w">
 </span><span class="w">
 </span><span class="w">
-</span><span class="k">def</span><span class="w"> </span><span class="nf">Saturate</span><span class="p">(</span><span class="n">flip_rad</span><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">torch</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">phase_rad</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span><span class="p">:</span><span class="w">
-</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;A 90-degree pulse, then a spoiler.&quot;&quot;&quot;</span><span class="w">
-</span>    <span class="k">return</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-function reference internal" href="../../blochsim.Excitation.html#blochsim.Excitation" title="blochsim.Excitation"><span class="n">Excitation</span></a><span class="p">(</span><span class="n">flip_rad</span><span class="p">,</span> <span class="n">phase_rad</span><span class="p">)</span> <span class="o">&#64;</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-function reference internal" href="../../blochsim.Spoil.html#blochsim.Spoil" title="blochsim.Spoil"><span class="n">Spoil</span></a><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="k">class</span><span class="w"> </span><a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><span class="nc">FastSpinEcho</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><span class="n">Simulator</span></a><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;</span><span class="s2">T1</span><span class="s2">&quot;</span><span class="p">:</span> <span class="s2">&quot;</span><span class="s2">t1_ms</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">T2</span><span class="s2">&quot;</span><span class="p">:</span> <span class="s2">&quot;</span><span class="s2">t2_ms</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">M0</span><span class="s2">&quot;</span><span class="p">:</span> <span class="s2">&quot;</span><span class="s2">m0</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">B1</span><span class="s2">&quot;</span><span class="p">:</span> <span class="s2">&quot;</span><span class="s2">b1</span><span class="s2">&quot;</span><span class="p">}</span><span class="w">
+</span>    <span class="n">operators</span> <span class="o">=</span> <span class="n">REFOCUSED_OPERATORS</span><span class="w">
+</span>    <span class="n">states</span> <span class="o">=</span> <span class="mi">10</span><span class="w">
+</span>    <span class="n">repetitions</span> <span class="o">=</span> <span class="mi">2</span><span class="w">
+</span><span class="w">
+</span>    <span class="k">def</span><span class="w"> </span><span class="nf">layout</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">flip</span><span class="p">,</span> <span class="n">ESP</span><span class="p">,</span> <span class="n">phases</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">exc_flip</span><span class="o">=</span><span class="mf">90.0</span><span class="p">,</span> <span class="n">exc_phase</span><span class="o">=</span><span class="mf">90.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">1e6</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>        <span class="n">angles</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.deg2rad.html#torch.deg2rad" title="torch.deg2rad"><span class="n">torch</span><span class="o">.</span><span class="n">deg2rad</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.atleast_1d.html#torch.atleast_1d" title="torch.atleast_1d"><span class="n">torch</span><span class="o">.</span><span class="n">atleast_1d</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.as_tensor.html#torch.as_tensor" title="torch.as_tensor"><span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span></a><span class="p">(</span><span class="n">flip</span><span class="p">)</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span>        <span class="n">turns</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.deg2rad.html#torch.deg2rad" title="torch.deg2rad"><span class="n">torch</span><span class="o">.</span><span class="n">deg2rad</span></a><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">per_event</span><span class="p">(</span><span class="n">phases</span><span class="p">,</span> <span class="n">angles</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span>        <span class="n">spacing_s</span> <span class="o">=</span> <span class="n">ESP</span> <span class="o">*</span> <span class="mf">1e-3</span><span class="w">
+</span>        <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="w">
+</span>            <span class="p">(</span><span class="w">
+</span>                <span class="mf">0.0</span><span class="p">,</span><span class="w">
+</span>                <span class="bp">self</span><span class="o">.</span><span class="n">operators</span><span class="o">.</span><span class="n">excitation</span><span class="p">(</span><span class="w">
+</span>                    <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">torch</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">/</span> <span class="mf">180.0</span> <span class="o">*</span> <span class="n">exc_flip</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">torch</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">/</span> <span class="mf">180.0</span> <span class="o">*</span> <span class="n">exc_phase</span><span class="w">
+</span>                <span class="p">)</span><span class="p">,</span><span class="w">
+</span>            <span class="p">)</span><span class="w">
+</span>        <span class="p">]</span><span class="w">
+</span>        <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">angles</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>            <span class="n">echo_s</span> <span class="o">=</span> <span class="p">(</span><span class="n">index</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">spacing_s</span><span class="w">
+</span>            <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="w">
+</span>                <span class="p">(</span><span class="w">
+</span>                    <span class="n">echo_s</span> <span class="o">-</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">spacing_s</span><span class="p">,</span><span class="w">
+</span>                    <span class="bp">self</span><span class="o">.</span><span class="n">operators</span><span class="o">.</span><span class="n">refocusing</span><span class="p">(</span><span class="n">angles</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="p">,</span> <span class="n">turns</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>                <span class="p">)</span><span class="w">
+</span>            <span class="p">)</span><span class="w">
+</span>            <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="p">(</span><span class="n">echo_s</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">operators</span><span class="o">.</span><span class="n">readout</span><span class="p">(</span><span class="n">turns</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="p">)</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span>        <span class="k">return</span> <span class="n">parts</span><span class="w">
+</span><span class="w">
+</span>    <span class="k">def</span><span class="w"> </span><span class="nf">repetition_s</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">played_s</span><span class="p">,</span> <span class="o">*</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">protocol</span></a><span class="p">)</span><span class="p">:</span><span class="w">
+</span>        <span class="k">return</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">protocol</span></a><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">TR</span><span class="s2">&quot;</span><span class="p">,</span> <span class="mf">1e6</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1e-3</span><span class="w">
+</span></pre></div></div>
+<p>This is the layout of <a class="reference internal" href="../../blochsim.simulators.FSESimulator.html#blochsim.simulators.FSESimulator" title="blochsim.simulators.FSESimulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">FSESimulator</span></code></a>, which also
+stacks trains of several TRs. Compare the two at B1 = 0.7, where the
+refocusing pulses are 126 degrees:</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">simulators</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.simulators.FSESimulator.html#blochsim.simulators.FSESimulator" title="blochsim.simulators.FSESimulator"><span class="n">FSESimulator</span></a><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">protocol</span></a> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.full.html#torch.full" title="torch.full"><span class="n">torch</span><span class="o">.</span><span class="n">full</span></a><span class="p">(</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="p">)</span><span class="p">,</span> <span class="mf">180.0</span><span class="p">)</span><span class="p">,</span> <span class="n">ESP</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">3000.0</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T2</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.tensor.html#torch.tensor" title="torch.tensor"><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span></a><span class="p">(</span><span class="p">[</span><span class="mf">80.0</span><span class="p">,</span> <span class="mf">110.0</span><span class="p">,</span> <span class="mf">2000.0</span><span class="p">]</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">ours</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><span class="n">FastSpinEcho</span></a><span class="p">(</span><span class="o">*</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">protocol</span></a><span class="p">)</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T2</span></a><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T2</span></a><span class="p">,</span> <span class="n">B1</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">shipped</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.simulators.FSESimulator.html#blochsim.simulators.FSESimulator" title="blochsim.simulators.FSESimulator"><span class="n">FSESimulator</span></a><span class="p">(</span><span class="o">*</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">protocol</span></a><span class="p">)</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T2</span></a><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T2</span></a><span class="p">,</span> <span class="n">B1</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">largest difference: </span><span class="si">{</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">ours</span></a><span class="w"> </span><span class="o">-</span><span class="w"> </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">shipped</span></a><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="p">)</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>largest difference: 0.0e+00
+</pre></div>
+</div>
+<p>Played once (<code class="docutils literal notranslate"><span class="pre">repetitions=1</span></code>), the train starts from full magnetization
+instead of what a 3 s TR recovers to, and every echo is a few percent too
+bright. The shorter the TR against T1, the larger the error:</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">once</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><span class="n">FastSpinEcho</span></a><span class="p">(</span><span class="o">*</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">protocol</span></a><span class="p">,</span> <span class="n">repetitions</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T2</span></a><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T2</span></a><span class="p">,</span> <span class="n">B1</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<img src="../../../_images/sphx_glr_03-custom-signal-model_001.png" srcset="../../../_images/sphx_glr_03-custom-signal-model_001.png" alt="03 custom signal model" class = "sphx-glr-single-img"/></section>
+<section id="saturation-recovery">
+<h2>Saturation recovery<a class="headerlink" href="#saturation-recovery" title="Link to this heading">#</a></h2>
+<p>Each block of a saturation recovery is a 90-degree pulse followed by a
+spoiler, which nulls the magnetization; a saturation time TS of free
+recovery; and a low-flip-angle spoiled readout. Over a set of saturation
+times the signal is</p>
+<div class="math notranslate nohighlight">
+\[S(T_S) = M_0 \sin\alpha \, \left(1 - e^{-T_S/T_1}\right),\]</div>
+<p>which serves as the reference for the simulation.</p>
+<p>The readout spoils, so the preset is <code class="docutils literal notranslate"><span class="pre">SPOILED_OPERATORS</span></code>. The saturation
+pulse is played by the <code class="docutils literal notranslate"><span class="pre">preparation</span></code> handler, an excitation tagged as a
+preparation, then <a class="reference internal" href="../../blochsim.sequence.Spoil.html#blochsim.sequence.Spoil" title="blochsim.sequence.Spoil"><code class="xref py py-func docutils literal notranslate"><span class="pre">Spoil()</span></code></a>. Every block starts and
+ends with spoiling, so no transverse coherence survives between events: one
+configuration state is exact, and T2 never reaches the signal, so it is held
+fixed rather than asked for:</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">SPOILED_OPERATORS</span><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.Delay.html#blochsim.sequence.Delay" title="blochsim.sequence.Delay"><span class="n">Delay</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.Spoil.html#blochsim.sequence.Spoil" title="blochsim.sequence.Spoil"><span class="n">Spoil</span></a><span class="w">
 </span><span class="w">
 </span><span class="w">
 </span><span class="k">class</span><span class="w"> </span><a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><span class="nc">SaturationRecovery</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><span class="n">Simulator</span></a><span class="p">)</span><span class="p">:</span><span class="w">
-</span>    <span class="n">saturation</span> <span class="o">=</span> <span class="n">Saturate</span>  <span class="c1"># plays a saturation pulse</span><span class="w">
-</span>    <span class="n">excitation</span> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-function reference internal" href="../../blochsim.Excitation.html#blochsim.Excitation" title="blochsim.Excitation"><span class="n">Excitation</span></a>  <span class="c1"># plays an excitation pulse</span><span class="w">
-</span>    <span class="n">delay</span> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-function reference internal" href="../../blochsim.Delay.html#blochsim.Delay" title="blochsim.Delay"><span class="n">Delay</span></a>  <span class="c1"># plays a wait</span><span class="w">
-</span>    <span class="n">readout</span> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-function reference internal" href="../../blochsim.SPGRReadout.html#blochsim.SPGRReadout" title="blochsim.SPGRReadout"><span class="n">SPGRReadout</span></a>  <span class="c1"># plays a readout, then spoils</span><span class="w">
+</span>    <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;</span><span class="s2">T1</span><span class="s2">&quot;</span><span class="p">:</span> <span class="s2">&quot;</span><span class="s2">t1_ms</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">M0</span><span class="s2">&quot;</span><span class="p">:</span> <span class="s2">&quot;</span><span class="s2">m0</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">B1</span><span class="s2">&quot;</span><span class="p">:</span> <span class="s2">&quot;</span><span class="s2">b1</span><span class="s2">&quot;</span><span class="p">}</span><span class="w">
+</span>    <span class="n">fixed</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;</span><span class="s2">t2_ms</span><span class="s2">&quot;</span><span class="p">:</span> <span class="mf">100.0</span><span class="p">}</span><span class="w">
+</span>    <span class="n">operators</span> <span class="o">=</span> <span class="n">SPOILED_OPERATORS</span><span class="w">
 </span>    <span class="n">states</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
-</span></pre></div></div>
-<p>Since every block starts and ends with spoiling, no transverse coherence
-survives between blocks, and a single configuration state (<code class="docutils literal notranslate"><span class="pre">states</span> <span class="pre">=</span> <span class="pre">1</span></code>)
-is exact.</p>
-<p>The handlers also determine how an external description is simulated. A
-Pulseq file or a scanner stream specifies RF pulses, ADC windows and timing,
-but blochsim does not take gradients from it. When such a description is
-simulated (lesson 4), the handlers define the dephasing between events:
-spoiled, unbalanced or balanced.</p>
-</section>
-<section id="layout">
-<h2>Layout<a class="headerlink" href="#layout" title="Link to this heading">#</a></h2>
-<p>The <em>layout</em> returns the events of one repetition in playing order, built
-from the handlers through <code class="docutils literal notranslate"><span class="pre">self.operators</span></code>. It is the default sequence
-description, generated by the constructor from the sequence parameters.
-Timestamps are derived from the duration of each operator.</p>
-<p>The sequence parameters are the keyword arguments of <code class="docutils literal notranslate"><span class="pre">layout</span></code>: here the
-saturation times in milliseconds and the readout flip angle in degrees.
-Operators take SI units (seconds, radians).</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="k">class</span><span class="w"> </span><a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><span class="nc">SaturationRecovery</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><span class="n">SaturationRecovery</span></a><span class="p">)</span><span class="p">:</span><span class="w">
-</span>    <span class="k">def</span><span class="w"> </span><span class="nf">layout</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">TS</span><span class="p">,</span> <span class="n">flip</span><span class="p">)</span><span class="p">:</span><span class="w">
-</span>        <span class="n">angle</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">flip</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span>    <span class="k">def</span><span class="w"> </span><span class="nf">layout</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TS</span></a><span class="p">,</span> <span class="n">flip</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>        <span class="n">angle</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.deg2rad.html#torch.deg2rad" title="torch.deg2rad"><span class="n">torch</span><span class="o">.</span><span class="n">deg2rad</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.as_tensor.html#torch.as_tensor" title="torch.as_tensor"><span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span></a><span class="p">(</span><span class="n">flip</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span>        <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="w">
-</span>        <span class="k">for</span> <span class="n">wait</span> <span class="ow">in</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">TS</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1e-3</span><span class="p">:</span>  <span class="c1"># ms to s</span><span class="w">
-</span>            <span class="n">parts</span> <span class="o">+</span><span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">operators</span><span class="o">.</span><span class="n">saturation</span><span class="p">(</span><span class="p">)</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">operators</span><span class="o">.</span><span class="n">delay</span><span class="p">(</span><span class="n">wait</span><span class="p">)</span><span class="p">]</span><span class="w">
+</span>        <span class="k">for</span> <span class="n">wait_s</span> <span class="ow">in</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.as_tensor.html#torch.as_tensor" title="torch.as_tensor"><span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TS</span></a><span class="p">)</span> <span class="o">*</span> <span class="mf">1e-3</span><span class="p">:</span><span class="w">
+</span>            <span class="n">parts</span> <span class="o">+</span><span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">operators</span><span class="o">.</span><span class="n">preparation</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">torch</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.Spoil.html#blochsim.sequence.Spoil" title="blochsim.sequence.Spoil"><span class="n">Spoil</span></a><span class="p">(</span><span class="p">)</span><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.Delay.html#blochsim.sequence.Delay" title="blochsim.sequence.Delay"><span class="n">Delay</span></a><span class="p">(</span><span class="n">wait_s</span><span class="p">)</span><span class="p">]</span><span class="w">
 </span>            <span class="n">parts</span> <span class="o">+</span><span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">operators</span><span class="o">.</span><span class="n">excitation</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">operators</span><span class="o">.</span><span class="n">readout</span><span class="p">(</span><span class="p">)</span><span class="p">]</span><span class="w">
 </span>        <span class="k">return</span> <span class="n">parts</span><span class="w">
 </span></pre></div></div>
+<p>The bare operators play back to back, each starting where the previous
+ended, so the saturation time is the delay between the spoiler and the
+readout pulse.</p>
 </section>
 <section id="simulation">
 <h2>Simulation<a class="headerlink" href="#simulation" title="Link to this heading">#</a></h2>
-<p>The class is used like a shipped simulator:</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">TS</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">logspace</span><span class="p">(</span><span class="mf">1.3</span><span class="p">,</span> <span class="mf">3.7</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>  <span class="c1"># 20 ms to 5 s</span><span class="w">
-</span><span class="n">T1</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="p">[</span><span class="mf">830.0</span><span class="p">,</span> <span class="mf">1330.0</span><span class="p">,</span> <span class="mf">4000.0</span><span class="p">]</span><span class="p">)</span><span class="w">
+<p>The class is used like a shipped simulator, here at three T1 values:</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TS</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.logspace.html#torch.logspace" title="torch.logspace"><span class="n">torch</span><span class="o">.</span><span class="n">logspace</span></a><span class="p">(</span><span class="mf">1.3</span><span class="p">,</span> <span class="mf">3.7</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>  <span class="c1"># 20 ms to 5 s</span><span class="w">
+</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.tensor.html#torch.tensor" title="torch.tensor"><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span></a><span class="p">(</span><span class="p">[</span><span class="mf">830.0</span><span class="p">,</span> <span class="mf">1330.0</span><span class="p">,</span> <span class="mf">4000.0</span><span class="p">]</span><span class="p">)</span><span class="w">
 </span><span class="w">
-</span><span class="n">recovery</span> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><span class="n">SaturationRecovery</span></a><span class="p">(</span><span class="n">TS</span><span class="o">=</span><span class="n">TS</span><span class="p">,</span> <span class="n">flip</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span><span class="w">
-</span><span class="n">signal</span> <span class="o">=</span> <span class="n">recovery</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="n">T1</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="p">[</span><span class="mf">80.0</span><span class="p">,</span> <span class="mf">110.0</span><span class="p">,</span> <span class="mf">2000.0</span><span class="p">]</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><span class="n">recovery</span> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><span class="n">SaturationRecovery</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TS</span></a><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TS</span></a><span class="p">,</span> <span class="n">flip</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">signal</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-method reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator.simulate" title="blochsim.Simulator.simulate"><span class="n">recovery</span><span class="o">.</span><span class="n">simulate</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a><span class="p">)</span><span class="w">
 </span><span class="w">
-</span><span class="n">closed_form</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="mf">10.0</span><span class="p">)</span><span class="p">)</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="w">
-</span>    <span class="mi">1</span> <span class="o">-</span> <span class="n">torch</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">TS</span> <span class="o">/</span> <span class="n">T1</span><span class="p">[</span><span class="p">:</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">closed_form</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.sin.html#torch.sin" title="torch.sin"><span class="n">torch</span><span class="o">.</span><span class="n">sin</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.deg2rad.html#torch.deg2rad" title="torch.deg2rad"><span class="n">torch</span><span class="o">.</span><span class="n">deg2rad</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.tensor.html#torch.tensor" title="torch.tensor"><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span></a><span class="p">(</span><span class="mf">10.0</span><span class="p">)</span><span class="p">)</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="w">
+</span>    <span class="mi">1</span> <span class="o">-</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.exp.html#torch.exp" title="torch.exp"><span class="n">torch</span><span class="o">.</span><span class="n">exp</span></a><span class="p">(</span><span class="o">-</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TS</span></a> <span class="o">/</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a><span class="p">[</span><span class="p">:</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span><span class="p">)</span><span class="w">
 </span><span class="p">)</span><span class="w">
-</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">largest difference: </span><span class="si">{</span><span class="p">(</span><span class="n">signal</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">closed_form</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="p">)</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">largest difference: </span><span class="si">{</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">signal</span></a><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">closed_form</span></a><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="p">)</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_03-custom-signal-model_001.png" srcset="../../../_images/sphx_glr_03-custom-signal-model_001.png" alt="03 custom signal model" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>largest difference: 3.0e-08
+<img src="../../../_images/sphx_glr_03-custom-signal-model_002.png" srcset="../../../_images/sphx_glr_03-custom-signal-model_002.png" alt="03 custom signal model" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>largest difference: 3.0e-08
 </pre></div>
 </div>
 <p>The simulation matches the closed form to single precision. Since blochsim
@@ -618,55 +682,58 @@ evaluates the events individually, the agreement validates the layout.</p>
 </section>
 <section id="sequence-description">
 <h2>Sequence description<a class="headerlink" href="#sequence-description" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">describe</span></code> returns the events your layout produced, with their
-timestamps, as a <a class="reference internal" href="../../blochsim.SequenceDescription.html#blochsim.SequenceDescription" title="blochsim.SequenceDescription"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceDescription</span></code></a>; <code class="docutils literal notranslate"><span class="pre">plot</span></code> displays
+<p><code class="docutils literal notranslate"><span class="pre">describe</span></code> returns the events the layout produced, with their
+timestamps, as a <a class="reference internal" href="../../blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceDescription</span></code></a>; <code class="docutils literal notranslate"><span class="pre">plot</span></code> displays
 them. This is the first thing to inspect when a result is unexpected:</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.SequenceDescription.html#blochsim.SequenceDescription" title="blochsim.SequenceDescription"><span class="n">description</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-method reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator.describe" title="blochsim.Simulator.describe"><span class="n">recovery</span><span class="o">.</span><span class="n">describe</span></a><span class="p">(</span><span class="n">TS</span><span class="o">=</span><span class="p">[</span><span class="mf">50.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="mf">200.0</span><span class="p">]</span><span class="p">,</span> <span class="n">flip</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span><span class="w">
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><span class="n">description</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-method reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator.describe" title="blochsim.Simulator.describe"><span class="n">recovery</span><span class="o">.</span><span class="n">describe</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TS</span></a><span class="o">=</span><span class="p">[</span><span class="mf">50.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="mf">200.0</span><span class="p">]</span><span class="p">,</span> <span class="n">flip</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_03-custom-signal-model_002.png" srcset="../../../_images/sphx_glr_03-custom-signal-model_002.png" alt="03 custom signal model" class = "sphx-glr-single-img"/><p>Three blocks, each with a saturation pulse, a wait of increasing length, a
-10-degree excitation and a readout. Lesson 4 reads the same kind of object
+<img src="../../../_images/sphx_glr_03-custom-signal-model_003.png" srcset="../../../_images/sphx_glr_03-custom-signal-model_003.png" alt="03 custom signal model" class = "sphx-glr-single-img"/><p>Three blocks, each with a saturation pulse, a wait of increasing length, a
+10-degree excitation and a readout. Lesson 6 reads the same kind of object
 from a Pulseq file or a scanner.</p>
 </section>
 <section id="derivatives">
 <h2>Derivatives<a class="headerlink" href="#derivatives" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">jacobian</span></code> works on the new class without additional code. The derivative
 with respect to T1 is what a T1 fit requires:</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">signal</span><span class="p">,</span> <span class="n">dT1</span> <span class="o">=</span> <span class="n">recovery</span><span class="o">.</span><span class="n">jacobian</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">T1</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="n">T1</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span><span class="w">
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">signal</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">dT1</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-method reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator.jacobian" title="blochsim.Simulator.jacobian"><span class="n">recovery</span><span class="o">.</span><span class="n">jacobian</span></a><span class="p">(</span><span class="s2">&quot;</span><span class="s2">T1</span><span class="s2">&quot;</span><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <p>Sequence parameters are PyTorch tensors, so derivatives with respect to them
 are obtained by reverse-mode autodiff (<code class="docutils literal notranslate"><span class="pre">backward</span></code>). Here, the gradient of
 the summed signal with respect to each saturation time:</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">TS_designed</span> <span class="o">=</span> <span class="n">TS</span><span class="o">.</span><span class="n">clone</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">requires_grad_</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span><span class="w">
-</span><span class="n">total</span> <span class="o">=</span> <span class="n">recovery</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">TS</span><span class="o">=</span><span class="n">TS_designed</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span><span class="n">total</span><span class="o">.</span><span class="n">backward</span><span class="p">(</span><span class="p">)</span><span class="w">
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TS_designed</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TS</span></a><span class="o">.</span><span class="n">clone</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">requires_grad_</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">total</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-method reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator.simulate" title="blochsim.Simulator.simulate"><span class="n">recovery</span><span class="o">.</span><span class="n">simulate</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TS</span></a><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TS_designed</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a><span class="o">=</span><span class="mf">830.0</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-method reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.Tensor.backward.html#torch.Tensor.backward" title="torch.Tensor.backward"><span class="n">total</span><span class="o">.</span><span class="n">backward</span></a><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_03-custom-signal-model_003.png" srcset="../../../_images/sphx_glr_03-custom-signal-model_003.png" alt="03 custom signal model" class = "sphx-glr-single-img"/><p>This gradient is the basis of sequence optimization; the sequence design
+<img src="../../../_images/sphx_glr_03-custom-signal-model_004.png" srcset="../../../_images/sphx_glr_03-custom-signal-model_004.png" alt="03 custom signal model" class = "sphx-glr-single-img"/><p>This gradient is the basis of sequence optimization; the sequence design
 Applications use it on complete protocols.</p>
 </section>
 <section id="additional-physics">
 <h2>Additional physics<a class="headerlink" href="#additional-physics" title="Link to this heading">#</a></h2>
-<p>The physics of lesson 2 is controlled by tissue properties and therefore
-applies to the new class unchanged. With B1 = 0.8 the saturation pulse is
-72 degrees, and saturation is incomplete:</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">low_b1</span> <span class="o">=</span> <span class="n">recovery</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">,</span> <span class="n">B1</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span><span class="w">
-</span><span class="n">ideal</span> <span class="o">=</span> <span class="n">recovery</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span><span class="w">
+<p>The physics of lesson 5 is controlled by tissue properties and therefore
+applies to any simulator, this one included, unchanged. With B1 = 0.8 the
+saturation pulse is 72 degrees, and saturation is incomplete:</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">low_b1</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-method reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator.simulate" title="blochsim.Simulator.simulate"><span class="n">recovery</span><span class="o">.</span><span class="n">simulate</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">B1</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">ideal</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-method reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator.simulate" title="blochsim.Simulator.simulate"><span class="n">recovery</span><span class="o">.</span><span class="n">simulate</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a><span class="o">=</span><span class="mf">830.0</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_03-custom-signal-model_004.png" srcset="../../../_images/sphx_glr_03-custom-signal-model_004.png" alt="03 custom signal model" class = "sphx-glr-single-img"/><p>At short saturation times the residual longitudinal magnetization raises
+<img src="../../../_images/sphx_glr_03-custom-signal-model_005.png" srcset="../../../_images/sphx_glr_03-custom-signal-model_005.png" alt="03 custom signal model" class = "sphx-glr-single-img"/><p>At short saturation times the residual longitudinal magnetization raises
 the signal; at long ones the 8-degree readout lowers it. A T1 fit that
 ignores B1 is biased by both effects.</p>
 </section>
 <section id="specification">
 <h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
 <p>What this lesson built, stated the way you would ask an agent for it:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Write a blochsim Simulator for saturation recovery. Handlers: a saturation
-that is a 90-degree pulse followed by a spoiler, an ideal excitation, a
-delay, and a spoiled readout; keep one configuration state. The layout
-takes the saturation times TS (ms) and the readout flip angle (deg), and
-plays saturate, wait TS, excite, read for each TS. Check it against
-M0 sin(flip) (1 - exp(-TS/T1)) in white matter, grey matter and CSF.
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Write two blochsim Simulators in the shipped form. A fast spin echo:
+T1, T2, M0 and B1 as properties, REFOCUSED_OPERATORS, 10 states, two
+playings, refocusing pulses at (n - 1/2) ESP and echoes at n ESP,
+repetition time TR; check it against FSESimulator at B1 = 0.7. A
+saturation recovery: T1, M0 and B1 as properties, T2 fixed,
+SPOILED_OPERATORS, one state; per saturation time, a 90-degree
+preparation, a spoiler, a wait TS, an excitation and a spoiled readout;
+check it against M0 sin(flip) (1 - exp(-TS/T1)), then take its T1
+derivative and its gradient with respect to TS.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.341 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.442 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-01-framework-03-custom-signal-model-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/01-framework/03-custom-signal-model.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo.svg" style="width: 150px;" />
@@ -698,20 +765,20 @@ M0 sin(flip) (1 - exp(-TS/T1)) in white matter, grey matter and CSF.
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="02-advanced-physics.html"
+       href="02-sequence-operators.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">2. Advanced physics</p>
+        <p class="prev-next-title">2. Sequence operators</p>
       </div>
     </a>
     <a class="right-next"
-       href="04-description-based-simulation.html"
+       href="04-closed-form-signal-model.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">4. Description-based simulation</p>
+        <p class="prev-next-title">4. Closed-form signal model</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -733,9 +800,9 @@ M0 sin(flip) (1 - exp(-TS/T1)) in white matter, grey matter and CSF.
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence">Sequence</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#handlers">Handlers</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#layout">Layout</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#class-attributes">Class attributes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fast-spin-echo">Fast spin echo</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#saturation-recovery">Saturation recovery</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#simulation">Simulation</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-description">Sequence description</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#derivatives">Derivatives</a></li>

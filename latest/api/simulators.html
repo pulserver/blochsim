@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=a20394c5" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=b3217075" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -193,22 +193,18 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="../index.html">
-                    Homepage
+                    BlochSim
                 </a>
             </li>
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/epg.html">Extended phase graphs: operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/description.html">Sequence description: reading rules</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/kernels.html">Kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/capabilities.html">Capabilities and limits</a></li>
 </ul>
 </details></li>
 </ul>
@@ -226,14 +222,19 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Your first simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-advanced-physics.html">2. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-description-based-simulation.html">4. Description-based simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/05-custom-operator.html">5. Custom operator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
@@ -241,6 +242,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
@@ -481,11 +483,6 @@
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#closed-form">Closed form</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#state-machine">State machine</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#functional-wrappers">Functional wrappers</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#closed-form-wrappers">Closed-form wrappers</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#state-machine-wrappers">State-machine wrappers</a></li>
-</ul>
-</li>
 </ul>
             </nav>
         </div>
@@ -501,8 +498,9 @@
 <h1>Simulators<a class="headerlink" href="#simulators" title="Link to this heading">#</a></h1>
 <p>The sequences that ship with BlochSim, as <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a>
 subclasses. A constructor fixes protocol arguments, the keywords of
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">simulate()</span></code>; tissue properties are given at the
-call. See the <a class="reference internal" href="../explanations/signal-model.html"><span class="doc">Signal model</span></a> page.</p>
+<a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.simulate" title="blochsim.Simulator.simulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">simulate()</span></code></a>; tissue properties are given at the
+call; <a class="reference internal" href="../generated/blochsim.simulate.html#blochsim.simulate" title="blochsim.simulate"><code class="xref py py-func docutils literal notranslate"><span class="pre">simulate()</span></code></a> runs any of them, with or without the
+Jacobian. See <a class="reference internal" href="../explanations/signal-model.html"><span class="doc">Signal model</span></a>.</p>
 <section id="closed-form">
 <h2>Closed form<a class="headerlink" href="#closed-form" title="Link to this heading">#</a></h2>
 <p>Signals that have an analytic expression, evaluated in one pass.</p>
@@ -609,61 +607,6 @@ call. See the <a class="reference internal" href="../explanations/signal-model.h
 </table>
 </div>
 </section>
-<section id="functional-wrappers">
-<h2>Functional wrappers<a class="headerlink" href="#functional-wrappers" title="Link to this heading">#</a></h2>
-<p>The <code class="docutils literal notranslate"><span class="pre">*_sim</span></code> functions evaluate a subset of the simulators in one call, with an
-optional Jacobian. They are not an extension API: new sequence families are
-<a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a> subclasses. The classes are preferred when a
-sequence is reused, bound to a protocol, or passed to an estimator,
-reconstruction or design object.</p>
-<section id="closed-form-wrappers">
-<h3>Closed-form wrappers<a class="headerlink" href="#closed-form-wrappers" title="Link to this heading">#</a></h3>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>Object</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.bssfp_sim.html#blochsim.bssfp_sim" title="blochsim.bssfp_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bssfp_sim</span></code></a></p></td>
-<td><p>Simulate the balanced SSFP steady-state signal.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.spgr_sim.html#blochsim.spgr_sim" title="blochsim.spgr_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spgr_sim</span></code></a></p></td>
-<td><p>Simulate the spoiled gradient-echo steady-state signal.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-<section id="state-machine-wrappers">
-<h3>State-machine wrappers<a class="headerlink" href="#state-machine-wrappers" title="Link to this heading">#</a></h3>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>Object</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.fse_sim.html#blochsim.fse_sim" title="blochsim.fse_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fse_sim</span></code></a></p></td>
-<td><p>Simulate a fast spin echo train.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.mprage_sim.html#blochsim.mprage_sim" title="blochsim.mprage_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mprage_sim</span></code></a></p></td>
-<td><p>Simulate the sampled MPRAGE shot in closed form.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.mp2rage_sim.html#blochsim.mp2rage_sim" title="blochsim.mp2rage_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mp2rage_sim</span></code></a></p></td>
-<td><p>Simulate the two MP2RAGE blocks in closed form.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.mpnrage_sim.html#blochsim.mpnrage_sim" title="blochsim.mpnrage_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mpnrage_sim</span></code></a></p></td>
-<td><p>Simulate an MPnRAGE train, every shot read.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.mrf_sim.html#blochsim.mrf_sim" title="blochsim.mrf_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mrf_sim</span></code></a></p></td>
-<td><p>Simulate an unbalanced SSFP MR fingerprinting train.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-</section>
 </section>
 
 
@@ -715,11 +658,6 @@ reconstruction or design object.</p>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#closed-form">Closed form</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#state-machine">State machine</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#functional-wrappers">Functional wrappers</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#closed-form-wrappers">Closed-form wrappers</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#state-machine-wrappers">State-machine wrappers</a></li>
-</ul>
-</li>
 </ul>
   </nav></div>
 

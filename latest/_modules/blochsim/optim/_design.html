@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=a20394c5" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=b3217075" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -192,22 +192,18 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="../../../index.html">
-                    Homepage
+                    BlochSim
                 </a>
             </li>
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/style.html">Style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/terminology.html">Terminology</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/epg.html">Extended phase graphs: operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/description.html">Sequence description: reading rules</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/kernels.html">Kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/capabilities.html">Capabilities and limits</a></li>
 </ul>
 </details></li>
 </ul>
@@ -225,14 +221,19 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Your first simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-advanced-physics.html">2. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-description-based-simulation.html">4. Description-based simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-custom-operator.html">5. Custom operator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
@@ -240,6 +241,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
@@ -457,9 +459,18 @@
 <span class="sd">        Starting value, in the parameter's units; its shape is the shape the</span>
 <span class="sd">        cost receives.</span>
 <span class="sd">    lower, upper : float or array-like</span>
-<span class="sd">        Limits, scalar or broadcastable to ``initial``, in the parameter's</span>
-<span class="sd">        units. ``lower`` must be below ``upper`` at every element; ``initial``</span>
-<span class="sd">        is clamped just inside them.</span>
+<span class="sd">        Limits broadcastable to ``initial``, in the parameter's units, with</span>
+<span class="sd">        ``lower &lt; upper``; ``initial`` is clamped inside them.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import torch</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.optim import Bounded, SequenceDesign</span>
+<span class="sd">    &gt;&gt;&gt; design = SequenceDesign(</span>
+<span class="sd">    ...     lambda flip: (flip**2).sum(), flip=Bounded(torch.full((4,), 30.0), 1.0, 90.0)</span>
+<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; design.values()["flip"].shape</span>
+<span class="sd">    torch.Size([4])</span>
 <span class="sd">    """</span>
 
     <span class="n">initial</span><span class="p">:</span> <span class="n">Any</span>
@@ -492,13 +503,11 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    cost : callable</span>
-<span class="sd">        Called with the designed parameters by keyword, each a tensor inside</span>
-<span class="sd">        its limits; returns a one-element tensor, differentiable with respect</span>
-<span class="sd">        to them.</span>
+<span class="sd">        Called with the designed parameters by keyword; returns a differentiable</span>
+<span class="sd">        one-element tensor.</span>
 <span class="sd">    **parameters : Bounded or array-like</span>
-<span class="sd">        One entry per designed parameter, under the keyword the cost reads it</span>
-<span class="sd">        by. A :class:`Bounded` carries its limits; a bare array is unbounded.</span>
-<span class="sd">        At least one.</span>
+<span class="sd">        At least one designed parameter, under the keyword the cost reads; a</span>
+<span class="sd">        :class:`Bounded` carries limits, a bare array is unbounded.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -537,7 +546,13 @@
 <div class="viewcode-block" id="SequenceDesign.values">
 <a class="viewcode-back" href="../../../generated/blochsim.optim.SequenceDesign.html#blochsim.optim.SequenceDesign.values">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">values</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the parameters as passed to the cost, inside their limits."""</span>
+<span class="w">        </span><span class="sd">"""Return the parameters as passed to the cost, inside their limits.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        dict</span>
+<span class="sd">            ``{name: tensor}``, differentiable with respect to the optimized variables.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="p">{</span>
             <span class="n">name</span><span class="p">:</span> <span class="n">_constrained</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_limits</span><span class="p">[</span><span class="n">name</span><span class="p">])</span>
             <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">raw</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
@@ -585,8 +600,7 @@
 <span class="sd">            Number of updates, at least 1.</span>
 <span class="sd">        learning_rate : float, default=0.05</span>
 <span class="sd">            Adam step size on the unconstrained variables, used when</span>
-<span class="sd">        ``optimizer_factory`` is ``None``. Above 0.</span>
-
+<span class="sd">            ``optimizer_factory`` is ``None``. Above 0.</span>
 <span class="sd">        optimizer_factory : callable, default=None</span>
 <span class="sd">            Maps the list of unconstrained variables to a</span>
 <span class="sd">            :class:`torch.optim.Optimizer`. ``None`` is Adam.</span>
@@ -644,9 +658,8 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    jacobian : torch.Tensor</span>
-<span class="sd">        ``(..., parameters, samples)``, derivative of the signal with respect</span>
-<span class="sd">        to each parameter. Real and imaginary parts count as separate</span>
-<span class="sd">        measurements.</span>
+<span class="sd">        ``(..., parameters, samples)`` signal derivatives; real and imaginary parts</span>
+<span class="sd">        count as separate measurements.</span>
 <span class="sd">    noise_variance : float, default=1.0</span>
 <span class="sd">        Variance of the noise per real measurement, in signal units squared.</span>
 
@@ -663,8 +676,17 @@
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If the Jacobian has no parameter axis, or ``singular`` is invalid.</span>
-<span class="sd">    torch.linalg.LinAlgError</span>
+<span class="sd">    RuntimeError</span>
 <span class="sd">        If the Fisher matrix is singular and ``singular="raise"``.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.optim import crlb</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.simulators import FSESimulator</span>
+<span class="sd">    &gt;&gt;&gt; sequence = FSESimulator(flip=[150.0] * 8, ESP=10.0)</span>
+<span class="sd">    &gt;&gt;&gt; _, jacobian = sequence.jacobian(("T2", "M0"), T1=1000.0, T2=80.0, M0=1.0)</span>
+<span class="sd">    &gt;&gt;&gt; crlb(jacobian, noise_variance=1e-4).shape</span>
+<span class="sd">    torch.Size([2])</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">jacobian</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a Jacobian is (..., parameters, samples)"</span><span class="p">)</span>

@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=a20394c5" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=b3217075" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -192,22 +192,18 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="../../../index.html">
-                    Homepage
+                    BlochSim
                 </a>
             </li>
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/style.html">Style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/terminology.html">Terminology</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/epg.html">Extended phase graphs: operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/description.html">Sequence description: reading rules</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/kernels.html">Kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/capabilities.html">Capabilities and limits</a></li>
 </ul>
 </details></li>
 </ul>
@@ -225,14 +221,19 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Your first simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-advanced-physics.html">2. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-description-based-simulation.html">4. Description-based simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-custom-operator.html">5. Custom operator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
@@ -240,6 +241,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
@@ -423,11 +425,11 @@
 <span class="sd">lays modules end to end and turns their spans into the absolute timestamps a</span>
 <span class="sd">description carries, which is the accumulator a builder would otherwise keep</span>
 <span class="sd">for itself. A sequence whose timing is computed rather than accumulated calls</span>
-<span class="sd">:meth:`Operator.emit` at the time it wants instead.</span>
+<span class="sd">:meth:`SequenceModule.emit` at the time it wants instead.</span>
 
-<span class="sd">An operator names a thing rather than an action -- ``Readout``, ``Dephase``,</span>
-<span class="sd">``SSFPFidReadout`` -- and is capitalized to say so, even where it is a function</span>
-<span class="sd">rather than a class. ``bSSFPReadout`` keeps the lowercase ``b`` the sequence is</span>
+<span class="sd">An operator names a thing rather than an action -- ``AdcSample``, ``DephasingGradient``,</span>
+<span class="sd">``FISPSample`` -- and is capitalized to say so, even where it is a function</span>
+<span class="sd">rather than a class. ``bSSFPSample`` keeps the lowercase ``b`` the sequence is</span>
 <span class="sd">written with everywhere else.</span>
 
 <span class="sd">Operators speak only the vocabulary the fused kernels already implement: the</span>
@@ -446,22 +448,22 @@
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"Delay"</span><span class="p">,</span>
-    <span class="s2">"Dephase"</span><span class="p">,</span>
+    <span class="s2">"DephasingGradient"</span><span class="p">,</span>
     <span class="s2">"Excitation"</span><span class="p">,</span>
-    <span class="s2">"FSEReadout"</span><span class="p">,</span>
+    <span class="s2">"FSESample"</span><span class="p">,</span>
     <span class="s2">"Inversion"</span><span class="p">,</span>
-    <span class="s2">"Operator"</span><span class="p">,</span>
-    <span class="s2">"Readout"</span><span class="p">,</span>
+    <span class="s2">"SequenceModule"</span><span class="p">,</span>
+    <span class="s2">"AdcSample"</span><span class="p">,</span>
     <span class="s2">"Refocusing"</span><span class="p">,</span>
-    <span class="s2">"SPGRReadout"</span><span class="p">,</span>
-    <span class="s2">"SSFPEchoReadout"</span><span class="p">,</span>
-    <span class="s2">"SSFPFidReadout"</span><span class="p">,</span>
+    <span class="s2">"SPGRSample"</span><span class="p">,</span>
+    <span class="s2">"PSIFSample"</span><span class="p">,</span>
+    <span class="s2">"FISPSample"</span><span class="p">,</span>
     <span class="s2">"SampledPulse"</span><span class="p">,</span>
     <span class="s2">"Saturation"</span><span class="p">,</span>
     <span class="s2">"Spoil"</span><span class="p">,</span>
-    <span class="s2">"bSSFPReadout"</span><span class="p">,</span>
-    <span class="s2">"compose"</span><span class="p">,</span>
-    <span class="s2">"module"</span><span class="p">,</span>
+    <span class="s2">"bSSFPSample"</span><span class="p">,</span>
+    <span class="s2">"arrange_operators"</span><span class="p">,</span>
+    <span class="s2">"combine_operators"</span><span class="p">,</span>
     <span class="s2">"operator"</span><span class="p">,</span>
     <span class="s2">"operator_names"</span><span class="p">,</span>
     <span class="s2">"register_operator"</span><span class="p">,</span>
@@ -485,10 +487,10 @@
 <span class="n">_TO_US</span> <span class="o">=</span> <span class="mf">1e6</span>
 
 
-<div class="viewcode-block" id="Operator">
-<a class="viewcode-back" href="../../../generated/blochsim.Operator.html#blochsim.Operator">[docs]</a>
+<div class="viewcode-block" id="SequenceModule">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.SequenceModule.html#blochsim.sequence.SequenceModule">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Operator</span><span class="p">:</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SequenceModule</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""One module of a sequence: the events it plays and the time it spans.</span>
 
 <span class="sd">    ``a @ b`` plays two operators back to back as one operator.</span>
@@ -501,22 +503,34 @@
 <span class="sd">    duration_s : float or torch.Tensor, default=0.0</span>
 <span class="sd">        Time the module holds the timeline, in seconds. Zero leaves the next</span>
 <span class="sd">        module to start at the same time.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import Delay, Excitation, arrange_operators</span>
+<span class="sd">    &gt;&gt;&gt; sequence = Excitation(0.5) @ Delay(1e-3)</span>
+<span class="sd">    &gt;&gt;&gt; events, duration_s = arrange_operators(sequence)</span>
+<span class="sd">    &gt;&gt;&gt; duration_s</span>
+<span class="sd">    0.001</span>
 <span class="sd">    """</span>
 
     <span class="n">emit</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span>
     <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span>
 
-<div class="viewcode-block" id="Operator.__matmul__">
-<a class="viewcode-back" href="../../../generated/blochsim.Operator.html#blochsim.Operator.__matmul__">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__matmul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Operator</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<div class="viewcode-block" id="SequenceModule.__matmul__">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.SequenceModule.html#blochsim.sequence.SequenceModule.__matmul__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__matmul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">SequenceModule</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Play ``self`` then ``other`` as one operator; durations add."""</span>
-        <span class="k">return</span> <span class="n">module</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">,</span> <span class="n">duration_s</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">duration_s</span> <span class="o">+</span> <span class="n">other</span><span class="o">.</span><span class="n">duration_s</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">combine_operators</span><span class="p">(</span>
+            <span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">,</span> <span class="n">duration_s</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">duration_s</span> <span class="o">+</span> <span class="n">other</span><span class="o">.</span><span class="n">duration_s</span>
+        <span class="p">)</span></div>
 </div>
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">compose</span><span class="p">(</span>
-    <span class="o">*</span><span class="n">parts</span><span class="p">:</span> <span class="n">Operator</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Operator</span><span class="p">],</span> <span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span>
+<div class="viewcode-block" id="arrange_operators">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.arrange_operators.html#blochsim.sequence.arrange_operators">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">arrange_operators</span><span class="p">(</span>
+    <span class="o">*</span><span class="n">parts</span><span class="p">:</span> <span class="n">SequenceModule</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">SequenceModule</span><span class="p">],</span> <span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Lay operators out in time and return their events and end time.</span>
 
@@ -525,7 +539,7 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    *parts : Operator or tuple</span>
+<span class="sd">    *parts : SequenceModule or tuple</span>
 <span class="sd">        Operators in play order, or ``(offset_s, operator)`` pairs, in seconds.</span>
 <span class="sd">    start_s : float or torch.Tensor, default=0.0</span>
 <span class="sd">        Start time of the first operator, in seconds.</span>
@@ -536,6 +550,13 @@
 <span class="sd">        Events at absolute times.</span>
 <span class="sd">    end_s : float or torch.Tensor</span>
 <span class="sd">        End time of the last operator, in seconds.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import Excitation, AdcSample, arrange_operators</span>
+<span class="sd">    &gt;&gt;&gt; events, duration_s = arrange_operators(Excitation(0.5), (2e-3, AdcSample()))</span>
+<span class="sd">    &gt;&gt;&gt; len(events), duration_s</span>
+<span class="sd">    (2, 0.002)</span>
 <span class="sd">    """</span>
     <span class="n">events</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">cursor</span> <span class="o">=</span> <span class="n">start_s</span>
@@ -544,17 +565,22 @@
         <span class="n">when</span> <span class="o">=</span> <span class="n">cursor</span> <span class="k">if</span> <span class="n">offset</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">start_s</span> <span class="o">+</span> <span class="n">offset</span>
         <span class="n">events</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">played</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="n">when</span><span class="p">))</span>
         <span class="n">cursor</span> <span class="o">=</span> <span class="n">when</span> <span class="o">+</span> <span class="n">played</span><span class="o">.</span><span class="n">duration_s</span>
-    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">events</span><span class="p">),</span> <span class="n">cursor</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">events</span><span class="p">),</span> <span class="n">cursor</span></div>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">module</span><span class="p">(</span><span class="o">*</span><span class="n">parts</span><span class="p">:</span> <span class="n">Operator</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Operator</span><span class="p">],</span> <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+
+<div class="viewcode-block" id="combine_operators">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.combine_operators.html#blochsim.sequence.combine_operators">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">combine_operators</span><span class="p">(</span>
+    <span class="o">*</span><span class="n">parts</span><span class="p">:</span> <span class="n">SequenceModule</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">SequenceModule</span><span class="p">],</span> <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Package operators as one operator.</span>
 
 <span class="sd">    Offsets inside ``parts`` are relative to the start of the module.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    *parts : Operator or tuple</span>
+<span class="sd">    *parts : SequenceModule or tuple</span>
 <span class="sd">        Operators in play order, or ``(offset_s, operator)`` pairs.</span>
 <span class="sd">    duration_s : float or torch.Tensor</span>
 <span class="sd">        Time the module holds the timeline, in seconds. Not derived from</span>
@@ -562,19 +588,27 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    Operator</span>
+<span class="sd">    SequenceModule</span>
 <span class="sd">        The parts as one operator that spans ``duration_s``.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import Excitation, AdcSample, arrange_operators, combine_operators</span>
+<span class="sd">    &gt;&gt;&gt; repetition = combine_operators(Excitation(0.5), (2e-3, AdcSample()), duration_s=5e-3)</span>
+<span class="sd">    &gt;&gt;&gt; arrange_operators(repetition, repetition)[1]</span>
+<span class="sd">    0.01</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-        <span class="n">events</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">compose</span><span class="p">(</span><span class="o">*</span><span class="n">parts</span><span class="p">,</span> <span class="n">start_s</span><span class="o">=</span><span class="n">start_s</span><span class="p">)</span>
+        <span class="n">events</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">arrange_operators</span><span class="p">(</span><span class="o">*</span><span class="n">parts</span><span class="p">,</span> <span class="n">start_s</span><span class="o">=</span><span class="n">start_s</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">events</span>
 
-    <span class="k">return</span> <span class="n">Operator</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">SequenceModule</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span></div>
+
 
 
 <div class="viewcode-block" id="Excitation">
-<a class="viewcode-back" href="../../../generated/blochsim.Excitation.html#blochsim.Excitation">[docs]</a>
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.Excitation.html#blochsim.sequence.Excitation">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">Excitation</span><span class="p">(</span>
     <span class="n">flip_rad</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
@@ -584,7 +618,7 @@
     <span class="n">frequency_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="n">shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
     <span class="n">action</span><span class="p">:</span> <span class="n">EventAction</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Excitation pulse.</span>
 
 <span class="sd">    Plays one RF event with the excitation tag at the start of the module. The</span>
@@ -611,8 +645,15 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    Operator</span>
+<span class="sd">    SequenceModule</span>
 <span class="sd">        One RF event, tagged as an excitation, at the start of the module.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import Excitation, arrange_operators</span>
+<span class="sd">    &gt;&gt;&gt; events, duration_s = arrange_operators(Excitation(0.5, duration_s=1e-3))</span>
+<span class="sd">    &gt;&gt;&gt; len(events)</span>
+<span class="sd">    1</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
@@ -629,12 +670,12 @@
             <span class="p">),</span>
         <span class="p">)</span>
 
-    <span class="k">return</span> <span class="n">Operator</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">SequenceModule</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span></div>
 
 
 
 <div class="viewcode-block" id="Refocusing">
-<a class="viewcode-back" href="../../../generated/blochsim.Refocusing.html#blochsim.Refocusing">[docs]</a>
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.Refocusing.html#blochsim.sequence.Refocusing">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">Refocusing</span><span class="p">(</span>
     <span class="n">flip_rad</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
@@ -644,7 +685,7 @@
     <span class="n">definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
     <span class="n">frequency_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="n">shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Refocusing pulse, between crusher gradients by default.</span>
 
 <span class="sd">    Plays one RF event with the refocusing tag at the start of the module. With</span>
@@ -670,8 +711,15 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    Operator</span>
+<span class="sd">    SequenceModule</span>
 <span class="sd">        One RF event, tagged as a refocusing pulse, at the start of the module.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import Refocusing, arrange_operators</span>
+<span class="sd">    &gt;&gt;&gt; events, duration_s = arrange_operators(Refocusing(3.1416))</span>
+<span class="sd">    &gt;&gt;&gt; len(events)</span>
+<span class="sd">    1</span>
 <span class="sd">    """</span>
     <span class="n">action</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">EventAction</span><span class="o">.</span><span class="n">CRUSH_BEFORE</span> <span class="o">|</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">CRUSH_AFTER</span>
@@ -693,19 +741,19 @@
             <span class="p">),</span>
         <span class="p">)</span>
 
-    <span class="k">return</span> <span class="n">Operator</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">SequenceModule</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span></div>
 
 
 
 <div class="viewcode-block" id="Inversion">
-<a class="viewcode-back" href="../../../generated/blochsim.Inversion.html#blochsim.Inversion">[docs]</a>
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.Inversion.html#blochsim.sequence.Inversion">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">Inversion</span><span class="p">(</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="n">flip_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span>
     <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="n">definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Ideal inversion pulse.</span>
 
 <span class="sd">    The kernels apply ``Mz -&gt; -efficiency * Mz`` on every order with no</span>
@@ -725,8 +773,15 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    Operator</span>
+<span class="sd">    SequenceModule</span>
 <span class="sd">        One RF event, tagged as an inversion, at the start of the module.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import Inversion, arrange_operators</span>
+<span class="sd">    &gt;&gt;&gt; events, duration_s = arrange_operators(Inversion())</span>
+<span class="sd">    &gt;&gt;&gt; len(events)</span>
+<span class="sd">    1</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
@@ -740,12 +795,12 @@
             <span class="p">),</span>
         <span class="p">)</span>
 
-    <span class="k">return</span> <span class="n">Operator</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">SequenceModule</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span></div>
 
 
 
 <div class="viewcode-block" id="Saturation">
-<a class="viewcode-back" href="../../../generated/blochsim.Saturation.html#blochsim.Saturation">[docs]</a>
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.Saturation.html#blochsim.sequence.Saturation">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">Saturation</span><span class="p">(</span>
     <span class="n">definition_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
     <span class="n">flip_rad</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
@@ -754,7 +809,7 @@
     <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="n">shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Off-resonance saturation pulse that deposits power in a semisolid pool.</span>
 
 <span class="sd">    The deposit follows the waveform of ``definition_id`` and ``offset_hz``,</span>
@@ -780,8 +835,15 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    Operator</span>
+<span class="sd">    SequenceModule</span>
 <span class="sd">        One RF event at the start of the module, played at ``offset_hz``.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import Saturation, arrange_operators</span>
+<span class="sd">    &gt;&gt;&gt; events, duration_s = arrange_operators(Saturation(1, 0.5, offset_hz=1000.0))</span>
+<span class="sd">    &gt;&gt;&gt; len(events)</span>
+<span class="sd">    1</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
@@ -797,12 +859,12 @@
             <span class="p">),</span>
         <span class="p">)</span>
 
-    <span class="k">return</span> <span class="n">Operator</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">SequenceModule</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span></div>
 
 
 
 <div class="viewcode-block" id="SampledPulse">
-<a class="viewcode-back" href="../../../generated/blochsim.SampledPulse.html#blochsim.SampledPulse">[docs]</a>
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.SampledPulse.html#blochsim.sequence.SampledPulse">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">SampledPulse</span><span class="p">(</span>
     <span class="n">waveform_rad_per_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="n">dwell_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
@@ -811,7 +873,7 @@
     <span class="n">offset_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="n">definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
     <span class="n">shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Shaped pulse played as one hard pulse per sample, with free evolution between.</span>
 
 <span class="sd">    Each sample rotates the magnetization through its area at the middle of</span>
@@ -840,7 +902,7 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    Operator</span>
+<span class="sd">    SequenceModule</span>
 <span class="sd">        Holds the timeline for ``len(waveform) * dwell_s``.</span>
 
 <span class="sd">    Raises</span>
@@ -856,6 +918,15 @@
 <span class="sd">       relations for the Shinnar-Le Roux selective excitation pulse design</span>
 <span class="sd">       algorithm", IEEE Transactions on Medical Imaging 10.1 (1991),</span>
 <span class="sd">       pp. 53-65. https://doi.org/10.1109/42.75611</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import torch</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import SampledPulse, arrange_operators</span>
+<span class="sd">    &gt;&gt;&gt; pulse = SampledPulse(torch.full((100,), 500.0), 1e-5)</span>
+<span class="sd">    &gt;&gt;&gt; events, duration_s = arrange_operators(pulse)</span>
+<span class="sd">    &gt;&gt;&gt; round(duration_s, 6)</span>
+<span class="sd">    0.001</span>
 <span class="sd">    """</span>
     <span class="n">samples</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">waveform_rad_per_s</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">samples</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">samples</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
@@ -907,20 +978,20 @@
             <span class="k">for</span> <span class="n">at_s</span><span class="p">,</span> <span class="n">flip</span><span class="p">,</span> <span class="n">phase</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">offsets_s</span><span class="p">,</span> <span class="n">flips</span><span class="p">,</span> <span class="n">per_sample</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="p">)</span>
 
-    <span class="k">return</span> <span class="n">Operator</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">samples</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">*</span> <span class="n">dwell_s</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">SequenceModule</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">samples</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">*</span> <span class="n">dwell_s</span><span class="p">)</span></div>
 
 
 
-<div class="viewcode-block" id="Readout">
-<a class="viewcode-back" href="../../../generated/blochsim.Readout.html#blochsim.Readout">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">Readout</span><span class="p">(</span>
+<div class="viewcode-block" id="AdcSample">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.AdcSample.html#blochsim.sequence.AdcSample">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">AdcSample</span><span class="p">(</span>
     <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">role</span><span class="p">:</span> <span class="n">AdcRole</span> <span class="o">=</span> <span class="n">AdcRole</span><span class="o">.</span><span class="n">SINGLE</span><span class="p">,</span>
     <span class="n">is_echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="n">action</span><span class="p">:</span> <span class="n">EventAction</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""One ADC sample of the transverse magnetization.</span>
 
 <span class="sd">    The sample is the transverse magnetization at the start of the module,</span>
@@ -942,8 +1013,15 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    Operator</span>
+<span class="sd">    SequenceModule</span>
 <span class="sd">        One ADC event at the start of the module.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import AdcSample, arrange_operators</span>
+<span class="sd">    &gt;&gt;&gt; events, duration_s = arrange_operators(AdcSample())</span>
+<span class="sd">    &gt;&gt;&gt; len(events)</span>
+<span class="sd">    1</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
@@ -957,13 +1035,13 @@
             <span class="p">),</span>
         <span class="p">)</span>
 
-    <span class="k">return</span> <span class="n">Operator</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">SequenceModule</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span></div>
 
 
 
 <div class="viewcode-block" id="Delay">
-<a class="viewcode-back" href="../../../generated/blochsim.Delay.html#blochsim.Delay">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">Delay</span><span class="p">(</span><span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="n">EventAction</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.Delay.html#blochsim.sequence.Delay">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">Delay</span><span class="p">(</span><span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="n">EventAction</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Delay, optionally carrying a gradient action.</span>
 
 <span class="sd">    Free precession, relaxation and exchange act over ``duration_s``.</span>
@@ -977,8 +1055,15 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    Operator</span>
+<span class="sd">    SequenceModule</span>
 <span class="sd">        One wait event at the start of the module, spanning ``duration_s``.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import Delay, arrange_operators</span>
+<span class="sd">    &gt;&gt;&gt; events, duration_s = arrange_operators(Delay(2e-3))</span>
+<span class="sd">    &gt;&gt;&gt; len(events)</span>
+<span class="sd">    1</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
@@ -986,19 +1071,31 @@
             <span class="k">return</span> <span class="p">(</span><span class="n">SequenceEvent</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">),)</span>
         <span class="k">return</span> <span class="p">(</span><span class="n">SequenceEvent</span><span class="p">(</span><span class="n">EventType</span><span class="o">.</span><span class="n">WAIT</span><span class="p">,</span> <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span> <span class="p">(),</span> <span class="n">action</span><span class="p">),)</span>
 
-    <span class="k">return</span> <span class="n">Operator</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">SequenceModule</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span></div>
 
 
 
-<div class="viewcode-block" id="Dephase">
-<a class="viewcode-back" href="../../../generated/blochsim.Dephase.html#blochsim.Dephase">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">Dephase</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<div class="viewcode-block" id="DephasingGradient">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.DephasingGradient.html#blochsim.sequence.DephasingGradient">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">DephasingGradient</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Unbalanced gradient of zero duration.</span>
 
 <span class="sd">    Every configuration order advances by one. The dephasing across a voxel</span>
 <span class="sd">    is the description's ``crusher_dephasing_rad``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    SequenceModule</span>
+<span class="sd">        One event, no duration.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import DephasingGradient, arrange_operators</span>
+<span class="sd">    &gt;&gt;&gt; events, duration_s = arrange_operators(DephasingGradient())</span>
+<span class="sd">    &gt;&gt;&gt; len(events)</span>
+<span class="sd">    1</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">Operator</span><span class="p">(</span>
+    <span class="k">return</span> <span class="n">SequenceModule</span><span class="p">(</span>
         <span class="k">lambda</span> <span class="n">start_s</span><span class="p">:</span> <span class="p">(</span>
             <span class="n">SequenceEvent</span><span class="p">(</span>
                 <span class="n">EventType</span><span class="o">.</span><span class="n">WAIT</span><span class="p">,</span> <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span> <span class="p">(),</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">CRUSH_AFTER</span>
@@ -1009,13 +1106,25 @@
 
 
 <div class="viewcode-block" id="Spoil">
-<a class="viewcode-back" href="../../../generated/blochsim.Spoil.html#blochsim.Spoil">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">Spoil</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.Spoil.html#blochsim.sequence.Spoil">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">Spoil</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Ideal transverse spoiling of zero duration.</span>
 
 <span class="sd">    Every transverse order is discarded.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    SequenceModule</span>
+<span class="sd">        One event, no duration.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import Spoil, arrange_operators</span>
+<span class="sd">    &gt;&gt;&gt; events, duration_s = arrange_operators(Spoil())</span>
+<span class="sd">    &gt;&gt;&gt; len(events)</span>
+<span class="sd">    1</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">Operator</span><span class="p">(</span>
+    <span class="k">return</span> <span class="n">SequenceModule</span><span class="p">(</span>
         <span class="k">lambda</span> <span class="n">start_s</span><span class="p">:</span> <span class="p">(</span>
             <span class="n">SequenceEvent</span><span class="p">(</span>
                 <span class="n">EventType</span><span class="o">.</span><span class="n">WAIT</span><span class="p">,</span> <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span> <span class="p">(),</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">SPOIL_AFTER</span>
@@ -1025,15 +1134,15 @@
 
 
 
-<div class="viewcode-block" id="bSSFPReadout">
-<a class="viewcode-back" href="../../../generated/blochsim.bSSFPReadout.html#blochsim.bSSFPReadout">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">bSSFPReadout</span><span class="p">(</span>
+<div class="viewcode-block" id="bSSFPSample">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.bSSFPSample.html#blochsim.sequence.bSSFPSample">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">bSSFPSample</span><span class="p">(</span>
     <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="n">role</span><span class="p">:</span> <span class="n">AdcRole</span> <span class="o">=</span> <span class="n">AdcRole</span><span class="o">.</span><span class="n">SINGLE</span><span class="p">,</span>
     <span class="n">is_echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Balanced SSFP readout: a sample, then the rest of the repetition time.</span>
 
 <span class="sd">    No gradient action is played, so the dephasing over a repetition is zero.</span>
@@ -1051,26 +1160,33 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    Operator</span>
+<span class="sd">    SequenceModule</span>
 <span class="sd">        Sample, then a delay of ``duration_s``; the module spans ``duration_s``.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import bSSFPSample, arrange_operators</span>
+<span class="sd">    &gt;&gt;&gt; events, duration_s = arrange_operators(bSSFPSample())</span>
+<span class="sd">    &gt;&gt;&gt; len(events)</span>
+<span class="sd">    2</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">module</span><span class="p">(</span>
-        <span class="n">Readout</span><span class="p">(</span><span class="n">phase_rad</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span> <span class="n">is_echo</span><span class="o">=</span><span class="n">is_echo</span><span class="p">),</span>
+    <span class="k">return</span> <span class="n">combine_operators</span><span class="p">(</span>
+        <span class="n">AdcSample</span><span class="p">(</span><span class="n">phase_rad</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span> <span class="n">is_echo</span><span class="o">=</span><span class="n">is_echo</span><span class="p">),</span>
         <span class="n">Delay</span><span class="p">(</span><span class="n">duration_s</span><span class="p">),</span>
         <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>
     <span class="p">)</span></div>
 
 
 
-<div class="viewcode-block" id="SSFPFidReadout">
-<a class="viewcode-back" href="../../../generated/blochsim.SSFPFidReadout.html#blochsim.SSFPFidReadout">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">SSFPFidReadout</span><span class="p">(</span>
+<div class="viewcode-block" id="FISPSample">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.FISPSample.html#blochsim.sequence.FISPSample">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">FISPSample</span><span class="p">(</span>
     <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="n">role</span><span class="p">:</span> <span class="n">AdcRole</span> <span class="o">=</span> <span class="n">AdcRole</span><span class="o">.</span><span class="n">SINGLE</span><span class="p">,</span>
     <span class="n">is_echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Unbalanced SSFP readout (FISP): a sample, then one unbalanced gradient.</span>
 
 <span class="sd">    The gradient advances every configuration order by one, so the free</span>
@@ -1089,32 +1205,39 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    Operator</span>
+<span class="sd">    SequenceModule</span>
 <span class="sd">        Sample, one unbalanced gradient, then a delay of ``duration_s``; the module spans ``duration_s``.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import FISPSample, arrange_operators</span>
+<span class="sd">    &gt;&gt;&gt; events, duration_s = arrange_operators(FISPSample())</span>
+<span class="sd">    &gt;&gt;&gt; len(events)</span>
+<span class="sd">    3</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">module</span><span class="p">(</span>
-        <span class="n">Readout</span><span class="p">(</span><span class="n">phase_rad</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span> <span class="n">is_echo</span><span class="o">=</span><span class="n">is_echo</span><span class="p">),</span>
-        <span class="n">Dephase</span><span class="p">(),</span>
+    <span class="k">return</span> <span class="n">combine_operators</span><span class="p">(</span>
+        <span class="n">AdcSample</span><span class="p">(</span><span class="n">phase_rad</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span> <span class="n">is_echo</span><span class="o">=</span><span class="n">is_echo</span><span class="p">),</span>
+        <span class="n">DephasingGradient</span><span class="p">(),</span>
         <span class="n">Delay</span><span class="p">(</span><span class="n">duration_s</span><span class="p">),</span>
         <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>
     <span class="p">)</span></div>
 
 
 
-<div class="viewcode-block" id="SSFPEchoReadout">
-<a class="viewcode-back" href="../../../generated/blochsim.SSFPEchoReadout.html#blochsim.SSFPEchoReadout">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">SSFPEchoReadout</span><span class="p">(</span>
+<div class="viewcode-block" id="PSIFSample">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.PSIFSample.html#blochsim.sequence.PSIFSample">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">PSIFSample</span><span class="p">(</span>
     <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="n">role</span><span class="p">:</span> <span class="n">AdcRole</span> <span class="o">=</span> <span class="n">AdcRole</span><span class="o">.</span><span class="n">SINGLE</span><span class="p">,</span>
     <span class="n">is_echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Reversed SSFP readout (PSIF): one unbalanced gradient, then a sample.</span>
 
 <span class="sd">    The sample reads the echo of the previous excitation (the T2-weighted</span>
 <span class="sd">    half of a reversed-FISP pair). The order shift is that</span>
-<span class="sd">    of :func:`SSFPFidReadout`, applied before the sample.</span>
+<span class="sd">    of :func:`FISPSample`, applied before the sample.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1129,27 +1252,34 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    Operator</span>
+<span class="sd">    SequenceModule</span>
 <span class="sd">        Unbalanced gradient, sample, then a delay of ``duration_s``; the module spans ``duration_s``.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import PSIFSample, arrange_operators</span>
+<span class="sd">    &gt;&gt;&gt; events, duration_s = arrange_operators(PSIFSample())</span>
+<span class="sd">    &gt;&gt;&gt; len(events)</span>
+<span class="sd">    3</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">module</span><span class="p">(</span>
-        <span class="n">Dephase</span><span class="p">(),</span>
-        <span class="n">Readout</span><span class="p">(</span><span class="n">phase_rad</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span> <span class="n">is_echo</span><span class="o">=</span><span class="n">is_echo</span><span class="p">),</span>
+    <span class="k">return</span> <span class="n">combine_operators</span><span class="p">(</span>
+        <span class="n">DephasingGradient</span><span class="p">(),</span>
+        <span class="n">AdcSample</span><span class="p">(</span><span class="n">phase_rad</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span> <span class="n">is_echo</span><span class="o">=</span><span class="n">is_echo</span><span class="p">),</span>
         <span class="n">Delay</span><span class="p">(</span><span class="n">duration_s</span><span class="p">),</span>
         <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>
     <span class="p">)</span></div>
 
 
 
-<div class="viewcode-block" id="SPGRReadout">
-<a class="viewcode-back" href="../../../generated/blochsim.SPGRReadout.html#blochsim.SPGRReadout">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">SPGRReadout</span><span class="p">(</span>
+<div class="viewcode-block" id="SPGRSample">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.SPGRSample.html#blochsim.sequence.SPGRSample">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">SPGRSample</span><span class="p">(</span>
     <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="n">role</span><span class="p">:</span> <span class="n">AdcRole</span> <span class="o">=</span> <span class="n">AdcRole</span><span class="o">.</span><span class="n">SINGLE</span><span class="p">,</span>
     <span class="n">is_echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Spoiled gradient-echo readout: a sample, then ideal transverse spoiling.</span>
 
 <span class="sd">    Parameters</span>
@@ -1165,11 +1295,18 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    Operator</span>
+<span class="sd">    SequenceModule</span>
 <span class="sd">        Sample, ideal spoiling, then a delay of ``duration_s``; the module spans ``duration_s``.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import SPGRSample, arrange_operators</span>
+<span class="sd">    &gt;&gt;&gt; events, duration_s = arrange_operators(SPGRSample())</span>
+<span class="sd">    &gt;&gt;&gt; len(events)</span>
+<span class="sd">    3</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">module</span><span class="p">(</span>
-        <span class="n">Readout</span><span class="p">(</span><span class="n">phase_rad</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span> <span class="n">is_echo</span><span class="o">=</span><span class="n">is_echo</span><span class="p">),</span>
+    <span class="k">return</span> <span class="n">combine_operators</span><span class="p">(</span>
+        <span class="n">AdcSample</span><span class="p">(</span><span class="n">phase_rad</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span> <span class="n">is_echo</span><span class="o">=</span><span class="n">is_echo</span><span class="p">),</span>
         <span class="n">Spoil</span><span class="p">(),</span>
         <span class="n">Delay</span><span class="p">(</span><span class="n">duration_s</span><span class="p">),</span>
         <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>
@@ -1177,14 +1314,14 @@
 
 
 
-<div class="viewcode-block" id="FSEReadout">
-<a class="viewcode-back" href="../../../generated/blochsim.FSEReadout.html#blochsim.FSEReadout">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">FSEReadout</span><span class="p">(</span>
+<div class="viewcode-block" id="FSESample">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.FSESample.html#blochsim.sequence.FSESample">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">FSESample</span><span class="p">(</span>
     <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="n">is_echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Fast spin-echo readout: the sample at a spin echo, marked as the echo centre.</span>
 
 <span class="sd">    No gradient action is played; dephasing is carried by the refocusing</span>
@@ -1201,36 +1338,45 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    Operator</span>
+<span class="sd">    SequenceModule</span>
 <span class="sd">        Sample, then a delay of ``duration_s``; the module spans ``duration_s``.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import FSESample, arrange_operators</span>
+<span class="sd">    &gt;&gt;&gt; events, duration_s = arrange_operators(FSESample())</span>
+<span class="sd">    &gt;&gt;&gt; len(events)</span>
+<span class="sd">    2</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">module</span><span class="p">(</span>
-        <span class="n">Readout</span><span class="p">(</span><span class="n">phase_rad</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="n">AdcRole</span><span class="o">.</span><span class="n">ECHO_CENTER</span><span class="p">,</span> <span class="n">is_echo</span><span class="o">=</span><span class="n">is_echo</span><span class="p">),</span>
+    <span class="k">return</span> <span class="n">combine_operators</span><span class="p">(</span>
+        <span class="n">AdcSample</span><span class="p">(</span><span class="n">phase_rad</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="n">AdcRole</span><span class="o">.</span><span class="n">ECHO_CENTER</span><span class="p">,</span> <span class="n">is_echo</span><span class="o">=</span><span class="n">is_echo</span><span class="p">),</span>
         <span class="n">Delay</span><span class="p">(</span><span class="n">duration_s</span><span class="p">),</span>
         <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>
     <span class="p">)</span></div>
 
 
 
-<span class="n">_REGISTRY</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Operator</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
+<span class="n">_REGISTRY</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">SequenceModule</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"excitation"</span><span class="p">:</span> <span class="n">Excitation</span><span class="p">,</span>
     <span class="s2">"refocusing"</span><span class="p">:</span> <span class="n">Refocusing</span><span class="p">,</span>
     <span class="s2">"inversion"</span><span class="p">:</span> <span class="n">Inversion</span><span class="p">,</span>
     <span class="s2">"saturation"</span><span class="p">:</span> <span class="n">Saturation</span><span class="p">,</span>
     <span class="s2">"sampled-pulse"</span><span class="p">:</span> <span class="n">SampledPulse</span><span class="p">,</span>
-    <span class="s2">"readout"</span><span class="p">:</span> <span class="n">Readout</span><span class="p">,</span>
+    <span class="s2">"readout"</span><span class="p">:</span> <span class="n">AdcSample</span><span class="p">,</span>
     <span class="s2">"delay"</span><span class="p">:</span> <span class="n">Delay</span><span class="p">,</span>
-    <span class="s2">"dephase"</span><span class="p">:</span> <span class="n">Dephase</span><span class="p">,</span>
+    <span class="s2">"dephase"</span><span class="p">:</span> <span class="n">DephasingGradient</span><span class="p">,</span>
     <span class="s2">"spoil"</span><span class="p">:</span> <span class="n">Spoil</span><span class="p">,</span>
-    <span class="s2">"bssfp-readout"</span><span class="p">:</span> <span class="n">bSSFPReadout</span><span class="p">,</span>
-    <span class="s2">"ssfp-fid-readout"</span><span class="p">:</span> <span class="n">SSFPFidReadout</span><span class="p">,</span>
-    <span class="s2">"ssfp-echo-readout"</span><span class="p">:</span> <span class="n">SSFPEchoReadout</span><span class="p">,</span>
-    <span class="s2">"spgr-readout"</span><span class="p">:</span> <span class="n">SPGRReadout</span><span class="p">,</span>
-    <span class="s2">"fse-readout"</span><span class="p">:</span> <span class="n">FSEReadout</span><span class="p">,</span>
+    <span class="s2">"bssfp-readout"</span><span class="p">:</span> <span class="n">bSSFPSample</span><span class="p">,</span>
+    <span class="s2">"ssfp-fid-readout"</span><span class="p">:</span> <span class="n">FISPSample</span><span class="p">,</span>
+    <span class="s2">"ssfp-echo-readout"</span><span class="p">:</span> <span class="n">PSIFSample</span><span class="p">,</span>
+    <span class="s2">"spgr-readout"</span><span class="p">:</span> <span class="n">SPGRSample</span><span class="p">,</span>
+    <span class="s2">"fse-readout"</span><span class="p">:</span> <span class="n">FSESample</span><span class="p">,</span>
 <span class="p">}</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">register_operator</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">factory</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Operator</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<div class="viewcode-block" id="register_operator">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.register_operator.html#blochsim.sequence.register_operator">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">register_operator</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">factory</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">SequenceModule</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Register an operator factory under a name.</span>
 
 <span class="sd">    Parameters</span>
@@ -1238,20 +1384,34 @@
 <span class="sd">    name : str</span>
 <span class="sd">        Case-insensitive; underscores are read as hyphens.</span>
 <span class="sd">    factory : callable</span>
-<span class="sd">        Called with the operator's own parameters; returns an ``Operator``.</span>
+<span class="sd">        Called with the operator's own parameters; returns an ``SequenceModule``.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If the name is already registered.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    None</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import Excitation, Spoil, operator, register_operator</span>
+<span class="sd">    &gt;&gt;&gt; register_operator("spoiled-excitation", lambda flip_rad: Spoil() @ Excitation(flip_rad))</span>
+<span class="sd">    &gt;&gt;&gt; operator("spoiled_excitation")(0.5).duration_s</span>
+<span class="sd">    0.0</span>
 <span class="sd">    """</span>
     <span class="n">normalized</span> <span class="o">=</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">normalized</span> <span class="ow">in</span> <span class="n">_REGISTRY</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"operator </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> is already registered"</span><span class="p">)</span>
-    <span class="n">_REGISTRY</span><span class="p">[</span><span class="n">normalized</span><span class="p">]</span> <span class="o">=</span> <span class="n">factory</span>
+    <span class="n">_REGISTRY</span><span class="p">[</span><span class="n">normalized</span><span class="p">]</span> <span class="o">=</span> <span class="n">factory</span></div>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">operator</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Operator</span><span class="p">]:</span>
+
+<div class="viewcode-block" id="operator">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.operator.html#blochsim.sequence.operator">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">operator</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">SequenceModule</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Return the registered operator factory for a name.</span>
 
 <span class="sd">    Parameters</span>
@@ -1268,14 +1428,23 @@
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If no operator of that name is registered.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import operator</span>
+<span class="sd">    &gt;&gt;&gt; operator("excitation")(0.5).duration_s</span>
+<span class="sd">    0.0</span>
 <span class="sd">    """</span>
     <span class="n">normalized</span> <span class="o">=</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">_REGISTRY</span><span class="p">[</span><span class="n">normalized</span><span class="p">]</span>
     <span class="k">except</span> <span class="ne">KeyError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown operator </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown operator </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span></div>
 
 
+
+<div class="viewcode-block" id="operator_names">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.operator_names.html#blochsim.sequence.operator_names">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">operator_names</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Return every registered operator name, in registration order.</span>
 
@@ -1283,8 +1452,15 @@
 <span class="sd">    -------</span>
 <span class="sd">    tuple of str</span>
 <span class="sd">        Lowercase hyphenated names, e.g. ``"ssfp-fid-readout"``.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import operator_names</span>
+<span class="sd">    &gt;&gt;&gt; "excitation" in operator_names()</span>
+<span class="sd">    True</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">_REGISTRY</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">_REGISTRY</span><span class="p">)</span></div>
+
 </pre></div>
 
                 </article>

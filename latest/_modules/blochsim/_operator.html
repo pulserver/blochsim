@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=a20394c5" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=b3217075" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -192,22 +192,18 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="../../index.html">
-                    Homepage
+                    BlochSim
                 </a>
             </li>
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/style.html">Style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../developer-guide/terminology.html">Terminology</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../developer-guide/internals/epg.html">Extended phase graphs: operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../developer-guide/internals/description.html">Sequence description: reading rules</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../developer-guide/internals/kernels.html">Kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../developer-guide/internals/capabilities.html">Capabilities and limits</a></li>
 </ul>
 </details></li>
 </ul>
@@ -225,14 +221,19 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/01-framework/01-first-simulation.html">1. Your first simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/01-framework/02-advanced-physics.html">2. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/01-framework/04-description-based-simulation.html">4. Description-based simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/01-framework/05-custom-operator.html">5. Custom operator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
@@ -240,6 +241,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../generated/autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
@@ -444,7 +446,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._bounds</span><span class="w"> </span><span class="kn">import</span> <span class="n">bound_of</span><span class="p">,</span> <span class="n">to_free</span><span class="p">,</span> <span class="n">to_natural</span><span class="p">,</span> <span class="n">widen</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._derivative</span><span class="w"> </span><span class="kn">import</span> <span class="n">forward_mode</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">._execution</span><span class="w"> </span><span class="kn">import</span> <span class="n">PER_VOXEL_CROSSOVER</span><span class="p">,</span> <span class="n">execution</span><span class="p">,</span> <span class="n">per_voxel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._execution</span><span class="w"> </span><span class="kn">import</span> <span class="n">PER_VOXEL_CROSSOVER</span><span class="p">,</span> <span class="n">execution_device</span><span class="p">,</span> <span class="n">per_voxel</span>
 
 <span class="c1">#: What the amplitude occupies, when it is carried: real part then imaginary.</span>
 <span class="n">_AMPLITUDE</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"amplitude.real"</span><span class="p">,</span> <span class="s2">"amplitude.imag"</span><span class="p">)</span>
@@ -467,13 +469,11 @@
 <span class="sd">    *unknown : str</span>
 <span class="sd">        Names of the properties solved for, in channel order. At least one.</span>
 <span class="sd">    bounds : mapping, default=None</span>
-<span class="sd">        ``{name: (low, high)}`` in the property's units; either end may be</span>
-<span class="sd">        ``None``, and ``None`` leaves every unknown unbounded. Enforced by</span>
-<span class="sd">        solving for a transformed variable, so no iterate leaves the bounds.</span>
+<span class="sd">        ``{name: (low, high)}`` in the property's units, either end ``None``;</span>
+<span class="sd">        iterates never leave them. ``None`` leaves every unknown unbounded.</span>
 <span class="sd">    scale : mapping, default=None</span>
-<span class="sd">        ``{name: value}``, step scale of an unbounded parameter in its own</span>
-<span class="sd">        units; unlisted ones use 1. Bounded parameters are scaled by their</span>
-<span class="sd">        interval.</span>
+<span class="sd">        ``{name: value}`` step scale of unbounded parameters, in their units;</span>
+<span class="sd">        default 1. Bounded parameters are scaled by their interval.</span>
 <span class="sd">    amplitude : bool, default=True</span>
 <span class="sd">        Carry a complex amplitude multiplying the model output, as two extra</span>
 <span class="sd">        channels (real, imaginary).</span>
@@ -481,10 +481,8 @@
 <span class="sd">        Basis the prediction is projected onto, to solve in the temporal</span>
 <span class="sd">        basis rather than in the contrasts.</span>
 <span class="sd">    execution : {"auto", "cpu"}, torch.device or sequence of device, default=None</span>
-<span class="sd">        Where the per-voxel work runs. ``"auto"``, which ``None`` stands for,</span>
-<span class="sd">        runs a small volume where the maps are and cuts a larger one into</span>
-<span class="sd">        chunks of voxels spread over every CUDA device; the answer comes back</span>
-<span class="sd">        where the maps are. ``"cpu"`` or named devices force the choice.</span>
+<span class="sd">        Where the per-voxel work runs. ``"auto"`` (``None``) splits large volumes over</span>
+<span class="sd">        every CUDA device; the answer comes back where the maps are.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -592,9 +590,8 @@
 <span class="sd">        shape : sequence of int, default=()</span>
 <span class="sd">            Voxel shape. Empty gives one voxel.</span>
 <span class="sd">        **values : float or array-like</span>
-<span class="sd">            ``{name: value}`` in the property's units, scalar or broadcastable</span>
-<span class="sd">            to ``shape``. An unknown left out starts at the middle of its</span>
-<span class="sd">            two-sided bound. ``amplitude`` (complex) defaults to 1.</span>
+<span class="sd">            ``{name: value}`` in the property's units, broadcastable to ``shape``;</span>
+<span class="sd">            unknowns left out start mid-bound, ``amplitude`` at 1.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -772,7 +769,7 @@
 <div class="viewcode-block" id="ModelOperator.physics">
 <a class="viewcode-back" href="../../generated/blochsim.ModelOperator.html#blochsim.ModelOperator.physics">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">physics</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Wrap the operator as a :class:`deepinv.physics.Physics`.</span>
+<span class="w">        </span><span class="sd">"""Wrap the operator as a ``deepinv.physics.Physics``.</span>
 
 <span class="sd">        The channel axis moves to the front: ``(batch, channels, *xyz)`` in,</span>
 <span class="sd">        ``(batch, contrasts, *xyz)`` out. ``encoding * operator.physics()``</span>
@@ -781,7 +778,7 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        **kwargs</span>
-<span class="sd">            Passed to :class:`deepinv.physics.Physics`, e.g. a noise model.</span>
+<span class="sd">            Passed to ``deepinv.physics.Physics``, e.g. a noise model.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -918,7 +915,9 @@
             <span class="n">frames</span> <span class="o">=</span> <span class="n">contrasts</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">subspace</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">subspace</span><span class="o">.</span><span class="n">contrasts</span>
             <span class="n">simulated</span> <span class="o">=</span> <span class="n">frames</span> <span class="o">*</span> <span class="mi">8</span> <span class="o">*</span> <span class="p">(</span><span class="mi">2</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">unknown</span><span class="p">))</span>
             <span class="n">policy</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="n">nullcontext</span><span class="p">()</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">execution</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">execution</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">execution</span><span class="p">)</span>
+                <span class="n">nullcontext</span><span class="p">()</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">execution</span> <span class="ow">is</span> <span class="kc">None</span>
+                <span class="k">else</span> <span class="n">execution_device</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">execution</span><span class="p">)</span>
             <span class="p">)</span>
             <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">(),</span> <span class="n">policy</span><span class="p">:</span>
                 <span class="n">answer</span> <span class="o">=</span> <span class="n">per_voxel</span><span class="p">(</span>

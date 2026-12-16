@@ -32,9 +32,15 @@ a fixed set of random Fourier features and reads the estimate off a linear
 combination of them. The cost per voxel does not depend on the number of
 unknown parameters, and the training is paid once.
 
+**Learning objectives**
+
+- Train PERK on signals drawn from a prior.
+- Set the size of the regression and read its effect on the maps.
+- Compare the reported uncertainty with the Cramér-Rao bound.
+
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 20-25
+.. GENERATED FROM PYTHON SOURCE LINES 26-31
 
 .. colab-link::
    :needs_gpu: 0
@@ -42,7 +48,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
    !pip install blochsim matplotlib brainweb-dl cmap
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-138
+.. GENERATED FROM PYTHON SOURCE LINES 31-144
 
 .. code-block:: Python
 
@@ -62,7 +68,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 139-147
+.. GENERATED FROM PYTHON SOURCE LINES 145-153
 
 Phantom
 -------
@@ -73,7 +79,7 @@ holds a fraction of each tissue and its relaxation times are the
 fraction-weighted average. About a third of the voxels are mixtures, so the
 ground truth is a continuum of values rather than four.
 
-.. GENERATED FROM PYTHON SOURCE LINES 147-187
+.. GENERATED FROM PYTHON SOURCE LINES 153-193
 
 
 
@@ -87,7 +93,7 @@ ground truth is a continuum of values rather than four.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 188-195
+.. GENERATED FROM PYTHON SOURCE LINES 194-201
 
 Sequence
 --------
@@ -97,7 +103,7 @@ flip angle varies smoothly along the train, so that the signal evolutions of
 different tissues differ by physics and not by the noise of an irregular
 schedule.
 
-.. GENERATED FROM PYTHON SOURCE LINES 195-204
+.. GENERATED FROM PYTHON SOURCE LINES 201-210
 
 .. code-block:: Python
 
@@ -117,14 +123,14 @@ schedule.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 205-209
+.. GENERATED FROM PYTHON SOURCE LINES 211-215
 
 The readouts advance the configuration states and do not rewind them, so no
 transverse magnetization is returned to the imaginary axis and the signal
 evolution is real to float32 precision. The regression then needs only the
 real part. These are the evolutions of white matter, grey matter and CSF:
 
-.. GENERATED FROM PYTHON SOURCE LINES 209-226
+.. GENERATED FROM PYTHON SOURCE LINES 215-232
 
 .. code-block:: Python
 
@@ -153,7 +159,7 @@ real part. These are the evolutions of white matter, grey matter and CSF:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 227-234
+.. GENERATED FROM PYTHON SOURCE LINES 233-240
 
 Measurement
 -----------
@@ -163,7 +169,7 @@ by its proton density, with Gaussian noise of 2% of the peak signal. The
 estimators are given the same noise level: one trained for more noise than
 the scan has trusts the data less and returns values closer to the prior.
 
-.. GENERATED FROM PYTHON SOURCE LINES 234-245
+.. GENERATED FROM PYTHON SOURCE LINES 240-251
 
 .. code-block:: Python
 
@@ -185,7 +191,7 @@ the scan has trusts the data less and returns values closer to the prior.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 246-252
+.. GENERATED FROM PYTHON SOURCE LINES 252-258
 
 Problem statement
 -----------------
@@ -194,7 +200,7 @@ The unknowns are T1 and T2. Both span more than a decade, so the prior is
 logarithmic: uniform sampling would spend most of the training draws on long
 T1, where the evolutions are nearly parallel.
 
-.. GENERATED FROM PYTHON SOURCE LINES 252-257
+.. GENERATED FROM PYTHON SOURCE LINES 258-263
 
 .. code-block:: Python
 
@@ -210,7 +216,7 @@ T1, where the evolutions are nearly parallel.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 258-265
+.. GENERATED FROM PYTHON SOURCE LINES 264-271
 
 Subspace basis
 --------------
@@ -220,7 +226,7 @@ The 400 contrasts span far fewer than 400 independent directions.
 fraction of their energy that a given rank retains; one minus that fraction
 is the relative squared error of projecting onto the basis and back.
 
-.. GENERATED FROM PYTHON SOURCE LINES 265-295
+.. GENERATED FROM PYTHON SOURCE LINES 271-301
 
 .. code-block:: Python
 
@@ -251,7 +257,7 @@ is the relative squared error of projecting onto the basis and back.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 296-306
+.. GENERATED FROM PYTHON SOURCE LINES 302-312
 
 At rank 4 the energy left outside the basis is below the energy the noise
 adds, so rank 4 is used from here on.
@@ -264,7 +270,7 @@ noise level of the scan, and solves the regularized linear system against
 1000 random Fourier features. The fitted regression maps a measurement to
 the estimates directly:
 
-.. GENERATED FROM PYTHON SOURCE LINES 306-365
+.. GENERATED FROM PYTHON SOURCE LINES 312-371
 
 .. code-block:: Python
 
@@ -296,7 +302,7 @@ the estimates directly:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 366-374
+.. GENERATED FROM PYTHON SOURCE LINES 372-380
 
 Cost and accuracy
 -----------------
@@ -307,7 +313,7 @@ the memory the fitted estimator holds between volumes. *peak* is the maximum
 GPU memory allocated while mapping the slice, blank on a machine without a
 GPU. Errors are medians over the brain voxels, relative to the truth.
 
-.. GENERATED FROM PYTHON SOURCE LINES 374-402
+.. GENERATED FROM PYTHON SOURCE LINES 380-408
 
 
 
@@ -320,15 +326,15 @@ GPU. Errors are medians over the brain voxels, relative to the truth.
 
     method                       train     map     model      peak      T1      T2
     ------------------------------------------------------------------------------
-    match, rank 4                 0.8s   2.22s   1.4 MiB        --    0.6%    1.6%
-    PERK, 500 features            1.1s   0.03s   0.0 MiB        --    0.6%   13.2%
-    PERK, 1000 features           1.4s   0.03s   0.1 MiB        --    0.9%    7.4%
-    PERK, 4000 features           8.2s   0.07s   0.4 MiB        --    0.9%    6.1%
+    match, rank 4                 0.7s   2.20s   1.4 MiB        --    0.6%    1.6%
+    PERK, 500 features            0.9s   0.03s   0.0 MiB        --    1.0%   11.1%
+    PERK, 1000 features           1.2s   0.04s   0.1 MiB        --    0.7%    7.1%
+    PERK, 4000 features           5.3s   0.09s   0.4 MiB        --    1.0%    6.0%
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 403-408
+.. GENERATED FROM PYTHON SOURCE LINES 409-414
 
 Maps
 ----
@@ -336,7 +342,7 @@ Maps
 The maps of both methods, and below them the absolute error on a scale of its
 own for each parameter.
 
-.. GENERATED FROM PYTHON SOURCE LINES 408-458
+.. GENERATED FROM PYTHON SOURCE LINES 414-464
 
 
 
@@ -362,7 +368,7 @@ own for each parameter.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 459-466
+.. GENERATED FROM PYTHON SOURCE LINES 465-472
 
 Uncertainty
 -----------
@@ -372,7 +378,7 @@ expected distance of the estimate from the truth. PERK learns it during
 training from the residuals of its own fit, so reporting it costs a matrix
 multiplication and not a second pass over the volume:
 
-.. GENERATED FROM PYTHON SOURCE LINES 466-468
+.. GENERATED FROM PYTHON SOURCE LINES 472-474
 
 .. code-block:: Python
 
@@ -385,7 +391,7 @@ multiplication and not a second pass over the volume:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 469-474
+.. GENERATED FROM PYTHON SOURCE LINES 475-480
 
 The reference is the Cramér-Rao bound: the lowest standard deviation an
 unbiased estimator could reach from this train at this noise level. The bound
@@ -393,7 +399,7 @@ is a property of the sequence, so the gap between it and the spread is what
 the method loses. The bound comes from the Jacobian of the signal with respect
 to T1 and T2, scaled by the proton density:
 
-.. GENERATED FROM PYTHON SOURCE LINES 474-518
+.. GENERATED FROM PYTHON SOURCE LINES 480-524
 
 .. code-block:: Python
 
@@ -417,13 +423,13 @@ to T1 and T2, scaled by the proton density:
  .. code-block:: none
 
                 PERK      CRLB     PERK   (median over the brain)
-    T1        7.9 ms    2.4 ms     1.1%
-    T2       11.0 ms    0.5 ms    13.3%
+    T1        7.5 ms    2.4 ms     1.1%
+    T2       11.9 ms    0.5 ms    16.0%
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 519-548
+.. GENERATED FROM PYTHON SOURCE LINES 525-554
 
 The two absolute columns share a scale in each row; the third column is the
 PERK spread as a percentage of the relaxation time, which shows whether a
@@ -458,7 +464,7 @@ What this page did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 26.199 seconds)
+   **Total running time of the script:** (0 minutes 22.173 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_04-perk.py:

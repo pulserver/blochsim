@@ -3,6 +3,25 @@
 Standalone examples beyond the {doc}`course`. Each names the lessons it
 assumes.
 
+## Shipped sequences
+
+The shipped simulators by what they measure, each checked against a closed
+form or another simulator.
+
+| Application | Contents |
+| --- | --- |
+| {doc}`/generated/autoexamples/06-sequences/01-t1-mapping` | Inversion recovery, Look-Locker, MOLLI, MPRAGE, MPnRAGE, IR-TrueFISP and double-angle B1 |
+| {doc}`/generated/autoexamples/06-sequences/02-steady-states-and-echo-trains` | Spoiled and balanced steady states, fmSSFP, HSFP, hyperecho and stimulated echo |
+| {doc}`/generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange` | Water-fat gradient echoes, diffusion, ASL and CEST |
+
+```{toctree}
+:hidden:
+
+/generated/autoexamples/06-sequences/01-t1-mapping
+/generated/autoexamples/06-sequences/02-steady-states-and-echo-trains
+/generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange
+```
+
 ## Parameter mapping
 
 T1, T2 and M0 estimation, compared on one BrainWeb slice.
@@ -32,6 +51,7 @@ Sequence parameters optimized by gradient descent through the simulation.
 | {doc}`/generated/autoexamples/03-sequence-optimization/01-echo-train-design` | Fast spin echo refocusing flip angles for sharpness |
 | {doc}`/generated/autoexamples/03-sequence-optimization/02-joint-relaxometry` | DESPOT flip angles by Cramér-Rao bound |
 | {doc}`/generated/autoexamples/03-sequence-optimization/03-rf-pulse-design` | B1-robust slice-selective RF pulse by optimal control |
+| {doc}`/generated/autoexamples/03-sequence-optimization/04-prescribed-trains` | 3D FSE refocusing trains by prescribed echo amplitudes, Busse trains and equivalent TE |
 
 ```{toctree}
 :hidden:
@@ -39,6 +59,7 @@ Sequence parameters optimized by gradient descent through the simulation.
 /generated/autoexamples/03-sequence-optimization/01-echo-train-design
 /generated/autoexamples/03-sequence-optimization/02-joint-relaxometry
 /generated/autoexamples/03-sequence-optimization/03-rf-pulse-design
+/generated/autoexamples/03-sequence-optimization/04-prescribed-trains
 ```
 
 ## Model-based reconstruction

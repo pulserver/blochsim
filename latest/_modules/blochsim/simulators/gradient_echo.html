@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=a20394c5" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=b3217075" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -192,22 +192,18 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="../../../index.html">
-                    Homepage
+                    BlochSim
                 </a>
             </li>
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/style.html">Style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/terminology.html">Terminology</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/epg.html">Extended phase graphs: operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/description.html">Sequence description: reading rules</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/kernels.html">Kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/capabilities.html">Capabilities and limits</a></li>
 </ul>
 </details></li>
 </ul>
@@ -225,14 +221,19 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Your first simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-advanced-physics.html">2. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-description-based-simulation.html">4. Description-based simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-custom-operator.html">5. Custom operator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
@@ -240,6 +241,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
@@ -428,9 +430,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Simulator</span><span class="p">,</span> <span class="n">SpinPhysics</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..sequence._array</span><span class="w"> </span><span class="kn">import</span> <span class="n">arrays</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">._contrast</span><span class="w"> </span><span class="kn">import</span> <span class="n">across_contrasts</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Simulator</span>
 
 <span class="c1">#: The proton gyromagnetic ratio over 2 pi, in Hz/T.</span>
 <span class="n">GAMMA_BAR_HZ_PER_T</span> <span class="o">=</span> <span class="mf">42.57747892e6</span>
@@ -477,7 +477,7 @@
 <span class="sd">    field_strength : float or torch.Tensor</span>
 <span class="sd">        Main field in T.</span>
 <span class="sd">    spectrum : str</span>
-<span class="sd">        A key of :data:`FAT_SPECTRA`.</span>
+<span class="sd">        A key of ``FAT_SPECTRA``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -488,7 +488,7 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If ``spectrum`` is not a key of :data:`FAT_SPECTRA`.</span>
+<span class="sd">        If ``spectrum`` is not a key of ``FAT_SPECTRA``.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">spectrum</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">FAT_SPECTRA</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -551,10 +551,10 @@
 <span class="sd">    field_strength : float or array-like, default=3.0</span>
 <span class="sd">        Main field, in T; sets the fat peak frequencies.</span>
 <span class="sd">    fat_spectrum : str, default="hamilton2011"</span>
-<span class="sd">        Fat spectrum, a key of :data:`~blochsim.simulators.gradient_echo.FAT_SPECTRA`.</span>
+<span class="sd">        Fat spectrum, a key of ``FAT_SPECTRA``.</span>
 
-<span class="sd">    Tissue properties</span>
-<span class="sd">    -----------------</span>
+<span class="sd">    Other Parameters</span>
+<span class="sd">    ----------------</span>
 <span class="sd">    T2star : float or array-like, default=None</span>
 <span class="sd">        Transverse relaxation time of water, in ms; no decay when not given.</span>
 <span class="sd">    fat_T2star : float or array-like, default=None</span>
@@ -586,22 +586,20 @@
 
 <span class="sd">    """</span>
 
-    <span class="n">model</span> <span class="o">=</span> <span class="n">SpinPhysics</span><span class="p">(</span>
-        <span class="n">properties</span><span class="o">=</span><span class="p">{</span>
-            <span class="s2">"T2star"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="s2">"M0"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="s2">"B0"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="s2">"fat_fraction"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="s2">"fat_phase"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="s2">"fat_T2star"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="p">},</span>
-    <span class="p">)</span>
+    <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"T2star"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"M0"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"B0"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"fat_fraction"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"fat_phase"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"fat_T2star"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">}</span>
 
 <div class="viewcode-block" id="MultiGradientEchoSimulator.evaluate">
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.MultiGradientEchoSimulator.html#blochsim.simulators.MultiGradientEchoSimulator.evaluate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the closed-form signal."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_signal</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="n">arrays</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">played</span><span class="p">(</span><span class="o">**</span><span class="n">sequence</span><span class="p">)))</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_signal</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">tensors</span><span class="p">(</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">played</span><span class="p">(</span><span class="o">**</span><span class="n">sequence</span><span class="p">)))</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_signal</span><span class="p">(</span>
@@ -613,7 +611,7 @@
         <span class="n">fat_spectrum</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"hamilton2011"</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the transverse magnetization at each echo time."""</span>
-        <span class="n">held</span> <span class="o">=</span> <span class="n">across_contrasts</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">TE</span><span class="p">)</span>
+        <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">TE</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">_water_and_fat</span><span class="p">(</span><span class="n">held</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">TE</span><span class="p">,</span> <span class="n">field_strength</span><span class="p">,</span> <span class="n">fat_spectrum</span><span class="p">)</span></div>
 
 
@@ -638,10 +636,10 @@
 <span class="sd">    field_strength : float or array-like, default=3.0</span>
 <span class="sd">        Main field, in T; sets the fat peak frequencies.</span>
 <span class="sd">    fat_spectrum : str, default="hamilton2011"</span>
-<span class="sd">        Fat spectrum, a key of :data:`~blochsim.simulators.gradient_echo.FAT_SPECTRA`.</span>
+<span class="sd">        Fat spectrum, a key of ``FAT_SPECTRA``.</span>
 
-<span class="sd">    Tissue properties</span>
-<span class="sd">    -----------------</span>
+<span class="sd">    Other Parameters</span>
+<span class="sd">    ----------------</span>
 <span class="sd">    T1 : float or array-like</span>
 <span class="sd">        Longitudinal relaxation time of water, in ms.</span>
 <span class="sd">    fat_T1 : float or array-like, default=None</span>
@@ -681,26 +679,24 @@
 
 <span class="sd">    """</span>
 
-    <span class="n">model</span> <span class="o">=</span> <span class="n">SpinPhysics</span><span class="p">(</span>
-        <span class="n">properties</span><span class="o">=</span><span class="p">{</span>
-            <span class="s2">"T1"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="s2">"T2star"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="s2">"M0"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="s2">"B0"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="s2">"inv_efficiency"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="s2">"fat_fraction"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="s2">"fat_phase"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="s2">"fat_T1"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="s2">"fat_T2star"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="s2">"fat_inv_efficiency"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="p">},</span>
-    <span class="p">)</span>
+    <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"T1"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"T2star"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"M0"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"B0"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"inv_efficiency"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"fat_fraction"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"fat_phase"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"fat_T1"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"fat_T2star"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"fat_inv_efficiency"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">}</span>
 
 <div class="viewcode-block" id="IRMultiGradientEchoSimulator.evaluate">
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.IRMultiGradientEchoSimulator.html#blochsim.simulators.IRMultiGradientEchoSimulator.evaluate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the closed-form signal."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_signal</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="n">arrays</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">played</span><span class="p">(</span><span class="o">**</span><span class="n">sequence</span><span class="p">)))</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_signal</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">tensors</span><span class="p">(</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">played</span><span class="p">(</span><span class="o">**</span><span class="n">sequence</span><span class="p">)))</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_signal</span><span class="p">(</span>
@@ -713,7 +709,7 @@
         <span class="n">fat_spectrum</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"hamilton2011"</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the transverse magnetization at each inversion and echo time."""</span>
-        <span class="n">held</span> <span class="o">=</span> <span class="n">across_contrasts</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">TI</span><span class="p">,</span> <span class="n">TE</span><span class="p">)</span>
+        <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">TI</span><span class="p">,</span> <span class="n">TE</span><span class="p">)</span>
         <span class="n">inversion_s</span> <span class="o">=</span> <span class="n">TI</span> <span class="o">*</span> <span class="mf">1e-3</span>
         <span class="n">water_rate</span> <span class="o">=</span> <span class="mf">1e3</span> <span class="o">/</span> <span class="n">held</span><span class="p">[</span><span class="s2">"T1"</span><span class="p">]</span>
         <span class="n">fat_rate</span> <span class="o">=</span> <span class="mf">1e3</span> <span class="o">/</span> <span class="n">held</span><span class="p">[</span><span class="s2">"fat_T1"</span><span class="p">]</span> <span class="k">if</span> <span class="s2">"fat_T1"</span> <span class="ow">in</span> <span class="n">held</span> <span class="k">else</span> <span class="n">water_rate</span>

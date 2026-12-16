@@ -42,10 +42,16 @@ in the maps, so it needs a starting guess and an outer Gauss-Newton loop. In
 exchange the model can have any number of parameters, where a linear subspace
 would have to span the product of their ranges.
 
+**Learning objectives**
+
+- Wrap a simulator as a signal model with `ModelOperator`.
+- Reconstruct T2 maps from k-space with bartorch's Gauss-Newton solver.
+- Compare the result with gridding followed by a fit.
+
 Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
 :doc:`../01-framework/03-custom-signal-model`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 31-36
+.. GENERATED FROM PYTHON SOURCE LINES 37-42
 
 .. colab-link::
    :needs_gpu: 1
@@ -53,7 +59,7 @@ Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
    !pip install blochsim bartorch matplotlib brainweb-dl cmap
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-44
+.. GENERATED FROM PYTHON SOURCE LINES 44-50
 
 Setup
 -----
@@ -62,7 +68,7 @@ blochsim simulates the signal. bartorch provides the non-uniform Fourier
 transform, the nonlinear operator that carries the signal model into BART, and
 the iteratively regularized Gauss-Newton solver.
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-104
+.. GENERATED FROM PYTHON SOURCE LINES 50-110
 
 .. code-block:: Python
 
@@ -85,12 +91,12 @@ the iteratively regularized Gauss-Newton solver.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 105-107
+.. GENERATED FROM PYTHON SOURCE LINES 111-113
 
 The experiment is a 96 x 96 matrix read as 16 radial spokes of 192 samples per
 echo, with 8 echoes. The baseline estimator uses a rank-3 temporal basis.
 
-.. GENERATED FROM PYTHON SOURCE LINES 107-119
+.. GENERATED FROM PYTHON SOURCE LINES 113-125
 
 .. code-block:: Python
 
@@ -113,7 +119,7 @@ echo, with 8 echoes. The baseline estimator uses a rank-3 temporal basis.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 120-127
+.. GENERATED FROM PYTHON SOURCE LINES 126-133
 
 Phantom
 -------
@@ -123,7 +129,7 @@ gives fuzzy tissue memberships, not labels. Weighting the tabulated T2 and
 proton density of each tissue by its membership gives maps in which mixed
 voxels lie between the pure tissues, known everywhere.
 
-.. GENERATED FROM PYTHON SOURCE LINES 127-160
+.. GENERATED FROM PYTHON SOURCE LINES 133-166
 
 
 
@@ -132,7 +138,7 @@ voxels lie between the pure tissues, known everywhere.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 161-167
+.. GENERATED FROM PYTHON SOURCE LINES 167-173
 
 Sequence and sampling
 ---------------------
@@ -141,7 +147,7 @@ The sequence is a multi-echo spin echo with eight echoes from 10 to 150 ms.
 Simulating it over the T2 map gives one image per echo, scaled by the proton
 density:
 
-.. GENERATED FROM PYTHON SOURCE LINES 167-175
+.. GENERATED FROM PYTHON SOURCE LINES 173-181
 
 .. code-block:: Python
 
@@ -160,7 +166,7 @@ density:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 176-185
+.. GENERATED FROM PYTHON SOURCE LINES 182-191
 
 Each echo is sampled by 16 radial spokes, rotated by the golden angle from the
 echo before, so the echoes together cover k-space more evenly than any one
@@ -172,7 +178,7 @@ has its own :class:`bartorch.linop.NUFFT` along its own spokes, and
 :func:`bartorch.linop.block_diag` stacks them into one operator from the
 ``(echoes, y, x)`` images to the ``(echoes, spokes, samples)`` k-space:
 
-.. GENERATED FROM PYTHON SOURCE LINES 185-200
+.. GENERATED FROM PYTHON SOURCE LINES 191-206
 
 .. code-block:: Python
 
@@ -198,13 +204,13 @@ has its own :class:`bartorch.linop.NUFFT` along its own spokes, and
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 201-204
+.. GENERATED FROM PYTHON SOURCE LINES 207-210
 
 Gridding is the adjoint after a ramp density compensation. Scale the k-space
 so that the gridded image peaks at one; the damping weights below are then
 numbers about the model, not about the receiver gain:
 
-.. GENERATED FROM PYTHON SOURCE LINES 204-236
+.. GENERATED FROM PYTHON SOURCE LINES 210-242
 
 .. code-block:: Python
 
@@ -232,7 +238,7 @@ numbers about the model, not about the receiver gain:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 237-247
+.. GENERATED FROM PYTHON SOURCE LINES 243-253
 
 The maps are what both reconstructions below recover, and the spokes are all
 that is measured of them.
@@ -245,7 +251,7 @@ an estimator, here a dictionary match over a rank-3 temporal basis, which
 holds essentially all of an eight-echo exponential decay. The nonlinear
 reconstruction has no such step, because its result is the maps.
 
-.. GENERATED FROM PYTHON SOURCE LINES 247-277
+.. GENERATED FROM PYTHON SOURCE LINES 253-285
 
 .. code-block:: Python
 
@@ -271,11 +277,11 @@ reconstruction has no such step, because its result is the maps.
             ...,
             [400.0000, 400.0000, 305.5711,  ...,  23.0461,  43.6072,  27.6152],
             [ 78.6373,  84.7295, 190.5812,  ...,  20.0000,  39.0381,  39.7996],
-            [ 41.3226, 363.4469, 223.3266,  ...,  21.5230,  23.0461,  20.0000]])
+            [ 41.3226, 362.6854, 223.3266,  ...,  21.5230,  23.0461,  20.0000]])
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 278-296
+.. GENERATED FROM PYTHON SOURCE LINES 286-304
 
 Gridding is the adjoint with density compensation. 16 spokes of 192 samples are
 3072 measurements per echo against 9216 unknowns, so each echo alone is
@@ -296,7 +302,7 @@ k-space. You declare two things:
   fit, because the model is evaluated in every voxel to predict every k-space
   sample, and one unphysical voxel corrupts the whole residual.
 
-.. GENERATED FROM PYTHON SOURCE LINES 296-298
+.. GENERATED FROM PYTHON SOURCE LINES 304-306
 
 .. code-block:: Python
 
@@ -309,14 +315,14 @@ k-space. You declare two things:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 299-303
+.. GENERATED FROM PYTHON SOURCE LINES 307-311
 
 :class:`bartorch.nlop.ModelOperator` carries it into BART as a nonlinear
 operator from ``(channels, y, x)`` maps to ``(echoes, y, x)`` images. The
 amplitude starts from the first gridded echo, which costs nothing and makes the
 first Gauss-Newton step well conditioned:
 
-.. GENERATED FROM PYTHON SOURCE LINES 303-306
+.. GENERATED FROM PYTHON SOURCE LINES 311-314
 
 .. code-block:: Python
 
@@ -330,7 +336,7 @@ first Gauss-Newton step well conditioned:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 307-315
+.. GENERATED FROM PYTHON SOURCE LINES 315-323
 
 Gauss-Newton solve
 ------------------
@@ -341,7 +347,7 @@ linearized least-squares problem by conjugate gradients and steps, then halves
 the damping. blochsim provides the model and its derivative; the loop and the
 encoding are BART's.
 
-.. GENERATED FROM PYTHON SOURCE LINES 315-328
+.. GENERATED FROM PYTHON SOURCE LINES 323-336
 
 .. code-block:: Python
 
@@ -360,19 +366,19 @@ encoding are BART's.
 
  .. code-block:: none
 
-    model-based            2.8s   T2 error  11.6 ms ( 9.4%)
+    model-based            2.9s   T2 error  11.6 ms ( 9.4%)
 
-    tensor([[100.6485, 100.7202, 101.6285,  ..., 101.3273, 102.0833,  98.8517],
-            [100.9671,  98.9119,  97.5817,  ..., 101.4050,  98.1353,  95.5978],
-            [101.0628, 100.0185,  98.4362,  ..., 105.0742, 104.9474, 104.2501],
+    tensor([[100.6599, 100.7362, 101.6446,  ..., 101.3332, 102.0920,  98.8412],
+            [100.9760,  98.9134,  97.5945,  ..., 101.4106,  98.1081,  95.5713],
+            [101.0719, 100.0212,  98.4344,  ..., 105.0602, 104.9652, 104.2936],
             ...,
-            [101.5603, 101.8524, 101.8485,  ..., 100.1827, 102.1851, 100.2868],
-            [100.4932, 100.6068, 101.2182,  ...,  99.1220, 104.5265, 106.3573],
-            [100.9880, 100.9246, 101.3378,  ...,  94.5218,  98.9739, 103.9938]])
+            [101.5598, 101.8553, 101.8542,  ..., 100.2069, 102.2180, 100.3509],
+            [100.4984, 100.6146, 101.2237,  ...,  99.1370, 104.5606, 106.4103],
+            [100.9966, 100.9298, 101.3413,  ...,  94.5250,  98.9798, 104.0367]])
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 329-338
+.. GENERATED FROM PYTHON SOURCE LINES 337-346
 
 ``found`` holds the solved variables and ``M.split`` separates them into named
 maps. No fit follows.
@@ -384,7 +390,7 @@ Each conjugate-gradient step applies the Jacobian and its adjoint once. Each
 product is one application of the encoding operator and one of the model.
 Timing the four shows which part a faster reconstruction has to speed up.
 
-.. GENERATED FROM PYTHON SOURCE LINES 338-375
+.. GENERATED FROM PYTHON SOURCE LINES 346-383
 
 .. code-block:: Python
 
@@ -403,16 +409,16 @@ Timing the four shows which part a faster reconstruction has to speed up.
  .. code-block:: none
 
     per conjugate-gradient step, 3 channels solved for:
-      model    J  v      2.1 ms
-      model    J^H v     0.8 ms
-      encoding A         0.6 ms
-      encoding A^H       0.5 ms
+      model    J  v      2.4 ms
+      model    J^H v     1.1 ms
+      encoding A         0.7 ms
+      encoding A^H       0.8 ms
     the Jacobian this avoids holding: 1.7 MiB, against 0.6 MiB for a signal
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 376-384
+.. GENERATED FROM PYTHON SOURCE LINES 384-392
 
 The products do not build the Jacobian. Its blocks are voxels x channels x
 contrasts, where a signal is voxels x contrasts, so avoiding it saves the
@@ -423,7 +429,7 @@ Maps
 
 The T2 maps use a perceptually uniform colormap reserved for T2 [2]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 384-413
+.. GENERATED FROM PYTHON SOURCE LINES 392-421
 
 
 
@@ -437,7 +443,7 @@ The T2 maps use a perceptually uniform colormap reserved for T2 [2]_.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 414-448
+.. GENERATED FROM PYTHON SOURCE LINES 422-456
 
 Alternative signal model
 ------------------------
@@ -477,7 +483,7 @@ What this Application did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.465 seconds)
+   **Total running time of the script:** (0 minutes 3.741 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_04-model-based-imaging_02-nonlinear-inversion.py:

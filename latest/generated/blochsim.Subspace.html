@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=a20394c5" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=b3217075" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -193,22 +193,18 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="../index.html">
-                    Homepage
+                    BlochSim
                 </a>
             </li>
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/epg.html">Extended phase graphs: operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/description.html">Sequence description: reading rules</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/kernels.html">Kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/capabilities.html">Capabilities and limits</a></li>
 </ul>
 </details></li>
 </ul>
@@ -226,14 +222,19 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/01-first-simulation.html">1. Your first simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/02-advanced-physics.html">2. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/04-description-based-simulation.html">4. Description-based simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/05-custom-operator.html">5. Custom operator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
@@ -241,6 +242,7 @@
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
@@ -482,8 +484,8 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace"><code class="docutils literal notranslate"><span class="pre">Subspace</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.rank"><code class="docutils literal notranslate"><span class="pre">Subspace.rank</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.contrasts"><code class="docutils literal notranslate"><span class="pre">Subspace.contrasts</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.retained"><code class="docutils literal notranslate"><span class="pre">Subspace.retained</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.modes"><code class="docutils literal notranslate"><span class="pre">Subspace.modes</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.retained_energy"><code class="docutils literal notranslate"><span class="pre">Subspace.retained_energy</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.basis_transposed"><code class="docutils literal notranslate"><span class="pre">Subspace.basis_transposed</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.project"><code class="docutils literal notranslate"><span class="pre">Subspace.project()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.expand"><code class="docutils literal notranslate"><span class="pre">Subspace.expand()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.fit"><code class="docutils literal notranslate"><span class="pre">Subspace.fit()</span></code></a></li>
@@ -515,16 +517,28 @@ move between the contrast and coefficient domains. Instances are immutable.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>basis</strong> (<em>torch.Tensor</em>) – Orthonormal basis of shape <code class="docutils literal notranslate"><span class="pre">(contrasts,</span> <span class="pre">rank)</span></code>; complex when the
+<li><p><strong>basis</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – Orthonormal basis of shape <code class="docutils literal notranslate"><span class="pre">(contrasts,</span> <span class="pre">rank)</span></code>; complex when the
 signals are.</p></li>
-<li><p><strong>singular_values</strong> (<em>torch.Tensor</em>) – All singular values of the fitted signals, including those not kept.</p></li>
-<li><p><strong>dictionary</strong> (<em>torch.Tensor</em><em>, </em><em>default=None</em>) – Signals the basis was fitted to, of shape <code class="docutils literal notranslate"><span class="pre">(atoms,</span> <span class="pre">contrasts)</span></code>. Set
+<li><p><strong>singular_values</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – All singular values of the fitted signals, including those not kept.</p></li>
+<li><p><strong>dictionary</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a><em>, </em><em>default=None</em>) – Signals the basis was fitted to, of shape <code class="docutils literal notranslate"><span class="pre">(atoms,</span> <span class="pre">contrasts)</span></code>. Set
 by <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.simulate_subspace</span></code>, not by <a class="reference internal" href="#blochsim.Subspace.fit" title="blochsim.Subspace.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fit()</span></code></a>.</p></li>
-<li><p><strong>simulation</strong> (<em>SimulationResult</em><em>, </em><em>default=None</em>) – The recorded simulation the dictionary came from, with its sample
+<li><p><strong>simulation</strong> (<a class="reference internal" href="blochsim.sequence.SimulationResult.html#blochsim.sequence.SimulationResult" title="blochsim.sequence.SimulationResult"><em>SimulationResult</em></a><em>, </em><em>default=None</em>) – The recorded simulation the dictionary came from, with its sample
 labels. Set by <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.simulate_subspace</span></code>.</p></li>
 </ul>
 </dd>
 </dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <span class="n">Subspace</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSESimulator</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">signals</span> <span class="o">=</span> <span class="n">FSESimulator</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="p">[</span><span class="mf">150.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">8</span><span class="p">,</span> <span class="n">ESP</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">200.0</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">subspace</span> <span class="o">=</span> <span class="n">Subspace</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">signals</span><span class="p">,</span> <span class="n">rank</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">subspace</span><span class="o">.</span><span class="n">project</span><span class="p">(</span><span class="n">signals</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">torch.Size([50, 3])</span>
+</pre></div>
+</div>
 <p class="rubric">Methods</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
@@ -553,16 +567,16 @@ labels. Set by <code class="docutils literal notranslate"><span class="pre">bloc
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="blochsim.Subspace.retained">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">retained</span></span><a class="headerlink" href="#blochsim.Subspace.retained" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="blochsim.Subspace.retained_energy">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">retained_energy</span></span><a class="headerlink" href="#blochsim.Subspace.retained_energy" title="Link to this definition">#</a></dt>
 <dd><p>Fraction of the fitted signals’ energy the basis keeps.</p>
 <p>One minus this is the relative squared error of projecting the fitted
 signals onto the basis and back.</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="blochsim.Subspace.modes">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">modes</span></span><a class="headerlink" href="#blochsim.Subspace.modes" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="blochsim.Subspace.basis_transposed">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">basis_transposed</span></span><a class="headerlink" href="#blochsim.Subspace.basis_transposed" title="Link to this definition">#</a></dt>
 <dd><p>mri-nufft’s <code class="docutils literal notranslate"><span class="pre">MRISubspace</span></code> layout.</p>
 <p><code class="docutils literal notranslate"><span class="pre">MRISubspace</span></code> expands <code class="docutils literal notranslate"><span class="pre">image_t</span> <span class="pre">=</span> <span class="pre">sum_k</span> <span class="pre">conj(modes[k,</span> <span class="pre">t])</span> <span class="pre">c_k</span></code> and
 projects <code class="docutils literal notranslate"><span class="pre">c_k</span> <span class="pre">=</span> <span class="pre">sum_t</span> <span class="pre">modes[k,</span> <span class="pre">t]</span> <span class="pre">image_t</span></code>, which are <a class="reference internal" href="#blochsim.Subspace.expand" title="blochsim.Subspace.expand"><code class="xref py py-meth docutils literal notranslate"><span class="pre">expand()</span></code></a>
@@ -585,15 +599,13 @@ vectors, <span class="math notranslate nohighlight">\(c_k = \langle b_k, s \rang
 so <a class="reference internal" href="#blochsim.Subspace.expand" title="blochsim.Subspace.expand"><code class="xref py py-meth docutils literal notranslate"><span class="pre">expand()</span></code></a> returns a signal of the span unchanged.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>signals</strong> (<em>torch.Tensor</em>) – Signals of shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>. The result is computed in
-the wider of the signals’ and the basis’s dtypes, on the signals’
-device.</p>
+<dd class="field-odd"><p><strong>signals</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – Signals <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>; computed in the wider dtype, on their device.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">rank)</span></code> coefficients.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>torch.Tensor</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -606,13 +618,13 @@ device.</p>
 span of the basis.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>coefficients</strong> (<em>torch.Tensor</em>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">rank)</span></code>.</p>
+<dd class="field-odd"><p><strong>coefficients</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">rank)</span></code>.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>, on the coefficients’ device.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>torch.Tensor</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -626,7 +638,7 @@ whose columns are the signals; no mean is removed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>signals</strong> (<em>torch.Tensor</em>) – Signals of shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>; leading axes are flattened
+<li><p><strong>signals</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – Signals of shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>; leading axes are flattened
 into atoms.</p></li>
 <li><p><strong>rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of directions to keep.</p></li>
 </ul>
@@ -645,7 +657,7 @@ into atoms.</p></li>
 
 </dd></dl>
 
-</section>
+<span class="target" id="sphx-glr-backref-blochsim-subspace"></span></section>
 
 
                 </article>
@@ -679,8 +691,8 @@ into atoms.</p></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace"><code class="docutils literal notranslate"><span class="pre">Subspace</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.rank"><code class="docutils literal notranslate"><span class="pre">Subspace.rank</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.contrasts"><code class="docutils literal notranslate"><span class="pre">Subspace.contrasts</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.retained"><code class="docutils literal notranslate"><span class="pre">Subspace.retained</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.modes"><code class="docutils literal notranslate"><span class="pre">Subspace.modes</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.retained_energy"><code class="docutils literal notranslate"><span class="pre">Subspace.retained_energy</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.basis_transposed"><code class="docutils literal notranslate"><span class="pre">Subspace.basis_transposed</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.project"><code class="docutils literal notranslate"><span class="pre">Subspace.project()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.expand"><code class="docutils literal notranslate"><span class="pre">Subspace.expand()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.fit"><code class="docutils literal notranslate"><span class="pre">Subspace.fit()</span></code></a></li>

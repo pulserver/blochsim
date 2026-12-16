@@ -33,9 +33,15 @@ adds one column to the Jacobian, at the cost of no guarantee that it finds the
 global minimum. blochsim supplies the model and its derivative; the fit is
 `bartorch <https://github.com/pulserver/bartorch>`_'s ``apps.mobafit``.
 
+**Learning objectives**
+
+- Supply a blochsim model and its Jacobian to a nonlinear least-squares fit.
+- Add a noise-floor offset as an extra unknown.
+- Compare the fit with dictionary matching on the same data.
+
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-26
+.. GENERATED FROM PYTHON SOURCE LINES 27-32
 
 .. colab-link::
    :needs_gpu: 0
@@ -43,7 +49,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
    !pip install blochsim bartorch matplotlib brainweb-dl cmap
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-134
+.. GENERATED FROM PYTHON SOURCE LINES 32-140
 
 .. code-block:: Python
 
@@ -64,7 +70,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 135-143
+.. GENERATED FROM PYTHON SOURCE LINES 141-149
 
 Phantom
 -------
@@ -75,7 +81,7 @@ holds a fraction of each tissue and its T2 is the fraction-weighted average.
 About a third of the voxels are mixtures, so the ground truth is a continuum
 of values rather than four.
 
-.. GENERATED FROM PYTHON SOURCE LINES 143-184
+.. GENERATED FROM PYTHON SOURCE LINES 149-190
 
 .. code-block:: Python
 
@@ -95,7 +101,7 @@ of values rather than four.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 185-192
+.. GENERATED FROM PYTHON SOURCE LINES 191-198
 
 Measurement and noise floor
 ---------------------------
@@ -105,7 +111,7 @@ signal is the proton density times the T2 decay, plus a constant offset. A
 magnitude reconstruction rectifies the noise, so late echoes measure the
 floor and not zero, and a fit that does not model it absorbs it into T2.
 
-.. GENERATED FROM PYTHON SOURCE LINES 192-203
+.. GENERATED FROM PYTHON SOURCE LINES 198-209
 
 .. code-block:: Python
 
@@ -127,12 +133,12 @@ floor and not zero, and a fit that does not model it absorbs it into T2.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 204-206
+.. GENERATED FROM PYTHON SOURCE LINES 210-212
 
 The 70 ms decay approaches the floor only in the last echoes, where the
 offset and T2 are hardest to separate; the long-T2 voxel never reaches it.
 
-.. GENERATED FROM PYTHON SOURCE LINES 206-222
+.. GENERATED FROM PYTHON SOURCE LINES 212-228
 
 
 
@@ -146,7 +152,7 @@ offset and T2 are hardest to separate; the long-T2 voxel never reaches it.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 223-232
+.. GENERATED FROM PYTHON SOURCE LINES 229-238
 
 Nonlinear fit
 -------------
@@ -158,7 +164,7 @@ solution. The transformation also puts all parameters on a common scale,
 which the damping assumes. M0 is one of the unknowns, so the operator carries
 no separate complex amplitude.
 
-.. GENERATED FROM PYTHON SOURCE LINES 232-237
+.. GENERATED FROM PYTHON SOURCE LINES 238-243
 
 .. code-block:: Python
 
@@ -174,7 +180,7 @@ no separate complex amplitude.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 238-243
+.. GENERATED FROM PYTHON SOURCE LINES 244-249
 
 bartorch's :func:`~bartorch.apps.mobafit` fits it voxel by voxel by
 Levenberg-Marquardt. All voxels are updated in the same pass; each carries its
@@ -182,7 +188,7 @@ own damping, accepts or rejects its own step, and stops when it converges.
 :class:`bartorch.nlop.ModelOperator` carries the model on the voxel shape, and
 the images go in with the echoes first:
 
-.. GENERATED FROM PYTHON SOURCE LINES 243-292
+.. GENERATED FROM PYTHON SOURCE LINES 249-298
 
 .. code-block:: Python
 
@@ -206,7 +212,7 @@ the images go in with the echoes first:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 293-300
+.. GENERATED FROM PYTHON SOURCE LINES 299-306
 
 Dictionary match
 ----------------
@@ -216,7 +222,7 @@ any positive scale is free and M0 drops out of the grid. The offset survives
 normalization, so modelling it requires putting it on the grid. The first
 dictionary ignores the offset:
 
-.. GENERATED FROM PYTHON SOURCE LINES 300-304
+.. GENERATED FROM PYTHON SOURCE LINES 306-310
 
 .. code-block:: Python
 
@@ -231,12 +237,12 @@ dictionary ignores the offset:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 305-307
+.. GENERATED FROM PYTHON SOURCE LINES 311-313
 
 The second has the offset on the grid, which is then the product of the T2
 and offset grids: 400 by 40 atoms.
 
-.. GENERATED FROM PYTHON SOURCE LINES 307-342
+.. GENERATED FROM PYTHON SOURCE LINES 313-348
 
 .. code-block:: Python
 
@@ -256,7 +262,7 @@ and offset grids: 400 by 40 atoms.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 343-350
+.. GENERATED FROM PYTHON SOURCE LINES 349-356
 
 Cost and accuracy
 -----------------
@@ -266,7 +272,7 @@ fitted estimator holds between volumes, none for a fit. *peak* is the maximum GP
 allocated while mapping the slice, blank on a machine without a GPU. The
 error is the median relative T2 error over the brain voxels.
 
-.. GENERATED FROM PYTHON SOURCE LINES 350-388
+.. GENERATED FROM PYTHON SOURCE LINES 356-394
 
 
 
@@ -280,17 +286,17 @@ error is the median relative T2 error over the brain voxels.
     method                           atoms   train     map     model      peak      T2
     ----------------------------------------------------------------------------------
     match, T2 only                     400    0.0s   0.01s   0.1 MiB        --   17.9%
-    match, T2 x 10 offsets            4000    0.0s   0.11s   0.5 MiB        --    1.8%
-    match, T2 x 20 offsets            8000    0.0s   0.32s   1.1 MiB        --    1.8%
-    match, T2 x 40 offsets           16000    0.0s   0.65s   2.1 MiB        --    1.8%
-    match, T2 x 80 offsets           32000    0.0s   1.36s   4.3 MiB        --    1.7%
-    fit, T2 + M0, floor known           --    0.0s   0.36s   0.0 MiB        --    0.6%
-    fit, T2 + M0 + offset               --    0.0s   0.60s   0.0 MiB        --    1.8%
+    match, T2 x 10 offsets            4000    0.0s   0.16s   0.5 MiB        --    1.8%
+    match, T2 x 20 offsets            8000    0.0s   0.31s   1.1 MiB        --    1.8%
+    match, T2 x 40 offsets           16000    0.0s   0.62s   2.1 MiB        --    1.8%
+    match, T2 x 80 offsets           32000    0.0s   1.24s   4.3 MiB        --    1.7%
+    fit, T2 + M0, floor known           --    0.0s   0.38s   0.0 MiB        --    0.6%
+    fit, T2 + M0 + offset               --    0.0s   0.63s   0.0 MiB        --    1.8%
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 389-406
+.. GENERATED FROM PYTHON SOURCE LINES 395-412
 
 Interpretation
 --------------
@@ -310,7 +316,7 @@ multiplies the number of atoms but adds one column to the Jacobian, so the
 time curves cross at some number of nuisance values. The fit holds no table
 between volumes at all, so its memory does not appear on the right.
 
-.. GENERATED FROM PYTHON SOURCE LINES 406-435
+.. GENERATED FROM PYTHON SOURCE LINES 412-441
 
 
 
@@ -324,7 +330,7 @@ between volumes at all, so its memory does not appear on the right.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 436-441
+.. GENERATED FROM PYTHON SOURCE LINES 442-447
 
 Maps
 ----
@@ -332,7 +338,7 @@ Maps
 T2 from the match without the offset, the match with it, and the fit of all
 three parameters, with the absolute error in the second row.
 
-.. GENERATED FROM PYTHON SOURCE LINES 441-464
+.. GENERATED FROM PYTHON SOURCE LINES 447-470
 
 
 
@@ -346,7 +352,7 @@ three parameters, with the absolute error in the second row.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 465-494
+.. GENERATED FROM PYTHON SOURCE LINES 471-500
 
 Limits
 ------
@@ -381,7 +387,7 @@ What this page did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 12.825 seconds)
+   **Total running time of the script:** (0 minutes 12.839 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_03-nonlinear-least-squares.py:

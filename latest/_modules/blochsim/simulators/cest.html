@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=a20394c5" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=b3217075" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -192,22 +192,18 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="../../../index.html">
-                    Homepage
+                    BlochSim
                 </a>
             </li>
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/style.html">Style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/terminology.html">Terminology</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/epg.html">Extended phase graphs: operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/description.html">Sequence description: reading rules</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/kernels.html">Kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/capabilities.html">Capabilities and limits</a></li>
 </ul>
 </details></li>
 </ul>
@@ -225,14 +221,19 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Your first simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-advanced-physics.html">2. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-description-based-simulation.html">4. Description-based simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-custom-operator.html">5. Custom operator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
@@ -240,6 +241,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
@@ -428,10 +430,8 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Simulator</span><span class="p">,</span> <span class="n">SpinPhysics</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">Delay</span><span class="p">,</span> <span class="n">Excitation</span><span class="p">,</span> <span class="n">Readout</span><span class="p">,</span> <span class="n">SampledPulse</span><span class="p">,</span> <span class="n">Spoil</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..sequence._array</span><span class="w"> </span><span class="kn">import</span> <span class="n">arrays</span><span class="p">,</span> <span class="n">as_torch</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">._contrast</span><span class="w"> </span><span class="kn">import</span> <span class="n">across_contrasts</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Simulator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">AdcSample</span><span class="p">,</span> <span class="n">Delay</span><span class="p">,</span> <span class="n">Excitation</span><span class="p">,</span> <span class="n">SampledPulse</span><span class="p">,</span> <span class="n">Spoil</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._pulses</span><span class="w"> </span><span class="kn">import</span> <span class="n">sample_count</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.gradient_echo</span><span class="w"> </span><span class="kn">import</span> <span class="n">GAMMA_BAR_HZ_PER_T</span>
 
@@ -456,13 +456,12 @@
 <span class="sd">        Number of Lorentzian lines; at least 1.</span>
 <span class="sd">    offsets : array-like</span>
 <span class="sd">        Saturation offsets from water, in the unit of the pool widths and shifts</span>
-<span class="sd">        (conventionally ppm). Passed by keyword, as for any</span>
-<span class="sd">        :class:`~blochsim.Simulator`.</span>
+<span class="sd">        (conventionally ppm). Passed by keyword.</span>
 <span class="sd">    **values</span>
 <span class="sd">        Properties or protocol arguments to fix.</span>
 
-<span class="sd">    Tissue properties</span>
-<span class="sd">    -----------------</span>
+<span class="sd">    Other Parameters</span>
+<span class="sd">    ----------------</span>
 <span class="sd">    M0 : float or array-like, default=1.0</span>
 <span class="sd">        Water signal off saturation.</span>
 <span class="sd">    pool1_amplitude, pool2_amplitude, ... : float or array-like</span>
@@ -518,7 +517,7 @@
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.LorentzianSimulator.html#blochsim.simulators.LorentzianSimulator.evaluate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the closed-form signal."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_signal</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="n">arrays</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">played</span><span class="p">(</span><span class="o">**</span><span class="n">sequence</span><span class="p">)))</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_signal</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">tensors</span><span class="p">(</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">played</span><span class="p">(</span><span class="o">**</span><span class="n">sequence</span><span class="p">)))</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_signal</span><span class="p">(</span>
@@ -528,7 +527,7 @@
         <span class="n">offsets</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the saturated water signal at each offset."""</span>
-        <span class="n">held</span> <span class="o">=</span> <span class="n">across_contrasts</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">offsets</span><span class="p">)</span>
+        <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">offsets</span><span class="p">)</span>
         <span class="n">remaining</span> <span class="o">=</span> <span class="mf">1.0</span>
         <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pools</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
             <span class="n">amplitude</span> <span class="o">=</span> <span class="n">held</span><span class="p">[</span><span class="sa">f</span><span class="s2">"pool</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">_amplitude"</span><span class="p">]</span>
@@ -574,8 +573,8 @@
 <span class="sd">        Configuration states kept; the rotating-frame pulses and spoiled delay</span>
 <span class="sd">        leave nothing above order zero.</span>
 
-<span class="sd">    Tissue properties</span>
-<span class="sd">    -----------------</span>
+<span class="sd">    Other Parameters</span>
+<span class="sd">    ----------------</span>
 <span class="sd">    T1, T2 : float or array-like</span>
 <span class="sd">        Relaxation times of the free water, in ms.</span>
 <span class="sd">    M0 : float or array-like, default=1.0</span>
@@ -585,9 +584,8 @@
 <span class="sd">    B0 : float or array-like, default=0.0</span>
 <span class="sd">        Off-resonance, in Hz.</span>
 <span class="sd">    poolB_fraction, poolB_exchange, poolB_T1, poolB_T2, poolB_shift : float or array-like</span>
-<span class="sd">        An exchanging pool: fraction of ``M0``, exchange rate in Hz, T1 and T2 in</span>
-<span class="sd">        ms, chemical shift from the free water in Hz. Further pools take</span>
-<span class="sd">        ``poolC_*`` to ``poolE_*``.</span>
+<span class="sd">        Exchanging pool: fraction of ``M0``, exchange rate (Hz), T1 and T2 (ms),</span>
+<span class="sd">        shift from water (Hz). Further pools take ``poolC_*`` to ``poolE_*``.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -617,15 +615,13 @@
 
 <span class="sd">    """</span>
 
-    <span class="n">model</span> <span class="o">=</span> <span class="n">SpinPhysics</span><span class="p">(</span>
-        <span class="n">properties</span><span class="o">=</span><span class="p">{</span>
-            <span class="s2">"T1"</span><span class="p">:</span> <span class="s2">"t1_ms"</span><span class="p">,</span>
-            <span class="s2">"T2"</span><span class="p">:</span> <span class="s2">"t2_ms"</span><span class="p">,</span>
-            <span class="s2">"M0"</span><span class="p">:</span> <span class="s2">"m0"</span><span class="p">,</span>
-            <span class="s2">"B1"</span><span class="p">:</span> <span class="s2">"b1"</span><span class="p">,</span>
-            <span class="s2">"B0"</span><span class="p">:</span> <span class="s2">"b0_hz"</span><span class="p">,</span>
-        <span class="p">},</span>
-    <span class="p">)</span>
+    <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"T1"</span><span class="p">:</span> <span class="s2">"t1_ms"</span><span class="p">,</span>
+        <span class="s2">"T2"</span><span class="p">:</span> <span class="s2">"t2_ms"</span><span class="p">,</span>
+        <span class="s2">"M0"</span><span class="p">:</span> <span class="s2">"m0"</span><span class="p">,</span>
+        <span class="s2">"B1"</span><span class="p">:</span> <span class="s2">"b1"</span><span class="p">,</span>
+        <span class="s2">"B0"</span><span class="p">:</span> <span class="s2">"b0_hz"</span><span class="p">,</span>
+    <span class="p">}</span>
     <span class="c1"># The pulses are played in the rotating frame and the delay before the</span>
     <span class="c1"># read spoils, so no order but zero ever holds anything.</span>
     <span class="n">states</span> <span class="o">=</span> <span class="mi">1</span>
@@ -653,13 +649,13 @@
 <span class="sd">        """</span>
         <span class="n">dwell_s</span> <span class="o">=</span> <span class="mf">1e-3</span> <span class="o">*</span> <span class="n">dwell</span>
         <span class="n">count</span> <span class="o">=</span> <span class="n">sample_count</span><span class="p">(</span><span class="mf">1e-3</span> <span class="o">*</span> <span class="n">pulse_duration</span><span class="p">,</span> <span class="n">dwell_s</span><span class="p">)</span>
-        <span class="n">nutation</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">GAMMA_BAR_HZ_PER_T</span> <span class="o">*</span> <span class="mf">1e-6</span> <span class="o">*</span> <span class="n">as_torch</span><span class="p">(</span><span class="n">B1sat</span><span class="p">)</span>
+        <span class="n">nutation</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">GAMMA_BAR_HZ_PER_T</span> <span class="o">*</span> <span class="mf">1e-6</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">B1sat</span><span class="p">)</span>
         <span class="n">waveform</span> <span class="o">=</span> <span class="n">nutation</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
         <span class="n">offset_hz</span> <span class="o">=</span> <span class="p">(</span>
             <span class="n">GAMMA_BAR_HZ_PER_T</span>
             <span class="o">*</span> <span class="mf">1e-6</span>
             <span class="o">*</span> <span class="n">field_strength</span>
-            <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">as_torch</span><span class="p">(</span><span class="n">offsets</span><span class="p">))</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+            <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">offsets</span><span class="p">))</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
         <span class="p">)</span>
         <span class="n">parts</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">pulse_s</span> <span class="o">=</span> <span class="n">count</span> <span class="o">*</span> <span class="n">dwell_s</span>
@@ -671,7 +667,12 @@
             <span class="p">)</span>
             <span class="k">if</span> <span class="n">pulse</span> <span class="o">&lt;</span> <span class="n">npulses</span> <span class="o">-</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">interpulse_delay</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
                 <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Delay</span><span class="p">(</span><span class="mf">1e-3</span> <span class="o">*</span> <span class="n">interpulse_delay</span><span class="p">))</span>
-        <span class="n">parts</span> <span class="o">+=</span> <span class="p">[</span><span class="n">Spoil</span><span class="p">(),</span> <span class="n">Delay</span><span class="p">(</span><span class="mf">1e-3</span> <span class="o">*</span> <span class="n">recovery</span><span class="p">),</span> <span class="n">Excitation</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">),</span> <span class="n">Readout</span><span class="p">()]</span>
+        <span class="n">parts</span> <span class="o">+=</span> <span class="p">[</span>
+            <span class="n">Spoil</span><span class="p">(),</span>
+            <span class="n">Delay</span><span class="p">(</span><span class="mf">1e-3</span> <span class="o">*</span> <span class="n">recovery</span><span class="p">),</span>
+            <span class="n">Excitation</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">),</span>
+            <span class="n">AdcSample</span><span class="p">(),</span>
+        <span class="p">]</span>
         <span class="k">return</span> <span class="n">parts</span></div>
 
 

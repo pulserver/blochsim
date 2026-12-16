@@ -1,9 +1,10 @@
 # Kernels
 
-How a {class}`~blochsim.SequenceDescription` becomes packed buffers, and how
-the fused CPU and CUDA kernels run them. The physics is on
-{doc}`../../explanations/epg`; derivatives and device placement are on
-{doc}`../../explanations/derivatives` and {doc}`../../explanations/execution`.
+Packed buffers of a {class}`~blochsim.sequence.SequenceDescription` and the
+fused CPU and CUDA kernels that run them.
+
+Related concepts: {doc}`../../explanations/epg`,
+{doc}`../../explanations/derivatives`, {doc}`../../explanations/execution`.
 
 ## Event packing
 
@@ -48,7 +49,7 @@ marked as echo centres, which is how a reconstruction selects samples without
 counting events.
 ```
 
-The operators (`Excitation`, `Refocusing`, `Readout`, `Dephase`, `Spoil`,
+The operators (`Excitation`, `Refocusing`, `AdcSample`, `DephasingGradient`, `Spoil`,
 `Delay` and the readout modules built from them) emit exactly this
 vocabulary, so a module written outside the package -- a T2 preparation, an
 MT saturation, a shaped pulse -- reaches the kernels unchanged.
@@ -233,8 +234,7 @@ angles is the approach to steady state: recovery is slow enough there that 300
 repetitions have not reached the state the closed form gives.
 ```
 
-A change to the physics brings a check of the same kind; see
-{ref}`dev-tests`.
+A change to the physics brings a check of the same kind.
 
 ## Scope of the kernels
 

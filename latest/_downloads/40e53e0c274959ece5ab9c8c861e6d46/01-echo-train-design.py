@@ -13,6 +13,12 @@ spread function, so the refocusing angles set the resolution of the image [1]_.
 You design the angles against a cost that measures this blur, the contrast
 between tissues and the RF power.
 
+**Learning objectives**
+
+- Write a cost for blur, contrast and RF power from a simulated echo train.
+- Optimize refocusing angles with `SequenceDesign` and `Bounded`.
+- Extend the design to a segmented 3D protocol with per-shot parameters.
+
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 """
 

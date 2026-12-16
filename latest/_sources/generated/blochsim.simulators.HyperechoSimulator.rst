@@ -6,6 +6,7 @@
 .. autoclass:: HyperechoSimulator
    :members:
    :show-inheritance:
+   :inherited-members: Module
    :special-members: __call__, __add__, __mul__, __matmul__
 
    
@@ -23,8 +24,17 @@
       ~HyperechoSimulator.from_pulseq
       ~HyperechoSimulator.jacobian
       ~HyperechoSimulator.layout
+      ~HyperechoSimulator.per_event
       ~HyperechoSimulator.played
       ~HyperechoSimulator.repetition_s
       ~HyperechoSimulator.simulate
+      ~HyperechoSimulator.tensors
+      ~HyperechoSimulator.with_contrast_axis
    
    
+
+
+..  _sphx_glr_backref_blochsim.simulators.HyperechoSimulator:
+
+.. minigallery:: blochsim.simulators.HyperechoSimulator
+   :add-heading:

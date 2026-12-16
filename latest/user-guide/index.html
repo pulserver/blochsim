@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=a20394c5" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=b3217075" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -68,7 +68,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Developer guide" href="../developer-guide/index.html" />
-    <link rel="prev" title="Homepage" href="../index.html" />
+    <link rel="prev" title="BlochSim" href="../index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="latest" />
@@ -193,22 +193,18 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="../index.html">
-                    Homepage
+                    BlochSim
                 </a>
             </li>
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/epg.html">Extended phase graphs: operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/description.html">Sequence description: reading rules</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/kernels.html">Kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/capabilities.html">Capabilities and limits</a></li>
 </ul>
 </details></li>
 </ul>
@@ -226,14 +222,19 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Your first simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-advanced-physics.html">2. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-description-based-simulation.html">4. Description-based simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/05-custom-operator.html">5. Custom operator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
@@ -241,6 +242,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
@@ -479,13 +481,10 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#supported-platforms">Supported platforms</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#installation">Installation</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#virtual-environment">Virtual environment</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pytorch">PyTorch</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim">BlochSim</a></li>
-</ul>
-</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#installation">Installation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#platforms">Platforms</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuration">Configuration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limits">Limits</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#getting-help">Getting help</a></li>
 </ul>
             </nav>
@@ -500,26 +499,75 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="user-guide">
 <h1>User guide<a class="headerlink" href="#user-guide" title="Link to this heading">#</a></h1>
-<p>The platforms BlochSim supports, its installation, and where to ask for help.
-A first simulation is lesson 1 of the <a class="reference internal" href="../examples/course.html"><span class="doc">Course</span></a>.</p>
-<nav class="contents local" id="contents">
-<ul class="simple">
-<li><p><a class="reference internal" href="#supported-platforms" id="id1">Supported platforms</a></p></li>
-<li><p><a class="reference internal" href="#installation" id="id2">Installation</a></p>
-<ul>
-<li><p><a class="reference internal" href="#virtual-environment" id="id3">Virtual environment</a></p></li>
-<li><p><a class="reference internal" href="#pytorch" id="id4">PyTorch</a></p></li>
-<li><p><a class="reference internal" href="#blochsim" id="id5">BlochSim</a></p></li>
-</ul>
-</li>
-<li><p><a class="reference internal" href="#getting-help" id="id6">Getting help</a></p></li>
-</ul>
-</nav>
-<section id="supported-platforms">
-<h2><a class="toc-backref" href="#id1" role="doc-backlink">Supported platforms</a><a class="headerlink" href="#supported-platforms" title="Link to this heading">#</a></h2>
-<p>BlochSim supports Python 3.10 and later; CI tests 3.10 and 3.14 on Linux,
-macOS and Windows. One wheel per platform serves every supported interpreter,
-because the kernels are built against the CPython stable ABI.</p>
+<section id="installation">
+<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">#</a></h2>
+<p>Install PyTorch first, then blochsim. A CPU and a CUDA build of PyTorch share a
+name and version and differ in the index they come from.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-0-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="cpu" for="sd-tab-item-0">
+CPU</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>torch<span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cpu
+</pre></div>
+</div>
+</div>
+<input id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-1-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="cuda" for="sd-tab-item-1">
+NVIDIA GPU</label><div class="sd-tab-content docutils" id="sd-tab-item-1-content">
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>torch<span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cu128
+</pre></div>
+</div>
+<p>Use the tag for the installed driver, from
+<a class="reference external" href="https://pytorch.org/get-started/locally/">pytorch.org</a>.</p>
+</div>
+<input id="sd-tab-item-2" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-2-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="mac" for="sd-tab-item-2">
+macOS</label><div class="sd-tab-content docutils" id="sd-tab-item-2-content">
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>torch
+</pre></div>
+</div>
+</div>
+</div>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>blochsim
+</pre></div>
+</div>
+<p>Python 3.10 or later.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Extra</p></th>
+<th class="head"><p>Command</p></th>
+<th class="head"><p>Adds</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cu11</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;blochsim[cu11]&quot;</span></code></p></td>
+<td><p>GPU kernels for PyTorch built for CUDA 11.8</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cu12</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;blochsim[cu12]&quot;</span></code></p></td>
+<td><p>GPU kernels for PyTorch built for CUDA 12</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cu13</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;blochsim[cu13]&quot;</span></code></p></td>
+<td><p>GPU kernels for PyTorch built for CUDA 13</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">examples</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;blochsim[examples]&quot;</span></code></p></td>
+<td><p>Packages the gallery imports</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The GPU kernels need an NVIDIA driver, not the CUDA toolkit. An extra that does
+not match PyTorch’s CUDA major version is refused, and the error names the one
+to install. <code class="docutils literal notranslate"><span class="pre">blochsim.cuda_available()</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code> with a CUDA device and the
+GPU kernels. Without the kernels, a CUDA build of PyTorch runs on the CPU
+kernels, and the first call large enough for a card warns with the extra to
+install.</p>
+</section>
+<section id="platforms">
+<h2>Platforms<a class="headerlink" href="#platforms" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Platform</p></th>
@@ -530,162 +578,75 @@ because the kernels are built against the CPython stable ABI.</p>
 <tbody>
 <tr class="row-even"><td><p>Linux</p></td>
 <td><p>x86-64 and aarch64, glibc and musl</p></td>
-<td><p>x86-64, through the <code class="docutils literal notranslate"><span class="pre">cu11</span></code>, <code class="docutils literal notranslate"><span class="pre">cu12</span></code> or <code class="docutils literal notranslate"><span class="pre">cu13</span></code> extra (<code class="docutils literal notranslate"><span class="pre">cu11</span></code> for an NVIDIA driver older than CUDA 12 needs, with torch’s cu118 build)</p></td>
+<td><p>x86-64</p></td>
 </tr>
 <tr class="row-odd"><td><p>macOS</p></td>
-<td><p>Apple silicon and Intel</p></td>
+<td><p>arm64 and x86-64</p></td>
 <td><p>none</p></td>
 </tr>
 <tr class="row-even"><td><p>Windows</p></td>
-<td><p>x86-64</p></td>
+<td><p>AMD64</p></td>
 <td><p>none</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Elsewhere, <code class="docutils literal notranslate"><span class="pre">pip</span></code> builds the C++ kernels from source, which needs a C++17
-compiler and CMake. There is no pure-Python fallback.</p>
+<p>One wheel per platform serves every supported Python version. Other platforms
+build the C++ kernels from source, which needs a C++17 compiler and CMake;
+there is no pure-Python fallback.</p>
 </section>
-<section id="installation">
-<h2><a class="toc-backref" href="#id2" role="doc-backlink">Installation</a><a class="headerlink" href="#installation" title="Link to this heading">#</a></h2>
-<section id="virtual-environment">
-<h3><a class="toc-backref" href="#id3" role="doc-backlink">Virtual environment</a><a class="headerlink" href="#virtual-environment" title="Link to this heading">#</a></h3>
-<p>Install into an environment of its own, so the PyTorch, NumPy and SciPy
-versions a simulation pins stay apart from the rest of the machine.</p>
-<div class="sd-tab-set docutils">
-<input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
-<label aria-controls="sd-tab-item-0-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="venv" for="sd-tab-item-0">
-venv</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>~/envs/blochsim
-<span class="nb">source</span><span class="w"> </span>~/envs/blochsim/bin/activate<span class="w">     </span><span class="c1"># Windows: ~\envs\blochsim\Scripts\activate</span>
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip
-</pre></div>
-</div>
-</div>
-<input id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
-<label aria-controls="sd-tab-item-1-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="conda" for="sd-tab-item-1">
-conda</label><div class="sd-tab-content docutils" id="sd-tab-item-1-content">
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>blochsim<span class="w"> </span><span class="nv">python</span><span class="o">=</span><span class="m">3</span>.12
-conda<span class="w"> </span>activate<span class="w"> </span>blochsim
-</pre></div>
-</div>
-<p>Install BlochSim with <code class="docutils literal notranslate"><span class="pre">pip</span></code> inside the environment; there is no conda package.</p>
-</div>
-<input id="sd-tab-item-2" name="sd-tab-set-0" type="radio">
-<label aria-controls="sd-tab-item-2-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="uv" for="sd-tab-item-2">
-uv</label><div class="sd-tab-content docutils" id="sd-tab-item-2-content">
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>venv<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span>~/envs/blochsim
-<span class="nb">source</span><span class="w"> </span>~/envs/blochsim/bin/activate
-</pre></div>
-</div>
-<p>Read <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">pip</span> <span class="pre">install</span></code> for <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code> below.</p>
-</div>
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Variable</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BLOCHSIM_NUM_THREADS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch.get_num_threads()</span></code></p></td>
+<td><p>Number of CPU kernel threads</p></td>
+</tr>
+</tbody>
+</table>
 </div>
 </section>
-<section id="pytorch">
-<h3><a class="toc-backref" href="#id4" role="doc-backlink">PyTorch</a><a class="headerlink" href="#pytorch" title="Link to this heading">#</a></h3>
-<p>Install PyTorch first. A CPU build and a CUDA build share a name and a
-version, and differ only in the index they come from, so <code class="docutils literal notranslate"><span class="pre">pip</span></code> cannot choose
-for you.</p>
-<div class="sd-tab-set docutils">
-<input checked="checked" id="sd-tab-item-3" name="sd-tab-set-1" type="radio">
-<label aria-controls="sd-tab-item-3-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="cpu" for="sd-tab-item-3">
-CPU only</label><div class="sd-tab-content docutils" id="sd-tab-item-3-content">
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>torch<span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cpu
-</pre></div>
-</div>
-<p>Everything in BlochSim runs on the CPU, on threaded C++ kernels.</p>
-</div>
-<input id="sd-tab-item-4" name="sd-tab-set-1" type="radio">
-<label aria-controls="sd-tab-item-4-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="cuda" for="sd-tab-item-4">
-NVIDIA GPU</label><div class="sd-tab-content docutils" id="sd-tab-item-4-content">
-<p>Pick the CUDA tag your driver supports on
-<a class="reference external" href="https://pytorch.org/get-started/locally/">pytorch.org</a>; <code class="docutils literal notranslate"><span class="pre">cu128</span></code> stands for it
-below:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>torch<span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cu128
-</pre></div>
-</div>
-</div>
-<input id="sd-tab-item-5" name="sd-tab-set-1" type="radio">
-<label aria-controls="sd-tab-item-5-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="mac" for="sd-tab-item-5">
-Apple silicon</label><div class="sd-tab-content docutils" id="sd-tab-item-5-content">
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>torch
-</pre></div>
-</div>
-<p>There is no Metal path; the simulation runs on the CPU kernels.</p>
-</div>
-</div>
-<p>Check the build before installing on top of it:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"</span>
-</pre></div>
-</div>
-<p>A CUDA build prints a CUDA version and <code class="docutils literal notranslate"><span class="pre">True</span></code>; a CPU build prints <code class="docutils literal notranslate"><span class="pre">None</span></code> and
-<code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
-</section>
-<section id="blochsim">
-<h3><a class="toc-backref" href="#id5" role="doc-backlink">BlochSim</a><a class="headerlink" href="#blochsim" title="Link to this heading">#</a></h3>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>blochsim<span class="w">            </span><span class="c1"># CPU kernels</span>
-pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"blochsim[cu12]"</span><span class="w">    </span><span class="c1"># plus the GPU kernels, for a CUDA 12 PyTorch</span>
-pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"blochsim[cu13]"</span><span class="w">    </span><span class="c1"># plus the GPU kernels, for a CUDA 13 PyTorch</span>
-</pre></div>
-</div>
-<p>The GPU kernels are compiled ahead of time and need a driver, not the CUDA
-toolkit. Install the extra that matches PyTorch’s CUDA major version; BlochSim
-refuses a mismatched one and names the extra to install. The <code class="docutils literal notranslate"><span class="pre">examples</span></code> extra
-brings the packages the gallery imports.</p>
-<p>Check that BlochSim runs on the card:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import blochsim; print(blochsim.cuda_available())"</span>
-</pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">True</span></code> needs both a CUDA device and the GPU kernels. Without the kernels, a
-CUDA build of PyTorch still runs every simulation of host tensors on the CPU
-kernels, and the first one large enough for a card warns with the extra to
-install.</p>
-<p>Check the installation by simulating a fast spin echo for three tissues:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSESimulator</span>
-
-<span class="n">acquisition</span> <span class="o">=</span> <span class="n">FSESimulator</span><span class="p">(</span>
-    <span class="n">ESP</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span>                                   <span class="c1"># ms</span>
-    <span class="n">TR</span><span class="o">=</span><span class="mf">3000.0</span><span class="p">,</span>                                 <span class="c1"># ms</span>
-    <span class="n">T1</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mf">830.0</span><span class="p">,</span> <span class="mf">1330.0</span><span class="p">,</span> <span class="mf">4000.0</span><span class="p">]),</span>  <span class="c1"># ms</span>
-    <span class="n">T2</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mf">80.0</span><span class="p">,</span> <span class="mf">110.0</span><span class="p">,</span> <span class="mf">2000.0</span><span class="p">]),</span>    <span class="c1"># ms</span>
-<span class="p">)</span>
-<span class="n">signal</span> <span class="o">=</span> <span class="n">acquisition</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">48</span><span class="p">,),</span> <span class="mf">60.0</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">signal</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>  <span class="c1"># torch.Size([3, 48])</span>
-</pre></div>
-</div>
-<p>On a GPU, move the simulator and give it tensors on the same device:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">acquisition</span> <span class="o">=</span> <span class="n">acquisition</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"cuda"</span><span class="p">)</span>
-<span class="n">signal</span> <span class="o">=</span> <span class="n">acquisition</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">48</span><span class="p">,),</span> <span class="mf">60.0</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">))</span>
-</pre></div>
-</div>
-</section>
+<section id="limits">
+<h2>Limits<a class="headerlink" href="#limits" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>GPU kernels exist for Linux x86-64 only; there is no Metal path.</p></li>
+<li><p>A GPU launch holds at most 1024 state orders per block. A simulation with
+more, or a pooled one whose orders times pools exceed 1024, is refused.</p></li>
+<li><p>Several GPUs in one process are used; several processes or machines are not.</p></li>
+</ul>
 </section>
 <section id="getting-help">
-<h2><a class="toc-backref" href="#id6" role="doc-backlink">Getting help</a><a class="headerlink" href="#getting-help" title="Link to this heading">#</a></h2>
-<p>Ask questions in
-<a class="reference external" href="https://github.com/pulserver/blochsim/discussions">Discussions</a>: how to model
-a sequence, whether a signal is expected, which estimator suits a problem.</p>
-<p>Report bugs in
-<a class="reference external" href="https://github.com/pulserver/blochsim/issues/new/choose">Issues</a>. The form
-asks for:</p>
-<ul class="simple">
-<li><p>the shortest script that reproduces it;</p></li>
-<li><p>what you expected, and the reference you compare against: a closed form, a
-published figure or another simulator;</p></li>
-<li><p>the full traceback, if it raises;</p></li>
-<li><p>the environment, as the form’s command prints it;</p></li>
-<li><p>whether it happens on the CPU kernels, the GPU kernels, or both.</p></li>
-</ul>
-<p>Request a sequence, a physical effect or an estimator through the same form,
-naming the paper the model comes from and the figure it should reproduce.</p>
-<p>Report a vulnerability privately, as a draft advisory from the repository’s
-<a class="reference external" href="https://github.com/pulserver/blochsim/security/advisories/new">Security tab</a>
-or by email to the address in the
-<a class="reference external" href="https://github.com/pulserver/blochsim/blob/main/SECURITY.md">security policy</a>.
-The kernels index raw pointers, so an out-of-bounds read or write reachable
-from ordinary arguments belongs there. Wrong physics is a bug report.</p>
+<h2>Getting help<a class="headerlink" href="#getting-help" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Topic</p></th>
+<th class="head"><p>Where</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Questions, modelling advice</p></td>
+<td><p><a class="reference external" href="https://github.com/pulserver/blochsim/discussions">GitHub Discussions</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Bugs, requests</p></td>
+<td><p><a class="reference external" href="https://github.com/pulserver/blochsim/issues/new/choose">Issue tracker</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Vulnerabilities</p></td>
+<td><p><a class="reference external" href="https://github.com/pulserver/blochsim/security/advisories/new">Private vulnerability reporting</a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A bug report carries a minimal script, the expected result and its reference (a
+closed form, a published figure or another simulator), the full traceback, the
+environment, and whether it happens on the CPU kernels, the GPU kernels or both.
+Wrong physics is a bug report.</p>
 </section>
 </section>
 
@@ -706,7 +667,7 @@ from ordinary arguments belongs there. Wrong physics is a bug report.</p>
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Homepage</p>
+        <p class="prev-next-title">BlochSim</p>
       </div>
     </a>
     <a class="right-next"
@@ -736,13 +697,10 @@ from ordinary arguments belongs there. Wrong physics is a bug report.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#supported-platforms">Supported platforms</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#installation">Installation</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#virtual-environment">Virtual environment</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pytorch">PyTorch</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim">BlochSim</a></li>
-</ul>
-</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#installation">Installation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#platforms">Platforms</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuration">Configuration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limits">Limits</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#getting-help">Getting help</a></li>
 </ul>
   </nav></div>

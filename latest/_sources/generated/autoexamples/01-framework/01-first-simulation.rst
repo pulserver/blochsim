@@ -18,9 +18,9 @@
 .. _sphx_glr_generated_autoexamples_01-framework_01-first-simulation.py:
 
 
-========================
-1. Your first simulation
-========================
+================================
+1. Simulating a shipped sequence
+================================
 
 blochsim computes the signal of an MR sequence for given tissue properties,
 together with its derivatives with respect to those properties and to the
@@ -34,8 +34,8 @@ angle, and compute the derivative of the signal with respect to T2.
 - Take the derivative of the signal with respect to a tissue property.
 - Choose how many configuration states to keep, and where the simulation runs.
 
-Next: :doc:`02-advanced-physics`, where the same sequence meets B1, off
-resonance, magnetization transfer, diffusion and flow.
+Next: :doc:`02-sequence-operators`, where you build a sequence from the
+operators every shipped simulator is written with.
 
 .. GENERATED FROM PYTHON SOURCE LINES 23-28
 
@@ -286,30 +286,38 @@ back where the tensors are. ``"cpu"`` or a named device overrides this:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 178-183
+.. GENERATED FROM PYTHON SOURCE LINES 178-181
+
+On a machine with a card, ``fse.to("cuda")`` moves the simulator, and tensors
+given on the same device are simulated there, with the signal returned on it.
+The GPU kernels are an optional install, covered in the user guide.
+
+.. GENERATED FROM PYTHON SOURCE LINES 183-188
 
 The first call resolves the sequence structure; later calls only rebind
 numerical values. Construct a simulator once and reuse it inside loops.
 
-Each shipped sequence also has a functional form, convenient for one-off
-calls:
+:func:`blochsim.simulate` runs any simulator in one call, with or without
+its Jacobian:
 
-.. GENERATED FROM PYTHON SOURCE LINES 183-187
+.. GENERATED FROM PYTHON SOURCE LINES 188-194
 
 .. code-block:: Python
 
-    from blochsim import fse_sim
+    from blochsim import simulate
 
-    signal, dT2 = fse_sim(flip=flip, ESP=5.0, TR=3000.0, T1=1000.0, T2=T2, diff="T2")
-
-
-
-
+    signal, dT2 = simulate(
+        FSESimulator(), flip=flip, ESP=5.0, TR=3000.0, T1=1000.0, T2=T2, diff="T2"
+    )
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 188-201
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 195-208
 
 Specification
 -------------
@@ -328,7 +336,7 @@ What this lesson did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.263 seconds)
+   **Total running time of the script:** (0 minutes 1.076 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_01-first-simulation.py:

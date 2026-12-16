@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=a20394c5" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=b3217075" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -195,22 +195,18 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="../index.html">
-                    Homepage
+                    BlochSim
                 </a>
             </li>
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/epg.html">Extended phase graphs: operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/description.html">Sequence description: reading rules</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/kernels.html">Kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/capabilities.html">Capabilities and limits</a></li>
 </ul>
 </details></li>
 </ul>
@@ -228,14 +224,19 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Your first simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-advanced-physics.html">2. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-description-based-simulation.html">4. Description-based simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/05-custom-operator.html">5. Custom operator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
@@ -243,6 +244,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
@@ -481,15 +483,16 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#capabilities">Capabilities</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#division-of-responsibility">Division of responsibility</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#method">Method</a><ul class="nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fitting-in-k-space">Fitting in k-space</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#three-echoes-of-one-voxel">Three echoes of one voxel</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-operator-in-code">The operator in code</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#linear-and-nonlinear-routes">Linear and nonlinear routes</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#forward-operator">Forward operator</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#linear-route">Linear route</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nonlinear-route">Nonlinear route</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples">Examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
 </ul>
             </nav>
         </div>
@@ -506,65 +509,78 @@
 <div class="tldr admonition">
 <p class="admonition-title">TL;DR</p>
 <ul class="simple">
-<li><p>blochsim supplies the signal model of the forward operator; the encoding and the Gauss-Newton loop that inverts it come from bartorch or another library.</p></li>
-<li><p>The linear route reconstructs coefficients in a temporal subspace; the nonlinear route solves for the parameter maps themselves.</p></li>
-<li><p>Jacobian products cost one forward-mode or one reverse-mode pass, and the Jacobian is never formed.</p></li>
+<li><p>The signal model sits inside the forward operator, and maps are fitted to k-space directly.</p></li>
+<li><p>A linear route projects onto a temporal subspace; a nonlinear route solves Gauss-Newton steps.</p></li>
+<li><p>Undersampled echo images no longer need to be reconstructed one by one.</p></li>
 </ul>
 </div>
-<p>You reconstruct parameter maps directly from k-space, with the signal model
+<p>The previous page fitted <span class="math notranslate nohighlight">\(T_2\)</span> to images of the fast spin echo echoes. Parameter maps are reconstructed directly from k-space, with the signal model
 inside the forward operator rather than fitted to images afterwards.</p>
-<section id="capabilities">
-<h2>Capabilities<a class="headerlink" href="#capabilities" title="Link to this heading">#</a></h2>
-<div class="capabilities docutils container">
-<ul>
-<li><p><strong>Wraps any simulator as an operator from parameter maps to contrast images, with a complex amplitude for proton density and receive phase.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a>. Tests: <em>the operator is the model</em>; <em>the amplitude costs no pass</em> (<code class="docutils literal notranslate"><span class="pre">test_operator.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Applies the Jacobian and its adjoint without forming it.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.ModelOperator.html#blochsim.ModelOperator.A_jvp" title="blochsim.ModelOperator.A_jvp"><code class="xref py py-meth docutils literal notranslate"><span class="pre">A_jvp()</span></code></a>, <a class="reference internal" href="../generated/blochsim.ModelOperator.html#blochsim.ModelOperator.A_vjp" title="blochsim.ModelOperator.A_vjp"><code class="xref py py-meth docutils literal notranslate"><span class="pre">A_vjp()</span></code></a>. Tests: <em>the directional derivative is the jacobian contracted</em>; <em>the adjoint is the adjoint</em> (<code class="docutils literal notranslate"><span class="pre">test_operator.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Keeps box bounds at every point it is evaluated at, by solving for a transformed variable, and imposes an equality constraint by writing the model on what is free.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <code class="docutils literal notranslate"><span class="pre">ModelOperator(bounds=...)</span></code>. Tests: <em>a bound holds however far the variable goes</em> (<code class="docutils literal notranslate"><span class="pre">test_operator.py</span></code>); <em>an equality constraint is the model written on what is free</em> (<code class="docutils literal notranslate"><span class="pre">test_constraints.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Hands the temporal basis to a subspace encoding operator, and reads maps from the coefficients it returns.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.Subspace.html#blochsim.Subspace.modes" title="blochsim.Subspace.modes"><code class="xref py py-attr docutils literal notranslate"><span class="pre">modes</span></code></a>, <code class="xref py py-meth docutils literal notranslate"><span class="pre">from_coefficients()</span></code>. Tests: <em>the basis goes out in the layout the encoding reads</em>; <em>one mapping supplies the basis and reads what comes back</em> (<code class="docutils literal notranslate"><span class="pre">test_subspace_route.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Converts to a deepinv physics, so deepinv’s optimizers and priors apply to the composed chain.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.ModelOperator.html#blochsim.ModelOperator.physics" title="blochsim.ModelOperator.physics"><code class="xref py py-meth docutils literal notranslate"><span class="pre">physics()</span></code></a>. Tests: <em>it composes with a linear encoding operator</em>; <em>a deepinv optimizer drives the composed operator</em> (<code class="docutils literal notranslate"><span class="pre">test_deepinv.py</span></code>).</p>
-</div>
-</details></li>
-</ul>
-</div>
+<section id="fitting-in-k-space">
+<h2>Fitting in k-space<a class="headerlink" href="#fitting-in-k-space" title="Link to this heading">#</a></h2>
+<p>Parameter maps are usually estimated in two steps: reconstruct one image per
+contrast, then fit the signal model in each voxel. When the contrasts are
+undersampled, the first step produces aliased images and the second fits their
+artifacts. Model-based reconstruction fits the maps directly to the measured
+k-space <span class="math notranslate nohighlight">\(y\)</span>. The forward operator maps parameter maps <span class="math notranslate nohighlight">\(\theta\)</span> to the k-space
+that would be measured:</p>
+<div class="math notranslate nohighlight">
+\[y = P\,\mathcal{F}\,C\,M(\theta),\]</div>
+<p>where <span class="math notranslate nohighlight">\(y\)</span> is the measured k-space, <span class="math notranslate nohighlight">\(\theta\)</span> the parameter maps, <span class="math notranslate nohighlight">\(M\)</span> the signal model of the sequence, <span class="math notranslate nohighlight">\(C\)</span> the coil sensitivities,
+<span class="math notranslate nohighlight">\(\mathcal{F}\)</span> the Fourier transform and <span class="math notranslate nohighlight">\(P\)</span> the sampling of each contrast.
+The unknowns are the few maps rather than one image per contrast, so
+undersampling that makes each contrast ill-posed can leave the maps determined.</p>
+<p>Two routes follow. If the signal evolution lies in a low-dimensional temporal
+subspace, <span class="math notranslate nohighlight">\(M\)</span> is replaced by a basis and the unknowns are the coefficients; the
+problem is linear. Otherwise <span class="math notranslate nohighlight">\(M\)</span> is kept as it is and the problem is solved
+by Gauss-Newton: at each step <span class="math notranslate nohighlight">\(F(\theta)\)</span> is linearized with the Jacobian of
+<span class="math notranslate nohighlight">\(M\)</span>, the damped linear problem is solved, and the maps are updated.</p>
 </section>
-<section id="division-of-responsibility">
-<h2>Division of responsibility<a class="headerlink" href="#division-of-responsibility" title="Link to this heading">#</a></h2>
+<section id="three-echoes-of-one-voxel">
+<h2>Three echoes of one voxel<a class="headerlink" href="#three-echoes-of-one-voxel" title="Link to this heading">#</a></h2>
+<p>Take one voxel, full sampling (<span class="math notranslate nohighlight">\(P\)</span> and <span class="math notranslate nohighlight">\(\mathcal{F}\)</span> identity, one coil) and three
+echoes of the fast spin echo with a known <span class="math notranslate nohighlight">\(T_2\)</span>, <span class="math notranslate nohighlight">\(e^{-\mathrm{ESP}/T_2} = 0.5\)</span>, so the
+shape is <span class="math notranslate nohighlight">\(m = (1, 0.5, 0.25)\)</span>, so the only
+unknown is <span class="math notranslate nohighlight">\(M_0\)</span>. The forward operator is <span class="math notranslate nohighlight">\(y = M_0\, m\)</span>. With the measurement
+<span class="math notranslate nohighlight">\(y = (2.1, 0.9, 0.55)\)</span>, the least-squares map is</p>
+<div class="math notranslate nohighlight">
+\[\hat M_0 = \frac{m^\mathsf{H} y}{m^\mathsf{H} m} = \frac{2.1 + 0.45 + 0.1375}{1 + 0.25 + 0.0625} = 2.05,\]</div>
+<p>where <span class="math notranslate nohighlight">\(m^\mathsf{H}\)</span> is the conjugate transpose. One unknown replaces three
+contrast values. With undersampling, <span class="math notranslate nohighlight">\(P\)</span> removes samples from each contrast
+but the one unknown is still determined by the remaining ones, whereas an
+image per contrast would not be. When the model has several parameters,
+<span class="math notranslate nohighlight">\(m\)</span> becomes the Jacobian <span class="math notranslate nohighlight">\(J\)</span> and the same normal equations
+<span class="math notranslate nohighlight">\((J^\mathsf{H} J + \lambda I)\,\delta = J^\mathsf{H} r\)</span> give each Gauss-Newton step <span class="math notranslate nohighlight">\(\delta\)</span>, where
+<span class="math notranslate nohighlight">\(r\)</span> is the residual in k-space and <span class="math notranslate nohighlight">\(\lambda\)</span> the damping.</p>
+</section>
+<section id="the-operator-in-code">
+<h2>The operator in code<a class="headerlink" href="#the-operator-in-code" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelOperator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MultiEchoSimulator</span>
+
+<span class="n">TE</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">,</span> <span class="mf">80.0</span><span class="p">])</span>  <span class="c1"># ms</span>
+<span class="n">operator</span> <span class="o">=</span> <span class="n">ModelOperator</span><span class="p">(</span>
+    <span class="n">MultiEchoSimulator</span><span class="p">(</span><span class="n">TE</span><span class="o">=</span><span class="n">TE</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">),</span> <span class="s2">"T2"</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="p">{</span><span class="s2">"T2"</span><span class="p">:</span> <span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">300.0</span><span class="p">)}</span>
+<span class="p">)</span>
+<span class="n">maps</span> <span class="o">=</span> <span class="n">operator</span><span class="o">.</span><span class="n">initial</span><span class="p">((</span><span class="mi">64</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span>
+<span class="n">operator</span><span class="o">.</span><span class="n">names</span><span class="p">,</span> <span class="n">operator</span><span class="o">.</span><span class="n">A</span><span class="p">(</span><span class="n">maps</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(('T2', 'amplitude.real', 'amplitude.imag'), tensor([0.8825, 0.7788, 0.6065, 0.3679]))
+</pre></div>
+</div>
 <ul class="simple">
-<li><p><strong>The encoding</strong>: sampling, non-uniform FFT, coil sensitivities, density compensation. bartorch’s operators, mri-nufft’s and deepinv’s <code class="docutils literal notranslate"><span class="pre">LinearPhysics</span></code> all compose with the model operator.</p></li>
-<li><p><strong>The solver.</strong> bartorch’s <code class="docutils literal notranslate"><span class="pre">nlop.ModelOperator</span></code> turns the model operator into a BART nonlinear operator; <code class="docutils literal notranslate"><span class="pre">nlop.IRGNM</span></code> inverts it under an encoding, <code class="docutils literal notranslate"><span class="pre">apps.moba</span></code> from k-space and <code class="docutils literal notranslate"><span class="pre">apps.mobafit</span></code> voxel by voxel from images.</p></li>
-<li><p><strong>Regularizers</strong>, which enter through the linear solver of each Gauss-Newton step (<code class="docutils literal notranslate"><span class="pre">IRGNM(inner=...)</span></code>).</p></li>
+<li><p>The unknowns are stacked on a last channel axis: <span class="math notranslate nohighlight">\(T_2\)</span> and the complex
+amplitude.</p></li>
+<li><p><span class="math notranslate nohighlight">\(T_2\)</span> is stored through a logit onto its bounds, so a solver step can never
+leave 10 to 300 ms.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">A</span></code> maps the parameter maps to one image per echo; an encoding operator
+applied after it gives k-space, and <code class="docutils literal notranslate"><span class="pre">A_jvp</span></code> and <code class="docutils literal notranslate"><span class="pre">A_vjp</span></code> give the products a
+Gauss-Newton solver needs.</p></li>
 </ul>
 </section>
-<section id="method">
-<h2>Method<a class="headerlink" href="#method" title="Link to this heading">#</a></h2>
+<section id="linear-and-nonlinear-routes">
+<h2>Linear and nonlinear routes<a class="headerlink" href="#linear-and-nonlinear-routes" title="Link to this heading">#</a></h2>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../_images/model_based_reconstruction.png"><img alt="Four T2 maps of a disc phantom: the truth, zero-filled images matched to a dictionary, a rank-3 subspace reconstruction, and a Gauss-Newton reconstruction." src="../_images/model_based_reconstruction.png" style="width: 100%;" />
 </a>
@@ -579,8 +595,11 @@ bartorch’s <code class="docutils literal notranslate"><span class="pre">nlop.I
 </figure>
 <section id="forward-operator">
 <h3>Forward operator<a class="headerlink" href="#forward-operator" title="Link to this heading">#</a></h3>
-<p>The forward operator is the chain <span class="math notranslate nohighlight">\(F = P\,\mathcal{F}\,C\,M\)</span> of sampling,
-Fourier encoding, coil sensitivities and the signal model. Only <span class="math notranslate nohighlight">\(M\)</span> depends on
+<p>The forward operator is the chain</p>
+<div class="math notranslate nohighlight">
+\[F = P\,\mathcal{F}\,C\,M\]</div>
+<p>of sampling <span class="math notranslate nohighlight">\(P\)</span>, Fourier encoding <span class="math notranslate nohighlight">\(\mathcal{F}\)</span>, coil sensitivities <span class="math notranslate nohighlight">\(C\)</span> and the
+signal model <span class="math notranslate nohighlight">\(M\)</span>. Only <span class="math notranslate nohighlight">\(M\)</span> depends on
 the sequence. <a class="reference internal" href="../generated/blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a> is <span class="math notranslate nohighlight">\(M\)</span>: maps in <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>,
 images out in <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>. The encoding receives the contrast axis at
 axis 1, as deepinv and mri-nufft lay it out.</p>
@@ -588,11 +607,11 @@ axis 1, as deepinv and mri-nufft lay it out.</p>
 <section id="linear-route">
 <h3>Linear route<a class="headerlink" href="#linear-route" title="Link to this heading">#</a></h3>
 <p>An estimator fitted with <code class="docutils literal notranslate"><span class="pre">rank</span></code> carries a <a class="reference internal" href="../generated/blochsim.Subspace.html#blochsim.Subspace" title="blochsim.Subspace"><code class="xref py py-class docutils literal notranslate"><span class="pre">Subspace</span></code></a>.
-<a class="reference internal" href="../generated/blochsim.Subspace.html#blochsim.Subspace.modes" title="blochsim.Subspace.modes"><code class="xref py py-attr docutils literal notranslate"><span class="pre">modes</span></code></a> gives the basis as <code class="docutils literal notranslate"><span class="pre">(rank,</span> <span class="pre">contrasts)</span></code>, the
+<a class="reference internal" href="../generated/blochsim.Subspace.html#blochsim.Subspace.basis_transposed" title="blochsim.Subspace.basis_transposed"><code class="xref py py-attr docutils literal notranslate"><span class="pre">basis_transposed</span></code></a> gives the basis as <code class="docutils literal notranslate"><span class="pre">(rank,</span> <span class="pre">contrasts)</span></code>, the
 layout mri-nufft’s <code class="docutils literal notranslate"><span class="pre">MRISubspace</span></code> reads; BART’s <code class="docutils literal notranslate"><span class="pre">pics</span> <span class="pre">-B</span></code> and bartorch’s
 <code class="docutils literal notranslate"><span class="pre">basis=</span></code> contract without its conjugate and read <code class="docutils literal notranslate"><span class="pre">subspace.basis.mT</span></code>. The reconstruction
 is linear in the coefficients, has one minimum and needs no starting point.
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">from_coefficients()</span></code> then maps the coefficients
+<a class="reference internal" href="../generated/blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher.from_coefficients" title="blochsim.estimators.DictionaryMatcher.from_coefficients"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_coefficients()</span></code></a> then maps the coefficients
 without projecting them again. A signal that needs many components, such as a
 phase-modulated train or a model with several parameters, gives no small
 basis.</p>
@@ -609,12 +628,21 @@ is BART’s iteratively regularized Gauss-Newton method. Composing through
 which gives up these analytic products.</p>
 </section>
 </section>
-<section id="examples">
-<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">#</a></h2>
+<section id="wrapping-up">
+<h2>Wrapping up<a class="headerlink" href="#wrapping-up" title="Link to this heading">#</a></h2>
+<p>The map is now limited by the noise and by how much each echo says about <span class="math notranslate nohighlight">\(T_2\)</span> and <span class="math notranslate nohighlight">\(B_1\)</span>, which the protocol decides: the refocusing angles and the echo spacing. Choosing them is the last stage (<a class="reference internal" href="sequence-design.html"><span class="doc">Sequence design</span></a>).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>API: <a class="reference internal" href="../generated/blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a>, <a class="reference internal" href="../generated/blochsim.Subspace.html#blochsim.Subspace" title="blochsim.Subspace"><code class="xref py py-class docutils literal notranslate"><span class="pre">Subspace</span></code></a>.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Gallery:</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="../generated/autoexamples/04-model-based-imaging/01-linear-subspace.html"><span class="doc">Subspace reconstruction</span></a>: radial multi-echo T2 by gridding, per-echo CG, and a rank-3 subspace with mri-nufft.</p></li>
 <li><p><a class="reference internal" href="../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.html"><span class="doc">Nonlinear inversion from k-space</span></a>: the same data reconstructed by bartorch’s Gauss-Newton method with the model inside the operator.</p></li>
 </ul>
+</div>
 </section>
 </section>
 
@@ -665,15 +693,16 @@ which gives up these analytic products.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#capabilities">Capabilities</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#division-of-responsibility">Division of responsibility</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#method">Method</a><ul class="nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fitting-in-k-space">Fitting in k-space</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#three-echoes-of-one-voxel">Three echoes of one voxel</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-operator-in-code">The operator in code</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#linear-and-nonlinear-routes">Linear and nonlinear routes</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#forward-operator">Forward operator</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#linear-route">Linear route</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nonlinear-route">Nonlinear route</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples">Examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
 </ul>
   </nav></div>
 

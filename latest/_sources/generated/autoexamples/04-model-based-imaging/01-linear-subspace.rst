@@ -34,9 +34,15 @@ signals span far fewer directions than there are echoes, so you can
 reconstruct the coefficients along those directions instead. This reduces the
 number of unknowns and couples the echoes.
 
+**Learning objectives**
+
+- Fit a temporal subspace to simulated echo trains with `Subspace`.
+- Reconstruct subspace coefficients from undersampled radial data.
+- Compare gridding, per-echo CG and the subspace in cost and accuracy.
+
 Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 22-27
+.. GENERATED FROM PYTHON SOURCE LINES 28-33
 
 .. colab-link::
    :needs_gpu: 1
@@ -44,7 +50,7 @@ Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation`.
    !pip install blochsim matplotlib brainweb-dl cmap mri-nufft[finufft,cufinufft] deepinv
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-36
+.. GENERATED FROM PYTHON SOURCE LINES 35-42
 
 Setup
 -----
@@ -54,7 +60,7 @@ Fourier transform come from mri-nufft, and the linear solver and the
 :class:`~deepinv.physics.LinearPhysics` base class come from deepinv. Anything
 that provides ``A`` and ``A_adjoint`` works with the solver.
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-99
+.. GENERATED FROM PYTHON SOURCE LINES 42-105
 
 .. code-block:: Python
 
@@ -80,12 +86,12 @@ that provides ``A`` and ``A_adjoint`` works with the solver.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 100-102
+.. GENERATED FROM PYTHON SOURCE LINES 106-108
 
 The experiment is a 96 x 96 matrix read as 16 radial spokes of 192 samples per
 echo, with 8 echoes. The temporal basis has rank 3.
 
-.. GENERATED FROM PYTHON SOURCE LINES 102-114
+.. GENERATED FROM PYTHON SOURCE LINES 108-120
 
 .. code-block:: Python
 
@@ -108,7 +114,7 @@ echo, with 8 echoes. The temporal basis has rank 3.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 115-122
+.. GENERATED FROM PYTHON SOURCE LINES 121-128
 
 Phantom
 -------
@@ -118,7 +124,7 @@ gives fuzzy tissue memberships, not labels. Weighting the tabulated T2 and
 proton density of each tissue by its membership gives maps in which mixed
 voxels lie between the pure tissues, known everywhere.
 
-.. GENERATED FROM PYTHON SOURCE LINES 122-155
+.. GENERATED FROM PYTHON SOURCE LINES 128-161
 
 
 
@@ -127,7 +133,7 @@ voxels lie between the pure tissues, known everywhere.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 156-162
+.. GENERATED FROM PYTHON SOURCE LINES 162-168
 
 Sequence and sampling
 ---------------------
@@ -136,7 +142,7 @@ The sequence is a multi-echo spin echo with eight echoes from 10 to 150 ms.
 Simulating it over the T2 map gives one image per echo, scaled by the proton
 density:
 
-.. GENERATED FROM PYTHON SOURCE LINES 162-170
+.. GENERATED FROM PYTHON SOURCE LINES 168-176
 
 .. code-block:: Python
 
@@ -155,7 +161,7 @@ density:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 171-179
+.. GENERATED FROM PYTHON SOURCE LINES 177-185
 
 Each echo is sampled by 16 radial spokes, rotated by the golden angle from the
 echo before, so the echoes together cover k-space more evenly than any one
@@ -166,7 +172,7 @@ The encoding operator maps the images of all echoes to k-space, with one
 trajectory per echo. It wraps mri-nufft, as a real pipeline would wrap its own
 trajectory, density compensation and coils:
 
-.. GENERATED FROM PYTHON SOURCE LINES 179-209
+.. GENERATED FROM PYTHON SOURCE LINES 185-215
 
 .. code-block:: Python
 
@@ -207,12 +213,12 @@ trajectory, density compensation and coils:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 210-212
+.. GENERATED FROM PYTHON SOURCE LINES 216-218
 
 Scale the k-space so that the gridded image peaks at one. The damping weights
 below are then numbers about the model, not about the receiver gain:
 
-.. GENERATED FROM PYTHON SOURCE LINES 212-243
+.. GENERATED FROM PYTHON SOURCE LINES 218-249
 
 .. code-block:: Python
 
@@ -239,7 +245,7 @@ below are then numbers about the model, not about the receiver gain:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 244-254
+.. GENERATED FROM PYTHON SOURCE LINES 250-260
 
 The maps are what every reconstruction below recovers, and the spokes are all
 that is measured of them.
@@ -252,13 +258,15 @@ the estimator that turns images into T2. Giving ``fit`` a rank fits a temporal
 basis to the simulated signals of a grid of T2 values. Three directions hold
 essentially all of an eight-echo exponential decay:
 
-.. GENERATED FROM PYTHON SOURCE LINES 254-279
+.. GENERATED FROM PYTHON SOURCE LINES 260-287
 
 .. code-block:: Python
 
     grid = torch.linspace(20.0, 400.0, 500)
     mapping = DictionaryMatcher(simulator).fit(T2=grid, M0=1.0, rank=RANK, seed=0)
-    print(f"rank {RANK} of {ECHOES} keeps {mapping.subspace.retained:.6f} of the signal")
+    print(
+        f"rank {RANK} of {ECHOES} keeps {mapping.subspace.retained_energy:.6f} of the signal"
+    )
 
 
 
@@ -274,9 +282,9 @@ essentially all of an eight-echo exponential decay:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 280-293
+.. GENERATED FROM PYTHON SOURCE LINES 288-301
 
-:attr:`~blochsim.Subspace.retained` is the fraction of the signal the basis
+:attr:`~blochsim.Subspace.retained_energy` is the fraction of the signal the basis
 keeps, so you choose the rank from it before projecting anything.
 
 Reconstruction contrast by contrast
@@ -290,7 +298,7 @@ the same estimator, so the comparison is between reconstructions.
 deepinv's ``gamma`` is the inverse regularization weight, so a smaller value
 regularizes harder. Each route was given the best of a short sweep, not shown.
 
-.. GENERATED FROM PYTHON SOURCE LINES 293-317
+.. GENERATED FROM PYTHON SOURCE LINES 301-325
 
 .. code-block:: Python
 
@@ -329,7 +337,7 @@ regularizes harder. Each route was given the best of a short sweep, not shown.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 318-336
+.. GENERATED FROM PYTHON SOURCE LINES 326-344
 
 Iterating does not reduce the error. 16 spokes of 192 samples are 3072 measurements per
 echo against 9216 unknowns, so each echo alone is underdetermined, and the
@@ -344,20 +352,20 @@ images to 3 coefficient images and couples the echoes. The problem has 24576
 measurements for 27648 unknowns. It remains linear, so it has a single minimum
 and needs no starting guess.
 
-``mapping.subspace.modes`` gives the basis in the layout mri-nufft's subspace
+``mapping.subspace.basis_transposed`` gives the basis in the layout mri-nufft's subspace
 operator reads. One operator over the trajectories of all echoes replaces the
 per-echo operators, and the solver is the one the gridded route used.
 ``from_coefficients`` turns the coefficients into maps without projecting a
 second time.
 
-.. GENERATED FROM PYTHON SOURCE LINES 336-359
+.. GENERATED FROM PYTHON SOURCE LINES 344-367
 
 .. code-block:: Python
 
     flat = build(
         trajectory.reshape(-1, 2), (SIZE, SIZE), n_coils=1, squeeze_dims=False, density=True
     )
-    projected = MRISubspace(flat, mapping.subspace.modes.to(device))
+    projected = MRISubspace(flat, mapping.subspace.basis_transposed.to(device))
     projected.n_batchs, projected.n_coils = 1, 1
 
     coefficients = least_squares(
@@ -391,7 +399,7 @@ second time.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 360-369
+.. GENERATED FROM PYTHON SOURCE LINES 368-377
 
 Maps
 ----
@@ -403,7 +411,7 @@ error is about 55% of either per-echo route's (13% against 21%), at a longer
 reconstruction time than the iterative per-echo route; the timings printed above
 depend on the hardware.
 
-.. GENERATED FROM PYTHON SOURCE LINES 369-394
+.. GENERATED FROM PYTHON SOURCE LINES 377-402
 
 
 
@@ -417,7 +425,7 @@ depend on the hardware.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 395-430
+.. GENERATED FROM PYTHON SOURCE LINES 403-438
 
 Limits
 ------
@@ -458,7 +466,7 @@ What this Application did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.552 seconds)
+   **Total running time of the script:** (0 minutes 1.689 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_04-model-based-imaging_01-linear-subspace.py:

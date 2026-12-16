@@ -6,6 +6,7 @@
 .. autoclass:: LookupTable
    :members:
    :show-inheritance:
+   :inherited-members: Module
    :special-members: __call__, __add__, __mul__, __matmul__
 
    
@@ -23,3 +24,9 @@
       ~LookupTable.uncertainty_of
    
    
+
+
+..  _sphx_glr_backref_blochsim.estimators.LookupTable:
+
+.. minigallery:: blochsim.estimators.LookupTable
+   :add-heading:

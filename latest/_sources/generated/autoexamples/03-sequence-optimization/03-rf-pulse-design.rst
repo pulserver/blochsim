@@ -28,14 +28,20 @@ at 3 T the transmit field B1 varies by about a fifth either way, and the flip
 angle inside the slice varies with it. You reshape a 90 degree excitation so
 that it stays close to 90 degrees over that range.
 
+**Learning objectives**
+
+- Simulate a sampled RF pulse across the slice and across a range of B1.
+- Optimize its samples by gradient descent through the simulation.
+- Compare the designed and the initial slice profiles.
+
 Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
-:doc:`../01-framework/02-advanced-physics`.
+:doc:`../01-framework/05-advanced-physics`.
 
 .. [1] Conolly S, Nishimura D, Macovski A. Optimal control solutions to the
    magnetic resonance selective excitation problem. IEEE Trans Med Imaging
    1986;5(2):106-115.
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-26
+.. GENERATED FROM PYTHON SOURCE LINES 27-32
 
 .. colab-link::
    :needs_gpu: 0
@@ -43,7 +49,7 @@ Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
    !pip install blochsim matplotlib
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-37
+.. GENERATED FROM PYTHON SOURCE LINES 32-43
 
 
 
@@ -52,7 +58,7 @@ Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-49
+.. GENERATED FROM PYTHON SOURCE LINES 44-55
 
 Pulse and slice
 ---------------
@@ -66,7 +72,7 @@ gradient amplitude: any pulse with this time-bandwidth product can play it.
 The starting point is a Hamming-windowed sinc with the area of a 90 degree
 flip. That is a small-tip design, played here at a large tip:
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-63
+.. GENERATED FROM PYTHON SOURCE LINES 55-69
 
 .. code-block:: Python
 
@@ -91,7 +97,7 @@ flip. That is a small-tip design, played here at a large tip:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 64-71
+.. GENERATED FROM PYTHON SOURCE LINES 70-77
 
 Transmit field
 --------------
@@ -101,11 +107,11 @@ Simulate every spin at five transmit scalings, from 0.8 to 1.2 of nominal.
 ``(a, b)`` per spin, and the transverse magnetization after a pulse applied
 to magnetization along +z is ``2 conj(a) b``:
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-83
+.. GENERATED FROM PYTHON SOURCE LINES 77-89
 
 .. code-block:: Python
 
-    from blochsim import compose_spinor
+    from blochsim.sequence import compose_spinor
 
     B1 = torch.tensor([0.8, 0.9, 1.0, 1.1, 1.2], dtype=torch.float64)
 
@@ -124,7 +130,7 @@ to magnetization along +z is ``2 conj(a) b``:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 84-91
+.. GENERATED FROM PYTHON SOURCE LINES 90-97
 
 Cost
 ----
@@ -134,7 +140,7 @@ should be untouched. The transition band between them is left free. A small
 penalty on the pulse energy prevents the optimizer from trading power for
 flatness:
 
-.. GENERATED FROM PYTHON SOURCE LINES 91-102
+.. GENERATED FROM PYTHON SOURCE LINES 97-108
 
 .. code-block:: Python
 
@@ -156,7 +162,7 @@ flatness:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 103-109
+.. GENERATED FROM PYTHON SOURCE LINES 109-115
 
 Optimization
 ------------
@@ -165,7 +171,7 @@ The real and imaginary parts of every sample are the design parameters, with
 no limits. To respect the scanner's peak B1, you would wrap them in
 :class:`~blochsim.optim.Bounded`:
 
-.. GENERATED FROM PYTHON SOURCE LINES 109-139
+.. GENERATED FROM PYTHON SOURCE LINES 115-145
 
 .. code-block:: Python
 
@@ -194,13 +200,13 @@ no limits. To respect the scanner's peak B1, you would wrap them in
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 140-143
+.. GENERATED FROM PYTHON SOURCE LINES 146-149
 
 Inside the slice, the flip now varies less across the transmit range, most of
 all where B1 is low. Outside the slice the leakage stays at the level of the
 sinc. Compare the mean :math:`|M_{xy}|` inside the slice at each B1:
 
-.. GENERATED FROM PYTHON SOURCE LINES 143-148
+.. GENERATED FROM PYTHON SOURCE LINES 149-154
 
 .. code-block:: Python
 
@@ -223,7 +229,7 @@ sinc. Compare the mean :math:`|M_{xy}|` inside the slice at each B1:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 149-163
+.. GENERATED FROM PYTHON SOURCE LINES 155-169
 
 Specification
 -------------
@@ -243,7 +249,7 @@ What this example did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.549 seconds)
+   **Total running time of the script:** (0 minutes 4.799 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_03-rf-pulse-design.py:

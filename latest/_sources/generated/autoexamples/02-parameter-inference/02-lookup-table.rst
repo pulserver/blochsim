@@ -31,9 +31,15 @@ a space. Interpolating between the two nearest points on the curve costs
 nothing and removes the grid spacing from the error; this is what
 :class:`~blochsim.estimators.LookupTable` does.
 
+**Learning objectives**
+
+- Map one unknown with `LookupTable` along its signal curve.
+- Map the same unknown by dictionary matching.
+- Tell which method depends on the number of grid points.
+
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 19-24
+.. GENERATED FROM PYTHON SOURCE LINES 25-30
 
 .. colab-link::
    :needs_gpu: 0
@@ -41,7 +47,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
    !pip install blochsim matplotlib brainweb-dl cmap
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-129
+.. GENERATED FROM PYTHON SOURCE LINES 30-135
 
 .. code-block:: Python
 
@@ -59,7 +65,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 130-138
+.. GENERATED FROM PYTHON SOURCE LINES 136-144
 
 Phantom
 -------
@@ -70,7 +76,7 @@ holds a fraction of each tissue and its T1 is the fraction-weighted average.
 About a third of the voxels are mixtures, so the ground truth is a continuum
 of values rather than four.
 
-.. GENERATED FROM PYTHON SOURCE LINES 138-179
+.. GENERATED FROM PYTHON SOURCE LINES 144-185
 
 .. code-block:: Python
 
@@ -90,7 +96,7 @@ of values rather than four.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 180-187
+.. GENERATED FROM PYTHON SOURCE LINES 186-193
 
 Protocol
 --------
@@ -100,7 +106,7 @@ two inversion times. Each block samples the centre of k-space of its own
 shot train, so a voxel contributes two values. The train is spoiled after
 every readout, so T1 is the only tissue property that changes them.
 
-.. GENERATED FROM PYTHON SOURCE LINES 187-198
+.. GENERATED FROM PYTHON SOURCE LINES 193-204
 
 .. code-block:: Python
 
@@ -122,7 +128,7 @@ every readout, so T1 is the only tissue property that changes them.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 199-205
+.. GENERATED FROM PYTHON SOURCE LINES 205-211
 
 Signal curve
 ------------
@@ -131,7 +137,7 @@ Neither block alone determines T1, since both are scaled by the proton
 density and the receive gain. The unified combination divides this scale
 out and leaves a value between -0.5 and 0.5 that depends on T1 alone:
 
-.. GENERATED FROM PYTHON SOURCE LINES 205-212
+.. GENERATED FROM PYTHON SOURCE LINES 211-218
 
 .. code-block:: Python
 
@@ -149,14 +155,14 @@ out and leaves a value between -0.5 and 0.5 that depends on T1 alone:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 213-217
+.. GENERATED FROM PYTHON SOURCE LINES 219-223
 
 Whether the unified image is monotonic in T1 depends on the protocol. Where
 it turns back it has no inverse, so the table keeps the longest monotonic run
 and reports the range it spans. The dashed line marks the turning point of
 the unified image at this protocol, beyond which T1 is not invertible.
 
-.. GENERATED FROM PYTHON SOURCE LINES 217-241
+.. GENERATED FROM PYTHON SOURCE LINES 223-247
 
 .. code-block:: Python
 
@@ -176,7 +182,7 @@ the unified image at this protocol, beyond which T1 is not invertible.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 242-247
+.. GENERATED FROM PYTHON SOURCE LINES 248-253
 
 Measurement
 -----------
@@ -184,7 +190,7 @@ Measurement
 The measurement is both blocks at the true T1 and proton density of every
 brain voxel, with Gaussian noise of 0.5% of the peak magnetization.
 
-.. GENERATED FROM PYTHON SOURCE LINES 247-268
+.. GENERATED FROM PYTHON SOURCE LINES 253-274
 
 .. code-block:: Python
 
@@ -203,7 +209,7 @@ brain voxel, with Gaussian noise of 0.5% of the peak magnetization.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 269-277
+.. GENERATED FROM PYTHON SOURCE LINES 275-283
 
 Estimators
 ----------
@@ -214,7 +220,7 @@ returns the nearest. The table reduces both blocks to the unified value and
 interpolates along the curve; ``combine`` is the only information it is
 given about the sequence. Neither is given the invertible range.
 
-.. GENERATED FROM PYTHON SOURCE LINES 277-284
+.. GENERATED FROM PYTHON SOURCE LINES 283-290
 
 .. code-block:: Python
 
@@ -232,7 +238,7 @@ given about the sequence. Neither is given the invertible range.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 285-290
+.. GENERATED FROM PYTHON SOURCE LINES 291-296
 
 Table size
 ----------
@@ -240,7 +246,7 @@ Table size
 Sweeping the number of grid points separates the method from the sampling.
 Times are the best of three passes over the slice.
 
-.. GENERATED FROM PYTHON SOURCE LINES 290-351
+.. GENERATED FROM PYTHON SOURCE LINES 296-357
 
 
 
@@ -259,18 +265,18 @@ Times are the best of three passes over the slice.
      points     match     table     match     table
                 error     error      time      time
     -----------------------------------------------
-         30     7.93%     0.88%     0.9ms     0.3ms
-         60     3.29%     0.75%     1.2ms     0.3ms
-        120     0.78%     0.71%     1.7ms     0.4ms
-        250     0.80%     0.71%     2.7ms     0.4ms
-        500     0.62%     0.71%     6.0ms     0.4ms
-       1000     0.66%     0.71%    12.4ms     0.5ms
-       2000     0.71%     0.71%    40.1ms     0.5ms
+         30     7.93%     0.88%     1.3ms     0.4ms
+         60     3.29%     0.75%     1.5ms     0.4ms
+        120     0.78%     0.71%     2.1ms     0.4ms
+        250     0.80%     0.71%     3.7ms     0.5ms
+        500     0.62%     0.71%     7.0ms     0.5ms
+       1000     0.66%     0.71%    11.7ms     0.5ms
+       2000     0.71%     0.71%    41.2ms     0.6ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 352-365
+.. GENERATED FROM PYTHON SOURCE LINES 358-371
 
 The error floor is set by the noise. The table is within 0.2 percentage
 points of it from 30 points on. The match is about nine times worse at 30
@@ -286,7 +292,7 @@ Maps
 The maps use the number of points each method needs: 60 for the table and
 2000 for the match, a grid fine enough not to limit it.
 
-.. GENERATED FROM PYTHON SOURCE LINES 365-383
+.. GENERATED FROM PYTHON SOURCE LINES 371-389
 
 
 
@@ -301,13 +307,13 @@ The maps use the number of points each method needs: 60 for the table and
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 384-387
+.. GENERATED FROM PYTHON SOURCE LINES 390-393
 
 Neither estimator returns M0. The two blocks predicted for the estimated T1
 are a shape of which the measurement is a multiple, so the proton density is
 one inner product per voxel:
 
-.. GENERATED FROM PYTHON SOURCE LINES 387-477
+.. GENERATED FROM PYTHON SOURCE LINES 393-483
 
 .. code-block:: Python
 
@@ -348,13 +354,13 @@ one inner product per voxel:
 
     method                      train      map     model      peak      T1      M0
     ------------------------------------------------------------------------------
-    lookup, 60 points           0.00s    0.3ms  0.00 MiB        --   0.75%   0.46%
-    match, 2000 atoms           0.00s   37.8ms  0.05 MiB        --   0.71%   0.45%
+    lookup, 60 points           0.00s    0.4ms  0.00 MiB        --   0.75%   0.46%
+    match, 2000 atoms           0.00s   38.2ms  0.05 MiB        --   0.71%   0.45%
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 478-492
+.. GENERATED FROM PYTHON SOURCE LINES 484-498
 
 Specification
 -------------
@@ -374,7 +380,7 @@ What this page did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.366 seconds)
+   **Total running time of the script:** (0 minutes 1.519 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_02-lookup-table.py:

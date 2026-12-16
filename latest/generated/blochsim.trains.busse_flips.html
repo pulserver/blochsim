@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=a20394c5" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=b3217075" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -191,22 +191,18 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="../index.html">
-                    Homepage
+                    BlochSim
                 </a>
             </li>
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/epg.html">Extended phase graphs: operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/description.html">Sequence description: reading rules</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/kernels.html">Kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/capabilities.html">Capabilities and limits</a></li>
 </ul>
 </details></li>
 </ul>
@@ -224,14 +220,19 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/01-first-simulation.html">1. Your first simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/02-advanced-physics.html">2. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/04-description-based-simulation.html">4. Description-based simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/05-custom-operator.html">5. Custom operator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
@@ -239,6 +240,7 @@
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
@@ -478,6 +480,7 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.trains.busse_flips"><code class="docutils literal notranslate"><span class="pre">busse_flips()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-trains-busse-flips">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.trains.busse_flips</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -511,10 +514,8 @@ train of its own. The trains are solved together.</p>
 <li><p><strong>min_flip</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=25.0</em>) – Lowest flip angle before the centre echo, in degrees.</p></li>
 <li><p><strong>centre_flip</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=70.0</em>) – Flip angle at the centre echo, in degrees.</p></li>
 <li><p><strong>max_flip</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=120.0</em>) – Flip angle of the first and the last pulse, in degrees.</p></li>
-<li><p><strong>centre_echo</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>array-like</em><em>, </em><em>default=None</em>) – Zero-based index of the pulse whose echo samples the centre of
-k-space, startup pulses included. By default the middle of what
-follows the startup pulses,
-<code class="docutils literal notranslate"><span class="pre">startup_echoes</span> <span class="pre">+</span> <span class="pre">(length</span> <span class="pre">-</span> <span class="pre">startup_echoes</span> <span class="pre">-</span> <span class="pre">1)</span> <span class="pre">//</span> <span class="pre">2</span></code>.</p></li>
+<li><p><strong>centre_echo</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>array-like</em><em>, </em><em>default=None</em>) – Zero-based pulse whose echo samples the k-space centre, startup pulses
+included. Default: middle of the post-startup train.</p></li>
 <li><p><strong>startup_echoes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>array-like</em><em>, </em><em>default=6</em>) – Leading pulses whose echoes are not acquired; they only place the
 default centre echo.</p></li>
 <li><p><strong>initial_decay</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=1.3</em>) – Time constant of the opening transient, in echoes.</p></li>
@@ -527,10 +528,8 @@ default centre echo.</p></li>
 <dd class="field-even"><p><ul class="simple">
 <li><p><strong>flip</strong> (<em>numpy.ndarray</em>) – Flip angles in degrees: shape <code class="docutils literal notranslate"><span class="pre">(length,)</span></code> for one train, and
 <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">max(length))</span></code> for a batch, zero past each train’s last pulse.</p></li>
-<li><p><strong>jacobian</strong> (<em>numpy.ndarray</em>) – Only with <code class="docutils literal notranslate"><span class="pre">jacobian</span></code>: shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">max(length),</span> <span class="pre">3)</span></code>, in degrees per
-degree of <code class="docutils literal notranslate"><span class="pre">min_flip</span></code>, <code class="docutils literal notranslate"><span class="pre">centre_flip</span></code> and <code class="docutils literal notranslate"><span class="pre">max_flip</span></code>. It is exact,
-carried through the inversion with the angles, and holds where the
-lowest angle stays at the same echo.</p></li>
+<li><p><strong>jacobian</strong> (<em>numpy.ndarray</em>) – Only with <code class="docutils literal notranslate"><span class="pre">jacobian</span></code>: <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">max(length),</span> <span class="pre">3)</span></code>, exact derivatives in
+degrees per degree of <code class="docutils literal notranslate"><span class="pre">min_flip</span></code>, <code class="docutils literal notranslate"><span class="pre">centre_flip</span></code> and <code class="docutils literal notranslate"><span class="pre">max_flip</span></code>.</p></li>
 </ul>
 </p>
 </dd>
@@ -572,7 +571,13 @@ modulation and view ordering in 3D fast spin echo. Magn Reson Med.
 </div>
 </dd></dl>
 
-<span class="target" id="sphx-glr-backref-blochsim-trains-busse-flips"></span></section>
+<section id="examples-using-blochsim-trains-busse-flips">
+<span id="sphx-glr-backref-blochsim-trains-busse-flips"></span><h2>Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.trains.busse_flips</span></code><a class="headerlink" href="#examples-using-blochsim-trains-busse-flips" title="Link to this heading">#</a></h2>
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="You design the refocusing flip angles of long fast spin echo trains by prescribing the echo amplitudes and inverting the extended phase graph, the way 3D FSE sequences (CUBE, SPACE, VISTA) are designed. You then design a Busse train, read its contrast-equivalent echo time, and choose the centre echo that gives a requested T2 weighting."><img alt="" src="../_images/sphx_glr_04-prescribed-trains_thumb.png" />
+<p><a class="reference internal" href="autoexamples/03-sequence-optimization/04-prescribed-trains.html"><span class="doc">Refocusing trains by prescription</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Refocusing trains by prescription</div>
+</div></div></section>
+</section>
 
 
                 </article>
@@ -604,6 +609,7 @@ modulation and view ordering in 3D fast spin echo. Magn Reson Med.
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.trains.busse_flips"><code class="docutils literal notranslate"><span class="pre">busse_flips()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-trains-busse-flips">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.trains.busse_flips</span></code></a></li>
 </ul>
   </nav></div>
 

@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=a20394c5" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=b3217075" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -195,22 +195,18 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="../index.html">
-                    Homepage
+                    BlochSim
                 </a>
             </li>
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/epg.html">Extended phase graphs: operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/description.html">Sequence description: reading rules</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/kernels.html">Kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/capabilities.html">Capabilities and limits</a></li>
 </ul>
 </details></li>
 </ul>
@@ -228,14 +224,19 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Your first simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-advanced-physics.html">2. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-description-based-simulation.html">4. Description-based simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/05-custom-operator.html">5. Custom operator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
@@ -243,6 +244,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
@@ -481,15 +483,16 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#capabilities">Capabilities</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#division-of-responsibility">Division of responsibility</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#method">Method</a><ul class="nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-descriptions">Sequence descriptions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#excitation-of-a-fast-spin-echo">Excitation of a fast spin echo</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#descriptions-in-code">Descriptions in code</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pulseq-blocks-and-events">Pulseq blocks and events</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#event-classification">Event classification</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rf-shapes">RF shapes</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#timing">Timing</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples">Examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
 </ul>
             </nav>
         </div>
@@ -506,97 +509,72 @@
 <div class="tldr admonition">
 <p class="admonition-title">TL;DR</p>
 <ul class="simple">
-<li><p>A sequence description is one repetition as WAIT, RF and ADC events, timestamped in microseconds, with the RF definitions its pulses name.</p></li>
-<li><p>A Pulseq file and the MRD stream pulserver sends are read into the same <a class="reference internal" href="../generated/blochsim.SequenceDescription.html#blochsim.SequenceDescription" title="blochsim.SequenceDescription"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceDescription</span></code></a>.</p></li>
-<li><p>Gradients are not events: the handlers of the simulator a description is given to supply the dephasing.</p></li>
+<li><p>A description is the timeline of RF pulses, ADC windows and waits of one repetition.</p></li>
+<li><p>It comes from a layout, a Pulseq file or a scanner stream, and the same simulator plays all three.</p></li>
+<li><p>Gradients are not read from the file: the simulator’s handlers supply the dephasing.</p></li>
 </ul>
 </div>
-<p>You can simulate a sequence written elsewhere, from its Pulseq file or from
-the stream a scanner sends during the acquisition, without restating its
-parameters. This page states what such a description gives a simulator. How
-the handlers then play it is on <a class="reference internal" href="signal-model.html"><span class="doc">Signal model</span></a>; the reading rules and the
-wire format are in <a class="reference internal" href="../developer-guide/internals/description.html"><span class="doc">Sequence description: reading rules</span></a>.</p>
-<section id="capabilities">
-<h2>Capabilities<a class="headerlink" href="#capabilities" title="Link to this heading">#</a></h2>
-<div class="capabilities docutils container">
-<ul>
-<li><p><strong>Reads one repetition of a Pulseq file, as many blocks as its <code class="docutils literal notranslate"><span class="pre">TRSize</span></code> definition states, one event per block.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.SequenceDescription.html#blochsim.SequenceDescription.from_pulseq" title="blochsim.SequenceDescription.from_pulseq"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pulseq()</span></code></a>. Tests: <em>the stream is the blocks the file lists</em>; <em>a file without a declared repetition is refused</em> (<code class="docutils literal notranslate"><span class="pre">test_pulseq_reader.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Reads a sequence held in memory by pypulseq or pypulseqpp as it reads the file that sequence writes.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.SequenceDescription.html#blochsim.SequenceDescription.from_pulseq" title="blochsim.SequenceDescription.from_pulseq"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pulseq()</span></code></a>. Test: <em>a sequence in memory reads as the file it writes</em> (<code class="docutils literal notranslate"><span class="pre">test_pulseq_reader.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Takes the repetition named by <code class="docutils literal notranslate"><span class="pre">tr_index</span></code> or by the file’s <code class="docutils literal notranslate"><span class="pre">TRRef</span></code>, and otherwise the first that acquires, provided every repetition plays the same pulses.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <code class="docutils literal notranslate"><span class="pre">read_pulseq_description</span></code>. Test: <em>naming a repetition out of range is refused</em> (<code class="docutils literal notranslate"><span class="pre">test_pulseq_reader.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Stamps an RF event at the isocentre of its pulse, with the flip angle the envelope integrates to on the declared RF raster.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.rf_definition.html#blochsim.rf_definition" title="blochsim.rf_definition"><code class="xref py py-func docutils literal notranslate"><span class="pre">rf_definition()</span></code></a>. Tests: <em>the pulse reads back at the angle it was written at</em> (<code class="docutils literal notranslate"><span class="pre">test_pulseq_reader.py</span></code>); <em>the dwell need not be the raster</em> (<code class="docutils literal notranslate"><span class="pre">test_rf_definition.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Makes a pulse played under a slice-select gradient slice selective, with slice positions in units of the excitation’s thickness.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <code class="docutils literal notranslate"><span class="pre">read_pulseq_description</span></code>. Tests: <em>a pulse under a slice select gradient selects the slice it was designed for</em>; <em>a slice selective pulse from a file excites only its slice</em> (<code class="docutils literal notranslate"><span class="pre">test_pulseq_reader.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Stamps an ADC event at the sample where its readout crosses the k-space centre, found on the gradient trajectory.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <code class="docutils literal notranslate"><span class="pre">read_pulseq_description</span></code>. Test: <em>the echo sits where the trajectory crosses zero</em> (<code class="docutils literal notranslate"><span class="pre">test_pulseq_reader.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Flags the readouts that pass through <span class="math notranslate nohighlight">\(k = 0\)</span>, which <code class="docutils literal notranslate"><span class="pre">record=&quot;echo&quot;</span></code> keeps.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <code class="docutils literal notranslate"><span class="pre">read_pulseq_description</span></code>, <code class="docutils literal notranslate"><span class="pre">EpgEngine.simulate</span></code>. Tests: <em>only the readout that crosses zero is an echo</em>; <em>recording echoes keeps the central readout alone</em> (<code class="docutils literal notranslate"><span class="pre">test_pulseq_reader.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Decodes the description pulserver sends on an MRD stream, one per file of the sequence chain, in play order.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.read_mrd_description.html#blochsim.read_mrd_description" title="blochsim.read_mrd_description"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_mrd_description()</span></code></a>, <code class="xref py py-func docutils literal notranslate"><span class="pre">description_from_waveforms()</span></code>. Tests: <em>a written stream reads back into the rows it was built from</em>; <em>every file of a chain is read in play order</em>; <em>a stream whose data arrives first is refused</em>; <em>the physiological waveforms ahead of the description are passed over</em>; <em>a kept series reads its description from its waveforms</em>; <em>a pulse is integrated on the raster its description states</em> (<code class="docutils literal notranslate"><span class="pre">test_mrd_reader.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Reproduces the spoiled gradient-echo steady state from a description read either way.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.from_description" title="blochsim.Simulator.from_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_description()</span></code></a>. Tests: <em>the steady state is the spoiled gradient echo closed form</em> (<code class="docutils literal notranslate"><span class="pre">test_pulseq_reader.py</span></code>); <em>a described sequence drives the spoiled gradient echo steady state</em> (<code class="docutils literal notranslate"><span class="pre">test_mrd_reader.py</span></code>).</p>
-</div>
-</details></li>
-</ul>
-</div>
-</section>
-<section id="division-of-responsibility">
-<h2>Division of responsibility<a class="headerlink" href="#division-of-responsibility" title="Link to this heading">#</a></h2>
+<p>The previous pages built the fast spin echo from a layout. The same sequence
+is usually written elsewhere, in a Pulseq file or by the scanner. A sequence written elsewhere is simulated from its Pulseq file or from the
+stream a scanner sends during the acquisition, without restating its
+parameters. For the signal, a sequence reduces to a timeline of RF pulses, ADC
+windows and waits, each with a timestamp. That timeline is the <em>description</em>.</p>
+<section id="sequence-descriptions">
+<h2>Sequence descriptions<a class="headerlink" href="#sequence-descriptions" title="Link to this heading">#</a></h2>
+<p>A description lists, in time order:</p>
 <ul class="simple">
-<li><p><strong>Gradient moments.</strong> A description holds one crusher moment for the whole sequence, <code class="docutils literal notranslate"><span class="pre">crusher_dephasing_rad</span></code> across <code class="docutils literal notranslate"><span class="pre">voxel_size_m</span></code>, given by the caller; neither file nor stream supplies it.</p></li>
-<li><p><strong>A slice-select gradient that varies under the pulse</strong>, as in VERSE or ramp sampling: a file’s pulse is selected by the gradient at its centre.</p></li>
-<li><p><strong>Pulses with a time shape of their own</strong>, sampled unevenly in a Pulseq file, which are refused.</p></li>
-<li><p><strong>A gradient that belongs to no pulse or readout</strong>, such as a preparation’s own spoiler, which no handler reinstates.</p></li>
+<li><p><strong>RF events.</strong> Each carries an amplitude in Hz, a phase in rad, a frequency offset in Hz, an RF use (excitation, refocusing, inversion, saturation, preparation or other) and a reference to a shape.</p></li>
+<li><p><strong>ADC events.</strong> Each carries the samples of one readout, a role and an echo flag.</p></li>
+<li><p><strong>Waits.</strong> The time between events, during which relaxation, off-resonance and gradients act.</p></li>
+</ul>
+<p>Gradient waveforms are not part of it. A gradient matters to the signal only
+through the dephasing it winds, so the description records timing and the
+handlers decide what each event dephases (<a class="reference internal" href="signal-model.html"><span class="doc">Signal model</span></a>). A Pulseq file
+supplies the events block by block; a scanner stream supplies them as the
+sequence plays. Both yield the same description, so the same handlers play
+either.</p>
+</section>
+<section id="excitation-of-a-fast-spin-echo">
+<h2>Excitation of a fast spin echo<a class="headerlink" href="#excitation-of-a-fast-spin-echo" title="Link to this heading">#</a></h2>
+<p>The fast spin echo file opens with its excitation. Take it to be a block holding a rectangular RF pulse of amplitude 250 Hz and duration 1 ms,
+tagged as an excitation, followed by a block with an ADC of 64 samples 5 ms later.
+The pulse is an RF event whose flip angle is the amplitude times the integral
+of its envelope:</p>
+<div class="math notranslate nohighlight">
+\[\alpha = 2\pi \, |a| \int_0^{\tau} e(t)\,\mathrm{d}t = 2\pi \times 250\ \text{Hz} \times 1\ \text{ms} = \frac{\pi}{2},\]</div>
+<p>where <span class="math notranslate nohighlight">\(a\)</span> is the event amplitude in Hz, <span class="math notranslate nohighlight">\(e(t)\)</span> the envelope, equal to one for a
+rectangle, and <span class="math notranslate nohighlight">\(\tau\)</span> the pulse duration. The excitation handler plays a 90°
+pulse. The ADC block is an ADC event, played by the readout handler. The 4 ms
+between the end of the pulse and the readout is a wait, played by the delay
+handler with a duration of 4 ms. Timestamps are stored in microseconds and
+converted to seconds and radians at the handlers.</p>
+</section>
+<section id="descriptions-in-code">
+<h2>Descriptions in code<a class="headerlink" href="#descriptions-in-code" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">description</span> <span class="o">=</span> <span class="n">fse</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="n">flip</span><span class="p">,</span> <span class="n">ESP</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">3000.0</span><span class="p">)</span>
+<span class="nb">len</span><span class="p">(</span><span class="n">description</span><span class="o">.</span><span class="n">events</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">description</span><span class="o">.</span><span class="n">adc_events</span><span class="p">)</span>
+
+<span class="n">scanned</span> <span class="o">=</span> <span class="n">FSESimulator</span><span class="o">.</span><span class="n">from_pulseq</span><span class="p">(</span><span class="s2">"fse.seq"</span><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">scanned</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(25, 8)
+tensor([0.839, 0.776, 0.717, 0.663, 0.613, 0.567, 0.524, 0.484])
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.describe" title="blochsim.Simulator.describe"><code class="xref py py-meth docutils literal notranslate"><span class="pre">describe()</span></code></a> returns the timeline the simulator
+plays: every RF pulse, wait and ADC window with its timestamp, and the eight
+ADC windows that become the eight echoes.</p></li>
+<li><p><a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.from_pulseq" title="blochsim.Simulator.from_pulseq"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pulseq()</span></code></a> builds the same simulator from a
+Pulseq file; flip angles, spacing and repetition time come from the file, so
+only the tissue is passed.</p></li>
+<li><p>The file of the gallery plays its own refocusing train, so its echoes differ
+from the 180° train above.</p></li>
 </ul>
 </section>
-<section id="method">
-<h2>Method<a class="headerlink" href="#method" title="Link to this heading">#</a></h2>
+<section id="pulseq-blocks-and-events">
+<h2>Pulseq blocks and events<a class="headerlink" href="#pulseq-blocks-and-events" title="Link to this heading">#</a></h2>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../_images/sequence_description.png"><img alt="Thirteen Pulseq blocks above the events they are read as, and the readout k-space coordinate crossing zero at each ADC timestamp." src="../_images/sequence_description.png" style="width: 100%;" />
 </a>
@@ -623,8 +601,7 @@ and the echo flag; <code class="docutils literal notranslate"><span class="pre">
 library that differ only in amplitude, phase or frequency, as RF spoiling
 writes them, share one definition. The flip angle is <span class="math notranslate nohighlight">\(2\pi\)</span> times the
 magnitude of the event amplitude times the envelope’s integral, taken on the
-<code class="docutils literal notranslate"><span class="pre">RadiofrequencyRasterTime</span></code> the description carries. Which rotation the
-kernels perform with the definition is on <a class="reference internal" href="epg.html"><span class="doc">Extended phase graphs</span></a>.</p>
+<code class="docutils literal notranslate"><span class="pre">RadiofrequencyRasterTime</span></code> the description carries.</p>
 </section>
 <section id="timing">
 <h3>Timing<a class="headerlink" href="#timing" title="Link to this heading">#</a></h3>
@@ -633,12 +610,21 @@ description does not depend on where in the file it was taken. The repetition
 lasts the sum of its block durations.</p>
 </section>
 </section>
-<section id="examples">
-<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">#</a></h2>
+<section id="wrapping-up">
+<h2>Wrapping up<a class="headerlink" href="#wrapping-up" title="Link to this heading">#</a></h2>
+<p>The simulator now returns the echoes of the scan that actually ran. Echoes alone do not give <span class="math notranslate nohighlight">\(T_2\)</span>, nor say which refocusing angles would measure it best: both need to know how the echoes change when <span class="math notranslate nohighlight">\(T_2\)</span> or the angles change (<a class="reference internal" href="derivatives.html"><span class="doc">Derivatives</span></a>).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>API: <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.from_pulseq" title="blochsim.Simulator.from_pulseq"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pulseq()</span></code></a>, <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.from_description" title="blochsim.Simulator.from_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_description()</span></code></a>.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Gallery:</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/04-description-based-simulation.html"><span class="doc">4. Description-based simulation</span></a>: a description inspected, then simulated from a Pulseq file and through two sets of handlers.</p></li>
-<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/02-advanced-physics.html"><span class="doc">2. Advanced physics</span></a>: a shaped pulse from an RF definition, integrated across the slice.</p></li>
+<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/06-description-based-simulation.html"><span class="doc">6. Description-based simulation</span></a>: a description inspected, then simulated from a Pulseq file and through two sets of handlers.</p></li>
+<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/05-advanced-physics.html"><span class="doc">5. Advanced physics</span></a>: a shaped pulse from an RF definition, integrated across the slice.</p></li>
 </ul>
+</div>
 </section>
 </section>
 
@@ -689,15 +675,16 @@ lasts the sum of its block durations.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#capabilities">Capabilities</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#division-of-responsibility">Division of responsibility</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#method">Method</a><ul class="nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-descriptions">Sequence descriptions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#excitation-of-a-fast-spin-echo">Excitation of a fast spin echo</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#descriptions-in-code">Descriptions in code</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pulseq-blocks-and-events">Pulseq blocks and events</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#event-classification">Event classification</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rf-shapes">RF shapes</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#timing">Timing</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples">Examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
 </ul>
   </nav></div>
 

@@ -8,6 +8,12 @@ fingerprinting (MRF) train by dictionary matching, then reduce the cost of the
 match in two independent ways: by working in the low-rank subspace spanned by
 the train, and by clustering the dictionary so that most atoms are not scored.
 
+**Learning objectives**
+
+- Build and match an MRF dictionary with `DictionaryMatcher`.
+- Match in a low-rank temporal subspace.
+- Score only part of the dictionary by clustering it into groups.
+
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 """
 
@@ -272,7 +278,7 @@ RANK = 4
 
 # sphinx_gallery_start_ignore
 ranks = (1, 2, 3, 4, 6, 8, 12, 16, 24, 32)
-outside = [1 - Subspace.fit(training_signals, rank).retained for rank in ranks]
+outside = [1 - Subspace.fit(training_signals, rank).retained_energy for rank in ranks]
 noise_energy = (
     NOISE_STD**2 * CONTRASTS / float(training_signals.square().sum(-1).mean())
 )

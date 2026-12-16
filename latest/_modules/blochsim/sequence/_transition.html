@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=a20394c5" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=b3217075" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -192,22 +192,18 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="../../../index.html">
-                    Homepage
+                    BlochSim
                 </a>
             </li>
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/style.html">Style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/terminology.html">Terminology</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/epg.html">Extended phase graphs: operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/description.html">Sequence description: reading rules</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/kernels.html">Kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/capabilities.html">Capabilities and limits</a></li>
 </ul>
 </details></li>
 </ul>
@@ -225,14 +221,19 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Your first simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-advanced-physics.html">2. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-description-based-simulation.html">4. Description-based simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-custom-operator.html">5. Custom operator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
@@ -240,6 +241,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
@@ -454,7 +456,7 @@
     <span class="s2">"carrier_ramp"</span><span class="p">,</span>
     <span class="s2">"compose_spinor"</span><span class="p">,</span>
     <span class="s2">"dynamic_pair"</span><span class="p">,</span>
-    <span class="s2">"exact_slice_profile"</span><span class="p">,</span>
+    <span class="s2">"integrate_slice_profile"</span><span class="p">,</span>
     <span class="s2">"transition_table"</span><span class="p">,</span>
 <span class="p">]</span>
 
@@ -580,7 +582,7 @@
 
 
 <div class="viewcode-block" id="compose_spinor">
-<a class="viewcode-back" href="../../../generated/blochsim.compose_spinor.html#blochsim.compose_spinor">[docs]</a>
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.compose_spinor.html#blochsim.sequence.compose_spinor">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">compose_spinor</span><span class="p">(</span>
     <span class="n">drive</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">turn_z</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]:</span>
@@ -595,22 +597,27 @@
 <span class="sd">        Transverse field per sample, in radians per sample: a tensor with the</span>
 <span class="sd">        sample axis first, or an iterable of per-sample tensors.</span>
 <span class="sd">    turn_z : torch.Tensor or iterable of torch.Tensor</span>
-<span class="sd">        Longitudinal turn per sample, in radians, one per spin. A tensor holds</span>
-<span class="sd">        for every sample (a static gradient); an iterable gives one tensor per</span>
-<span class="sd">        sample.</span>
+<span class="sd">        Longitudinal turn per sample, in rad, one per spin: one tensor for all</span>
+<span class="sd">        samples, or an iterable of one per sample.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    a, b : torch.Tensor</span>
-<span class="sd">        Complex128, shaped like the turn. Each sample rotates right-handedly by</span>
-<span class="sd">        the length of the effective-field vector, so a spin along ``+z`` ends</span>
-<span class="sd">        with ``Mxy = -2 conj(a b)`` and ``Mz = |a|^2 - |b|^2``. A real drive of</span>
-<span class="sd">        area ``t`` on resonance gives ``(cos(t/2), -i sin(t/2))``.</span>
+<span class="sd">        Cayley-Klein pair (complex128), shaped like the turn: ``Mxy = -2 conj(a b)``</span>
+<span class="sd">        and ``Mz = |a|^2 - |b|^2`` for a spin starting along ``+z``.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If an iterable ``turn_z`` and ``drive`` differ in length.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import torch</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import compose_spinor</span>
+<span class="sd">    &gt;&gt;&gt; a, b = compose_spinor(torch.full((100,), torch.pi / 200 + 0j), torch.zeros(1))</span>
+<span class="sd">    &gt;&gt;&gt; round(float(abs(b[0]) ** 2), 6)  # a 90-degree pulse: |b|^2 = 1/2</span>
+<span class="sd">    0.5</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">turn_z</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">):</span>
         <span class="n">turn_z</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">turn_z</span><span class="p">)</span>
@@ -930,7 +937,7 @@
 <span class="sd">    In the frame the simulation runs in, a pulse played ``carrier_hz`` off the</span>
 <span class="sd">    spins it acts on is its envelope with a phase that falls at ``2 pi</span>
 <span class="sd">    carrier_hz`` radians per second -- the same ramp</span>
-<span class="sd">    :func:`~blochsim.SampledPulse` gives its samples. It is measured from the</span>
+<span class="sd">    :func:`~blochsim.sequence.SampledPulse` gives its samples. It is measured from the</span>
 <span class="sd">    middle of the pulse, where the instantaneous event it stands for sits, so</span>
 <span class="sd">    the event's own phase is the phase there.</span>
 
@@ -1031,9 +1038,8 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    a, b : torch.Tensor</span>
-<span class="sd">        Cayley-Klein pair in ``complex64``, one entry per voxel and location</span>
-<span class="sd">        with **locations fastest** -- ``voxel * locations + location``, which</span>
-<span class="sd">        is how the kernels index an atom across a slice.</span>
+<span class="sd">        Cayley-Klein pair in ``complex64``, one entry per voxel and location,</span>
+<span class="sd">        locations fastest (``voxel * locations + location``).</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -1254,6 +1260,8 @@
     <span class="p">)</span>
 
 
+<div class="viewcode-block" id="ExactSliceProfile">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.ExactSliceProfile.html#blochsim.sequence.ExactSliceProfile">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ExactSliceProfile</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Where across the slice a sequence's pulse is to be integrated.</span>
@@ -1277,6 +1285,13 @@
 <span class="sd">    theta_max : float, default=2 * pi</span>
 <span class="sd">        Largest effective flip the table covers, in radians. A sequence that</span>
 <span class="sd">        drives a pulse past this is refused rather than saturated.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import integrate_slice_profile</span>
+<span class="sd">    &gt;&gt;&gt; profile = integrate_slice_profile(11)</span>
+<span class="sd">    &gt;&gt;&gt; profile.positions().shape</span>
+<span class="sd">    torch.Size([11])</span>
 <span class="sd">    """</span>
 
     <span class="n">points</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">=</span> <span class="mi">21</span>
@@ -1284,8 +1299,16 @@
     <span class="n">bins</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">64</span>
     <span class="n">theta_max</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span>
 
+<div class="viewcode-block" id="ExactSliceProfile.positions">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.ExactSliceProfile.html#blochsim.sequence.ExactSliceProfile.positions">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">positions</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the sampled slice positions, ``(points,)`` float64, in slice thicknesses."""</span>
+<span class="w">        </span><span class="sd">"""Return the sampled slice positions, ``(points,)`` float64, in slice thicknesses.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        torch.Tensor</span>
+<span class="sd">            ``(points,)``, in slice thicknesses from the slice centre.</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">points</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">points</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -1295,10 +1318,14 @@
                 <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
             <span class="n">half</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">extent</span>
             <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="n">half</span><span class="p">,</span> <span class="n">half</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span></div>
+</div>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">exact_slice_profile</span><span class="p">(</span>
+
+<div class="viewcode-block" id="integrate_slice_profile">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.integrate_slice_profile.html#blochsim.sequence.integrate_slice_profile">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">integrate_slice_profile</span><span class="p">(</span>
     <span class="n">points</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">=</span> <span class="mi">21</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">extent</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.0</span><span class="p">,</span>
@@ -1333,17 +1360,28 @@
 <span class="sd">    ExactSliceProfile</span>
 <span class="sd">        The request, resolved against the sequence's RF definition at</span>
 <span class="sd">        simulation time.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import integrate_slice_profile, rf_definition</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.simulators import FSESimulator</span>
+<span class="sd">    &gt;&gt;&gt; pulse = rf_definition(np.hanning(200), dwell_s=1e-5, bandwidth_hz=2000.0)</span>
+<span class="sd">    &gt;&gt;&gt; sequence = FSESimulator(</span>
+<span class="sd">    ...     flip=[150.0] * 4, ESP=5.0, pulse=pulse, across_slice=integrate_slice_profile(11)</span>
+<span class="sd">    ... )</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">ExactSliceProfile</span><span class="p">(</span>
         <span class="n">points</span><span class="o">=</span><span class="n">points</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="n">extent</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="n">bins</span><span class="p">,</span> <span class="n">theta_max</span><span class="o">=</span><span class="n">theta_max</span>
-    <span class="p">)</span>
+    <span class="p">)</span></div>
+
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">across_the_slice</span><span class="p">(</span><span class="n">asked</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ExactSliceProfile</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Where across the slice to work a shaped pulse out, from what was asked.</span>
 
 <span class="sd">    How many positions to sample is the common way to ask and is spelled as</span>
-<span class="sd">    one; :func:`exact_slice_profile` is there for the rest -- which positions,</span>
+<span class="sd">    one; :func:`integrate_slice_profile` is there for the rest -- which positions,</span>
 <span class="sd">    how wide, how finely to tabulate -- and passes through.</span>
 
 <span class="sd">    Nothing else is taken. A response is not proportional to the pulse driving</span>
@@ -1372,12 +1410,12 @@
         <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"across_slice says where across the slice to integrate the "</span>
             <span class="sa">f</span><span class="s2">"sequence's own pulse: how many positions, or "</span>
-            <span class="sa">f</span><span class="s2">"exact_slice_profile() to say which. Got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">asked</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">. "</span>
+            <span class="sa">f</span><span class="s2">"integrate_slice_profile() to say which. Got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">asked</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">. "</span>
             <span class="sa">f</span><span class="s2">"An array of flip-angle scalings treats a Bloch response as "</span>
             <span class="sa">f</span><span class="s2">"proportional to the pulse driving it, which it is not; give the "</span>
             <span class="sa">f</span><span class="s2">"RF definition its waveform instead"</span>
         <span class="p">)</span>
-    <span class="k">return</span> <span class="n">exact_slice_profile</span><span class="p">(</span><span class="n">asked</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">integrate_slice_profile</span><span class="p">(</span><span class="n">asked</span><span class="p">)</span>
 
 
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>

@@ -32,9 +32,15 @@ spread function, so the refocusing angles set the resolution of the image [1]_.
 You design the angles against a cost that measures this blur, the contrast
 between tissues and the RF power.
 
+**Learning objectives**
+
+- Write a cost for blur, contrast and RF power from a simulated echo train.
+- Optimize refocusing angles with `SequenceDesign` and `Bounded`.
+- Extend the design to a segmented 3D protocol with per-shot parameters.
+
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 20-25
+.. GENERATED FROM PYTHON SOURCE LINES 26-31
 
 .. colab-link::
    :needs_gpu: 0
@@ -42,7 +48,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
    !pip install blochsim matplotlib
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-38
+.. GENERATED FROM PYTHON SOURCE LINES 31-44
 
 
 
@@ -51,7 +57,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-50
+.. GENERATED FROM PYTHON SOURCE LINES 45-56
 
 Design problem
 --------------
@@ -65,7 +71,7 @@ separation between fluid and cartilage. The design uses all three at once, so
 that the train is not tailored to one of them. T1 and T2 are in
 milliseconds:
 
-.. GENERATED FROM PYTHON SOURCE LINES 50-62
+.. GENERATED FROM PYTHON SOURCE LINES 56-68
 
 .. code-block:: Python
 
@@ -88,7 +94,7 @@ milliseconds:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 63-77
+.. GENERATED FROM PYTHON SOURCE LINES 69-83
 
 Blur
 ----
@@ -105,7 +111,7 @@ that. ``signal`` is ``(shots, tissues, echoes)`` and ``acquired`` is
 ``(shots, echoes)``, one where the shot is still acquiring. The result is the
 blur in pixels, ``(shots, tissues)``:
 
-.. GENERATED FROM PYTHON SOURCE LINES 77-87
+.. GENERATED FROM PYTHON SOURCE LINES 83-93
 
 .. code-block:: Python
 
@@ -126,7 +132,7 @@ blur in pixels, ``(shots, tissues)``:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-100
+.. GENERATED FROM PYTHON SOURCE LINES 94-106
 
 Echo train
 ----------
@@ -141,7 +147,7 @@ The train starts at the maximum, drops to the minimum as the pseudo steady
 state is established, rises to the centre-of-k-space angle where the centre of
 k-space is sampled, and ramps back up to the maximum:
 
-.. GENERATED FROM PYTHON SOURCE LINES 100-135
+.. GENERATED FROM PYTHON SOURCE LINES 106-141
 
 .. code-block:: Python
 
@@ -187,7 +193,7 @@ k-space is sampled, and ramps back up to the maximum:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 136-144
+.. GENERATED FROM PYTHON SOURCE LINES 142-150
 
 Cost
 ----
@@ -198,7 +204,7 @@ energy, relative to a train of 180 degree pulses, divided by the time it is
 spread over. A train that ends early gets no credit for echoes it never
 played:
 
-.. GENERATED FROM PYTHON SOURCE LINES 144-156
+.. GENERATED FROM PYTHON SOURCE LINES 150-162
 
 .. code-block:: Python
 
@@ -221,13 +227,13 @@ played:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 157-160
+.. GENERATED FROM PYTHON SOURCE LINES 163-166
 
 The scanner limits RF power, so the cost may spend up to what the prescribed
 train already deposits and no more. The weights set the trade between the
 three terms:
 
-.. GENERATED FROM PYTHON SOURCE LINES 160-180
+.. GENERATED FROM PYTHON SOURCE LINES 166-186
 
 .. code-block:: Python
 
@@ -258,7 +264,7 @@ three terms:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 181-187
+.. GENERATED FROM PYTHON SOURCE LINES 187-193
 
 Optimization
 ------------
@@ -267,7 +273,7 @@ Start from a conventional prescription: 50 degree minimum, 90 degree
 centre-of-k-space angle and 150 degree maximum. :class:`~blochsim.optim.Bounded`
 holds each angle inside the limits the scanner plays:
 
-.. GENERATED FROM PYTHON SOURCE LINES 187-205
+.. GENERATED FROM PYTHON SOURCE LINES 193-211
 
 .. code-block:: Python
 
@@ -284,17 +290,17 @@ holds each angle inside the limits the scanner plays:
 
  .. code-block:: none
 
-    one train of 120 echoes designed in 0.06 s, 2.2 ms per iteration
+    one train of 120 echoes designed in 0.08 s, 3.0 ms per iteration
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 206-208
+.. GENERATED FROM PYTHON SOURCE LINES 212-214
 
 Simulate the prescribed and the designed trains, and compare the angles, the
 signal and the point spread:
 
-.. GENERATED FROM PYTHON SOURCE LINES 208-289
+.. GENERATED FROM PYTHON SOURCE LINES 214-295
 
 .. code-block:: Python
 
@@ -324,7 +330,7 @@ signal and the point spread:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 290-306
+.. GENERATED FROM PYTHON SOURCE LINES 296-312
 
 The designed train has a lower blur and keeps the contrast at the centre of
 k-space. The cartilage point spread narrows from the prescribed to the
@@ -343,7 +349,7 @@ The phantom is a cartoon knee: a cartilage band with a two-pixel joint line,
 and four fluid bars five, three, two and one pixels thick. No noise is added,
 so the two images differ only by the train.
 
-.. GENERATED FROM PYTHON SOURCE LINES 306-382
+.. GENERATED FROM PYTHON SOURCE LINES 312-388
 
 
 
@@ -357,7 +363,7 @@ so the two images differ only by the train.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 383-407
+.. GENERATED FROM PYTHON SOURCE LINES 389-413
 
 The joint line and the thin bars show a point spread of a pixel or two. The
 ringing at every edge comes from the finite matrix, not from the train. The
@@ -384,7 +390,7 @@ periphery, and a cubic transition fills in every shot between them. The
 repetition time, the echo train length and the three control angles
 transition:
 
-.. GENERATED FROM PYTHON SOURCE LINES 407-432
+.. GENERATED FROM PYTHON SOURCE LINES 413-438
 
 .. code-block:: Python
 
@@ -420,7 +426,7 @@ transition:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 433-441
+.. GENERATED FROM PYTHON SOURCE LINES 439-447
 
 The shots differ in length. A long train at the centre is acceptable because
 the contrast is set by one echo of it. A short train at the periphery limits
@@ -431,7 +437,7 @@ A refocusing angle of exactly zero is a corner, not a point: what reaches the
 scanner is a magnitude, which has no sign there. The mask therefore floors at
 a negligible angle:
 
-.. GENERATED FROM PYTHON SOURCE LINES 441-455
+.. GENERATED FROM PYTHON SOURCE LINES 447-461
 
 .. code-block:: Python
 
@@ -456,14 +462,14 @@ a negligible angle:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 456-460
+.. GENERATED FROM PYTHON SOURCE LINES 462-466
 
 Covering k-space ties the two ends together. A shot covers as many lines as
 its train is long, so the number of shots is the number of lines divided by
 the average train length, and the scan time is that many shots at the average
 repetition time. Longer trains at the centre allow a longer repetition time there:
 
-.. GENERATED FROM PYTHON SOURCE LINES 460-488
+.. GENERATED FROM PYTHON SOURCE LINES 466-494
 
 .. code-block:: Python
 
@@ -502,7 +508,7 @@ repetition time. Longer trains at the centre allow a longer repetition time ther
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 489-494
+.. GENERATED FROM PYTHON SOURCE LINES 495-500
 
 The cost asks for sharpness where it is decided (the outer shots) and for
 contrast where it is decided (the inner shots). It also penalizes a scan
@@ -510,7 +516,7 @@ longer than the budget, a train that does not fit inside its repetition time
 with 60 ms for the excitation and fat saturation, and RF power above the
 prescription:
 
-.. GENERATED FROM PYTHON SOURCE LINES 494-513
+.. GENERATED FROM PYTHON SOURCE LINES 500-519
 
 .. code-block:: Python
 
@@ -540,12 +546,12 @@ prescription:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 514-516
+.. GENERATED FROM PYTHON SOURCE LINES 520-522
 
 Start from the prescription of the abstract in [2]_: a 45-echo train at
 1800 ms at the centre and a 20-echo train at 150 ms at the periphery:
 
-.. GENERATED FROM PYTHON SOURCE LINES 516-541
+.. GENERATED FROM PYTHON SOURCE LINES 522-547
 
 .. code-block:: Python
 
@@ -571,17 +577,17 @@ Start from the prescription of the abstract in [2]_: a 45-echo train at
 
  .. code-block:: none
 
-    a whole protocol designed in 0.81 s, 20.2 ms per iteration
+    a whole protocol designed in 1.07 s, 26.6 ms per iteration
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 542-544
+.. GENERATED FROM PYTHON SOURCE LINES 548-550
 
 The number of shots follows from the echo train lengths. Compare the
 prescribed and the designed protocol:
 
-.. GENERATED FROM PYTHON SOURCE LINES 544-596
+.. GENERATED FROM PYTHON SOURCE LINES 550-602
 
 
 
@@ -610,13 +616,13 @@ prescribed and the designed protocol:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 597-600
+.. GENERATED FROM PYTHON SOURCE LINES 603-606
 
 Each curve in the first panel is one sampled distance from the centre of
 k-space. Shots between the curves read the curve at their own radius, so
 k-space has no discontinuities between shots.
 
-.. GENERATED FROM PYTHON SOURCE LINES 600-666
+.. GENERATED FROM PYTHON SOURCE LINES 606-672
 
 
 
@@ -630,7 +636,7 @@ k-space has no discontinuities between shots.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 667-697
+.. GENERATED FROM PYTHON SOURCE LINES 673-703
 
 Specification
 -------------
@@ -666,7 +672,7 @@ References
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.518 seconds)
+   **Total running time of the script:** (0 minutes 1.926 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_01-echo-train-design.py:

@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=a20394c5" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=b3217075" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -54,6 +54,8 @@
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'explanations/signal-model';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
@@ -193,22 +195,18 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="../index.html">
-                    Homepage
+                    BlochSim
                 </a>
             </li>
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/style.html">Style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developer-guide/terminology.html">Terminology</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/epg.html">Extended phase graphs: operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/description.html">Sequence description: reading rules</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/kernels.html">Kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/capabilities.html">Capabilities and limits</a></li>
 </ul>
 </details></li>
 </ul>
@@ -226,14 +224,19 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Your first simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-advanced-physics.html">2. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-description-based-simulation.html">4. Description-based simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/05-custom-operator.html">5. Custom operator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
@@ -241,6 +244,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
@@ -479,14 +483,16 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#capabilities">Capabilities</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#division-of-responsibility">Division of responsibility</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#method">Method</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#handlers">Handlers</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#simulation-in-a-nutshell">Simulation in a nutshell</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-non-ideal-fast-spin-echo">A non-ideal fast spin echo</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequences-tissues-and-signals">Sequences, tissues and signals</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conventions">Conventions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#handlers-and-layout">Handlers and layout</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#properties-and-operators">Properties and operators</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#layout">Layout</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples">Examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
 </ul>
             </nav>
         </div>
@@ -503,94 +509,101 @@
 <div class="tldr admonition">
 <p class="admonition-title">TL;DR</p>
 <ul class="simple">
-<li><p>A signal model is a <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a> subclass: a handler per kind of event, and a layout of one repetition.</p></li>
-<li><p>The layout is the default description; a Pulseq file or an MRD stream can replace it, and the handlers still play every event.</p></li>
-<li><p>Batching, derivatives, devices, estimation and design are written once against this interface.</p></li>
+<li><p>A simulator is a sequence (its layout of events) plus the tissue properties it is evaluated at.</p></li>
+<li><p>Ideal refocusing gives an exponential echo train; a 126° pulse at <span class="math notranslate nohighlight">\(B_1 = 0.7\)</span> does not, so an exponential fit returns a wrong <span class="math notranslate nohighlight">\(T_2\)</span>.</p></li>
+<li><p>Handlers decide what each kind of event plays; the layout decides their order and timing.</p></li>
 </ul>
 </div>
-<p>You give blochsim a sequence and a tissue, and it returns the signal and its
-derivatives. The sequence is written once, as a signal model, and the 26
-shipped simulators are written the same way as any you add.</p>
-<section id="capabilities">
-<h2>Capabilities<a class="headerlink" href="#capabilities" title="Link to this heading">#</a></h2>
-<div class="capabilities docutils container">
-<ul>
-<li><p><strong>Builds a sequence from a subclass that names its handlers and implements <code class="docutils literal notranslate"><span class="pre">layout</span></code>.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a>. Tests: <em>a protocol with no layout says so</em>; <em>a trigger table defaults to the bare operators</em> (<code class="docutils literal notranslate"><span class="pre">test_state_machine.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Composes operators with <code class="docutils literal notranslate"><span class="pre">&#64;</span></code>, each starting where the previous one ends.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <code class="docutils literal notranslate"><span class="pre">Operator.__matmul__</span></code>. Test: <em>a bare operator follows the one before it</em> (<code class="docutils literal notranslate"><span class="pre">test_operators.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Takes the sequence parameters at construction, and lets a call override them.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.bind" title="blochsim.Simulator.bind"><code class="xref py py-meth docutils literal notranslate"><span class="pre">bind()</span></code></a>. Test: <em>the protocol may be overridden per call</em> (<code class="docutils literal notranslate"><span class="pre">test_state_machine.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Returns the description the layout produced, with the timestamp of every event.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.describe" title="blochsim.Simulator.describe"><code class="xref py py-meth docutils literal notranslate"><span class="pre">describe()</span></code></a>. Test: <em>the repetition lasts as long as the operators do</em> (<code class="docutils literal notranslate"><span class="pre">test_description_helper.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Simulates a description read from a Pulseq file or an MRD stream, skipping the layout.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.from_pulseq" title="blochsim.Simulator.from_pulseq"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pulseq()</span></code></a>, <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.from_description" title="blochsim.Simulator.from_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_description()</span></code></a>. Tests: <em>a description handed over whole skips the layout</em> (<code class="docutils literal notranslate"><span class="pre">test_state_machine.py</span></code>); <em>the steady state is the spoiled gradient echo closed form</em> (<code class="docutils literal notranslate"><span class="pre">test_pulseq_reader.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Plays a read description through the handlers of the class it is given to, which supply the dephasing it does not carry.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.from_description" title="blochsim.Simulator.from_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_description()</span></code></a>. Test: <em>which simulator reads a stream is what decides the dephasing</em> (<code class="docutils literal notranslate"><span class="pre">test_state_machine.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Carries a tissue property into the kernels only when a call gives it as a map.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <code class="docutils literal notranslate"><span class="pre">blochsim/_model/_state_machine.py</span></code>. Tests: <em>a property the model does not declare stays out of the kernel</em>; <em>a declared property given a map reaches the kernel</em> (<code class="docutils literal notranslate"><span class="pre">test_signal_model.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Accepts a closed form (<code class="docutils literal notranslate"><span class="pre">evaluate</span></code>) in place of a layout, with the same batching and derivatives.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.evaluate" title="blochsim.Simulator.evaluate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">evaluate()</span></code></a>. Test: <em>a closed form travels the same way</em> (<code class="docutils literal notranslate"><span class="pre">test_array_backends.py</span></code>).</p>
-</div>
-</details></li>
-<li><p><strong>Returns the signal in the array library it was given: NumPy, CuPy or PyTorch.</strong></p>
-<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
-<summary class="sd-summary-title sd-card-header">
-<span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <code class="xref py py-meth docutils literal notranslate"><span class="pre">simulate()</span></code>. Test: <em>the signal comes back in the library it was asked in</em> (<code class="docutils literal notranslate"><span class="pre">test_array_backends.py</span></code>).</p>
-</div>
-</details></li>
-</ul>
-</div>
+<section id="simulation-in-a-nutshell">
+<h2>Simulation in a nutshell<a class="headerlink" href="#simulation-in-a-nutshell" title="Link to this heading">#</a></h2>
+<p>blochsim turns a pulse sequence and a tissue into the signal the scanner would
+record, together with its derivatives, in eight stages:</p>
+<ol class="arabic simple">
+<li><p>a <strong>signal model</strong> states the sequence;</p></li>
+<li><p>the <strong>extended phase graph</strong> computes its signal;</p></li>
+<li><p>a <strong>sequence description</strong> reads the same sequence from a file;</p></li>
+<li><p><strong>derivatives</strong> say how the signal changes with tissue and protocol;</p></li>
+<li><p>an <strong>execution policy</strong> runs all of it over a whole volume;</p></li>
+<li><p><strong>parameter estimation</strong> inverts the signal into maps;</p></li>
+<li><p><strong>model-based reconstruction</strong> does so from undersampled k-space;</p></li>
+<li><p><strong>sequence design</strong> chooses the protocol.</p></li>
+</ol>
 </section>
-<section id="division-of-responsibility">
-<h2>Division of responsibility<a class="headerlink" href="#division-of-responsibility" title="Link to this heading">#</a></h2>
+<section id="a-non-ideal-fast-spin-echo">
+<h2>A non-ideal fast spin echo<a class="headerlink" href="#a-non-ideal-fast-spin-echo" title="Link to this heading">#</a></h2>
+<p>Consider a fast spin echo (FSE) of white matter
+(<span class="math notranslate nohighlight">\(T_1 = 830\)</span> ms, <span class="math notranslate nohighlight">\(T_2 = 80\)</span> ms) at 7 T: a 90° excitation, then eight
+refocusing pulses of nominal 180° spaced by ESP = 10 ms, repeated every
+3 s. At 7 T the transmit field varies across the head, and in this voxel the
+pulses reach only 70 % of their nominal angle (<span class="math notranslate nohighlight">\(B_1 = 0.7\)</span>): the refocusing
+pulses are 126°, not 180°.</p>
+<p>With ideal refocusing, the <span class="math notranslate nohighlight">\(n\)</span>-th echo has a closed form,</p>
+<div class="math notranslate nohighlight">
+\[s_n = M_0\, e^{-n\,\mathrm{ESP}/T_2},\]</div>
+<p>where <span class="math notranslate nohighlight">\(M_0\)</span> is the equilibrium magnetization (the unit of the signal), <span class="math notranslate nohighlight">\(n\)</span> the
+echo number, ESP the echo spacing in ms and <span class="math notranslate nohighlight">\(T_2\)</span> the transverse relaxation time
+in ms. The shipped simulator gives both cases:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSESimulator</span>
+
+<span class="n">fse</span> <span class="o">=</span> <span class="n">FSESimulator</span><span class="p">(</span><span class="n">ESP</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">3000.0</span><span class="p">)</span>  <span class="c1"># ms</span>
+<span class="n">flip</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">8</span><span class="p">,),</span> <span class="mf">180.0</span><span class="p">)</span>  <span class="c1"># degrees</span>
+<span class="n">ideal</span> <span class="o">=</span> <span class="n">fse</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="n">flip</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span>
+<span class="n">real</span> <span class="o">=</span> <span class="n">fse</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="n">flip</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">,</span> <span class="n">B1</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>|ideal|: 0.856 0.756 0.667 0.589 0.519 0.458 0.404 0.357
+|real| : 0.608 0.673 0.522 0.500 0.441 0.391 0.346 0.321
+</pre></div>
+</div>
 <ul class="simple">
-<li><p><strong>Gradient waveforms and spatial encoding</strong>, which belong to sequence design tools such as pypulseqpp. An event dephases by whole configuration orders.</p></li>
-<li><p><strong>The reconstruction encoding</strong>, which a model-based reconstruction takes from mri-nufft or bartorch.</p></li>
-<li><p><strong>Safety checks</strong> on gradients, PNS or SAR.</p></li>
+<li><p>The ideal train is the closed form, scaled by about 3 % by the incomplete
+<span class="math notranslate nohighlight">\(T_1\)</span> recovery over the 3 s repetition.</p></li>
+<li><p>The real train is not a decaying exponential: the second echo is brighter
+than the first. Pulses below 180° split the magnetization into pathways that
+are refocused at later echoes, the stimulated echoes.</p></li>
+<li><p>Fitting <span class="math notranslate nohighlight">\(e^{-n\,\mathrm{ESP}/T_2}\)</span> to the real train therefore returns a wrong
+<span class="math notranslate nohighlight">\(T_2\)</span>. A model of the scan has to carry those pathways.</p></li>
 </ul>
 </section>
-<section id="method">
-<h2>Method<a class="headerlink" href="#method" title="Link to this heading">#</a></h2>
+<section id="sequences-tissues-and-signals">
+<h2>Sequences, tissues and signals<a class="headerlink" href="#sequences-tissues-and-signals" title="Link to this heading">#</a></h2>
+<p>An MR sequence, as far as the signal is concerned, is a timeline of three
+kinds of event: RF pulses, waits during which gradients wind the magnetization
+and relaxation acts, and readouts. Everything a sequence does to a voxel
+follows from the order of these events and their numbers: flip angles,
+phases and durations. The tissue is a set of properties of the voxel, <span class="math notranslate nohighlight">\(T_1\)</span>,
+<span class="math notranslate nohighlight">\(T_2\)</span> and, when a sequence is sensitive to them, <span class="math notranslate nohighlight">\(B_1\)</span>, <span class="math notranslate nohighlight">\(B_0\)</span>, diffusion or
+a second pool. The signal is the transverse magnetization of the voxel at each
+readout, and the model of a sequence is the function</p>
+<div class="math notranslate nohighlight">
+\[s = M(\text{sequence parameters},\ \text{tissue properties}).\]</div>
+<p>BlochSim evaluates <span class="math notranslate nohighlight">\(M\)</span> by applying one operator per event to the state of the
+voxel (<a class="reference internal" href="epg.html"><span class="doc">Extended phase graphs</span></a>). A signal model states which operator plays each kind of
+event, the <em>handlers</em>, and in which order the events of one repetition occur,
+the <em>layout</em>. Two sequences that differ only in timing or flip angles are one
+model with different numbers; two that differ in what a readout does to the
+magnetization are different models. A saturation-recovery sequence, for
+example, repeats a saturation pulse, a wait of <span class="math notranslate nohighlight">\(T_S\)</span> and a spoiled readout,
+and its model is those three handlers and a layout that lists them for each
+<span class="math notranslate nohighlight">\(T_S\)</span>.</p>
+<p>The handlers are separate from the layout because a sequence read from a Pulseq
+file or a scanner stream carries pulses, readouts and timing but no gradients.
+The handlers supply what the file leaves out: whether a readout is followed by
+a spoiler, a rewinder or nothing. The same handlers therefore play a layout
+written in Python and a description read from elsewhere.</p>
+</section>
+<section id="conventions">
+<h2>Conventions<a class="headerlink" href="#conventions" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Sequence parameters are in ms and degrees; the layout converts to s and rad.</p></li>
+<li><p>The signal is in units of <span class="math notranslate nohighlight">\(M_0\)</span>, with one row per voxel and one column per readout.</p></li>
+<li><p>Tissue properties are scalars (one voxel) or tensors (a map); every voxel is simulated at once.</p></li>
+<li><p>Naming a tissue property in a call turns its physics on; a property left out costs nothing.</p></li>
+</ul>
+</section>
+<section id="handlers-and-layout">
+<h2>Handlers and layout<a class="headerlink" href="#handlers-and-layout" title="Link to this heading">#</a></h2>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../_images/signal_model.png"><img alt="Three sources of a description, the description, the handlers, and the signal." src="../_images/signal_model.png" style="width: 100%;" />
 </a>
@@ -600,17 +613,20 @@ handlers play its events, and the kernels return the signal and its
 derivatives.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<section id="handlers">
-<h3>Handlers<a class="headerlink" href="#handlers" title="Link to this heading">#</a></h3>
-<p>A handler is the operator for one kind of event, bound by a class attribute of
-that name. A pulse is played by the handler its Pulseq RF use names:
+<section id="properties-and-operators">
+<h3>Properties and operators<a class="headerlink" href="#properties-and-operators" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">properties</span></code> maps the names a call takes to tissue fields, and <code class="docutils literal notranslate"><span class="pre">fixed</span></code> holds
+the fields the model keeps at one value. <code class="docutils literal notranslate"><span class="pre">operators</span></code> picks a preset of event
+operators: <code class="docutils literal notranslate"><span class="pre">SPOILED_OPERATORS</span></code>, <code class="docutils literal notranslate"><span class="pre">UNBALANCED_OPERATORS</span></code>, <code class="docutils literal notranslate"><span class="pre">BALANCED_OPERATORS</span></code> or <code class="docutils literal notranslate"><span class="pre">REFOCUSED_OPERATORS</span></code>. A class
+attribute named after a kind of event overrides the preset’s operator for that
+event. A pulse is played by the handler its Pulseq RF use names:
 <code class="docutils literal notranslate"><span class="pre">excitation</span></code>, <code class="docutils literal notranslate"><span class="pre">refocusing</span></code>, <code class="docutils literal notranslate"><span class="pre">inversion</span></code>, <code class="docutils literal notranslate"><span class="pre">saturation</span></code>, <code class="docutils literal notranslate"><span class="pre">preparation</span></code> or
 <code class="docutils literal notranslate"><span class="pre">other</span></code>, and a pulse with no use by <code class="docutils literal notranslate"><span class="pre">excitation</span></code>. An ADC event is played by
 <code class="docutils literal notranslate"><span class="pre">readout</span></code> and a wait by <code class="docutils literal notranslate"><span class="pre">delay</span></code>. A description carries no gradient events: a
 gradient is an action of the event it follows or precedes, so the handler
 decides, for example, whether a readout is followed by an unbalanced gradient,
-ideal spoiling or a rewinder. The built-in readouts <code class="docutils literal notranslate"><span class="pre">SPGRReadout</span></code>,
-<code class="docutils literal notranslate"><span class="pre">SSFPFidReadout</span></code>, <code class="docutils literal notranslate"><span class="pre">bSSFPReadout</span></code> and <code class="docutils literal notranslate"><span class="pre">FSEReadout</span></code> cover the four sequence
+ideal spoiling or a rewinder. The built-in readouts <code class="docutils literal notranslate"><span class="pre">SPGRSample</span></code>,
+<code class="docutils literal notranslate"><span class="pre">FISPSample</span></code>, <code class="docutils literal notranslate"><span class="pre">bSSFPSample</span></code> and <code class="docutils literal notranslate"><span class="pre">FSESample</span></code> cover the four sequence
 families.</p>
 </section>
 <section id="layout">
@@ -618,18 +634,32 @@ families.</p>
 <p><code class="docutils literal notranslate"><span class="pre">layout</span></code> takes the sequence parameters in milliseconds and degrees, and
 returns the operators of one repetition, built through <code class="docutils literal notranslate"><span class="pre">self.operators</span></code>, in
 seconds and radians. The first call builds the description; later calls
-rebind the numbers onto it. What is read from a file or stream is in
-<a class="reference internal" href="description.html"><span class="doc">Sequence description</span></a>, and the tissue physics in <a class="reference internal" href="epg.html"><span class="doc">Extended phase graphs</span></a>.</p>
+rebind the numbers onto it.</p>
+<p>For the FSE, the excitation handler plays the 90° pulse, the refocusing handler
+plays each refocusing pulse between its crushers, and the readout handler
+records the echo. The layout lists the excitation, then for each echo a
+refocusing pulse and a readout.</p>
 </section>
 </section>
-<section id="examples">
-<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">#</a></h2>
+<section id="wrapping-up">
+<h2>Wrapping up<a class="headerlink" href="#wrapping-up" title="Link to this heading">#</a></h2>
+<p>A signal model states which events the FSE plays and in which order. It does not say what a 126° refocusing pulse does to the magnetization, which is what produces the bright second echo. The extended phase graph computes that (<a class="reference internal" href="epg.html"><span class="doc">Extended phase graphs</span></a>).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>API: <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a>, <a class="reference internal" href="../generated/blochsim.simulate.html#blochsim.simulate" title="blochsim.simulate"><code class="xref py py-func docutils literal notranslate"><span class="pre">simulate()</span></code></a>, <a class="reference internal" href="../generated/blochsim.sequence.combine_operators.html#blochsim.sequence.combine_operators" title="blochsim.sequence.combine_operators"><code class="xref py py-func docutils literal notranslate"><span class="pre">combine_operators()</span></code></a>.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Gallery:</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html"><span class="doc">1. Your first simulation</span></a>: a shipped simulator over three tissues.</p></li>
-<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/03-custom-signal-model.html"><span class="doc">3. Custom signal model</span></a>: a new signal model against its closed form.</p></li>
-<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/04-description-based-simulation.html"><span class="doc">4. Description-based simulation</span></a>: one description, two sets of handlers.</p></li>
-<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/05-custom-operator.html"><span class="doc">5. Custom operator</span></a>: new operators composed with <code class="docutils literal notranslate"><span class="pre">&#64;</span></code>.</p></li>
+<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html"><span class="doc">1. Simulating a shipped sequence</span></a>: a shipped simulator over three tissues.</p></li>
+<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html"><span class="doc">2. Sequence operators</span></a>: operators, presets and a spin echo built from them.</p></li>
+<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/03-custom-signal-model.html"><span class="doc">3. Custom signal model</span></a>: the fast spin echo rebuilt in the shipped form, and a saturation recovery against its closed form.</p></li>
+<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/04-closed-form-signal-model.html"><span class="doc">4. Closed-form signal model</span></a>: a closed-form spin echo against the shipped one.</p></li>
+<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/06-description-based-simulation.html"><span class="doc">6. Description-based simulation</span></a>: one description, two sets of handlers.</p></li>
+<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/07-custom-operator.html"><span class="doc">7. Custom operator</span></a>: new operators composed with <code class="docutils literal notranslate"><span class="pre">&#64;</span></code>.</p></li>
 </ul>
+</div>
 </section>
 </section>
 
@@ -680,14 +710,16 @@ rebind the numbers onto it. What is read from a file or stream is in
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#capabilities">Capabilities</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#division-of-responsibility">Division of responsibility</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#method">Method</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#handlers">Handlers</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#simulation-in-a-nutshell">Simulation in a nutshell</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-non-ideal-fast-spin-echo">A non-ideal fast spin echo</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequences-tissues-and-signals">Sequences, tissues and signals</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conventions">Conventions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#handlers-and-layout">Handlers and layout</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#properties-and-operators">Properties and operators</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#layout">Layout</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples">Examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
 </ul>
   </nav></div>
 

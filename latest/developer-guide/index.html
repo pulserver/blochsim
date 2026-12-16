@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=a20394c5" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=b3217075" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -67,7 +67,7 @@
     <link rel="icon" href="../_static/blochsim-mark.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Installation" href="installation.html" />
+    <link rel="next" title="Internals" href="internals/index.html" />
     <link rel="prev" title="User guide" href="../user-guide/index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -193,22 +193,18 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="../index.html">
-                    Homepage
+                    BlochSim
                 </a>
             </li>
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 current active has-children"><a class="current reference internal" href="#">Developer guide</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="style.html">Style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="terminology.html">Terminology</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="internals/epg.html">Extended phase graphs: operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="internals/description.html">Sequence description: reading rules</a></li>
 <li class="toctree-l3"><a class="reference internal" href="internals/kernels.html">Kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="internals/capabilities.html">Capabilities and limits</a></li>
 </ul>
 </details></li>
 </ul>
@@ -226,14 +222,19 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Your first simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-advanced-physics.html">2. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-description-based-simulation.html">4. Description-based simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/05-custom-operator.html">5. Custom operator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
@@ -241,6 +242,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
@@ -456,7 +458,9 @@
 <button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
 </button>
-
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
 </div></div>
       
     </div>
@@ -472,6 +476,24 @@
     <div id="print-main-content">
         <div id="jb-print-toc">
             
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#development-install">Development install</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#repo-structure">Repo structure</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#linting">Linting</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#docstrings">Docstrings</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#naming-convention">Naming convention</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#testing">Testing</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#building-the-documentation">Building the Documentation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#adding-new-examples">Adding new Examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pull-requests">Pull requests</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#release-strategy">Release strategy</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compatibility">Compatibility</a></li>
+</ul>
+            </nav>
         </div>
     </div>
 </div>
@@ -483,37 +505,134 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="developer-guide">
 <h1>Developer guide<a class="headerlink" href="#developer-guide" title="Link to this heading">#</a></h1>
-<p>Development setup, contribution procedure and conventions.</p>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>Page</p></th>
-<th class="head"><p>Contents</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="installation.html"><span class="doc">Installation</span></a></p></td>
-<td><p>Prerequisites, editable install, pre-commit hooks, documentation build</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="workflow.html"><span class="doc">Workflow</span></a></p></td>
-<td><p>Tests, pull requests, code of conduct</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="style.html"><span class="doc">Style</span></a></p></td>
-<td><p>Ruff, docstrings, comments</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="documentation.html"><span class="doc">Documentation</span></a></p></td>
-<td><p>MyST sources, gallery, figures, publication</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="terminology.html"><span class="doc">Terminology</span></a></p></td>
-<td><p>Signal models, units, Course and Applications</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="internals/index.html"><span class="doc">Internals</span></a></p></td>
-<td><p>EPG derivations, description format, kernels</p></td>
-</tr>
-</tbody>
-</table>
+<section id="development-install">
+<h2>Development install<a class="headerlink" href="#development-install" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/pulserver/blochsim
+<span class="nb">cd</span><span class="w"> </span>blochsim
+pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
+pre-commit<span class="w"> </span>install
+</pre></div>
 </div>
+<p>The install compiles the C++ kernels and needs a C++17 compiler and CMake. The
+CUDA toolkit is needed only to compile the GPU kernels; on Linux they are also
+compiled for the host, so they are tested without a card. A C++ edit needs the
+install again.</p>
+</section>
+<section id="repo-structure">
+<h2>Repo structure<a class="headerlink" href="#repo-structure" title="Link to this heading">#</a></h2>
+<dl class="simple myst">
+<dt><strong>src/blochsim/sequence</strong></dt><dd><p>Events, operators and builders, and the dispatch to the kernels. <code class="docutils literal notranslate"><span class="pre">_parameters.py</span></code> is the parameter ABI that the Python dispatch, the C++ extension and the GPU kernels share.</p>
+</dd>
+<dt><strong>src/blochsim/_model</strong></dt><dd><p>The signal model: physics, the simulator that orders events, and the binding that resolves a protocol’s structure once.</p>
+</dd>
+<dt><strong>src/blochsim/simulators, estimators, optim</strong></dt><dd><p>The shipped sequences and what is built on them. Anything specific to one sequence belongs in <code class="docutils literal notranslate"><span class="pre">simulators</span></code>.</p>
+</dd>
+<dt><strong>src/blochsim/trains</strong></dt><dd><p>Refocusing-train design in double precision on the host, over NumPy with no PyTorch import.</p>
+</dd>
+<dt><strong>src/blochsim/_epg_cpu.cpp, _perk_cpu.cpp, _trains_cpu.cpp, _spinor_cpu.cpp</strong></dt><dd><p>The CPU kernels. Every GPU path exists here too, and the two agree to float32 round-off.</p>
+</dd>
+<dt><strong>src/blochsim/_epg_kernels.hpp, _pools_kernels.hpp, _gpu.cu</strong></dt><dd><p>The GPU kernels and their launchers.</p>
+</dd>
+<dt><strong>src/cuda</strong></dt><dd><p>The per-CUDA-major packages <code class="docutils literal notranslate"><span class="pre">blochsim-cuda11</span></code>, <code class="docutils literal notranslate"><span class="pre">blochsim-cuda12</span></code> and <code class="docutils literal notranslate"><span class="pre">blochsim-cuda13</span></code>.</p>
+</dd>
+<dt><strong>tests</strong></dt><dd><p>pytest suite; the subdirectories mirror the subpackages. <code class="docutils literal notranslate"><span class="pre">tests/epg</span></code> pins each operator against a closed form.</p>
+</dd>
+<dt><strong>examples</strong></dt><dd><p>Gallery scripts, executed when the documentation is built.</p>
+</dd>
+<dt><strong>docs</strong></dt><dd><p>Sphinx sources. <code class="docutils literal notranslate"><span class="pre">explanation_figures.py</span></code> draws the figures of the explanation pages at build time.</p>
+</dd>
+</dl>
+<p>Packing and kernel design are in <a class="reference internal" href="internals/index.html"><span class="doc">Internals</span></a>.</p>
+</section>
+<section id="linting">
+<h2>Linting<a class="headerlink" href="#linting" title="Link to this heading">#</a></h2>
+<p>We use ruff for formatting and linting; <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> is the whole configuration.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pre-commit<span class="w"> </span>run<span class="w"> </span>--all-files
+</pre></div>
+</div>
+<p>A hook that rewrites a file fails the commit and leaves the fix in the working
+tree. Review it, stage it and commit again. CI runs the same hooks on every
+branch.</p>
+</section>
+<section id="docstrings">
+<h2>Docstrings<a class="headerlink" href="#docstrings" title="Link to this heading">#</a></h2>
+<p>We use numpydoc: a one-line summary, then Parameters, Returns, Raises and
+Examples. Types go in the docstring, where they can be qualified, because the
+API pages are built with typehints off. Tests check that every public object
+documents Parameters, Returns and Examples and that its examples run.</p>
+<p>Comments and docstrings describe the code as it is. A comment explains a
+non-obvious algorithm or a choice a reader would otherwise undo; otherwise we
+use a well-named function or a test that states the invariant.</p>
+</section>
+<section id="naming-convention">
+<h2>Naming convention<a class="headerlink" href="#naming-convention" title="Link to this heading">#</a></h2>
+<p>We follow PEP 8.</p>
+<ul class="simple">
+<li><p>Units are public at the edges and internal underneath: callers use milliseconds, degrees and Hz; a description timestamps in microseconds and carries radians.</p></li>
+<li><p>The unit is part of the identifier (<code class="docutils literal notranslate"><span class="pre">duration_s</span></code>, <code class="docutils literal notranslate"><span class="pre">flip_rad</span></code>, <code class="docutils literal notranslate"><span class="pre">t1_ms</span></code>), not of a comment.</p></li>
+<li><p>A signal model is a <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a> subclass: a handler per kind of event and a layout of one repetition.</p></li>
+<li><p>A Course lesson is one of the numbered gallery pages read in order; an Application stands alone and names the lessons it assumes.</p></li>
+</ul>
+</section>
+<section id="testing">
+<h2>Testing<a class="headerlink" href="#testing" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pytest<span class="w"> </span>tests/
+pytest<span class="w"> </span>tests/epg/test_shift.py<span class="w"> </span>-k<span class="w"> </span>inversion
+pytest<span class="w"> </span>tests/<span class="w"> </span>-n<span class="w"> </span>auto
+</pre></div>
+</div>
+<p>Tests are plain functions and fixtures; a test name states the invariant it
+protects. Tests that need a card skip without one. A change to the physics
+comes with a test against something outside blochsim: a closed form, a
+published figure, or an isochromat summation written in the test. Whatever
+changes in one kernel changes in the other, and
+<code class="docutils literal notranslate"><span class="pre">tests/sequence/test_host_kernels.py</span></code> holds the GPU kernels to the C++ kernels.</p>
+</section>
+<section id="building-the-documentation">
+<h2>Building the Documentation<a class="headerlink" href="#building-the-documentation" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>bash<span class="w"> </span>scripts/build_docs.sh<span class="w">            </span><span class="c1"># incremental, examples executed</span>
+bash<span class="w"> </span>scripts/build_docs.sh<span class="w"> </span>--clean<span class="w">    </span><span class="c1"># re-execute every example</span>
+python<span class="w"> </span>-m<span class="w"> </span>sphinx<span class="w"> </span>-n<span class="w"> </span>-D<span class="w"> </span><span class="nv">plot_gallery</span><span class="o">=</span><span class="m">0</span><span class="w"> </span>docs<span class="w"> </span>docs/build/html<span class="w">   </span><span class="c1"># without the gallery</span>
+</pre></div>
+</div>
+<p>Warnings are errors in CI. We check how additions render before requesting a
+review. Figures are drawn in both themes with the colours of <code class="docutils literal notranslate"><span class="pre">docs/figure_style.py</span></code>
+and a legend outside the axes.</p>
+</section>
+<section id="adding-new-examples">
+<h2>Adding new Examples<a class="headerlink" href="#adding-new-examples" title="Link to this heading">#</a></h2>
+<p>Examples are <code class="docutils literal notranslate"><span class="pre">.py</span></code> files in an <code class="docutils literal notranslate"><span class="pre">examples/</span></code> section with <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">%%</span></code> cells; the
+numeric prefix orders them and the module docstring becomes the page. Data must
+be hosted publicly. A script is executed when the interpreter can import what
+it imports, and its figures are drawn between <code class="docutils literal notranslate"><span class="pre">sphinx_gallery_start_ignore</span></code> and
+<code class="docutils literal notranslate"><span class="pre">sphinx_gallery_end_ignore</span></code>. Each example has one scope. Add a row to
+<code class="docutils literal notranslate"><span class="pre">docs/examples/index.md</span></code> and to the Course or Applications table.</p>
+</section>
+<section id="pull-requests">
+<h2>Pull requests<a class="headerlink" href="#pull-requests" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p>Fork the repository and branch from <code class="docutils literal notranslate"><span class="pre">main</span></code>, one subject per branch.</p></li>
+<li><p>Make the change with a test that fails without it.</p></li>
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">pre-commit</span> <span class="pre">run</span> <span class="pre">--all-files</span></code>, <code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">tests/</span></code> and <code class="docutils literal notranslate"><span class="pre">bash</span> <span class="pre">scripts/build_docs.sh</span></code>.</p></li>
+<li><p>Open the pull request against <code class="docutils literal notranslate"><span class="pre">main</span></code> with what changed and how it was checked.</p></li>
+<li><p>Answer review with follow-up commits.</p></li>
+</ol>
+</section>
+<section id="release-strategy">
+<h2>Release strategy<a class="headerlink" href="#release-strategy" title="Link to this heading">#</a></h2>
+<p>The version comes from the git tag through setuptools-scm. The <code class="docutils literal notranslate"><span class="pre">Tag</span></code>
+workflow tags a commit of <code class="docutils literal notranslate"><span class="pre">main</span></code> as <code class="docutils literal notranslate"><span class="pre">vX.Y.Z</span></code> and starts the <code class="docutils literal notranslate"><span class="pre">Wheels</span></code> workflow,
+which builds and tests the wheels and publishes to PyPI by trusted publishing.</p>
+</section>
+<section id="compatibility">
+<h2>Compatibility<a class="headerlink" href="#compatibility" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Python 3.10 or later.</p></li>
+<li><p>The latest stable PyTorch release.</p></li>
+</ul>
 <div class="toctree-wrapper compound">
 </div>
+</section>
 </section>
 
 
@@ -537,11 +656,11 @@
       </div>
     </a>
     <a class="right-next"
-       href="installation.html"
+       href="internals/index.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Installation</p>
+        <p class="prev-next-title">Internals</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -551,6 +670,33 @@
             </div>
             
             
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#development-install">Development install</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#repo-structure">Repo structure</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#linting">Linting</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#docstrings">Docstrings</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#naming-convention">Naming convention</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#testing">Testing</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#building-the-documentation">Building the Documentation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#adding-new-examples">Adding new Examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pull-requests">Pull requests</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#release-strategy">Release strategy</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compatibility">Compatibility</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
               
             
           </div>

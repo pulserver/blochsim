@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=a20394c5" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=b3217075" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -191,22 +191,18 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="../../../index.html">
-                    Homepage
+                    BlochSim
                 </a>
             </li>
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/style.html">Style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/terminology.html">Terminology</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/epg.html">Extended phase graphs: operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/description.html">Sequence description: reading rules</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/kernels.html">Kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/capabilities.html">Capabilities and limits</a></li>
 </ul>
 </details></li>
 </ul>
@@ -224,14 +220,19 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="01-first-simulation.html">1. Your first simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="02-advanced-physics.html">2. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="03-custom-signal-model.html">3. Custom signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="04-description-based-simulation.html">4. Description-based simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="05-custom-operator.html">5. Custom operator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="07-custom-operator.html">7. Custom operator</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
@@ -239,6 +240,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
@@ -481,22 +483,28 @@
                   
   <section id="course">
 <span id="sphx-glr-generated-autoexamples-01-framework"></span><h1>Course<a class="headerlink" href="#course" title="Link to this heading">#</a></h1>
-<p>The five lessons, in order.</p>
+<p>The seven lessons, in order.</p>
 <div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="blochsim computes the signal of an MR sequence for given tissue properties, together with its derivatives with respect to those properties and to the sequence parameters. This lesson uses the fast spin echo (FSE) simulator shipped with blochsim: you simulate three tissues, change the refocusing angle, and compute the derivative of the signal with respect to T2."><img alt="" src="../../../_images/sphx_glr_01-first-simulation_thumb.png" />
-<p><a class="reference internal" href="01-first-simulation.html"><span class="doc">1. Your first simulation</span></a></p>
-  <div class="sphx-glr-thumbnail-title">1. Your first simulation</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="In lesson 1 a tissue was T1 and T2. A voxel has more properties than that, and each one adds a term to the physics. In this lesson you add them to a fingerprinting train one at a time: the transmit field and the array that produces it, the shaped pulse of a real slice selection, a second exchanging pool and a bound pool, off resonance, an imperfect inversion, and diffusion and flow."><img alt="" src="../../../_images/sphx_glr_02-advanced-physics_thumb.png" />
-<p><a class="reference internal" href="02-advanced-physics.html"><span class="doc">2. Advanced physics</span></a></p>
-  <div class="sphx-glr-thumbnail-title">2. Advanced physics</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="Lessons 1 and 2 used shipped simulators. This lesson implements a new one, saturation recovery, by subclassing Simulator. The resulting class supports the same features as a shipped simulator: batched tissue inputs, derivatives with respect to tissue and sequence parameters, and the additional physics of lesson 2."><img alt="" src="../../../_images/sphx_glr_03-custom-signal-model_thumb.png" />
+<p><a class="reference internal" href="01-first-simulation.html"><span class="doc">1. Simulating a shipped sequence</span></a></p>
+  <div class="sphx-glr-thumbnail-title">1. Simulating a shipped sequence</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Lesson 1 used a shipped simulator. Every shipped simulator is written from the same small set of building blocks, the operators of blochsim.sequence. In this lesson you build a spin echo from them, lay it out in time, and simulate it."><img alt="" src="../../../_images/sphx_glr_02-sequence-operators_thumb.png" />
+<p><a class="reference internal" href="02-sequence-operators.html"><span class="doc">2. Sequence operators</span></a></p>
+  <div class="sphx-glr-thumbnail-title">2. Sequence operators</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Lesson 2 simulated a spin echo from operators through a minimal Simulator. A shipped simulator is the same kind of class, with a few class attributes that state its tissue, its sequence family and how it repeats. In this lesson you write two in that form: the fast spin echo of lesson 1, checked against FSESimulator, and a saturation recovery, checked against its closed form."><img alt="" src="../../../_images/sphx_glr_03-custom-signal-model_thumb.png" />
 <p><a class="reference internal" href="03-custom-signal-model.html"><span class="doc">3. Custom signal model</span></a></p>
   <div class="sphx-glr-thumbnail-title">3. Custom signal model</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="In lesson 3 the events were generated by the layout. They can also come from an existing sequence: a Pulseq file written with another tool, or the sequence description a scanner streams during acquisition. This lesson simulates such descriptions directly, without restating the sequence parameters."><img alt="" src="../../../_images/sphx_glr_04-description-based-simulation_thumb.png" />
-<p><a class="reference internal" href="04-description-based-simulation.html"><span class="doc">4. Description-based simulation</span></a></p>
-  <div class="sphx-glr-thumbnail-title">4. Description-based simulation</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="In lesson 3 you wrote a sequence from the operators that ship with blochsim. In this lesson you write two operators of your own: a T2 preparation, and a readout that records two samples in one repetition. An operator is a Python function that returns events, and @ composes operators into one. No kernel changes, and the new operators work in any simulator."><img alt="" src="../../../_images/sphx_glr_05-custom-operator_thumb.png" />
-<p><a class="reference internal" href="05-custom-operator.html"><span class="doc">5. Custom operator</span></a></p>
-  <div class="sphx-glr-thumbnail-title">5. Custom operator</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Many sequences have a signal equation: a spoiled gradient echo in steady state, a spin echo with partial recovery, an inversion recovery. For those a simulator returns the formula instead of playing events, and keeps everything else a simulator offers: batched tissue inputs, derivatives, estimators and model-based reconstruction. In this lesson you write the spin echo of SpinEchoSimulator this way."><img alt="" src="../../../_images/sphx_glr_04-closed-form-signal-model_thumb.png" />
+<p><a class="reference internal" href="04-closed-form-signal-model.html"><span class="doc">4. Closed-form signal model</span></a></p>
+  <div class="sphx-glr-thumbnail-title">4. Closed-form signal model</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="In lessons 1 to 4 a tissue was T1 and T2. A voxel has more properties than that, and each one adds a term to the physics. In this lesson you add them to a fingerprinting train one at a time: the transmit field and the array that produces it, the shaped pulse of a real slice selection, a second exchanging pool and a bound pool, off resonance, an imperfect inversion, and diffusion and flow."><img alt="" src="../../../_images/sphx_glr_05-advanced-physics_thumb.png" />
+<p><a class="reference internal" href="05-advanced-physics.html"><span class="doc">5. Advanced physics</span></a></p>
+  <div class="sphx-glr-thumbnail-title">5. Advanced physics</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="In lesson 3 the events were generated by the layout. They can also come from an existing sequence: a Pulseq file written with another tool, or the sequence description a scanner streams during acquisition. This lesson simulates such descriptions directly, without restating the sequence parameters."><img alt="" src="../../../_images/sphx_glr_06-description-based-simulation_thumb.png" />
+<p><a class="reference internal" href="06-description-based-simulation.html"><span class="doc">6. Description-based simulation</span></a></p>
+  <div class="sphx-glr-thumbnail-title">6. Description-based simulation</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="In lessons 2 and 3 you wrote sequences from the operators that ship with blochsim. In this lesson you write two operators of your own: a T2 preparation, and a readout that records two samples in one repetition. An operator is a Python function that returns events, and @ composes operators into one. No kernel changes, and the new operators work in any simulator."><img alt="" src="../../../_images/sphx_glr_07-custom-operator_thumb.png" />
+<p><a class="reference internal" href="07-custom-operator.html"><span class="doc">7. Custom operator</span></a></p>
+  <div class="sphx-glr-thumbnail-title">7. Custom operator</div>
 </div></div><div class="toctree-wrapper compound">
 </div>
 </section>

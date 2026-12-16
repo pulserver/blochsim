@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=a20394c5" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=b3217075" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -192,22 +192,18 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="../../../index.html">
-                    Homepage
+                    BlochSim
                 </a>
             </li>
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/style.html">Style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/terminology.html">Terminology</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/epg.html">Extended phase graphs: operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/description.html">Sequence description: reading rules</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/kernels.html">Kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/capabilities.html">Capabilities and limits</a></li>
 </ul>
 </details></li>
 </ul>
@@ -225,14 +221,19 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Your first simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-advanced-physics.html">2. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-description-based-simulation.html">4. Description-based simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-custom-operator.html">5. Custom operator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
@@ -240,6 +241,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
@@ -468,9 +470,8 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    acquisition : Simulator, default=None</span>
-<span class="sd">        The sequence being inverted, with every property that is neither</span>
-<span class="sd">        unknown nor measured separately already fixed. Omit to give</span>
-<span class="sd">        ``dictionary`` or signals to :meth:`fit`.</span>
+<span class="sd">        The sequence being inverted, with every non-estimated property fixed.</span>
+<span class="sd">        Omit to give ``dictionary`` or signals to :meth:`fit`.</span>
 <span class="sd">    dictionary : torch.Tensor, default=None</span>
 <span class="sd">        Atoms ``(n_atoms, n_contrasts)``, real or complex.</span>
 <span class="sd">    parameters : torch.Tensor, default=None</span>
@@ -483,24 +484,17 @@
 <span class="sd">    top_k : int, default=1</span>
 <span class="sd">        Candidates kept by :meth:`match`; the first is the estimate.</span>
 <span class="sd">    groups : int, default=None</span>
-<span class="sd">        Cluster the dictionary into this many groups and score group</span>
-<span class="sd">        representatives first, discarding groups before scoring their atoms</span>
-<span class="sd">        [1]_. See :attr:`grouping`.</span>
+<span class="sd">        Cluster the dictionary into this many groups and score their</span>
+<span class="sd">        representatives first [1]_. See :attr:`grouping`.</span>
 <span class="sd">    prune : float, default=5e-3</span>
-<span class="sd">        Fraction below its best group score within which a voxel still</span>
-<span class="sd">        considers a group. Larger keeps more groups. The default was tuned on</span>
-<span class="sd">        280 groups of 700 atoms; raise it for smaller dictionaries.</span>
+<span class="sd">        Fraction below its best group score within which a voxel still considers a</span>
+<span class="sd">        group. Raise it for small dictionaries.</span>
 <span class="sd">    coarse : int, default=None</span>
-<span class="sd">        For a dictionary simulated on a lattice of parameter values (a</span>
-<span class="sd">        product of one list per parameter, some combinations possibly left</span>
-<span class="sd">        out), score every ``coarse``-th value along each parameter first,</span>
-<span class="sd">        then the ``2 coarse + 1`` values around the winner along each. Needs</span>
-<span class="sd">        ``parameters``; not with ``groups``. See :attr:`lattice`.</span>
+<span class="sd">        Lattice search step: score every ``coarse``-th value per parameter, then the</span>
+<span class="sd">        neighbourhood of the winner. Needs ``parameters``; not with ``groups``.</span>
 <span class="sd">    refine : bool, default=True</span>
-<span class="sd">        With ``coarse``, search around the coarse winner; ``False`` returns</span>
-<span class="sd">        the coarse lattice's best atoms alone, which an iterative</span>
-<span class="sd">        reconstruction can match against until its last iteration. An</span>
-<span class="sd">        attribute that may be set between calls.</span>
+<span class="sd">        With ``coarse``, search around the coarse winner; ``False`` returns the</span>
+<span class="sd">        coarse lattice's best atoms. May be set between calls.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -519,6 +513,19 @@
 <span class="sd">    .. [1] Cauley, S. F., Setsompop, K., Ma, D., et al., "Fast group matching</span>
 <span class="sd">       for MR fingerprinting reconstruction", Magnetic Resonance in Medicine</span>
 <span class="sd">       74.2 (2015), pp. 523-528. https://doi.org/10.1002/mrm.25439</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import torch</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.estimators import DictionaryMatcher</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.simulators import FSESimulator</span>
+<span class="sd">    &gt;&gt;&gt; sequence = FSESimulator(flip=[150.0] * 8, ESP=10.0)</span>
+<span class="sd">    &gt;&gt;&gt; matcher = DictionaryMatcher(sequence).fit(</span>
+<span class="sd">    ...     T2=torch.linspace(20.0, 200.0, 91), T1=1000.0, M0=1.0</span>
+<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; measured = sequence.simulate(T1=1000.0, T2=torch.tensor([60.0, 120.0]), M0=1.0)</span>
+<span class="sd">    &gt;&gt;&gt; matcher(measured)["T2"]</span>
+<span class="sd">    tensor([ 60., 120.])</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>

@@ -6,6 +6,7 @@
 .. autoclass:: SPGRSimulator
    :members:
    :show-inheritance:
+   :inherited-members: Module
    :special-members: __call__, __add__, __mul__, __matmul__
 
    
@@ -23,8 +24,17 @@
       ~SPGRSimulator.from_pulseq
       ~SPGRSimulator.jacobian
       ~SPGRSimulator.layout
+      ~SPGRSimulator.per_event
       ~SPGRSimulator.played
       ~SPGRSimulator.repetition_s
       ~SPGRSimulator.simulate
+      ~SPGRSimulator.tensors
+      ~SPGRSimulator.with_contrast_axis
    
    
+
+
+..  _sphx_glr_backref_blochsim.simulators.SPGRSimulator:
+
+.. minigallery:: blochsim.simulators.SPGRSimulator
+   :add-heading:

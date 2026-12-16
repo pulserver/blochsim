@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=a20394c5" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=b3217075" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -192,22 +192,18 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="../../../index.html">
-                    Homepage
+                    BlochSim
                 </a>
             </li>
         </ul>
         <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/installation.html">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/workflow.html">Workflow</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/style.html">Style</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/documentation.html">Documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/terminology.html">Terminology</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/epg.html">Extended phase graphs: operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/description.html">Sequence description: reading rules</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/kernels.html">Kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../developer-guide/internals/capabilities.html">Capabilities and limits</a></li>
 </ul>
 </details></li>
 </ul>
@@ -225,14 +221,19 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Your first simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-advanced-physics.html">2. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-description-based-simulation.html">4. Description-based simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-custom-operator.html">5. Custom operator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
@@ -240,6 +241,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
@@ -446,14 +448,26 @@
 <span class="n">_trapezoid</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">np</span><span class="p">,</span> <span class="s2">"trapezoid"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">trapz</span>
 
 
+<div class="viewcode-block" id="EventType">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.EventType.html#blochsim.sequence.EventType">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">EventType</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Kind of a state-machine event, in the numbering of Pulserver SEQDESC streams."""</span>
+<span class="w">    </span><span class="sd">"""Kind of a state-machine event, in the numbering of Pulserver SEQDESC streams.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import EventType</span>
+<span class="sd">    &gt;&gt;&gt; EventType.RF.name</span>
+<span class="sd">    'RF'</span>
+<span class="sd">    """</span>
 
     <span class="n">WAIT</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">RF</span> <span class="o">=</span> <span class="mi">1</span>
-    <span class="n">ADC</span> <span class="o">=</span> <span class="mi">2</span>
+    <span class="n">ADC</span> <span class="o">=</span> <span class="mi">2</span></div>
 
 
+
+<div class="viewcode-block" id="EventAction">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.EventAction.html#blochsim.sequence.EventAction">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">EventAction</span><span class="p">(</span><span class="n">IntFlag</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""What the sequence does around an event, beyond the event itself.</span>
 
@@ -469,15 +483,26 @@
 
 <span class="sd">    The values are the bits the packed action word carries, so a description</span>
 <span class="sd">    and a kernel never hold two numberings of the same fact.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import EventAction</span>
+<span class="sd">    &gt;&gt;&gt; EventAction.SPOIL_AFTER.name</span>
+<span class="sd">    'SPOIL_AFTER'</span>
+<span class="sd">    &gt;&gt;&gt; int(EventAction.CRUSH_BEFORE | EventAction.CRUSH_AFTER)</span>
+<span class="sd">    3</span>
 <span class="sd">    """</span>
 
     <span class="n">NONE</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">CRUSH_BEFORE</span> <span class="o">=</span> <span class="mi">1</span>
     <span class="n">CRUSH_AFTER</span> <span class="o">=</span> <span class="mi">2</span>
     <span class="n">SPOIL_AFTER</span> <span class="o">=</span> <span class="mi">8</span>
-    <span class="n">SHIFT_AFTER</span> <span class="o">=</span> <span class="mi">16</span>
+    <span class="n">SHIFT_AFTER</span> <span class="o">=</span> <span class="mi">16</span></div>
 
 
+
+<div class="viewcode-block" id="RfMode">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.RfMode.html#blochsim.sequence.RfMode">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">RfMode</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""How a pulse's rotation is reached.</span>
 
@@ -487,19 +512,34 @@
 <span class="sd">    voxel, which is what a pulse whose channel weights vary while it plays</span>
 <span class="sd">    needs -- and which subsumes a profile, since a rotation integrated at the</span>
 <span class="sd">    voxel's own position is one.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import RfMode</span>
+<span class="sd">    &gt;&gt;&gt; RfMode.INSTANT.name</span>
+<span class="sd">    'INSTANT'</span>
 <span class="sd">    """</span>
 
     <span class="n">INSTANT</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">PROFILED</span> <span class="o">=</span> <span class="mi">1</span>
-    <span class="n">DYNAMIC</span> <span class="o">=</span> <span class="mi">2</span>
+    <span class="n">DYNAMIC</span> <span class="o">=</span> <span class="mi">2</span></div>
 
 
+
+<div class="viewcode-block" id="RfUse">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.RfUse.html#blochsim.sequence.RfUse">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">RfUse</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Pulseq RF-use tag of a pulse.</span>
 
 <span class="sd">    The whole tag set, not the subset the operators that ship here happen to</span>
 <span class="sd">    emit. A file written elsewhere may carry any of them, and an operator</span>
 <span class="sd">    written later may emit one nothing emits today.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import RfUse</span>
+<span class="sd">    &gt;&gt;&gt; RfUse.REFOCUSING.name</span>
+<span class="sd">    'REFOCUSING'</span>
 <span class="sd">    """</span>
 
     <span class="n">UNKNOWN</span> <span class="o">=</span> <span class="mi">0</span>
@@ -508,23 +548,35 @@
     <span class="n">INVERSION</span> <span class="o">=</span> <span class="mi">3</span>
     <span class="n">SATURATION</span> <span class="o">=</span> <span class="mi">4</span>
     <span class="n">PREPARATION</span> <span class="o">=</span> <span class="mi">5</span>
-    <span class="n">OTHER</span> <span class="o">=</span> <span class="mi">6</span>
+    <span class="n">OTHER</span> <span class="o">=</span> <span class="mi">6</span></div>
 
 
+
+<div class="viewcode-block" id="AdcRole">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.AdcRole.html#blochsim.sequence.AdcRole">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">AdcRole</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Role of an ADC event among those that make up one echo.</span>
 
 <span class="sd">    ``NON_ACQUIRED`` is a window that is not sampled, ``SINGLE`` an echo read</span>
 <span class="sd">    by one event, ``ECHO_CENTER`` the event of a multi-event echo that sits at</span>
 <span class="sd">    its centre, and ``NON_CENTER`` the others.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import AdcRole</span>
+<span class="sd">    &gt;&gt;&gt; AdcRole.ECHO_CENTER.name</span>
+<span class="sd">    'ECHO_CENTER'</span>
 <span class="sd">    """</span>
 
     <span class="n">NON_ACQUIRED</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">SINGLE</span> <span class="o">=</span> <span class="mi">1</span>
     <span class="n">ECHO_CENTER</span> <span class="o">=</span> <span class="mi">2</span>
-    <span class="n">NON_CENTER</span> <span class="o">=</span> <span class="mi">3</span>
+    <span class="n">NON_CENTER</span> <span class="o">=</span> <span class="mi">3</span></div>
 
 
+
+<div class="viewcode-block" id="SequenceEvent">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.SequenceEvent.html#blochsim.sequence.SequenceEvent">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SequenceEvent</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""One WAIT, RF, or ADC state-machine event.</span>
@@ -545,6 +597,14 @@
 <span class="sd">    action : EventAction</span>
 <span class="sd">        What the sequence does around it -- the crushers a refocusing pulse</span>
 <span class="sd">        sits between, the gradient or the ideal spoiling after a readout.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.simulators import FSESimulator</span>
+<span class="sd">    &gt;&gt;&gt; description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)</span>
+<span class="sd">    &gt;&gt;&gt; event = description.events[0]</span>
+<span class="sd">    &gt;&gt;&gt; event.type.name, event.timestamp_us</span>
+<span class="sd">    ('RF', 0.0)</span>
 <span class="sd">    """</span>
 
     <span class="nb">type</span><span class="p">:</span> <span class="n">EventType</span>
@@ -552,6 +612,8 @@
     <span class="n">params</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
     <span class="n">action</span><span class="p">:</span> <span class="n">EventAction</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span>
 
+<div class="viewcode-block" id="SequenceEvent.wait">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.SequenceEvent.html#blochsim.sequence.SequenceEvent.wait">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">wait</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">timestamp_us</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceEvent</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create an event that only marks a time.</span>
@@ -566,8 +628,11 @@
 <span class="sd">        SequenceEvent</span>
 <span class="sd">            A ``WAIT`` event with no payload and no gradient action.</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">EventType</span><span class="o">.</span><span class="n">WAIT</span><span class="p">,</span> <span class="n">timestamp_us</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">EventType</span><span class="o">.</span><span class="n">WAIT</span><span class="p">,</span> <span class="n">timestamp_us</span><span class="p">)</span></div>
 
+
+<div class="viewcode-block" id="SequenceEvent.rf">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.SequenceEvent.html#blochsim.sequence.SequenceEvent.rf">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">rf</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span>
@@ -592,15 +657,13 @@
 <span class="sd">        use : RfUse</span>
 <span class="sd">            Pulseq RF-use tag; selects the operator a model plays it with.</span>
 <span class="sd">        amplitude_hz : float or torch.Tensor</span>
-<span class="sd">            Amplitude of the occurrence, in the units the definition is</span>
-<span class="sd">            normalized to. For the definitions built here and for a Pulseq</span>
-<span class="sd">            file it is the flip angle in radians.</span>
+<span class="sd">            Amplitude in the definition's normalization: the flip angle in rad for</span>
+<span class="sd">            definitions built here and for Pulseq files.</span>
 <span class="sd">        phase_rad : float or torch.Tensor, default=0.0</span>
 <span class="sd">            Phase offset, in radians.</span>
 <span class="sd">        frequency_hz : float or torch.Tensor, default=0.0</span>
-<span class="sd">            Frequency offset from the centre frequency, in Hz. Under a</span>
-<span class="sd">            slice-select gradient it is read against the frequency that</span>
-<span class="sd">            gradient puts at the simulated voxel.</span>
+<span class="sd">            Offset from the centre frequency, in Hz, read under a slice-select gradient</span>
+<span class="sd">            against the frequency at the simulated voxel.</span>
 <span class="sd">        shim_id : int, default=0</span>
 <span class="sd">            Key of the :class:`ShimDefinition` driving the channels; 0 for none.</span>
 <span class="sd">        slice_select_gradient_hz_per_m : float or torch.Tensor, default=0.0</span>
@@ -626,8 +689,11 @@
                 <span class="n">slice_select_gradient_hz_per_m</span><span class="p">,</span>
             <span class="p">),</span>
             <span class="n">action</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="p">)</span></div>
 
+
+<div class="viewcode-block" id="SequenceEvent.adc">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.SequenceEvent.html#blochsim.sequence.SequenceEvent.adc">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">adc</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span>
@@ -658,7 +724,8 @@
 <span class="sd">        SequenceEvent</span>
 <span class="sd">            An ``ADC`` event.</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">EventType</span><span class="o">.</span><span class="n">ADC</span><span class="p">,</span> <span class="n">timestamp_us</span><span class="p">,</span> <span class="p">(</span><span class="n">role</span><span class="p">,</span> <span class="n">phase_rad</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">is_echo</span><span class="p">)),</span> <span class="n">action</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">EventType</span><span class="o">.</span><span class="n">ADC</span><span class="p">,</span> <span class="n">timestamp_us</span><span class="p">,</span> <span class="p">(</span><span class="n">role</span><span class="p">,</span> <span class="n">phase_rad</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">is_echo</span><span class="p">)),</span> <span class="n">action</span><span class="p">)</span></div>
+
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">rf_definition_id</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
@@ -728,9 +795,12 @@
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">type</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">expected</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">expected</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> payload requested from </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">type</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> event"</span>
-            <span class="p">)</span>
+            <span class="p">)</span></div>
 
 
+
+<div class="viewcode-block" id="RfShape">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.RfShape.html#blochsim.sequence.RfShape">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">RfShape</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""One Pulseq derivative/run-length encoded shape.</span>
@@ -741,11 +811,19 @@
 <span class="sd">        How many samples the shape decodes to.</span>
 <span class="sd">    samples : array-like</span>
 <span class="sd">        The encoded samples, decoded by :meth:`decompress`.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import RfShape</span>
+<span class="sd">    &gt;&gt;&gt; shape = RfShape(3, np.ones(3))</span>
 <span class="sd">    """</span>
 
     <span class="n">num_uncompressed</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">samples</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">compare</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
+<div class="viewcode-block" id="RfShape.decompress">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.RfShape.html#blochsim.sequence.RfShape.decompress">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">decompress</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">scale</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Decode the shape.</span>
 
@@ -760,9 +838,13 @@
 <span class="sd">        numpy.ndarray</span>
 <span class="sd">            ``(num_uncompressed,)``, float32.</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="n">decompress_shape</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">samples</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_uncompressed</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="n">scale</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">decompress_shape</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">samples</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_uncompressed</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="n">scale</span><span class="p">)</span></div>
+</div>
 
 
+
+<div class="viewcode-block" id="RfDefinition">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">RfDefinition</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""RF definition referenced by RF events.</span>
@@ -794,6 +876,14 @@
 <span class="sd">    gradient : RfShape, default=None</span>
 <span class="sd">        The slice-select gradient per sample, in units ``bandwidth_hz`` is</span>
 <span class="sd">        quoted at. ``None`` where the gradient holds.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import rf_definition</span>
+<span class="sd">    &gt;&gt;&gt; pulse = rf_definition(np.ones(100), dwell_s=1e-5)</span>
+<span class="sd">    &gt;&gt;&gt; pulse.complex_envelope().shape</span>
+<span class="sd">    (100,)</span>
 <span class="sd">    """</span>
 
     <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span>
@@ -833,6 +923,8 @@
 <span class="w">        </span><span class="sd">"""How many transmit channels drive their own waveform."""</span>
         <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">magnitude</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">magnitude</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="k">else</span> <span class="mi">1</span>
 
+<div class="viewcode-block" id="RfDefinition.channel_envelopes">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition.channel_envelopes">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">channel_envelopes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the normalized complex envelope per channel.</span>
 
@@ -872,26 +964,59 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"RF definition </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">: channels of </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">widths</span><span class="p">)</span><span class="si">}</span><span class="s2"> samples"</span>
             <span class="p">)</span>
-        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span></div>
 
+
+<div class="viewcode-block" id="RfDefinition.complex_envelope">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition.complex_envelope">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">complex_envelope</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the normalized complex RF envelope.</span>
 
 <span class="sd">        ``(samples,)`` for a pulse every channel plays alike, ``(channels,</span>
 <span class="sd">        samples)`` for one whose channels each carry their own waveform.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        numpy.ndarray</span>
+<span class="sd">            Complex envelope, normalized as by :func:`rf_definition`.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">        &gt;&gt;&gt; from blochsim.sequence import rf_definition</span>
+<span class="sd">        &gt;&gt;&gt; rf_definition(np.ones(100), dwell_s=1e-5).complex_envelope().shape</span>
+<span class="sd">        (100,)</span>
 <span class="sd">        """</span>
         <span class="n">channels</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">channel_envelopes</span><span class="p">()</span>
-        <span class="k">return</span> <span class="n">channels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">channel_count</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">channels</span>
+        <span class="k">return</span> <span class="n">channels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">channel_count</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">channels</span></div>
 
+
+<div class="viewcode-block" id="RfDefinition.combined_envelope">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition.combined_envelope">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">combined_envelope</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the envelope a voxel of unit sensitivity on every channel sees.</span>
 
 <span class="sd">        The sum over channels, ``(samples,)``. This is the shape the flip</span>
 <span class="sd">        angle, the integral and the saturation are all read against, so each</span>
 <span class="sd">        keeps the meaning it has for a pulse driving a single channel.</span>
-<span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">channel_envelopes</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        numpy.ndarray</span>
+<span class="sd">            Complex envelope, normalized as by :func:`rf_definition`.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">        &gt;&gt;&gt; from blochsim.sequence import rf_definition</span>
+<span class="sd">        &gt;&gt;&gt; rf_definition(np.ones(100), dwell_s=1e-5).combined_envelope().shape</span>
+<span class="sd">        (100,)</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">channel_envelopes</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RfDefinition.gradient_waveform">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition.gradient_waveform">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">gradient_waveform</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the slice-select gradient per sample, or ``None`` if it holds.</span>
 
@@ -920,8 +1045,11 @@
                 <span class="sa">f</span><span class="s2">"RF definition </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">: the gradient carries "</span>
                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">waveform</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2"> samples and the pulse </span><span class="si">{</span><span class="n">samples</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
-        <span class="k">return</span> <span class="n">waveform</span>
+        <span class="k">return</span> <span class="n">waveform</span></div>
 
+
+<div class="viewcode-block" id="RfDefinition.sample_durations">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition.sample_durations">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">sample_durations</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rf_raster_time_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-6</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return how long each sample holds its field, in seconds.</span>
 
@@ -964,8 +1092,11 @@
                 <span class="sa">f</span><span class="s2">"RF definition </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">: the sample times do not advance, so "</span>
                 <span class="sa">f</span><span class="s2">"they do not say how long a sample lasts"</span>
             <span class="p">)</span>
-        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">gradient</span><span class="p">(</span><span class="n">time_s</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">gradient</span><span class="p">(</span><span class="n">time_s</span><span class="p">)</span></div>
 
+
+<div class="viewcode-block" id="RfDefinition.rf_mode">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition.rf_mode">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">rf_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RfMode</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return which rotation this pulse's waveform asks the kernels for.</span>
 
@@ -988,8 +1119,11 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">mode</span> <span class="o">=</span> <span class="n">RfMode</span><span class="o">.</span><span class="n">PROFILED</span>
         <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_mode_cache"</span><span class="p">,</span> <span class="n">mode</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">mode</span>
+        <span class="k">return</span> <span class="n">mode</span></div>
 
+
+<div class="viewcode-block" id="RfDefinition.is_ideal">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition.is_ideal">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">is_ideal</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return whether this is the pulse :func:`ideal_rf_definition` describes.</span>
 
@@ -997,6 +1131,16 @@
 <span class="sd">        sample times say what an event's amplitude means and nothing about how</span>
 <span class="sd">        long it plays. A pulse with no duration has no bandwidth to be played</span>
 <span class="sd">        off, which is why its rotation ignores the event's frequency.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        bool</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        &gt;&gt;&gt; from blochsim.sequence import ideal_rf_definition</span>
+<span class="sd">        &gt;&gt;&gt; ideal_rf_definition().is_ideal()</span>
+<span class="sd">        True</span>
 <span class="sd">        """</span>
         <span class="n">cached</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_ideal_cache"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">cached</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -1014,7 +1158,8 @@
             <span class="ow">and</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">combined_envelope</span><span class="p">()</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">combined_envelope</span><span class="p">()[</span><span class="mi">0</span><span class="p">]))</span>
         <span class="p">)</span>
         <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_ideal_cache"</span><span class="p">,</span> <span class="n">ideal</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">ideal</span>
+        <span class="k">return</span> <span class="n">ideal</span></div>
+
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_turns_about_one_axis</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Whether a flip angle and a phase already say what this pulse does.</span>
@@ -1031,6 +1176,8 @@
             <span class="k">return</span> <span class="kc">True</span>
         <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">envelope</span> <span class="o">==</span> <span class="n">envelope</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
 
+<div class="viewcode-block" id="RfDefinition.integral">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition.integral">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">integral</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
@@ -1083,8 +1230,11 @@
                 <span class="p">)</span>
         <span class="n">area</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="n">_trapezoid</span><span class="p">(</span><span class="n">envelope</span><span class="p">,</span> <span class="n">time_s</span><span class="p">))</span>
         <span class="n">cache</span><span class="p">[</span><span class="n">rf_raster_time_s</span><span class="p">]</span> <span class="o">=</span> <span class="n">area</span>
-        <span class="k">return</span> <span class="n">area</span>
+        <span class="k">return</span> <span class="n">area</span></div>
 
+
+<div class="viewcode-block" id="RfDefinition.saturation">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition.saturation">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">saturation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rf_raster_time_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-6</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return what this shape deposits in a bound pool, per flip squared.</span>
 
@@ -1135,8 +1285,11 @@
         <span class="n">power</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">_trapezoid</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">envelope</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">,</span> <span class="n">time_s</span><span class="p">))</span>
         <span class="n">value</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">power</span> <span class="o">/</span> <span class="p">(</span><span class="n">area</span> <span class="o">*</span> <span class="n">area</span><span class="p">)</span>
         <span class="n">cache</span><span class="p">[</span><span class="n">rf_raster_time_s</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
-        <span class="k">return</span> <span class="n">value</span>
+        <span class="k">return</span> <span class="n">value</span></div>
 
+
+<div class="viewcode-block" id="RfDefinition.flip_angle">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition.flip_angle">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">flip_angle</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">amplitude_hz</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
@@ -1177,11 +1330,13 @@
             <span class="n">signed_area</span> <span class="o">=</span> <span class="n">amplitude_hz</span> <span class="o">*</span> <span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">real</span> <span class="k">if</span> <span class="n">area</span><span class="o">.</span><span class="n">imag</span> <span class="o">==</span> <span class="mf">0.0</span> <span class="k">else</span> <span class="n">area</span><span class="p">)</span>
             <span class="k">return</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">signed_area</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">angle</span><span class="p">(</span><span class="n">signed_area</span><span class="p">)</span>
         <span class="n">signed_area</span> <span class="o">=</span> <span class="n">amplitude_hz</span> <span class="o">*</span> <span class="n">area</span>
-        <span class="k">return</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">signed_area</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">angle</span><span class="p">(</span><span class="n">signed_area</span><span class="p">)</span>
+        <span class="k">return</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">signed_area</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">angle</span><span class="p">(</span><span class="n">signed_area</span><span class="p">)</span></div>
+</div>
+
 
 
 <div class="viewcode-block" id="ShimDefinition">
-<a class="viewcode-back" href="../../../generated/blochsim.ShimDefinition.html#blochsim.ShimDefinition">[docs]</a>
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.ShimDefinition.html#blochsim.sequence.ShimDefinition">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ShimDefinition</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Transmit shim: a complex weight per channel for static parallel transmit.</span>
@@ -1197,6 +1352,11 @@
 <span class="sd">        Weight per transmit channel.</span>
 <span class="sd">    phases_rad : tuple of float</span>
 <span class="sd">        Phase per transmit channel, in radians.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import ShimDefinition</span>
+<span class="sd">    &gt;&gt;&gt; shim = ShimDefinition(1, magnitudes=(1.0, 1.0), phases_rad=(0.0, 1.57))</span>
 <span class="sd">    """</span>
 
     <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span>
@@ -1206,7 +1366,7 @@
 
 
 <div class="viewcode-block" id="SequenceDescription">
-<a class="viewcode-back" href="../../../generated/blochsim.SequenceDescription.html#blochsim.SequenceDescription">[docs]</a>
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SequenceDescription</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Event stream and RF resources of one repetition of a sequence.</span>
@@ -1247,6 +1407,13 @@
 <span class="sd">    slice_position_m : float, default=None</span>
 <span class="sd">        Position of the simulated voxel along the slice-select axis, in</span>
 <span class="sd">        metres.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.simulators import FSESimulator</span>
+<span class="sd">    &gt;&gt;&gt; description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)</span>
+<span class="sd">    &gt;&gt;&gt; len(description.events)</span>
+<span class="sd">    13</span>
 <span class="sd">    """</span>
 
     <span class="n">subsequence_index</span><span class="p">:</span> <span class="nb">int</span>
@@ -1260,7 +1427,7 @@
     <span class="n">slice_position_m</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 
 <div class="viewcode-block" id="SequenceDescription.from_operators">
-<a class="viewcode-back" href="../../../generated/blochsim.SequenceDescription.html#blochsim.SequenceDescription.from_operators">[docs]</a>
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription.from_operators">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_operators</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span>
@@ -1277,7 +1444,7 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        *parts : Operator or tuple</span>
+<span class="sd">        *parts : SequenceModule or tuple</span>
 <span class="sd">            Operators in play order, or ``(offset_s, operator)`` pairs.</span>
 <span class="sd">        rf_definitions : mapping, default=None</span>
 <span class="sd">            ``{id: RfDefinition}``. One ideal pulse under id 0 when not given.</span>
@@ -1301,9 +1468,9 @@
 <span class="sd">        SequenceDescription</span>
 <span class="sd">            Lasting as long as the operators laid out end to end.</span>
 <span class="sd">        """</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">._operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">compose</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">._operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">arrange_operators</span>
 
-        <span class="n">events</span><span class="p">,</span> <span class="n">duration_s</span> <span class="o">=</span> <span class="n">compose</span><span class="p">(</span><span class="o">*</span><span class="n">parts</span><span class="p">,</span> <span class="n">start_s</span><span class="o">=</span><span class="n">start_s</span><span class="p">)</span>
+        <span class="n">events</span><span class="p">,</span> <span class="n">duration_s</span> <span class="o">=</span> <span class="n">arrange_operators</span><span class="p">(</span><span class="o">*</span><span class="n">parts</span><span class="p">,</span> <span class="n">start_s</span><span class="o">=</span><span class="n">start_s</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
             <span class="n">subsequence_index</span><span class="o">=</span><span class="n">subsequence_index</span><span class="p">,</span>
             <span class="n">tr_duration_us</span><span class="o">=</span><span class="mf">1e6</span> <span class="o">*</span> <span class="n">duration_s</span><span class="p">,</span>
@@ -1319,20 +1486,19 @@
 
 
 <div class="viewcode-block" id="SequenceDescription.from_pulseq">
-<a class="viewcode-back" href="../../../generated/blochsim.SequenceDescription.html#blochsim.SequenceDescription.from_pulseq">[docs]</a>
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription.from_pulseq">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_pulseq</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceDescription</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Read one repetition of a Pulseq sequence.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        source : str, Path or sequence</span>
+<span class="sd">        source : str, pathlib.Path or sequence</span>
 <span class="sd">            A ``.seq`` file, or an in-memory pypulseq or pypulseqpp</span>
 <span class="sd">            ``Sequence``.</span>
 <span class="sd">        **settings</span>
-<span class="sd">            ``tr_index``, ``subsequence_index``, ``crusher_dephasing_rad`` and</span>
-<span class="sd">            ``voxel_size_m``, as for ``read_pulseq_description``: ``tr_index``</span>
-<span class="sd">            is the repetition to read, in whole ``TRSize`` windows.</span>
+<span class="sd">            ``tr_index`` (repetition to read, in ``TRSize`` windows),</span>
+<span class="sd">            ``subsequence_index``, ``crusher_dephasing_rad``, ``voxel_size_m``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1352,7 +1518,7 @@
 
 
 <div class="viewcode-block" id="SequenceDescription.plot">
-<a class="viewcode-back" href="../../../generated/blochsim.SequenceDescription.html#blochsim.SequenceDescription.plot">[docs]</a>
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription.plot">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">axis</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">upto_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Plot the events: RF as stems of height equal to the flip, ADC as markers.</span>
 
@@ -1480,7 +1646,7 @@
 
 
 <div class="viewcode-block" id="rf_definition">
-<a class="viewcode-back" href="../../../generated/blochsim.rf_definition.html#blochsim.rf_definition">[docs]</a>
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.rf_definition.html#blochsim.sequence.rf_definition">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">rf_definition</span><span class="p">(</span>
     <span class="n">waveform</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -1528,6 +1694,14 @@
 <span class="sd">        If the envelope is empty, ``dwell_s`` or ``rf_raster_time_s`` is not</span>
 <span class="sd">        positive, the band count is outside one to eight, or the waveform</span>
 <span class="sd">        integrates to zero.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import rf_definition</span>
+<span class="sd">    &gt;&gt;&gt; pulse = rf_definition(np.hanning(200), dwell_s=1e-5, bandwidth_hz=2000.0)</span>
+<span class="sd">    &gt;&gt;&gt; pulse.bandwidth_hz</span>
+<span class="sd">    2000.0</span>
 <span class="sd">    """</span>
     <span class="n">samples</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">waveform</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">samples</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
@@ -1596,6 +1770,8 @@
 
 
 
+<div class="viewcode-block" id="ideal_rf_definition">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.ideal_rf_definition.html#blochsim.sequence.ideal_rf_definition">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">ideal_rf_definition</span><span class="p">(</span><span class="n">definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RfDefinition</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the definition of a pulse that turns instantly and selects nothing.</span>
 
@@ -1613,6 +1789,12 @@
 <span class="sd">    -------</span>
 <span class="sd">    RfDefinition</span>
 <span class="sd">        The ideal hard pulse.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import ideal_rf_definition</span>
+<span class="sd">    &gt;&gt;&gt; ideal_rf_definition().bandwidth_hz</span>
+<span class="sd">    0.0</span>
 <span class="sd">    """</span>
     <span class="n">duration_us</span> <span class="o">=</span> <span class="mf">1e6</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">RfDefinition</span><span class="p">(</span>
@@ -1624,7 +1806,8 @@
         <span class="n">total_b1sq_power</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
         <span class="n">magnitude</span><span class="o">=</span><span class="n">RfShape</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)),</span>
         <span class="n">time</span><span class="o">=</span><span class="n">RfShape</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">duration_us</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)),</span>
-    <span class="p">)</span>
+    <span class="p">)</span></div>
+
 </pre></div>
 
                 </article>

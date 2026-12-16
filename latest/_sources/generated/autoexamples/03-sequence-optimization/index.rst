@@ -72,6 +72,23 @@ protocol, and the samples of an RF pulse.
     </div>
 
 
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="You design the refocusing flip angles of long fast spin echo trains by prescribing the echo amplitudes and inverting the extended phase graph, the way 3D FSE sequences (CUBE, SPACE, VISTA) are designed. You then design a Busse train, read its contrast-equivalent echo time, and choose the centre echo that gives a requested T2 weighting.">
+
+.. only:: html
+
+  .. image:: /generated/autoexamples/03-sequence-optimization/images/thumb/sphx_glr_04-prescribed-trains_thumb.png
+    :alt:
+
+  :doc:`/generated/autoexamples/03-sequence-optimization/04-prescribed-trains`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Refocusing trains by prescription</div>
+    </div>
+
+
 .. thumbnail-parent-div-close
 
 .. raw:: html
@@ -85,4 +102,5 @@ protocol, and the samples of an RF pulse.
    /generated/autoexamples/03-sequence-optimization/01-echo-train-design
    /generated/autoexamples/03-sequence-optimization/02-joint-relaxometry
    /generated/autoexamples/03-sequence-optimization/03-rf-pulse-design
+   /generated/autoexamples/03-sequence-optimization/04-prescribed-trains
 

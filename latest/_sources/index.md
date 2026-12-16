@@ -1,4 +1,8 @@
-# Homepage
+---
+sd_hide_title: true
+---
+
+# BlochSim
 
 ```{include} ../README.md
 ```

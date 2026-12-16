@@ -1,0 +1,1041 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>RfDefinition &#8212; BlochSim Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=b3217075" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=b1def801"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'generated/blochsim.sequence.RfDefinition';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pulserver.github.io/blochsim/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'latest';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://pulserver.github.io/blochsim/latest/generated/blochsim.sequence.RfDefinition.html" />
+    <link rel="icon" href="../_static/blochsim-mark.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="latest" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/blochsim-mark.svg" class="logo__image only-light" alt="blochsim"/>
+    <img src="../_static/blochsim-mark-dark.svg" class="logo__image only-dark pst-js-only" alt="blochsim"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    BlochSim
+                </a>
+            </li>
+        </ul>
+        <ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../user-guide/index.html">User guide</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../developer-guide/internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/epg.html">Extended phase graphs: operators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/description.html">Sequence description: reading rules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/kernels.html">Kernels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../developer-guide/internals/capabilities.html">Capabilities and limits</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/signal-model.html">Signal model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/epg.html">Extended phase graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/description.html">Sequence description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/execution.html">Execution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/parameter-estimation.html">Parameter estimation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/model-based-reconstruction.html">Model-based reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-design.html">Sequence design</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/02-parameter-inference/04-perk.html">PERK: kernel ridge regression</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Simulators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/trains.html">Refocusing trains</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../misc/index.html">Miscellaneous</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../misc/license.html">License</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/related.html">Related Projects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/contributors.html">Contributors</a></li>
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/pulserver/blochsim" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/pulserver/blochsim/edit/main/generated/blochsim.sequence.RfDefinition.rst" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/pulserver/blochsim/issues/new?title=Issue%20on%20page%20%2Fgenerated/blochsim.sequence.RfDefinition.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../_sources/generated/blochsim.sequence.RfDefinition.rst" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.rst</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>RfDefinition</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition"><code class="docutils literal notranslate"><span class="pre">RfDefinition</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.id"><code class="docutils literal notranslate"><span class="pre">RfDefinition.id</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.bandwidth_hz"><code class="docutils literal notranslate"><span class="pre">RfDefinition.bandwidth_hz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.num_bands"><code class="docutils literal notranslate"><span class="pre">RfDefinition.num_bands</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.band_frequency_offsets_hz"><code class="docutils literal notranslate"><span class="pre">RfDefinition.band_frequency_offsets_hz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.band_bandwidth_hz"><code class="docutils literal notranslate"><span class="pre">RfDefinition.band_bandwidth_hz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.total_b1sq_power"><code class="docutils literal notranslate"><span class="pre">RfDefinition.total_b1sq_power</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.magnitude"><code class="docutils literal notranslate"><span class="pre">RfDefinition.magnitude</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.phase"><code class="docutils literal notranslate"><span class="pre">RfDefinition.phase</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.time"><code class="docutils literal notranslate"><span class="pre">RfDefinition.time</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.gradient"><code class="docutils literal notranslate"><span class="pre">RfDefinition.gradient</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.channel_count"><code class="docutils literal notranslate"><span class="pre">RfDefinition.channel_count</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.channel_envelopes"><code class="docutils literal notranslate"><span class="pre">RfDefinition.channel_envelopes()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.complex_envelope"><code class="docutils literal notranslate"><span class="pre">RfDefinition.complex_envelope()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.combined_envelope"><code class="docutils literal notranslate"><span class="pre">RfDefinition.combined_envelope()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.gradient_waveform"><code class="docutils literal notranslate"><span class="pre">RfDefinition.gradient_waveform()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.sample_durations"><code class="docutils literal notranslate"><span class="pre">RfDefinition.sample_durations()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.rf_mode"><code class="docutils literal notranslate"><span class="pre">RfDefinition.rf_mode()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.is_ideal"><code class="docutils literal notranslate"><span class="pre">RfDefinition.is_ideal()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.integral"><code class="docutils literal notranslate"><span class="pre">RfDefinition.integral()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.saturation"><code class="docutils literal notranslate"><span class="pre">RfDefinition.saturation()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.flip_angle"><code class="docutils literal notranslate"><span class="pre">RfDefinition.flip_angle()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-sequence-rfdefinition">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.RfDefinition</span></code></a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="rfdefinition">
+<h1>RfDefinition<a class="headerlink" href="#rfdefinition" title="Link to this heading">#</a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">RfDefinition</span></span><a class="reference internal" href="../_modules/blochsim/sequence/_description.html#RfDefinition"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.RfDefinition" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>RF definition referenced by RF events.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.id">
+<span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#blochsim.sequence.RfDefinition.id" title="Link to this definition">#</a></dt>
+<dd><p>What an RF event names this pulse by.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.bandwidth_hz">
+<span class="sig-name descname"><span class="pre">bandwidth_hz</span></span><a class="headerlink" href="#blochsim.sequence.RfDefinition.bandwidth_hz" title="Link to this definition">#</a></dt>
+<dd><p>The pulse’s bandwidth, which is the gradient the slice select is
+quoted against.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.num_bands">
+<span class="sig-name descname"><span class="pre">num_bands</span></span><a class="headerlink" href="#blochsim.sequence.RfDefinition.num_bands" title="Link to this definition">#</a></dt>
+<dd><p>How many slices the pulse excites at once.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.band_frequency_offsets_hz">
+<span class="sig-name descname"><span class="pre">band_frequency_offsets_hz</span></span><a class="headerlink" href="#blochsim.sequence.RfDefinition.band_frequency_offsets_hz" title="Link to this definition">#</a></dt>
+<dd><p>Where each band sits, in Hz off the centre frequency.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> of <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.band_bandwidth_hz">
+<span class="sig-name descname"><span class="pre">band_bandwidth_hz</span></span><a class="headerlink" href="#blochsim.sequence.RfDefinition.band_bandwidth_hz" title="Link to this definition">#</a></dt>
+<dd><p>The bandwidth of one band.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.total_b1sq_power">
+<span class="sig-name descname"><span class="pre">total_b1sq_power</span></span><a class="headerlink" href="#blochsim.sequence.RfDefinition.total_b1sq_power" title="Link to this definition">#</a></dt>
+<dd><p>The pulse’s integrated squared amplitude, which is what a power limit
+is read against.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.magnitude">
+<span class="sig-name descname"><span class="pre">magnitude</span></span><a class="headerlink" href="#blochsim.sequence.RfDefinition.magnitude" title="Link to this definition">#</a></dt>
+<dd><p>The envelope, or one envelope per transmit channel.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="blochsim.sequence.RfShape.html#blochsim.sequence.RfShape" title="blochsim.sequence.RfShape">RfShape</a> or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> of <a class="reference internal" href="blochsim.sequence.RfShape.html#blochsim.sequence.RfShape" title="blochsim.sequence.RfShape">RfShape</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.phase">
+<span class="sig-name descname"><span class="pre">phase</span></span><a class="headerlink" href="#blochsim.sequence.RfDefinition.phase" title="Link to this definition">#</a></dt>
+<dd><p>The phase, matching <code class="docutils literal notranslate"><span class="pre">magnitude</span></code>. <code class="docutils literal notranslate"><span class="pre">None</span></code> for a pulse of constant
+phase.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="blochsim.sequence.RfShape.html#blochsim.sequence.RfShape" title="blochsim.sequence.RfShape">RfShape</a> or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> of <a class="reference internal" href="blochsim.sequence.RfShape.html#blochsim.sequence.RfShape" title="blochsim.sequence.RfShape">RfShape</a>, default=None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.time">
+<span class="sig-name descname"><span class="pre">time</span></span><a class="headerlink" href="#blochsim.sequence.RfDefinition.time" title="Link to this definition">#</a></dt>
+<dd><p>Sample times, for a pulse on a non-uniform raster. <code class="docutils literal notranslate"><span class="pre">None</span></code> for a
+uniform one.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="blochsim.sequence.RfShape.html#blochsim.sequence.RfShape" title="blochsim.sequence.RfShape">RfShape</a>, default=None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.gradient">
+<span class="sig-name descname"><span class="pre">gradient</span></span><a class="headerlink" href="#blochsim.sequence.RfDefinition.gradient" title="Link to this definition">#</a></dt>
+<dd><p>The slice-select gradient per sample, in units <code class="docutils literal notranslate"><span class="pre">bandwidth_hz</span></code> is
+quoted at. <code class="docutils literal notranslate"><span class="pre">None</span></code> where the gradient holds.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="blochsim.sequence.RfShape.html#blochsim.sequence.RfShape" title="blochsim.sequence.RfShape">RfShape</a>, default=None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">rf_definition</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pulse</span> <span class="o">=</span> <span class="n">rf_definition</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span> <span class="n">dwell_s</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pulse</span><span class="o">.</span><span class="n">complex_envelope</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(100,)</span>
+</pre></div>
+</div>
+<p class="rubric">Methods</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.sequence.RfDefinition.channel_envelopes" title="blochsim.sequence.RfDefinition.channel_envelopes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">channel_envelopes</span></code></a></p></td>
+<td><p>Return the normalized complex envelope per channel.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#blochsim.sequence.RfDefinition.combined_envelope" title="blochsim.sequence.RfDefinition.combined_envelope"><code class="xref py py-obj docutils literal notranslate"><span class="pre">combined_envelope</span></code></a></p></td>
+<td><p>Return the envelope a voxel of unit sensitivity on every channel sees.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.sequence.RfDefinition.complex_envelope" title="blochsim.sequence.RfDefinition.complex_envelope"><code class="xref py py-obj docutils literal notranslate"><span class="pre">complex_envelope</span></code></a></p></td>
+<td><p>Return the normalized complex RF envelope.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#blochsim.sequence.RfDefinition.flip_angle" title="blochsim.sequence.RfDefinition.flip_angle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">flip_angle</span></code></a></p></td>
+<td><p>Return <code class="docutils literal notranslate"><span class="pre">(flip_rad,</span> <span class="pre">integral_phase_rad)</span></code> for one RF occurrence.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.sequence.RfDefinition.gradient_waveform" title="blochsim.sequence.RfDefinition.gradient_waveform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gradient_waveform</span></code></a></p></td>
+<td><p>Return the slice-select gradient per sample, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if it holds.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#blochsim.sequence.RfDefinition.integral" title="blochsim.sequence.RfDefinition.integral"><code class="xref py py-obj docutils literal notranslate"><span class="pre">integral</span></code></a></p></td>
+<td><p>Return the complex time integral of the normalized envelope.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.sequence.RfDefinition.is_ideal" title="blochsim.sequence.RfDefinition.is_ideal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_ideal</span></code></a></p></td>
+<td><p>Return whether this is the pulse <a class="reference internal" href="blochsim.sequence.ideal_rf_definition.html#blochsim.sequence.ideal_rf_definition" title="blochsim.sequence.ideal_rf_definition"><code class="xref py py-func docutils literal notranslate"><span class="pre">ideal_rf_definition()</span></code></a> describes.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#blochsim.sequence.RfDefinition.rf_mode" title="blochsim.sequence.RfDefinition.rf_mode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rf_mode</span></code></a></p></td>
+<td><p>Return which rotation this pulse's waveform asks the kernels for.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.sequence.RfDefinition.sample_durations" title="blochsim.sequence.RfDefinition.sample_durations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sample_durations</span></code></a></p></td>
+<td><p>Return how long each sample holds its field, in seconds.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#blochsim.sequence.RfDefinition.saturation" title="blochsim.sequence.RfDefinition.saturation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">saturation</span></code></a></p></td>
+<td><p>Return what this shape deposits in a bound pool, per flip squared.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py property">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.channel_count">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">channel_count</span></span><a class="headerlink" href="#blochsim.sequence.RfDefinition.channel_count" title="Link to this definition">#</a></dt>
+<dd><p>How many transmit channels drive their own waveform.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.channel_envelopes">
+<span class="sig-name descname"><span class="pre">channel_envelopes</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_description.html#RfDefinition.channel_envelopes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.RfDefinition.channel_envelopes" title="Link to this definition">#</a></dt>
+<dd><p>Return the normalized complex envelope per channel.</p>
+<p>The phase shapes are in cycles and are converted to radians.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(channels,</span> <span class="pre">samples)</span></code>, complex.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a></p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the magnitude and phase, or the channels, differ in length.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.complex_envelope">
+<span class="sig-name descname"><span class="pre">complex_envelope</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_description.html#RfDefinition.complex_envelope"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.RfDefinition.complex_envelope" title="Link to this definition">#</a></dt>
+<dd><p>Return the normalized complex RF envelope.</p>
+<p><code class="docutils literal notranslate"><span class="pre">(samples,)</span></code> for a pulse every channel plays alike, <code class="docutils literal notranslate"><span class="pre">(channels,</span>
+<span class="pre">samples)</span></code> for one whose channels each carry their own waveform.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Complex envelope, normalized as by <a class="reference internal" href="blochsim.sequence.rf_definition.html#blochsim.sequence.rf_definition" title="blochsim.sequence.rf_definition"><code class="xref py py-func docutils literal notranslate"><span class="pre">rf_definition()</span></code></a>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a></p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">rf_definition</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rf_definition</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span> <span class="n">dwell_s</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">)</span><span class="o">.</span><span class="n">complex_envelope</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(100,)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.combined_envelope">
+<span class="sig-name descname"><span class="pre">combined_envelope</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_description.html#RfDefinition.combined_envelope"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.RfDefinition.combined_envelope" title="Link to this definition">#</a></dt>
+<dd><p>Return the envelope a voxel of unit sensitivity on every channel sees.</p>
+<p>The sum over channels, <code class="docutils literal notranslate"><span class="pre">(samples,)</span></code>. This is the shape the flip
+angle, the integral and the saturation are all read against, so each
+keeps the meaning it has for a pulse driving a single channel.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Complex envelope, normalized as by <a class="reference internal" href="blochsim.sequence.rf_definition.html#blochsim.sequence.rf_definition" title="blochsim.sequence.rf_definition"><code class="xref py py-func docutils literal notranslate"><span class="pre">rf_definition()</span></code></a>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a></p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">rf_definition</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rf_definition</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span> <span class="n">dwell_s</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">)</span><span class="o">.</span><span class="n">combined_envelope</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(100,)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.gradient_waveform">
+<span class="sig-name descname"><span class="pre">gradient_waveform</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_description.html#RfDefinition.gradient_waveform"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.RfDefinition.gradient_waveform" title="Link to this definition">#</a></dt>
+<dd><p>Return the slice-select gradient per sample, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if it holds.</p>
+<p>In units of the gradient <code class="docutils literal notranslate"><span class="pre">bandwidth_hz</span></code> is quoted at, so a shape of
+ones is the gradient the scanner does not move and reproduces the
+constant case exactly. What a spin at a normalized position accrues
+while sample <code class="docutils literal notranslate"><span class="pre">s</span></code> lasts is <code class="docutils literal notranslate"><span class="pre">bandwidth_hz</span> <span class="pre">*</span> <span class="pre">position</span> <span class="pre">*</span> <span class="pre">g[s]</span></code> in Hz.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(samples,)</span></code> relative gradient; <code class="docutils literal notranslate"><span class="pre">None</span></code> when the gradient holds.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a> or None</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the gradient and the envelope disagree on how many samples the
+    pulse has.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.sample_durations">
+<span class="sig-name descname"><span class="pre">sample_durations</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_description.html#RfDefinition.sample_durations"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.RfDefinition.sample_durations" title="Link to this definition">#</a></dt>
+<dd><p>Return how long each sample holds its field, in seconds.</p>
+<p><code class="docutils literal notranslate"><span class="pre">time</span></code> names where along the pulse each sample sits, so what a sample
+lasts is the distance between the midpoints either side of it, and the
+whole spacing to its one neighbour at the two ends. A definition
+declaring no time is played one sample per raster step.</p>
+<p>This is what the rotation a pulse performs is composed from: the field
+is held constant across a sample, so a longer sample turns further and
+lets a spin off the slice centre accrue more phase.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>rf_raster_time_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1e-6</em>) – RF raster that the sample times are counted in, in seconds.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(samples,)</span></code>, float64, in seconds.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the declared times and the envelope disagree on how many
+    samples the pulse has, or the times do not advance.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.rf_mode">
+<span class="sig-name descname"><span class="pre">rf_mode</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_description.html#RfDefinition.rf_mode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.RfDefinition.rf_mode" title="Link to this definition">#</a></dt>
+<dd><p>Return which rotation this pulse’s waveform asks the kernels for.</p>
+<p>Memoized on the (immutable) definition: every event naming this pulse
+asks the same question, and answering it reads the whole envelope.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">DYNAMIC</span></code> for several transmit channels, <code class="docutils literal notranslate"><span class="pre">INSTANT</span></code> for a
+constant envelope without slice selection, else <code class="docutils literal notranslate"><span class="pre">PROFILED</span></code>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="blochsim.sequence.RfMode.html#blochsim.sequence.RfMode" title="blochsim.sequence.RfMode">RfMode</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.is_ideal">
+<span class="sig-name descname"><span class="pre">is_ideal</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_description.html#RfDefinition.is_ideal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.RfDefinition.is_ideal" title="Link to this definition">#</a></dt>
+<dd><p>Return whether this is the pulse <a class="reference internal" href="blochsim.sequence.ideal_rf_definition.html#blochsim.sequence.ideal_rf_definition" title="blochsim.sequence.ideal_rf_definition"><code class="xref py py-func docutils literal notranslate"><span class="pre">ideal_rf_definition()</span></code></a> describes.</p>
+<p>That pulse stands for a rotation with no duration, so its envelope and
+sample times say what an event’s amplitude means and nothing about how
+long it plays. A pulse with no duration has no bandwidth to be played
+off, which is why its rotation ignores the event’s frequency.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">ideal_rf_definition</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ideal_rf_definition</span><span class="p">()</span><span class="o">.</span><span class="n">is_ideal</span><span class="p">()</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.integral">
+<span class="sig-name descname"><span class="pre">integral</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_description.html#RfDefinition.integral"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.RfDefinition.integral" title="Link to this definition">#</a></dt>
+<dd><p>Return the complex time integral of the normalized envelope.</p>
+<p>The envelope is normalized, so this depends only on the pulse shape and
+the raster, never on the amplitude of a particular occurrence. A
+sequence typically reuses one definition for every refocusing pulse and
+re-evaluates it on every simulation, so the result is memoized on the
+(immutable) definition.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>rf_raster_time_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1e-6</em>) – RF raster that the sample times are counted in, in seconds.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Integral of the combined envelope over time, in seconds; 0 for a
+single sample.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)">complex</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the declared times and the envelope differ in length.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.saturation">
+<span class="sig-name descname"><span class="pre">saturation</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_description.html#RfDefinition.saturation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.RfDefinition.saturation" title="Link to this definition">#</a></dt>
+<dd><p>Return what this shape deposits in a bound pool, per flip squared.</p>
+<p>The saturation an RF pulse applies to a pool with no transverse
+magnetization is <code class="docutils literal notranslate"><span class="pre">-pi</span> <span class="pre">gamma**2</span> <span class="pre">int</span> <span class="pre">B1**2</span> <span class="pre">dt</span> <span class="pre">*</span> <span class="pre">G(df)</span></code>. Writing the
+pulse as a normalized envelope <code class="docutils literal notranslate"><span class="pre">w</span></code> driven to a flip angle,
+<code class="docutils literal notranslate"><span class="pre">B1</span> <span class="pre">=</span> <span class="pre">w</span> <span class="pre">/</span> <span class="pre">(gamma</span> <span class="pre">int</span> <span class="pre">w</span> <span class="pre">dt)</span></code> per radian, so:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">-</span><span class="n">pi</span> <span class="n">gamma</span><span class="o">**</span><span class="mi">2</span> <span class="nb">int</span> <span class="n">B1</span><span class="o">**</span><span class="mi">2</span> <span class="n">dt</span>  <span class="o">==</span>  <span class="o">-</span><span class="n">pi</span> <span class="nb">int</span> <span class="o">|</span><span class="n">w</span><span class="o">|**</span><span class="mi">2</span> <span class="n">dt</span> <span class="o">/</span> <span class="o">|</span><span class="nb">int</span> <span class="n">w</span> <span class="n">dt</span><span class="o">|**</span><span class="mi">2</span>
+</pre></div>
+</div>
+<p>and the gyromagnetic ratio cancels: what is left depends on the shape
+alone. Multiplied by the square of the flip a voxel actually takes and
+by the lineshape at the offset it is played at, this is the exponent of
+the bound pool’s saturation.</p>
+<p>In 1/s. A pulse with no area saturates nothing that a flip angle can
+describe, so it reports zero.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>rf_raster_time_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1e-6</em>) – RF raster that the sample times are counted in, in seconds.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Saturation per squared flip angle (rad), before the lineshape at
+the offset; negative or zero.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="blochsim.sequence.RfDefinition.flip_angle">
+<span class="sig-name descname"><span class="pre">flip_angle</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_description.html#RfDefinition.flip_angle"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.RfDefinition.flip_angle" title="Link to this definition">#</a></dt>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">(flip_rad,</span> <span class="pre">integral_phase_rad)</span></code> for one RF occurrence.</p>
+<p>Tensor amplitudes remain tensors, so both reverse- and forward-mode
+automatic differentiation pass through a description unchanged.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>amplitude_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – Scale applied to the normalized envelope, in Hz.</p></li>
+<li><p><strong>rf_raster_time_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=1e-6</em>) – RF raster that the sample times are counted in, in seconds.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>flip_rad</strong> (<em>float or torch.Tensor</em>) – Flip angle, <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">pi</span> <span class="pre">|amplitude</span> <span class="pre">*</span> <span class="pre">integral|</span></code>, in radians.</p></li>
+<li><p><strong>integral_phase_rad</strong> (<em>float or torch.Tensor</em>) – Phase of <code class="docutils literal notranslate"><span class="pre">amplitude</span> <span class="pre">*</span> <span class="pre">integral</span></code>, in radians.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<section id="examples-using-blochsim-sequence-rfdefinition">
+<span id="sphx-glr-backref-blochsim-sequence-rfdefinition"></span><h2>Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.RfDefinition</span></code><a class="headerlink" href="#examples-using-blochsim-sequence-rfdefinition" title="Link to this heading">#</a></h2>
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="In lessons 1 to 4 a tissue was T1 and T2. A voxel has more properties than that, and each one adds a term to the physics. In this lesson you add them to a fingerprinting train one at a time: the transmit field and the array that produces it, the shaped pulse of a real slice selection, a second exchanging pool and a bound pool, off resonance, an imperfect inversion, and diffusion and flow."><img alt="" src="../_images/sphx_glr_05-advanced-physics_thumb.png" />
+<p><a class="reference internal" href="autoexamples/01-framework/05-advanced-physics.html"><span class="doc">5. Advanced physics</span></a></p>
+  <div class="sphx-glr-thumbnail-title">5. Advanced physics</div>
+</div></div></section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition"><code class="docutils literal notranslate"><span class="pre">RfDefinition</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.id"><code class="docutils literal notranslate"><span class="pre">RfDefinition.id</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.bandwidth_hz"><code class="docutils literal notranslate"><span class="pre">RfDefinition.bandwidth_hz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.num_bands"><code class="docutils literal notranslate"><span class="pre">RfDefinition.num_bands</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.band_frequency_offsets_hz"><code class="docutils literal notranslate"><span class="pre">RfDefinition.band_frequency_offsets_hz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.band_bandwidth_hz"><code class="docutils literal notranslate"><span class="pre">RfDefinition.band_bandwidth_hz</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.total_b1sq_power"><code class="docutils literal notranslate"><span class="pre">RfDefinition.total_b1sq_power</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.magnitude"><code class="docutils literal notranslate"><span class="pre">RfDefinition.magnitude</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.phase"><code class="docutils literal notranslate"><span class="pre">RfDefinition.phase</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.time"><code class="docutils literal notranslate"><span class="pre">RfDefinition.time</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.gradient"><code class="docutils literal notranslate"><span class="pre">RfDefinition.gradient</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.channel_count"><code class="docutils literal notranslate"><span class="pre">RfDefinition.channel_count</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.channel_envelopes"><code class="docutils literal notranslate"><span class="pre">RfDefinition.channel_envelopes()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.complex_envelope"><code class="docutils literal notranslate"><span class="pre">RfDefinition.complex_envelope()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.combined_envelope"><code class="docutils literal notranslate"><span class="pre">RfDefinition.combined_envelope()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.gradient_waveform"><code class="docutils literal notranslate"><span class="pre">RfDefinition.gradient_waveform()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.sample_durations"><code class="docutils literal notranslate"><span class="pre">RfDefinition.sample_durations()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.rf_mode"><code class="docutils literal notranslate"><span class="pre">RfDefinition.rf_mode()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.is_ideal"><code class="docutils literal notranslate"><span class="pre">RfDefinition.is_ideal()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.integral"><code class="docutils literal notranslate"><span class="pre">RfDefinition.integral()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.saturation"><code class="docutils literal notranslate"><span class="pre">RfDefinition.saturation()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.RfDefinition.flip_angle"><code class="docutils literal notranslate"><span class="pre">RfDefinition.flip_angle()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-sequence-rfdefinition">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.RfDefinition</span></code></a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By BlochSim Contributors
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2024, BlochSim Contributors.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

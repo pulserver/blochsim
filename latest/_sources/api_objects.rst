@@ -25,6 +25,7 @@ from.
    :nosignatures:
 
    Simulator
+   simulate
    ModelOperator
    Subspace
    cuda_available
@@ -39,32 +40,62 @@ from.
    SequenceDesign
    crlb
 
-.. currentmodule:: blochsim
+.. currentmodule:: blochsim.sequence
 
 .. autosummary::
    :toctree: generated
    :nosignatures:
 
-   Operator
+   SequenceModule
    Excitation
    Refocusing
    Inversion
    Saturation
    SampledPulse
-   Readout
+   AdcSample
    Delay
-   Dephase
+   DephasingGradient
    Spoil
-   bSSFPReadout
-   SSFPFidReadout
-   SSFPEchoReadout
-   SPGRReadout
-   FSEReadout
+   bSSFPSample
+   FISPSample
+   PSIFSample
+   SPGRSample
+   FSESample
    rf_definition
    ShimDefinition
    compose_spinor
    SequenceDescription
    read_mrd_description
+   SequenceEvent
+   RfDefinition
+   RfShape
+   TissueProperties
+   ideal_rf_definition
+   integrate_slice_profile
+   ExactSliceProfile
+   arrange_operators
+   combine_operators
+   register_operator
+   operator
+   operator_names
+   EpgEngine
+   SimulationResult
+   pack_description
+   simulate_subspace
+   execution_device
+
+.. autosummary::
+   :toctree: generated
+   :nosignatures:
+   :template: autosummary/enum.rst
+
+   EventType
+   RfUse
+   RfMode
+   AdcRole
+   EventAction
+
+.. currentmodule:: blochsim
 
 .. autosummary::
    :toctree: generated
@@ -96,13 +127,6 @@ from.
    simulators.TrueFISPSimulator
    simulators.fmSSFPSimulator
    simulators.CESTSimulator
-   bssfp_sim
-   spgr_sim
-   fse_sim
-   mprage_sim
-   mp2rage_sim
-   mpnrage_sim
-   mrf_sim
 
 .. currentmodule:: blochsim.trains
 
