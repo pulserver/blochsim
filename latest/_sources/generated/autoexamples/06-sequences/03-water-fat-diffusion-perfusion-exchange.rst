@@ -297,7 +297,7 @@ What this example did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 8.668 seconds)
+   **Total running time of the script:** (0 minutes 5.052 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_06-sequences_03-water-fat-diffusion-perfusion-exchange.py:
