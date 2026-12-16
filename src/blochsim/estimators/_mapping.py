@@ -359,7 +359,7 @@ class Estimator(torch.nn.Module):
             If a measured map is missing or has the wrong voxel count.
         """
         if execution is not None:
-            with _execution.execution(execution):
+            with _execution.execution_device(execution):
                 return self.map(volume, known, uncertainty=uncertainty)
         if not self._unknown:
             values = self._estimate_arrays(volume, known)
