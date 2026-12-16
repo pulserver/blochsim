@@ -7,10 +7,9 @@ __all__ = ["TrueFISPSimulator"]
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator, SpinPhysics
-from ..sequence import Readout, module
-from ._pulses import excitation, half_alpha_parts, inversion_parts
-from .flash import _per_shot
+from .._model import Simulator
+from ..sequence import AdcSample, combine_operators
+from ._pulses import excitation, half_alpha_parts, inversion_parts, per_shot
 
 
 class TrueFISPSimulator(Simulator):
@@ -42,9 +41,8 @@ class TrueFISPSimulator(Simulator):
     half_alpha : bool, default=True
         Prepare the train with an alpha/2 pulse.
     preparation : float, default=None
-        Time, in ms, from the start of the alpha/2 pulse to the start of the first
-        pulse. ``TR / 2`` when not given. Zero is an instantaneous alpha/2
-        rotation at the start of the train.
+        Time from the alpha/2 pulse to the first pulse, in ms; ``TR / 2`` by
+        default, zero for an instantaneous alpha/2 rotation.
     inversion : {None, "ideal", "adiabatic"}, default=None
         Preparation before the alpha/2 pulse: none, an instantaneous inversion
         scaled by ``inv_efficiency``, or a sampled hyperbolic secant.
@@ -59,8 +57,8 @@ class TrueFISPSimulator(Simulator):
     states : int, default=1
         Configuration states.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0
@@ -103,15 +101,13 @@ class TrueFISPSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": "t1_ms",
-            "T2": "t2_ms",
-            "M0": "m0",
-            "B1": "b1",
-            "B0": "b0_hz",
-        },
-    )
+    properties = {
+        "T1": "t1_ms",
+        "T2": "t2_ms",
+        "M0": "m0",
+        "B1": "b1",
+        "B0": "b0_hz",
+    }
     # A balanced train winds nothing on, so order zero is the whole state.
     states = 1
 
@@ -149,7 +145,7 @@ class TrueFISPSimulator(Simulator):
                 "TE is measured from the centre of the pulse, so it is at least "
                 "half the pulse and ends before the next one begins"
             )
-        angles = _per_shot(flip, nshots)
+        angles = per_shot(flip, nshots)
         pulse = excitation(pulse_s, dwell_s, bandwidth_time=bandwidth_time)
         parts = inversion_parts(
             inversion,
@@ -170,9 +166,9 @@ class TrueFISPSimulator(Simulator):
         for shot, angle in enumerate(angles.unbind(0)):
             turn = torch.pi * (shot % 2)
             parts.append(
-                module(
+                combine_operators(
                     pulse(angle, turn),
-                    (pulse_s / 2 + echo_s, Readout(turn)),
+                    (pulse_s / 2 + echo_s, AdcSample(turn)),
                     duration_s=repetition_s,
                 )
             )

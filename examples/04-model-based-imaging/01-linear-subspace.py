@@ -15,6 +15,12 @@ signals span far fewer directions than there are echoes, so you can
 reconstruct the coefficients along those directions instead. This reduces the
 number of unknowns and couples the echoes.
 
+**Learning objectives**
+
+- Fit a temporal subspace to simulated echo trains with `Subspace`.
+- Reconstruct subspace coefficients from undersampled radial data.
+- Compare gridding, per-echo CG and the subspace in cost and accuracy.
+
 Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation`.
 """
 
@@ -253,7 +259,9 @@ plt.show()
 # essentially all of an eight-echo exponential decay:
 grid = torch.linspace(20.0, 400.0, 500)
 mapping = DictionaryMatcher(simulator).fit(T2=grid, M0=1.0, rank=RANK, seed=0)
-print(f"rank {RANK} of {ECHOES} keeps {mapping.subspace.retained:.6f} of the signal")
+print(
+    f"rank {RANK} of {ECHOES} keeps {mapping.subspace.retained_energy:.6f} of the signal"
+)
 
 # sphinx_gallery_start_ignore
 
@@ -277,7 +285,7 @@ def report(name, seconds, found):
 # sphinx_gallery_end_ignore
 
 # %%
-# :attr:`~blochsim.Subspace.retained` is the fraction of the signal the basis
+# :attr:`~blochsim.Subspace.retained_energy` is the fraction of the signal the basis
 # keeps, so you choose the rank from it before projecting anything.
 #
 # Reconstruction contrast by contrast
@@ -328,7 +336,7 @@ report("iterative per echo", clock() - started, separate)
 # measurements for 27648 unknowns. It remains linear, so it has a single minimum
 # and needs no starting guess.
 #
-# ``mapping.subspace.modes`` gives the basis in the layout mri-nufft's subspace
+# ``mapping.subspace.basis_transposed`` gives the basis in the layout mri-nufft's subspace
 # operator reads. One operator over the trajectories of all echoes replaces the
 # per-echo operators, and the solver is the one the gridded route used.
 # ``from_coefficients`` turns the coefficients into maps without projecting a
@@ -336,7 +344,7 @@ report("iterative per echo", clock() - started, separate)
 flat = build(
     trajectory.reshape(-1, 2), (SIZE, SIZE), n_coils=1, squeeze_dims=False, density=True
 )
-projected = MRISubspace(flat, mapping.subspace.modes.to(device))
+projected = MRISubspace(flat, mapping.subspace.basis_transposed.to(device))
 projected.n_batchs, projected.n_coils = 1, 1
 
 # sphinx_gallery_start_ignore

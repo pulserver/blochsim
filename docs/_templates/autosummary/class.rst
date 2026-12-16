@@ -5,6 +5,7 @@
 .. autoclass:: {{ objname }}
    :members:
    :show-inheritance:
+   :inherited-members: Module
    :special-members: __call__, __add__, __mul__, __matmul__
 
    {% block methods %}
@@ -19,3 +20,10 @@
    {%- endfor %}
    {% endif %}
    {% endblock %}
+
+{% if fullname not in ("blochsim.Simulator",) %}
+..  _sphx_glr_backref_{{fullname}}:
+
+.. minigallery:: {{fullname}}
+   :add-heading:
+{% endif %}

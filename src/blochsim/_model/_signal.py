@@ -108,7 +108,7 @@ class _SignalModel(ABC):
 
     @property
     def accepts(self) -> tuple[str, ...]:
-        """Names of every property a call may give: the declared ones and all tissue fields."""
+        """Names of every property a call may give, the declared ones and all tissue fields."""
         return tuple(dict.fromkeys((*self.exposes, *PUBLIC_PROPERTIES)))
 
     def bind(self, **values: Any) -> Any:
@@ -158,7 +158,7 @@ class _SignalModel(ABC):
         ----------
         **values : float or array-like
             Tissue properties and sequence arguments. Properties broadcast to
-            the voxel shape; values override those in :attr:`bound`.
+            the voxel shape; values override those in ``bound``.
 
         Returns
         -------
@@ -253,10 +253,13 @@ class _SignalModel(ABC):
     def _backend(self, values: Mapping[str, Any]) -> Any:
         """Return the array namespace the caller's own arrays belong to.
 
-        The first argument carrying a buffer decides; ``None`` -- a torch
-        tensor, or nothing but plain numbers -- asks for no conversion.
+        The first tissue property carrying a buffer decides, then the first
+        protocol argument; ``None`` -- a torch tensor, or nothing but plain
+        numbers -- asks for no conversion.
         """
-        return brought(values.values())
+        tissue = getattr(self, "properties", {})
+        first = [value for name, value in values.items() if name in tissue]
+        return brought([*first, *values.values()])
 
     def _fix(self, values: Mapping[str, Any]) -> dict[str, Any]:
         """Read values to hold on the model, as a call would read them.

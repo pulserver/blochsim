@@ -10,9 +10,7 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator, SpinPhysics
-from ..sequence._array import arrays
-from ._contrast import across_contrasts
+from .._model import Simulator
 
 #: The proton gyromagnetic ratio over 2 pi, in Hz/T.
 GAMMA_BAR_HZ_PER_T = 42.57747892e6
@@ -59,7 +57,7 @@ def fat_modulation(
     field_strength : float or torch.Tensor
         Main field in T.
     spectrum : str
-        A key of :data:`FAT_SPECTRA`.
+        A key of ``FAT_SPECTRA``.
 
     Returns
     -------
@@ -70,7 +68,7 @@ def fat_modulation(
     Raises
     ------
     ValueError
-        If ``spectrum`` is not a key of :data:`FAT_SPECTRA`.
+        If ``spectrum`` is not a key of ``FAT_SPECTRA``.
     """
     if spectrum not in FAT_SPECTRA:
         raise ValueError(
@@ -131,10 +129,10 @@ class MultiGradientEchoSimulator(Simulator):
     field_strength : float or array-like, default=3.0
         Main field, in T; sets the fat peak frequencies.
     fat_spectrum : str, default="hamilton2011"
-        Fat spectrum, a key of :data:`~blochsim.simulators.gradient_echo.FAT_SPECTRA`.
+        Fat spectrum, a key of ``FAT_SPECTRA``.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T2star : float or array-like, default=None
         Transverse relaxation time of water, in ms; no decay when not given.
     fat_T2star : float or array-like, default=None
@@ -166,20 +164,18 @@ class MultiGradientEchoSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T2star": None,
-            "M0": None,
-            "B0": None,
-            "fat_fraction": None,
-            "fat_phase": None,
-            "fat_T2star": None,
-        },
-    )
+    properties = {
+        "T2star": None,
+        "M0": None,
+        "B0": None,
+        "fat_fraction": None,
+        "fat_phase": None,
+        "fat_T2star": None,
+    }
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the closed-form signal."""
-        return self._signal(properties, **arrays(self.played(**sequence)))
+        return self._signal(properties, **self.tensors(**self.played(**sequence)))
 
     def _signal(
         self,
@@ -190,7 +186,7 @@ class MultiGradientEchoSimulator(Simulator):
         fat_spectrum: str = "hamilton2011",
     ) -> torch.Tensor:
         """Return the transverse magnetization at each echo time."""
-        held = across_contrasts(properties, TE)
+        held = self.with_contrast_axis(properties, TE)
         return _water_and_fat(held, 1.0, 1.0, TE, field_strength, fat_spectrum)
 
 
@@ -212,10 +208,10 @@ class IRMultiGradientEchoSimulator(Simulator):
     field_strength : float or array-like, default=3.0
         Main field, in T; sets the fat peak frequencies.
     fat_spectrum : str, default="hamilton2011"
-        Fat spectrum, a key of :data:`~blochsim.simulators.gradient_echo.FAT_SPECTRA`.
+        Fat spectrum, a key of ``FAT_SPECTRA``.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1 : float or array-like
         Longitudinal relaxation time of water, in ms.
     fat_T1 : float or array-like, default=None
@@ -255,24 +251,22 @@ class IRMultiGradientEchoSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": None,
-            "T2star": None,
-            "M0": None,
-            "B0": None,
-            "inv_efficiency": None,
-            "fat_fraction": None,
-            "fat_phase": None,
-            "fat_T1": None,
-            "fat_T2star": None,
-            "fat_inv_efficiency": None,
-        },
-    )
+    properties = {
+        "T1": None,
+        "T2star": None,
+        "M0": None,
+        "B0": None,
+        "inv_efficiency": None,
+        "fat_fraction": None,
+        "fat_phase": None,
+        "fat_T1": None,
+        "fat_T2star": None,
+        "fat_inv_efficiency": None,
+    }
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the closed-form signal."""
-        return self._signal(properties, **arrays(self.played(**sequence)))
+        return self._signal(properties, **self.tensors(**self.played(**sequence)))
 
     def _signal(
         self,
@@ -284,7 +278,7 @@ class IRMultiGradientEchoSimulator(Simulator):
         fat_spectrum: str = "hamilton2011",
     ) -> torch.Tensor:
         """Return the transverse magnetization at each inversion and echo time."""
-        held = across_contrasts(properties, TI, TE)
+        held = self.with_contrast_axis(properties, TI, TE)
         inversion_s = TI * 1e-3
         water_rate = 1e3 / held["T1"]
         fat_rate = 1e3 / held["fat_T1"] if "fat_T1" in held else water_rate

@@ -1,9 +1,9 @@
 """
 ==================
-5. Custom operator
+7. Custom operator
 ==================
 
-In lesson 3 you wrote a sequence from the operators that ship with blochsim.
+In lessons 2 and 3 you wrote sequences from the operators that ship with blochsim.
 In this lesson you write two operators of your own: a T2 preparation, and a
 readout that records two samples in one repetition. An operator is a Python
 function that returns events, and ``@`` composes operators into one. No kernel
@@ -16,7 +16,7 @@ changes, and the new operators work in any simulator.
 - Write a readout that takes two samples per repetition.
 - Check an operator against a closed form or a shipped sequence.
 
-Previous: :doc:`04-description-based-simulation`.
+Previous: :doc:`06-description-based-simulation`.
 """
 
 # %%
@@ -48,10 +48,10 @@ warnings.filterwarnings("ignore")
 # Each of those steps is an operator that ships with blochsim, so ``@`` is all
 # you write. The refocusing pulse is requested without crushers
 # (``crushed=False``): this refocusing must form an echo, and the crusher pair
-# that :func:`~blochsim.Refocusing` adds by default would spoil it.
+# that :func:`~blochsim.sequence.Refocusing` adds by default would spoil it.
 import torch
 
-from blochsim import Delay, Excitation, Refocusing, Spoil
+from blochsim.sequence import Delay, Excitation, Refocusing, Spoil
 
 
 def t2_preparation(echo_time_s, *, spoil_s=2e-3):
@@ -74,28 +74,34 @@ def t2_preparation(echo_time_s, *, spoil_s=2e-3):
 #
 # An operator goes into a layout like any other. The preparation leaves the
 # weighted magnetization along z, and the fast spin echo that follows excites
-# it as it would any other longitudinal magnetization. The handlers are the
-# defaults, so the layout only uses ``self.operators`` for the pulses and the
-# readout of the train:
+# it as it would any other longitudinal magnetization. The class is the fast
+# spin echo of lesson 3, with the preparation played first and the train
+# placed after it:
 from blochsim import Simulator
+from blochsim.sequence import REFOCUSED_OPERATORS
+
+SPOIL_S = 2e-3
 
 
 class T2PreparedFSE(Simulator):
+    properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
+    operators = REFOCUSED_OPERATORS
     states = 8
 
     def layout(self, *, TE_prep, ESP, ETL):
-        half = Delay(0.5 * ESP * 1e-3)
+        prep_s = TE_prep * 1e-3
+        start_s = prep_s + SPOIL_S
+        spacing_s = ESP * 1e-3
         parts = [
-            t2_preparation(TE_prep * 1e-3),
-            self.operators.excitation(0.5 * torch.pi, 0.5 * torch.pi),
+            t2_preparation(prep_s, spoil_s=SPOIL_S),
+            (start_s, self.operators.excitation(0.5 * torch.pi, 0.5 * torch.pi)),
         ]
-        for _ in range(ETL):
-            parts += [
-                half,
-                self.operators.refocusing(torch.pi, 0.5 * torch.pi),
-                half,
-                self.operators.readout(0.5 * torch.pi),
-            ]
+        for index in range(ETL):
+            echo_s = start_s + (index + 1) * spacing_s
+            parts.append(
+                (echo_s - 0.5 * spacing_s, self.operators.refocusing(torch.pi))
+            )
+            parts.append((echo_s, self.operators.readout()))
         return parts
 
 
@@ -145,8 +151,8 @@ plt.show()
 # follows, and more of it does so after the longer preparations, which leave
 # less behind.
 #
-# Readout
-# -------
+# AdcSample
+# ---------
 #
 # The shipped readouts differ in what they play around the sample. In an
 # unbalanced steady-state train each repetition winds every configuration order
@@ -155,27 +161,36 @@ plt.show()
 # next pulse will refocus the previous excitation: an echo, and far more
 # strongly T2-weighted.
 #
-# blochsim ships these as :func:`~blochsim.SSFPFidReadout` and
-# :func:`~blochsim.SSFPEchoReadout`. Recording both in one repetition is a
+# blochsim ships these as :func:`~blochsim.sequence.FISPSample` and
+# :func:`~blochsim.sequence.PSIFSample`. Recording both in one repetition is a
 # double-echo steady state (DESS), and you write it by putting the winding
 # between two samples:
-from blochsim import Dephase, Readout
+from blochsim.sequence import DephasingGradient, AdcSample
 
 
 def dess_readout(phase_rad=0.0, *, duration_s=0.0):
     """Two samples, with the winding between them, then a wait."""
-    return Readout(phase_rad) @ Dephase() @ Readout(phase_rad) @ Delay(duration_s)
+    return (
+        AdcSample(phase_rad)
+        @ DephasingGradient()
+        @ AdcSample(phase_rad)
+        @ Delay(duration_s)
+    )
 
 
 # %%
-# Use it as the readout handler of a steady-state sequence. The sequence is one
-# excitation and one readout per repetition, with the repetition time as the
-# readout's wait:
+# A handler named as a class attribute replaces the preset's operator for that
+# kind of event, so the new readout is one line on top of
+# ``UNBALANCED_OPERATORS``. The sequence is one excitation and one readout per
+# repetition, with the repetition time as the readout's wait:
+from blochsim.sequence import UNBALANCED_OPERATORS
+
 FLIP, TR, REPETITIONS = 30.0, 20.0, 64
 
 
 class DESS(Simulator):
-    excitation = Excitation
+    properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
+    operators = UNBALANCED_OPERATORS
     readout = dess_readout
     states = 24
 
@@ -189,17 +204,17 @@ class DESS(Simulator):
 # %%
 # Check it against the shipped readouts. The first sample has to be what an
 # FID train records and the second what an echo train records, since those are
-# the same two samples taken one at a time. Changing the readout handler is all
-# that separates the three simulators:
-from blochsim import SSFPEchoReadout, SSFPFidReadout
+# the same two samples taken one at a time. The readout handler is all that
+# separates the three simulators:
+from blochsim.sequence import FISPSample, PSIFSample
 
 
 class SSFPFid(DESS):
-    readout = SSFPFidReadout
+    readout = FISPSample
 
 
 class SSFPEcho(DESS):
-    readout = SSFPEchoReadout
+    readout = PSIFSample
 
 
 def played(sequence, T1=1000.0):
@@ -209,12 +224,8 @@ def played(sequence, T1=1000.0):
 
 both = played(DESS)
 fid, echo = both[..., 0::2], both[..., 1::2]
-print(
-    f"first sample against SSFPFidReadout:   {(fid - played(SSFPFid)).abs().max():.1e}"
-)
-print(
-    f"second sample against SSFPEchoReadout: {(echo - played(SSFPEcho)).abs().max():.1e}"
-)
+print(f"first sample against FISPSample:   {(fid - played(SSFPFid)).abs().max():.1e}")
+print(f"second sample against PSIFSample: {(echo - played(SSFPEcho)).abs().max():.1e}")
 
 # %%
 # Both samples agree exactly with the corresponding single-sample sequences.
@@ -277,4 +288,4 @@ print(f"at T2 = 40 ms the ratio moves {spread:.2f} over a 3.3x range in T1")
 #    train that follows it against exp(-TE/T2). A DESS readout: sample, dephase,
 #    sample, wait. Use it as the readout handler of a steady-state Simulator
 #    (30 degrees, TR 20 ms) and check its two samples against the shipped
-#    SSFPFidReadout and SSFPEchoReadout.
+#    FISPSample and PSIFSample.

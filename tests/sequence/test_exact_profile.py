@@ -2,7 +2,7 @@
 
 A slice profile is a Bloch response, so it is worked out from the RF definition
 the description already carries rather than named by the caller.
-:func:`exact_slice_profile` says only where across the slice to sample it.
+:func:`integrate_slice_profile` says only where across the slice to sample it.
 
 The anchor is a pulse with no gradient across it, whose rotation is the same
 everywhere along the slice and must therefore reproduce a simulation that
@@ -15,14 +15,8 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim import (
-    rf_definition,
-)
-from blochsim.sequence import (
-    EpgEngine,
-    exact_slice_profile,
-    fse_description,
-)
+from blochsim.sequence import EpgEngine, integrate_slice_profile, rf_definition
+from blochsim.sequence._builders import fse_description
 from blochsim.sequence._description import RfDefinition
 from blochsim.sequence._simulation import TissueProperties
 
@@ -91,7 +85,7 @@ def test_a_pulse_with_no_gradient_across_it_is_no_profile_at_all() -> None:
     """The anchor: same rotation everywhere, so the mean over it is itself."""
     description = _describe()
     plain = _signal(description)
-    exact = _signal(description, exact_slice_profile(5))
+    exact = _signal(description, integrate_slice_profile(5))
 
     assert exact.shape == plain.shape
     assert (exact - plain).abs().max() < 1e-5 * plain.abs().max()
@@ -101,7 +95,7 @@ def test_the_slice_shows_up_when_the_pulse_selects_one() -> None:
     """A real sinc under its gradient is not the pulse at the slice centre."""
     description = _describe(definition=_sinc(4.0e3))
     centre = _signal(description)
-    exact = _signal(description, exact_slice_profile(15))
+    exact = _signal(description, integrate_slice_profile(15))
 
     assert (exact - centre).abs().max() > 0.05 * centre.abs().max()
 
@@ -109,7 +103,7 @@ def test_the_slice_shows_up_when_the_pulse_selects_one() -> None:
 def test_the_gradients_reach_the_flip_angles_through_the_table() -> None:
     flip = torch.deg2rad(torch.full((ECHOES,), 150.0)).requires_grad_(True)
     description = _describe(flip=flip, definition=_sinc(4.0e3))
-    signal = _signal(description, exact_slice_profile(5))
+    signal = _signal(description, integrate_slice_profile(5))
     (gradient,) = torch.autograd.grad(signal.abs().square().sum(), flip)
 
     assert torch.isfinite(gradient).all()
@@ -150,7 +144,7 @@ def test_each_pulse_reads_the_table_of_its_own_shape() -> None:
     only_wide = _describe(definition=_sinc(4.0e3))
     only_narrow = _describe(definition=_sinc(1.0e3))
 
-    profile = exact_slice_profile(9)
+    profile = integrate_slice_profile(9)
     both = _signal(mixed, profile)
     wide = _signal(only_wide, profile)
     narrow = _signal(only_narrow, profile)
@@ -164,7 +158,7 @@ def test_two_shapes_that_are_the_same_shape_are_the_one_table_twice() -> None:
     twinned = _two_shapes(_sinc(4.0e3, rf_id=1))
     single = _describe(definition=_sinc(4.0e3))
 
-    profile = exact_slice_profile(9)
+    profile = integrate_slice_profile(9)
     assert (
         _signal(twinned, profile) - _signal(single, profile)
     ).abs().max() < 1e-5 * _signal(single, profile).abs().max()
@@ -179,18 +173,18 @@ def test_a_sequence_with_no_pulse_at_all_is_refused() -> None:
         events=tuple(event for event in description.events if event.type.name != "RF"),
     )
     with pytest.raises(ValueError, match="no pulse to take it from"):
-        _signal(description, exact_slice_profile(5))
+        _signal(description, integrate_slice_profile(5))
 
 
 def test_a_slice_needs_at_least_one_position() -> None:
     with pytest.raises(ValueError, match="at least one position"):
-        exact_slice_profile(0).positions()
+        integrate_slice_profile(0).positions()
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="needs CUDA")
 def test_the_card_reads_each_shape_the_host_reads() -> None:
     mixed = _two_shapes(_sinc(1.0e3, rf_id=1))
-    profile = exact_slice_profile(9)
+    profile = integrate_slice_profile(9)
     tissue = _tissue(b1=torch.tensor([0.8, 1.2]))
     host = _signal(mixed, profile, tissue=tissue)
     card = (
@@ -222,7 +216,7 @@ def test_a_shaped_pulse_is_integrated_without_being_asked() -> None:
 
     assert _wants_a_table(shaped, None)
     assert not _wants_a_table(hard, None)
-    assert _wants_a_table(hard, exact_slice_profile(5))
+    assert _wants_a_table(hard, integrate_slice_profile(5))
 
 
 def test_a_builder_pulse_stays_the_hard_pulse_to_the_bit() -> None:
@@ -261,7 +255,7 @@ def test_a_flip_angle_scaling_is_refused() -> None:
     """A response is not proportional to the pulse driving it, so a tensor of
     scalings is not a slice profile and is not taken for one.
     """
-    with pytest.raises(TypeError, match="exact_slice_profile"):
+    with pytest.raises(TypeError, match="integrate_slice_profile"):
         _signal(_describe(), torch.linspace(0.4, 1.0, 5))
 
     # A count is how the common case is asked for, and it is not refused.
@@ -290,7 +284,7 @@ def test_the_positions_are_counted_by_the_memory_policy() -> None:
     """
     from test_offload import _peak_over_baseline
 
-    from blochsim.sequence import offload
+    from blochsim.sequence._accelerators import offload
 
     voxels, points = 40_000, 5
     budget = 8 << 20
@@ -299,7 +293,7 @@ def test_the_positions_are_counted_by_the_memory_policy() -> None:
         t1_ms=torch.linspace(300.0, 2000.0, voxels),
         t2_ms=torch.linspace(20.0, 200.0, voxels),
     )
-    profile = exact_slice_profile(points)
+    profile = integrate_slice_profile(points)
     expected = _signal(description, profile, tissue=tissue)
     streamed = []
 
@@ -424,9 +418,9 @@ def test_a_slab_thicker_than_the_threshold_is_profiled_as_its_centre() -> None:
     )
     centre = _signal(slab)
 
-    assert (_signal(slab, exact_slice_profile(15)) - centre).abs().max() < 1e-5 * (
+    assert (_signal(slab, integrate_slice_profile(15)) - centre).abs().max() < 1e-5 * (
         centre.abs().max()
     )
-    assert (_signal(slice_, exact_slice_profile(15)) - centre).abs().max() > 0.05 * (
-        centre.abs().max()
-    )
+    assert (
+        _signal(slice_, integrate_slice_profile(15)) - centre
+    ).abs().max() > 0.05 * (centre.abs().max())

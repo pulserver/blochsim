@@ -23,6 +23,12 @@ in the maps, so it needs a starting guess and an outer Gauss-Newton loop. In
 exchange the model can have any number of parameters, where a linear subspace
 would have to span the product of their ranges.
 
+**Learning objectives**
+
+- Wrap a simulator as a signal model with `ModelOperator`.
+- Reconstruct T2 maps from k-space with bartorch's Gauss-Newton solver.
+- Compare the result with gridding followed by a fit.
+
 Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
 :doc:`../01-framework/03-custom-signal-model`.
 """
@@ -248,7 +254,9 @@ grid = torch.linspace(20.0, 400.0, 500)
 mapping = DictionaryMatcher(simulator).fit(T2=grid, M0=1.0, rank=RANK, seed=0)
 
 # sphinx_gallery_start_ignore
-print(f"rank {RANK} of {ECHOES} keeps {mapping.subspace.retained:.6f} of the signal")
+print(
+    f"rank {RANK} of {ECHOES} keeps {mapping.subspace.retained_energy:.6f} of the signal"
+)
 
 
 def clock():

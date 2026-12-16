@@ -11,12 +11,8 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim.sequence import (
-    EpgEngine,
-    TissueProperties,
-    _accelerators,
-    fse_description,
-)
+from blochsim.sequence import EpgEngine, TissueProperties, _accelerators
+from blochsim.sequence._builders import fse_description
 from blochsim.sequence._parameters import (
     FEATURE_BITS,
     Geometry,
@@ -236,7 +232,8 @@ def test_an_inversion_the_tissue_never_declared_is_left_out(monkeypatch) -> None
     """The one term a refocused train cannot exercise: it drives no inversion,
     so the gate is held against a sequence that does.
     """
-    from blochsim.sequence import EpgEngine, mprage_description
+    from blochsim.sequence import EpgEngine
+    from blochsim.sequence._builders import mprage_description
 
     def signal(mask, efficiency):
         monkeypatch.setattr(

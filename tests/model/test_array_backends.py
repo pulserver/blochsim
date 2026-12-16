@@ -129,13 +129,26 @@ def test_a_shared_parameter_is_spread_over_the_events() -> None:
 @pytest.mark.parametrize(
     "call",
     [
-        lambda d: blochsim.spgr_sim(
-            5.0, TE=2.0, TR=10.0, T1=1000.0, T2star=100.0, device=d
+        lambda d: blochsim.simulate(
+            blochsim.simulators.SPGRSimulator(),
+            flip=5.0,
+            TE=2.0,
+            TR=10.0,
+            T1=1000.0,
+            T2star=100.0,
+            device=d,
         ),
-        lambda d: blochsim.bssfp_sim(
-            5.0, TE=2.0, TR=10.0, T1=1000.0, T2=100.0, device=d
+        lambda d: blochsim.simulate(
+            blochsim.simulators.bSSFPSimulator(),
+            flip=5.0,
+            TE=2.0,
+            TR=10.0,
+            T1=1000.0,
+            T2=100.0,
+            device=d,
         ),
-        lambda d: blochsim.mp2rage_sim(
+        lambda d: blochsim.simulate(
+            blochsim.simulators.MP2RAGESimulator(),
             TI=(500.0, 1500.0),
             flip=5.0,
             TRspgr=5.0,
@@ -144,14 +157,33 @@ def test_a_shared_parameter_is_spread_over_the_events() -> None:
             T1=1000.0,
             device=d,
         ),
-        lambda d: blochsim.mrf_sim(FLIP, TR=10.0, T1=1000.0, T2=80.0, device=d),
-        lambda d: blochsim.mprage_sim(
-            TI=500.0, flip=5.0, TRspgr=5.0, nshots=128, T1=1000.0, device=d
+        lambda d: blochsim.simulate(
+            blochsim.simulators.MRFSimulator(),
+            flip=FLIP,
+            TR=10.0,
+            T1=1000.0,
+            T2=80.0,
+            device=d,
         ),
-        lambda d: blochsim.mpnrage_sim(
-            nshots=8, flip=5.0, TR=10.0, T1=1000.0, device=d
+        lambda d: blochsim.simulate(
+            blochsim.simulators.MPRAGESimulator(),
+            TI=500.0,
+            flip=5.0,
+            TRspgr=5.0,
+            nshots=128,
+            T1=1000.0,
+            device=d,
         ),
-        lambda d: blochsim.fse_sim(
+        lambda d: blochsim.simulate(
+            blochsim.simulators.MPnRAGESimulator(),
+            nshots=8,
+            flip=5.0,
+            TR=10.0,
+            T1=1000.0,
+            device=d,
+        ),
+        lambda d: blochsim.simulate(
+            blochsim.simulators.FSESimulator(),
             flip=np.full(4, 120.0, dtype=np.float32),
             ESP=5.0,
             T1=1000.0,

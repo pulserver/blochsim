@@ -18,12 +18,13 @@ import torch
 import blochsim._execution as _policy
 import blochsim.sequence._accelerators as accelerators
 from blochsim._execution import _Offload, chunk_voxels
-from blochsim.sequence import EpgEngine, offload
+from blochsim.sequence import EpgEngine
 from blochsim.sequence._accelerators import (
     _FLOAT_INPUTS,
     _bytes_per_voxel,
     _pack_events,
     _run_packed,
+    offload,
 )
 from blochsim.sequence._builders import fse_description
 from blochsim.sequence._parameters import NO_GEOMETRY, OUTSIDE_THE_SUBSPACE, Geometry
@@ -615,13 +616,13 @@ def test_a_host_resident_first_order_adjoint_follows_the_execution_target():
     """The forward moves to the card under this policy, so the backward has to
     move with it rather than stay behind.
     """
-    from blochsim.sequence import execution
+    from blochsim.sequence import execution_device
 
     voxels = 20_000
     events, prepared, outputs = _volume(voxels)
     wanted = _inside_the_subspace()
     expected = _first_order_adjoint(events, prepared, outputs, voxels, 1, wanted, None)
-    with execution("cuda"):
+    with execution_device("cuda"):
         actual = _first_order_adjoint(
             events, prepared, outputs, voxels, 1, wanted, None
         )

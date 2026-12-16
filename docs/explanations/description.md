@@ -3,77 +3,75 @@
 ```{admonition} TL;DR
 :class: tldr
 
-- A sequence description is one repetition as WAIT, RF and ADC events, timestamped in microseconds, with the RF definitions its pulses name.
-- A Pulseq file and the MRD stream pulserver sends are read into the same {class}`~blochsim.SequenceDescription`.
-- Gradients are not events: the handlers of the simulator a description is given to supply the dephasing.
+- A description is the timeline of RF pulses, ADC windows and waits of one repetition.
+- It comes from a layout, a Pulseq file or a scanner stream, and the same simulator plays all three.
+- Gradients are not read from the file: the simulator's handlers supply the dephasing.
 ```
 
-You can simulate a sequence written elsewhere, from its Pulseq file or from
-the stream a scanner sends during the acquisition, without restating its
-parameters. This page states what such a description gives a simulator. How
-the handlers then play it is on {doc}`signal-model`; the reading rules and the
-wire format are in {doc}`../developer-guide/internals/description`.
+The previous pages built the fast spin echo from a layout. The same sequence
+is usually written elsewhere, in a Pulseq file or by the scanner. A sequence written elsewhere is simulated from its Pulseq file or from the
+stream a scanner sends during the acquisition, without restating its
+parameters. For the signal, a sequence reduces to a timeline of RF pulses, ADC
+windows and waits, each with a timestamp. That timeline is the *description*.
 
-## Capabilities
+## Sequence descriptions
 
-::::{container} capabilities
+A description lists, in time order:
 
-- **Reads one repetition of a Pulseq file, as many blocks as its `TRSize` definition states, one event per block.**
+- **RF events.** Each carries an amplitude in Hz, a phase in rad, a frequency offset in Hz, an RF use (excitation, refocusing, inversion, saturation, preparation or other) and a reference to a shape.
+- **ADC events.** Each carries the samples of one readout, a role and an echo flag.
+- **Waits.** The time between events, during which relaxation, off-resonance and gradients act.
 
-  :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SequenceDescription.from_pulseq`. Tests: *the stream is the blocks the file lists*; *a file without a declared repetition is refused* (`test_pulseq_reader.py`).
-  :::
-- **Reads a sequence held in memory by pypulseq or pypulseqpp as it reads the file that sequence writes.**
+Gradient waveforms are not part of it. A gradient matters to the signal only
+through the dephasing it winds, so the description records timing and the
+handlers decide what each event dephases ({doc}`signal-model`). A Pulseq file
+supplies the events block by block; a scanner stream supplies them as the
+sequence plays. Both yield the same description, so the same handlers play
+either.
 
-  :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SequenceDescription.from_pulseq`. Test: *a sequence in memory reads as the file it writes* (`test_pulseq_reader.py`).
-  :::
-- **Takes the repetition named by `tr_index` or by the file's `TRRef`, and otherwise the first that acquires, provided every repetition plays the same pulses.**
+## Excitation of a fast spin echo
 
-  :::{dropdown} Show code and tests
-  Code: `read_pulseq_description`. Test: *naming a repetition out of range is refused* (`test_pulseq_reader.py`).
-  :::
-- **Stamps an RF event at the isocentre of its pulse, with the flip angle the envelope integrates to on the declared RF raster.**
+The fast spin echo file opens with its excitation. Take it to be a block holding a rectangular RF pulse of amplitude 250 Hz and duration 1 ms,
+tagged as an excitation, followed by a block with an ADC of 64 samples 5 ms later.
+The pulse is an RF event whose flip angle is the amplitude times the integral
+of its envelope:
 
-  :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.rf_definition`. Tests: *the pulse reads back at the angle it was written at* (`test_pulseq_reader.py`); *the dwell need not be the raster* (`test_rf_definition.py`).
-  :::
-- **Makes a pulse played under a slice-select gradient slice selective, with slice positions in units of the excitation's thickness.**
+$$
+\alpha = 2\pi \, |a| \int_0^{\tau} e(t)\,\mathrm{d}t = 2\pi \times 250\ \text{Hz} \times 1\ \text{ms} = \frac{\pi}{2},
+$$
 
-  :::{dropdown} Show code and tests
-  Code: `read_pulseq_description`. Tests: *a pulse under a slice select gradient selects the slice it was designed for*; *a slice selective pulse from a file excites only its slice* (`test_pulseq_reader.py`).
-  :::
-- **Stamps an ADC event at the sample where its readout crosses the k-space centre, found on the gradient trajectory.**
+where $a$ is the event amplitude in Hz, $e(t)$ the envelope, equal to one for a
+rectangle, and $\tau$ the pulse duration. The excitation handler plays a 90°
+pulse. The ADC block is an ADC event, played by the readout handler. The 4 ms
+between the end of the pulse and the readout is a wait, played by the delay
+handler with a duration of 4 ms. Timestamps are stored in microseconds and
+converted to seconds and radians at the handlers.
 
-  :::{dropdown} Show code and tests
-  Code: `read_pulseq_description`. Test: *the echo sits where the trajectory crosses zero* (`test_pulseq_reader.py`).
-  :::
-- **Flags the readouts that pass through $k = 0$, which `record="echo"` keeps.**
+## Descriptions in code
 
-  :::{dropdown} Show code and tests
-  Code: `read_pulseq_description`, `EpgEngine.simulate`. Tests: *only the readout that crosses zero is an echo*; *recording echoes keeps the central readout alone* (`test_pulseq_reader.py`).
-  :::
-- **Decodes the description pulserver sends on an MRD stream, one per file of the sequence chain, in play order.**
+```python
+description = fse.describe(flip=flip, ESP=10.0, TR=3000.0)
+len(description.events), len(description.adc_events)
 
-  :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.read_mrd_description`, {func}`~blochsim.description_from_waveforms`. Tests: *a written stream reads back into the rows it was built from*; *every file of a chain is read in play order*; *a stream whose data arrives first is refused*; *the physiological waveforms ahead of the description are passed over*; *a kept series reads its description from its waveforms*; *a pulse is integrated on the raster its description states* (`test_mrd_reader.py`).
-  :::
-- **Reproduces the spoiled gradient-echo steady state from a description read either way.**
+scanned = FSESimulator.from_pulseq("fse.seq", states=20)
+scanned.simulate(T1=830.0, T2=80.0)
+```
 
-  :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.from_description`. Tests: *the steady state is the spoiled gradient echo closed form* (`test_pulseq_reader.py`); *a described sequence drives the spoiled gradient echo steady state* (`test_mrd_reader.py`).
-  :::
+```text
+(25, 8)
+tensor([0.839, 0.776, 0.717, 0.663, 0.613, 0.567, 0.524, 0.484])
+```
 
-::::
+- {meth}`~blochsim.Simulator.describe` returns the timeline the simulator
+  plays: every RF pulse, wait and ADC window with its timestamp, and the eight
+  ADC windows that become the eight echoes.
+- {meth}`~blochsim.Simulator.from_pulseq` builds the same simulator from a
+  Pulseq file; flip angles, spacing and repetition time come from the file, so
+  only the tissue is passed.
+- The file of the gallery plays its own refocusing train, so its echoes differ
+  from the 180° train above.
 
-## Division of responsibility
-
-- **Gradient moments.** A description holds one crusher moment for the whole sequence, `crusher_dephasing_rad` across `voxel_size_m`, given by the caller; neither file nor stream supplies it.
-- **A slice-select gradient that varies under the pulse**, as in VERSE or ramp sampling: a file's pulse is selected by the gradient at its centre.
-- **Pulses with a time shape of their own**, sampled unevenly in a Pulseq file, which are refused.
-- **A gradient that belongs to no pulse or readout**, such as a preparation's own spoiler, which no handler reinstates.
-
-## Method
+## Pulseq blocks and events
 
 ```{figure} /generated/figures/sequence_description.png
 :width: 100%
@@ -101,8 +99,7 @@ Events name a definition rather than carry a waveform. Rows of the Pulseq RF
 library that differ only in amplitude, phase or frequency, as RF spoiling
 writes them, share one definition. The flip angle is $2\pi$ times the
 magnitude of the event amplitude times the envelope's integral, taken on the
-`RadiofrequencyRasterTime` the description carries. Which rotation the
-kernels perform with the definition is on {doc}`epg`.
+`RadiofrequencyRasterTime` the description carries.
 
 ### Timing
 
@@ -110,7 +107,17 @@ Timestamps count from the start of the repetition read, not of the scan, so a
 description does not depend on where in the file it was taken. The repetition
 lasts the sum of its block durations.
 
-## Examples
+## Wrapping up
 
-- {doc}`../generated/autoexamples/01-framework/04-description-based-simulation`: a description inspected, then simulated from a Pulseq file and through two sets of handlers.
-- {doc}`../generated/autoexamples/01-framework/02-advanced-physics`: a shaped pulse from an RF definition, integrated across the slice.
+The simulator now returns the echoes of the scan that actually ran. Echoes alone do not give $T_2$, nor say which refocusing angles would measure it best: both need to know how the echoes change when $T_2$ or the angles change ({doc}`derivatives`).
+
+```{note}
+API: {meth}`~blochsim.Simulator.from_pulseq`, {meth}`~blochsim.Simulator.from_description`.
+```
+
+```{tip}
+Gallery:
+
+- {doc}`../generated/autoexamples/01-framework/06-description-based-simulation`: a description inspected, then simulated from a Pulseq file and through two sets of handlers.
+- {doc}`../generated/autoexamples/01-framework/05-advanced-physics`: a shaped pulse from an RF definition, integrated across the slice.
+```

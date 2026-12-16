@@ -35,7 +35,7 @@ class Estimator(torch.nn.Module):
     """Base class of the mapping methods.
 
     :meth:`fit` names the unknowns and draws the training set from
-    :attr:`acquisition`; :meth:`map` returns one named map per unknown. A new
+    ``acquisition``; :meth:`map` returns one named map per unknown. A new
     method subclasses this and implements ``_fit_arrays`` and
     ``_estimate_arrays``, which see signals and parameters as matrices.
 
@@ -111,7 +111,7 @@ class Estimator(torch.nn.Module):
     ) -> Any:
         """Fit the estimator over a sampling of the tissue it will meet.
 
-        Training signals are simulated from :attr:`acquisition` unless
+        Training signals are simulated from ``acquisition`` unless
         ``signals`` is given.
 
         Parameters
@@ -141,9 +141,7 @@ class Estimator(torch.nn.Module):
         chunk : int, default=4096
             Samples simulated at a time.
         signals : torch.Tensor, default=None
-            Training signals ``(samples, contrasts)``, used instead of
-            simulating. :meth:`map` then returns a tensor unless names were
-            given.
+            Training signals ``(samples, contrasts)`` used instead of simulating.
         parameters : torch.Tensor, default=None
             Unknowns ``(samples, unknowns)`` accompanying ``signals``.
         **ranges
@@ -340,10 +338,8 @@ class Estimator(torch.nn.Module):
             Also return the uncertainty of each map; see
             :meth:`uncertainty_of`.
         execution : {"auto", "cpu"}, torch.device or sequence of device, default=None
-            Where the per-voxel work runs. ``"auto"``, which ``None`` stands
-            for, runs a small volume where ``volume`` is and cuts a larger one
-            into chunks of voxels spread over every CUDA device; the maps come
-            back where ``volume`` is.
+            Where the per-voxel work runs. ``"auto"`` (``None``) splits large volumes
+            over every CUDA device; maps come back where ``volume`` is.
 
         Returns
         -------
@@ -363,7 +359,7 @@ class Estimator(torch.nn.Module):
             If a measured map is missing or has the wrong voxel count.
         """
         if execution is not None:
-            with _execution.execution(execution):
+            with _execution.execution_device(execution):
                 return self.map(volume, known, uncertainty=uncertainty)
         if not self._unknown:
             values = self._estimate_arrays(volume, known)

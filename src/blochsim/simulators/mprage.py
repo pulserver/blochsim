@@ -10,9 +10,8 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import SPOILED, Simulator, SpinPhysics
-from ..sequence import AdcRole
-from ..sequence._array import as_torch, matched
+from .._model import Simulator
+from ..sequence import SPOILED_OPERATORS, AdcRole
 
 
 class MPRAGESimulator(Simulator):
@@ -31,9 +30,8 @@ class MPRAGESimulator(Simulator):
     TRspgr : float or array-like
         Repetition time of one readout, in ms.
     nshots : int or array-like
-        Readouts in the block. A scalar is the total, sampled shot included, split
-        evenly around it; ``(before, after)`` gives the readouts before and after
-        the sampled shot, so the block holds ``before + after + 1``.
+        Readouts in the block: a total split evenly around the sampled shot, or
+        ``(before, after)``, giving ``before + after + 1``.
     phases : float or array-like, default=0.0
         Excitation phases, in degrees; scalar or one per shot.
     states : int, default=1
@@ -41,8 +39,8 @@ class MPRAGESimulator(Simulator):
     record : {"all", "acquired"}, default="acquired"
         Samples recorded: only the sampled shot.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1 : float or array-like
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0
@@ -61,17 +59,15 @@ class MPRAGESimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": "t1_ms",
-            "M0": "m0",
-            "inv_efficiency": "inversion_efficiency",
-        },
-        # The train samples at the pulse and spoils after it, so no transverse
-        # magnetization survives an interval and no T2 is asked for.
-        fixed={"t2_ms": 100.0},
-        operators=SPOILED,
-    )
+    properties = {
+        "T1": "t1_ms",
+        "M0": "m0",
+        "inv_efficiency": "inversion_efficiency",
+    }
+    # The train samples at the pulse and spoils after it, so no transverse
+    # magnetization survives an interval and no T2 is asked for.
+    fixed = {"t2_ms": 100.0}
+    operators = SPOILED_OPERATORS
     states = 1
     record = "acquired"
     receiver = 1j
@@ -95,13 +91,13 @@ class MPRAGESimulator(Simulator):
         """
         before, after = _shots_either_side(nshots)
         shots = before + after + 1
-        angles = torch.deg2rad(torch.atleast_1d(as_torch(flip)))
+        angles = torch.deg2rad(torch.atleast_1d(torch.as_tensor(flip)))
         if angles.numel() == 1:
             angles = angles.expand(shots)
         elif angles.numel() != shots:
             raise ValueError("flip must be scalar or contain one value per shot")
-        turns = torch.deg2rad(matched(phases, angles))
-        readout_s = matched(TRspgr, angles) * 1e-3
+        turns = torch.deg2rad(self.per_event(phases, angles))
+        readout_s = self.per_event(TRspgr, angles) * 1e-3
         inversion_s = TI * 1e-3
         if bool(inversion_s < readout_s[:before].sum()):
             raise ValueError("TI must not precede the first MPRAGE excitation")
@@ -134,7 +130,7 @@ class MPRAGESimulator(Simulator):
 
 def _shots_either_side(nshots: int | npt.ArrayLike) -> tuple[int, int]:
     """Split the readouts into those before and after the sampled one."""
-    counts = as_torch(nshots).flatten()
+    counts = torch.as_tensor(nshots).flatten()
     if counts.numel() == 1:
         total = int(counts.item())
         if total < 1:

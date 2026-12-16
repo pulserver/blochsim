@@ -7,7 +7,11 @@
 {class}`Simulator` is the base class of a pulse sequence protocol and the only
 model interface that estimators, reconstruction and sequence design consume.
 
-A subclass binds a handler to each kind of event it plays and implements
+A subclass states its tissue properties (`properties`), the values it holds
+fixed (`fixed`) and an operator preset (`operators`, one of
+`SPOILED_OPERATORS`, `UNBALANCED_OPERATORS`,
+`BALANCED_OPERATORS`, `REFOCUSED_OPERATORS`) as
+class attributes, binds a handler to each kind of event it plays otherwise, and implements
 {meth}`~Simulator.layout`, which returns the operators of one repetition in
 playing order. A protocol with a closed form implements
 {meth}`~Simulator.evaluate` instead. The same operators interpret a description
@@ -21,7 +25,7 @@ copy, and a call overrides both. See {doc}`../explanations/signal-model`.
 class SSFPMRF(Simulator):
     excitation = Excitation
     inversion = Inversion
-    readout = SSFPFidReadout
+    readout = FISPSample
     states = 10
 
     def layout(self, *, flip, TR, TI=0.0):
@@ -51,11 +55,12 @@ class JointRelaxometry(Simulator):
 | Object | Description |
 | --- | --- |
 | {obj}`~blochsim.Simulator` | Base class of a pulse sequence protocol and its signal model. |
+| {obj}`~blochsim.simulate` | Return a simulator's signal, and its Jacobian when ``diff`` is given. |
 
 ## Handlers
 
 A class attribute named after a kind of event binds the operator that plays
-it. A handler is a built-in operator from {doc}`sequence` or a function
+it, overriding the preset's. A handler is a built-in operator from {doc}`sequence` or a function
 composing them with `@`.
 
 | Attribute | Event | Default |
@@ -66,7 +71,7 @@ composing them with `@`.
 | `saturation` | RF, use *saturation* | `Saturation` |
 | `preparation` | RF, use *preparation* | `Excitation` |
 | `other` | RF, use *other* | `Excitation` |
-| `readout` | ADC, with the gradients after it | `Readout` |
+| `readout` | ADC, with the gradients after it | `AdcSample` |
 | `delay` | wait, with or without a gradient | `Delay` |
 
 ## Model operator
@@ -84,7 +89,7 @@ See {doc}`../explanations/model-based-reconstruction`.
 
 ## Temporal basis
 
-{attr}`Subspace.modes` gives the basis in the layout a subspace operator reads.
+{attr}`Subspace.basis_transposed` gives the basis in the layout a subspace operator reads.
 The same basis serves the estimators on {doc}`estimators`.
 
 | Object | Description |
@@ -93,10 +98,10 @@ The same basis serves the estimators on {doc}`estimators`.
 
 ## GPU kernels
 
-{func}`cuda_available` says whether a call large enough to repay a launch runs
-on the CUDA devices torch sees: it does only where the GPU kernels for torch's
-CUDA major version are installed (`blochsim[cu11]`, `blochsim[cu12]` or `blochsim[cu13]`), and
-stays on the host otherwise. See {doc}`../explanations/execution`.
+{func}`cuda_available` reports whether simulations run on a CUDA device. They
+do when the GPU kernels for torch's CUDA major version are installed
+(`blochsim[cu11]`, `blochsim[cu12]` or `blochsim[cu13]`) and run on the host
+otherwise. See {doc}`../explanations/execution`.
 
 | Object | Description |
 | --- | --- |

@@ -289,10 +289,8 @@ def prescribed_flips(
         The change of ``first_flip`` along each direction, in degrees, shape
         ``(directions, ...)``; none by default. Needs ``signal_tangents``.
     maximum_flip : float or array-like, default=None
-        Largest flip angle a solved pulse may take, in degrees, in (0, 180],
-        one per train; 180 by default. A pulse held at it does not move with
-        the prescription, so its derivative is zero. ``first_flip`` is not
-        bounded by it.
+        Largest solved flip angle, in degrees in (0, 180], one per train; 180 by
+        default. Not applied to ``first_flip``.
 
     Returns
     -------
@@ -430,9 +428,8 @@ def effective_te(
     threads : int, default=0
         Threads to spread the trains over; 0 sizes the pool to the batch.
     flip_tangents : array-like, default=None
-        Directions to differentiate along, in degrees, shape
-        ``(directions, ..., echoes)``: each a change of ``flip``. Asks for the
-        exact derivatives as well.
+        Directions ``(directions, ..., echoes)`` in degrees along which to return
+        exact derivatives.
 
     Returns
     -------

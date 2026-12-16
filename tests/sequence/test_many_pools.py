@@ -19,7 +19,7 @@ import pytest
 import torch
 from torch.autograd import forward_ad
 
-from blochsim.sequence import EpgEngine, TissueProperties, _pools, fse_description
+from blochsim.sequence import EpgEngine, TissueProperties, _pools
 from blochsim.sequence._accelerators import (
     _EXCITATION,
     _INVERSION,
@@ -31,6 +31,7 @@ from blochsim.sequence._accelerators import (
     NO_GEOMETRY,
     _NativeEpg,
 )
+from blochsim.sequence._builders import fse_description
 from blochsim.sequence._lineshape import lineshape_table
 from blochsim.sequence._parameters import POOL_NAMES, Geometry
 from blochsim.sequence._transition import DynamicPairs

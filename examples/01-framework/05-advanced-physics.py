@@ -1,9 +1,9 @@
 """
 ===================
-2. Advanced physics
+5. Advanced physics
 ===================
 
-In lesson 1 a tissue was T1 and T2. A voxel has more properties than that, and
+In lessons 1 to 4 a tissue was T1 and T2. A voxel has more properties than that, and
 each one adds a term to the physics. In this lesson you add them to a
 fingerprinting train one at a time: the transmit field and the array that
 produces it, the shaped pulse of a real slice selection, a second exchanging
@@ -18,8 +18,9 @@ flow.
 - Add an exchanging pool and a bound pool to a voxel.
 - Know that a property held at its neutral value costs nothing.
 
-Previous: :doc:`01-first-simulation`. Next: :doc:`03-custom-signal-model`,
-where you write a sequence of your own.
+Previous: :doc:`04-closed-form-signal-model`. Next:
+:doc:`06-description-based-simulation`, where the events come from a Pulseq
+file or a scanner.
 """
 
 # %%
@@ -96,7 +97,7 @@ plt.show()
 #
 # On a parallel-transmit system the field in a voxel is the complex sum of what
 # the channels put there. ``B1`` and ``B1phase`` then have one row per channel,
-# and a :class:`~blochsim.ShimDefinition` gives the amplitude and phase each
+# and a :class:`~blochsim.sequence.ShimDefinition` gives the amplitude and phase each
 # channel is driven at.
 #
 # Take four channels whose sensitivities are a quarter turn apart in phase.
@@ -105,7 +106,7 @@ plt.show()
 import math
 
 import blochsim
-from blochsim import ShimDefinition
+from blochsim.sequence import ShimDefinition
 from blochsim.simulators import FSESimulator
 
 CHANNELS, VOXELS = 4, 3
@@ -185,7 +186,7 @@ print(
 # MRD sequence description. The one used here is an SLR 90-degree pulse, 2 ms
 # long, for a 5 mm slice, saved beside this file:
 waveform = np.load(DATA / "slr90.npz")
-excitation = blochsim.rf_definition(
+excitation = blochsim.sequence.rf_definition(
     waveform["samples"],
     dwell_s=float(waveform["dwell_s"]),
     bandwidth_hz=float(waveform["bandwidth_hz"]),
@@ -195,24 +196,22 @@ excitation = blochsim.rf_definition(
 # Give it to a simulator as ``pulse``. ``across_slice`` is the number of
 # positions through the slice the pulse is integrated at. Without it the pulse
 # is evaluated at the slice centre only, which reproduces the hard-pulse answer:
-REFOCUSED = dict(ESP=5.0, TR=3000.0, T1=830.0, T2=80.0, states=48)
+PROTOCOL = dict(ESP=5.0, TR=3000.0, T1=830.0, T2=80.0, states=48)
 angles = torch.full((48,), 150.0)
 
-hard = FSESimulator(**REFOCUSED).simulate(flip=angles)
-centre = FSESimulator(**REFOCUSED, pulse=excitation).simulate(flip=angles)
-across = FSESimulator(**REFOCUSED, pulse=excitation, across_slice=21).simulate(
+hard = FSESimulator(**PROTOCOL).simulate(flip=angles)
+centre = FSESimulator(**PROTOCOL, pulse=excitation).simulate(flip=angles)
+across = FSESimulator(**PROTOCOL, pulse=excitation, across_slice=21).simulate(
     flip=angles
 )
 
 # sphinx_gallery_start_ignore
-from blochsim.sequence._transition import transition_table  # noqa: E402
-
 positions = torch.linspace(-1.0, 1.0, 121, dtype=torch.float64)
-table = transition_table(excitation, positions, bins=64, rf_raster_time_s=1e-6)
-_a, b = table.at(
-    torch.arange(positions.numel()),
-    torch.full((positions.numel(),), 0.5 * math.pi, dtype=torch.float64),
-)
+samples = torch.as_tensor(waveform["samples"], dtype=torch.complex128)
+dwell_s = float(waveform["dwell_s"])
+drive = 0.5 * math.pi * samples / samples.sum()  # 90 degrees on resonance
+offset_hz = positions * float(waveform["bandwidth_hz"])
+_a, b = blochsim.sequence.compose_spinor(drive, -2 * math.pi * offset_hz * dwell_s)
 turned_deg = torch.rad2deg(2.0 * torch.arcsin(b.abs().clamp(max=1.0)))
 
 fig, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 0.38 * PAGE_WIDTH))
@@ -259,8 +258,8 @@ print(
 # Five properties describe an exchanging free pool and three a bound pool. The
 # values below are the white matter model of Malik et al. (Magn. Reson. Med.
 # 2018), on a spoiled gradient echo train driven to steady state. Changing the
-# readout of a simulator is a one-line subclass:
-from blochsim import SPGRReadout
+# preset of a simulator (lesson 2) is a one-line subclass:
+from blochsim.sequence import SPOILED_OPERATORS
 
 REPETITIONS, SPOILING_STEP = 200, 117.0
 index = np.arange(REPETITIONS)
@@ -270,7 +269,7 @@ BOUND = dict(bound_exchange=4.3, bound_T1=779.0)
 
 
 class SpoiledMRF(MRFSimulator):
-    readout = SPGRReadout
+    operators = SPOILED_OPERATORS
 
 
 spoiled = SpoiledMRF(
@@ -348,12 +347,12 @@ print(f"both pools together   {float(abs(np.asarray(three_pool).reshape(-1)[-1])
 # between events, and whether that reaches the signal depends on the sequence.
 # A train that dephases by a whole configuration order every repetition
 # separates the orders and is insensitive to it. A balanced train shows bands.
-# Only the readout changes below:
-from blochsim import bSSFPReadout
+# Only the preset changes below:
+from blochsim.sequence import BALANCED_OPERATORS
 
 
 class BalancedMRF(MRFSimulator):
-    readout = bSSFPReadout
+    operators = BALANCED_OPERATORS
 
 
 offsets_hz = torch.linspace(-150.0, 150.0, 121)

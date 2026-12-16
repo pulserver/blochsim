@@ -4,87 +4,105 @@ from __future__ import annotations
 
 __all__ = [
     "SequenceDescription",
+    "SequenceEvent",
     "ShimDefinition",
-    "description_from_waveforms",
+    "RfDefinition",
+    "TissueProperties",
+    "SimulationResult",
+    "AdcRole",
+    "EventAction",
+    "EventType",
+    "RfMode",
+    "RfShape",
+    "RfUse",
     "read_mrd_description",
-    "FSEReadout",
-    "Operator",
-    "bSSFPReadout",
-    "Delay",
-    "Dephase",
-    "Excitation",
     "rf_definition",
-    "compose_spinor",
+    "ideal_rf_definition",
+    "SequenceModule",
+    "Delay",
+    "DephasingGradient",
+    "Excitation",
     "Inversion",
-    "Readout",
+    "AdcSample",
     "Refocusing",
     "SampledPulse",
     "Saturation",
-    "SPGRReadout",
     "Spoil",
-    "SSFPEchoReadout",
-    "SSFPFidReadout",
+    "FSESample",
+    "SPGRSample",
+    "PSIFSample",
+    "FISPSample",
+    "bSSFPSample",
+    "BALANCED_OPERATORS",
+    "REFOCUSED_OPERATORS",
+    "SPOILED_OPERATORS",
+    "UNBALANCED_OPERATORS",
+    "arrange_operators",
+    "combine_operators",
+    "operator",
+    "operator_names",
+    "register_operator",
+    "compose_spinor",
+    "ExactSliceProfile",
+    "integrate_slice_profile",
+    "EpgEngine",
+    "pack_description",
+    "simulate_subspace",
+    "execution_device",
 ]
 
-from ._accelerators import (  # noqa: F401
-    distribute,
-    execution,
-    offload,
-    pack_description,
-)
-from ._builders import (
-    fse_description,  # noqa: F401
-    mpnrage_description,  # noqa: F401
-    mprage_description,  # noqa: F401
-    mrf_description,  # noqa: F401
-    spgr_description,  # noqa: F401
-)
+from ._accelerators import execution_device, pack_description
 from ._description import (
-    AdcRole,  # noqa: F401
-    EventAction,  # noqa: F401
-    EventType,  # noqa: F401
-    RfDefinition,  # noqa: F401
-    RfMode,  # noqa: F401
-    RfShape,  # noqa: F401
-    RfUse,  # noqa: F401
+    AdcRole,
+    EventAction,
+    EventType,
+    RfDefinition,
+    RfMode,
+    RfShape,
+    RfUse,
     SequenceDescription,
-    SequenceEvent,  # noqa: F401
+    SequenceEvent,
     ShimDefinition,
-    decompress_shape,  # noqa: F401
-    ideal_rf_definition,  # noqa: F401
+    ideal_rf_definition,
     rf_definition,
 )
-from ._mrd import description_from_waveforms, read_mrd_description
+from ._event_operators import (
+    BALANCED_OPERATORS,
+    REFOCUSED_OPERATORS,
+    SPOILED_OPERATORS,
+    UNBALANCED_OPERATORS,
+)
+from ._mrd import read_mrd_description
 from ._operators import (
+    AdcSample,
     Delay,
-    Dephase,
+    DephasingGradient,
     Excitation,
-    FSEReadout,
+    FISPSample,
+    FSESample,
     Inversion,
-    Operator,
-    Readout,
+    PSIFSample,
     Refocusing,
     SampledPulse,
     Saturation,
-    SPGRReadout,
+    SequenceModule,
+    SPGRSample,
     Spoil,
-    SSFPEchoReadout,
-    SSFPFidReadout,
-    bSSFPReadout,
-    compose,  # noqa: F401
-    module,  # noqa: F401
-    operator,  # noqa: F401
-    operator_names,  # noqa: F401
-    register_operator,  # noqa: F401
+    arrange_operators,
+    bSSFPSample,
+    combine_operators,
+    operator,
+    operator_names,
+    register_operator,
 )
 from ._simulation import (
-    EpgEngine,  # noqa: F401
-    SimulationResult,  # noqa: F401
-    TissueProperties,  # noqa: F401
-    simulate_subspace,  # noqa: F401
+    EpgEngine,
+    SimulationResult,
+    TissueProperties,
+    simulate_subspace,
 )
 from ._transition import (
-    ExactSliceProfile,  # noqa: F401
+    ExactSliceProfile,
     compose_spinor,
-    exact_slice_profile,  # noqa: F401
+    integrate_slice_profile,
 )

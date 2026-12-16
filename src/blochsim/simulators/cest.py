@@ -10,10 +10,8 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator, SpinPhysics
-from ..sequence import Delay, Excitation, Readout, SampledPulse, Spoil
-from ..sequence._array import arrays, as_torch
-from ._contrast import across_contrasts
+from .._model import Simulator
+from ..sequence import AdcSample, Delay, Excitation, SampledPulse, Spoil
 from ._pulses import sample_count
 from .gradient_echo import GAMMA_BAR_HZ_PER_T
 
@@ -36,13 +34,12 @@ class LorentzianSimulator(Simulator):
         Number of Lorentzian lines; at least 1.
     offsets : array-like
         Saturation offsets from water, in the unit of the pool widths and shifts
-        (conventionally ppm). Passed by keyword, as for any
-        :class:`~blochsim.Simulator`.
+        (conventionally ppm). Passed by keyword.
     **values
         Properties or protocol arguments to fix.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     M0 : float or array-like, default=1.0
         Water signal off saturation.
     pool1_amplitude, pool2_amplitude, ... : float or array-like
@@ -96,7 +93,7 @@ class LorentzianSimulator(Simulator):
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the closed-form signal."""
-        return self._signal(properties, **arrays(self.played(**sequence)))
+        return self._signal(properties, **self.tensors(**self.played(**sequence)))
 
     def _signal(
         self,
@@ -105,7 +102,7 @@ class LorentzianSimulator(Simulator):
         offsets: npt.ArrayLike,
     ) -> torch.Tensor:
         """Return the saturated water signal at each offset."""
-        held = across_contrasts(properties, offsets)
+        held = self.with_contrast_axis(properties, offsets)
         remaining = 1.0
         for index in range(1, self.pools + 1):
             amplitude = held[f"pool{index}_amplitude"]
@@ -148,8 +145,8 @@ class CESTSimulator(Simulator):
         Configuration states kept; the rotating-frame pulses and spoiled delay
         leave nothing above order zero.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2 : float or array-like
         Relaxation times of the free water, in ms.
     M0 : float or array-like, default=1.0
@@ -159,9 +156,8 @@ class CESTSimulator(Simulator):
     B0 : float or array-like, default=0.0
         Off-resonance, in Hz.
     poolB_fraction, poolB_exchange, poolB_T1, poolB_T2, poolB_shift : float or array-like
-        An exchanging pool: fraction of ``M0``, exchange rate in Hz, T1 and T2 in
-        ms, chemical shift from the free water in Hz. Further pools take
-        ``poolC_*`` to ``poolE_*``.
+        Exchanging pool: fraction of ``M0``, exchange rate (Hz), T1 and T2 (ms),
+        shift from water (Hz). Further pools take ``poolC_*`` to ``poolE_*``.
 
     Notes
     -----
@@ -191,15 +187,13 @@ class CESTSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": "t1_ms",
-            "T2": "t2_ms",
-            "M0": "m0",
-            "B1": "b1",
-            "B0": "b0_hz",
-        },
-    )
+    properties = {
+        "T1": "t1_ms",
+        "T2": "t2_ms",
+        "M0": "m0",
+        "B1": "b1",
+        "B0": "b0_hz",
+    }
     # The pulses are played in the rotating frame and the delay before the
     # read spoils, so no order but zero ever holds anything.
     states = 1
@@ -225,13 +219,13 @@ class CESTSimulator(Simulator):
         """
         dwell_s = 1e-3 * dwell
         count = sample_count(1e-3 * pulse_duration, dwell_s)
-        nutation = 2 * torch.pi * GAMMA_BAR_HZ_PER_T * 1e-6 * as_torch(B1sat)
+        nutation = 2 * torch.pi * GAMMA_BAR_HZ_PER_T * 1e-6 * torch.as_tensor(B1sat)
         waveform = nutation * torch.ones(count, dtype=torch.float64)
         offset_hz = (
             GAMMA_BAR_HZ_PER_T
             * 1e-6
             * field_strength
-            * torch.atleast_1d(as_torch(offsets)).to(torch.float64)
+            * torch.atleast_1d(torch.as_tensor(offsets)).to(torch.float64)
         )
         parts: list = []
         pulse_s = count * dwell_s
@@ -243,7 +237,12 @@ class CESTSimulator(Simulator):
             )
             if pulse < npulses - 1 and interpulse_delay > 0:
                 parts.append(Delay(1e-3 * interpulse_delay))
-        parts += [Spoil(), Delay(1e-3 * recovery), Excitation(torch.pi / 2), Readout()]
+        parts += [
+            Spoil(),
+            Delay(1e-3 * recovery),
+            Excitation(torch.pi / 2),
+            AdcSample(),
+        ]
         return parts
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:

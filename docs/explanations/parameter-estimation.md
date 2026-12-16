@@ -3,69 +3,93 @@
 ```{admonition} TL;DR
 :class: tldr
 
-- An estimator is fitted from the simulator of the acquisition it inverts, and returns one named map per unknown.
-- Dictionary matching and lookup tables search simulated signals; PERK regresses on a prior; a per-voxel fit of the model itself is bartorch's `apps.mobafit`.
-- A grid grows with the product of the parameter ranges; a fit grows by one Jacobian column per parameter.
+- Estimation inverts the signal model: from echo images to $T_2$, $B_1$ and $M_0$ maps.
+- Dictionary matching, lookup tables and PERK trade grid size, speed and uncertainty differently.
+- Nuisance parameters such as $B_1$ are estimated alongside, or they bias the map.
 ```
 
-You give an estimator the simulator of your acquisition and the range of each
-unknown, and it returns parameter maps from a measured volume.
+The previous pages compute the echoes of the fast spin echo from $T_2$; this
+page inverts them. An estimator takes the simulator of the acquisition and the range of each
+unknown, and returns parameter maps from a measured volume.
 
-## Capabilities
+## The inverse problem
 
-::::{container} capabilities
+A simulator gives the signal $s(\theta)$ of a tissue with properties
+$\theta$. Parameter estimation is the inverse: given a measured $y$, find the
+$\theta$ that explains it. Because the signal is not an invertible formula for
+most sequences, every estimator uses simulations of the sequence:
 
-- **Draws the training set from the simulator being inverted, and returns one named map per unknown.**
+- **Dictionary matching** simulates $s(\theta)$ on a grid, normalizes each
+  signal, and for each voxel picks the grid point whose signal has the largest
+  inner product with the measurement. The scale of the match gives $M_0$. The
+  precision is limited by the grid spacing.
+- **Lookup tables** apply when one property is unknown and some combination of
+  the measurements, such as the MP2RAGE ratio, is monotonic in it. The
+  simulated curve is inverted by interpolation.
+- **PERK** simulates training examples from a prior over the properties and
+  learns a kernel regression from signal features to properties. Mapping is one
+  projection per voxel, and the regression also estimates its own uncertainty.
+- **Nonlinear least squares** descends the misfit $\lVert y - s(\theta)\rVert^2$
+  with the Jacobian ({doc}`derivatives`), one voxel at a time.
 
-  :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.estimators.PERK.fit`, {meth}`~blochsim.estimators.PERK.map`. Tests: *a mapping recovers a tissue it was trained over*; *the maps come back named and shaped like the volume* (`test_mapping.py`).
-  :::
-- **Matches by normalized inner products, and returns M0 from the score and the stored atom norm.**
+The choice trades accuracy against cost: a grid grows with the product of the
+parameter ranges, a fit grows by one Jacobian column per parameter, and PERK
+depends on how well its prior covers the tissue.
 
-  :::{dropdown} Show code and tests
-  Code: {class}`~blochsim.estimators.DictionaryMatcher`. Tests: *dictionary matcher recovers complex scaled atoms* (`test_dictionary.py`); *a match answers with the density without touching an atom* (`test_uncertainty.py`).
-  :::
-- **Works in a low-rank temporal subspace, fitted here or passed in, and reports the signal energy it retains.**
+## Matching two echoes
 
-  :::{dropdown} Show code and tests
-  Code: {class}`~blochsim.Subspace`. Tests: *retained is the error it will cost* (`test_subspace.py`); *a subspace maps as well as the contrasts it replaces* (`test_mapping.py`).
-  :::
-- **Clusters the dictionary and excludes whole groups before scoring their atoms.**
+A dictionary holds two atoms, the first two echoes of the fast spin echo for
+two values of $T_2$: $d_1 = (1, 0.5)$, where $e^{-\mathrm{ESP}/T_2} = 0.5$, and
+$d_2 = (1, 1)$, the limit of a very long $T_2$. The
+measurement is $y = (0.9, 0.6)$. Matching normalizes the atoms and the
+measurement and compares them by inner product:
 
-  :::{dropdown} Show code and tests
-  Code: `DictionaryMatcher(groups=...)`. Tests: *grouped matching finds what direct matching finds*; *most of the dictionary is ruled out* (`test_grouped.py`).
-  :::
-- **Reads one unknown off a monotonic signal curve by interpolation.**
+$$
+\hat d_1 = (0.894, 0.447), \quad \hat d_2 = (0.707, 0.707), \quad \hat y = (0.832, 0.555),
+$$
 
-  :::{dropdown} Show code and tests
-  Code: {class}`~blochsim.estimators.LookupTable`. Tests: *interpolating beats the grid it was built on*; *a t1 map is read from the two blocks* (`test_lookup.py`).
-  :::
-- **Trains a kernel ridge regression on random Fourier features.**
+giving the scores $\hat y \cdot \hat d_1 = 0.992$ and $\hat y \cdot \hat d_2 = 0.980$. The
+voxel takes the $T_2$ of $d_1$. The scale of the match gives $M_0$:
 
-  :::{dropdown} Show code and tests
-  Code: {class}`~blochsim.estimators.PERK`. Tests: *streaming reaches what holding the dictionary reaches* (`test_perk.py`); *perk is comparable to dictionary matching under noise* (`test_mapping_comparison.py`).
-  :::
-- **Takes separately measured maps, such as B1, in PERK.**
+$$
+\hat M_0 = \frac{\lVert y \rVert \, (\hat y \cdot \hat d_1)}{\lVert d_1 \rVert} = \frac{1.082 \times 0.992}{1.118} = 0.96,
+$$
 
-  :::{dropdown} Show code and tests
-  Code: `fit(known=...)`. Tests: *a known property reaches the simulator and is asked for again* (`test_mapping.py`).
-  :::
-- **Returns an uncertainty map where the method defines one.**
+where $\lVert\cdot\rVert$ is the Euclidean norm; it is the least-squares coefficient
+of $y$ on $d_1$. With more atoms the match is one matrix product per voxel;
+the property is read from the best-scoring row and is limited by the grid
+spacing.
 
-  :::{dropdown} Show code and tests
-  Code: `map(volume, uncertainty=True)`. Tests: *perk states a spread without repeating itself*; *a method that answers with a grid point says it has none* (`test_uncertainty.py`).
-  :::
+For the real FSE, the dictionary also spans $B_1$ as a nuisance parameter. A
+voxel at $B_1 = 0.7$ is then matched to an atom that carries the same
+stimulated echoes, so its $T_2$ is read correctly where an exponential fit is
+not.
 
-::::
+## Estimation in code
 
-## Division of responsibility
+```python
+from blochsim.estimators import DictionaryMatcher
 
-- **Spatial regularization.** Every estimator is voxel-wise; a spatial prior belongs to {doc}`model-based-reconstruction`.
-- **Neural-network estimators.** PERK's estimate is differentiable with respect to the signal, so it can sit inside one.
-- **Nonlinear least squares.** A per-voxel Levenberg-Marquardt fit of the same simulator is bartorch's `apps.mobafit`, over a {class}`~blochsim.ModelOperator`; its answer depends on its starting point.
-- **Declared equality constraints.** Two fractions summing to one are written into the model, with one of them as the unknown.
+fse = FSESimulator(flip=[180.0] * 8, ESP=10.0, TR=3000.0)
+T2, B1 = torch.meshgrid(
+    torch.linspace(20.0, 200.0, 91), torch.linspace(0.5, 1.2, 15), indexing="ij"
+)
+matcher = DictionaryMatcher(fse).fit(T2=T2.flatten(), B1=B1.flatten(), T1=830.0, M0=1.0)
+matcher(fse.simulate(T1=830.0, T2=80.0, B1=0.7))
+```
 
-## Method
+```text
+{'T2': tensor(80.), 'B1': tensor(0.7000), 'T1': tensor(830.), 'M0': tensor(1.0000)}
+```
+
+- `fit` simulates the dictionary: one entry per grid point, $T_2$ and $B_1$
+  sampled jointly, $T_1$ held fixed.
+- Calling the matcher on measured echoes returns the grid point of highest
+  normalized correlation, and the scale $M_0$.
+- $B_1$ is estimated beside $T_2$, so the 126° refocusing no longer biases the
+  $T_2$ map.
+
+## Estimator properties
 
 ```{figure} /generated/figures/parameter_estimation.png
 :width: 100%
@@ -99,9 +123,19 @@ amplitude it was trained at. It is read against {func}`~blochsim.optim.crlb`,
 the bound for an unbiased estimator. Grid methods raise
 `NotImplementedError` when asked for one.
 
-## Examples
+## Wrapping up
+
+Every estimator here needs one image per echo. An FSE acquired fast leaves each echo undersampled, the echo images alias, and the $T_2$ map inherits the aliasing. The next page fits the map to the k-space instead ({doc}`model-based-reconstruction`).
+
+```{note}
+API: {class}`~blochsim.estimators.DictionaryMatcher`, {class}`~blochsim.estimators.PERK`, {class}`~blochsim.estimators.LookupTable`.
+```
+
+```{tip}
+Gallery:
 
 - {doc}`../generated/autoexamples/02-parameter-inference/01-dictionary-matching`: an MRF train matched in full, in a rank-4 subspace, and in 32 groups.
 - {doc}`../generated/autoexamples/02-parameter-inference/02-lookup-table`: MP2RAGE T1 by lookup table and by dictionary, against the number of grid points.
 - {doc}`../generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares`: multi-echo T2 with a noise-floor offset, fitted with bartorch's `apps.mobafit` and matched.
 - {doc}`../generated/autoexamples/02-parameter-inference/04-perk`: PERK at three regression sizes, and its uncertainty against the Cramér-Rao bound.
+```

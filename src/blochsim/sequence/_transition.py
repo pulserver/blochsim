@@ -36,7 +36,7 @@ __all__ = [
     "carrier_ramp",
     "compose_spinor",
     "dynamic_pair",
-    "exact_slice_profile",
+    "integrate_slice_profile",
     "transition_table",
 ]
 
@@ -175,22 +175,27 @@ def compose_spinor(
         Transverse field per sample, in radians per sample: a tensor with the
         sample axis first, or an iterable of per-sample tensors.
     turn_z : torch.Tensor or iterable of torch.Tensor
-        Longitudinal turn per sample, in radians, one per spin. A tensor holds
-        for every sample (a static gradient); an iterable gives one tensor per
-        sample.
+        Longitudinal turn per sample, in rad, one per spin: one tensor for all
+        samples, or an iterable of one per sample.
 
     Returns
     -------
     a, b : torch.Tensor
-        Complex128, shaped like the turn. Each sample rotates right-handedly by
-        the length of the effective-field vector, so a spin along ``+z`` ends
-        with ``Mxy = -2 conj(a b)`` and ``Mz = |a|^2 - |b|^2``. A real drive of
-        area ``t`` on resonance gives ``(cos(t/2), -i sin(t/2))``.
+        Cayley-Klein pair (complex128), shaped like the turn: ``Mxy = -2 conj(a b)``
+        and ``Mz = |a|^2 - |b|^2`` for a spin starting along ``+z``.
 
     Raises
     ------
     ValueError
         If an iterable ``turn_z`` and ``drive`` differ in length.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from blochsim.sequence import compose_spinor
+    >>> a, b = compose_spinor(torch.full((100,), torch.pi / 200 + 0j), torch.zeros(1))
+    >>> round(float(abs(b[0]) ** 2), 6)  # a 90-degree pulse: |b|^2 = 1/2
+    0.5
     """
     if not isinstance(turn_z, torch.Tensor):
         turn_z = list(turn_z)
@@ -509,7 +514,7 @@ def carrier_ramp(dwell: torch.Tensor, carrier_hz: float) -> torch.Tensor:
     In the frame the simulation runs in, a pulse played ``carrier_hz`` off the
     spins it acts on is its envelope with a phase that falls at ``2 pi
     carrier_hz`` radians per second -- the same ramp
-    :func:`~blochsim.SampledPulse` gives its samples. It is measured from the
+    :func:`~blochsim.sequence.SampledPulse` gives its samples. It is measured from the
     middle of the pulse, where the instantaneous event it stands for sits, so
     the event's own phase is the phase there.
 
@@ -610,9 +615,8 @@ def dynamic_pair(
     Returns
     -------
     a, b : torch.Tensor
-        Cayley-Klein pair in ``complex64``, one entry per voxel and location
-        with **locations fastest** -- ``voxel * locations + location``, which
-        is how the kernels index an atom across a slice.
+        Cayley-Klein pair in ``complex64``, one entry per voxel and location,
+        locations fastest (``voxel * locations + location``).
 
     Raises
     ------
@@ -856,6 +860,13 @@ class ExactSliceProfile:
     theta_max : float, default=2 * pi
         Largest effective flip the table covers, in radians. A sequence that
         drives a pulse past this is refused rather than saturated.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import integrate_slice_profile
+    >>> profile = integrate_slice_profile(11)
+    >>> profile.positions().shape
+    torch.Size([11])
     """
 
     points: int | torch.Tensor = 21
@@ -864,7 +875,13 @@ class ExactSliceProfile:
     theta_max: float = 2.0 * torch.pi
 
     def positions(self) -> torch.Tensor:
-        """Return the sampled slice positions, ``(points,)`` float64, in slice thicknesses."""
+        """Return the sampled slice positions, ``(points,)`` float64, in slice thicknesses.
+
+        Returns
+        -------
+        torch.Tensor
+            ``(points,)``, in slice thicknesses from the slice centre.
+        """
         if isinstance(self.points, int):
             if self.points < 1:
                 raise ValueError(
@@ -877,7 +894,7 @@ class ExactSliceProfile:
         return torch.as_tensor(self.points, dtype=torch.float64).reshape(-1)
 
 
-def exact_slice_profile(
+def integrate_slice_profile(
     points: int | torch.Tensor = 21,
     *,
     extent: float = 2.0,
@@ -912,6 +929,16 @@ def exact_slice_profile(
     ExactSliceProfile
         The request, resolved against the sequence's RF definition at
         simulation time.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from blochsim.sequence import integrate_slice_profile, rf_definition
+    >>> from blochsim.simulators import FSESimulator
+    >>> pulse = rf_definition(np.hanning(200), dwell_s=1e-5, bandwidth_hz=2000.0)
+    >>> sequence = FSESimulator(
+    ...     flip=[150.0] * 4, ESP=5.0, pulse=pulse, across_slice=integrate_slice_profile(11)
+    ... )
     """
     return ExactSliceProfile(
         points=points, extent=extent, bins=bins, theta_max=theta_max
@@ -922,7 +949,7 @@ def across_the_slice(asked: Any) -> ExactSliceProfile | None:
     """Where across the slice to work a shaped pulse out, from what was asked.
 
     How many positions to sample is the common way to ask and is spelled as
-    one; :func:`exact_slice_profile` is there for the rest -- which positions,
+    one; :func:`integrate_slice_profile` is there for the rest -- which positions,
     how wide, how finely to tabulate -- and passes through.
 
     Nothing else is taken. A response is not proportional to the pulse driving
@@ -951,12 +978,12 @@ def across_the_slice(asked: Any) -> ExactSliceProfile | None:
         raise TypeError(
             f"across_slice says where across the slice to integrate the "
             f"sequence's own pulse: how many positions, or "
-            f"exact_slice_profile() to say which. Got {type(asked).__name__}. "
+            f"integrate_slice_profile() to say which. Got {type(asked).__name__}. "
             f"An array of flip-angle scalings treats a Bloch response as "
             f"proportional to the pulse driving it, which it is not; give the "
             f"RF definition its waveform instead"
         )
-    return exact_slice_profile(asked)
+    return integrate_slice_profile(asked)
 
 
 @dataclass(frozen=True)

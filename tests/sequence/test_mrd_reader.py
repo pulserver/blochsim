@@ -19,13 +19,15 @@ import pypulseq as pp
 import pytest
 import torch
 
-from blochsim import Excitation, Simulator, SPGRReadout
+from blochsim import Simulator
 from blochsim.sequence import (
     EventType,
+    Excitation,
     RfUse,
-    description_from_waveforms,
+    SPGRSample,
     read_mrd_description,
 )
+from blochsim.sequence._mrd import description_from_waveforms
 from blochsim.simulators import SPGRSimulator
 
 FLIP_DEG = 30.0
@@ -192,7 +194,7 @@ def test_a_described_sequence_drives_the_spoiled_gradient_echo_steady_state(writ
 
     class Gre(Simulator):
         excitation = Excitation
-        readout = SPGRReadout
+        readout = SPGRSample
         states = 1
 
     _, (described,) = read_mrd_description(_stream([written]))

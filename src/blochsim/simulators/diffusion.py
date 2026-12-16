@@ -10,9 +10,7 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator, SpinPhysics
-from ..sequence._array import arrays
-from ._contrast import across_contrasts
+from .._model import Simulator
 
 #: The six unique entries of a diffusion tensor, in the order the b-matrix
 #: weights them.
@@ -24,7 +22,7 @@ class DiffusionSimulator(Simulator):
 
     The signal is ``M0 exp(-b D)`` for an isotropic ``D`` [1]_. With
     ``directions`` it is ``M0 exp(-b g^T D g)`` for unit gradient directions ``g``,
-    and the six entries of :data:`TENSOR` are the properties in place of ``D``.
+    and the six entries of ``TENSOR`` are the properties in place of ``D``.
     Relaxation is not modelled: the signal is relative to the ``b = 0`` value
     ``M0``, and real.
 
@@ -36,8 +34,8 @@ class DiffusionSimulator(Simulator):
         Unit gradient directions of shape ``(len(b), 3)``, one per b-value; selects
         the tensor model.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     D : float or array-like
         Apparent diffusion coefficient, in um^2/ms; read when ``directions`` is
         not given.
@@ -66,17 +64,15 @@ class DiffusionSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "D": None,
-            "M0": None,
-            **dict.fromkeys(TENSOR),
-        },
-    )
+    properties = {
+        "D": None,
+        "M0": None,
+        **dict.fromkeys(TENSOR),
+    }
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the closed-form signal."""
-        return self._signal(properties, **arrays(self.played(**sequence)))
+        return self._signal(properties, **self.tensors(**self.played(**sequence)))
 
     def _signal(
         self,
@@ -92,7 +88,7 @@ class DiffusionSimulator(Simulator):
         ValueError
             If ``directions`` is not one row of three per b-value.
         """
-        held = across_contrasts(properties, b)
+        held = self.with_contrast_axis(properties, b)
         # 1 s/mm^2 times 1 um^2/ms is 1e-3.
         weight = b * 1e-3
         if directions is None:

@@ -226,3 +226,12 @@ def test_several_contrasts_without_a_combination_say_so() -> None:
 def _unified_of(signals):
     """The MP2RAGE unified image, as a combination a table can be given."""
     return (signals[..., 0] * signals[..., 1]) / signals.square().sum(-1)
+
+
+def test_an_execution_choice_maps_the_same_values(mp2rage_table) -> None:
+    """``execution=`` places the work and leaves the estimate unchanged."""
+    measured = mp2rage_table.intensity[:, None]
+
+    torch.testing.assert_close(
+        mp2rage_table(measured, execution="cpu"), mp2rage_table(measured)
+    )

@@ -23,16 +23,14 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim import (
-    Delay,
-    Excitation,
-    Readout,
-    Saturation,
-    Simulator,
-    Spoil,
-)
+from blochsim import Simulator
 from blochsim.sequence import (
+    AdcSample,
+    Delay,
     EpgEngine,
+    Excitation,
+    Saturation,
+    Spoil,
     TissueProperties,
     ideal_rf_definition,
     rf_definition,
@@ -95,7 +93,7 @@ def _longitudinal_after(definition, flip_rad, offset_hz):
                 Saturation(1, flip, offset_hz=offset),
                 Spoil(),
                 Excitation(torch.pi / 2),
-                Readout(),
+                AdcSample(),
             ]
 
     after = Probe(flip=flip_rad, offset=offset_hz).simulate(**FROZEN)
@@ -141,9 +139,9 @@ def test_a_far_off_resonant_pulse_leaves_the_bloch_siegert_phase(offset_hz):
         def layout(self, *, flip, offset):
             return [
                 Excitation(torch.pi / 2),
-                Readout(),
+                AdcSample(),
                 Saturation(1, flip, offset_hz=offset),
-                Readout(),
+                AdcSample(),
             ]
 
     before, after = (
@@ -173,7 +171,7 @@ def test_a_small_tip_off_resonance_is_the_fourier_transform_of_the_envelope(
 
     class Probe(_playing(definition)):
         def layout(self, *, flip, offset):
-            return [Saturation(1, flip, offset_hz=offset), Readout()]
+            return [Saturation(1, flip, offset_hz=offset), AdcSample()]
 
     signal = Probe(flip=flip, offset=offset_hz).simulate(**FROZEN)
     envelope = definition.combined_envelope()
@@ -202,10 +200,10 @@ def test_other_slices_leave_the_simulated_slice_alone():
         def layout(self):
             alpha = math.radians(30.0)
             gap = Delay(1e-3)
-            parts = [Saturation(1, alpha), Readout(), Spoil(), gap]
+            parts = [Saturation(1, alpha), AdcSample(), Spoil(), gap]
             parts += [Saturation(1, torch.pi / 2), Spoil(), gap]
             parts += [Saturation(1, torch.pi / 2), Spoil(), gap]
-            return [*parts, Saturation(1, alpha), Readout()]
+            return [*parts, Saturation(1, alpha), AdcSample()]
 
     simulator = Interleaved()
     description = simulator.describe()
@@ -252,7 +250,7 @@ def test_an_off_centre_slice_replayed_through_the_handlers_is_still_excited():
 
     class Single(_playing(_sinc(bandwidth_hz))):
         def layout(self):
-            return [Saturation(1, math.radians(30.0)), Readout()]
+            return [Saturation(1, math.radians(30.0)), AdcSample()]
 
     description = Single().describe()
 
@@ -279,7 +277,7 @@ def test_the_pulse_of_no_duration_ignores_its_frequency():
 
     class Instant(_playing(_rectangle())):
         def layout(self, *, offset):
-            return [Saturation(0, torch.pi / 3, offset_hz=offset), Readout()]
+            return [Saturation(0, torch.pi / 3, offset_hz=offset), AdcSample()]
 
     on = Instant(offset=0.0).simulate(**FROZEN)
     off = Instant(offset=5e3).simulate(**FROZEN)
@@ -291,7 +289,7 @@ def test_the_pulse_of_no_duration_ignores_its_frequency():
 def test_a_hard_pulse_off_resonance_asks_for_a_table():
     class Hard(_playing(_rectangle())):
         def layout(self, *, offset):
-            return [Saturation(1, torch.pi / 3, offset_hz=offset), Readout()]
+            return [Saturation(1, torch.pi / 3, offset_hz=offset), AdcSample()]
 
     assert not _wants_a_table(Hard(offset=0.0).describe(offset=0.0), None)
     assert _wants_a_table(Hard(offset=1e3).describe(offset=1e3), None)
@@ -344,7 +342,7 @@ def test_the_card_reads_each_offset_the_host_reads():
                 Saturation(2, math.radians(40.0), offset_hz=8e3),
                 Delay(1e-3),
                 Saturation(2, math.radians(40.0)),
-                Readout(),
+                AdcSample(),
             ]
 
     description = Mixed().describe()
@@ -383,11 +381,11 @@ def test_a_stated_slice_position_simulates_that_slice():
             alpha = math.radians(30.0)
             return [
                 Saturation(1, alpha),
-                Readout(),
+                AdcSample(),
                 Spoil(),
                 Delay(1e-3),
                 Saturation(1, alpha),
-                Readout(),
+                AdcSample(),
             ]
 
     description = Two().describe()

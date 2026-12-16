@@ -14,18 +14,16 @@ import math
 import pytest
 import torch
 
-from blochsim import (
+from blochsim.sequence import (
+    AdcSample,
     Delay,
+    EpgEngine,
     Excitation,
-    Readout,
     Refocusing,
     SequenceDescription,
     ShimDefinition,
-)
-from blochsim.sequence import (
-    EpgEngine,
     TissueProperties,
-    compose,
+    arrange_operators,
     ideal_rf_definition,
 )
 
@@ -39,7 +37,7 @@ def _modules():
             Delay(2.5e-3),
             Refocusing(math.pi, 0.5 * math.pi),
             Delay(2.5e-3),
-            Readout(0.5 * math.pi),
+            AdcSample(0.5 * math.pi),
         ]
     return parts
 
@@ -51,7 +49,7 @@ def _tissue():
 def test_the_short_way_is_the_long_way() -> None:
     """One call against compose plus the constructor, through the signal."""
     parts = _modules()
-    events, duration_s = compose(*parts)
+    events, duration_s = arrange_operators(*parts)
     written_out = SequenceDescription(
         subsequence_index=0,
         tr_duration_us=1e6 * duration_s,
@@ -83,7 +81,7 @@ def test_what_is_not_named_means_nothing_is_there() -> None:
 def test_the_repetition_lasts_as_long_as_the_operators_do() -> None:
     """The span compose reports, in the microseconds a description carries."""
     parts = _modules()
-    _events, duration_s = compose(*parts)
+    _events, duration_s = arrange_operators(*parts)
 
     assert SequenceDescription.from_operators(*parts).tr_duration_us == pytest.approx(
         1e6 * duration_s

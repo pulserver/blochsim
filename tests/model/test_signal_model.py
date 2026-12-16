@@ -13,14 +13,16 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim._model import REFOCUSED, Simulator, SpinPhysics
+from blochsim._model import REFOCUSED_OPERATORS, Simulator, SpinPhysics
 from blochsim.sequence import _simulation
 
 
 class Relaxation(Simulator):
     """T1 and T2 alone -- the narrowest a model can be."""
 
-    model = SpinPhysics(properties={"T1": "t1_ms", "T2": "t2_ms"}, operators=REFOCUSED)
+    model = SpinPhysics(
+        properties={"T1": "t1_ms", "T2": "t2_ms"}, operators=REFOCUSED_OPERATORS
+    )
 
     def layout(self, *, flip, ESP, phases=0.0):
         """Return a refocused train at the flip angles given."""
@@ -45,7 +47,8 @@ class Transmit(Relaxation):
     """The same sequence, with a transmit map declared."""
 
     model = SpinPhysics(
-        properties={"T1": "t1_ms", "T2": "t2_ms", "B1": "b1"}, operators=REFOCUSED
+        properties={"T1": "t1_ms", "T2": "t2_ms", "B1": "b1"},
+        operators=REFOCUSED_OPERATORS,
     )
 
 

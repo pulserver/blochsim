@@ -7,9 +7,9 @@ the per-voxel nonlinear least-squares fit, are bartorch's.
 
 | Page | Module | Contents |
 | --- | --- | --- |
-| {doc}`model` | `blochsim` | Simulator base class, handlers, model operator, temporal basis |
-| {doc}`simulators` | `blochsim.simulators` | Shipped sequences, classes and functional wrappers |
-| {doc}`sequence` | `blochsim` | Operators, sequence descriptions, RF definitions |
+| {doc}`model` | `blochsim` | Simulator base class, simulate(), handlers, model operator, temporal basis |
+| {doc}`simulators` | `blochsim.simulators` | Shipped sequences |
+| {doc}`sequence` | `blochsim.sequence` | Operators, sequence descriptions, RF definitions |
 | {doc}`estimators` | `blochsim.estimators` | Dictionary matching, lookup tables, PERK |
 | {doc}`optim` | `blochsim.optim` | Sequence parameter optimization |
 | {doc}`trains` | `blochsim.trains` | Refocusing trains from a prescribed echo signal |

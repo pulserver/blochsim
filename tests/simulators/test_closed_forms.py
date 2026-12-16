@@ -21,6 +21,7 @@ from blochsim.simulators import (
     MOLLISimulator,
     MultiGradientEchoSimulator,
     SpinEchoSimulator,
+    bSSFPSimulator,
 )
 
 GAMMA_BAR = 42.57747892e6
@@ -108,6 +109,30 @@ def test_ir_bssfp_is_schmitts_recovery_towards_the_bssfp_steady_state():
 
 
 # %% spin echo and the hybrid state
+
+
+@pytest.mark.parametrize("te", [0.0, 2.5, 5.0])
+@pytest.mark.parametrize("offset", [0.0, 30.0, 70.0])
+def test_bssfp_relaxes_t2_over_tr_in_the_steady_state_and_over_te_to_the_echo(
+    te, offset
+):
+    flip, tr, t1, t2 = np.deg2rad(45.0), 5.0, 1000.0, 100.0
+    e1, e2 = np.exp(-tr / t1), np.exp(-tr / t2)
+    # Freeman-Hill steady state just after the pulse, alternating phase: the
+    # magnetization precesses by 2 pi offset TR + pi over one repetition.
+    beta = 2 * np.pi * offset * tr * 1e-3 + np.pi
+    den = (1 - e1 * np.cos(flip)) * (1 - e2 * np.cos(beta)) - e2 * (
+        e1 - np.cos(flip)
+    ) * (e2 - np.cos(beta))
+    after_pulse = (
+        (1 - e1)
+        * np.sin(flip)
+        * np.hypot(1 - e2 * np.cos(beta), e2 * np.sin(beta))
+        / den
+    )
+    expected = after_pulse * np.exp(-te / t2)
+    signal = bSSFPSimulator(flip=45.0, TR=tr, TE=te).simulate(T1=t1, T2=t2, B0=offset)
+    _close(signal.abs(), expected)
 
 
 def test_spin_echo_carries_the_recovery_left_by_the_refocusing_pulse():

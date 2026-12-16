@@ -1,7 +1,7 @@
 """
-========================
-1. Your first simulation
-========================
+================================
+1. Simulating a shipped sequence
+================================
 
 blochsim computes the signal of an MR sequence for given tissue properties,
 together with its derivatives with respect to those properties and to the
@@ -15,8 +15,8 @@ angle, and compute the derivative of the signal with respect to T2.
 - Take the derivative of the signal with respect to a tissue property.
 - Choose how many configuration states to keep, and where the simulation runs.
 
-Next: :doc:`02-advanced-physics`, where the same sequence meets B1, off
-resonance, magnetization transfer, diffusion and flow.
+Next: :doc:`02-sequence-operators`, where you build a sequence from the
+operators every shipped simulator is written with.
 """
 
 # %%
@@ -175,14 +175,21 @@ for states in (10, 24, 32):
 on_cpu = fse.simulate(flip=flip, T1=1000.0, T2=T2, execution="cpu")
 
 # %%
+# On a machine with a card, ``fse.to("cuda")`` moves the simulator, and tensors
+# given on the same device are simulated there, with the signal returned on it.
+# The GPU kernels are an optional install, covered in the user guide.
+
+# %%
 # The first call resolves the sequence structure; later calls only rebind
 # numerical values. Construct a simulator once and reuse it inside loops.
 #
-# Each shipped sequence also has a functional form, convenient for one-off
-# calls:
-from blochsim import fse_sim
+# :func:`blochsim.simulate` runs any simulator in one call, with or without
+# its Jacobian:
+from blochsim import simulate
 
-signal, dT2 = fse_sim(flip=flip, ESP=5.0, TR=3000.0, T1=1000.0, T2=T2, diff="T2")
+signal, dT2 = simulate(
+    FSESimulator(), flip=flip, ESP=5.0, TR=3000.0, T1=1000.0, T2=T2, diff="T2"
+)
 
 # %%
 # Specification

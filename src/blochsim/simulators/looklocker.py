@@ -10,9 +10,7 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator, SpinPhysics
-from ..sequence._array import arrays
-from ._contrast import across_contrasts
+from .._model import Simulator
 
 
 def _apparent(
@@ -66,8 +64,8 @@ class LookLockerSimulator(Simulator):
     from_steady_state : bool, default=False
         Invert the steady state rather than the equilibrium magnetization.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1 : float or array-like
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0
@@ -96,18 +94,16 @@ class LookLockerSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": None,
-            "M0": None,
-            "B1": None,
-            "inv_efficiency": None,
-        },
-    )
+    properties = {
+        "T1": None,
+        "M0": None,
+        "B1": None,
+        "inv_efficiency": None,
+    }
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the closed-form signal."""
-        return self._signal(properties, **arrays(self.played(**sequence)))
+        return self._signal(properties, **self.tensors(**self.played(**sequence)))
 
     def _signal(
         self,
@@ -120,7 +116,7 @@ class LookLockerSimulator(Simulator):
         from_steady_state: bool = False,
     ) -> torch.Tensor:
         """Return the transverse magnetization each readout records."""
-        held = across_contrasts(properties, flip, TR, TI)
+        held = self.with_contrast_axis(properties, flip, TR, TI)
         density = held.get("M0", 1.0)
         angle, apparent, steady = _apparent(held, flip, TR, short_TR)
         steady = density * steady
@@ -153,8 +149,8 @@ class MOLLISimulator(Simulator):
     short_TR : bool, default=False
         Take the steady state as ``M0 R1 / R1*``, its ``TR << T1`` limit.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1 : float or array-like
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0
@@ -183,14 +179,12 @@ class MOLLISimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": None,
-            "M0": None,
-            "B1": None,
-            "inv_efficiency": None,
-        },
-    )
+    properties = {
+        "T1": None,
+        "M0": None,
+        "B1": None,
+        "inv_efficiency": None,
+    }
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the closed-form signal."""
@@ -209,9 +203,9 @@ class MOLLISimulator(Simulator):
         """Return the transverse magnetization each readout records."""
         counts = [int(count) for count in readouts]
         positions = torch.cat([torch.arange(count) for count in counts])
-        values = arrays({"flip": flip, "TR": TR, "recovery": recovery})
+        values = self.tensors(flip=flip, TR=TR, recovery=recovery)
         flip, TR, recovery = values["flip"], values["TR"], values["recovery"]  # noqa: N806
-        held = across_contrasts(properties, positions)
+        held = self.with_contrast_axis(properties, positions)
         density = held.get("M0", 1.0)
         angle, apparent, steady = _apparent(held, flip, TR, short_TR)
         steady = density * steady
@@ -245,8 +239,8 @@ class IRbSSFPSimulator(Simulator):
         Time of each readout after the inversion, in ms: ``TR`` times the readout
         index.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0
@@ -276,19 +270,17 @@ class IRbSSFPSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": None,
-            "T2": None,
-            "M0": None,
-            "B1": None,
-            "inv_efficiency": None,
-        },
-    )
+    properties = {
+        "T1": None,
+        "T2": None,
+        "M0": None,
+        "B1": None,
+        "inv_efficiency": None,
+    }
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the closed-form signal."""
-        return self._signal(properties, **arrays(self.played(**sequence)))
+        return self._signal(properties, **self.tensors(**self.played(**sequence)))
 
     def _signal(
         self,
@@ -298,7 +290,7 @@ class IRbSSFPSimulator(Simulator):
         TI: float | npt.ArrayLike,
     ) -> torch.Tensor:
         """Return the transverse magnetization at each time after the inversion."""
-        held = across_contrasts(properties, flip, TI)
+        held = self.with_contrast_axis(properties, flip, TI)
         angle = held.get("B1", 1.0) * (torch.pi / 180.0) * flip
         density = held.get("M0", 1.0)
         ratio = held["T1"] / held["T2"]

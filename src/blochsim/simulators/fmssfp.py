@@ -7,10 +7,9 @@ __all__ = ["fmSSFPSimulator"]
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator, SpinPhysics
-from ..sequence import Readout, module
-from ._pulses import excitation
-from .flash import _per_shot
+from .._model import Simulator
+from ..sequence import AdcSample, combine_operators
+from ._pulses import excitation, per_shot
 
 
 class fmSSFPSimulator(Simulator):
@@ -50,8 +49,8 @@ class fmSSFPSimulator(Simulator):
     repetitions : int or "auto", default=1
         Playings of the whole train; the last is the signal.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0
@@ -89,15 +88,13 @@ class fmSSFPSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": "t1_ms",
-            "T2": "t2_ms",
-            "M0": "m0",
-            "B1": "b1",
-            "B0": "b0_hz",
-        },
-    )
+    properties = {
+        "T1": "t1_ms",
+        "T2": "t2_ms",
+        "M0": "m0",
+        "B1": "b1",
+        "B0": "b0_hz",
+    }
     # A balanced train winds nothing on, so order zero is the whole state.
     states = 1
 
@@ -132,7 +129,7 @@ class fmSSFPSimulator(Simulator):
             )
         if int(sweeps) < 0:
             raise ValueError(f"sweeps must not be negative, not {sweeps!r}")
-        angles = _per_shot(flip, nshots)
+        angles = per_shot(flip, nshots)
         pulse = excitation(pulse_s, dwell_s, bandwidth_time=bandwidth_time)
 
         played = (int(sweeps) + 1) * int(nshots)
@@ -145,12 +142,14 @@ class fmSSFPSimulator(Simulator):
         for shot, turn in enumerate(turns):
             angle = angles[shot % int(nshots)]
             if shot < recorded:
-                parts.append(module(pulse(angle, turn), duration_s=repetition_s))
+                parts.append(
+                    combine_operators(pulse(angle, turn), duration_s=repetition_s)
+                )
             else:
                 parts.append(
-                    module(
+                    combine_operators(
                         pulse(angle, turn),
-                        (pulse_s / 2 + echo_s, Readout(turn)),
+                        (pulse_s / 2 + echo_s, AdcSample(turn)),
                         duration_s=repetition_s,
                     )
                 )

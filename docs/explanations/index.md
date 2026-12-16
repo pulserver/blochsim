@@ -1,20 +1,17 @@
 # Explanations
 
-The concepts behind BlochSim, one page each, in the order of a simulation.
+blochsim computes the signal a pulse sequence records from a tissue, with the extended phase graph formalism carrying the stimulated echoes that imperfect pulses create. The sequence comes either from a layout written in Python or from its Pulseq file, and the same kernels return the derivatives of the signal with respect to tissue properties and sequence parameters, for one voxel or a whole volume. Those derivatives turn the simulator into parameter estimation from images, model-based reconstruction from k-space and protocol design.
 
-| Page | Contents |
+| Page | Question it answers |
 | --- | --- |
-| {doc}`signal-model` | Signal model: event handlers and layout |
-| {doc}`epg` | Extended phase graphs: relaxation, B1, B0, pools, diffusion, flow |
-| {doc}`description` | Pulseq and MRD sequence descriptions |
-| {doc}`derivatives` | Forward- and reverse-mode derivatives; Cramér-Rao bound |
-| {doc}`execution` | CPU and GPU execution, chunking, binding |
-| {doc}`parameter-estimation` | Dictionary matching, lookup tables, PERK |
-| {doc}`model-based-reconstruction` | Linear subspace and nonlinear model-based reconstruction |
-| {doc}`sequence-design` | Protocol optimization against the Cramér-Rao bound |
-
-The derivations, format rules and kernels behind these pages are in
-{doc}`../developer-guide/internals/index`.
+| {doc}`signal-model` | Which events does the fast spin echo play, and in which order? |
+| {doc}`epg` | What do those events do to the magnetization, and why is the second echo brighter than the first? |
+| {doc}`description` | How is the same scan simulated from its Pulseq file instead of restated by hand? |
+| {doc}`derivatives` | How do the echoes change with $T_2$, $B_1$ and the refocusing angles? |
+| {doc}`execution` | How do the echoes and their derivatives run for every voxel of a volume? |
+| {doc}`parameter-estimation` | How do echo images become $T_2$ and $B_1$ maps? |
+| {doc}`model-based-reconstruction` | How are the maps fitted to undersampled k-space instead of to aliased echo images? |
+| {doc}`sequence-design` | Which refocusing angles measure $T_2$ best? |
 
 ```{toctree}
 :hidden:

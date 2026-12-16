@@ -21,7 +21,7 @@ from .._execution import (
     _Choice,
     choose,
     cut,
-    execution,  # noqa: F401  -- re-exported: this is where callers look for it
+    execution_device,  # noqa: F401  -- re-exported: this is where callers look for it
     in_chunks,
     offload,  # noqa: F401
     restored,
@@ -252,10 +252,47 @@ def pack_description(
     record_every: bool = False,
     slice_profile: Any = None,
 ) -> _PackedEvents:
-    """Pack a description's events into the buffers a run would hand a kernel.
+    """Pack a description's events into the buffers a kernel reads.
 
-    The same call :func:`simulate_native` makes, exposed for a caller holding
-    one description's structure fixed across many sets of values.
+    For a caller that holds one description's structure fixed across many
+    sets of values: pass the result to :meth:`EpgEngine.simulate` as
+    ``events``.
+
+    Parameters
+    ----------
+    description : SequenceDescription
+        The sequence.
+    repetitions : int
+        Playings of the description; the last is recorded.
+    record : {"all", "acquired", "echo"}
+        Which ADC events are recorded.
+    device : torch.device
+        Device the buffers are placed on.
+    rf_raster_time_s : float, default=1e-6
+        Raster the RF sample times count in, in seconds.
+    record_every : bool, default=False
+        Record every repetition, not the last alone.
+    slice_profile : ExactSliceProfile, default=None
+        Positions across the slice at which shaped pulses are tabulated.
+
+    Returns
+    -------
+    object
+        Packed event buffers, valid for this description only.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from blochsim.sequence import EpgEngine, TissueProperties, pack_description
+    >>> from blochsim.simulators import FSESimulator
+    >>> description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)
+    >>> events = pack_description(
+    ...     description, repetitions=1, record="all", device=torch.device("cpu")
+    ... )
+    >>> for t2 in (60.0, 80.0):
+    ...     signal = EpgEngine().simulate(
+    ...         description, TissueProperties(1000.0, t2), events=events
+    ...     ).signal
     """
     shapes = (
         _pulse_shapes(description) if _wants_a_table(description, slice_profile) else {}

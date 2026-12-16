@@ -10,8 +10,8 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import REFOCUSED, Simulator, SpinPhysics
-from ..sequence._array import as_torch, matched
+from .._model import Simulator
+from ..sequence import REFOCUSED_OPERATORS
 
 
 class FSESimulator(Simulator):
@@ -42,13 +42,11 @@ class FSESimulator(Simulator):
     states : int, default=10
         Configuration states kept by the EPG simulation.
     repetitions : int or "auto", default=2
-        Playings of the train. The first leaves the longitudinal magnetization the
-        TR recovers to, and the second, which is recorded, starts from it; that is
-        the steady state after a 90 degree excitation. Another excitation needs
-        ``"auto"``.
+        Playings of the train; the second, recorded, starts from the recovered
+        steady state of a 90 degree excitation. Other excitations need ``"auto"``.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0
@@ -68,10 +66,8 @@ class FSESimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"},
-        operators=REFOCUSED,
-    )
+    properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
+    operators = REFOCUSED_OPERATORS
     states = 10
     # The first playing leaves the longitudinal magnetization the TR recovers
     # to, and the second, which is recorded, starts from it. A 90 degree
@@ -90,8 +86,8 @@ class FSESimulator(Simulator):
         TR: float | npt.ArrayLike = 1e6,
     ) -> list:
         """Return the train, placed at the echo times it is timed from."""
-        angles = torch.deg2rad(torch.atleast_1d(as_torch(flip)))
-        turns = torch.deg2rad(matched(phases, angles))
+        angles = torch.deg2rad(torch.atleast_1d(torch.as_tensor(flip)))
+        turns = torch.deg2rad(self.per_event(phases, angles))
         return self._train(angles, turns, turns, ESP, exc_flip, exc_phase)
 
     def _train(
@@ -192,14 +188,12 @@ class HyperechoSimulator(FSESimulator):
     TR : float or array-like, default=1e6
         Repetition time, in ms.
     states : int, default=None
-        Configuration states kept. When not given, sized from the whole winding,
-        since the hyperecho is brought back from the highest order the first half
-        reached.
+        Configuration states kept; sized from the whole winding when not given.
     repetitions : int or "auto", default=2
         Playings of the train; the last is the signal.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0
@@ -246,8 +240,8 @@ class HyperechoSimulator(FSESimulator):
         TR: float | npt.ArrayLike = 1e6,
     ) -> list:
         """Return the train, placed at the echo times it is timed from."""
-        before = torch.deg2rad(torch.atleast_1d(as_torch(flip)))
-        turns = torch.deg2rad(matched(phases, before))
+        before = torch.deg2rad(torch.atleast_1d(torch.as_tensor(flip)))
+        turns = torch.deg2rad(self.per_event(phases, before))
         central = torch.full_like(before[..., :1], torch.pi / 180.0 * refocusing)
         angles = torch.cat([before, central, before.flip(-1)], dim=-1)
         turns = torch.cat(

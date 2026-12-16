@@ -26,9 +26,9 @@ selective excitation, or a refocused train a readout that spoils rather than
 winds, is an assignment rather than a new model.
 
 `EventOperators` names the operator each kind of event plays. Four are supplied
-and a `SpinPhysics` picks one: `SPOILED` and `UNBALANCED` for gradient-spoiled
-and gradient-echo trains, `BALANCED` for a fully refocused steady state,
-`REFOCUSED` for a spin-echo train.
+and a `SpinPhysics` picks one: `SPOILED_OPERATORS` and `UNBALANCED_OPERATORS` for gradient-spoiled
+and gradient-echo trains, `BALANCED_OPERATORS` for a fully refocused steady state,
+`REFOCUSED_OPERATORS` for a spin-echo train.
 
 ## A signal with a closed form
 
@@ -42,7 +42,7 @@ description arriving from a scanner is compared against.
 ## An operator of your own
 
 An operator is a Python function that returns events. `Excitation`,
-`Refocusing`, `Readout`, `Dephase`, `Spoil`, `Delay` and the readout modules
+`Refocusing`, `AdcSample`, `DephasingGradient`, `Spoil`, `Delay` and the readout modules
 built from them speak exactly the vocabulary the kernels implement, so a module
 you write — a T2 preparation, an MT saturation, a shaped pulse — reaches the
 fused kernels with no change to them.

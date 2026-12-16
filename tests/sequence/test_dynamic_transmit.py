@@ -1375,7 +1375,7 @@ def test_a_dynamic_pulse_is_integrated_across_the_slice():
     """Asking for positions spreads each voxel over them and averages the
     recorded signal, so a selective pulse records less than an ideal one.
     """
-    from blochsim.sequence import EpgEngine, exact_slice_profile
+    from blochsim.sequence import EpgEngine, integrate_slice_profile
 
     flips = torch.deg2rad(torch.full((ECHOES,), 150.0))
     split, _ = _split_across_two_channels(flips)
@@ -1389,7 +1389,7 @@ def test_a_dynamic_pulse_is_integrated_across_the_slice():
             split,
             tissue,
             nstates=8,
-            across_slice=exact_slice_profile(9, extent=2.0),
+            across_slice=integrate_slice_profile(9, extent=2.0),
         )
         .signal
     )

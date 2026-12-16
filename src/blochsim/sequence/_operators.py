@@ -5,11 +5,11 @@ that knows what it plays and how long it holds the timeline. :func:`compose`
 lays modules end to end and turns their spans into the absolute timestamps a
 description carries, which is the accumulator a builder would otherwise keep
 for itself. A sequence whose timing is computed rather than accumulated calls
-:meth:`Operator.emit` at the time it wants instead.
+:meth:`SequenceModule.emit` at the time it wants instead.
 
-An operator names a thing rather than an action -- ``Readout``, ``Dephase``,
-``SSFPFidReadout`` -- and is capitalized to say so, even where it is a function
-rather than a class. ``bSSFPReadout`` keeps the lowercase ``b`` the sequence is
+An operator names a thing rather than an action -- ``AdcSample``, ``DephasingGradient``,
+``FISPSample`` -- and is capitalized to say so, even where it is a function
+rather than a class. ``bSSFPSample`` keeps the lowercase ``b`` the sequence is
 written with everywhere else.
 
 Operators speak only the vocabulary the fused kernels already implement: the
@@ -28,22 +28,22 @@ from __future__ import annotations
 
 __all__ = [
     "Delay",
-    "Dephase",
+    "DephasingGradient",
     "Excitation",
-    "FSEReadout",
+    "FSESample",
     "Inversion",
-    "Operator",
-    "Readout",
+    "SequenceModule",
+    "AdcSample",
     "Refocusing",
-    "SPGRReadout",
-    "SSFPEchoReadout",
-    "SSFPFidReadout",
+    "SPGRSample",
+    "PSIFSample",
+    "FISPSample",
     "SampledPulse",
     "Saturation",
     "Spoil",
-    "bSSFPReadout",
-    "compose",
-    "module",
+    "bSSFPSample",
+    "arrange_operators",
+    "combine_operators",
     "operator",
     "operator_names",
     "register_operator",
@@ -68,7 +68,7 @@ _TO_US = 1e6
 
 
 @dataclass(frozen=True)
-class Operator:
+class SequenceModule:
     """One module of a sequence: the events it plays and the time it spans.
 
     ``a @ b`` plays two operators back to back as one operator.
@@ -81,18 +81,28 @@ class Operator:
     duration_s : float or torch.Tensor, default=0.0
         Time the module holds the timeline, in seconds. Zero leaves the next
         module to start at the same time.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import Delay, Excitation, arrange_operators
+    >>> sequence = Excitation(0.5) @ Delay(1e-3)
+    >>> events, duration_s = arrange_operators(sequence)
+    >>> duration_s
+    0.001
     """
 
     emit: Callable[[Any], tuple[SequenceEvent, ...]]
     duration_s: Any = 0.0
 
-    def __matmul__(self, other: Operator) -> Operator:
+    def __matmul__(self, other: SequenceModule) -> SequenceModule:
         """Play ``self`` then ``other`` as one operator; durations add."""
-        return module(self, other, duration_s=self.duration_s + other.duration_s)
+        return combine_operators(
+            self, other, duration_s=self.duration_s + other.duration_s
+        )
 
 
-def compose(
-    *parts: Operator | tuple[Any, Operator], start_s: Any = 0.0
+def arrange_operators(
+    *parts: SequenceModule | tuple[Any, SequenceModule], start_s: Any = 0.0
 ) -> tuple[tuple[SequenceEvent, ...], Any]:
     """Lay operators out in time and return their events and end time.
 
@@ -101,7 +111,7 @@ def compose(
 
     Parameters
     ----------
-    *parts : Operator or tuple
+    *parts : SequenceModule or tuple
         Operators in play order, or ``(offset_s, operator)`` pairs, in seconds.
     start_s : float or torch.Tensor, default=0.0
         Start time of the first operator, in seconds.
@@ -112,6 +122,13 @@ def compose(
         Events at absolute times.
     end_s : float or torch.Tensor
         End time of the last operator, in seconds.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import Excitation, AdcSample, arrange_operators
+    >>> events, duration_s = arrange_operators(Excitation(0.5), (2e-3, AdcSample()))
+    >>> len(events), duration_s
+    (2, 0.002)
     """
     events: list[SequenceEvent] = []
     cursor = start_s
@@ -123,14 +140,16 @@ def compose(
     return tuple(events), cursor
 
 
-def module(*parts: Operator | tuple[Any, Operator], duration_s: Any) -> Operator:
+def combine_operators(
+    *parts: SequenceModule | tuple[Any, SequenceModule], duration_s: Any
+) -> SequenceModule:
     """Package operators as one operator.
 
     Offsets inside ``parts`` are relative to the start of the module.
 
     Parameters
     ----------
-    *parts : Operator or tuple
+    *parts : SequenceModule or tuple
         Operators in play order, or ``(offset_s, operator)`` pairs.
     duration_s : float or torch.Tensor
         Time the module holds the timeline, in seconds. Not derived from
@@ -138,15 +157,22 @@ def module(*parts: Operator | tuple[Any, Operator], duration_s: Any) -> Operator
 
     Returns
     -------
-    Operator
+    SequenceModule
         The parts as one operator that spans ``duration_s``.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import Excitation, AdcSample, arrange_operators, combine_operators
+    >>> repetition = combine_operators(Excitation(0.5), (2e-3, AdcSample()), duration_s=5e-3)
+    >>> arrange_operators(repetition, repetition)[1]
+    0.01
     """
 
     def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
-        events, _ = compose(*parts, start_s=start_s)
+        events, _ = arrange_operators(*parts, start_s=start_s)
         return events
 
-    return Operator(emit, duration_s)
+    return SequenceModule(emit, duration_s)
 
 
 def Excitation(
@@ -158,7 +184,7 @@ def Excitation(
     frequency_hz: Any = 0.0,
     shim_id: int = 0,
     action: EventAction = EventAction.NONE,
-) -> Operator:
+) -> SequenceModule:
     """Excitation pulse.
 
     Plays one RF event with the excitation tag at the start of the module. The
@@ -185,8 +211,15 @@ def Excitation(
 
     Returns
     -------
-    Operator
+    SequenceModule
         One RF event, tagged as an excitation, at the start of the module.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import Excitation, arrange_operators
+    >>> events, duration_s = arrange_operators(Excitation(0.5, duration_s=1e-3))
+    >>> len(events)
+    1
     """
 
     def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
@@ -203,7 +236,7 @@ def Excitation(
             ),
         )
 
-    return Operator(emit, duration_s)
+    return SequenceModule(emit, duration_s)
 
 
 def Refocusing(
@@ -215,7 +248,7 @@ def Refocusing(
     definition_id: int = 0,
     frequency_hz: Any = 0.0,
     shim_id: int = 0,
-) -> Operator:
+) -> SequenceModule:
     """Refocusing pulse, between crusher gradients by default.
 
     Plays one RF event with the refocusing tag at the start of the module. With
@@ -241,8 +274,15 @@ def Refocusing(
 
     Returns
     -------
-    Operator
+    SequenceModule
         One RF event, tagged as a refocusing pulse, at the start of the module.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import Refocusing, arrange_operators
+    >>> events, duration_s = arrange_operators(Refocusing(3.1416))
+    >>> len(events)
+    1
     """
     action = (
         EventAction.CRUSH_BEFORE | EventAction.CRUSH_AFTER
@@ -264,7 +304,7 @@ def Refocusing(
             ),
         )
 
-    return Operator(emit, duration_s)
+    return SequenceModule(emit, duration_s)
 
 
 def Inversion(
@@ -273,7 +313,7 @@ def Inversion(
     flip_rad: Any = torch.pi,
     phase_rad: Any = 0.0,
     definition_id: int = 0,
-) -> Operator:
+) -> SequenceModule:
     """Ideal inversion pulse.
 
     The kernels apply ``Mz -> -efficiency * Mz`` on every order with no
@@ -293,8 +333,15 @@ def Inversion(
 
     Returns
     -------
-    Operator
+    SequenceModule
         One RF event, tagged as an inversion, at the start of the module.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import Inversion, arrange_operators
+    >>> events, duration_s = arrange_operators(Inversion())
+    >>> len(events)
+    1
     """
 
     def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
@@ -308,7 +355,7 @@ def Inversion(
             ),
         )
 
-    return Operator(emit, duration_s)
+    return SequenceModule(emit, duration_s)
 
 
 def Saturation(
@@ -319,7 +366,7 @@ def Saturation(
     phase_rad: Any = 0.0,
     duration_s: Any = 0.0,
     shim_id: int = 0,
-) -> Operator:
+) -> SequenceModule:
     """Off-resonance saturation pulse that deposits power in a semisolid pool.
 
     The deposit follows the waveform of ``definition_id`` and ``offset_hz``,
@@ -345,8 +392,15 @@ def Saturation(
 
     Returns
     -------
-    Operator
+    SequenceModule
         One RF event at the start of the module, played at ``offset_hz``.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import Saturation, arrange_operators
+    >>> events, duration_s = arrange_operators(Saturation(1, 0.5, offset_hz=1000.0))
+    >>> len(events)
+    1
     """
 
     def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
@@ -362,7 +416,7 @@ def Saturation(
             ),
         )
 
-    return Operator(emit, duration_s)
+    return SequenceModule(emit, duration_s)
 
 
 def SampledPulse(
@@ -373,7 +427,7 @@ def SampledPulse(
     offset_hz: Any = 0.0,
     definition_id: int = 0,
     shim_id: int = 0,
-) -> Operator:
+) -> SequenceModule:
     """Shaped pulse played as one hard pulse per sample, with free evolution between.
 
     Each sample rotates the magnetization through its area at the middle of
@@ -402,7 +456,7 @@ def SampledPulse(
 
     Returns
     -------
-    Operator
+    SequenceModule
         Holds the timeline for ``len(waveform) * dwell_s``.
 
     Raises
@@ -418,6 +472,15 @@ def SampledPulse(
        relations for the Shinnar-Le Roux selective excitation pulse design
        algorithm", IEEE Transactions on Medical Imaging 10.1 (1991),
        pp. 53-65. https://doi.org/10.1109/42.75611
+
+    Examples
+    --------
+    >>> import torch
+    >>> from blochsim.sequence import SampledPulse, arrange_operators
+    >>> pulse = SampledPulse(torch.full((100,), 500.0), 1e-5)
+    >>> events, duration_s = arrange_operators(pulse)
+    >>> round(duration_s, 6)
+    0.001
     """
     samples = torch.as_tensor(waveform_rad_per_s)
     if samples.dim() != 1 or samples.numel() == 0:
@@ -469,17 +532,17 @@ def SampledPulse(
             for at_s, flip, phase in zip(offsets_s, flips, per_sample, strict=True)
         )
 
-    return Operator(emit, samples.numel() * dwell_s)
+    return SequenceModule(emit, samples.numel() * dwell_s)
 
 
-def Readout(
+def AdcSample(
     phase_rad: Any = 0.0,
     *,
     role: AdcRole = AdcRole.SINGLE,
     is_echo: bool = True,
     duration_s: Any = 0.0,
     action: EventAction = EventAction.NONE,
-) -> Operator:
+) -> SequenceModule:
     """One ADC sample of the transverse magnetization.
 
     The sample is the transverse magnetization at the start of the module,
@@ -501,8 +564,15 @@ def Readout(
 
     Returns
     -------
-    Operator
+    SequenceModule
         One ADC event at the start of the module.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import AdcSample, arrange_operators
+    >>> events, duration_s = arrange_operators(AdcSample())
+    >>> len(events)
+    1
     """
 
     def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
@@ -516,10 +586,10 @@ def Readout(
             ),
         )
 
-    return Operator(emit, duration_s)
+    return SequenceModule(emit, duration_s)
 
 
-def Delay(duration_s: Any, *, action: EventAction = EventAction.NONE) -> Operator:
+def Delay(duration_s: Any, *, action: EventAction = EventAction.NONE) -> SequenceModule:
     """Delay, optionally carrying a gradient action.
 
     Free precession, relaxation and exchange act over ``duration_s``.
@@ -533,8 +603,15 @@ def Delay(duration_s: Any, *, action: EventAction = EventAction.NONE) -> Operato
 
     Returns
     -------
-    Operator
+    SequenceModule
         One wait event at the start of the module, spanning ``duration_s``.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import Delay, arrange_operators
+    >>> events, duration_s = arrange_operators(Delay(2e-3))
+    >>> len(events)
+    1
     """
 
     def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
@@ -542,16 +619,28 @@ def Delay(duration_s: Any, *, action: EventAction = EventAction.NONE) -> Operato
             return (SequenceEvent.wait(_TO_US * start_s),)
         return (SequenceEvent(EventType.WAIT, _TO_US * start_s, (), action),)
 
-    return Operator(emit, duration_s)
+    return SequenceModule(emit, duration_s)
 
 
-def Dephase() -> Operator:
+def DephasingGradient() -> SequenceModule:
     """Unbalanced gradient of zero duration.
 
     Every configuration order advances by one. The dephasing across a voxel
     is the description's ``crusher_dephasing_rad``.
+
+    Returns
+    -------
+    SequenceModule
+        One event, no duration.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import DephasingGradient, arrange_operators
+    >>> events, duration_s = arrange_operators(DephasingGradient())
+    >>> len(events)
+    1
     """
-    return Operator(
+    return SequenceModule(
         lambda start_s: (
             SequenceEvent(
                 EventType.WAIT, _TO_US * start_s, (), EventAction.CRUSH_AFTER
@@ -560,12 +649,24 @@ def Dephase() -> Operator:
     )
 
 
-def Spoil() -> Operator:
+def Spoil() -> SequenceModule:
     """Ideal transverse spoiling of zero duration.
 
     Every transverse order is discarded.
+
+    Returns
+    -------
+    SequenceModule
+        One event, no duration.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import Spoil, arrange_operators
+    >>> events, duration_s = arrange_operators(Spoil())
+    >>> len(events)
+    1
     """
-    return Operator(
+    return SequenceModule(
         lambda start_s: (
             SequenceEvent(
                 EventType.WAIT, _TO_US * start_s, (), EventAction.SPOIL_AFTER
@@ -574,13 +675,13 @@ def Spoil() -> Operator:
     )
 
 
-def bSSFPReadout(
+def bSSFPSample(
     phase_rad: Any = 0.0,
     *,
     duration_s: Any = 0.0,
     role: AdcRole = AdcRole.SINGLE,
     is_echo: bool = True,
-) -> Operator:
+) -> SequenceModule:
     """Balanced SSFP readout: a sample, then the rest of the repetition time.
 
     No gradient action is played, so the dephasing over a repetition is zero.
@@ -598,23 +699,30 @@ def bSSFPReadout(
 
     Returns
     -------
-    Operator
+    SequenceModule
         Sample, then a delay of ``duration_s``; the module spans ``duration_s``.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import bSSFPSample, arrange_operators
+    >>> events, duration_s = arrange_operators(bSSFPSample())
+    >>> len(events)
+    2
     """
-    return module(
-        Readout(phase_rad, role=role, is_echo=is_echo),
+    return combine_operators(
+        AdcSample(phase_rad, role=role, is_echo=is_echo),
         Delay(duration_s),
         duration_s=duration_s,
     )
 
 
-def SSFPFidReadout(
+def FISPSample(
     phase_rad: Any = 0.0,
     *,
     duration_s: Any = 0.0,
     role: AdcRole = AdcRole.SINGLE,
     is_echo: bool = True,
-) -> Operator:
+) -> SequenceModule:
     """Unbalanced SSFP readout (FISP): a sample, then one unbalanced gradient.
 
     The gradient advances every configuration order by one, so the free
@@ -633,29 +741,36 @@ def SSFPFidReadout(
 
     Returns
     -------
-    Operator
+    SequenceModule
         Sample, one unbalanced gradient, then a delay of ``duration_s``; the module spans ``duration_s``.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import FISPSample, arrange_operators
+    >>> events, duration_s = arrange_operators(FISPSample())
+    >>> len(events)
+    3
     """
-    return module(
-        Readout(phase_rad, role=role, is_echo=is_echo),
-        Dephase(),
+    return combine_operators(
+        AdcSample(phase_rad, role=role, is_echo=is_echo),
+        DephasingGradient(),
         Delay(duration_s),
         duration_s=duration_s,
     )
 
 
-def SSFPEchoReadout(
+def PSIFSample(
     phase_rad: Any = 0.0,
     *,
     duration_s: Any = 0.0,
     role: AdcRole = AdcRole.SINGLE,
     is_echo: bool = True,
-) -> Operator:
+) -> SequenceModule:
     """Reversed SSFP readout (PSIF): one unbalanced gradient, then a sample.
 
     The sample reads the echo of the previous excitation (the T2-weighted
     half of a reversed-FISP pair). The order shift is that
-    of :func:`SSFPFidReadout`, applied before the sample.
+    of :func:`FISPSample`, applied before the sample.
 
     Parameters
     ----------
@@ -670,24 +785,31 @@ def SSFPEchoReadout(
 
     Returns
     -------
-    Operator
+    SequenceModule
         Unbalanced gradient, sample, then a delay of ``duration_s``; the module spans ``duration_s``.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import PSIFSample, arrange_operators
+    >>> events, duration_s = arrange_operators(PSIFSample())
+    >>> len(events)
+    3
     """
-    return module(
-        Dephase(),
-        Readout(phase_rad, role=role, is_echo=is_echo),
+    return combine_operators(
+        DephasingGradient(),
+        AdcSample(phase_rad, role=role, is_echo=is_echo),
         Delay(duration_s),
         duration_s=duration_s,
     )
 
 
-def SPGRReadout(
+def SPGRSample(
     phase_rad: Any = 0.0,
     *,
     duration_s: Any = 0.0,
     role: AdcRole = AdcRole.SINGLE,
     is_echo: bool = True,
-) -> Operator:
+) -> SequenceModule:
     """Spoiled gradient-echo readout: a sample, then ideal transverse spoiling.
 
     Parameters
@@ -703,23 +825,30 @@ def SPGRReadout(
 
     Returns
     -------
-    Operator
+    SequenceModule
         Sample, ideal spoiling, then a delay of ``duration_s``; the module spans ``duration_s``.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import SPGRSample, arrange_operators
+    >>> events, duration_s = arrange_operators(SPGRSample())
+    >>> len(events)
+    3
     """
-    return module(
-        Readout(phase_rad, role=role, is_echo=is_echo),
+    return combine_operators(
+        AdcSample(phase_rad, role=role, is_echo=is_echo),
         Spoil(),
         Delay(duration_s),
         duration_s=duration_s,
     )
 
 
-def FSEReadout(
+def FSESample(
     phase_rad: Any = 0.0,
     *,
     duration_s: Any = 0.0,
     is_echo: bool = True,
-) -> Operator:
+) -> SequenceModule:
     """Fast spin-echo readout: the sample at a spin echo, marked as the echo centre.
 
     No gradient action is played; dephasing is carried by the refocusing
@@ -736,35 +865,42 @@ def FSEReadout(
 
     Returns
     -------
-    Operator
+    SequenceModule
         Sample, then a delay of ``duration_s``; the module spans ``duration_s``.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import FSESample, arrange_operators
+    >>> events, duration_s = arrange_operators(FSESample())
+    >>> len(events)
+    2
     """
-    return module(
-        Readout(phase_rad, role=AdcRole.ECHO_CENTER, is_echo=is_echo),
+    return combine_operators(
+        AdcSample(phase_rad, role=AdcRole.ECHO_CENTER, is_echo=is_echo),
         Delay(duration_s),
         duration_s=duration_s,
     )
 
 
-_REGISTRY: dict[str, Callable[..., Operator]] = {
+_REGISTRY: dict[str, Callable[..., SequenceModule]] = {
     "excitation": Excitation,
     "refocusing": Refocusing,
     "inversion": Inversion,
     "saturation": Saturation,
     "sampled-pulse": SampledPulse,
-    "readout": Readout,
+    "readout": AdcSample,
     "delay": Delay,
-    "dephase": Dephase,
+    "dephase": DephasingGradient,
     "spoil": Spoil,
-    "bssfp-readout": bSSFPReadout,
-    "ssfp-fid-readout": SSFPFidReadout,
-    "ssfp-echo-readout": SSFPEchoReadout,
-    "spgr-readout": SPGRReadout,
-    "fse-readout": FSEReadout,
+    "bssfp-readout": bSSFPSample,
+    "ssfp-fid-readout": FISPSample,
+    "ssfp-echo-readout": PSIFSample,
+    "spgr-readout": SPGRSample,
+    "fse-readout": FSESample,
 }
 
 
-def register_operator(name: str, factory: Callable[..., Operator]) -> None:
+def register_operator(name: str, factory: Callable[..., SequenceModule]) -> None:
     """Register an operator factory under a name.
 
     Parameters
@@ -772,12 +908,23 @@ def register_operator(name: str, factory: Callable[..., Operator]) -> None:
     name : str
         Case-insensitive; underscores are read as hyphens.
     factory : callable
-        Called with the operator's own parameters; returns an ``Operator``.
+        Called with the operator's own parameters; returns an ``SequenceModule``.
 
     Raises
     ------
     ValueError
         If the name is already registered.
+
+    Returns
+    -------
+    None
+
+    Examples
+    --------
+    >>> from blochsim.sequence import Excitation, Spoil, operator, register_operator
+    >>> register_operator("spoiled-excitation", lambda flip_rad: Spoil() @ Excitation(flip_rad))
+    >>> operator("spoiled_excitation")(0.5).duration_s
+    0.0
     """
     normalized = name.lower().replace("_", "-")
     if normalized in _REGISTRY:
@@ -785,7 +932,7 @@ def register_operator(name: str, factory: Callable[..., Operator]) -> None:
     _REGISTRY[normalized] = factory
 
 
-def operator(name: str) -> Callable[..., Operator]:
+def operator(name: str) -> Callable[..., SequenceModule]:
     """Return the registered operator factory for a name.
 
     Parameters
@@ -802,6 +949,12 @@ def operator(name: str) -> Callable[..., Operator]:
     ------
     ValueError
         If no operator of that name is registered.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import operator
+    >>> operator("excitation")(0.5).duration_s
+    0.0
     """
     normalized = name.lower().replace("_", "-")
     try:
@@ -817,5 +970,11 @@ def operator_names() -> tuple[str, ...]:
     -------
     tuple of str
         Lowercase hyphenated names, e.g. ``"ssfp-fid-readout"``.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import operator_names
+    >>> "excitation" in operator_names()
+    True
     """
     return tuple(_REGISTRY)

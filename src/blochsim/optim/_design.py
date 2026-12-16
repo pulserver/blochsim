@@ -37,9 +37,18 @@ class Bounded:
         Starting value, in the parameter's units; its shape is the shape the
         cost receives.
     lower, upper : float or array-like
-        Limits, scalar or broadcastable to ``initial``, in the parameter's
-        units. ``lower`` must be below ``upper`` at every element; ``initial``
-        is clamped just inside them.
+        Limits broadcastable to ``initial``, in the parameter's units, with
+        ``lower < upper``; ``initial`` is clamped inside them.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from blochsim.optim import Bounded, SequenceDesign
+    >>> design = SequenceDesign(
+    ...     lambda flip: (flip**2).sum(), flip=Bounded(torch.full((4,), 30.0), 1.0, 90.0)
+    ... )
+    >>> design.values()["flip"].shape
+    torch.Size([4])
     """
 
     initial: Any
@@ -69,13 +78,11 @@ class SequenceDesign(torch.nn.Module):
     Parameters
     ----------
     cost : callable
-        Called with the designed parameters by keyword, each a tensor inside
-        its limits; returns a one-element tensor, differentiable with respect
-        to them.
+        Called with the designed parameters by keyword; returns a differentiable
+        one-element tensor.
     **parameters : Bounded or array-like
-        One entry per designed parameter, under the keyword the cost reads it
-        by. A :class:`Bounded` carries its limits; a bare array is unbounded.
-        At least one.
+        At least one designed parameter, under the keyword the cost reads; a
+        :class:`Bounded` carries limits, a bare array is unbounded.
 
     Raises
     ------
@@ -112,7 +119,13 @@ class SequenceDesign(torch.nn.Module):
         self.raw = torch.nn.ParameterDict(raw)
 
     def values(self) -> dict[str, torch.Tensor]:
-        """Return the parameters as passed to the cost, inside their limits."""
+        """Return the parameters as passed to the cost, inside their limits.
+
+        Returns
+        -------
+        dict
+            ``{name: tensor}``, differentiable with respect to the optimized variables.
+        """
         return {
             name: _constrained(value, self._limits[name])
             for name, value in self.raw.items()
@@ -154,8 +167,7 @@ class SequenceDesign(torch.nn.Module):
             Number of updates, at least 1.
         learning_rate : float, default=0.05
             Adam step size on the unconstrained variables, used when
-        ``optimizer_factory`` is ``None``. Above 0.
-
+            ``optimizer_factory`` is ``None``. Above 0.
         optimizer_factory : callable, default=None
             Maps the list of unconstrained variables to a
             :class:`torch.optim.Optimizer`. ``None`` is Adam.
@@ -209,9 +221,8 @@ def crlb(
     Parameters
     ----------
     jacobian : torch.Tensor
-        ``(..., parameters, samples)``, derivative of the signal with respect
-        to each parameter. Real and imaginary parts count as separate
-        measurements.
+        ``(..., parameters, samples)`` signal derivatives; real and imaginary parts
+        count as separate measurements.
     noise_variance : float, default=1.0
         Variance of the noise per real measurement, in signal units squared.
 
@@ -228,8 +239,17 @@ def crlb(
     ------
     ValueError
         If the Jacobian has no parameter axis, or ``singular`` is invalid.
-    torch.linalg.LinAlgError
+    RuntimeError
         If the Fisher matrix is singular and ``singular="raise"``.
+
+    Examples
+    --------
+    >>> from blochsim.optim import crlb
+    >>> from blochsim.simulators import FSESimulator
+    >>> sequence = FSESimulator(flip=[150.0] * 8, ESP=10.0)
+    >>> _, jacobian = sequence.jacobian(("T2", "M0"), T1=1000.0, T2=80.0, M0=1.0)
+    >>> crlb(jacobian, noise_variance=1e-4).shape
+    torch.Size([2])
     """
     if jacobian.ndim < 2:
         raise ValueError("a Jacobian is (..., parameters, samples)")

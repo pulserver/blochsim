@@ -5,20 +5,18 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim.sequence import (
-    EpgEngine,
-    TissueProperties,
-    _accelerators,
-    fse_description,
-    mprage_description,
-    mrf_description,
-    spgr_description,
-)
+from blochsim.sequence import EpgEngine, TissueProperties, _accelerators
 from blochsim.sequence._accelerators import (
     NO_GEOMETRY,
     _NativeEpg,
     _pack_events,
     _run_packed_vjp,
+)
+from blochsim.sequence._builders import (
+    fse_description,
+    mprage_description,
+    mrf_description,
+    spgr_description,
 )
 from blochsim.sequence._parameters import FLOAT_NAMES, TISSUE_COUNT
 from blochsim.sequence._simulation import _prepare_tissue

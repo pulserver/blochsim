@@ -9,8 +9,14 @@ at 3 T the transmit field B1 varies by about a fifth either way, and the flip
 angle inside the slice varies with it. You reshape a 90 degree excitation so
 that it stays close to 90 degrees over that range.
 
+**Learning objectives**
+
+- Simulate a sampled RF pulse across the slice and across a range of B1.
+- Optimize its samples by gradient descent through the simulation.
+- Compare the designed and the initial slice profiles.
+
 Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
-:doc:`../01-framework/02-advanced-physics`.
+:doc:`../01-framework/05-advanced-physics`.
 
 .. [1] Conolly S, Nishimura D, Macovski A. Optimal control solutions to the
    magnetic resonance selective excitation problem. IEEE Trans Med Imaging
@@ -68,7 +74,7 @@ start = sinc / sinc.sum() * (math.pi / 2)
 # ``compose_spinor`` multiplies the rotations of all samples into one spinor
 # ``(a, b)`` per spin, and the transverse magnetization after a pulse applied
 # to magnetization along +z is ``2 conj(a) b``:
-from blochsim import compose_spinor
+from blochsim.sequence import compose_spinor
 
 B1 = torch.tensor([0.8, 0.9, 1.0, 1.1, 1.2], dtype=torch.float64)
 

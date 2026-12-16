@@ -8,12 +8,9 @@ reached for by size, so the threshold is pinned rather than relied on.
 import pytest
 import torch
 
-from blochsim.sequence import (
-    EpgEngine,
-    TissueProperties,
-    fse_description,
-)
+from blochsim.sequence import EpgEngine, TissueProperties
 from blochsim.sequence._accelerators import _pack_events, _run_packed, _run_packed_vjp
+from blochsim.sequence._builders import fse_description
 from blochsim.sequence._parameters import TISSUE_COUNT
 from blochsim.sequence._simulation import _prepare_tissue
 

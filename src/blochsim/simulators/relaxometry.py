@@ -14,9 +14,7 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator, SpinPhysics
-from ..sequence._array import arrays
-from ._contrast import across_contrasts
+from .._model import Simulator
 
 
 class InversionRecoverySimulator(Simulator):
@@ -37,8 +35,8 @@ class InversionRecoverySimulator(Simulator):
     TR : float or array-like, default=None
         Repetition time, in ms. Fully relaxed at each inversion when not given.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1 : float or array-like
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0
@@ -60,18 +58,16 @@ class InversionRecoverySimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": None,
-            "M0": None,
-            "inv_efficiency": None,
-            "offset": None,
-        },
-    )
+    properties = {
+        "T1": None,
+        "M0": None,
+        "inv_efficiency": None,
+        "offset": None,
+    }
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the closed-form signal."""
-        return self._signal(properties, **arrays(self.played(**sequence)))
+        return self._signal(properties, **self.tensors(**self.played(**sequence)))
 
     def _signal(
         self,
@@ -81,7 +77,7 @@ class InversionRecoverySimulator(Simulator):
         TR: float | npt.ArrayLike | None = None,
     ) -> torch.Tensor:
         """Return the longitudinal magnetization at each inversion time."""
-        held = across_contrasts(properties, TI, 0.0 if TR is None else TR)
+        held = self.with_contrast_axis(properties, TI, 0.0 if TR is None else TR)
         rate = 1e3 / held["T1"]
         efficiency = held.get("inv_efficiency", 1.0)
 
@@ -104,8 +100,8 @@ class MultiEchoSimulator(Simulator):
     TE : float or array-like
         Echo times, in ms; the trailing axis of the signal.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T2 : float or array-like
         Transverse relaxation time, in ms.
     M0 : float or array-like, default=1.0
@@ -125,17 +121,15 @@ class MultiEchoSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T2": None,
-            "M0": None,
-            "offset": None,
-        },
-    )
+    properties = {
+        "T2": None,
+        "M0": None,
+        "offset": None,
+    }
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the closed-form signal."""
-        return self._signal(properties, **arrays(self.played(**sequence)))
+        return self._signal(properties, **self.tensors(**self.played(**sequence)))
 
     def _signal(
         self,
@@ -144,7 +138,7 @@ class MultiEchoSimulator(Simulator):
         TE: float | npt.ArrayLike,
     ) -> torch.Tensor:
         """Return the transverse magnetization at each echo time."""
-        held = across_contrasts(properties, TE)
+        held = self.with_contrast_axis(properties, TE)
         decay = torch.exp(-1e3 / held["T2"] * TE * 1e-3)
         return held.get("M0", 1.0) * decay + held.get("offset", 0.0)
 
@@ -162,8 +156,8 @@ class DoubleAngleSimulator(Simulator):
     flip : float or array-like
         Nominal flip angles, in degrees; the trailing axis of the signal.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     B1 : float or array-like
         Transmit field, as a fraction of the nominal flip angle.
     M0 : float or array-like, default=1.0
@@ -181,16 +175,14 @@ class DoubleAngleSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "B1": None,
-            "M0": None,
-        },
-    )
+    properties = {
+        "B1": None,
+        "M0": None,
+    }
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the closed-form signal."""
-        return self._signal(properties, **arrays(self.played(**sequence)))
+        return self._signal(properties, **self.tensors(**self.played(**sequence)))
 
     def _signal(
         self,
@@ -199,6 +191,6 @@ class DoubleAngleSimulator(Simulator):
         flip: float | npt.ArrayLike,
     ) -> torch.Tensor:
         """Return the transverse magnetization each flip angle produces."""
-        held = across_contrasts(properties, flip)
+        held = self.with_contrast_axis(properties, flip)
         turned = held.get("B1", 1.0) * (torch.pi / 180.0) * flip
         return held.get("M0", 1.0) * torch.sin(turned)

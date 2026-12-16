@@ -14,6 +14,12 @@ adds one column to the Jacobian, at the cost of no guarantee that it finds the
 global minimum. blochsim supplies the model and its derivative; the fit is
 `bartorch <https://github.com/pulserver/bartorch>`_'s ``apps.mobafit``.
 
+**Learning objectives**
+
+- Supply a blochsim model and its Jacobian to a nonlinear least-squares fit.
+- Add a noise-floor offset as an extra unknown.
+- Compare the fit with dictionary matching on the same data.
+
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 """
 

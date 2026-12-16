@@ -24,10 +24,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
-from figure_style import FOREGROUND, STYLE
+from figure_style import FOREGROUND, STYLE, legend_outside
 
 from blochsim import Simulator
-from blochsim.sequence import Delay, EventAction, Excitation, SPGRReadout
+from blochsim.sequence import Delay, EventAction, Excitation, SPGRSample
 from blochsim.simulators import FSESimulator, MRFSimulator, SPGRSimulator
 
 #: The example sequence the description figures are read from.
@@ -107,7 +107,7 @@ def configuration_states():
         ylabel="transverse magnetization",
         title="what the spins are doing",
     )
-    axes[0].legend(loc="upper right")
+    legend_outside(axes[0])
 
     axes[1].stem(orders, amplitude, basefmt=" ", linefmt=TRANSVERSE, markerfmt="o")
     axes[1].set(
@@ -260,7 +260,7 @@ def shift_operator():
         )
         axis.set(xlabel="dephasing order $k$", title=title, xticks=orders)
     axes[0].set_ylabel("population")
-    axes[0].legend()
+    legend_outside(axes[0])
     axes[1].annotate(
         r"$\tilde F^{+}(0)$ comes from $\tilde F^{-}(0)^{*}$",
         xy=(0, shifted_plus[0]),
@@ -293,7 +293,7 @@ def relaxation():
         title="white matter at 3 T",
         ylim=(0, 1.05),
     )
-    axes[0].legend(loc="upper right")
+    legend_outside(axes[0])
 
     orders = np.arange(5)
     before = np.array([0.30, 0.22, 0.10, 0.04, 0.01])
@@ -308,7 +308,7 @@ def relaxation():
         title="100 ms of longitudinal relaxation",
         xticks=orders,
     )
-    axes[1].legend()
+    legend_outside(axes[1])
     return figure
 
 
@@ -370,9 +370,9 @@ def phase_graph():
                 [], [], color=LONGITUDINAL, lw=1.2, ls=":", label="parked along $z$"
             ),
         ],
-        loc="lower right",
-        fontsize=10,
-        ncols=2,
+        loc="upper left",
+        bbox_to_anchor=(1.02, 1.0),
+        borderaxespad=0.0,
     )
 
     acquisition = FSESimulator(ESP=esp_ms, TR=3000.0, T1=T1_MS, T2=T2_MS)
@@ -412,7 +412,7 @@ def mono_exponential():
         ylabel="|signal|",
         title="the refocusing angle decides the decay",
     )
-    axes[0].legend()
+    legend_outside(axes[0])
 
     # What a mono-exponential fit of each train returns, which is the number a
     # relaxometry experiment would report.
@@ -433,7 +433,7 @@ def mono_exponential():
         ylabel="fitted $T_2$ [ms]",
         title=r"a mono-exponential fit of each train",
     )
-    axes[1].legend()
+    legend_outside(axes[1])
     return figure
 
 
@@ -467,7 +467,7 @@ def truncation():
         ylabel="|signal|",
         title="an unbalanced train, truncated",
     )
-    axes[0].legend()
+    legend_outside(axes[0])
 
     axes[1].semilogy(counts, errors, "o-", color=TRANSVERSE)
     axes[1].set(
@@ -475,6 +475,71 @@ def truncation():
         ylabel="largest error vs 60 orders",
         title="what truncation costs",
     )
+    axes[1].grid(alpha=0.3)
+    return figure
+
+
+def bloch_versus_epg():
+    """An echo train by isochromat summation and by configuration states."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tests/utils"))
+    from isochromats import cpmg_echoes
+
+    echoes, flip = 48, 120.0
+    angles = np.full(echoes, flip)
+    tissue = dict(T1=T1_MS, T2=T2_MS)
+    reference = np.abs(cpmg_echoes(angles, ESP=10.0, count=8192, **tissue))
+
+    def epg(orders):
+        simulator = FSESimulator(ESP=10.0, TR=1e5, states=orders)
+        return simulator.simulate(
+            flip=torch.as_tensor(angles, dtype=torch.float32), **tissue
+        )
+
+    def error(signal):
+        return float(np.abs(np.abs(signal) - reference).max() / reference.max())
+
+    counts = [4, 8, 16, 24, 32, 48, 64]
+    figure, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 3.0))
+    axes[0].plot(reference, color=INK, lw=2.0, label="8192 isochromats")
+    axes[0].plot(
+        np.abs(cpmg_echoes(angles, ESP=10.0, count=16, **tissue)),
+        color=LONGITUDINAL,
+        lw=1.2,
+        label="16 isochromats",
+    )
+    axes[0].plot(
+        epg(32).abs().numpy().ravel(),
+        "--",
+        color=TRANSVERSE,
+        lw=1.3,
+        label="EPG, 32 orders",
+    )
+    axes[0].set(xlabel="echo", ylabel="|echo|", title="a 120° echo train")
+    legend_outside(axes[0])
+
+    axes[1].semilogy(
+        counts,
+        [
+            error(cpmg_echoes(angles, ESP=10.0, count=n, **tissue)) + 1e-12
+            for n in counts
+        ],
+        "o-",
+        color=LONGITUDINAL,
+        label="isochromats",
+    )
+    axes[1].semilogy(
+        counts,
+        [error(epg(n).numpy().ravel()) + 1e-12 for n in counts],
+        "o-",
+        color=TRANSVERSE,
+        label="configuration orders",
+    )
+    axes[1].set(
+        xlabel="isochromats, or orders carried",
+        ylabel="largest error",
+        title="what each costs",
+    )
+    legend_outside(axes[1])
     axes[1].grid(alpha=0.3)
     return figure
 
@@ -518,7 +583,7 @@ def diffusion():
         xticks=orders,
         title="what an interval costs each order",
     )
-    axes[0].legend()
+    legend_outside(axes[0])
 
     # A crusher pair winding 20 turns across a millimetre voxel, which is what
     # makes the effect large enough to see on this scale.
@@ -546,7 +611,7 @@ def diffusion():
         ylabel="signal, relative to no diffusion",
         title=r"a 120$^\circ$ train between crushers",
     )
-    axes[1].legend()
+    legend_outside(axes[1])
     return figure
 
 
@@ -586,7 +651,7 @@ def two_pool():
         ylabel="|signal|",
         title="what the macromolecular pool does",
     )
-    axes[0].legend()
+    legend_outside(axes[0])
     axes[1].plot(sensitivity.abs().numpy(), color=ACCENT)
     axes[1].set(
         xlabel="repetition",
@@ -701,7 +766,7 @@ def pipeline():
     """From the sequence you write to the signal, and where each piece runs."""
     figure, axis = plt.subplots(figsize=(PAGE_WIDTH, 3.0))
     stages = [
-        ("operators", "Excitation, Readout,\nDephase, Delay", TRANSVERSE),
+        ("operators", "Excitation, AdcSample,\nDephase, Delay", TRANSVERSE),
         ("description", "events, timestamps,\naction words", TRANSVERSE),
         ("packed buffers", "one array per\nevent field", ACCENT),
         ("fused kernel", "one program\nper voxel", LONGITUDINAL),
@@ -775,7 +840,7 @@ def event_stream():
         xlim=(-1.5, 26.0),
         title=f"a {echoes}-echo refocused train, as {len(description.events)} events",
     )
-    axis.legend(loc="center right")
+    legend_outside(axis)
     return figure
 
 
@@ -1038,7 +1103,7 @@ def real_subspace():
         ylabel=r"Im $\tilde F^{+}(0)$",
         title="where a recorded state goes",
     )
-    axes[0].legend(loc="lower center", fontsize=9)
+    legend_outside(axes[0])
 
     echoes, voxels = 64, 8192
     flip = torch.full((echoes,), 120.0)
@@ -1232,7 +1297,7 @@ class _SpoiledTrain(Simulator):
     """A spoiled gradient echo played out, rather than solved."""
 
     excitation = Excitation
-    readout = SPGRReadout
+    readout = SPGRSample
     states = 4
 
     def layout(self, *, flip, TR, repeats):
@@ -1241,7 +1306,7 @@ class _SpoiledTrain(Simulator):
         parts = []
         for _ in range(int(repeats)):
             parts.append(Excitation(angle))
-            parts.append(SPGRReadout(duration_s=TR * 1e-3))
+            parts.append(SPGRSample(duration_s=TR * 1e-3))
             parts.append(Delay(0.0))
         return parts
 
@@ -1273,7 +1338,7 @@ def closed_form_agreement():
         ylabel="steady-state |signal|",
         title=f"{repeats} spoiled repetitions at TR = {tr_ms:g} ms",
     )
-    axes[0].legend()
+    legend_outside(axes[0])
 
     axes[1].semilogy(angles, np.abs(played - exact) / exact.max(), color=ACCENT)
     axes[1].set(
@@ -1930,6 +1995,7 @@ FIGURES = {
     "phase_graph": phase_graph,
     "mono_exponential": mono_exponential,
     "truncation": truncation,
+    "bloch_versus_epg": bloch_versus_epg,
     "diffusion": diffusion,
     "two_pool": two_pool,
     # the signal model page

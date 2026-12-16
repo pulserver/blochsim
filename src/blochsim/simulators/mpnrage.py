@@ -8,8 +8,8 @@ __all__ = ["MPnRAGESimulator"]
 import numpy.typing as npt
 import torch
 
-from .._model import SPOILED, Simulator, SpinPhysics
-from ..sequence._array import as_torch, matched
+from .._model import Simulator
+from ..sequence import SPOILED_OPERATORS
 
 
 class MPnRAGESimulator(Simulator):
@@ -34,8 +34,8 @@ class MPnRAGESimulator(Simulator):
     states : int, default=1
         Configuration states; only the longitudinal state is carried.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1 : float or array-like
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0
@@ -56,18 +56,16 @@ class MPnRAGESimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": "t1_ms",
-            "M0": "m0",
-            "B1": "b1",
-            "inv_efficiency": "inversion_efficiency",
-        },
-        # The train samples at the pulse and spoils after it, so no transverse
-        # magnetization survives an interval and no T2 is asked for.
-        fixed={"t2_ms": 100.0},
-        operators=SPOILED,
-    )
+    properties = {
+        "T1": "t1_ms",
+        "M0": "m0",
+        "B1": "b1",
+        "inv_efficiency": "inversion_efficiency",
+    }
+    # The train samples at the pulse and spoils after it, so no transverse
+    # magnetization survives an interval and no T2 is asked for.
+    fixed = {"t2_ms": 100.0}
+    operators = SPOILED_OPERATORS
     states = 1
     receiver = 1j
 
@@ -88,16 +86,16 @@ class MPnRAGESimulator(Simulator):
             If ``nshots`` is not positive, or ``flip`` is neither scalar nor one
             per shot.
         """
-        shots = int(as_torch(nshots).reshape(()).item())
+        shots = int(torch.as_tensor(nshots).reshape(()).item())
         if shots < 1:
             raise ValueError("nshots must be positive")
-        angles = torch.deg2rad(torch.atleast_1d(as_torch(flip)))
+        angles = torch.deg2rad(torch.atleast_1d(torch.as_tensor(flip)))
         if angles.numel() == 1:
             angles = angles.expand(shots)
         elif angles.numel() != shots:
             raise ValueError("flip must be scalar or contain nshots values")
-        turns = torch.deg2rad(matched(phases, angles))
-        spacing_s = matched(TR, angles) * 1e-3
+        turns = torch.deg2rad(self.per_event(phases, angles))
+        spacing_s = self.per_event(TR, angles) * 1e-3
 
         parts = [self.operators.inversion(duration_s=TI * 1e-3)]
         for index in range(shots):

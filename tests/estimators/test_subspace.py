@@ -42,7 +42,7 @@ def test_retained_is_the_error_it_will_cost(rank: int) -> None:
         dictionary - through
     ).abs().square().sum() / dictionary.abs().square().sum()
 
-    assert subspace.retained == pytest.approx(1.0 - float(measured), abs=1e-6)
+    assert subspace.retained_energy == pytest.approx(1.0 - float(measured), abs=1e-6)
 
 
 def test_a_full_rank_basis_loses_nothing() -> None:
@@ -52,7 +52,7 @@ def test_a_full_rank_basis_loses_nothing() -> None:
 
     through = subspace.expand(subspace.project(dictionary))
 
-    assert subspace.retained == pytest.approx(1.0, abs=1e-6)
+    assert subspace.retained_energy == pytest.approx(1.0, abs=1e-6)
     assert torch.allclose(through, dictionary, atol=1e-5)
 
 
@@ -70,7 +70,7 @@ def test_an_echo_train_needs_very_few_directions() -> None:
     """A relaxation-driven train is why any of this is worth doing."""
     subspace = Subspace.fit(_dictionary(), 8)
 
-    assert subspace.retained > 0.9999
+    assert subspace.retained_energy > 0.9999
     assert subspace.rank == 8
     assert subspace.contrasts == 64
 
@@ -121,8 +121,8 @@ def test_complex_signals_of_the_span_round_trip() -> None:
     )
     # mri-nufft's MRISubspace expands with conj(modes) and projects with modes.
     torch.testing.assert_close(
-        coefficients @ subspace.modes.conj(), signals, rtol=1e-5, atol=1e-5
+        coefficients @ subspace.basis_transposed.conj(), signals, rtol=1e-5, atol=1e-5
     )
     torch.testing.assert_close(
-        signals @ subspace.modes.mT, coefficients, rtol=1e-5, atol=1e-5
+        signals @ subspace.basis_transposed.mT, coefficients, rtol=1e-5, atol=1e-5
     )

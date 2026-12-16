@@ -162,6 +162,7 @@ GALLERY_SECTIONS = [
     "../examples/03-sequence-optimization",
     "../examples/04-model-based-imaging",
     "../examples/05-misc",
+    "../examples/06-sequences",
 ]
 
 
@@ -251,7 +252,36 @@ intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
     "numpy": ("https://numpy.org/doc/stable/", None),
     "matplotlib": ("https://matplotlib.org/stable/", None),
+    "torch": ("https://docs.pytorch.org/docs/stable/", None),
+    "deepinv": ("https://deepinv.github.io/deepinv/", None),
 }
+
+# Every reference must resolve (-n). Type words in a NumPy ``Parameters``
+# entry that name no object are prose, not links.
+nitpicky = True
+nitpick_ignore_regex = [
+    (r"py:class", r"default.*"),
+    (
+        r"py:class",
+        r"(array|array-like|mapping|sequence|callable|iterable|layout|device|model|optional|of|or|and|the)",
+    ),
+    (r"py:class", r'[{"].*'),
+    (r"py:class", r".*[\"}]"),
+    (r"py:obj", r"(array|default.*)"),
+    # Types a caller receives or passes through and never constructs.
+    (
+        r"py:class",
+        r"(SpinPhysics|Estimator|MatchResult|SequenceOptimization|file object|blochsim\..*\._[A-Za-z_.]+)",
+    ),
+    # bartorch builds on this package; its pages are not an inventory this
+    # build can read.
+    (r"py:(class|func)", r"bartorch\..*"),
+]
+
+# Publishers refuse automated requests, and the PyTorch pages build their
+# anchors in the browser.
+linkcheck_ignore = [r"https://doi\.org/10\.\d+/.*"]
+linkcheck_anchors = False
 
 # -- Options for HTML output -------------------------------------------------
 
@@ -401,7 +431,7 @@ def _say_what_is_not_executed(app) -> None:
     """Name each example this build renders without running, and what it needs."""
     logger = sphinx.util.logging.getLogger(__name__)
     for script, missing in UNRUNNABLE.items():
-        logger.warning(
+        logger.info(
             "[gallery] %s is built without its output: no %s",
             script.name,
             ", ".join(missing),
@@ -471,6 +501,7 @@ def _readme_for_docs(text: str) -> str:
     theme's light and dark switch does not reach a media query.
     """
     text = text.replace(*README_ASSETS)
+    text = re.sub(r"^\[!\[.*\n", "", text, flags=re.MULTILINE)
     return _PICTURE.sub(
         r'<img class="only-light" \g<attributes>src="\g<light>"\g<rest>>'
         r'<img class="only-dark" \g<attributes>src="\g<dark>"\g<rest>>',

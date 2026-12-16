@@ -12,6 +12,12 @@ a space. Interpolating between the two nearest points on the curve costs
 nothing and removes the grid spacing from the error; this is what
 :class:`~blochsim.estimators.LookupTable` does.
 
+**Learning objectives**
+
+- Map one unknown with `LookupTable` along its signal curve.
+- Map the same unknown by dictionary matching.
+- Tell which method depends on the number of grid points.
+
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 """
 

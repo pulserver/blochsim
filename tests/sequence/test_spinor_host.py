@@ -9,7 +9,7 @@ kernel's algebra, or against the differentiable composition it stands in for.
 import pytest
 import torch
 
-from blochsim import compose_spinor
+from blochsim.sequence import compose_spinor
 
 
 def _exponentiated(drive: torch.Tensor, turns: torch.Tensor) -> torch.Tensor:

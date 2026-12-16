@@ -25,9 +25,8 @@ class PERK(Estimator):
     Parameters
     ----------
     acquisition : Simulator, default=None
-        The sequence being inverted, with every property that is neither
-        unknown nor measured separately already fixed. Omit to fit from
-        signals passed to :meth:`fit`.
+        The sequence being inverted, with every non-estimated property fixed.
+        Omit to fit from signals passed to :meth:`fit`.
     n_features : int, default=1000
         Number of random Fourier features.
     length_scale : float or torch.Tensor, default=None
@@ -44,17 +43,14 @@ class PERK(Estimator):
         Complex signals enter as interleaved real and imaginary parts
         (``"cartesian"``) or as magnitudes.
     normalize : bool, default=False
-        Normalize each signal to unit norm before the feature map, discarding
-        its amplitude. The estimator then also returns an ``M0`` map, learned
-        as the reciprocal norm of the training fingerprints.
+        Normalize each signal to unit norm before the feature map; an ``M0`` map is
+        then returned as well.
     stream : bool, default=False
-        Simulate the training set chunk by chunk without holding it. Not
-        compatible with a ``rank`` passed to :meth:`fit`; a ``subspace`` is
-        accepted.
+        Simulate the training set in chunks without holding it; not with a
+        ``rank`` passed to :meth:`fit`.
     uncertainty : bool, default=True
-        Learn the error model that :meth:`map` reads with
-        ``uncertainty=True``, at the cost of a second pass over the training
-        source. With ``False`` that request raises.
+        Learn the error model that ``map(uncertainty=True)`` reads, at the cost of a
+        second training pass.
 
     Notes
     -----
@@ -74,6 +70,17 @@ class PERK(Estimator):
        "Dictionary-free MRI PERK: parameter estimation via regression with
        kernels", IEEE Transactions on Medical Imaging 37.9 (2018),
        pp. 2103-2114. https://doi.org/10.1109/TMI.2018.2817547
+
+    Examples
+    --------
+    >>> import torch
+    >>> from blochsim.estimators import PERK
+    >>> from blochsim.simulators import FSESimulator
+    >>> sequence = FSESimulator(flip=[150.0] * 8, ESP=10.0)
+    >>> perk = PERK(sequence).fit(T2=(20.0, 200.0), T1=1000.0, M0=1.0, samples=2000, seed=0)
+    >>> measured = sequence.simulate(T1=1000.0, T2=torch.tensor([60.0, 120.0]), M0=1.0)
+    >>> sorted(perk(measured))
+    ['M0', 'T1', 'T2']
     """
 
     def __init__(

@@ -13,6 +13,12 @@ a fixed set of random Fourier features and reads the estimate off a linear
 combination of them. The cost per voxel does not depend on the number of
 unknown parameters, and the training is paid once.
 
+**Learning objectives**
+
+- Train PERK on signals drawn from a prior.
+- Set the size of the regression and read its effect on the maps.
+- Compare the reported uncertainty with the Cramér-Rao bound.
+
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 """
 
@@ -278,7 +284,7 @@ RANK = 4
 
 # sphinx_gallery_start_ignore
 ranks = (1, 2, 3, 4, 6, 8, 12, 16, 24, 32)
-outside = [1 - Subspace.fit(training_signals, rank).retained for rank in ranks]
+outside = [1 - Subspace.fit(training_signals, rank).retained_energy for rank in ranks]
 noise_energy = (
     NOISE_STD**2 * CONTRASTS / float(training_signals.square().sum(-1).mean())
 )

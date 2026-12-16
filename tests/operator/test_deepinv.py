@@ -6,7 +6,7 @@ import pytest
 import torch
 
 from blochsim import ModelOperator
-from blochsim._execution import execution
+from blochsim._execution import execution_device
 from blochsim.simulators import MultiEchoSimulator
 
 deepinv = pytest.importorskip("deepinv")
@@ -78,7 +78,7 @@ def test_differentiating_through_the_operator_does_not_stream_it(
     physics = operator.physics()
     cotangent = torch.ones((1, TE_MS.numel(), 16, 16), dtype=torch.complex64)
 
-    with execution("cpu"):
+    with execution_device("cpu"):
         through = deepinv.physics.Physics.A_vjp(physics, maps, cotangent)
 
     assert not entered

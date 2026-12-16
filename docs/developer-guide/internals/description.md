@@ -1,9 +1,8 @@
 # Sequence description: reading rules
 
-How a Pulseq file and an MRD stream are read into a
-{class}`~blochsim.SequenceDescription`. What a description gives a simulator
-is summarised on {doc}`../../explanations/description`; how it is packed for the
-kernels is {doc}`kernels`.
+Reading rules for a Pulseq file and an MRD stream into a
+{class}`~blochsim.sequence.SequenceDescription`. Concept:
+{doc}`../../explanations/description`.
 
 ## Events
 
@@ -83,8 +82,8 @@ collapse onto one definition.
 
 A definition can carry a phase per sample, sample times of its own, a
 slice-select gradient per sample, up to eight frequency bands, and one envelope
-per transmit channel. Which of those are present decides the rotation mode;
-see {doc}`epg`.
+per transmit channel. Which of those are present decides the rotation mode
+({doc}`epg`).
 
 ### Flip angle
 
@@ -99,7 +98,7 @@ The two sources normalise differently:
 
 | Source | Envelope | Event amplitude |
 | --- | --- | --- |
-| Pulseq file, {func}`~blochsim.rf_definition` | integral $1/(2\pi)$ s | flip angle in radians |
+| Pulseq file, {func}`~blochsim.sequence.rf_definition` | integral $1/(2\pi)$ s | flip angle in radians |
 | MRD stream | peak of one | Hz |
 
 A pulse played under a slice-select gradient $G$ is given the bandwidth
@@ -171,11 +170,11 @@ high.
   shapes whether each is given and its uncompressed and stored sample counts,
   then the samples of those given.
 
-{func}`~blochsim.read_mrd_description` reads the stream up to the last of
+{func}`~blochsim.sequence.read_mrd_description` reads the stream up to the last of
 them, passing the physiological waveforms over, returns the XML header and the
 descriptions in play order, and leaves the stream at the first acquisition;
-{func}`~blochsim.description_from_waveforms` reads them off the waveforms of a
-stored series. A message other than a filename, config, header, text or
+`blochsim.sequence._mrd.description_from_waveforms` reads them off the
+waveforms of a stored series. A message other than a filename, config, header, text or
 waveform before the description is refused. The description
 carries no shim definitions, no per-sample slice-select gradient, no crusher
 dephasing or voxel size, and no event actions.

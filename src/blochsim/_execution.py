@@ -21,7 +21,7 @@ the cards only where blochsim's GPU kernels load (:func:`cuda_available`).
 
 from __future__ import annotations
 
-__all__ = ["cuda_available", "execution", "offload"]
+__all__ = ["cuda_available", "execution_device", "offload"]
 
 import warnings
 from collections.abc import Callable, Iterator, Sequence
@@ -195,7 +195,7 @@ def offload(
 
 
 @contextmanager
-def execution(
+def execution_device(
     target: str | torch.device | Sequence[torch.device | str] = "auto",
     *,
     stream: bool | None = None,
@@ -213,18 +213,16 @@ def execution(
     Parameters
     ----------
     target : {"auto", "cpu"}, torch.device or sequence of device, default="auto"
-        ``"auto"`` decides per call from the free memory of all visible CUDA
-        devices. ``"cpu"`` (or CPU devices only) keeps work on the host.
-        Named CUDA devices restrict the choice to them, whatever the size.
+        ``"auto"`` picks from the free memory of all CUDA devices; ``"cpu"`` keeps
+        work on the host; named devices restrict the choice.
     stream : bool, default=None
-        ``True`` sizes chunks to the budget alone. ``False`` gives each device
-        one even share and fails when it does not fit. ``None`` takes the
-        narrower of the two.
+        ``True`` sizes chunks to the budget, ``False`` gives each device one even
+        share, ``None`` the narrower of the two.
     budget_bytes : int, default=None
         Cap on device memory held while streaming, in bytes. ``None`` uses the
         smallest free memory among the devices less ``reserve_bytes``.
     lanes : int, default=1
-        Chunks in flight per device, as for :func:`offload`.
+        Chunks in flight per device.
     reserve_bytes : int, default=536870912
         Memory left free on each device, in bytes (512 MiB).
 
@@ -233,6 +231,18 @@ def execution(
     ValueError
         If the device list is empty or contains a non-CUDA device, or if
         ``budget_bytes`` or ``lanes`` is not positive.
+
+    Returns
+    -------
+    contextlib.AbstractContextManager
+        The block the policy holds in.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import execution_device
+    >>> from blochsim.simulators import FSESimulator
+    >>> with execution_device("cpu"):
+    ...     signal = FSESimulator(flip=[150.0] * 4, ESP=5.0).simulate(T1=1000.0, T2=80.0)
     """
     global _EXECUTION
     if lanes <= 0:
@@ -282,6 +292,15 @@ def cuda_available() -> bool:
         A GPU build is installed for another CUDA major version than torch's,
         or from another blochsim release; the message names the extra to
         install.
+
+    Returns
+    -------
+    bool
+
+    Examples
+    --------
+    >>> from blochsim import cuda_available
+    >>> device = "cuda" if cuda_available() else "cpu"
     """
     return torch.cuda.is_available() and _gpu_launch.available()
 

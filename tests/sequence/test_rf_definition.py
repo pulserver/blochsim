@@ -17,15 +17,8 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim import (
-    rf_definition,
-)
-from blochsim.sequence import (
-    EpgEngine,
-    RfMode,
-    exact_slice_profile,
-    fse_description,
-)
+from blochsim.sequence import EpgEngine, RfMode, integrate_slice_profile, rf_definition
+from blochsim.sequence._builders import fse_description
 from blochsim.sequence._simulation import TissueProperties
 
 ECHOES = 6
@@ -104,7 +97,7 @@ def test_the_slice_centre_turns_what_a_hard_pulse_turns() -> None:
     """
     selective = rf_definition(_windowed_sinc(), dwell_s=2e-6, bandwidth_hz=2000.0)
     hard = _signal(_describe())
-    centre = _signal(_describe(selective), exact_slice_profile(torch.tensor([0.0])))
+    centre = _signal(_describe(selective), integrate_slice_profile(torch.tensor([0.0])))
 
     assert (centre - hard).abs().max() < 1e-3 * hard.abs().max()
 
@@ -118,7 +111,7 @@ def test_integrating_across_the_slice_costs_signal() -> None:
     """
     selective = rf_definition(_windowed_sinc(), dwell_s=2e-6, bandwidth_hz=2000.0)
     hard = _signal(_describe()).abs().max()
-    across = _signal(_describe(selective), exact_slice_profile(21, extent=1.2))
+    across = _signal(_describe(selective), integrate_slice_profile(21, extent=1.2))
 
     assert across.abs().max() < 0.9 * hard
     assert across.abs().max() > 0.01 * hard

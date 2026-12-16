@@ -20,12 +20,12 @@ from test_cuda_parity import (  # noqa: E402
 )
 
 import blochsim.sequence._accelerators as accelerators
-from blochsim.sequence import distribute
 from blochsim.sequence._accelerators import (
     _run_packed,
     _run_packed_jvp,
     _run_packed_vjp_jvp,
     _shard_bounds,
+    distribute,
 )
 
 STATES = 10

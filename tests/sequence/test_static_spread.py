@@ -31,11 +31,11 @@ from blochsim.sequence._description import (
     ideal_rf_definition,
 )
 from blochsim.sequence._operators import (
-    Dephase,
+    AdcSample,
+    DephasingGradient,
     Excitation,
-    Readout,
     Refocusing,
-    compose,
+    arrange_operators,
 )
 
 T1_MS, T2_MS = 1000.0, 80.0
@@ -62,11 +62,11 @@ def _sampled_spin_echo(echoes: int = 4) -> SequenceDescription:
         modules.extend(
             (
                 echo_s + offset_s,
-                Readout(0.0, role=AdcRole.ECHO_CENTER, is_echo=offset_s == 0.0),
+                AdcSample(0.0, role=AdcRole.ECHO_CENTER, is_echo=offset_s == 0.0),
             )
             for offset_s in OFFSETS_S
         )
-    events, _ = compose(*modules)
+    events, _ = arrange_operators(*modules)
     return SequenceDescription(
         subsequence_index=0,
         tr_duration_us=1e6 * echoes * SPACING_S,
@@ -76,7 +76,7 @@ def _sampled_spin_echo(echoes: int = 4) -> SequenceDescription:
 
 
 def _described(modules: list, duration_s: float) -> SequenceDescription:
-    events, _ = compose(*modules)
+    events, _ = arrange_operators(*modules)
     return SequenceDescription(
         subsequence_index=0,
         tr_duration_us=1e6 * duration_s,
@@ -91,10 +91,10 @@ def _crushed_between_pulses(echoes: int = 4) -> SequenceDescription:
     for index in range(echoes):
         pulse_s = (index + 0.5) * SPACING_S
         modules += [
-            (pulse_s - 0.25 * SPACING_S, Dephase()),
+            (pulse_s - 0.25 * SPACING_S, DephasingGradient()),
             (pulse_s, Refocusing(torch.pi * 0.8, 0.0, crushed=False)),
-            (pulse_s + 0.25 * SPACING_S, Dephase()),
-            (pulse_s + 0.5 * SPACING_S, Readout(0.0, is_echo=True)),
+            (pulse_s + 0.25 * SPACING_S, DephasingGradient()),
+            (pulse_s + 0.5 * SPACING_S, AdcSample(0.0, is_echo=True)),
         ]
     return _described(modules, echoes * SPACING_S)
 
@@ -105,7 +105,7 @@ def _crushed_at_pulses(echoes: int = 4) -> SequenceDescription:
         pulse_s = (index + 0.5) * SPACING_S
         modules += [
             (pulse_s, Refocusing(torch.pi * 0.8, 0.0)),
-            (pulse_s + 0.5 * SPACING_S, Readout(0.0, is_echo=True)),
+            (pulse_s + 0.5 * SPACING_S, AdcSample(0.0, is_echo=True)),
         ]
     return _described(modules, echoes * SPACING_S)
 
@@ -116,10 +116,10 @@ def _stimulated_echo(mixing_s: float = 30e-3) -> SequenceDescription:
         [
             (0.0, Excitation(torch.pi / 3, 0.0)),
             (0.5 * SPACING_S, Refocusing(torch.pi / 2, 0.0)),
-            (SPACING_S, Readout(0.0, action=EventAction.SPOIL_AFTER)),
+            (SPACING_S, AdcSample(0.0, action=EventAction.SPOIL_AFTER)),
             (0.5 * SPACING_S + mixing_s, Excitation(torch.pi / 2, 0.0)),
-            (0.75 * SPACING_S + mixing_s, Dephase()),
-            (SPACING_S + mixing_s, Readout(0.0, is_echo=True)),
+            (0.75 * SPACING_S + mixing_s, DephasingGradient()),
+            (SPACING_S + mixing_s, AdcSample(0.0, is_echo=True)),
         ],
         SPACING_S + mixing_s,
     )

@@ -19,7 +19,7 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim import compose_spinor
+from blochsim.sequence import compose_spinor
 from blochsim.sequence._description import RfDefinition, RfShape
 from blochsim.sequence._transition import transition_table
 

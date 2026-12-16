@@ -33,7 +33,7 @@ def test_a_train_is_designed_without_pytorch():
 @pytest.mark.parametrize(
     "use",
     [
-        "blochsim.fse_sim",
+        "blochsim.simulate",
         "blochsim.Simulator",
         "blochsim.simulators.FSESimulator",
         "blochsim.optim.Bounded",
@@ -53,14 +53,7 @@ def test_a_star_import_names_what_the_package_exports():
     names = run(
         "from blochsim import *\nprint(*sorted(k for k in dir() if k[0] != '_'))"
     )
-    exported = {
-        *blochsim.sequence.__all__,
-        *blochsim._functional.__all__,
-        "ModelOperator",
-        "Simulator",
-        "Subspace",
-        "cuda_available",
-    }
+    exported = {"ModelOperator", "Simulator", "Subspace", "cuda_available", "simulate"}
     assert set(names) == exported
     for name in exported:
         assert getattr(blochsim, name) is not None
@@ -70,7 +63,7 @@ def test_a_star_import_names_what_the_package_exports():
     ("first_use", "meanwhile"),
     [
         ("blochsim.Simulator", "blochsim.estimators"),
-        ("blochsim.fse_sim", "blochsim.simulators"),
+        ("blochsim.simulate", "blochsim.simulators"),
         ("blochsim.__all__", "blochsim.optim"),
     ],
 )

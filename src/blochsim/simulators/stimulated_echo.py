@@ -7,9 +7,8 @@ __all__ = ["StimulatedEchoSimulator"]
 import numpy.typing as npt
 import torch
 
-from .._model import REFOCUSED, Simulator, SpinPhysics
-from ..sequence import Dephase, EventAction, Readout
-from ..sequence._array import as_torch
+from .._model import Simulator
+from ..sequence import REFOCUSED_OPERATORS, AdcSample, DephasingGradient, EventAction
 
 
 class StimulatedEchoSimulator(Simulator):
@@ -37,8 +36,8 @@ class StimulatedEchoSimulator(Simulator):
         Configuration states: one order either side of the second pulse and one
         after the third.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0
@@ -72,16 +71,14 @@ class StimulatedEchoSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": "t1_ms",
-            "T2": "t2_ms",
-            "M0": "m0",
-            "B1": "b1",
-            "B0": "b0_hz",
-        },
-        operators=REFOCUSED,
-    )
+    properties = {
+        "T1": "t1_ms",
+        "T2": "t2_ms",
+        "M0": "m0",
+        "B1": "b1",
+        "B0": "b0_hz",
+    }
+    operators = REFOCUSED_OPERATORS
     # One order either side of the second pulse and one after the third.
     states = 4
 
@@ -100,7 +97,9 @@ class StimulatedEchoSimulator(Simulator):
             If ``TM`` is less than ``TE / 2``, so the third pulse would play
             before the spin echo, or ``flip`` is neither scalar nor one per pulse.
         """
-        angles = torch.deg2rad(torch.atleast_1d(as_torch(flip)).to(torch.float64))
+        angles = torch.deg2rad(
+            torch.atleast_1d(torch.as_tensor(flip)).to(torch.float64)
+        )
         if angles.numel() == 1:
             angles = angles.expand(3)
         if angles.numel() != 3:
@@ -114,8 +113,8 @@ class StimulatedEchoSimulator(Simulator):
         return [
             (0.0, self.operators.excitation(angles[0])),
             (echo_s / 2, self.operators.refocusing(angles[1])),
-            (echo_s, Readout(action=EventAction.SPOIL_AFTER)),
+            (echo_s, AdcSample(action=EventAction.SPOIL_AFTER)),
             (echo_s / 2 + mixing_s, self.operators.excitation(angles[2])),
-            (3 * echo_s / 4 + mixing_s, Dephase()),
-            (echo_s + mixing_s, Readout()),
+            (3 * echo_s / 4 + mixing_s, DephasingGradient()),
+            (echo_s + mixing_s, AdcSample()),
         ]

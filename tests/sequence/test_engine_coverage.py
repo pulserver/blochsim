@@ -9,11 +9,8 @@ off the description like everything else, so a description assembled by hand
 import pytest
 import torch
 
-from blochsim.sequence import (
-    EpgEngine,
-    TissueProperties,
-    fse_description,
-)
+from blochsim.sequence import EpgEngine, TissueProperties
+from blochsim.sequence._builders import fse_description
 from blochsim.sequence._description import RfUse
 
 ECHOES = 8

@@ -15,8 +15,15 @@ import pypulseq as pp
 import pytest
 import torch
 
-from blochsim import Excitation, SequenceDescription, Simulator, SPGRReadout
-from blochsim.sequence import AdcRole, EventType, RfUse
+from blochsim import Simulator
+from blochsim.sequence import (
+    AdcRole,
+    EventType,
+    Excitation,
+    RfUse,
+    SequenceDescription,
+    SPGRSample,
+)
 from blochsim.simulators import SPGRSimulator
 
 FLIP_DEG = 30.0
@@ -163,7 +170,7 @@ def test_the_steady_state_is_the_spoiled_gradient_echo_closed_form(gradient_echo
 
     class Gre(Simulator):
         excitation = Excitation
-        readout = SPGRReadout
+        readout = SPGRSample
         states = 1
 
     _sequence, described = gradient_echo
@@ -203,7 +210,7 @@ def test_recording_echoes_keeps_the_central_readout_alone(tmp_path):
 
     class Gre(Simulator):
         excitation = Excitation
-        readout = SPGRReadout
+        readout = SPGRSample
         states = 1
 
     played = Gre.from_pulseq(path, states=1)
@@ -304,7 +311,7 @@ def test_a_slice_selective_pulse_from_a_file_excites_only_its_slice(tmp_path):
 
     class Gre(Simulator):
         excitation = Excitation
-        readout = SPGRReadout
+        readout = SPGRSample
         states = 1
 
     tissue = dict(T1=torch.tensor([830.0]), T2=torch.tensor([80.0]), M0=1.0)

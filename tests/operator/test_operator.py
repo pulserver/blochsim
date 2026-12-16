@@ -6,7 +6,7 @@ import pytest
 import torch
 
 from blochsim import ModelOperator, Subspace
-from blochsim._execution import execution
+from blochsim._execution import execution_device
 from blochsim.simulators import FSESimulator, MultiEchoSimulator
 
 TE_MS = torch.tensor([10.0, 20.0, 40.0, 80.0, 160.0])
@@ -301,7 +301,7 @@ def test_streaming_a_volume_too_big_for_the_budget(operator) -> None:
     x = operator.initial((20_000,), T2=80.0)
     here = operator.A(x)
 
-    with execution("cpu", stream=True, budget_bytes=1 << 20):
+    with execution_device("cpu", stream=True, budget_bytes=1 << 20):
         there = operator.A(x)
 
     torch.testing.assert_close(there, here)

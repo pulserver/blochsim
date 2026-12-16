@@ -12,13 +12,9 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim._model import UNBALANCED, Simulator, SpinPhysics
-from blochsim.sequence import (
-    EpgEngine,
-    TissueProperties,
-    _accelerators,
-    mrf_description,
-)
+from blochsim._model import UNBALANCED_OPERATORS, Simulator, SpinPhysics
+from blochsim.sequence import EpgEngine, TissueProperties, _accelerators
+from blochsim.sequence._builders import mrf_description
 from blochsim.sequence._parameters import FLOAT_NAMES, TISSUE_NAMES
 
 FLIP = torch.linspace(5.0, 60.0, 24)
@@ -38,7 +34,7 @@ class Anything(Simulator):
             "bound_exchange": "bound_exchange_hz",
             "T1_bound": "t1_bound_ms",
         },
-        operators=UNBALANCED,
+        operators=UNBALANCED_OPERATORS,
     )
     states = 8
 
@@ -107,7 +103,9 @@ def asked(monkeypatch):
 class Relaxation(Simulator):
     """T1 and T2 over an unbalanced train."""
 
-    model = SpinPhysics(properties={"T1": "t1_ms", "T2": "t2_ms"}, operators=UNBALANCED)
+    model = SpinPhysics(
+        properties={"T1": "t1_ms", "T2": "t2_ms"}, operators=UNBALANCED_OPERATORS
+    )
     states = 8
 
     def describe(self, *, flip, TR):

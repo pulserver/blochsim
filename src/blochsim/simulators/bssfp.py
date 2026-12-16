@@ -10,9 +10,7 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator, SpinPhysics
-from ..sequence._array import arrays
-from ._contrast import across_contrasts
+from .._model import Simulator
 
 
 class bSSFPSimulator(Simulator):
@@ -35,8 +33,8 @@ class bSSFPSimulator(Simulator):
         Phase-cycling increment of the excitation between repetitions, in
         degrees.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0
@@ -65,19 +63,17 @@ class bSSFPSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": None,
-            "T2": None,
-            "M0": None,
-            "B0": None,
-            "chemshift": None,
-        },
-    )
+    properties = {
+        "T1": None,
+        "T2": None,
+        "M0": None,
+        "B0": None,
+        "chemshift": None,
+    }
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the closed-form signal."""
-        return self._signal(properties, **arrays(self.played(**sequence)))
+        return self._signal(properties, **self.tensors(**self.played(**sequence)))
 
     def _signal(
         self,
@@ -91,7 +87,7 @@ class bSSFPSimulator(Simulator):
         """Return the transverse magnetization a TE after the excitation."""
         if TE is None:
             TE = TR / 2
-        held = across_contrasts(properties, flip, TR, TE, phase_inc)
+        held = self.with_contrast_axis(properties, flip, TR, TE, phase_inc)
         radians = torch.pi / 180.0
         angle = radians * flip
         cycling = radians * phase_inc
@@ -104,8 +100,8 @@ class bSSFPSimulator(Simulator):
         offset = 2 * torch.pi * (held.get("chemshift", 0.0) - held.get("B0", 0.0))
 
         recovery = torch.exp(-1e3 / held["T1"] * repetition_s)
-        decay = torch.exp(-1e3 / held["T2"] * echo_s)
-        turn = torch.exp(1j * offset * echo_s)
+        decay = torch.exp(-1e3 / held["T2"] * repetition_s)
+        turn = torch.exp(-1e3 / held["T2"] * echo_s + 1j * offset * echo_s)
 
         # What a voxel accrues across one repetition, phase cycling included.
         accrued = offset * repetition_s + cycling
@@ -118,4 +114,4 @@ class bSSFPSimulator(Simulator):
         along = -density * (1 - recovery) * decay * sin_a * sin_t / den
         across = density * (1 - recovery) * sin_a * (1 - decay * cos_t) / den
 
-        return (along + 1j * across) * decay * turn
+        return (along + 1j * across) * turn

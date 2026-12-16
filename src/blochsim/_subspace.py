@@ -33,6 +33,18 @@ class Subspace:
     simulation : SimulationResult, default=None
         The recorded simulation the dictionary came from, with its sample
         labels. Set by ``blochsim.sequence.simulate_subspace``.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from blochsim import Subspace
+    >>> from blochsim.simulators import FSESimulator
+    >>> signals = FSESimulator(flip=[150.0] * 8, ESP=10.0).simulate(
+    ...     T1=1000.0, T2=torch.linspace(20.0, 200.0, 50)
+    ... )
+    >>> subspace = Subspace.fit(signals, rank=3)
+    >>> subspace.project(signals).shape
+    torch.Size([50, 3])
     """
 
     basis: torch.Tensor
@@ -51,7 +63,7 @@ class Subspace:
         return int(self.basis.shape[0])
 
     @property
-    def retained(self) -> float:
+    def retained_energy(self) -> float:
         """Fraction of the fitted signals' energy the basis keeps.
 
         One minus this is the relative squared error of projecting the fitted
@@ -62,7 +74,7 @@ class Subspace:
         return 1.0 if total == 0.0 else float(energy[: self.rank].sum()) / total
 
     @property
-    def modes(self) -> torch.Tensor:
+    def basis_transposed(self) -> torch.Tensor:
         """The basis conjugate-transposed, ``(rank, contrasts)``: mri-nufft's ``MRISubspace`` layout.
 
         ``MRISubspace`` expands ``image_t = sum_k conj(modes[k, t]) c_k`` and
@@ -83,9 +95,7 @@ class Subspace:
         Parameters
         ----------
         signals : torch.Tensor
-            Signals of shape ``(..., contrasts)``. The result is computed in
-            the wider of the signals' and the basis's dtypes, on the signals'
-            device.
+            Signals ``(..., contrasts)``; computed in the wider dtype, on their device.
 
         Returns
         -------

@@ -10,9 +10,7 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator, SpinPhysics
-from ..sequence._array import arrays
-from ._contrast import across_contrasts
+from .._model import Simulator
 
 
 class HSFPSimulator(Simulator):
@@ -35,8 +33,8 @@ class HSFPSimulator(Simulator):
         Factor applied to the magnetization between passes: -1 for an
         inversion, 1 for none.
 
-    Tissue properties
-    -----------------
+    Other Parameters
+    ----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0
@@ -63,17 +61,15 @@ class HSFPSimulator(Simulator):
 
     """
 
-    model = SpinPhysics(
-        properties={
-            "T1": None,
-            "T2": None,
-            "M0": None,
-        },
-    )
+    properties = {
+        "T1": None,
+        "T2": None,
+        "M0": None,
+    }
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the closed-form signal."""
-        return self._signal(properties, **arrays(self.played(**sequence)))
+        return self._signal(properties, **self.tensors(**self.played(**sequence)))
 
     def _signal(
         self,
@@ -84,7 +80,7 @@ class HSFPSimulator(Simulator):
         beta: float = -1.0,
     ) -> torch.Tensor:
         """Return the magnetization along the spin-locked axis at each pulse."""
-        held = across_contrasts(properties, flip)
+        held = self.with_contrast_axis(properties, flip)
         dtype = torch.promote_types(torch.as_tensor(held["T1"]).dtype, flip.dtype)
         angle = (torch.pi / 180.0) * flip.abs().to(torch.float64)
         repetition_s = torch.as_tensor(TR).to(torch.float64) * 1e-3
