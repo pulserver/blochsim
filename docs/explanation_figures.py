@@ -1770,7 +1770,7 @@ def parameter_estimation():
 
 def model_based_reconstruction():
     """T2 from undersampled k-space: fit after, a subspace, the model inside."""
-    from bartorch import linop, nlop
+    from bartorch import linop, nlop, optim
 
     from blochsim import ModelOperator
     from blochsim.estimators import DictionaryMatcher
@@ -1807,27 +1807,6 @@ def model_based_reconstruction():
     lines = mask[:, :, None].expand(shape).to(torch.complex64)
     encoding = linop.Diagonal(lines, shape) @ linop.FFT(shape, axes=(-2, -1))
 
-    def conjugate_gradients(*, A, AT, y, z, gamma, max_iter, tol):
-        """``argmin ||A d - y||^2 + (1/gamma) ||d - z||^2``, the LeastSquares call."""
-        weight = 0.0 if gamma is None else 1.0 / gamma
-        right = AT(y) + weight * z
-        found = torch.zeros_like(right)
-        residual = right.clone()
-        direction = residual.clone()
-        power = (residual.conj() * residual).real.sum()
-        floor = tol**2 * power
-        for _ in range(max_iter):
-            image = AT(A(direction)) + weight * direction
-            length = power / (direction.conj() * image).real.sum()
-            found = found + length * direction
-            residual = residual - length * image
-            renewed = (residual.conj() * residual).real.sum()
-            if renewed < floor:
-                break
-            direction = residual + (renewed / power) * direction
-            power = renewed
-        return found
-
     generator = torch.Generator().manual_seed(1)
     kspace = encoding(images.movedim(-1, 0).contiguous())
     kspace = kspace + 0.002 * lines * torch.complex(
@@ -1840,22 +1819,21 @@ def model_based_reconstruction():
     basis = mapping.subspace
     gridded = encoding.H(kspace).movedim(0, -1)
 
-    def in_basis(c):
-        """The encoding applied to coefficient images expanded into echoes."""
-        return encoding(basis.expand(c.movedim(0, -1)).movedim(-1, 0).contiguous())
-
-    def from_basis(y):
-        return basis.project(encoding.H(y).movedim(0, -1)).movedim(-1, 0)
-
-    coefficients = conjugate_gradients(
-        A=in_basis,
-        AT=from_basis,
-        y=kspace,
-        z=torch.zeros(basis.rank, size, size, dtype=torch.complex64),
-        gamma=100.0,
-        max_iter=40,
-        tol=1e-6,
+    # Coefficient images (rank, x, y) expanded into echoes by the basis, then
+    # encoded: a Tikhonov-regularised subspace least squares.
+    rank = basis.rank
+    expand = linop.Matrix(
+        basis.basis_transposed.mT[:, :, None, None].to(torch.complex64),
+        (echoes, 1, size, size),
+        (1, rank, size, size),
     )
+    in_basis = (
+        encoding
+        @ linop.Reshape(shape, (echoes, 1, size, size))
+        @ expand
+        @ linop.Reshape((1, rank, size, size), (rank, size, size))
+    )
+    coefficients = optim.cg(kspace, in_basis, 1e-2, maxiter=40)
 
     model = nlop.SignalModel(
         ModelOperator(acquisition, "T2", bounds={"T2": (10.0, 400.0)}), (size, size)
