@@ -1,7 +1,7 @@
 """The sequences that ship with BlochSim, as :class:`~blochsim.Simulator` subclasses.
 
 Each is a pulse sequence named as in the literature: gradient-echo, spin-echo and
-balanced SSFP trains, inversion-prepared (MPRAGE, MP2RAGE, MPnRAGE, Look-Locker)
+balanced SSFP trains, inversion-prepared (MPRAGE and MPnRAGE, MP2RAGE, Look-Locker)
 and fingerprinting sequences, and the closed-form relaxometry contrasts. The
 sequence's protocol (flip angles, timings, counts) is given to the constructor
 and tissue properties to :meth:`~blochsim.Simulator.simulate`; each class
@@ -20,7 +20,6 @@ __all__ = [
     "FSESimulator",
     "HSFPSimulator",
     "HyperechoSimulator",
-    "IRMultiGradientEchoSimulator",
     "IRbSSFPSimulator",
     "InversionRecoverySimulator",
     "LookLockerSimulator",
@@ -28,7 +27,6 @@ __all__ = [
     "MOLLISimulator",
     "MP2RAGESimulator",
     "MPRAGESimulator",
-    "MPnRAGESimulator",
     "MRFSimulator",
     "MultiEchoSimulator",
     "MultiGradientEchoSimulator",
@@ -47,11 +45,10 @@ from .diffusion import DiffusionSimulator
 from .flash import FLASHSimulator
 from .fmssfp import fmSSFPSimulator
 from .fse import FSESimulator, HyperechoSimulator
-from .gradient_echo import IRMultiGradientEchoSimulator, MultiGradientEchoSimulator
+from .gradient_echo import MultiGradientEchoSimulator
 from .hsfp import HSFPSimulator
 from .looklocker import IRbSSFPSimulator, LookLockerSimulator, MOLLISimulator
 from .mp2rage import MP2RAGESimulator
-from .mpnrage import MPnRAGESimulator
 from .mprage import MPRAGESimulator
 from .mrf import MRFSimulator
 from .relaxometry import (

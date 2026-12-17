@@ -34,7 +34,8 @@ class MRFSimulator(Simulator):
     phases : float or array-like, default=0.0
         RF phases, in degrees; scalar or one per TR.
     states : int, default=10
-        Configuration states kept by the EPG simulation.
+        Configuration states kept; an approximation for long-T2 tissue, so raise
+        it until the samples stop changing.
     repetitions : int or "auto", default=1
         Playings of the train; the last is the signal.
 

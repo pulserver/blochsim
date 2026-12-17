@@ -70,18 +70,18 @@ plt.show()
 # %%
 # An inversion nulls a tissue at :math:`T_I = T_1 \ln 2`, so with fat's short
 # T1 (about 300 ms at 3 T) it removes fat before the echoes, the principle of
-# STIR. :class:`~blochsim.simulators.IRMultiGradientEchoSimulator` gives each
-# echo after each inversion time; ``TI`` and ``TE`` are flattened grids:
+# STIR. :class:`~blochsim.simulators.MultiGradientEchoSimulator` with ``TI`` gives
+# each echo after each inversion time; ``TI`` and ``TE`` are flattened grids:
 import math
 
-from blochsim.simulators import IRMultiGradientEchoSimulator
+from blochsim.simulators import MultiGradientEchoSimulator
 
 FAT_T1 = 300.0
 null = FAT_T1 * math.log(2)
-fat_only = IRMultiGradientEchoSimulator(TI=[null], TE=[1.15]).simulate(
+fat_only = MultiGradientEchoSimulator(TI=[null], TE=[1.15]).simulate(
     T1=900.0, fat_T1=FAT_T1, fat_fraction=1.0
 )
-water_only = IRMultiGradientEchoSimulator(TI=[null], TE=[1.15]).simulate(
+water_only = MultiGradientEchoSimulator(TI=[null], TE=[1.15]).simulate(
     T1=900.0, fat_T1=FAT_T1, fat_fraction=0.0
 )
 print(

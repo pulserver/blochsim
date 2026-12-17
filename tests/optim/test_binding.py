@@ -20,7 +20,6 @@ from blochsim.sequence import _accelerators
 from blochsim.sequence._accelerators import pack_description
 from blochsim.simulators import (
     FSESimulator,
-    MPnRAGESimulator,
     MPRAGESimulator,
     MRFSimulator,
 )
@@ -52,13 +51,15 @@ PROTOCOLS = [
         id="mrf",
     ),
     pytest.param(
-        MPRAGESimulator(TI=1000.0, TRspgr=8.0, nshots=16, states=10),
+        MPRAGESimulator(TI=1000.0, TR=8.0, nshots=16, states=10),
         {"flip": torch.full((16,), 8.0)},
         LONGITUDINAL,
         id="mprage",
     ),
     pytest.param(
-        MPnRAGESimulator(nshots=8, TR=10.0, TI=500.0, states=10),
+        MPRAGESimulator(
+            nshots=8, TR=10.0, TI=500.0, reference=0, sampled="all", states=10
+        ),
         {"flip": torch.full((8,), 6.0)},
         LONGITUDINAL,
         id="mpnrage",

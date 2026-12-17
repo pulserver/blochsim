@@ -15,30 +15,33 @@ from ..sequence import SPOILED_OPERATORS, AdcRole
 
 
 class MPRAGESimulator(Simulator):
-    """MPRAGE: an inversion followed by a spoiled gradient-echo train.
+    """MPRAGE and MPnRAGE: an inversion followed by a spoiled gradient-echo train.
 
-    One inversion, then a train of spoiled gradient-echo readouts of which one,
-    the k-space centre, is sampled. ``TI`` is measured from the inversion to that
-    shot. The signal is one complex sample per voxel.
+    One inversion, then ``nshots`` spoiled gradient-echo readouts. ``TI`` is
+    measured from the inversion to the ``reference`` shot. MPRAGE samples that
+    shot alone, the k-space centre; MPnRAGE (``sampled="all"``, ``reference=0``)
+    samples every shot along the inversion-recovery curve.
 
     Parameters
     ----------
     TI : float or array-like
-        Inversion time, in ms, from the inversion to the sampled shot.
+        Inversion time, in ms, from the inversion to the reference shot.
     flip : float or array-like
         Excitation flip angle, in degrees; scalar, or one per shot.
-    TRspgr : float or array-like
-        Repetition time of one readout, in ms.
-    nshots : int or array-like
-        Readouts in the block: a total split evenly around the sampled shot, or
-        ``(before, after)``, giving ``before + after + 1``.
+    TR : float or array-like
+        Repetition time of one readout, in ms; scalar or one per shot.
+    nshots : int
+        Excitations in the train.
+    reference : int, default=None
+        Index of the shot ``TI`` is measured to; ``nshots // 2`` when not given.
+    sampled : {"reference", "all"}, default="reference"
+        Shots with an ADC: the reference shot alone, or every shot.
     phases : float or array-like, default=0.0
         Excitation phases, in degrees; scalar or one per shot.
     states : int, default=1
         Configuration states; only the longitudinal state is carried.
     record : {"all", "acquired"}, default="acquired"
-        Samples recorded: ``"acquired"`` gives the sampled shot alone, ``"all"``
-        one sample per shot along a trailing axis.
+        Samples recorded: those of the sampled shots, or one per shot.
 
     Other Parameters
     ----------------
@@ -57,8 +60,13 @@ class MPRAGESimulator(Simulator):
 
         from blochsim.simulators import MPRAGESimulator
 
-        sequence = MPRAGESimulator(TI=500.0, flip=5.0, TRspgr=5.0, nshots=128)
+        sequence = MPRAGESimulator(TI=500.0, flip=5.0, TR=5.0, nshots=128)
         signal = sequence.simulate(T1=(200.0, 1000.0), inv_efficiency=0.95)
+
+        curve = MPRAGESimulator(
+            TI=20.0, flip=5.0, TR=5.0, nshots=128, reference=0, sampled="all"
+        )
+        print(curve.simulate(T1=1000.0).shape)
 
     """
 
@@ -81,72 +89,97 @@ class MPRAGESimulator(Simulator):
         *,
         TI: float | npt.ArrayLike,
         flip: float | npt.ArrayLike,
-        TRspgr: float | npt.ArrayLike,
-        nshots: int | npt.ArrayLike,
+        TR: float | npt.ArrayLike,
+        nshots: int,
+        reference: int | None = None,
+        sampled: str = "reference",
         phases: float | npt.ArrayLike = 0.0,
     ) -> list:
-        """Return the inversion and the train, with one shot marked as acquired.
+        """Return the inversion and the train, with the sampled shots acquired.
 
         Raises
         ------
         ValueError
-            If the inversion time falls before the first excitation, or ``flip``
-            is neither scalar nor one per shot.
+            If ``nshots`` is not positive, ``reference`` is not one of the
+            shots, ``sampled`` is unknown, the inversion time falls before the
+            first excitation, or ``flip`` is neither scalar nor one per shot.
         """
-        before, after = _shots_either_side(nshots)
-        shots = before + after + 1
+        shots = shot_count(nshots)
+        before = reference_shot(reference, shots)
+        if sampled not in ("reference", "all"):
+            raise ValueError(f"sampled must be 'reference' or 'all', not {sampled!r}")
         angles = torch.deg2rad(torch.atleast_1d(torch.as_tensor(flip)))
         if angles.numel() == 1:
             angles = angles.expand(shots)
         elif angles.numel() != shots:
             raise ValueError("flip must be scalar or contain one value per shot")
         turns = torch.deg2rad(self.per_event(phases, angles))
-        readout_s = self.per_event(TRspgr, angles) * 1e-3
+        readout_s = self.per_event(TR, angles) * 1e-3
         inversion_s = TI * 1e-3
         if bool(inversion_s < readout_s[:before].sum()):
             raise ValueError("TI must not precede the first MPRAGE excitation")
 
-        # The inversion time is measured to the sampled shot, so the wait after
+        # The inversion time is measured to the reference shot, so the wait after
         # the inversion is what is left once the shots before it have played.
         parts = [
             self.operators.inversion(duration_s=inversion_s - readout_s[:before].sum())
         ]
         for index in range(shots):
-            acquired = index == before
             parts.append(self.operators.excitation(angles[index], turns[index]))
-            parts.append(
-                self.operators.readout(
+            if sampled == "all":
+                readout = self.operators.readout(
+                    turns[index], duration_s=readout_s[index]
+                )
+            else:
+                acquired = index == before
+                readout = self.operators.readout(
                     turns[index],
                     role=AdcRole.SINGLE if acquired else AdcRole.NON_ACQUIRED,
                     is_echo=acquired,
                     duration_s=readout_s[index],
                 )
-            )
+            parts.append(readout)
         return parts
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the sampled shot, or every shot when recording ``"all"``."""
+        """Return the reference shot, or a sample per shot when more are recorded."""
         signal = super().evaluate(properties, **sequence)
-        if sequence.get("record", self.record) == "all":
-            return signal
-        return signal[..., 0]
+        played = self.played(**sequence)
+        one_shot = played.get("sampled", "reference") == "reference"
+        if one_shot and sequence.get("record", self.record) != "all":
+            return signal[..., 0]
+        return signal
 
 
-# %% private module subroutines
+# %% shared with MP2RAGE
 
 
-def _shots_either_side(nshots: int | npt.ArrayLike) -> tuple[int, int]:
-    """Split the readouts into those before and after the sampled one."""
+def shot_count(nshots: Any) -> int:
+    """Return ``nshots`` as a positive int.
+
+    Raises
+    ------
+    ValueError
+        If ``nshots`` is not a single positive integer.
+    """
     counts = torch.as_tensor(nshots).flatten()
-    if counts.numel() == 1:
-        total = int(counts.item())
-        if total < 1:
-            raise ValueError("nshots must be positive")
-        before = total // 2
-        return before, total - before - 1
-    if counts.numel() == 2:
-        before, after = (int(value.item()) for value in counts)
-        if before < 0 or after < 0:
-            raise ValueError("nshots entries must be nonnegative")
-        return before, after
-    raise ValueError("nshots must be scalar or (before, after)")
+    if counts.numel() != 1:
+        raise ValueError("nshots must be the number of excitations in one train")
+    total = int(counts.item())
+    if total < 1:
+        raise ValueError("nshots must be positive")
+    return total
+
+
+def reference_shot(reference: Any, shots: int) -> int:
+    """Return the index of the shot an inversion time is measured to.
+
+    Raises
+    ------
+    ValueError
+        If ``reference`` is not one of the ``shots``.
+    """
+    index = shots // 2 if reference is None else int(reference)
+    if not 0 <= index < shots:
+        raise ValueError(f"reference must index one of the {shots} shots")
+    return index
