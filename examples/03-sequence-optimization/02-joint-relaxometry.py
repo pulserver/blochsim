@@ -379,7 +379,7 @@ START = {"T1": 1000.0, "T2": 100.0, "M0": 1.0, "B0": 0.0}
 
 def fitted(block, images):
     """Fit the four unknowns of every voxel, images given voxel by contrast."""
-    model = nlop.ModelOperator(
+    model = nlop.SignalModel(
         ModelOperator(block, *UNKNOWN, bounds=UNKNOWN, amplitude=False),
         (images.shape[0],),
     )

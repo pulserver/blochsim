@@ -127,7 +127,7 @@ Each Gauss-Newton step linearizes $F$ at the current maps and solves the
 damped least-squares problem for the step. With an encoding, the step is
 solved by an iterative solver from products alone: one encoding application
 and one `A_jvp` forward, one adjoint encoding and one `A_vjp` back. These are
-the three products bartorch's `nlop.ModelOperator` hands to BART, so the loop
+the three products bartorch's `nlop.SignalModel` hands to BART, so the loop
 is BART's iteratively regularized Gauss-Newton method. Composing through
 `physics()` instead lets deepinv differentiate the whole chain by autograd,
 which gives up these analytic products.
