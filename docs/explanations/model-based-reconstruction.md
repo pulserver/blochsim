@@ -92,7 +92,7 @@ phase-encode line in three per echo, shifted from echo to echo, plus six
 central lines. blochsim supplies the dictionary, the basis and the model
 operator; the masked FFT is bartorch's, the conjugate-gradient solve of the
 subspace route is written in the figure's code, and the nonlinear route is
-bartorch's `nlop.IRGNM`. Errors are the mean relative T2 error inside the phantom.
+bartorch's `nlop.irgnm`. Errors are the mean relative T2 error inside the phantom.
 ```
 
 ### Forward operator
