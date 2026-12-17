@@ -393,8 +393,8 @@ What each concept page's code carries, with the tests that hold it, and what it 
 ### Limits
 
 - **The encoding**: sampling, non-uniform FFT, coil sensitivities, density compensation. bartorch's operators, mri-nufft's and deepinv's `LinearPhysics` all compose with the model operator.
-- **The solver.** bartorch's `nlop.SignalModel` turns the model operator into a BART nonlinear operator; `nlop.IRGNM` inverts it under an encoding, `apps.moba` from k-space and `apps.mobafit` voxel by voxel from images.
-- **Regularizers**, which enter through the linear solver of each Gauss-Newton step (`IRGNM(inner=...)`).
+- **The solver.** bartorch's `nlop.SignalModel` turns the model operator into a BART nonlinear operator; `nlop.irgnm` inverts it under an encoding, `apps.moba` from k-space and `apps.mobafit` voxel by voxel from images.
+- **Regularizers**, which enter through the linear solver of each Gauss-Newton step (`irgnm(..., inner=...)`).
 
 ## Sequence design
 
