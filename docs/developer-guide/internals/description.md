@@ -1,6 +1,6 @@
 # Sequence description: reading rules
 
-Reading rules for a Pulseq file and an MRD stream into a
+Conversion of Pulseq files and MRD streams into a
 {class}`~blochsim.sequence.SequenceDescription`. Concept:
 {doc}`../../explanations/description`.
 
@@ -12,31 +12,22 @@ Reading rules for a Pulseq file and an MRD stream into a
 | `RF` | pulse isocentre, `delay + center` | definition id, use, amplitude, phase (rad), frequency offset (Hz), shim id, slice-select gradient (Hz/m) |
 | `ADC` | sample nearest the readout's own $k = 0$ | role, phase (rad), echo flag |
 
-Timestamps are in microseconds from the start of the repetition read. The
-payload is positional, which is why an event's fields are reached through
-named properties (`rf_amplitude_hz`, `adc_role`, ...) rather than by index.
+Timestamps are in microseconds relative to the selected repetition. Access the positional payload through named properties such as `rf_amplitude_hz` and `adc_role`.
 
 Each event also carries an action word (`EventAction`): `CRUSH_BEFORE` and
 `CRUSH_AFTER` around a refocusing pulse, `SHIFT_AFTER` and `SPOIL_AFTER` after
 a sample. A description read from a file or a stream has no actions; they are
-added when the events are re-emitted through a simulator's handlers.
+assigned by the simulator when it converts the description into its event operators.
 
 ### RF use
 
 The use tag is Pulseq's: `EXCITATION`, `REFOCUSING`, `INVERSION`,
 `SATURATION`, `PREPARATION`, `OTHER`, or `UNKNOWN` where the file is silent.
-{meth}`~blochsim.Simulator.from_description` sends `REFOCUSING`,
-`INVERSION` and `SATURATION` to the handlers of the same name and every other
-use to `excitation`, so a refocusing pulse reaches the refocusing handler
-whatever angle it turns.
+{meth}`~blochsim.Simulator.from_description` dispatches the tags `REFOCUSING`, `INVERSION`, `SATURATION`, `PREPARATION` and `OTHER` to the respective handlers. `EXCITATION` and unknown use tags default to `excitation`. The RF use, rather than flip angle, determines the handler.
 
 ### ADC role and echo flag
 
-The role relates a sample to the other samples of its repetition: `SINGLE`
-where a repetition takes one and where several are alike, `ECHO_CENTER` for
-the one nearest the centre of a train whose samples are not alike,
-`NON_CENTER` for the rest, and `NON_ACQUIRED` for a window that records
-nothing. The echo flag says whether the position reaches $k = 0$.
+The ADC role classifies a readout relative to other readouts in the repetition: `SINGLE` for a single or several equivalent central readouts, `ECHO_CENTER` for a unique central readout, `NON_CENTER` for the remaining acquired readouts and `NON_ACQUIRED` for a window with no acquisition. The echo flag separately identifies the readouts nearest the global k-space centre, according to the tolerance defined below.
 `record="all"` keeps every ADC event, `"acquired"` those whose role is not
 `NON_ACQUIRED`, and `"echo"` those flagged.
 
@@ -55,14 +46,7 @@ the vector the three axes play there.
 
 ### Repetition selection
 
-The `TRSize` definition states how many blocks one repetition holds, and
-reading is refused without it: the period is declared by the design, not
-searched for. The repetition read is, in order of precedence, `tr_index`
-(counted in whole repetitions), the file's `TRRef` definition, and the first
-repetition that acquires. The last is refused when the acquiring repetitions
-play different pulses (compared by shape and flip angle, so an RF-spoiling
-phase increment is no difference), as in an optimised echo train or a
-fingerprinting schedule.
+The required `TRSize` definition gives the number of blocks in one repetition; the reader does not infer a repetition period. The repetition is selected by `tr_index` (in units of repetitions), then by the file's `TRRef`, and otherwise by the first acquiring repetition. The reader rejects this last implicit selection if acquiring repetitions contain different RF shapes or flip angles. An RF-spoiling phase increment does not, by itself, distinguish these repetitions.
 
 ```python
 from blochsim.simulators import FSESimulator
@@ -75,10 +59,7 @@ signal = train.simulate(T1=830.0, T2=80.0)
 
 ## RF definitions
 
-An RF event names a definition. Pulseq writes a library row per pulse
-occurrence, so RF spoiling writes one row per repetition of the same shape;
-rows with the same magnitude, phase and time shapes (normalised to their peak)
-collapse onto one definition.
+RF events reference a waveform definition. The Pulseq reader consolidates library entries that differ only by amplitude, phase or frequency while sharing the waveform magnitude, phase and time shapes.
 
 A definition can carry a phase per sample, sample times of its own, a
 slice-select gradient per sample, up to eight frequency bands, and one envelope
@@ -114,8 +95,7 @@ since a definition read from a file is played one sample per dwell.
 
 ## Echo detection
 
-A Pulseq file does not say which sample is the echo; the trajectory
-$k = \gamma \int G\,\mathrm{d}t$ does. A readout's centre is the sample where
+The reader determines an ADC event time from the Pulseq trajectory $k=\bar\gamma\int G\,\mathrm{d}t$, using $\bar\gamma$ in Hz/T (or accounting for prior RF refocusing in the calculated trajectory). A readout's centre is the sample where
 the axes that readout sweeps come closest to zero, an axis being swept when
 its span across the readout exceeds $10^{-6}$ of its largest absolute
 coordinate there (or of 1 m$^{-1}$, whichever is larger).
@@ -129,16 +109,14 @@ in the readout direction; one of the eight is also at the centre of the
 phase-encode direction.
 ```
 
-Two questions follow, answered over every instance of an ADC position in the
-file.
+The role and echo flag are determined from all instances of each ADC block position within the repetitions.
 
-**Whether a position bears an echo** is absolute. Its smallest $|k|$ at the
+**Echo flag.** Its smallest $|k|$ at the
 centre sample is compared with the scan's own closest approach to $k = 0$,
 within $10^{-5}$ of the largest coordinate the scan reaches plus $10^{-6}$
-m$^{-1}$. A finite phase-encode offset stays out and accumulated
-floating-point error stays in.
+m$^{-1}$. This tolerance accommodates numerical trajectory errors while normally excluding finite phase-encoding offsets.
 
-**What a position's role is** is structural. The norm is taken only along the
+**ADC role.** The norm is taken only along the
 axes the readout sweeps, so a CPMG echo is central whatever line it encodes.
 Where a repetition takes several samples, those within $10^{-3}$ of the
 largest of these norms from the smallest are central and the rest

@@ -1857,7 +1857,7 @@ def model_based_reconstruction():
         tol=1e-6,
     )
 
-    model = nlop.ModelOperator(
+    model = nlop.SignalModel(
         ModelOperator(acquisition, "T2", bounds={"T2": (10.0, 400.0)}), (size, size)
     )
     start = model.initial(T2=100.0, amplitude=gridded[..., 0])

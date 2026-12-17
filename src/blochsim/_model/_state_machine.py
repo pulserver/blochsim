@@ -350,36 +350,40 @@ class SpinPhysics:
 
 
 class Simulator(_SignalModel):
-    """Base class of a pulse sequence protocol and its signal model.
+    """Base class for MRI signal models.
 
-    A subclass declares its physics as class attributes and implements
-    :meth:`~blochsim.Simulator.layout`, which returns the events of one repetition from the
-    protocol parameters; a closed-form signal implements :meth:`evaluate`
-    instead. :meth:`simulate` returns the complex signal of the recorded ADC
-    events, :meth:`jacobian` its derivative with respect to tissue properties.
+    A subclass defines the tissue properties and either implements
+    :meth:`~blochsim.Simulator.layout` to construct a repetition of the sequence
+    using EPG operators, or implements :meth:`evaluate` for an analytic signal
+    model. :meth:`simulate` evaluates the signal and :meth:`jacobian` also returns
+    its derivatives with respect to specified tissue properties.
 
     Class attributes:
 
-    - ``properties``: ``{name: field}``, the tissue properties a call takes,
-      each mapped to a :class:`~blochsim.sequence.TissueProperties` field.
-    - ``fixed``: ``{field: value}``, properties held at one value.
+    - ``properties``: public tissue parameter names. For an EPG model, provide a
+      mapping to :class:`~blochsim.sequence.TissueProperties` fields; an analytic
+      model can instead declare a sequence of names.
+    - ``fixed``: a mapping of tissue fields to default values.
     - ``operators``: a preset of event operators,
       ``SPOILED_OPERATORS``, ``UNBALANCED_OPERATORS``,
       ``BALANCED_OPERATORS`` or ``REFOCUSED_OPERATORS``.
     - ``excitation``, ``refocusing``, ``inversion``, ``saturation``,
       ``preparation``, ``other``, ``readout``, ``delay``: one operator per
-      kind of event, overriding the preset's. A handler is a callable
-      returning an :class:`~blochsim.sequence.SequenceModule`. It plays that event
-      in :meth:`~blochsim.Simulator.layout` (as ``self.operators.<name>``) and in a description or
-      Pulseq file read by :meth:`from_description` or :meth:`from_pulseq`. An
-      RF pulse with no Pulseq use is played by ``excitation``; ``readout``
-      plays an ADC event and the gradients after it.
+      event type, overriding the corresponding preset operator. Each handler is a
+      factory for a :class:`~blochsim.sequence.SequenceModule`. Access these via
+      ``self.operators.<name>`` in :meth:`layout`. They also interpret events in
+      descriptions or Pulseq files supplied to :meth:`from_description` or
+      :meth:`from_pulseq`. RF-use tags select the RF handlers (untagged RF uses
+      ``excitation``), and the readout handler controls ADC and subsequent
+      dephasing or spoiling.
 
-    The constructor fixes the keywords :meth:`simulate` takes, as protocol
-    parameters, tissue properties or run settings; a call overrides them.
-    Subclasses document their own protocol parameters; the run settings below
-    are common to all of them, and a subclass may change their class-level
-    defaults.
+    Pass protocol parameters, tissue properties and simulation settings to the
+    constructor to reuse them across simulations. Values passed to a simulation
+    call take precedence. Subclasses document their protocol parameters and
+    can override the common simulation defaults below. The tissue properties and
+    run settings listed here mainly describe the EPG engine. For an analytic
+    model, consult the specific subclass: accepting a common tissue keyword
+    does not imply that the analytic expression depends on it.
 
     Parameters
     ----------
@@ -387,26 +391,26 @@ class Simulator(_SignalModel):
         Protocol parameters and tissue properties to fix. NumPy, CuPy or torch;
         the signal comes back in the same library.
     states : int, default=None
-        Configuration orders carried by the extended-phase-graph simulation.
-        ``None`` sizes them from the dephasing in the sequence.
+        Number of EPG configuration orders retained. ``None`` uses the subclass
+        default, or determines the count from the dephasing actions.
     repetitions : int or "auto", default=None
-        Playings of the sequence, the last recorded; ``None`` takes the class's own,
-        ``"auto"`` extrapolates the steady state.
+        Number of repetitions to simulate, recording the final one; ``None`` uses
+        the subclass default and ``"auto"`` estimates the steady state.
     record : {"all", "acquired", "echo"}, default="all"
         Which ADC events the signal holds: every one, those that acquire data,
         or those flagged as echoes.
     execution : str, torch.device or sequence of device, default=None
-        ``"auto"`` (``None``), ``"cpu"`` or CUDA device(s); ``"auto"`` splits large
-        problems over every CUDA device and returns where the tissue tensors are.
+        ``"auto"`` (``None``), ``"cpu"`` or CUDA device(s). Automatic execution
+        can distribute large batches over GPUs and returns to the input device.
     pulse : RfDefinition, default=None
         RF waveform replacing the ideal hard pulse of definition 0, which the
         shipped operators play.
     shims : mapping, default=None
-        Transmit shims by ``shim_id``. By default one channel drives every
-        pulse alike.
+        Transmit shims by ID (see :class:`~blochsim.sequence.ShimDefinition`).
+        Without a shim, the default is a single transmit channel.
     across_slice : int or ExactSliceProfile, default=None
-        Positions across the slice to integrate a shaped ``pulse`` at, or an
-        ``integrate_slice_profile()``. ``None`` uses the slice centre.
+        Number of positions, or an :class:`~blochsim.sequence.ExactSliceProfile`.
+        ``None`` evaluates the slice centre.
     resolve : bool, default=True
         Reuse the packed event structure across calls that change only
         values. ``False`` rebuilds it every call.
@@ -418,8 +422,8 @@ class Simulator(_SignalModel):
         Voxel position along the slice-select axis, in m, where off-slice pulses
         saturate the semisolid pool. ``None`` is the first excited slice.
     lineshape : {"carrier", "spectral"}, default="carrier"
-        Semisolid absorption read at the pulse carrier, or across the power
-        spectrum of spectrally wide pulses (``"spectral"``).
+        Evaluate semisolid absorption at the RF carrier or integrate it over
+        the power spectrum of a shaped pulse (``"spectral"``).
 
     Other Parameters
     ----------------
@@ -462,14 +466,15 @@ class Simulator(_SignalModel):
 
     >>> import math
     >>> from blochsim import Simulator
-    >>> from blochsim.sequence import SPOILED_OPERATORS, Excitation, AdcSample, combine_operators
+    >>> from blochsim.sequence import SPOILED_OPERATORS, combine_operators
     >>> class Flash(Simulator):
     ...     properties = {"T1": "t1_ms", "T2": "t2_ms"}
     ...     operators = SPOILED_OPERATORS
     ...
     ...     def layout(self, *, flip, TR, TE):
-    ...         pulse = Excitation(math.radians(flip))
-    ...         return [combine_operators(pulse, (1e-3 * TE, AdcSample()), duration_s=1e-3 * TR)]
+    ...         pulse = self.operators.excitation(math.radians(flip))
+    ...         sample = self.operators.readout(duration_s=(TR - TE) * 1e-3)
+    ...         return [combine_operators(pulse, (1e-3 * TE, sample), duration_s=1e-3 * TR)]
     >>> sequence = Flash(flip=10.0, TR=10.0, TE=4.0, repetitions=200)
     >>> sequence.simulate(T1=1000.0, T2=80.0).shape
     torch.Size([1])
@@ -620,13 +625,13 @@ class Simulator(_SignalModel):
         self._described = None
 
     def bind(self, **values: Any) -> Simulator:
-        """Return a copy with further arguments fixed.
+        """Return a copy with updated bound arguments.
 
         Parameters
         ----------
         **values
-            Tissue properties, protocol arguments and run settings, as :meth:`simulate`
-            takes them; they replace earlier fixed values.
+            Tissue properties, protocol parameters and simulation settings. New values
+            override those already bound, using the same names as :meth:`simulate`.
 
         Returns
         -------
@@ -649,16 +654,16 @@ class Simulator(_SignalModel):
 
     @property
     def operators(self) -> EventOperators:
-        """The ``EventOperators`` of ``model``, read by :meth:`~blochsim.Simulator.layout`."""
+        """The event operator set available to :meth:`~blochsim.Simulator.layout`."""
         return self.model.operators
 
     @staticmethod
     def tensors(**values: Any) -> dict[str, Any]:
-        """Return protocol values as torch tensors, scalars included.
+        """Convert scalar and array protocol values to PyTorch tensors.
 
-        For a closed-form :meth:`evaluate`, whose arithmetic is torch's: pass
-        it what :meth:`played` returns. Strings, booleans and ``None`` are
-        returned unchanged.
+        Analytic implementations of :meth:`evaluate` can use this to convert
+        protocol values from :meth:`played`. Strings, booleans and ``None`` pass
+        through unchanged.
 
         Parameters
         ----------
@@ -682,12 +687,12 @@ class Simulator(_SignalModel):
     def with_contrast_axis(
         properties: Mapping[str, Any], *sequence: Any
     ) -> dict[str, Any]:
-        """Return tissue properties with a trailing axis where the sequence has contrasts.
+        """Append a contrast axis to the tissue properties when needed.
 
-        A closed form is elementwise in the tissue, so one evaluation covers
-        every voxel and every contrast when the two occupy different axes.
-        Sequence values that are all scalars declare no contrast axis, and
-        the properties keep their shape.
+        An analytic signal model should broadcast the tissue and contrast dimensions
+        independently. When sequence parameters define a contrast axis, add a trailing
+        singleton dimension to each tissue property. Leave the shapes unchanged when
+        all sequence values are scalars.
 
         Parameters
         ----------
@@ -718,11 +723,10 @@ class Simulator(_SignalModel):
 
     @staticmethod
     def per_event(value: Any, reference: torch.Tensor) -> torch.Tensor:
-        """Return ``value`` as one entry per entry of ``reference``.
+        """Broadcast a scalar or validate an array of per-event values.
 
-        A protocol gives a per-event parameter either one value per event or
-        a single value the train shares; both come back with the shape and
-        dtype of ``reference``.
+        Use when a sequence parameter may be specified once for the whole train or
+        separately for every event. Match the shape and dtype of the reference tensor.
 
         Parameters
         ----------
@@ -753,7 +757,7 @@ class Simulator(_SignalModel):
 
     @property
     def variables(self) -> tuple[str, ...]:
-        """Names of the :meth:`~blochsim.Simulator.layout` parameters, the protocol a call takes."""
+        """Names of the protocol parameters accepted by :meth:`~blochsim.Simulator.layout`."""
         from inspect import Parameter, signature
 
         return tuple(
@@ -850,13 +854,13 @@ class Simulator(_SignalModel):
     def layout(
         self, **protocol: Any
     ) -> Sequence[SequenceModule | tuple[Any, SequenceModule]]:
-        """Return the operators of one repetition in playing order.
+        """Construct the sequence modules for one repetition.
 
-        A bare operator starts where the previous one ended; an
-        ``(offset_s, operator)`` pair starts ``offset_s`` seconds into the
-        repetition. A subclass overrides this with the protocol parameters as
-        keyword-only arguments, in ms and degrees, and documents them on the
-        class.
+        A bare module starts at the end of the preceding module; an
+        ``(offset_s, module)`` pair instead places it at an explicit time in seconds
+        relative to the start of the repetition. Subclasses specify the protocol as
+        keyword-only parameters, in public units (ms and degrees), on this method
+        and document them on the class.
 
         Parameters
         ----------
@@ -899,10 +903,10 @@ class Simulator(_SignalModel):
         return played_s
 
     def played(self, **sequence: Any) -> dict[str, Any]:
-        """Return the protocol arguments of :meth:`~blochsim.Simulator.layout`, arrays as torch tensors.
+        """Resolve the protocol parameters for :meth:`~blochsim.Simulator.layout`.
 
-        The constructor's protocol overridden by ``sequence``; run settings are
-        dropped.
+        Merge parameters supplied at construction with the call-specific overrides,
+        converting arrays to PyTorch tensors and excluding simulation settings.
 
         Parameters
         ----------
@@ -1003,12 +1007,14 @@ class Simulator(_SignalModel):
         model: SpinPhysics | None = None,
         **settings: Any,
     ) -> Simulator:
-        """Return a simulator that plays an existing description.
+        """Construct a simulator for an existing sequence description.
 
-        The description carries RF pulses and ADC windows but no gradients, so
-        its events are re-emitted through this class's operators, which supply
-        the dephasing (crushers, winding, spoiling). The class the method is
-        called on therefore selects how the events are interpreted.
+        When importing RF and ADC events from MRD or Pulseq, the description does not
+        contain the full gradient waveform history. The simulator therefore interprets
+        each event through the handlers appropriate to its sequence family. The
+        handlers specify the EPG dephasing actions, such as crushers, order shifts and
+        ideal spoiling. Standalone gradient actions are not reconstructed. Choose a
+        subclass whose handlers accurately describe the acquisition.
 
         Parameters
         ----------

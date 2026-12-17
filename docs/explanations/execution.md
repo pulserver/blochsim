@@ -3,44 +3,26 @@
 ```{admonition} TL;DR
 :class: tldr
 
-- Tensor-valued tissue inputs are simulated in parallel over CPU threads or GPUs.
-- Large problems are cut into chunks of voxels sized to the free memory of each device.
-- The packed sequence structure is reused across calls that change only values.
+- Array-valued tissue inputs can be simulated in parallel over CPU threads or GPUs.
+- Large GPU workloads are split into voxel chunks according to available memory.
+- A packed sequence can be reused when its event structure is unchanged and the protocol values can be rebound.
 ```
 
-Fitting or designing the fast spin echo means simulating it, and its
-derivatives, for every voxel of a volume. The execution policy sets where a simulation, a dictionary match or a
-model-based reconstruction runs. Each simulator accepts scalar and tensor-valued inputs;
-tensor-valued inputs are simulated in parallel, over multiple CPU threads or on
-every GPU of the machine.
+The execution policy determines where and how a simulation, parameter-estimation step or model-based reconstruction is evaluated. This is particularly important for volumetric simulation and repeated evaluations of a signal model.
 
 ## Parallelism over voxels
 
-Voxels do not interact, so a simulation of $N$ voxels is $N$ independent
-evaluations of the same event stream. BlochSim parallelizes over them. On the
-CPU the voxels are divided among threads. On a GPU each thread block takes a
-group of voxels and walks the event stream once, keeping the state in
-registers, which is why a large volume runs much faster than one voxel at a
-time. A small simulation does not repay the cost of launching a kernel or
-copying tensors to a card, and a large one can exceed the card's memory. The
-execution policy chooses between the two from the size of the problem and
-the memory that is free, and cuts what does not fit into chunks.
+A voxel-wise simulation of $N$ voxels comprises independent magnetization evolutions. BlochSim therefore parallelizes over the voxel axis. On the CPU this work is divided among worker threads; GPU kernels use parallel threads and tile the configuration states. For small inputs, transferring arrays to a GPU may cost more than evaluating them on their current device. Larger inputs may benefit from one or several GPUs, provided the GPU kernels are installed.
 
 ## Chunk size
 
-A fast spin echo of $N$ voxels is split over $G$ cards. Each voxel needs $b$ bytes of
-working memory on the card, and a card keeps a reserve $r$ of its free memory
-for other processes. A chunk holds at most
+For a workload of $N$ voxels distributed over $G$ compatible GPUs, assume each voxel requires $b$ bytes of device working memory. If $m$ is the smallest available memory among the devices and $r$ the memory reserve, an approximate chunk-size limit for the default automatic policy is
 
 $$
-n = \min\left(\left\lceil \frac{N}{G} \right\rceil,\ \left\lfloor \frac{m - r}{b} \right\rfloor\right)
+n = \min\left(\left\lceil \frac{N}{G} \right\rceil,\ \left\lfloor \frac{m - r}{b} \right\rfloor\right).
 $$
 
-voxels, where $m$ is the smallest free memory among the cards, in bytes. When
-$N / G$ fits, every card takes one chunk of an even share. When it does not,
-each card works through its share in chunks of $n$ voxels, one after another,
-and writes each result into place before the next. The number of voxels a call
-can carry is therefore bounded by time, not by memory.
+The policy divides the working set into chunks and dispatches them across devices. Chunking limits temporary device buffers; the input and result arrays still require memory on their home device. Explicit stream and budget settings can adjust chunk size and scheduling.
 
 ## Execution in code
 
@@ -56,8 +38,7 @@ torch.Size([100000, 8])
 
 - A tensor-valued tissue property adds a leading voxel axis; the echo axis
   stays last.
-- `execution="cpu"` keeps the work on the host threads; the default `"auto"`
-  takes a GPU when {func}`~blochsim.cuda_available` returns `True`.
+- `execution="cpu"` selects host computation. The default `"auto"` offloads sufficiently large workloads when compatible GPU kernels are available (see {func}`~blochsim.cuda_available`).
 - The call is the same for one voxel and for a volume.
 
 ## Execution routes
@@ -72,36 +53,17 @@ in the problem and the free memory each card reports.
 
 ### Route selection
 
-The policy is `"auto"` unless the `execution=` argument of a simulator, of an
-estimator's `map` or of a {class}`~blochsim.ModelOperator` names another. Work
-is counted in (voxel, train, event) triples and compared with a crossover;
-below it the call runs where its tensors are, and so does a call past it where
-the GPU kernels are not installed ({func}`~blochsim.cuda_available`). Past it,
-the voxels are cut into chunks no wider than an even share per card, and no
-wider than the smallest card's free memory less a 512 MiB reserve allows, which
-leaves room for other processes on a reconstruction server.
+The default policy, `"auto"`, is available through the simulator, estimator or {class}`~blochsim.ModelOperator`. BlochSim estimates the work from the number of voxels, trains and events. Below the crossover, or if compatible GPU kernels are unavailable, it evaluates on the device of the input tensors. Above the crossover, it can distribute chunks across CUDA devices. The default memory reserve is 512 MiB per device.
 
 ### Chunks
 
-Each card runs its chunks on a stream of its own. A chunk leaving the host is
-staged through pinned memory, so its transfer overlaps another chunk's
-arithmetic; the events, the slice and lineshape tables and the pool indices
-cross to each card once. Per-voxel answers are written into place on the
-device the inputs came from, and the event gradients, to which every voxel
-contributes, are added up. A slice profile keeps a voxel's copies along the
-slice in one chunk.
+Each GPU processes chunks on its CUDA stream. Transfers from the CPU use pinned memory so they can overlap computation where possible. Shared event data and pulse or pool tables are transferred to each device. Per-voxel results are assembled on the input device, and shared parameter gradients are summed over the chunks. The chunking preserves the association between each voxel and its slice profile.
 
 ### Structure and values
 
-The first call walks the layout and packs the event stream. Later calls
-rebuild only the durations, flip angles, phases and sample times, from an
-affine map of the arguments; where that map does not hold, the simulator packs
-every call instead. A rebound call agrees with a fresh packing to float32
-round-off, since the same product is formed in a different order.
+The first call evaluates the layout and packs the sequence structure. When the protocol-to-event mapping is affine and the structure is reusable, subsequent calls bind new flip angles, phases and durations without rebuilding the entire layout. A simulator with an unsupported mapping repacks the sequence on each call.
 
-## Wrapping up
 
-The FSE, with $B_1$ and its derivatives, can now be simulated for a whole volume. Simulation runs from tissue to signal; a measurement runs the other way, from the echoes to a $T_2$ map ({doc}`parameter-estimation`).
 
 ```{note}
 API: {func}`~blochsim.cuda_available`, the `execution=` argument of {meth}`~blochsim.Simulator.simulate`.

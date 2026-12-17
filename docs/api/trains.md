@@ -4,20 +4,11 @@
 .. currentmodule:: blochsim.trains
 ```
 
-Refocusing flip angles designed from the echo signal they are to give. The
-functions take and return NumPy arrays in degrees and ms, run on the host in
-double precision, and need no PyTorch.
+Design refocusing trains from prescribed echo amplitudes. The functions accept and return NumPy arrays, use degrees and milliseconds, and compute in double precision on the CPU without PyTorch.
 
-{func}`prescribed_flips` inverts the extended phase graph of a CPMG train one
-echo at a time: the flip angle of each pulse is the smallest whose echo has the
-prescribed amplitude, with or without relaxation. {func}`busse_flips` builds
-on it the variable-flip-angle trains of long 3D fast spin echo readouts, and
-{func}`busse_centre_echo` places their centre echo for a contrast-equivalent
-echo time, which {func}`effective_te` computes for any train. A batch of
-trains is solved in one call, across threads.
+{func}`prescribed_flips` solves the inverse EPG problem for successive echoes of a CPMG train, optionally including relaxation. {func}`busse_flips` constructs variable-flip-angle refocusing trains for long 3D FSE acquisitions. {func}`effective_te` estimates contrast-equivalent echo times, and {func}`busse_centre_echo` selects a centre echo nearest a target effective TE. Multiple trains can be designed in a single batched call.
 
-Each of them also gives exact derivatives, for designing a train against a
-cost: {func}`prescribed_flips` along changes of the prescribed signal and of
+The routines also expose derivatives for differentiable train optimization: {func}`prescribed_flips` along changes of the prescribed signal and of
 the first angle, {func}`effective_te` along changes of the flip angles, and
 {func}`busse_flips` with respect to its three angles.
 

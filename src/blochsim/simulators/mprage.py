@@ -15,11 +15,13 @@ from ..sequence import SPOILED_OPERATORS, AdcRole
 
 
 class MPRAGESimulator(Simulator):
-    """MPRAGE: an inversion followed by a spoiled gradient-echo train.
+    """MPRAGE inversion-recovery signal at the k-space centre.
 
-    One inversion, then a train of spoiled gradient-echo readouts of which one,
-    the k-space centre, is sampled. ``TI`` is measured from the inversion to that
-    shot. The signal is one complex sample per voxel.
+    The EPG model simulates one inversion followed by a train of spoiled
+    gradient-echo excitations; only the shot representing the k-space centre
+    is marked as acquired. ``TI`` is the time from the inversion to that shot.
+    The signal has one complex sample per voxel with the default acquisition
+    recording mode.
 
     Parameters
     ----------
@@ -37,7 +39,8 @@ class MPRAGESimulator(Simulator):
     states : int, default=1
         Configuration states; only the longitudinal state is carried.
     record : {"all", "acquired"}, default="acquired"
-        Samples recorded: only the sampled shot.
+        Use ``"acquired"`` for the central sample. With ``"all"`` the model
+        currently returns the first sample, not the full train.
 
     Other Parameters
     ----------------
@@ -56,7 +59,6 @@ class MPRAGESimulator(Simulator):
 
         sequence = MPRAGESimulator(TI=500.0, flip=5.0, TRspgr=5.0, nshots=128)
         signal = sequence.simulate(T1=(200.0, 1000.0), inv_efficiency=0.95)
-
     """
 
     properties = {

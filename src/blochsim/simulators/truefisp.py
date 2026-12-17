@@ -13,15 +13,16 @@ from ._pulses import excitation, half_alpha_parts, inversion_parts, per_shot
 
 
 class TrueFISPSimulator(Simulator):
-    """Balanced SSFP (TrueFISP, FIESTA) train from equilibrium, optionally inverted first.
+    """Transient balanced SSFP (TrueFISP/FIESTA) signal train.
 
-    Excitations alternate in phase between 0 and 180 degrees and each sample is
-    demodulated by its pulse's phase; the signal is one complex sample per shot.
-    An alpha/2 pulse of opposite phase before the train damps the approach to the
-    steady state [1]_; after an inversion the train is the inversion-recovery
-    TrueFISP [2]_. Each pulse is a Hamming-windowed sinc played sample by sample,
-    or an instantaneous rotation when ``pulse_duration`` is zero. Gradients are
-    balanced over each TR, so order zero is the whole state.
+    Excitation alternates between RF phases 0 and 180 degrees, and each
+    sample is demodulated by the corresponding RF phase. An optional alpha/2
+    preparation pulse at the opposite phase reduces transients in the approach
+    to steady state [1]_; a preceding inversion produces inversion-recovery bSSFP
+    [2]_. Excitation is simulated with sampled Hamming-windowed sinc pulses, or
+    instantaneous rotations if the pulse duration is zero. Gradients are balanced
+    over each TR, so the EPG model uses order zero. The result is one complex
+    sample per shot.
 
     Parameters
     ----------
@@ -98,7 +99,6 @@ class TrueFISPSimulator(Simulator):
         )
         signal = sequence.simulate(T1=1000.0, T2=100.0)
         print(signal.shape)
-
     """
 
     properties = {

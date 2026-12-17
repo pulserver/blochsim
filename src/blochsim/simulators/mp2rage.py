@@ -15,15 +15,15 @@ from ..sequence import SPOILED_OPERATORS, AdcRole
 
 
 class MP2RAGESimulator(Simulator):
-    """MP2RAGE: an inversion followed by two spoiled gradient-echo blocks.
+    """Analytic steady-state signal of MP2RAGE.
 
-    A single inversion is followed by two blocks of spoiled gradient-echo
-    readouts, the k-space centre of each sampled at its own inversion time. The
-    signal is two real samples per voxel, one per block. Only the longitudinal
-    magnetization carries between shots, so the steady state of the repeated
-    inversion block has a closed form, evaluated by :meth:`evaluate`; the receive
-    bias field cancels in the ratio of the two samples [1]_. :meth:`layout` plays
-    the same sequence event by event.
+    An inversion is followed by two blocks of spoiled gradient-echo readouts,
+    each with a prescribed inversion time at its central k-space sample. With
+    ideal spoiling, only longitudinal magnetization persists between excitations,
+    so the steady state of the complete inversion block is calculated analytically.
+    The output contains two real samples per voxel; the common multiplicative
+    receive bias cancels in their normalized combination [1]_. Use
+    :meth:`layout` to construct the corresponding sequence of EPG operators.
 
     Parameters
     ----------
@@ -40,8 +40,8 @@ class MP2RAGESimulator(Simulator):
         Readouts per block: a total split evenly around the sampled shot, or
         ``(before, after)`` with the sampled shot counted in ``after``.
     phases : float or array-like, default=0.0
-        Excitation phases, in degrees; scalar, or one per block. Read by
-        :meth:`layout` only.
+        Excitation phases, in degrees; scalar or one per block. Pass only to
+        :meth:`layout` or :meth:`describe`, not the analytic simulation.
     states : int, default=1
         Configuration states; only the longitudinal state is carried.
     record : {"all", "acquired"}, default="acquired"
@@ -78,7 +78,6 @@ class MP2RAGESimulator(Simulator):
             nshots=128,
         )
         signal = sequence.simulate(T1=(200.0, 1000.0), inv_efficiency=0.95)
-
     """
 
     properties = {

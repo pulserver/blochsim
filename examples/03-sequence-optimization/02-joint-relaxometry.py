@@ -3,16 +3,11 @@
 Joint relaxometry protocol design
 ==================================
 
-In this example you choose the flip angles of a DESPOT protocol so that a joint
-fit of T1 and T2 is as precise as possible [1]_. DESPOT estimates T1 from
-spoiled gradient-echo scans at several flip angles and T2 from balanced SSFP
-scans. A joint fit uses all the data for both parameters.
-
-The cost is a Cramer-Rao bound: the lowest variance an unbiased estimate can
-have, given the derivative of the signal with respect to every parameter
-estimated. You minimize it over the flip angles, then play the designed
-protocol on a BrainWeb slice and compare the error of the fitted maps with the
-bound.
+This example selects flip angles for joint T1 and T2 estimation using a
+DESPOT-style protocol comprising spoiled gradient echo and balanced SSFP
+measurements [1]_. A Cramér-Rao bound derived from the joint signal Jacobian
+provides a local precision objective. The optimized protocol is then tested
+in a synthetic BrainWeb mapping experiment.
 
 **Learning objectives**
 
@@ -90,15 +85,10 @@ def canvas(rows, columns, shape, *, bars=1, extra=0.6):
 # Sequences
 # ---------
 #
-# A design has three pieces. A simulator with the tissue fixed on it, so that
-# only the parameters under design are left to give. A cost. And the bounded
-# parameters that :class:`~blochsim.optim.SequenceDesign` adjusts.
-#
-# Here the simulators are an SPGR and a bSSFP sequence, both in closed form.
-# You construct and call them the same way as a sequence that plays events. The
-# tissues are white and grey matter at 3 T, and you design for both at once.
-# ``NOISE`` is the noise standard deviation as a fraction of the fully relaxed
-# magnetization:
+# The analytical SPGR and bSSFP simulators use fixed representative white- and
+# grey-matter properties. The design variables are the scan flip angles. Define
+# the Gaussian noise standard deviation relative to the fully relaxed
+# magnetization.
 import torch
 
 import blochsim
@@ -116,16 +106,12 @@ ssfp = bSSFPSimulator(TE=2.5, TR=5.0, T1=T1_MS, T2=T2_MS, M0=1.0, B0=0.0)
 # Cost
 # ----
 #
-# You estimate four parameters jointly: T1, T2, the proton density M0 and the
-# off-resonance B0. M0 and B0 are nuisance parameters, estimated because they
-# affect the data and not because the design is for them.
-#
-# The two sequences carry different information. The spoiled steady state in
-# closed form depends on T2* and not on T2, so its T2 row is exactly zero. Each
-# block is blind to something, and the Fisher matrix adds them up. ``rows``
-# stacks the derivatives of one block with a zero row for each parameter it is
-# blind to, and :func:`~blochsim.optim.crlb` turns the stacked derivatives into a
-# bound on each parameter:
+# Estimate T1, T2, M0 and off-resonance B0 jointly. M0 and B0 are nuisance
+# parameters, not assumed known. The SPGR expression depends on T2* (fixed here),
+# not T2. Insert zero Jacobian rows for parameters absent from each model and
+# concatenate the measurements. The Fisher information of independent
+# measurements adds; :func:`~blochsim.optim.crlb` inverts it to give variance
+# bounds.
 JOINT = ("T1", "T2", "M0", "B0")
 
 
@@ -145,10 +131,10 @@ def bounds(spgr_flip, ssfp_flip):
 
 
 # %%
-# Dividing each bound by its parameter squared makes the terms dimensionless, so
-# a T2 of 100 ms and a T1 of 1000 ms are weighted by how well they are known and
-# not by how large they are. The logarithm makes the gradient relative, so the
-# design does not depend on the noise level:
+# Normalize the T1 and T2 variance bounds by the squared reference values
+# before averaging. This yields a dimensionless relative-precision objective.
+# Taking its logarithm is monotonic and does not change the minimizer for a
+# constant noise variance.
 
 
 def precision(spgr_flip, ssfp_flip):
@@ -162,9 +148,9 @@ def precision(spgr_flip, ssfp_flip):
 # Design
 # ------
 #
-# The protocol has four scans of each kind, initialized with a spread of angles.
-# :class:`~blochsim.optim.Bounded` constrains each angle to the range the scanner
-# plays:
+# Use four SPGR and four bSSFP acquisitions. The example constrains the design
+# angles to illustrative ranges with :class:`~blochsim.optim.Bounded`, not to
+# a calibrated RF-power or SAR limit.
 spgr_start = torch.tensor([2.0, 4.0, 8.0, 16.0])
 ssfp_start = torch.tensor([10.0, 20.0, 40.0, 60.0])
 
@@ -238,15 +224,11 @@ plt.show()
 # sphinx_gallery_end_ignore
 
 # %%
-# The design collapses the eight angles onto three and repeats them. The
-# information sits at a few places on each curve, and a fixed number of scans is
-# best placed there and not on an even sampling of the curve.
-#
-# The SPGR angle lands above the Ernst angle of both tissues, where the curve
-# separates the two T1 values most sharply. The peak itself is where the signal
-# is largest and says least. The two bSSFP angles sit either side of the
-# steady-state maximum, which makes the pair sensitive to T2. The upper one is
-# against its limit and not at an interior optimum.
+# The optimized schedules concentrate measurements at a few flip angles.
+# Repeated measurements at informative settings can improve precision under
+# independent noise. The particular settings depend on the joint signal model,
+# reference tissue values, nuisance parameters, and bounds. Maximum signal does
+# not in general imply maximum information about the desired parameters.
 
 # sphinx_gallery_start_ignore
 sweep = torch.linspace(1.0, 70.0, 200)
@@ -275,10 +257,12 @@ plt.show()
 # Phantom
 # -------
 #
-# The phantom is BrainWeb subject 0, slice 90, the one the parameter-inference
-# examples map. Its fuzzy tissue memberships give a T1, a T2 and a proton
-# density at every voxel. You play both protocols on it and compare the fitted
-# maps with the truth.
+# BrainWeb subject 0, slice 90 provides tissue membership fractions. We assign
+# each voxel a single effective relaxation time by averaging the tabulated tissue
+# values with these fractions, and compute its proton density in the same way
+# (with the occupancy included). This produces a continuous synthetic parameter
+# map, not a physical simulation of a mixture of signals from distinct tissues.
+# The resulting maps are the reference for this experiment.
 
 # sphinx_gallery_start_ignore
 BRAIN_TISSUES = (1, 2, 3, 8)  # CSF, grey matter, white matter, glial matter
@@ -324,11 +308,10 @@ plt.show()
 # Joint fit
 # ---------
 #
-# The two blocks are one experiment, and you fit them as one. A
-# :class:`~blochsim.Simulator` plays each block and concatenates what they
-# record. The fit is the same for both protocols: bartorch's per-voxel
-# Levenberg-Marquardt, :func:`~bartorch.apps.mobafit`, over the same four
-# unknowns, from the same starting values:
+# Define a joint model by concatenating the signals of both analytical models.
+# Fit the same four parameters for each protocol with bartorch's voxelwise
+# Levenberg-Marquardt solver, :func:`~bartorch.apps.mobafit`, using identical
+# initialization.
 from bartorch import apps, nlop
 
 from blochsim import ModelOperator, Simulator
@@ -379,7 +362,7 @@ START = {"T1": 1000.0, "T2": 100.0, "M0": 1.0, "B0": 0.0}
 
 def fitted(block, images):
     """Fit the four unknowns of every voxel, images given voxel by contrast."""
-    model = nlop.ModelOperator(
+    model = nlop.SignalModel(
         ModelOperator(block, *UNKNOWN, bounds=UNKNOWN, amplitude=False),
         (images.shape[0],),
     )
@@ -443,12 +426,11 @@ expected = {
 # sphinx_gallery_end_ignore
 
 # %%
-# No unbiased estimator beats the bound. The fit below lands about a fifth
-# above it for both protocols, so the reduction the bound predicts is also the
-# reduction measured, which is the check that the design optimized the right
-# quantity. Both are root-mean-square, because a bound is a standard
-# deviation. The median absolute error is about two thirds of a standard
-# deviation and would understate the error by that factor:
+# Compare the root-mean-square estimation errors with the root mean of the
+# predicted variance bounds. The bound assumes locally unbiased estimates and
+# the specified Gaussian model; a finite sample of a nonlinear, bounded fit can
+# differ from it. This comparison checks the trend in precision for this
+# simulation, not a guarantee of attaining the bound.
 
 # sphinx_gallery_start_ignore
 found = {"start": before, "designed": after}
@@ -472,8 +454,8 @@ for label, fitted in found.items():
 # Maps
 # ----
 #
-# The fitted maps and the absolute error of each protocol. The designed protocol
-# gives lower noise in both maps.
+# Compare the estimated parameter maps and their absolute errors using shared
+# windows for each parameter.
 
 
 # sphinx_gallery_start_ignore
@@ -510,7 +492,7 @@ for name in ("T1", "T2"):
 # Specification
 # -------------
 #
-# What this example did, stated the way you would ask an agent for it:
+# A reproducible specification of this example:
 #
 # .. code-block:: text
 #

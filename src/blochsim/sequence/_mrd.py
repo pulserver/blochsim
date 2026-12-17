@@ -48,12 +48,12 @@ _EVENT_WORDS = 10
 def read_mrd_description(
     stream: BinaryIO,
 ) -> tuple[str | None, list[SequenceDescription]]:
-    """Read an MRD stream up to its sequence description.
+    """Read the sequence-description waveforms at the start of an MRD stream.
 
-    The messages ahead of the description -- a config, a config file name, the
-    XML header, texts, other waveforms such as the physiological traces -- are
-    read and the stream is left at the message after the description's last
-    waveform, which is where its first acquisition is.
+    Consume preceding configuration messages, XML header, text and unrelated
+    waveforms (including physiological traces). On return, the next unread
+    message follows the final sequence-description waveform, normally the
+    first acquisition.
 
     Parameters
     ----------

@@ -149,10 +149,11 @@ class _SignalModel(ABC):
     # -- the two derivative modes -------------------------------------------
 
     def simulate(self, **values: Any) -> torch.Tensor:
-        """Return the recorded signal.
+        """Evaluate the MRI signal for the specified tissue and sequence parameters.
 
-        Differentiating a cost of the result with :meth:`torch.Tensor.backward`
-        gives gradients with respect to sequence arguments by the adjoint.
+        For differentiable PyTorch sequence parameters, backpropagate a scalar cost
+        through the output using :meth:`torch.Tensor.backward`. The EPG engine uses
+        a reverse-mode adjoint, while analytic models use PyTorch autograd.
 
         Parameters
         ----------
@@ -162,9 +163,9 @@ class _SignalModel(ABC):
 
         Returns
         -------
-        torch.Tensor
-            Complex signal, shaped ``(*voxel_shape, samples)`` for property
-            maps. Returned in the caller's array library.
+        array-like
+            Signal, typically ``(*voxel_shape, samples)`` for tissue maps. Returned
+            in the input array library; the model determines whether it is complex.
         """
         backend = self._backend(values)
         held, sequence = self._split({**self.bound, **values})
@@ -176,7 +177,8 @@ class _SignalModel(ABC):
     ) -> tuple[torch.Tensor, torch.Tensor]:
         """Return the signal and its derivative with respect to tissue properties.
 
-        Forward mode, with one pass per differentiated property.
+        Uses forward-mode automatic differentiation with one tangent direction
+        per requested tissue property.
 
         Parameters
         ----------
@@ -188,9 +190,9 @@ class _SignalModel(ABC):
 
         Returns
         -------
-        signal, jacobian : torch.Tensor
-            The signal and its derivative, shaped
-            ``(*voxel_shape, [parameters,] samples)`` for the Jacobian.
+        signal, jacobian : array-like
+            Signal and derivative in the input array library. For contrast series,
+            the Jacobian has shape ``(*voxel_shape, [parameters,] samples)``.
 
         Raises
         ------

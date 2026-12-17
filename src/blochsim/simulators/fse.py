@@ -15,14 +15,16 @@ from ..sequence import REFOCUSED_OPERATORS
 
 
 class FSESimulator(Simulator):
-    """Fast (turbo) spin echo (FSE, RARE) train, sampled at every echo.
+    """Extended phase graph simulation of a fast spin-echo (FSE/TSE/RARE) train.
 
-    An excitation followed by one refocusing pulse per echo, spaced ``ESP``, with an
-    echo midway between consecutive pulses. The extended phase graph carries the
-    stimulated and indirect echoes of refocusing angles below 180 degrees. The signal
-    is one complex sample per echo, demodulated by the refocusing phase, from the
-    second playing of the train. Trains with several values of ``TR`` are simulated
-    separately and stacked along the leading axis.
+    One excitation is followed by a series of refocusing pulses separated by
+    ``ESP``, with the first pulse at half the echo spacing. The EPG model
+    accounts for stimulated and higher-order coherence pathways, including
+    those arising from non-180-degree refocusing. Each echo yields one complex
+    sample demodulated by the refocusing phase. By default the second repetition
+    is recorded after one recovery interval; for steady-state simulations with
+    an effective excitation flip angle other than 90 degrees, use
+    ``repetitions="auto"``. Different repetition times can be simulated as a batch.
 
     Parameters
     ----------
@@ -42,8 +44,8 @@ class FSESimulator(Simulator):
     states : int, default=10
         Configuration states kept by the EPG simulation.
     repetitions : int or "auto", default=2
-        Playings of the train; the second, recorded, starts from the recovered
-        steady state of a 90 degree excitation. Other excitations need ``"auto"``.
+        Number of train repetitions, recording the final one. Use ``"auto"``
+        for the steady state when the effective excitation is not 90 degrees.
 
     Other Parameters
     ----------------
@@ -63,7 +65,6 @@ class FSESimulator(Simulator):
 
         sequence = FSESimulator(flip=180.0 * torch.ones(128), ESP=2.0, TR=5000.0)
         signal = sequence.simulate(T1=1000.0, T2=80.0)
-
     """
 
     properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
@@ -85,7 +86,7 @@ class FSESimulator(Simulator):
         exc_phase: float = 90.0,
         TR: float | npt.ArrayLike = 1e6,
     ) -> list:
-        """Return the train, placed at the echo times it is timed from."""
+        """Place the excitation, refocusing pulses and ADC samples at their prescribed times."""
         angles = torch.deg2rad(torch.atleast_1d(torch.as_tensor(flip)))
         turns = torch.deg2rad(self.per_event(phases, angles))
         return self._train(angles, turns, turns, ESP, exc_flip, exc_phase)
@@ -161,14 +162,14 @@ class FSESimulator(Simulator):
 
 
 class HyperechoSimulator(FSESimulator):
-    """Hyperecho train: refocusing pulses mirrored about a central pulse.
+    """Hyperecho refocusing train with a symmetric pulse schedule.
 
-    The pulses after the central one replay those before it in reverse order, each
-    with flip angle ``-alpha`` about phase ``-phi`` (``alpha`` at ``180 - phi``
-    degrees), so the last echo is the hyperecho [1]_: apart from relaxation, the
-    full spin echo of the excitation. Every echo is demodulated at zero phase, the
-    axis of the central pulse. The signal is one complex sample per echo, ``2 n + 1``
-    for ``n`` flip angles.
+    After the central pulse, the first half of the schedule is applied in reverse
+    order, with flipped rotation angle and negated RF phase (equivalently,
+    angle ``alpha`` at phase ``180 - phi`` degrees). For an ideal central
+    180-degree refocusing pulse, this restores the full spin-echo amplitude
+    in the absence of relaxation [1]_. All echoes are demodulated at zero
+    phase. The output contains 2n + 1 complex echoes for n supplied flip angles.
 
     Parameters
     ----------
@@ -221,7 +222,6 @@ class HyperechoSimulator(FSESimulator):
         sequence = HyperechoSimulator(flip=60.0 * torch.ones(5), ESP=10.0)
         signal = sequence.simulate(T1=1000.0, T2=80.0)
         print(signal.shape)
-
     """
 
     # The hyperecho is brought back from the highest order the first half
@@ -239,7 +239,7 @@ class HyperechoSimulator(FSESimulator):
         exc_phase: float = 90.0,
         TR: float | npt.ArrayLike = 1e6,
     ) -> list:
-        """Return the train, placed at the echo times it is timed from."""
+        """Construct the symmetric refocusing train and place its echo samples."""
         before = torch.deg2rad(torch.atleast_1d(torch.as_tensor(flip)))
         turns = torch.deg2rad(self.per_event(phases, before))
         central = torch.full_like(before[..., :1], torch.pi / 180.0 * refocusing)

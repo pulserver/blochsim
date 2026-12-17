@@ -3,15 +3,12 @@
 Echo train design for sharpness
 ===============================
 
-In this example you design the refocusing flip angles of a fast spin echo for
-image quality rather than for precision: first one echo train, then a whole
-segmented 3D protocol in which each shot has its own repetition time, echo
-train length and angles.
-
-T2 decay along a long train modulates k-space. That modulation is a point
-spread function, so the refocusing angles set the resolution of the image [1]_.
-You design the angles against a cost that measures this blur, the contrast
-between tissues and the RF power.
+Variable refocusing flip angles can modify the modulation of k-space along a
+long fast spin-echo train. This example optimizes the flip-angle schedule using
+a simplified sharpness, contrast and RF-energy cost [1]_, then extends the
+parameterization to a segmented 3D protocol with shot-dependent TR and ETL.
+The result illustrates pulse-sequence optimization, not a scanner-validated
+protocol.
 
 **Learning objectives**
 
@@ -45,14 +42,11 @@ warnings.filterwarnings("ignore")
 # Design problem
 # --------------
 #
-# A design has three pieces. A simulator with the tissue fixed on it, a cost
-# written on the signal it records, and the bounded parameters that
-# :class:`~blochsim.optim.SequenceDesign` adjusts to lower the cost.
-#
-# The tissues are those of a PD-weighted knee protocol, read for the
-# separation between fluid and cartilage. The design uses all three at once, so
-# that the train is not tailored to one of them. T1 and T2 are in
-# milliseconds:
+# Fix the tissue properties in the simulator, define a differentiable cost from
+# its signals and use :class:`~blochsim.optim.SequenceDesign` to adjust bounded
+# sequence parameters. Here we consider three representative knee tissues,
+# with relaxation times in milliseconds, to balance fluid-to-cartilage contrast
+# and signal modulation.
 import torch
 
 from blochsim.optim import Bounded, SequenceDesign
@@ -69,17 +63,15 @@ CARTILAGE, MUSCLE, FLUID = 0, 1, 2
 # Blur
 # ----
 #
-# Let the echo index run along one k-space direction. The magnitude of the echo
-# train is then the k-space modulation, and the width of its Fourier transform
-# is the blur it adds. You can read that width off the modulation without a
-# transform: the second moment of :math:`|\mathcal{F}w|^2` is the energy in the
-# slope of the train :math:`w` divided by the energy in :math:`w`.
+# For this simplified model, echo order follows one phase-encoding direction.
+# The echo amplitudes weight the k-space lines; their inverse Fourier transform
+# is the tissue-dependent point-spread function. The following finite-difference
+# cost approximates a width measure using the normalized squared slope of the
+# modulation. It is a proxy, not the exact PSF width for arbitrary sampling or
+# echo ordering.
 #
-# A train that stops early contributes fewer terms, so trains of different
-# lengths compare on the same footing. The second half of this example needs
-# that. ``signal`` is ``(shots, tissues, echoes)`` and ``acquired`` is
-# ``(shots, echoes)``, one where the shot is still acquiring. The result is the
-# blur in pixels, ``(shots, tissues)``:
+# ``signal`` has shape ``(shots, tissues, echoes)``; ``acquired`` is a mask with
+# shape ``(shots, echoes)``. The proxy is normalized by the number of echoes.
 
 
 def blur(signal, acquired):
@@ -94,15 +86,11 @@ def blur(signal, acquired):
 # Echo train
 # ----------
 #
-# A 120-echo train has 120 angles but three degrees of freedom:
-#
-# - the minimum angle, which sets how much flow and motion spoil the train;
-# - the angle at the centre of k-space, which sets the image contrast;
-# - the maximum angle, which the deposited RF power limits.
-#
-# The train starts at the maximum, drops to the minimum as the pseudo steady
-# state is established, rises to the centre-of-k-space angle where the centre of
-# k-space is sampled, and ramps back up to the maximum:
+# Parameterize the 120 refocusing angles by the early-train angle (echo 5),
+# the angle at the central k-space echo, and the shared first and last angle.
+# The schedule interpolates these values. We optimize them independently, so
+# they need not be ordered by magnitude. Their combined effect determines
+# the transient signal, contrast and RF-energy proxy.
 ESP_MS = 5.0
 ECHOES = 120
 CENTRE_ECHO = 24
@@ -120,7 +108,7 @@ def ramp(index, start, stop, first, last):
 def shape(index, control, length, centre_echo):
     """Refocusing angles of a train of ``length`` echoes.
 
-    ``control`` is ``(shots, 3)``: the minimum, centre-of-k-space and maximum
+    ``control`` is ``(shots, 3)``: the early-train, central-echo and endpoint
     angles. ``centre_echo`` is the echo that samples the centre of the shot's
     k-space band.
     """
@@ -142,11 +130,10 @@ def shape(index, control, length, centre_echo):
 # Cost
 # ----
 #
-# The image should be sharp, fluid should stand out from cartilage, and the RF
-# power should stay where the scanner accepts it. Power is the refocusing
-# energy, relative to a train of 180 degree pulses, divided by the time it is
-# spread over. A train that ends early gets no credit for echoes it never
-# played:
+# Balance the blur proxy, fluid-cartilage contrast and a relative RF-energy
+# proxy. For equal pulse durations and shapes, the sum of squared flip angles
+# is proportional to RF energy at fixed transmit calibration. Dividing by TR
+# gives a mean-power proxy; it is not a scanner SAR calculation.
 LOWEST = torch.tensor([20.0, 30.0, 60.0])
 HIGHEST = torch.tensor([90.0, 160.0, 170.0])
 PRESCRIBED = torch.tensor([[50.0, 90.0, 150.0]])
@@ -160,9 +147,9 @@ def power(flip, acquired, TR_ms):
 
 
 # %%
-# The scanner limits RF power, so the cost may spend up to what the prescribed
-# train already deposits and no more. The weights set the trade between the
-# three terms:
+# Penalize RF-energy proxy values above the reference train's value. This is a
+# soft penalty, not a hard constraint. The relative weights determine the
+# trade-off between the three terms.
 POWER_BUDGET = power(
     shape(echo, PRESCRIBED, torch.full((1, 1), float(ECHOES)), CENTRE_ECHO),
     ALWAYS,
@@ -187,9 +174,9 @@ def single_train(control):
 # Optimization
 # ------------
 #
-# Start from a conventional prescription: 50 degree minimum, 90 degree
-# centre-of-k-space angle and 150 degree maximum. :class:`~blochsim.optim.Bounded`
-# holds each angle inside the limits the scanner plays:
+# Initialize the schedule at early-train, central and endpoint angles of 50, 90 and
+# 150 degrees. :class:`~blochsim.optim.Bounded` limits these design variables
+# to the illustrative intervals below; it does not enforce hardware safety.
 design = SequenceDesign(single_train, control=Bounded(PRESCRIBED, LOWEST, HIGHEST))
 
 # sphinx_gallery_start_ignore
@@ -225,8 +212,8 @@ for label, angles, signal in (
     at_centre = signal[:, :, CENTRE_ECHO - 1]
     print(
         f"{label:<11}"
-        f" min {float(angles[0, 0]):>5.1f}  centre {float(angles[0, 1]):>5.1f}"
-        f"  max {float(angles[0, 2]):>5.1f} deg"
+        f" early {float(angles[0, 0]):>5.1f}  centre {float(angles[0, 1]):>5.1f}"
+        f"  end {float(angles[0, 2]):>5.1f} deg"
         f" | blur {float(blur(signal, ALWAYS).mean()):>4.2f} px"
         f" | fluid - cartilage "
         f"{float(at_centre[0, FLUID] - at_centre[0, CARTILAGE]):>5.3f}"
@@ -293,22 +280,16 @@ plt.show()
 # sphinx_gallery_end_ignore
 
 # %%
-# The designed train has a lower blur and keeps the contrast at the centre of
-# k-space. The cartilage point spread narrows from the prescribed to the
-# designed train.
+# Compare the two trains using the same tissue model and phase encoding.
 #
 # Image
 # -----
 #
-# The echo index runs along one k-space direction, so forming the image is a
-# multiplication. Transform each tissue's contribution along the phase-encode
-# axis, weight every line by the train at the echo that sampled it, and
-# transform back. A train that decays fast weights the edges of k-space down,
-# and the image comes back smeared.
-#
-# The phantom is a cartoon knee: a cartilage band with a two-pixel joint line,
-# and four fluid bars five, three, two and one pixels thick. No noise is added,
-# so the two images differ only by the train.
+# For each tissue, multiply its Fourier-transformed contribution along the
+# phase-encoding axis by the echo amplitude assigned to each k-space line,
+# then transform back. The toy knee phantom contains thin fluid structures
+# and cartilage. No noise is added, so differences reflect the chosen echo
+# modulation and finite sampling.
 
 # sphinx_gallery_start_ignore
 SIZE = ECHOES
@@ -386,30 +367,19 @@ plt.show()
 # sphinx_gallery_end_ignore
 
 # %%
-# The joint line and the thin bars show a point spread of a pixel or two. The
-# ringing at every edge comes from the finite matrix, not from the train. The
-# design moves the depth of the troughs between the bars.
-#
-# Sharpness moved without giving up contrast: the fluid-to-cartilage difference
-# at the centre of k-space is within a percent of where it started, and the
-# point spread narrowed by nearly a fifth. The power term keeps the deposited
-# power at or below the prescribed level.
-#
-# The one-pixel bar is the limit. A point spread narrower than a pixel is not
-# available, so a bar that is flat in both images is flattened by the matrix.
+# Interpret the joint line and the thin bars using the plotted PSFs and
+# central-echo contrast. Finite sampling and the echo modulation both affect
+# ringing and resolution. A reduction in the numerical width proxy alone is
+# not a guarantee of clinically improved resolution or scanner-safe RF power.
 #
 # Segmented protocol
 # ------------------
 #
-# Segmented 3D TSE splits k-space over many shots. The centre of k-space sets
-# the contrast and the periphery sets the sharpness. With parameters specific to
-# each shot, the protocol can use a long repetition time for the shots that
-# determine contrast and a short one for the others [2]_.
-#
-# The prescription is two sets of numbers, one at the centre and one at the
-# periphery, and a cubic transition fills in every shot between them. The
-# repetition time, the echo train length and the three control angles
-# transition:
+# A segmented 3D FSE acquisition fills k-space over multiple echo trains. Its
+# contrast and PSF depend jointly on the echo ordering and signal modulation.
+# Here we approximate shot position by its radial distance in the phase-encode
+# plane [2]_. Interpolate TR, train length and the three flip-angle parameters
+# between central and peripheral shots.
 ESP_SPACE_MS = 3.5
 TE_MS = 28.0
 TE_ECHO = round(TE_MS / ESP_SPACE_MS)
@@ -436,14 +406,10 @@ def transition(centre, periphery):
 
 
 # %%
-# The shots differ in length. A long train at the centre is acceptable because
-# the contrast is set by one echo of it. A short train at the periphery limits
-# the T2 blur of its lines. A train that has ended is masked out of the padded
-# echo axis.
-#
-# A refocusing angle of exactly zero is a corner, not a point: what reaches the
-# scanner is a magnitude, which has no sign there. The mask therefore floors at
-# a negligible angle:
+# During optimization, train length is relaxed to a continuous variable and
+# represented by a smooth mask on a fixed-length echo axis. An angle floor
+# avoids singular gradients at exactly zero. A realizable protocol would need
+# integer train lengths, explicit echo ordering and timing validation.
 FLOOR = 1e-6
 
 
@@ -459,10 +425,10 @@ def protocol(
 
 
 # %%
-# Covering k-space ties the two ends together. A shot covers as many lines as
-# its train is long, so the number of shots is the number of lines divided by
-# the average train length, and the scan time is that many shots at the average
-# repetition time. Longer trains at the centre allow a longer repetition time there:
+# Approximate scan duration from the number of phase-encode lines, weighted
+# train lengths and TR. The radial weighting approximates the distribution of
+# shots over the phase-encoding plane rather than constructing the actual
+# sampling schedule.
 
 
 def measure(**design):
@@ -492,11 +458,11 @@ SPACE_POWER_BUDGET = deposited(
 )
 
 # %%
-# The cost asks for sharpness where it is decided (the outer shots) and for
-# contrast where it is decided (the inner shots). It also penalizes a scan
-# longer than the budget, a train that does not fit inside its repetition time
-# with 60 ms for the excitation and fat saturation, and RF power above the
-# prescription:
+# Weight the blur proxy toward peripheral shots and contrast toward central
+# shots. Soft penalties discourage scan duration above the budget, train
+# duration exceeding TR (including an allowance for preparation), and the RF
+# proxy above the reference. The optimization does not enforce exact sequence
+# feasibility.
 
 
 def image_quality(**design):
@@ -561,7 +527,7 @@ for label, values in (("prescribed", prescribed), ("designed", many.parameters))
         f"  {float(shots):>7.0f}  {float(scan_s) / 60:>5.2f} min"
     )
 
-print("\nrefocusing angles      min  centre-of-band    max")
+print("\nrefocusing angles    early  centre-of-band    end")
 for label, values in (
     ("prescribed", {"centre_control": PRESCRIBED, "edge_control": PRESCRIBED}),
     ("designed", many.parameters),
@@ -600,9 +566,9 @@ print(
 # sphinx_gallery_end_ignore
 
 # %%
-# Each curve in the first panel is one sampled distance from the centre of
-# k-space. Shots between the curves read the curve at their own radius, so
-# k-space has no discontinuities between shots.
+# The traces show sampled shot radii with interpolated design parameters. This
+# continuous representation does not construct an ordered k-space acquisition;
+# rounding and assigning lines to shots may change the result.
 
 # sphinx_gallery_start_ignore
 fig, axes = plt.subplots(2, 3, figsize=(PAGE_WIDTH, 0.7 * PAGE_WIDTH))
@@ -673,19 +639,18 @@ plt.show()
 # Specification
 # -------------
 #
-# What this example did, stated the way you would ask an agent for it:
+# A reproducible specification of this example:
 #
 # .. code-block:: text
 #
 #    With blochsim, design the refocusing angles of a 120-echo fast spin echo
 #    for a knee (cartilage, muscle, synovial fluid; ESP 5 ms, TR 1800 ms).
-#    Parameterize the train by its minimum, centre-of-k-space and maximum
-#    angles, bounded to what the scanner plays. Minimize the blur of the echo
-#    train, minus the fluid-to-cartilage contrast at the centre, under an RF
-#    power budget. Show the point spread and a phantom image before and after.
+#    Parameterize the train by its early, central and endpoint angles, with
+#    illustrative bounds. Minimize a blur proxy minus the fluid-to-cartilage
+#    contrast, with a penalty on the RF-energy proxy. Show the point spread and a phantom image before and after.
 #    Then design a segmented 3D protocol whose repetition time, train length
 #    and angles transition cubically from the centre to the periphery of
-#    k-space, under a scan-time budget of 300 s.
+#    k-space, with a soft penalty above a scan-time budget of 300 s.
 #
 # References
 # ----------

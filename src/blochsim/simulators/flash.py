@@ -16,14 +16,14 @@ from ._pulses import excitation, inversion_parts, per_shot
 
 
 class FLASHSimulator(Simulator):
-    """Spoiled gradient-echo (FLASH, SPGR) train from equilibrium, optionally inverted first.
+    """Transient spoiled gradient-echo (FLASH/SPGR) signal train.
 
-    Each excitation is a windowed sinc played sample by sample, or an
-    instantaneous rotation when ``pulse_duration`` is zero. Transverse
-    magnetization is spoiled ideally, or by RF spoiling with a gradient winding
-    one configuration order per repetition [2]_; with ``inversion`` the train is
-    the inversion-recovery FLASH of Look-Locker T1 mapping [1]_. The signal is
-    one complex sample per shot, at ``TE`` after the pulse centre.
+    Excitations are sampled windowed sinc pulses, or instantaneous rotations
+    when ``pulse_duration`` is zero. Choose ideal transverse spoiling or RF
+    spoiling with an unbalanced gradient that shifts EPG configurations by one
+    order per repetition [2]_. An optional inversion prepares the train, as in
+    inversion-recovery FLASH for Look-Locker T1 mapping [1]_. The output contains
+    one complex sample per shot at ``TE`` after excitation centre.
 
     Parameters
     ----------
@@ -100,7 +100,6 @@ class FLASHSimulator(Simulator):
         )
         signal = sequence.simulate(T1=1000.0, T2=100.0)
         print(signal.shape)
-
     """
 
     properties = {
@@ -173,7 +172,7 @@ class FLASHSimulator(Simulator):
         return parts
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Simulate the train, on one configuration order unless it winds."""
+        """Simulate the train using one EPG order under ideal spoiling, or multiple orders under RF spoiling."""
         if (
             self.states is None
             and sequence.get("states") is None

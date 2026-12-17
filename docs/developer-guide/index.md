@@ -9,10 +9,7 @@ pip install -e ".[dev]"
 pre-commit install
 ```
 
-The install compiles the C++ kernels and needs a C++17 compiler and CMake. The
-CUDA toolkit is needed only to compile the GPU kernels; on Linux they are also
-compiled for the host, so they are tested without a card. A C++ edit needs the
-install again.
+The editable installation builds the C++ kernels using a C++17 compiler and CMake. The CUDA toolkit is needed for a source build of the GPU kernels; on Linux, host versions of these kernels also permit testing without a GPU. Reinstall after modifying native kernel source and check the installation exit status to avoid testing a stale extension.
 
 ## Repo structure
 
@@ -20,16 +17,16 @@ install again.
 : Events, operators and builders, and the dispatch to the kernels. `_parameters.py` is the parameter ABI that the Python dispatch, the C++ extension and the GPU kernels share.
 
 **src/blochsim/_model**
-: The signal model: physics, the simulator that orders events, and the binding that resolves a protocol's structure once.
+: Signal-model classes, sequence event interpretation and reusable protocol bindings.
 
 **src/blochsim/simulators, estimators, optim**
-: The shipped sequences and what is built on them. Anything specific to one sequence belongs in `simulators`.
+: Built-in simulators, tissue-parameter estimators and sequence optimization methods. Sequence-specific implementations belong in `simulators`.
 
 **src/blochsim/trains**
-: Refocusing-train design in double precision on the host, over NumPy with no PyTorch import.
+: Double-precision CPU refocusing-train design with NumPy; independent of PyTorch.
 
 **src/blochsim/_epg_cpu.cpp, _perk_cpu.cpp, _trains_cpu.cpp, _spinor_cpu.cpp**
-: The CPU kernels. Every GPU path exists here too, and the two agree to float32 round-off.
+: Native CPU kernels. CPU and CUDA implementations are checked for agreement within float32 precision.
 
 **src/blochsim/_epg_kernels.hpp, _pools_kernels.hpp, _gpu.cu**
 : The GPU kernels and their launchers.
@@ -62,22 +59,17 @@ branch.
 
 ## Docstrings
 
-We use numpydoc: a one-line summary, then Parameters, Returns, Raises and
-Examples. Types go in the docstring, where they can be qualified, because the
-API pages are built with typehints off. Tests check that every public object
-documents Parameters, Returns and Examples and that its examples run.
+Use NumPy-style docstrings: a concise summary, followed by Parameters, Returns, Raises and Examples as appropriate. Document types, units, array shapes and defaults in the relevant parameter descriptions; Sphinx suppresses annotations in API signatures. Automated documentation tests check the required sections and examples for public objects.
 
-Comments and docstrings describe the code as it is. A comment explains a
-non-obvious algorithm or a choice a reader would otherwise undo; otherwise we
-use a well-named function or a test that states the invariant.
+Describe current behavior rather than implementation history. Comments should explain non-obvious algorithms or invariants; avoid repeating what the code itself communicates.
 
 ## Naming convention
 
 We follow PEP 8.
 
-- Units are public at the edges and internal underneath: callers use milliseconds, degrees and Hz; a description timestamps in microseconds and carries radians.
+- Use milliseconds, degrees and Hz at the user-facing protocol interface; sequence descriptions store timestamps in microseconds and phases in radians. Kernel operators use seconds and radians.
 - The unit is part of the identifier (`duration_s`, `flip_rad`, `t1_ms`), not of a comment.
-- A signal model is a {class}`~blochsim.Simulator` subclass: a handler per kind of event and a layout of one repetition.
+- An event-based signal model subclasses {class}`~blochsim.Simulator` and defines the protocol layout and operators. Analytical models can implement `evaluate` directly.
 - A Course lesson is one of the numbered gallery pages read in order; an Application stands alone and names the lessons it assumes.
 
 ## Testing
@@ -88,12 +80,7 @@ pytest tests/epg/test_shift.py -k inversion
 pytest tests/ -n auto
 ```
 
-Tests are plain functions and fixtures; a test name states the invariant it
-protects. Tests that need a card skip without one. A change to the physics
-comes with a test against something outside blochsim: a closed form, a
-published figure, or an isochromat summation written in the test. Whatever
-changes in one kernel changes in the other, and
-`tests/sequence/test_host_kernels.py` holds the GPU kernels to the C++ kernels.
+Write tests against independent physical references: an analytical result, published figure or independent isochromat simulation. Tests requiring a CUDA device skip when none is available. Update both kernel implementations for physics changes; `tests/sequence/test_host_kernels.py` compares the host-compiled GPU kernels with the CPU kernels.
 
 ## Building the Documentation
 
@@ -119,7 +106,7 @@ it imports, and its figures are drawn between `sphinx_gallery_start_ignore` and
 ## Pull requests
 
 1. Fork the repository and branch from `main`, one subject per branch.
-2. Make the change with a test that fails without it.
+2. For behavioral changes, include a regression test that fails before the fix. For documentation changes, verify the rendered output and runnable examples.
 3. Run `pre-commit run --all-files`, `pytest tests/` and `bash scripts/build_docs.sh`.
 4. Open the pull request against `main` with what changed and how it was checked.
 5. Answer review with follow-up commits.

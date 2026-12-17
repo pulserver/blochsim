@@ -8,9 +8,9 @@
   <img src="https://raw.githubusercontent.com/pulserver/blochsim/main/docs/_static/blochsim-logo.svg" alt="blochsim" width="420">
 </picture></p>
 
-<p align="center"><b>blochsim is a Python library for simulating MR sequences, and their derivatives, in <a href="https://pytorch.org/">PyTorch</a> on CPU and GPU.</b></p>
+<p align="center"><b>BlochSim is a Python library for differentiable MR signal simulation in <a href="https://pytorch.org/">PyTorch</a> on CPU and GPU.</b></p>
 
-<p align="center">One signal model per sequence serves parameter estimation, model-based reconstruction and sequence design.</p>
+<p align="center">Use the same signal model for parameter estimation, model-based reconstruction and sequence optimization.</p>
 
 - **Documentation:** <https://pulserver.github.io/blochsim/latest/>
 - **Source code:** <https://github.com/pulserver/blochsim>
@@ -19,24 +19,23 @@
 
 ## Main features
 
-- **Shipped signal models.** Spin echo, FSE, SPGR, bSSFP, MPRAGE, MP2RAGE, MR fingerprinting, Look-Locker, CEST, ASL and more.
-- **Derivatives.** Jacobians with respect to tissue properties and `backward()` through the sequence.
-- **Pulseq and MRD input.** A `.seq` file, as written by [pypulseqpp](https://pulserver.github.io/pypulseqpp/stable/), or a scanner's sequence description from [pulserver](https://pulserver.github.io/pulserver/stable/) is simulated without restating its parameters.
+- **Signal models.** Analytical and extended phase graph models for spin echo, FSE, SPGR, bSSFP, MPRAGE, MP2RAGE, MR fingerprinting, Look-Locker, CEST, ASL and other sequence families.
+- **Derivatives.** Tissue Jacobians and gradients of a differentiable objective with respect to supported sequence parameters.
+- **Pulseq and MRD input.** Simulate RF and ADC event descriptions generated from a Pulseq file (for example with [pypulseqpp](https://pulserver.github.io/pypulseqpp/latest/)) or read from a [pulserver](https://pulserver.github.io/pulserver/latest/) MRD stream. A sequence-specific model supplies gradient dephasing and spoiling.
 - **Parameter estimation.** Dictionary matching, lookup tables and PERK.
-- **Model-based reconstruction.** The signal model as a factor of the forward operator, linear or nonlinear, with the encoding and solvers of [bartorch](https://pulserver.github.io/bartorch/stable/).
-- **Sequence design.** Flip angles, timings and RF samples optimized against the Cramér-Rao bound.
+- **Model-based reconstruction.** Combine a voxel-wise signal model or temporal basis with encoding operators and solvers from [bartorch](https://pulserver.github.io/bartorch/latest/) or other reconstruction libraries.
+- **Sequence optimization.** Optimize flip angles, timings or RF samples for differentiable objectives, including the Cramér–Rao bound.
 
 <p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pulserver/blochsim/main/docs/_static/blochsim-overview-dark.png">
-  <img src="https://raw.githubusercontent.com/pulserver/blochsim/main/docs/_static/blochsim-overview.png" alt="A description from the layout, a Pulseq file or an MRD stream, played by the handlers into the signal and its derivatives." width="720">
+  <img src="https://raw.githubusercontent.com/pulserver/blochsim/main/docs/_static/blochsim-overview.png" alt="An event description from Python, Pulseq or an MRD stream and the signal model that computes the signal and its derivatives." width="720">
 </picture></p>
 
 ## How it works
 
-1. The user constructs a simulator from the sequence parameters: flip angles, TR, echo spacing.
-2. `simulate` takes the tissue properties; scalars give one voxel, tensors give maps.
-3. blochsim plays the sequence once as a stream of events through an EPG state machine, on the CPU or the GPU.
-4. `jacobian` returns tissue derivatives; `backward()` returns sequence derivatives.
+Construct a simulator for the acquisition and specify the tissue properties. Scalars describe one voxel; arrays describe a batch of voxels or a spatial map. Event-based simulators evaluate the magnetization evolution with the extended phase graph formalism. Analytical signal models are also available. Use `jacobian` for derivatives with respect to the tissue parameters, or differentiate a scalar objective through PyTorch for sequence optimization.
+
+BlochSim simulates voxel-wise signal evolution. It does not perform arbitrary gradient-waveform simulation, spatial encoding or scanner safety validation.
 
 ## Installation
 

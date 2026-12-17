@@ -32,12 +32,12 @@ _SAMPLES = 10_000
 
 
 class Estimator(torch.nn.Module):
-    """Base class of the mapping methods.
+    """Base interface for quantitative MRI parameter estimation.
 
-    :meth:`fit` names the unknowns and draws the training set from
-    ``acquisition``; :meth:`map` returns one named map per unknown. A new
-    method subclasses this and implements ``_fit_arrays`` and
-    ``_estimate_arrays``, which see signals and parameters as matrices.
+    :meth:`fit` specifies the parameters to estimate and constructs the training
+    set from an acquisition signal model. :meth:`map` applies the fitted
+    estimator to voxel signals. Subclasses implement ``_fit_arrays`` and
+    ``_estimate_arrays`` for training and estimation over matrices.
 
     Parameters
     ----------
@@ -70,12 +70,12 @@ class Estimator(torch.nn.Module):
 
     @property
     def unknown(self) -> tuple[str, ...]:
-        """The properties being estimated, in the order the maps come back."""
+        """Names of the estimated parameters, in output order."""
         return tuple(self._unknown)
 
     @property
     def known(self) -> tuple[str, ...]:
-        """The properties measured separately, in the order they are given."""
+        """Names of externally measured parameters, in input order."""
         return tuple(self._known)
 
     @property
@@ -85,10 +85,10 @@ class Estimator(torch.nn.Module):
 
     @property
     def trained(self) -> bool:
-        """Whether the estimator can map.
+        """Whether the estimator is ready to estimate parameters.
 
-        True after :meth:`fit`, or when the subclass holds a fitted state
-        otherwise, such as a dictionary given to the constructor.
+        True after :meth:`fit` or initialization with a fitted state (for example
+        a dictionary supplied at construction).
         """
         return self._fitted or bool(getattr(self, "fitted", False))
 
@@ -109,22 +109,19 @@ class Estimator(torch.nn.Module):
         parameters: torch.Tensor | None = None,
         **ranges: Any,
     ) -> Any:
-        """Fit the estimator over a sampling of the tissue it will meet.
+        """Train the estimator over the specified tissue parameter distributions.
 
-        Training signals are simulated from ``acquisition`` unless
-        ``signals`` is given.
+        Generate training signals using the acquisition model, or supply an
+        existing training set as ``signals`` and ``parameters``.
 
         Parameters
         ----------
         unknown : mapping, default=None
-            Properties to estimate, ``{name: (low, high)}`` to draw uniformly
-            or ``{name: values}`` to use as given. Order sets the order of the
-            maps. Equivalent to the keyword form; use it for a name that
-            collides with a keyword of ``fit``.
+            Unknown parameter ranges (sampled uniformly) or arrays of values.
+            Mapping order determines output order. Equivalent to ``ranges``.
         known : mapping or torch.Tensor, default=None
-            Properties measured separately, ``{name: range}`` or
-            ``{name: values}``; pass the measured maps again to :meth:`map`.
-            A tensor of columns when ``signals`` is given.
+            Ranges or sample arrays for measured parameters; supply their measured
+            maps to :meth:`map`. A tensor of columns when training from arrays.
         noise_std : float or torch.Tensor, default=0.0
             Standard deviation of the noise added to training signals, in
             signal units (a fully relaxed voxel is 1).
@@ -136,8 +133,8 @@ class Estimator(torch.nn.Module):
         seed : int, default=None
             Seed of the training draw.
         samples : int, default=None
-            Number of tissues to draw. Defaults to the length of any
-            properties given as values, else 10000.
+            Number of training samples. Defaults to the length of supplied property
+            arrays, or 10000 if none are supplied.
         chunk : int, default=4096
             Samples simulated at a time.
         signals : torch.Tensor, default=None
@@ -329,8 +326,8 @@ class Estimator(torch.nn.Module):
         Parameters
         ----------
         volume : array-like
-            Measurement ``(..., contrasts)``; every leading axis is a voxel
-            axis and is kept on the maps.
+            Measured signal array of shape ``(..., contrasts)``; leading dimensions
+            index voxels and are preserved in the parameter maps.
         known : mapping or torch.Tensor, default=None
             Measured maps under the names given to :meth:`fit`, each
             broadcast to the voxel shape.
@@ -344,10 +341,8 @@ class Estimator(torch.nn.Module):
         Returns
         -------
         dict or torch.Tensor
-            ``{name: map}`` with the shape of ``volume`` without its contrast
-            axis; a tensor of parameter columns if the estimator was fitted
-            from arrays without names. With ``uncertainty=True``, a
-            ``(maps, uncertainties)`` pair.
+            Named parameter maps or a tensor of parameter columns when trained
+            without names. With ``uncertainty=True``, return (maps, uncertainties).
 
         Raises
         ------
@@ -383,12 +378,13 @@ class Estimator(torch.nn.Module):
         return self.map(volume, known, uncertainty=uncertainty, execution=execution)
 
     def uncertainty_of(self, volume: Any, known: Any = None) -> Any:
-        """Uncertainty of each map, as a standard deviation in the map's units.
+        """Estimate map uncertainty in the units of each tissue parameter.
 
-        What it measures depends on the method. :class:`~blochsim.estimators.PERK` states
-        the learned total error, prior and noise together, rescaled to a
-        standard deviation for a Gaussian error.
-        Compare with :func:`~blochsim.optim.crlb`.
+        For :class:`~blochsim.estimators.PERK`, this is a learned estimate of
+        total error incorporating the training prior and noise, expressed as a
+        standard deviation under a Gaussian error assumption. This differs from a
+        variance bound based only on the signal sensitivity (see
+        :func:`~blochsim.optim.crlb`).
 
         Parameters
         ----------
@@ -414,10 +410,10 @@ class Estimator(torch.nn.Module):
     def from_coefficients(
         self, coefficients: Any, known: Mapping[str, Any] | None = None
     ) -> dict[str, torch.Tensor]:
-        """Map coefficients already in this estimator's basis.
+        """Estimate parameters from previously projected subspace coefficients.
 
-        Unlike :meth:`map`, the input is not projected onto :attr:`subspace`
-        first.
+        Use this when the data already occupy the estimator's temporal basis, so
+        the input does not require the projection performed by :meth:`map`.
 
         Parameters
         ----------

@@ -14,14 +14,19 @@ from .._model import Simulator
 
 
 class SPGRSimulator(Simulator):
-    """Spoiled gradient echo (SPGR, FLASH) steady state, in closed form.
+    """Analytic steady-state signal of spoiled gradient echo (SPGR/FLASH).
 
-    Spoiling leaves no transverse magnetization to carry over, so the steady state
-    is the Ernst expression [1]_,
-    ``M0 (1 - E1) sin(a) / (1 - E1 cos(a)) exp(-TE / T2*)`` with
-    ``E1 = exp(-TR / T1)``, times the phase ``exp(i 2 pi (chemshift - B0) TE)``
-    accrued to the echo. The signal is one complex sample; fitting T1 to several
-    flip angles is DESPOT1 [2]_.
+    With ideal spoiling, only longitudinal magnetization persists between
+    excitations. The transverse steady-state signal [1]_ at the echo time is
+
+    ``M0 (1 - E1) sin(a) / (1 - E1 cos(a)) exp(-TE / T2*)``
+
+    where ``E1 = exp(-TR / T1)`` and the actual flip angle a is expressed in
+    radians. The complex phase factor is
+    ``exp(i 2 pi (chemshift - B0) TE_s)``, with echo time in seconds.
+    Variable-flip-angle T1 estimation based on this model is known as DESPOT1
+    [2]_. Supply the actual excitation flip angle: this analytic model does not
+    apply the common ``B1`` tissue parameter to it.
 
     Parameters
     ----------
@@ -62,7 +67,6 @@ class SPGRSimulator(Simulator):
 
         sequence = SPGRSimulator(flip=13.0, TR=10.0, TE=5.0)
         signal = sequence.simulate(T1=1000.0, T2star=30.0)
-
     """
 
     properties = {

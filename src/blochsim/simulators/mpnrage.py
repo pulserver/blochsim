@@ -13,11 +13,12 @@ from ..sequence import SPOILED_OPERATORS
 
 
 class MPnRAGESimulator(Simulator):
-    """MPnRAGE: an inversion and a spoiled gradient-echo train, every shot read.
+    """MPnRAGE inversion-recovery signal train.
 
-    One inversion, then ``nshots`` spoiled gradient-echo readouts, each sampled at
-    the pulse. The signal is one complex sample per shot, along the
-    inversion-recovery curve.
+    Simulate an inversion followed by ``nshots`` ideally spoiled gradient-echo
+    excitations. The ADC sample is taken immediately after each excitation.
+    The output is one complex sample per shot along the inversion-recovery
+    curve.
 
     Parameters
     ----------
@@ -53,7 +54,6 @@ class MPnRAGESimulator(Simulator):
 
         sequence = MPnRAGESimulator(nshots=128, flip=5.0, TR=10.0)
         signal = sequence.simulate(T1=1000.0, inv_efficiency=0.95)
-
     """
 
     properties = {

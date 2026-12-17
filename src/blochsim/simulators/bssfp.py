@@ -14,12 +14,16 @@ from .._model import Simulator
 
 
 class bSSFPSimulator(Simulator):
-    """Balanced steady-state free precession (bSSFP) signal at the echo time.
+    """Analytic complex steady-state signal of balanced SSFP (bSSFP).
 
-    Closed-form steady state of a balanced train as a function of the phase a
-    voxel accrues across one TR, phase cycling included; no state machine is run.
-    The signal is complex, with phase set by the off-resonance at ``TE``. Fitting
-    T2 to a set of these, with T1 from :class:`SPGRSimulator`, is DESPOT2 [1]_.
+    The steady-state transverse magnetization depends on the phase accrued
+    from off-resonance, chemical shift and the RF phase increment over one TR.
+    The model evaluates the complex transverse signal at the echo time, including
+    the additional precession and T2 decay between excitation and readout.
+    DESPOT2 estimates T2 from a set of such contrasts, given T1 (for example
+    from :class:`~blochsim.simulators.SPGRSimulator`) [1]_. Supply the actual
+    excitation flip angle: this analytic model does not apply the common
+    ``B1`` tissue parameter to it.
 
     Parameters
     ----------
@@ -60,7 +64,6 @@ class bSSFPSimulator(Simulator):
 
         sequence = bSSFPSimulator(flip=60.0, TR=10.0, TE=5.0)
         signal = sequence.simulate(T1=1000.0, T2=100.0)
-
     """
 
     properties = {

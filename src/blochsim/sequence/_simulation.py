@@ -151,64 +151,46 @@ def _bound_t2_s(t2_bound_ms: Any) -> float:
 
 @dataclass(frozen=True)
 class TissueProperties:
-    """Tissue and transmit-field properties.
+    """Tissue and transmit-field parameters for an EPG simulation.
 
-    Values may be scalars or broadcastable tensors. Relaxation times use
-    milliseconds; off-resonance uses Hz. The apparent diffusion coefficient
-    uses um**2/ms, so free water at body temperature is about 3; it damps the
-    states only where the sequence also declares the gradient that dephases
-    them, and costs nothing at its default of zero.
+    The values can be scalars or broadcastable arrays. Relaxation times are in
+    ms, off-resonance in Hz and apparent diffusion coefficients in µm²/ms.
+    Order-dependent diffusion attenuation requires the description to specify
+    dephasing geometry. Free water at body temperature has an apparent
+    diffusion coefficient of approximately 3 µm²/ms.
 
-    Velocity uses m/s and drives two terms through the geometry the sequence
-    declares. Across an unbalanced gradient it turns each dephasing order
-    through a phase rather than damping it, which is what takes the states out
-    of any real subspace. Across the voxel itself it washes the spins out and
-    replaces them with unexcited magnetization, which needs no gradient at all.
+    The velocity (m/s) contributes both the phase accumulated by motion through
+    an unbalanced gradient and voxel washout. The latter exchanges magnetization
+    with unexcited inflowing spins and depends on voxel length, but does not
+    require a gradient.
 
-    ``b1`` and ``b1_phase_rad`` are the transmit field a voxel sees. Where the
-    sequence declares a shim they carry one transmit channel each along a
-    leading axis and are combined into that field; see the transmit-field explanation for
-    what the array model assumes.
+    The transmit amplitude ``b1`` and phase ``b1_phase_rad`` describe the local
+    RF field. With parallel-transmit shims, a leading channel axis contains the
+    individual channel sensitivities used to form the effective field.
 
-    ``bound_fraction`` is the share of the magnetization held by the
-    macromolecule-bound proton pool, which RF saturates and which exchanges
-    with the free water at ``bound_exchange_hz``. It is the gate on the whole
-    second pool: at its default of zero the exchange conserves nothing across
-    pools and the bound pool starts empty, so the simulation is single-pool.
-    ``t1_bound_ms`` is that pool's own longitudinal relaxation time. It has no
-    transverse magnetization to relax, so its ``t2_bound_ms`` does not decay
-    anything: it is the width of the super-Lorentzian lineshape the pool
-    absorbs a pulse through, and so sets how strongly a pulse played off
-    resonance saturates it. That lineshape is tabulated once per run, so the
-    time is one value across the voxels and carries no derivative.
+    The semisolid pool, defined by nonzero ``bound_fraction``, exchanges
+    longitudinal magnetization with free water at rate ``bound_exchange_hz``.
+    Its longitudinal relaxation time is ``t1_bound_ms``. Semisolid transverse
+    magnetization is not represented explicitly; ``t2_bound_ms`` sets the
+    width of its super-Lorentzian absorption lineshape. This lineshape is
+    tabulated for the entire simulation, so this relaxation time must be a
+    scalar and cannot be differentiated.
 
-    ``pool_b_fraction`` gates a second pool of a different kind: one that
-    exchanges chemically rather than by saturation, and that carries
-    transverse magnetization of its own. It therefore has both a
-    ``t1_pool_b_ms`` and a ``t2_pool_b_ms``, and it sits ``pool_b_shift_hz``
-    off the free water -- which itself sits at ``b0_hz``. Fat beside water,
-    myelin water beside free water, a metabolite beside its solvent.
+    Pools B through E are optional chemically exchanging pools, each with its
+    own transverse and longitudinal magnetization, relaxation times and
+    chemical shift relative to free water. Each exchanges with free water,
+    not with the other additional pools. A nonzero pool fraction activates the
+    corresponding pool; the sum of all additional pool fractions, including
+    the semisolid pool, cannot exceed one.
 
-    A tissue may declare both, which is a three-pool system: the free water
-    exchanges with each second pool and the two do not exchange with each
-    other. Only the longitudinal axis sees all three, and the fractions share
-    the voxel with the free water, so they cannot sum past one.
-
-    The pool letters name the slots of the model, not a tissue: the same pool
-    stands for myelin water, fat or a metabolite according to what the
-    simulation is about. Pools ``c``, ``d`` and ``e`` are further chemically
-    exchanging pools on pool B's terms, up to four beside the free water: each
-    exchanges with the free water alone, and every
-    fraction, the semisolid one included, shares the voxel with it.
-
-    ``t2_prime_ms`` is the spread of the field *within* the voxel, where
-    ``b0_hz`` is where the voxel as a whole sits. A Lorentzian spread of that
-    half-width damps a sample by ``exp(-|tau| / T2')`` in the time ``tau`` it
-    has gone unrefocused, so it takes a gradient echo to ``T2*`` and leaves a
-    spin echo at ``T2``. It reaches the signal rather than the states: a
-    configuration order carries the winding it has been through and not the
-    time, so the sequence has to wind at one steady rate for the two to be the
-    same thing.
+    Reversible dephasing from intravoxel field variation is controlled by
+    ``t2_prime_ms``, distinct from the mean voxel off-resonance ``b0_hz``.
+    The model uses a Lorentzian frequency distribution to attenuate sampled
+    signal by ``exp(-|tau| / T2')``, where tau is the unrefocused evolution
+    time; the effect is equivalent to T2* decay for a gradient echo and is
+    refocused at a spin echo. This approximation requires the sequence's
+    configuration order to track the unrefocused time, as with regular
+    dephasing intervals.
 
     Attributes
     ----------
@@ -230,8 +212,8 @@ class TissueProperties:
     velocity_m_per_s : float or array-like, default=0.0
         Spin velocity, in m/s.
     bound_fraction : float or array-like, default=0.0
-        Share of the magnetization held by the macromolecule-bound pool, and
-        the gate on that whole pool.
+        Equilibrium fraction of the semisolid macromolecular pool; zero
+        excludes this pool from the simulation.
     bound_exchange_hz : float or array-like, default=0.0
         Exchange rate between the bound pool and the free water, in Hz.
     t1_bound_ms : float or array-like, default=1000.0
@@ -240,23 +222,22 @@ class TissueProperties:
         Transverse relaxation time of the bound pool, in milliseconds, which
         sets the width of its absorption lineshape. One value per run.
     pool_b_fraction : float or array-like, default=0.0
-        Share of the magnetization held by a chemically exchanging second
-        pool, and the gate on it.
+        Equilibrium fraction of exchanging water pool B; zero excludes it.
     pool_b_exchange_hz : float or array-like, default=0.0
         Exchange rate between that pool and the free water, in Hz.
     t1_pool_b_ms, t2_pool_b_ms : float or array-like
         Its relaxation times, in milliseconds; 1000 and 100 by default.
     pool_b_shift_hz : float or array-like, default=0.0
-        How far it sits off the free water, in Hz.
+        Chemical shift relative to free water, in Hz.
     pool_c_fraction, pool_d_fraction, pool_e_fraction : float or array-like, default=0.0
-        Shares of the magnetization held by further chemically exchanging
-        pools, each the gate on its pool.
+        Equilibrium fractions of additional chemically exchanging pools; a
+        zero fraction excludes that pool.
     pool_c_exchange_hz, pool_d_exchange_hz, pool_e_exchange_hz : float or array-like, default=0.0
         Their exchange rates with the free water, in Hz.
     t1_pool_c_ms, t2_pool_c_ms, t1_pool_d_ms, t2_pool_d_ms, t1_pool_e_ms, t2_pool_e_ms : float or array-like
         Their relaxation times, in milliseconds; 1000 and 100 by default.
     pool_c_shift_hz, pool_d_shift_hz, pool_e_shift_hz : float or array-like, default=0.0
-        How far each sits off the free water, in Hz.
+        Chemical shifts relative to free water, in Hz.
     t2_prime_ms : float or array-like, default=inf
         Lorentzian intravoxel field spread, as the reciprocal angular half-width in
         ms; ``inf`` is none.
@@ -306,24 +287,23 @@ class TissueProperties:
 
 @dataclass(frozen=True)
 class SimulationResult:
-    """What one run of :meth:`EpgEngine.simulate` recorded.
+    """Samples and acquisition metadata from an EPG simulation.
 
-    The signal, and the labels saying where in the sequence each sample of it
-    came from -- which is what lets a caller pick out the echoes it wanted
-    without counting events itself.
+    The time, event, repetition and echo index of each signal sample locate
+    the recorded ADC event within the simulated sequence.
 
     Attributes
     ----------
     signal : torch.Tensor
-        ``(..., samples)`` -- what was recorded, complex.
+        Complex signal, shape ``(..., samples)``.
     time_us : torch.Tensor
-        When each sample was taken, in microseconds.
+        Sample timestamps in microseconds.
     event_index : torch.Tensor
-        Which event of the stream produced each sample.
+        Event index for each sample.
     repetition : torch.Tensor
-        Which playing of the stream each sample belongs to.
+        Repetition index for each sample.
     echo : torch.Tensor
-        Which echo within its repetition each sample is.
+        Echo index for each sample within its repetition.
 
     Examples
     --------
@@ -344,13 +324,13 @@ class SimulationResult:
 
 
 class EpgEngine:
-    """Run a :class:`SequenceDescription` on the fused EPG kernels.
+    """Simulate a :class:`SequenceDescription` with the fused EPG kernels.
 
-    For a description held directly: one from
-    :meth:`~blochsim.Simulator.describe`, one composed from operators, or one
-    read from a scanner. :class:`~blochsim.Simulator` wraps this engine and
-    adds fixed tissue and protocol, :meth:`~blochsim.Simulator.jacobian` and
-    device placement.
+    This is the low-level interface for an existing event stream, whether
+    constructed from operators or imported from a scanner sequence.
+    :class:`~blochsim.Simulator` provides the higher-level signal model interface,
+    including protocol and tissue parameter binding, automatic differentiation
+    with respect to tissue parameters, and execution policy.
 
     Examples
     --------
@@ -363,9 +343,10 @@ class EpgEngine:
     """
 
     def shifts_per_repetition(self, description: SequenceDescription) -> int:
-        """Return how many configuration orders one repetition winds on.
+        """Count the EPG configuration-order shifts in one repetition.
 
-        Counted from the actions the events carry.
+        The count is determined by the dephasing actions associated with the
+        sequence events.
 
         Parameters
         ----------
@@ -469,7 +450,7 @@ class EpgEngine:
         _every: bool = False,
         _receiver: complex = 1.0,
     ) -> SimulationResult:
-        """Play a description on a tissue and record its ADC samples.
+        """Simulate the event stream and return the selected ADC samples.
 
         Parameters
         ----------
@@ -478,13 +459,13 @@ class EpgEngine:
         tissue : TissueProperties
             Tissue and transmit-field properties, broadcast over voxels.
         repetitions : int or "auto", default=1
-            Playings of the description, the last recorded; ``"auto"`` extrapolates the
-            steady state.
+            Number of repetitions to simulate, recording the final one;
+            ``"auto"`` estimates the steady state.
         record : {"all", "acquired", "echo"}, default="all"
             Which ADC events are recorded.
         nstates : int, default=None
-            Configuration orders carried. ``None`` sizes them from the
-            dephasing the description plays.
+            Number of EPG configuration orders retained. ``None`` selects the
+            count based on the dephasing actions in the description.
         across_slice : ExactSliceProfile, default=None
             Positions across the slice at which shaped pulses are integrated.
             ``None`` uses the slice centre.

@@ -3,16 +3,12 @@
 Refocusing trains by prescription
 =================================
 
-You design the refocusing flip angles of long fast spin echo trains by
-prescribing the echo amplitudes and inverting the extended phase graph, the
-way 3D FSE sequences (CUBE, SPACE, VISTA) are designed. You then design a
-Busse train, read its contrast-equivalent echo time, and choose the centre
-echo that gives a requested T2 weighting.
-
-The design of :doc:`01-echo-train-design` minimizes a cost by gradient
-descent; this one is direct: one echo at a time, the states before a pulse
-fix the echo after it as a function of that pulse's angle alone, so each
-angle is the root of a scalar equation.
+This example designs variable refocusing flip angles for long fast spin-echo
+trains by prescribing the echo amplitudes and inverting the extended phase
+graph. Unlike gradient descent in :doc:`01-echo-train-design`, it solves the
+scalar refocusing-angle problem one echo at a time. It then illustrates a
+Busse-type train and selects the central echo for a target contrast-equivalent
+echo time.
 
 **Learning objectives**
 
@@ -63,9 +59,9 @@ flips, echoes = prescribed_flips(np.full(40, 0.5))
 print(flips[:6].round(1))
 
 # %%
-# The angles fall from 90 degrees towards a pseudo steady state near 37
-# degrees. Play them in :class:`~blochsim.simulators.FSESimulator` (one
-# playing, enough states for every pathway, no relaxation) to check:
+# Verify the prescribed echo amplitudes with :class:`~blochsim.simulators.FSESimulator`.
+# Use one repetition, sufficient configuration states, and effectively infinite
+# relaxation times to reproduce the design assumptions.
 from blochsim.simulators import FSESimulator
 
 check = FSESimulator(flip=torch.as_tensor(flips), ESP=4.0, repetitions=1, states=41)
@@ -76,13 +72,11 @@ print(f"largest difference: {np.abs(played.numpy() - echoes).max():.1e}")
 # Busse trains
 # ------------
 #
-# A 3D FSE train is long, a hundred echoes or more, so its echoes must not
-# decay to nothing before the end, and the echo at the centre of k-space sets
-# the contrast. :func:`~blochsim.trains.busse_flips` prescribes an opening
-# transient, a rise through the centre echo and a linear rise to the end, and
-# finds the levels so that the train plays the angles asked for: lowest
-# ``min_flip`` before the centre, ``centre_flip`` at it, ``max_flip`` first
-# and last. With the defaults:
+# A long 3D FSE train can use variable refocusing angles to sustain signal and
+# reduce RF deposition relative to a constant 180-degree train. For specified
+# minimum, central and maximum angles, :func:`~blochsim.trains.busse_flips`
+# constructs the schedule by prescribing an echo evolution and inverting it.
+# The contrast also depends on the echo ordering, tissue and preparation.
 from blochsim.trains import busse_flips
 
 ESP = 4.0  # ms
@@ -107,10 +101,11 @@ plt.show()
 # Contrast-equivalent echo time
 # -----------------------------
 #
-# Low refocusing angles store part of the magnetization along z, where it
-# does not decay with T2, so an echo is less T2-weighted than its echo time
-# says. The contrast-equivalent echo time is the echo time a 180-degree spin
-# echo would need for the same T2 decay of a reference tissue:
+# Stimulated-echo pathways temporarily store magnetization longitudinally, so
+# elapsed echo time does not directly describe the extent of T2 decay.
+# :func:`~blochsim.trains.effective_te` computes a contrast-equivalent echo time
+# for specified reference tissue relaxation times. This is not a universal
+# replacement for nominal TE.
 from blochsim.trains import effective_te
 
 equivalent = effective_te(train, ESP=ESP, T1=1000.0, T2=100.0)
@@ -144,7 +139,7 @@ print(
 # Specification
 # -------------
 #
-# What this example did, stated the way you would ask an agent for it:
+# A reproducible specification of this example:
 #
 # .. code-block:: text
 #

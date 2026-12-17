@@ -18,15 +18,15 @@ from .._model import Simulator
 
 
 class InversionRecoverySimulator(Simulator):
-    """Inversion-recovery T1 relaxometry, in closed form.
+    """Analytic inversion-recovery signal for T1 relaxometry.
 
-    An inversion, a delay ``TI`` and a readout of the longitudinal magnetization,
-    repeated every ``TR``. The signal is
-    ``M0 (1 - (1 + inv_efficiency (1 - exp(-(TR - TI) / T1))) exp(-TI / T1)) + offset``,
-    one real sample per inversion time; with ``TR`` omitted the magnetization is
-    fully relaxed at each inversion and the bracket reduces to
-    ``1 - (1 + inv_efficiency) exp(-TI / T1)``. The excitation leaves nothing
-    longitudinal behind.
+    An inversion is followed by a delay ``TI`` and a readout that eliminates
+    the longitudinal magnetization. For a finite inversion-to-inversion
+    repetition time ``TR``, the recovered signal is
+    ``M0 (1 - (1 + inv_efficiency (1 - exp(-(TR - TI) / T1))) exp(-TI / T1)) + offset``.
+    Assuming full recovery between inversions (the default), the bracket reduces
+    to ``1 - (1 + inv_efficiency) exp(-TI / T1)``. Returns one real sample
+    per inversion time.
 
     Parameters
     ----------
@@ -55,7 +55,6 @@ class InversionRecoverySimulator(Simulator):
         sequence = InversionRecoverySimulator(TI=(50.0, 400.0, 1100.0, 2500.0))
         signal = sequence.simulate(T1=(800.0, 1400.0))
         print(signal.shape)
-
     """
 
     properties = {
@@ -144,12 +143,12 @@ class MultiEchoSimulator(Simulator):
 
 
 class DoubleAngleSimulator(Simulator):
-    """Double-angle B1 mapping, in closed form.
+    """Analytic signal model for double-angle transmit-field mapping.
 
-    A single excitation at each nominal flip angle, read at full relaxation. A
-    voxel turns through the nominal angle times ``B1``, so the signal is
-    ``M0 sin(B1 flip)``, one real sample per angle. Two angles in the ratio of
-    two give ``B1`` in closed form; any set of angles can be fitted.
+    For a fully relaxed spin system the real signal at nominal flip angle a is
+    ``M0 sin(B1 a)``, with a expressed in radians. A pair of angles a and 2a
+    permits a closed-form B1 estimate over the unambiguous range of their signal
+    ratio. The model also accepts additional angles for numerical fitting.
 
     Parameters
     ----------
@@ -172,7 +171,6 @@ class DoubleAngleSimulator(Simulator):
         sequence = DoubleAngleSimulator(flip=(60.0, 120.0))
         signal = sequence.simulate(B1=(0.8, 1.0, 1.2))
         print(signal.shape)
-
     """
 
     properties = {

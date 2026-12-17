@@ -12,15 +12,16 @@ from ..sequence import REFOCUSED_OPERATORS, AdcSample, DephasingGradient, EventA
 
 
 class StimulatedEchoSimulator(Simulator):
-    """Stimulated-echo sequence: three pulses, sampled at the spin echo and the stimulated echo.
+    """Three-pulse sequence with spin-echo and stimulated-echo readouts.
 
-    The second pulse, ``TE / 2`` after the first, forms a spin echo at ``TE`` and
-    stores part of the magnetization along z, where it relaxes with T1 alone. The
-    third pulse, ``TM`` after the second, returns that part to the transverse
-    plane, where it forms the stimulated echo ``TE / 2`` later [1]_. The
-    transverse magnetization is spoiled after the spin echo, so the second sample
-    is the stimulated echo alone. The signal is two complex samples, spin echo
-    then stimulated echo, along a trailing axis.
+    The second pulse, at TE/2 after the first, produces a spin echo at TE
+    and transfers part of the transverse coherence to longitudinal
+    magnetization. This stored coherence relaxes with T1 during the mixing
+    interval. The third pulse, applied TM after the second, returns it to
+    the transverse plane, producing a stimulated echo a further TE/2 later
+    [1]_. Transverse spoiling after the spin echo suppresses remaining
+    transverse pathways. The final axis contains the two complex samples in
+    chronological order.
 
     Parameters
     ----------
@@ -68,7 +69,6 @@ class StimulatedEchoSimulator(Simulator):
 
         sequence = StimulatedEchoSimulator(flip=90.0, TE=20.0, TM=100.0)
         spin_echo, stimulated_echo = sequence.simulate(T1=1000.0, T2=80.0)
-
     """
 
     properties = {

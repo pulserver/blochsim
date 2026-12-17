@@ -18,13 +18,14 @@ TENSOR = ("Dxx", "Dyy", "Dzz", "Dxy", "Dxz", "Dyz")
 
 
 class DiffusionSimulator(Simulator):
-    """Diffusion-weighted signal attenuation by Gaussian diffusion, in closed form.
+    """Analytic Gaussian-diffusion signal attenuation.
 
-    The signal is ``M0 exp(-b D)`` for an isotropic ``D`` [1]_. With
-    ``directions`` it is ``M0 exp(-b g^T D g)`` for unit gradient directions ``g``,
-    and the six entries of ``TENSOR`` are the properties in place of ``D``.
-    Relaxation is not modelled: the signal is relative to the ``b = 0`` value
-    ``M0``, and real.
+    For isotropic diffusion, the model is ``M0 exp(-b D)`` [1]_. With
+    ``directions`` it uses the diffusion tensor and attenuation
+    ``M0 exp(-b g^T D g)`` for unit gradient directions ``g``. The diffusion
+    coefficients are supplied in µm²/ms and b-values in s/mm², with unit
+    conversion applied internally. The signal is real; relaxation is not modelled
+    and ``M0`` is the signal at b = 0.
 
     Parameters
     ----------
@@ -61,7 +62,6 @@ class DiffusionSimulator(Simulator):
         sequence = DiffusionSimulator(b=(0.0, 500.0, 1000.0, 2000.0))
         signal = sequence.simulate(D=(0.8, 3.0))
         print(signal.shape)
-
     """
 
     properties = {

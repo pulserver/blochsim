@@ -839,15 +839,13 @@ def transition_table(
 
 @dataclass(frozen=True)
 class ExactSliceProfile:
-    """Where across the slice a sequence's pulse is to be integrated.
+    """Slice-profile integration settings for shaped RF pulses.
 
-    Passed as ``slice_profile=``. The table is built from the sequence's own RF
-    definition when the simulation runs, because that is where the pulse and
-    its raster are known -- a caller names positions, never a response.
-
-    ``points`` are the slice positions sampled, in units of the slice
-    thickness, so the passband is ``[-0.5, 0.5]``. An integer asks for that
-    many evenly spaced across ``extent`` thicknesses; a tensor names them.
+    Pass as ``across_slice=`` to a :class:`~blochsim.Simulator`.
+    The rotation response is computed from the RF definition and its raster
+    at simulation time. Positions are normalized by the slice thickness, with
+    passband ``[-0.5, 0.5]``. Specify a tensor of positions, or an integer
+    sample count to generate equally spaced positions over ``extent``.
 
     Attributes
     ----------
@@ -858,8 +856,8 @@ class ExactSliceProfile:
     bins : int, default=64
         Knots along the flip-angle axis. 64 carries a sinc to about 1e-8.
     theta_max : float, default=2 * pi
-        Largest effective flip the table covers, in radians. A sequence that
-        drives a pulse past this is refused rather than saturated.
+        Largest effective flip tabulated, in rad. Nominal flips above it raise;
+        B1-scaled flips above it are clamped, so cover the full effective range.
 
     Examples
     --------
@@ -901,16 +899,15 @@ def integrate_slice_profile(
     bins: int = 64,
     theta_max: float = 2.0 * torch.pi,
 ) -> ExactSliceProfile:
-    """Ask for a pulse to be integrated across the slice.
+    """Configure numerical integration of the RF rotation over the slice profile.
 
-    A slice profile is a Bloch response, so it is not proportional to the pulse
-    driving it and cannot be carried as a scaling on the flip angle. This names
-    the positions at which the rotation the pulse actually performs is worked
-    out, which is right at any transmit scaling.
-
-    A definition carrying a waveform worth integrating is tabulated whether or
-    not this is passed; what this adds is where across the slice to sample it,
-    and it puts a pulse that would otherwise be played hard on the same route.
+    The magnetization response to a shaped RF pulse generally depends
+    nonlinearly on the RF amplitude and local off-resonance. Instead of scaling
+    a precomputed profile in flip angle, specify positions across the slice at
+    which the simulator computes the spin rotation over a range of effective
+    flip angles. RF definitions requiring explicit integration are processed
+    even when this option is not set; the integration settings control the
+    sample positions and tabulation.
 
     Parameters
     ----------
@@ -921,8 +918,8 @@ def integrate_slice_profile(
     bins : int, default=64
         Knots along the flip-angle axis. 64 carries a sinc to about 1e-8.
     theta_max : float, default=2 * pi
-        Largest effective flip the table covers, in radians. A sequence that
-        drives a pulse past this is refused rather than saturated.
+        Largest effective flip tabulated, in rad. Nominal flips above it raise;
+        B1-scaled flips above it are clamped, so cover the full effective range.
 
     Returns
     -------

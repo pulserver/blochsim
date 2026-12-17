@@ -252,11 +252,11 @@ def pack_description(
     record_every: bool = False,
     slice_profile: Any = None,
 ) -> _PackedEvents:
-    """Pack a description's events into the buffers a kernel reads.
+    """Pack sequence events into the input buffers for the EPG kernels.
 
-    For a caller that holds one description's structure fixed across many
-    sets of values: pass the result to :meth:`EpgEngine.simulate` as
-    ``events``.
+    Use this when repeatedly simulating the same sequence description with
+    different tissue properties. Pass the resulting buffers as ``events`` to
+    :meth:`EpgEngine.simulate`.
 
     Parameters
     ----------

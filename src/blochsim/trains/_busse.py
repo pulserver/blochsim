@@ -514,18 +514,18 @@ def busse_flips(
     threads: int = AUTO_THREADS,
     jacobian: bool = False,
 ) -> np.ndarray | tuple[np.ndarray, np.ndarray]:
-    """Variable refocusing flip angles of a long echo train, after Busse.
+    """Design a long variable-flip-angle FSE refocusing train using the Busse method.
 
-    The echo signal is prescribed without relaxation: an opening transient
-    from the first echo, a rise through the centre echo, and a linear rise to
-    the last one, each level the pseudo-steady-state amplitude of a flip
-    angle [1]_ [2]_. :func:`prescribed_flips` inverts it, and the three levels
-    are found by shooting so that the angles played are the ones asked for:
-    the lowest before the centre is ``min_flip``, the centre echo's is
-    ``centre_flip``, and the first and the last are ``max_flip``.
+    Prescribe a relaxation-free echo amplitude envelope: an initial transient,
+    an increase toward the central echo, and a linear increase toward the final
+    echo. Each prescribed level corresponds to the pseudo-steady-state echo
+    amplitude of a specified flip angle [1]_ [2]_. Compute the refocusing
+    angles by EPG inversion (:func:`prescribed_flips`), and iteratively adjust
+    the envelope levels until the specified minimum, central, first and last
+    pulse angles are reached.
 
-    Every argument may be an array; they broadcast, and each element is a
-    train of its own. The trains are solved together.
+    All array-valued arguments broadcast to a batch of independent trains,
+    which are solved together.
 
     Parameters
     ----------
@@ -568,9 +568,10 @@ def busse_flips(
 
     Notes
     -----
-    The rise to the centre follows a power of 1.5 and the one after it is
-    linear [2]_. The flip angles do not depend on the echo spacing; what
-    relaxation makes of them is :func:`effective_te`'s and the simulators'.
+    The prescribed rise to the centre has a power of 1.5 and the subsequent
+    rise is linear [2]_. The flip-angle design is independent of echo spacing.
+    To evaluate its contrast including relaxation, use :func:`effective_te`
+    or simulate the train.
 
     References
     ----------
@@ -589,7 +590,6 @@ def busse_flips(
     >>> flip = busse_flips(106)
     >>> bool(np.allclose([flip[1:55].min(), flip[55], flip[-1]], [25, 70, 120]))
     True
-
     """
     # The centre and the startup echoes shape the batch like the rest.
     every = [length, min_flip, centre_flip, max_flip, initial_decay, startup_echoes]
@@ -649,17 +649,16 @@ def busse_centre_echo(
     T2: float = 100.0,
     threads: int = AUTO_THREADS,
 ) -> tuple[int, float]:
-    """The centre echo whose contrast-equivalent echo time is nearest ``TE``.
+    """Choose the centre-echo index nearest a requested contrast-equivalent TE.
 
-    A Busse train is designed around its centre echo, so moving the centre
-    changes the train and with it the contrast the centre is acquired at.
-    Every centre the trains allow is tried at once: the train is designed for
-    it, and :func:`effective_te` of its centre echo is compared with ``TE``.
+    For each eligible centre-echo index, design the corresponding Busse train
+    and evaluate that echo's effective TE using :func:`effective_te`. Return
+    the candidate closest to the requested TE.
 
-    ``length`` and the three angles broadcast to several trains that share
-    the centre echo -- the trains of a shot-dependent schedule. A centre is
-    kept only when every one of them can be designed for it, and the echo
-    time is that of the first.
+    The train lengths and flip-angle parameters can broadcast to a batch of
+    shot-dependent schedules sharing a single centre-echo index. A candidate
+    must admit a valid design for every train, and the effective TE is
+    evaluated for the first train.
 
     Parameters
     ----------
@@ -709,7 +708,6 @@ def busse_centre_echo(
     >>> centre, te = busse_centre_echo(60.0, 66, 3.672, max_flip=100.0)
     >>> centre
     38
-
     """
     if not np.isfinite(TE) or TE <= 0:
         raise ValueError("TE must be positive and finite")

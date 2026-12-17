@@ -113,14 +113,15 @@ def _water_and_fat(
 
 
 class MultiGradientEchoSimulator(Simulator):
-    """Multi-gradient-echo signal of water and fat, in closed form.
+    """Analytic water–fat signal model for multi-echo gradient-echo imaging.
 
-    Fat is a multi-peak spectrum [1]_ at fixed chemical shifts, so per voxel only
-    the fat amount, the transverse decay and the off-resonance remain to be
-    fitted. Water is ``1 - fat_fraction`` of a complex scale and fat
-    ``fat_fraction`` of it, rotated by ``fat_phase``. Omitting ``T2star`` means no
-    decay; omitting ``fat_T2star`` gives fat the water ``T2star``. The signal is
-    complex, one sample per echo time.
+    The fat signal is a weighted sum of spectral peaks at fixed chemical shifts
+    [1]_. Water and fat contribute fractions ``1 - fat_fraction`` and
+    ``fat_fraction`` of a common complex amplitude, with an additional
+    relative phase for fat (``fat_phase``). Both experience voxel off-resonance
+    and exponential transverse decay. Water has no decay if ``T2star`` is
+    omitted; fat uses the water T2* unless specified separately. Returns one
+    complex sample per echo time.
 
     Parameters
     ----------
@@ -161,7 +162,6 @@ class MultiGradientEchoSimulator(Simulator):
         sequence = MultiGradientEchoSimulator(TE=(1.2, 2.4, 3.6, 4.8, 6.0, 7.2))
         signal = sequence.simulate(fat_fraction=(0.0, 0.2), T2star=30.0, B0=15.0)
         print(signal.shape)
-
     """
 
     properties = {
@@ -191,13 +191,15 @@ class MultiGradientEchoSimulator(Simulator):
 
 
 class IRMultiGradientEchoSimulator(Simulator):
-    """Inversion-recovery multi-gradient-echo signal of water and fat, in closed form.
+    """Analytic inversion-recovery, multi-echo gradient-echo water–fat model.
 
-    Water and fat each recover as ``1 - (1 + inv_efficiency) exp(-TI / T1)``, and
-    each echo train then dephases and decays as in
-    :class:`MultiGradientEchoSimulator`. ``TI`` and ``TE`` give one contrast per
-    entry, so an echo train after each of several inversion times is their
-    flattened grid. The signal is complex.
+    Apply the longitudinal recovery factor
+    ``1 - (1 + inv_efficiency) exp(-TI / T1)`` to each species, using its own T1
+    and inversion efficiency. The subsequent signal follows the transverse decay
+    and off-resonance model in :class:`MultiGradientEchoSimulator`. Corresponding
+    entries of the broadcastable ``TI`` and ``TE`` arrays specify individual
+    contrasts; a full inversion-time/echo-time grid must be supplied explicitly,
+    as in the example. The output is complex.
 
     Parameters
     ----------
@@ -248,7 +250,6 @@ class IRMultiGradientEchoSimulator(Simulator):
         sequence = IRMultiGradientEchoSimulator(TI=TI.flatten(), TE=TE.flatten())
         signal = sequence.simulate(T1=900.0, fat_T1=300.0, fat_fraction=0.2)
         print(signal.shape)
-
     """
 
     properties = {

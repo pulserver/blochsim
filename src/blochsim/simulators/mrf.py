@@ -17,10 +17,11 @@ from ..sequence import UNBALANCED_OPERATORS
 class MRFSimulator(Simulator):
     """MR fingerprinting with an unbalanced SSFP (FISP) train.
 
-    An inversion, then one excitation and one readout per TR. The readout
-    gradient is unbalanced: each TR shifts every configuration state by one
-    order. The signal is one complex sample per flip angle, from the last
-    playing of the train.
+    An inversion prepares a train of excitations and ADC samples with variable
+    flip angles and repetition times. Each TR includes an unbalanced gradient
+    that shifts the EPG configuration orders after the ADC. The result is one
+    complex sample per excitation, recorded during the final repetition of the
+    train.
 
     Parameters
     ----------
@@ -60,7 +61,6 @@ class MRFSimulator(Simulator):
             flip=torch.linspace(5.0, 60.0, 1000), TR=10.0, states=20
         )
         signal = sequence.simulate(T1=1000.0, T2=80.0, inv_efficiency=0.95)
-
     """
 
     properties = {

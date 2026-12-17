@@ -26,10 +26,10 @@ Limits: TypeAlias = tuple[Any, Any] | None
 
 @dataclass(frozen=True)
 class Bounded:
-    """An initial value and the interval a designed parameter stays in.
+    """Initial value and bounds for an optimization parameter.
 
-    The limits are enforced exactly by optimizing a logit-transformed
-    variable, so no iterate leaves them.
+    A logit transformation maps the unconstrained optimization variables to
+    values within the specified interval.
 
     Attributes
     ----------
@@ -73,7 +73,10 @@ class SequenceOptimization:
 
 
 class SequenceDesign(torch.nn.Module):
-    """A cost, the parameters it is minimized over, and their limits.
+    """Minimize a differentiable objective over sequence parameters.
+
+    Parameters may be optimized directly or represented by :class:`Bounded`
+    values to enforce individual interval constraints.
 
     Parameters
     ----------
@@ -91,8 +94,9 @@ class SequenceDesign(torch.nn.Module):
 
     Notes
     -----
-    A preference (a soft penalty) belongs in the cost; a hard scanner limit
-    belongs in :class:`Bounded`.
+    Use the objective to express soft penalties and :class:`Bounded` to
+    enforce individual parameter bounds. These bounds alone do not validate
+    scanner feasibility or safety of the resulting sequence.
 
     Examples
     --------
@@ -137,7 +141,7 @@ class SequenceDesign(torch.nn.Module):
         Returns
         -------
         torch.Tensor
-            The cost, one number, attached to the autograd graph.
+            Scalar objective with its autograd graph.
 
         Raises
         ------
@@ -159,7 +163,7 @@ class SequenceDesign(torch.nn.Module):
         callback: Callable[[int, dict[str, torch.Tensor], torch.Tensor], bool | None]
         | None = None,
     ) -> SequenceOptimization:
-        """Minimize the cost over the designed parameters.
+        """Optimize the sequence parameters to minimize the objective.
 
         Parameters
         ----------
@@ -216,7 +220,7 @@ def crlb(
     noise_variance: float = 1.0,
     singular: Literal["raise", "infinite"] = "raise",
 ) -> torch.Tensor:
-    """Cramer-Rao lower bound on the variance of each parameter.
+    """Cramér-Rao lower bound on individual parameter variances.
 
     Parameters
     ----------

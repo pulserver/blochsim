@@ -8,18 +8,13 @@ Related concepts: {doc}`../../explanations/epg`,
 
 ## Event packing
 
-A description is a list of events, each with a timestamp, a payload and an
-action word. Whatever assembled it -- composed operators, a shipped builder, a
-Pulseq file or an MRD stream -- the path afterwards is the same.
+The simulation kernels receive a packed sequence description: a time-ordered list of events with their parameters and action flags. BlochSim uses the same packed representation for Python layouts and compatible descriptions imported from Pulseq or MRD.
 
 ```{figure} /generated/figures/pipeline.png
 :width: 100%
 :alt: Operators to description to packed buffers to fused kernel to signal.
 
-Left of the dashed line is Python and runs once per structure; right of it is
-compiled and runs once per call. The kernels do not interpret a sequence and
-do not dispatch per event: they receive the tissue arrays and nine flat event
-arrays.
+Python constructs or rebinds the packed structure (left); the compiled kernel evaluates it (right). The kernel receives tissue arrays and nine flat event arrays and processes the complete event stream within one dispatch.
 ```
 
 The event arrays are `duration`, `kind`, `flip`, `phase`, `action`,
@@ -29,14 +24,7 @@ ABI shared by the dispatch, the C++ extension and the CUDA kernels).
 
 ### Events and action words
 
-An event is a wait, an RF pulse or an ADC. Gradients are not events. A Pulseq
-file has no gradient use field, so a crusher cannot be told from a phase encode
-without tracking the k-space moment through the TR; instead each event carries
-its role as bits of `blochsim.sequence.EventAction`: `CRUSH_BEFORE` and
-`CRUSH_AFTER` for the unbalanced gradients a refocusing pulse sits between,
-`SHIFT_AFTER` for one played after a readout, `SPOIL_AFTER` for ideal
-transverse spoiling there instead. The same bit values are the packed action
-word.
+The supported event kinds are WAIT, RF and ADC. Gradient-induced configuration-state shifts [^2] and spoiling are associated with events via the `blochsim.sequence.EventAction` bit mask. `CRUSH_BEFORE` and `CRUSH_AFTER` apply the refocusing crushers, `SHIFT_AFTER` shifts by one order after a readout, and `SPOIL_AFTER` implements ideal spoiling. These actions are defined by the signal model rather than inferred from arbitrary gradient moments in a Pulseq file.
 
 ```{figure} /generated/figures/event_stream.png
 :width: 100%
@@ -63,22 +51,9 @@ MT saturation, a shaped pulse -- reaches the kernels unchanged.
 What a call with different numbers rebuilds when the structure is resolved.
 ```
 
-A layout turns its arguments into event parameters by scaling and offsetting
-them: degrees to radians, a flip angle divided and multiplied by the pulse's
-envelope integral, a phase plus the integral's argument, a timestamp
-accumulating a spacing. Each entry of `duration`, `flip` and `phase` is
-therefore `offset + scale * value` in one element of one argument. Two
-forward-mode passes recover the map -- a tangent of ones gives the scale, a
-tangent of `1, 2, 3, ...` gives the scale times the source index -- and later
-calls rebuild these buffers with whole-tensor arithmetic. Sample times are not
-mapped: a timestamp is the running total of every interval before it, so they
-are read off the rebuilt intervals.
+Protocol values are often mapped affinely into packed event parameters: for example degrees are converted to radians and timestamps accumulate multiples of an echo spacing. The binder attempts to represent each duration, flip angle and phase as an offset plus a scaled value from one argument. Two forward-mode passes recover the scale and source index, using a unit tangent and a tangent of consecutive integers. Subsequent calls can then update the buffers using array operations. Sample times are obtained from the cumulative durations.
 
-The map is refused when a recovered index is not a whole number (an entry
-draws on more than one element) or when a rebuild disagrees with a fresh
-packing at a point the map was not read at (`src/blochsim/_model/_binding.py`).
-A refusal is remembered rather than retried each call. With
-`repetitions="auto"` no structure is held across calls.
+The map is rejected if the recovered indices are nonintegers or if its predictions fail verification against a separate fresh packing (`src/blochsim/_model/_binding.py`). Rejected bindings are cached; `repetitions="auto"` also precludes reuse of a fixed packed structure.
 
 ## Per-voxel state
 
@@ -87,14 +62,11 @@ A refusal is remembered rather than retried each call. With
 :alt: The three state families over eight orders, and the memory that costs per voxel.
 
 One voxel's state, and its memory as more orders are carried. In complex64, a
-voxel at 20 orders is 480 bytes, so a million-voxel volume holds a few hundred
-megabytes of state: a run is bounded by how many voxels a card holds rather
-than by the sequence.
+voxel at 20 orders is 480 bytes, so a million-voxel volume requires about 480 MB just for these states. The simulation also needs buffers for tissue, events, samples and, when requested, derivatives.
 ```
 
 The state of a voxel is the three families $F^+_k$, $F^-_k$ and $Z_k$ over
-the orders it carries. `states=` on a simulator, or `nstates=` on a call, sets
-the order count. Left unset, it is one more than the winding the description
+the orders it carries. `states=` on a simulator, or `nstates=` on the lower-level engine, sets the order count. Left unset, it is one more than the winding the description
 declares -- every `CRUSH_BEFORE`, `CRUSH_AFTER` and `SHIFT_AFTER` over every
 repetition -- clamped to between 8 and 64.
 
@@ -104,19 +76,13 @@ repetition -- clamped to between 8 and 64.
 :width: 100%
 :alt: A launch per event crossing memory each time, against one fused launch.
 
-Written as tensor operations, an EPG simulation is one launch per event, each
-reading the state from memory and writing it back. The fused program walks the
-whole event stream with the state in registers, touching memory at the start,
-at the end and at each recorded sample. The loop is over events; the
-parallelism is over voxels.
+A tensor-based EPG implementation may launch separate operations for every sequence event and transfer its state through global memory repeatedly. Fusing the event loop reduces those intermediate transfers. The CUDA implementation retains state in registers or shared memory where possible, and parallelizes the event evaluation across voxels.
 ```
 
 The CPU kernels are a threaded C++ extension (`_epg_cpu.cpp`, `_perk_cpu.cpp`)
 over a worker pool that outlives the calls (`_threads.hpp`). The CUDA kernels
 are compiled ahead of time (`_gpu.cu`, `_epg_kernels.hpp`, `_pools_kernels.hpp`),
-with a block of threads per program. Every mode exists on both sides --
-forward, forward mode, adjoint, forward-over-reverse, the real-subspace
-specialization and the pool models -- and the two agree to float32 round-off.
+with a block of threads per program. Both kernel implementations provide the simulation, supported derivative modes, real-subspace specialization and pool models. Their agreement is checked numerically to float32 precision.
 On Linux the same CUDA kernels are also compiled for the host (`_gpu_host`),
 which is how the suite checks them without a card.
 
@@ -153,10 +119,7 @@ a layout kernel ahead of any tile kernel.
 
 ## Declared terms
 
-A tissue property has an identity value, at which it has no effect, and a run
-reads which properties were given as maps to decide which terms the kernel
-evaluates. Off-resonance, diffusion, flow, a transmit array and a second pool
-are each absent unless a model declares them and a call gives them.
+Optional tissue terms can be excluded or simplified when they are absent or have neutral scalar values. The simulation determines the kernel configuration from the property fields and supplied inputs. In particular, off-resonance, diffusion, flow and transmit terms can require different calculations, and additional pools require coupled relaxation and exchange.
 
 ```{figure} /generated/figures/declared_physics.png
 :width: 100%
@@ -170,20 +133,7 @@ coupled relaxation-exchange operator [^1] in place of the two scalar factors.
 
 ## Real-subspace path
 
-If every refocusing pulse shares one phase, the excitation is in phase with
-them or a half turn away, and there is no off-resonance, transmit phase or
-flow, the states stay on one axis of the complex plane for the whole train:
-the CPMG and anti-CPMG arrangements of the EPG literature [^2]. The arithmetic
-can then be done in real numbers: the shift's conjugate coupling becomes a
-sign, and the rotation reduces to a real 3x3 matrix.
-
-A pulse a half turn round is the same pulse turning the other way, and a
-sample demodulated a half turn round is the same sample negated. The event
-stream is packed with those half turns removed -- the flips they negate carry
-the sign, and the samples they negate pass theirs to the signal -- so an
-anti-CPMG train, or one alternating its phase by a half turn every repetition
-as a phase-cycled balanced sequence does, takes this path. Both identities hold
-at every phase, so the rewrite is differentiated exactly.
+For suitable sequences with a common RF phase (possibly reversed by 180°), negligible off-resonance, no transmit phase variation or flow and hard pulses, the configuration states can be confined to a one-dimensional complex subspace. The real-subspace kernel represents this evolution using real arithmetic. Opposite RF phases can be encoded as signed flip angles, and a 180° receiver phase shift as a sign change. These transformations preserve the evolution and its derivatives.
 
 ```{figure} /generated/figures/real_subspace.png
 :width: 100%
@@ -209,11 +159,7 @@ one-train-at-a-time kernels instead.
 
 ## Pulses
 
-Pulses are instantaneous rotations by default. A slice-selective pulse can be
-integrated ahead of time into a table over slice position and effective flip
-angle [^3], read back by cubic Hermite interpolation. The flip angle and the
-transmit scaling enter only through their product and the RF phase factors
-out, which keeps that table small. It is requested with `across_slice=`.
+The default RF events are instantaneous rotations. A shaped pulse can be integrated into a transition table over slice position and effective flip angle [^3], evaluated by cubic Hermite interpolation. The transmit scaling multiplies the nominal flip angle and the RF phase factors out. Supply a shaped RF definition with `pulse=` and request spatial averaging with `across_slice=` (see {doc}`epg`).
 
 ## Verification against closed forms
 
@@ -238,18 +184,11 @@ A change to the physics brings a check of the same kind.
 
 ## Scope of the kernels
 
-- **Gradient waveforms.** A description declares one crusher moment for the
-  whole sequence and dephasing is quantized to whole orders, so a bipolar
-  pair, a b-value of its own, or a crusher of twice its neighbour's area has no
-  representation.
-- **Intravoxel field variation.** Off-resonance is a per-voxel constant, so
-  $T_2'$ dephasing comes from a distribution across voxels rather than from
-  within one.
-- **Three pools beyond a voxel's magnetization.** Three pools with two
-  different second pools are carried, but a tissue cannot declare more than a
-  voxel's worth of magnetization between them.
+- **Gradient waveforms.** The configuration-order model uses one reference crusher moment for a sequence. It does not represent arbitrary per-event gradient waveforms, independent bipolar moments or a general $b$-tensor.
+- **Intravoxel off-resonance.** The simulator accepts a mean voxel off-resonance and, for supported regular dephasing schedules, a Lorentzian intravoxel broadening parameter $T_2'$. Arbitrary spatial field distributions are not represented.
+- **Exchange topology.** Free water, up to four secondary exchanging pools and a semisolid pool are supported. Each secondary pool exchanges only with the primary water pool, and the pool fractions cannot exceed the available voxel magnetization.
 
-These are boundaries of the model rather than of the implementation.
+See {doc}`capabilities` for additional limits of execution and differentiation.
 
 ## References
 

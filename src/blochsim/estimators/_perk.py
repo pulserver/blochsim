@@ -18,9 +18,10 @@ from ._mapping import Estimator
 class PERK(Estimator):
     """Parameter estimation via regression with kernels (PERK).
 
-    Kernel ridge regression from signals to parameters with Gaussian random
-    Fourier features [1]_. Training accumulates covariances in chunks, so
-    memory follows ``n_features``, not the number of training samples.
+    Fit a kernel ridge regression from measured signals to tissue parameters
+    using Gaussian random Fourier features [1]_. Covariance estimates are
+    accumulated in batches: for a fixed number of features this avoids
+    constructing a dense covariance matrix over all training samples.
 
     Parameters
     ----------
@@ -54,15 +55,16 @@ class PERK(Estimator):
 
     Notes
     -----
-    The stated uncertainty is the regression's total expected error, learned
-    from the absolute residuals of its own training fit and scaled by
-    ``sqrt(pi / 2)`` to a standard deviation for a Gaussian error. It includes
-    the pull of the training prior as well as noise, so it exceeds the scatter
-    over repeated noise realizations. It is valid at the signal amplitude the
-    training set was simulated at.
+    The optional uncertainty model estimates the absolute residuals of the
+    training fit, converting their expected magnitude into an equivalent standard
+    deviation by multiplying by ``sqrt(pi / 2)`` under a centred Gaussian
+    error assumption. This is a learned estimate of total error, not merely
+    precision across repeated noise realizations; its calibration depends on the
+    simulated training distributions, noise and signal amplitude.
 
-    Estimation is differentiable with respect to the signals. Volumes are
-    streamed as ``map(execution=...)`` says.
+    Estimation is differentiable with respect to the input signals. Device
+    placement and streaming are controlled by the ``execution`` argument
+    to :meth:`map`.
 
     References
     ----------

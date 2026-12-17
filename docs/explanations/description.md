@@ -3,49 +3,32 @@
 ```{admonition} TL;DR
 :class: tldr
 
-- A description is the timeline of RF pulses, ADC windows and waits of one repetition.
-- It comes from a layout, a Pulseq file or a scanner stream, and the same simulator plays all three.
-- Gradients are not read from the file: the simulator's handlers supply the dephasing.
+- A sequence description records the RF events, ADC windows and timing of a repetition.
+- A simulator can use a description generated from a Python layout or imported from a Pulseq file or MRD stream.
+- Gradients in a Pulseq file help establish RF slice selection and ADC timing; gradient-induced EPG shifts are determined by the simulator's handlers.
 ```
 
-The previous pages built the fast spin echo from a layout. The same sequence
-is usually written elsewhere, in a Pulseq file or by the scanner. A sequence written elsewhere is simulated from its Pulseq file or from the
-stream a scanner sends during the acquisition, without restating its
-parameters. For the signal, a sequence reduces to a timeline of RF pulses, ADC
-windows and waits, each with a timestamp. That timeline is the *description*.
+A sequence description provides the event timing required for simulation without manually restating the pulse angles and echo times used during an acquisition. It is not a full waveform-based Bloch simulation of the scanner sequence.
 
 ## Sequence descriptions
 
-A description lists, in time order:
+A description contains an ordered list of events:
 
-- **RF events.** Each carries an amplitude in Hz, a phase in rad, a frequency offset in Hz, an RF use (excitation, refocusing, inversion, saturation, preparation or other) and a reference to a shape.
-- **ADC events.** Each carries the samples of one readout, a role and an echo flag.
-- **Waits.** The time between events, during which relaxation, off-resonance and gradients act.
+- RF events specify an amplitude (whose normalization depends on the source), frequency offset in Hz, phase in radians, use tag and RF definition.
+- ADC events specify a readout time, receiver phase, role and echo flag.
+- WAIT events identify gradient-only or empty sequence blocks and other intervals.
 
-Gradient waveforms are not part of it. A gradient matters to the signal only
-through the dephasing it winds, so the description records timing and the
-handlers decide what each event dephases ({doc}`signal-model`). A Pulseq file
-supplies the events block by block; a scanner stream supplies them as the
-sequence plays. Both yield the same description, so the same handlers play
-either.
+The simulator maps these events to magnetization operators. In a Pulseq import the gradient waveforms are used to find the RF slice-selection gradient and the readout sample nearest the centre of k-space along the traversed axes. Arbitrary gradient waveforms are not propagated as independent EPG operators. The simulator must therefore provide the sequence-specific dephasing, and the caller must supply the crusher moment if the selected physics requires it ({doc}`signal-model`).
 
 ## Excitation of a fast spin echo
 
-The fast spin echo file opens with its excitation. Take it to be a block holding a rectangular RF pulse of amplitude 250 Hz and duration 1 ms,
-tagged as an excitation, followed by a block with an ADC of 64 samples 5 ms later.
-The pulse is an RF event whose flip angle is the amplitude times the integral
-of its envelope:
+Consider a block containing a rectangular 1 ms RF pulse with constant amplitude 250 Hz, tagged as an excitation. Its flip angle is
 
 $$
 \alpha = 2\pi \, |a| \int_0^{\tau} e(t)\,\mathrm{d}t = 2\pi \times 250\ \text{Hz} \times 1\ \text{ms} = \frac{\pi}{2},
 $$
 
-where $a$ is the event amplitude in Hz, $e(t)$ the envelope, equal to one for a
-rectangle, and $\tau$ the pulse duration. The excitation handler plays a 90°
-pulse. The ADC block is an ADC event, played by the readout handler. The 4 ms
-between the end of the pulse and the readout is a wait, played by the delay
-handler with a duration of 4 ms. Timestamps are stored in microseconds and
-converted to seconds and radians at the handlers.
+where $a$ is the RF amplitude in Hz, $e(t)$ the dimensionless envelope (unity for this rectangle) and $\tau$ the duration. BlochSim timestamps the RF event at the pulse's isocentre (0.5 ms for this pulse). If a readout is centred at 5 ms, the elapsed time between the two event centres is 4.5 ms. The handler supplies the corresponding RF rotation and free-evolution operators. Timestamps are stored in microseconds, while the simulation operators use seconds and radians.
 
 ## Descriptions in code
 
@@ -79,37 +62,22 @@ tensor([0.839, 0.776, 0.717, 0.663, 0.613, 0.567, 0.524, 0.484])
 
 Above, the first thirteen blocks of a spin-echo train and the events they are
 read as; blocks holding only gradients become WAITs. Below, the readout
-coordinate $k_x$ at every ADC sample: each ADC event is stamped at its zero
-crossing.
+coordinate $k_x$ at every ADC sample: each ADC event is stamped at the acquired sample nearest the centre of k-space along the sampled direction.
 ```
 
 ### Event classification
 
-A block holding a pulse becomes an RF event, one holding only an ADC an ADC
-event, and any other a WAIT; a block holding both is read as the pulse. An RF
-event carries the Pulseq use tag, which selects the handler: refocusing,
-inversion and saturation pulses reach their own, and any other pulse the
-excitation handler. An ADC event carries a role among the repetition's samples
-and the echo flag; `record="acquired"` keeps every sample whose role is not
-`NON_ACQUIRED`.
+A Pulseq block with RF becomes an RF event, a block with ADC but no RF becomes an ADC event, and other blocks become WAIT events. An RF event's use tag selects the handler. ADC roles identify the samples within a repetition; `record="acquired"` selects events whose role is not `NON_ACQUIRED`.
 
 ### RF shapes
 
-Events name a definition rather than carry a waveform. Rows of the Pulseq RF
-library that differ only in amplitude, phase or frequency, as RF spoiling
-writes them, share one definition. The flip angle is $2\pi$ times the
-magnitude of the event amplitude times the envelope's integral, taken on the
-`RadiofrequencyRasterTime` the description carries.
+Multiple RF events may reference the same RF definition while differing in amplitude, phase or frequency. The nominal flip angle is calculated using the integral of the RF envelope and the declared `RadiofrequencyRasterTime`. Pulseq imports normalize the envelope integral to 1/(2π) s, so the corresponding imported event amplitude is the nominal flip angle in radians; MRD descriptions with peak-normalized envelopes use amplitude in Hz.
 
 ### Timing
 
-Timestamps count from the start of the repetition read, not of the scan, so a
-description does not depend on where in the file it was taken. The repetition
-lasts the sum of its block durations.
+Event timestamps are measured relative to the beginning of the selected repetition. Its duration is the sum of the corresponding block durations.
 
-## Wrapping up
 
-The simulator now returns the echoes of the scan that actually ran. Echoes alone do not give $T_2$, nor say which refocusing angles would measure it best: both need to know how the echoes change when $T_2$ or the angles change ({doc}`derivatives`).
 
 ```{note}
 API: {meth}`~blochsim.Simulator.from_pulseq`, {meth}`~blochsim.Simulator.from_description`.

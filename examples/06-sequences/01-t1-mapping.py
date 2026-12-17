@@ -66,8 +66,9 @@ plt.show()
 # sphinx_gallery_end_ignore
 
 # %%
-# Each curve crosses zero at :math:`T_I = T_1 \ln 2`. One inversion per point
-# makes the method slow: minutes per slice.
+# Under perfect inversion and full initial recovery, the signed signal crosses
+# zero at :math:`T_I = T_1 \ln 2`. Sampling each inversion time in a separate
+# experiment with long recovery makes this method relatively time-consuming.
 #
 # Look-Locker
 # -----------
@@ -104,10 +105,11 @@ for name, t1, t1_star in zip(TISSUES, T1, apparent, strict=True):
     print(f"{name:12s} T1 = {t1:6.0f} ms, T1* = {t1_star:6.0f} ms")
 
 # %%
-# The closed form and the EPG agree, so the closed form is a valid model for
-# fitting. The real pulse is a 1 ms windowed sinc (``FLASHSimulator``'s
-# default), which shortens the time to the first readout and moves every
-# sample by a little:
+# The analytical and event-based models agree under the same ideal assumptions.
+# Now use FLASH's default 1 ms windowed-sinc RF pulse and TE = 2 ms rather
+# than an instantaneous excitation and TE = 0. The sample occurs 2.5 ms
+# after each nominal pulse start (half the pulse duration plus TE); finite RF
+# duration and transverse relaxation can also change the signal.
 shaped = FLASHSimulator(flip=FLIP, TR=TR, TE=2.0, nshots=SHOTS, inversion="ideal")
 shaped = shaped.simulate(T1=T1, T2=80.0)
 
@@ -116,7 +118,12 @@ fig, ax = plt.subplots(figsize=(0.8 * PAGE_WIDTH, 0.4 * PAGE_WIDTH))
 for row, name in enumerate(TISSUES):
     ax.plot(times, look_locker[row].abs(), color=SERIES[row], label=name)
     ax.plot(
-        times[::50], shaped[row, ::50].abs(), "o", ms=3, mfc="none", color=SERIES[row]
+        times[::50] + 2.5,
+        shaped[row, ::50].abs(),
+        "o",
+        ms=3,
+        mfc="none",
+        color=SERIES[row],
     )
 ax.plot([], [], "o", ms=3, mfc="none", color=MUTED, label="FLASH, shaped pulses")
 ax.set(xlabel="time after inversion (ms)", ylabel="|signal| (a.u.)", ylim=(0, None))
@@ -142,11 +149,12 @@ print(blocks.shape)
 # MPRAGE and MPnRAGE
 # ------------------
 #
-# MPRAGE uses the inversion for contrast rather than for mapping: it reads one
-# k-space line per shot of a spoiled train, and the line at the centre of the
-# train sets the contrast. :class:`~blochsim.simulators.MPRAGESimulator`
-# returns that sample; ``TI`` runs from the inversion to it. Over a range of
-# inversion times:
+# MPRAGE uses an inversion-prepared spoiled gradient-echo train for T1-weighted
+# imaging. Signal near the centre of k-space has a strong influence on image
+# contrast. :class:`~blochsim.simulators.MPRAGESimulator` models the selected
+# centre sample: ``TI`` is the interval from inversion to that sample and
+# ``TRspgr`` is the spacing within the readout train. We vary TI while keeping
+# the other parameters fixed.
 from blochsim.simulators import MPRAGESimulator
 
 inversion_times = torch.linspace(700.0, 2000.0, 27)
@@ -170,10 +178,13 @@ plt.show()
 # sphinx_gallery_end_ignore
 
 # %%
-# White matter is brightest and CSF stays near or below zero, the T1-weighted
-# contrast of a brain MPRAGE. :class:`~blochsim.simulators.MPnRAGESimulator`
-# reads every shot of the train instead, which samples the recovery as a
-# Look-Locker train does:
+# The plotted signed centre sample shows distinct tissue contrast, including
+# negative signal before CSF crosses zero. A magnitude image would discard
+# this sign. :class:`~blochsim.simulators.MPnRAGESimulator` models a related
+# inversion-prepared spoiled train but records every shot, providing a
+# Look-Locker-like recovery series for mapping. Its ``TI`` is the delay from
+# inversion to the first excitation and its shot spacing is ``TR``. Neither
+# model includes the image encoding itself.
 from blochsim.simulators import MPnRAGESimulator
 
 mpnrage = MPnRAGESimulator(nshots=500, flip=5.0, TR=7.0).simulate(T1=T1)
@@ -200,16 +211,17 @@ error = (balanced.abs() - schmitt.abs()).abs().max() / schmitt.abs().max()
 print(f"largest difference: {error:.1e}")
 
 # %%
-# The two differ by a percent or two of the signal: the single exponential is
-# an approximation, good enough for fitting, and the EPG train is the
-# reference.
+# For this on-resonance example the largest magnitude difference is about
+# 1.5% of the peak analytical signal. The exponential is an approximation;
+# its suitability for fitting depends on the acquisition and the tolerated
+# parameter bias.
 #
 # B1 for variable flip angles
 # ---------------------------
 #
 # Methods that fit T1 from several flip angles need the actual flip, so they
 # come with a B1 map. The double-angle method takes two images at
-# :math:`\alpha` and :math:`2\alpha` with full recovery; their ratio is
+# :math:`\alpha` and :math:`2\alpha` with full recovery; the ratio of the signed second to first signal is
 # :math:`2\cos\alpha`. :class:`~blochsim.simulators.DoubleAngleSimulator`
 # returns the two signals, and the ratio recovers B1:
 from blochsim.simulators import DoubleAngleSimulator
@@ -222,8 +234,6 @@ print(recovered)
 # %%
 # Specification
 # -------------
-#
-# What this example did, stated the way you would ask an agent for it:
 #
 # .. code-block:: text
 #

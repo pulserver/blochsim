@@ -46,12 +46,13 @@ TISSUES = ("white matter", "grey matter", "CSF")
 # Class attributes
 # ----------------
 #
-# A simulator states its physics as class attributes:
+# A simulator subclass declares its tissue parameters, event handlers and
+# simulation defaults as class attributes:
 #
 # - ``properties``: the tissue properties a call takes, each mapped to its
 #   field of :class:`~blochsim.sequence.TissueProperties` (``"T1": "t1_ms"``).
-#   Properties of lesson 5 that are not listed, such as ``B0``, are still
-#   accepted.
+#   The event-based framework also recognizes additional standard tissue
+#   parameters, such as ``B0`` (lesson 5), provided the modeled physics uses them.
 # - ``fixed``: fields held at one value, for a property the sequence is not
 #   sensitive to.
 # - ``operators``: the preset of lesson 2 that plays each kind of event.
@@ -60,9 +61,9 @@ TISSUES = ("white matter", "grey matter", "CSF")
 # - ``repetitions``: how many times the layout is played before the signal is
 #   recorded from the last playing.
 #
-# The sequence parameters are the keyword arguments of ``layout``, in the units
-# a user writes (ms, degrees); the layout converts them to the SI units of the
-# operators.
+# The keyword arguments of ``layout`` define the sequence parameters. Convert
+# public values in milliseconds and degrees to seconds and radians when
+# constructing the operators.
 #
 # Fast spin echo
 # --------------
@@ -74,11 +75,14 @@ TISSUES = ("white matter", "grey matter", "CSF")
 # times they are timed from, ``(offset_s, operator)``, so the echoes fall at
 # multiples of ESP whatever each operator's duration.
 #
-# A scanner repeats the train every TR. The first playing starts from
-# equilibrium; the second starts from what the first left after the TR
-# recovered it. ``repetitions = 2`` plays the train twice, and ``repetition_s``
-# returns the TR in seconds, so the recovery is TR long rather than the span of
-# the train. ``per_event`` turns a scalar phase into one per pulse:
+# The first repetition starts in equilibrium; the second begins with the
+# magnetization remaining after the first train and the subsequent recovery.
+# ``repetitions = 2`` records the second train, while ``repetition_s`` sets
+# the total repetition duration (train plus recovery) in seconds. Two
+# repetitions reproduce the simple ideal 90-degree excitation case but need
+# not reach a steady state for imperfect excitation or residual pathways.
+# Use ``repetitions="auto"`` or check convergence when that is important.
+# ``per_event`` broadcasts a scalar phase to one value per refocusing pulse.
 import torch
 
 from blochsim import Simulator
@@ -131,9 +135,11 @@ shipped = FSESimulator(**protocol).simulate(T1=830.0, T2=T2, B1=0.7)
 print(f"largest difference: {(ours - shipped).abs().max():.1e}")
 
 # %%
-# Played once (``repetitions=1``), the train starts from full magnetization
-# instead of what a 3 s TR recovers to, and every echo is a few percent too
-# bright. The shorter the TR against T1, the larger the error:
+# With one repetition, the initial magnetization is at equilibrium rather
+# than recovering after a previous echo train. In this example the first
+# train has a larger echo amplitude. The effect of previous repetitions
+# generally grows as TR shortens relative to T1; it also depends on excitation
+# and the retained coherence pathways.
 once = FastSpinEcho(**protocol, repetitions=1).simulate(T1=830.0, T2=T2, B1=0.7)
 
 # sphinx_gallery_start_ignore
@@ -153,10 +159,11 @@ plt.show()
 # Saturation recovery
 # -------------------
 #
-# Each block of a saturation recovery is a 90-degree pulse followed by a
-# spoiler, which nulls the magnetization; a saturation time TS of free
-# recovery; and a low-flip-angle spoiled readout. Over a set of saturation
-# times the signal is
+# Each block starts with an ideal 90-degree saturation pulse and spoiling,
+# which remove the initial longitudinal and transverse magnetization,
+# respectively. After free recovery for TS, a low-flip-angle excitation and
+# spoiled readout measure the recovered magnetization. With perfect saturation
+# and an instantaneous readout, the signal is
 #
 # .. math::
 #
@@ -166,10 +173,9 @@ plt.show()
 #
 # The readout spoils, so the preset is ``SPOILED_OPERATORS``. The saturation
 # pulse is played by the ``preparation`` handler, an excitation tagged as a
-# preparation, then :func:`~blochsim.sequence.Spoil`. Every block starts and
-# ends with spoiling, so no transverse coherence survives between events: one
-# configuration state is exact, and T2 never reaches the signal, so it is held
-# fixed rather than asked for:
+# preparation, then :func:`~blochsim.sequence.Spoil`. Spoiling after both the preparation and readout removes transverse
+# coherence. One configuration order therefore suffices, and the instantaneous
+# readout does not depend on T2, which we fix rather than expose.
 from blochsim.sequence import SPOILED_OPERATORS, Delay, Spoil
 
 
@@ -276,9 +282,9 @@ plt.show()
 # Additional physics
 # ------------------
 #
-# The physics of lesson 5 is controlled by tissue properties and therefore
-# applies to any simulator, this one included, unchanged. With B1 = 0.8 the
-# saturation pulse is 72 degrees, and saturation is incomplete:
+# The event-based framework also models transmit-field errors without changing
+# the class. At B1 = 0.8, the saturation pulse rotates longitudinal
+# magnetization by only 72 degrees, so saturation is incomplete:
 low_b1 = recovery.simulate(T1=830.0, B1=0.8)
 ideal = recovery.simulate(T1=830.0)
 
@@ -292,14 +298,13 @@ plt.show()
 # sphinx_gallery_end_ignore
 
 # %%
-# At short saturation times the residual longitudinal magnetization raises
-# the signal; at long ones the 8-degree readout lowers it. A T1 fit that
-# ignores B1 is biased by both effects.
+# At short saturation times, the residual longitudinal magnetization raises
+# the signal relative to perfect saturation. At long times, the reduced
+# 8-degree readout angle lowers the signal. Fitting the ideal saturation
+# recovery model to this imperfect experiment can bias T1.
 #
 # Specification
 # -------------
-#
-# What this lesson built, stated the way you would ask an agent for it:
 #
 # .. code-block:: text
 #

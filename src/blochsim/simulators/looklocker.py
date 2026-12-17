@@ -44,12 +44,14 @@ def _apparent(
 
 
 class LookLockerSimulator(Simulator):
-    """Look-Locker inversion recovery under a spoiled train of small flip angles.
+    """Analytic Look-Locker inversion-recovery signal with spoiled readouts.
 
-    The longitudinal magnetization recovers towards a steady state below
-    equilibrium at the apparent rate ``R1* = R1 - ln(cos a) / TR`` [1]_. Each
-    readout records the longitudinal magnetization just before its pulse, times
-    ``sin a``. The signal is real, one sample per ``TI``.
+    Repeated excitation accelerates longitudinal recovery toward a steady state
+    below equilibrium. The apparent relaxation rate is
+    ``R1* = R1 - ln(cos a) / TR`` [1]_, where a is the actual excitation
+    angle. Each sample equals the longitudinal magnetization immediately
+    before excitation multiplied by ``sin a``. Returns one real sample per
+    inversion time.
 
     Parameters
     ----------
@@ -91,7 +93,6 @@ class LookLockerSimulator(Simulator):
         sequence = LookLockerSimulator(flip=6.0, TR=4.0, TI=4.0 * torch.arange(500))
         signal = sequence.simulate(T1=(800.0, 1400.0))
         print(signal.shape)
-
     """
 
     properties = {
@@ -128,13 +129,14 @@ class LookLockerSimulator(Simulator):
 
 
 class MOLLISimulator(Simulator):
-    """Modified Look-Locker inversion recovery (MOLLI): readout blocks separated by free recovery.
+    """Modified Look-Locker inversion-recovery (MOLLI) signal approximation.
 
-    MOLLI [1]_ reads the recovery after one inversion in blocks of Look-Locker
-    readouts. The first block starts from the inversion; between blocks the pulses
-    stop, and the longitudinal magnetization left by a block's last readout recovers
-    towards ``M0`` for ``recovery`` ms before the next block starts from it. The
-    signal is real, the blocks concatenated along the last axis.
+    The model applies spoiled Look-Locker readouts [1]_ in blocks following one
+    inversion. Between blocks, the longitudinal magnetization undergoes free
+    T1 recovery toward equilibrium for ``recovery`` ms. The result concatenates
+    the real readout signals along the final axis. This is a simplified
+    longitudinal model rather than a full simulation of clinical bSSFP MOLLI
+    readout trains.
 
     Parameters
     ----------
@@ -176,7 +178,6 @@ class MOLLISimulator(Simulator):
         sequence = MOLLISimulator(flip=35.0, TR=2.5, readouts=(40, 40, 40), recovery=800.0)
         signal = sequence.simulate(T1=(800.0, 1400.0))
         print(signal.shape)
-
     """
 
     properties = {
@@ -224,12 +225,12 @@ class MOLLISimulator(Simulator):
 
 
 class IRbSSFPSimulator(Simulator):
-    """Inversion-recovery balanced SSFP (IR-TrueFISP) signal, in closed form.
+    """Analytic on-resonance inversion-recovery bSSFP (IR-TrueFISP) signal.
 
-    After an alpha/2 preparation the magnetization approaches the bSSFP steady
-    state along one exponential, at a rate mixing R1 and R2 by the flip angle
-    [1]_. ``inv_efficiency`` scales the magnetization the recovery starts from.
-    The signal is real, one sample per ``TI``.
+    Following an alpha/2 preparation, approximate recovery toward the bSSFP
+    steady state by a single exponential with a relaxation rate combining R1 and
+    R2 according to the flip angle [1]_. The starting magnetization is scaled
+    by ``inv_efficiency``. The result is one real sample per inversion time.
 
     Parameters
     ----------
@@ -267,7 +268,6 @@ class IRbSSFPSimulator(Simulator):
         sequence = IRbSSFPSimulator(flip=45.0, TI=4.5 * torch.arange(1000))
         signal = sequence.simulate(T1=1000.0, T2=(50.0, 100.0))
         print(signal.shape)
-
     """
 
     properties = {

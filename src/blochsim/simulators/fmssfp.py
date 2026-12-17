@@ -13,16 +13,16 @@ from ._pulses import excitation, per_shot
 
 
 class fmSSFPSimulator(Simulator):
-    """Frequency-modulated balanced SSFP (fmSSFP) train.
+    """Frequency-modulated balanced SSFP (fmSSFP) signal train.
 
-    The RF phase is swept through one passband per sweep: pulse ``n`` of a sweep
-    is played ``pi + 2 pi n / nshots`` rad ahead in phase of the previous pulse,
-    so each voxel is carried once through the ``1 / TR`` period of the bSSFP
-    off-resonance profile [1]_. Each sample is demodulated by its pulse's phase,
-    and ``sweeps`` sweeps are played before the recorded one, as in the radial
-    acquisition of [2]_. The signal is one complex sample per shot of the recorded
-    sweep. Pulses are instantaneous rotations unless ``pulse_duration`` is given,
-    and are then windowed sincs.
+    The phase increment between RF pulses varies linearly over a sweep:
+    pulse ``n`` uses an increment of ``pi + 2 pi n / nshots`` radians. This
+    sweeps the effective off-resonance by one period (1/TR) of the bSSFP frequency
+    response [1]_. Each sample is demodulated by the corresponding RF phase.
+    Simulate ``sweeps`` preparation sweeps before recording the last one, as in
+    the radial acquisition in [2]_. The output contains one complex sample per
+    shot of the recorded sweep. Pulses are instantaneous by default, or sampled
+    windowed sincs when a nonzero duration is supplied.
 
     Parameters
     ----------
@@ -85,7 +85,6 @@ class fmSSFPSimulator(Simulator):
         sequence = fmSSFPSimulator(flip=30.0, TR=5.0, nshots=100)
         signal = sequence.simulate(T1=1000.0, T2=100.0, B0=20.0)
         print(signal.shape)
-
     """
 
     properties = {

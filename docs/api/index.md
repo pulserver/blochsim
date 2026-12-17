@@ -1,9 +1,6 @@
 # API reference
 
-The reference follows the subpackages. Conceptual background is in
-{doc}`../explanations/index`; a signal model is the interface that estimation,
-reconstruction and design are written against. The reconstruction itself, and
-the per-voxel nonlinear least-squares fit, are bartorch's.
+Browse the public API by subpackage. For the physics and numerical methods, see {doc}`../explanations/index`. BlochSim provides signal models and their derivatives for estimation, reconstruction and sequence optimization; encoding and nonlinear reconstruction solvers are supplied by external packages such as bartorch.
 
 | Page | Module | Contents |
 | --- | --- | --- |

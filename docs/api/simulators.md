@@ -4,15 +4,11 @@
 .. currentmodule:: blochsim
 ```
 
-The sequences that ship with BlochSim, as {class}`~blochsim.Simulator`
-subclasses. A constructor fixes protocol arguments, the keywords of
-{meth}`~blochsim.Simulator.simulate`; tissue properties are given at the
-call; {func}`~blochsim.simulate` runs any of them, with or without the
-Jacobian. See {doc}`../explanations/signal-model`.
+Built-in subclasses of {class}`~blochsim.Simulator`. Supply the protocol and tissue parameters to the constructor or to {meth}`~blochsim.Simulator.simulate`; call-time values override constructor defaults. {func}`~blochsim.simulate` also evaluates the signal and optionally its tissue Jacobian. See {doc}`../explanations/signal-model`.
 
 ## Closed form
 
-Signals that have an analytic expression, evaluated in one pass.
+Signal models evaluated using analytical expressions.
 
 | Object | Description |
 | --- | --- |
@@ -35,15 +31,15 @@ Signals that have an analytic expression, evaluated in one pass.
 
 ## State machine
 
-Trains that are played out event by event on the extended phase graph engine ({doc}`../explanations/epg`).
+Sequence models evaluated event by event with the extended phase graph engine ({doc}`../explanations/epg`).
 
 | Object | Description |
 | --- | --- |
 | {obj}`~blochsim.simulators.FSESimulator` | Fast (turbo) spin echo (FSE, RARE) train, sampled at every echo. |
 | {obj}`~blochsim.simulators.HyperechoSimulator` | Hyperecho train: refocusing pulses mirrored about a central pulse. |
 | {obj}`~blochsim.simulators.StimulatedEchoSimulator` | Stimulated-echo sequence: three pulses, sampled at the spin echo and the stimulated echo. |
-| {obj}`~blochsim.simulators.MPRAGESimulator` | MPRAGE: an inversion followed by a spoiled gradient-echo train. |
-| {obj}`~blochsim.simulators.MPnRAGESimulator` | MPnRAGE: an inversion and a spoiled gradient-echo train, every shot read. |
+| {obj}`~blochsim.simulators.MPRAGESimulator` | MPRAGE: inversion-prepared spoiled GRE, sampled at the specified centre shot. |
+| {obj}`~blochsim.simulators.MPnRAGESimulator` | MPnRAGE: inversion-prepared spoiled GRE, sampled at every excitation. |
 | {obj}`~blochsim.simulators.MRFSimulator` | MR fingerprinting with an unbalanced SSFP (FISP) train. |
 | {obj}`~blochsim.simulators.FLASHSimulator` | Spoiled gradient-echo (FLASH, SPGR) train from equilibrium, optionally inverted first. |
 | {obj}`~blochsim.simulators.TrueFISPSimulator` | Balanced SSFP (TrueFISP, FIESTA) train from equilibrium, optionally inverted first. |

@@ -4,8 +4,8 @@ Synthetic fingerprint
 =====================
 
 In this Application you build a training pair for MR fingerprinting: the
-undersampled image series a scanner would produce, the fully sampled series it
-approximates, and the T1, T2 and M0 maps they come from.
+undersampled image series from an idealized encoding model, a reference image
+series, and tissue fraction and parameter maps.
 
 The pipeline segments a T1-weighted subject into grey matter, white matter and
 CSF, assigns each class an M0, T1 and T2, simulates one fingerprint per class
@@ -224,9 +224,8 @@ plt.show()
 #
 # Each class takes an M0, a T1 and a T2 from a table, here values at 1.5 T. A
 # T1-weighted volume is a contrast and not a map, so the table cannot be read
-# from this subject: the measurement gives the location and fraction of each
-# tissue, and the table gives its properties. A relaxometry protocol on the same
-# subject would fill the table from data.
+# from this subject: the segmentation provides estimates of tissue occupancy; the table supplies
+# assumed relaxation and magnetization values, not measurements from this subject.
 class_M0 = torch.tensor([0.80, 0.70, 1.00])  # relative proton density
 class_T1 = torch.tensor([1100.0, 650.0, 4000.0])  # ms
 class_T2 = torch.tensor([95.0, 70.0, 2000.0])  # ms
@@ -277,8 +276,12 @@ weights = (fractions * class_M0).to(per_class.dtype)
 series = (weights @ per_class) * brain[..., None]
 
 # %%
-# The ground-truth maps are the fraction-weighted averages of the class
-# parameters, the best result a single-compartment fit of this data can return:
+# For reporting tissue composition, we store the volume-weighted mean T1 and
+# T2 within the tissue occupancy, and the effective M0. These are known
+# phantom descriptors, not the parameters of an exact single-compartment
+# signal model. A single-compartment fit to a partial-volume voxel generally
+# returns protocol-dependent effective relaxation times, which need not equal
+# these arithmetic averages.
 share = occupancy.clamp_min(1e-6)
 truth_M0 = (fractions @ class_M0) * brain
 truth_T1 = (fractions @ class_T1) / share * brain
@@ -288,11 +291,12 @@ truth_T2 = (fractions @ class_T2) / share * brain
 # Coils and encoding
 # ------------------
 #
-# The coil sensitivities are birdcage maps from SigPy. Each frame is encoded by
-# one spiral arm, rotated by the golden angle from the previous frame, so
-# consecutive frames sample different parts of k-space. One arm of 768 samples
-# on a 128 x 128 matrix is about 21-fold undersampled, as in fingerprinting
-# acquisitions.
+# Use SigPy's simulated birdcage receive sensitivities. Encode each frame on a
+# spiral arm rotated by the golden angle from the previous frame, giving
+# different k-space locations over time. One arm contains 768 samples, versus
+# 16,384 points in a fully sampled 128 x 128 Cartesian grid (a nominal sample
+# count ratio of about 21). The trajectory uses normalized NUFFT coordinates;
+# it is not a scanner gradient waveform or a validated hardware acceleration.
 sensitivities = torch.as_tensor(smri.birdcage_maps((COILS, SIZE, SIZE))).to(
     torch.complex64
 )
@@ -360,9 +364,10 @@ plt.show()
 # Reconstruction
 # --------------
 #
-# Each frame is reconstructed by the adjoint transform, and the channels are
-# combined with the sensitivity maps. The maps are known here; a real pipeline
-# estimates them.
+# Apply the density-compensated NUFFT adjoint to each coil and combine using
+# the known sensitivities. This is a simple gridding-style reconstruction,
+# not an inverse solution; undersampling artifacts remain. In measured data,
+# the receive sensitivities would ordinarily be estimated.
 
 # sphinx_gallery_start_ignore
 started = time.perf_counter()
@@ -382,11 +387,13 @@ print(f"adjoint and combine {time.perf_counter() - started:.1f}s")
 # Data pair
 # ---------
 #
-# The training input is the undersampled series ``combined`` and the target is the
-# fully sampled series ``series``. Each frame contains one spiral arm, so
-# aliasing in a single frame exceeds the signal, but the time course of each
-# voxel retains the fingerprint, which is what a fingerprinting reconstruction
-# uses. Both series are normalised to their peak magnitude.
+# The training input is the undersampled adjoint reconstruction
+# ``combined``, and the target is the reference image series ``series`` before
+# encoding. With only one spiral arm per frame, the reconstructed signal
+# includes substantial spatial interference that also distorts voxelwise time
+# courses. The changing trajectory supplies complementary encoding across
+# frames. The two series are normalized independently to their respective
+# peak magnitudes, so their absolute intensity scales are not preserved.
 
 # sphinx_gallery_start_ignore
 reference = (series.movedim(-1, 0) * brain).to(device)
@@ -439,8 +446,8 @@ plt.show()
 # agreement is the normalised inner product between the undersampled and the
 # fully sampled time course of each voxel.
 #
-# Ground-truth maps
-# -----------------
+# Tissue-composition maps
+# -----------------------
 
 # sphinx_gallery_start_ignore
 figure, axes = canvas(1, 3, (SIZE, SIZE), bars=3)
@@ -461,7 +468,7 @@ plt.show()
 # Export
 # ------
 #
-# The archive holds the pair, the ground-truth maps, the segmentation, and the
+# The archive holds the pair, the tissue-composition maps, the segmentation, and the
 # schedule and trajectory that produced them. It is written to a temporary
 # directory so that a documentation build leaves no file behind.
 contents = {
@@ -508,8 +515,6 @@ with tempfile.TemporaryDirectory() as folder:
 #
 # Specification
 # -------------
-#
-# What this Application did, stated the way you would ask an agent for it:
 #
 # .. code-block:: text
 #
