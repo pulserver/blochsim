@@ -1861,8 +1861,8 @@ def model_based_reconstruction():
         ModelOperator(acquisition, "T2", bounds={"T2": (10.0, 400.0)}), (size, size)
     )
     start = model.initial(T2=100.0, amplitude=gridded[..., 0])
-    found = nlop.IRGNM(iterations=10, alpha=1e-2, cg_maxiter=20)(
-        kspace, encoding @ model, x0=start
+    found = nlop.irgnm(
+        kspace, encoding @ model, x0=start, iterations=10, alpha=1e-2, cg_maxiter=20
     )
 
     maps = {
