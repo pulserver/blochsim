@@ -70,8 +70,9 @@ print(f"declared: {', '.join(fingerprinting.exposes)}")
 # Event-based simulators recognize additional standard tissue properties
 # beyond those they explicitly expose. The list below contains the names the
 # framework recognizes, not a promise that every property changes the signal
-# of every sequence. Closed-form simulators have their own assumptions and
-# do not acquire extra physics simply by accepting a keyword.
+# of every sequence. Closed-form-only simulators reject undeclared tissue
+# properties. Hybrid models may support additional properties only when
+# their event-based layout is evaluated.
 print(f"accepted: {', '.join(fingerprinting.accepts)}")
 
 # %%

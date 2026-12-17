@@ -35,7 +35,8 @@ class MRFSimulator(Simulator):
     phases : float or array-like, default=0.0
         RF phases, in degrees; scalar or one per TR.
     states : int, default=10
-        Configuration states kept by the EPG simulation.
+        Number of retained EPG orders, including order zero. Increase until
+        the signal converges, particularly for long trains or long-T2 tissue.
     repetitions : int or "auto", default=1
         Playings of the train; the last is the signal.
 
@@ -61,6 +62,7 @@ class MRFSimulator(Simulator):
             flip=torch.linspace(5.0, 60.0, 1000), TR=10.0, states=20
         )
         signal = sequence.simulate(T1=1000.0, T2=80.0, inv_efficiency=0.95)
+
     """
 
     properties = {

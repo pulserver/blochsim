@@ -393,8 +393,8 @@ Implemented capabilities, reference tests and model limitations.
 ### Limits
 
 - **The encoding**: sampling, non-uniform FFT, coil sensitivities, density compensation. bartorch's operators, mri-nufft's and deepinv's `LinearPhysics` all compose with the model operator.
-- **The solver.** bartorch's `nlop.SignalModel` adapts the BlochSim model operator to a nonlinear BART operator; `nlop.IRGNM` inverts it under an encoding, `apps.moba` from k-space and `apps.mobafit` voxel by voxel from images.
-- **Regularizers**, which enter through the linear solver of each Gauss-Newton step (`IRGNM(inner=...)`).
+- **The solver.** bartorch's `nlop.SignalModel` adapts the BlochSim model operator to a nonlinear BART operator; `nlop.irgnm` inverts it under an encoding, `apps.moba` from k-space and `apps.mobafit` voxel by voxel from images.
+- **Regularizers**, which enter through the linear solver of each Gauss-Newton step (`irgnm(..., inner=...)`).
 
 ## Sequence design
 

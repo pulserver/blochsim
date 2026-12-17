@@ -382,8 +382,10 @@ class Simulator(_SignalModel):
     call take precedence. Subclasses document their protocol parameters and
     can override the common simulation defaults below. The tissue properties and
     run settings listed here mainly describe the EPG engine. For an analytic
-    model, consult the specific subclass: accepting a common tissue keyword
-    does not imply that the analytic expression depends on it.
+    model, consult the specific subclass: closed-form-only simulators reject
+    undeclared tissue properties. Hybrid models that can play an event layout
+    recognize EPG properties, but their analytical path may use only the
+    properties listed by the subclass.
 
     Parameters
     ----------
@@ -611,6 +613,7 @@ class Simulator(_SignalModel):
         self._brought = brought(protocol.values())
         # Split the way a call is split, so the constructor takes exactly what
         # simulate() takes and fixes it.
+        self._no_undeclared(protocol)
         declared = set(self.accepts)
         self.bound = self._fix(
             {name: value for name, value in protocol.items() if name in declared}
@@ -757,13 +760,35 @@ class Simulator(_SignalModel):
 
     @property
     def variables(self) -> tuple[str, ...]:
-        """Names of the protocol parameters accepted by :meth:`~blochsim.Simulator.layout`."""
+        """Names of the protocol parameters a call takes.
+
+        Read from :meth:`~blochsim.Simulator.layout`, or from the closed form's
+        signature for a model that plays no events.
+        """
         from inspect import Parameter, signature
 
+        written = self.layout if self._plays_events else self._signal
         return tuple(
             name
-            for name, parameter in signature(self.layout).parameters.items()
-            if parameter.kind not in (Parameter.VAR_KEYWORD, Parameter.VAR_POSITIONAL)
+            for name, parameter in signature(written).parameters.items()
+            if name != "properties"
+            and parameter.kind not in (Parameter.VAR_KEYWORD, Parameter.VAR_POSITIONAL)
+        )
+
+    @property
+    def accepts(self) -> tuple[str, ...]:
+        """Names of every tissue property a call may give.
+
+        A model that plays events takes every tissue field, since the engine
+        carries the physics of each; a closed form takes only those it declares.
+        """
+        return super().accepts if self._plays_events else self.exposes
+
+    @property
+    def _plays_events(self) -> bool:
+        return (
+            type(self).layout is not Simulator.layout
+            or getattr(self, "_described", None) is not None
         )
 
     def to(self, device: torch.device | str) -> Simulator:
@@ -835,8 +860,22 @@ class Simulator(_SignalModel):
         handed, whichever side gave it. A call naming one again wins.
         """
         _no_renamed(values)
+        self._no_undeclared(values)
         held, sequence = super()._split(values)
         return held, {**self.protocol, **sequence}
+
+    def _no_undeclared(self, values: Mapping[str, Any]) -> None:
+        """Refuse a tissue property this model has no physics for."""
+        unknown = sorted(
+            name
+            for name in values
+            if name in PUBLIC_PROPERTIES and name not in self.accepts
+        )
+        if unknown:
+            raise ValueError(
+                f"{type(self).__name__} does not model {unknown}; it takes "
+                f"{list(self.exposes)}"
+            )
 
     def _backend(self, values: Mapping[str, Any]) -> Any:
         """Return the caller's array library, from the call or the constructor.

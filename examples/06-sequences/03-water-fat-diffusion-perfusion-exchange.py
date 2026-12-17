@@ -71,18 +71,18 @@ plt.show()
 # When inversion is ideal and magnetization starts in equilibrium, a tissue
 # crosses zero at :math:`T_I = T_1 \ln 2`. Using the relatively short T1
 # of fat (300 ms in this example) for the inversion timing suppresses its
-# signal, the principle behind STIR. :class:`~blochsim.simulators.IRMultiGradientEchoSimulator` gives each
-# echo after each inversion time; ``TI`` and ``TE`` are flattened grids:
+# signal, the principle behind STIR. Supply ``TI`` to the same
+# :class:`~blochsim.simulators.MultiGradientEchoSimulator` to model the
+# inversion recovery. Use flattened ``TI`` and ``TE`` grids for multiple
+# echo times per inversion time:
 import math
-
-from blochsim.simulators import IRMultiGradientEchoSimulator
 
 FAT_T1 = 300.0
 null = FAT_T1 * math.log(2)
-fat_only = IRMultiGradientEchoSimulator(TI=[null], TE=[1.15]).simulate(
+fat_only = MultiGradientEchoSimulator(TI=[null], TE=[1.15]).simulate(
     T1=900.0, fat_T1=FAT_T1, fat_fraction=1.0
 )
-water_only = IRMultiGradientEchoSimulator(TI=[null], TE=[1.15]).simulate(
+water_only = MultiGradientEchoSimulator(TI=[null], TE=[1.15]).simulate(
     T1=900.0, fat_T1=FAT_T1, fat_fraction=0.0
 )
 print(

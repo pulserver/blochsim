@@ -359,7 +359,7 @@ class ModelOperator(torch.nn.Module):
         -----
         A deepinv ``ComposedPhysics`` differentiates the chain by autograd, not
         by the analytic products of this class; a Gauss-Newton solver such as
-        bartorch's ``nlop.IRGNM`` chains the analytic products.
+        bartorch's ``nlop.irgnm`` chains the analytic products.
         """
         try:
             from deepinv.physics import Physics

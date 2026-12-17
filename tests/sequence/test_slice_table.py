@@ -590,3 +590,22 @@ def test_the_card_follows_the_table_in_forward_mode() -> None:
     )
 
     assert (expected - actual.cpu()).abs().max() < 1e-4 * expected.abs().max()
+
+
+def test_the_table_is_checked_at_the_flip_b1_scales_the_pulse_to() -> None:
+    """150 degrees fits under a table to 2.8 rad, but not once B1 reaches 1.3."""
+    tissue, events, outputs = _packed(3)
+    table = transition_table(
+        _shaped(BANDWIDTH),
+        torch.zeros(1),
+        bins=32,
+        theta_max=2.8,
+        rf_raster_time_s=RASTER,
+    )
+    arguments = dict(state_count=STATES, output_count=outputs, threads=1)
+    held = (*tissue[:3], torch.full_like(tissue[3], 1.0), *tissue[4:])
+    _run_packed(held, events, profile=table, **arguments)
+
+    driven = (*tissue[:3], torch.full_like(tissue[3], 1.3), *tissue[4:])
+    with pytest.raises(ValueError, match="past the"):
+        _run_packed(driven, events, profile=table, **arguments)

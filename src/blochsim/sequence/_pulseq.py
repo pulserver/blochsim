@@ -411,7 +411,8 @@ def read_pulseq_description(
             centre = centres.get(index, 0)
             events.append(
                 SequenceEvent.adc(
-                    1e6 * (block_s + block.adc.delay + centre * block.adc.dwell),
+                    1e6
+                    * (block_s + block.adc.delay + (centre + 0.5) * block.adc.dwell),
                     role=role.get(offset, AdcRole.SINGLE),
                     phase_rad=float(block.adc.phase_offset),
                     is_echo=echo.get(offset, False),

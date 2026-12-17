@@ -116,9 +116,10 @@ def test_the_closed_form_is_the_signal_equation(before: int, after: int) -> None
     simulator = MP2RAGESimulator(
         TI=TI_MS,
         flip=FLIP_DEG,
-        TRspgr=TRSPGR_MS,
-        TRmp2rage=TRMP2RAGE_MS,
-        nshots=(before, after),
+        TR=TRSPGR_MS,
+        TRinv=TRMP2RAGE_MS,
+        nshots=before + after,
+        reference=before,
     )
     got = simulator.simulate(
         T1=tuple((T1_s * 1e3).tolist()), inv_efficiency=EFFICIENCY
@@ -146,8 +147,8 @@ def test_the_unified_image_is_the_reference_curve() -> None:
     simulator = MP2RAGESimulator(
         TI=TI_MS,
         flip=FLIP_DEG,
-        TRspgr=TRSPGR_MS,
-        TRmp2rage=TRMP2RAGE_MS,
+        TR=TRSPGR_MS,
+        TRinv=TRMP2RAGE_MS,
         nshots=128,
     )
     got = unified(
@@ -170,8 +171,8 @@ def test_a_shared_flip_angle_is_used_for_both_blocks() -> None:
         MP2RAGESimulator(
             TI=TI_MS,
             flip=5.0,
-            TRspgr=TRSPGR_MS,
-            TRmp2rage=TRMP2RAGE_MS,
+            TR=TRSPGR_MS,
+            TRinv=TRMP2RAGE_MS,
             nshots=128,
         )
         .simulate(T1=tuple((T1_s * 1e3).tolist()), inv_efficiency=EFFICIENCY)
@@ -190,8 +191,8 @@ def test_a_perfect_inversion_is_carried() -> None:
         MP2RAGESimulator(
             TI=TI_MS,
             flip=FLIP_DEG,
-            TRspgr=TRSPGR_MS,
-            TRmp2rage=TRMP2RAGE_MS,
+            TR=TRSPGR_MS,
+            TRinv=TRMP2RAGE_MS,
             nshots=128,
         )
         .simulate(T1=tuple((T1_s * 1e3).tolist()), inv_efficiency=1.0)
@@ -207,8 +208,8 @@ def test_the_density_scales_both_blocks() -> None:
     simulator = MP2RAGESimulator(
         TI=TI_MS,
         flip=FLIP_DEG,
-        TRspgr=TRSPGR_MS,
-        TRmp2rage=TRMP2RAGE_MS,
+        TR=TRSPGR_MS,
+        TRinv=TRMP2RAGE_MS,
         nshots=128,
     )
     T1_ms = tuple((T1_s * 1e3).tolist())
@@ -226,8 +227,8 @@ def test_the_density_scales_both_blocks() -> None:
 PROTOCOL = dict(
     TI=TI_MS,
     flip=FLIP_DEG,
-    TRspgr=TRSPGR_MS,
-    TRmp2rage=TRMP2RAGE_MS,
+    TR=TRSPGR_MS,
+    TRinv=TRMP2RAGE_MS,
 )
 T1_MS = (400.0, 800.0, 1200.0, 2000.0, 3000.0)
 # Enough inversion blocks for the train to forget equilibrium and settle into
@@ -250,8 +251,8 @@ def played(description, **properties):
     return (1j * signal.reshape(-1, 2)).real
 
 
-@pytest.mark.parametrize("nshots", [(64, 64), (26, 102), (100, 28)])
-def test_a_description_played_back_is_the_closed_form(nshots) -> None:
+@pytest.mark.parametrize("before,after", [(64, 64), (26, 102), (100, 28), (64, 65)])
+def test_a_description_played_back_is_the_closed_form(before, after) -> None:
     """The two are one sequence, so they must answer alike.
 
     The closed form is what a lookup table is built from and the train is what
@@ -259,7 +260,7 @@ def test_a_description_played_back_is_the_closed_form(nshots) -> None:
     nothing downstream could see, so it is asserted at three positions of the
     k-space centre rather than only at the middle of the train.
     """
-    protocol = dict(PROTOCOL, nshots=nshots)
+    protocol = dict(PROTOCOL, nshots=before + after, reference=before)
     simulator = MP2RAGESimulator(**protocol)
 
     closed = simulator.simulate(T1=T1_MS, inv_efficiency=EFFICIENCY)
@@ -276,7 +277,7 @@ def test_only_the_k_space_centre_of_each_block_is_flagged() -> None:
     separates that case from an echo-resolved train.
     """
     before, after = 26, 102
-    protocol = dict(PROTOCOL, nshots=(before, after))
+    protocol = dict(PROTOCOL, nshots=before + after, reference=before)
 
     readouts = MP2RAGESimulator(**protocol).describe(**protocol).adc_events
     flagged = [index for index, event in enumerate(readouts) if event.is_echo]
@@ -290,14 +291,14 @@ def test_only_the_k_space_centre_of_each_block_is_flagged() -> None:
     [
         (dict(TI=(50.0, 2700.0)), r"TI\[0\]"),
         (dict(TI=(800.0, 900.0)), r"TI\[1\]"),
-        (dict(TI=(800.0, 5900.0)), "TRmp2rage"),
+        (dict(TI=(800.0, 5900.0)), "TRinv"),
     ],
 )
 def test_a_train_that_does_not_fit_says_which_wait_is_negative(
     overrides, complaint
 ) -> None:
     """Three free-recovery waits, three ways to overrun, and each names itself."""
-    protocol = dict(PROTOCOL, nshots=(64, 64), **overrides)
+    protocol = dict(PROTOCOL, nshots=128, **overrides)
 
     with pytest.raises(ValueError, match=complaint):
         MP2RAGESimulator(**protocol).describe(**protocol)

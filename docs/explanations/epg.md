@@ -151,6 +151,12 @@ for states in (2, 4, 16):
 - With two states, the first two echoes agree closely with the larger-state reference, but subsequent echoes are affected by truncation.
 - Four states are close; sixteen reproduce the train of the previous page,
   which the default of ten already does at this echo count.
+- The error of a truncated train grows with $T_2$ relative to the echo spacing
+  or TR and with the train length: ten states that suit white and grey matter
+  can miss a long-$T_2$ fluid by several percent of the train's peak. Raise
+  `states` until the samples stop changing for all tissues of interest. The
+  echo count alone is not an exact bound on EPG order: the gradient shifts
+  and repetition history determine the largest possible order.
 
 ## Sequences as operator chains
 

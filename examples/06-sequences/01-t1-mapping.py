@@ -153,14 +153,14 @@ print(blocks.shape)
 # imaging. Signal near the centre of k-space has a strong influence on image
 # contrast. :class:`~blochsim.simulators.MPRAGESimulator` models the selected
 # centre sample: ``TI`` is the interval from inversion to that sample and
-# ``TRspgr`` is the spacing within the readout train. We vary TI while keeping
+# ``TR`` is the spacing within the readout train. We vary TI while keeping
 # the other parameters fixed.
 from blochsim.simulators import MPRAGESimulator
 
 inversion_times = torch.linspace(700.0, 2000.0, 27)
 mprage = torch.stack(
     [
-        MPRAGESimulator(TI=ti, flip=8.0, TRspgr=7.0, nshots=176).simulate(T1=T1)
+        MPRAGESimulator(TI=ti, flip=8.0, TR=7.0, nshots=176).simulate(T1=T1)
         for ti in inversion_times.tolist()
     ],
     dim=-1,
@@ -180,14 +180,13 @@ plt.show()
 # %%
 # The plotted signed centre sample shows distinct tissue contrast, including
 # negative signal before CSF crosses zero. A magnitude image would discard
-# this sign. :class:`~blochsim.simulators.MPnRAGESimulator` models a related
-# inversion-prepared spoiled train but records every shot, providing a
-# Look-Locker-like recovery series for mapping. Its ``TI`` is the delay from
-# inversion to the first excitation and its shot spacing is ``TR``. Neither
-# model includes the image encoding itself.
-from blochsim.simulators import MPnRAGESimulator
-
-mpnrage = MPnRAGESimulator(nshots=500, flip=5.0, TR=7.0).simulate(T1=T1)
+# this sign. Use the same class for MPnRAGE, with ``sampled="all"`
+# to acquire every shot and ``reference=0`` to measure TI to the first
+# excitation. The resulting Look-Locker-like recovery series can be used
+# for mapping. The simulator does not include image encoding.
+mpnrage = MPRAGESimulator(
+    TI=0.0, flip=5.0, TR=7.0, nshots=500, reference=0, sampled="all"
+).simulate(T1=T1)
 print(mpnrage.shape)
 
 # %%

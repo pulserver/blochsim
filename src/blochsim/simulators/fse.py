@@ -42,7 +42,8 @@ class FSESimulator(Simulator):
     TR : float or array-like, default=1e6
         Repetition time, in ms; sets the longitudinal recovery between trains.
     states : int, default=10
-        Configuration states kept by the EPG simulation.
+        Number of retained EPG orders, including order zero. Increase until
+        the signal converges, particularly for long trains or long-T2 tissue.
     repetitions : int or "auto", default=2
         Number of train repetitions, recording the final one. Use ``"auto"``
         for the steady state when the effective excitation is not 90 degrees.
@@ -65,6 +66,7 @@ class FSESimulator(Simulator):
 
         sequence = FSESimulator(flip=180.0 * torch.ones(128), ESP=2.0, TR=5000.0)
         signal = sequence.simulate(T1=1000.0, T2=80.0)
+
     """
 
     properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}

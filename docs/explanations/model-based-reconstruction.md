@@ -75,7 +75,7 @@ phase-encode line in three per echo, shifted from echo to echo, plus six
 central lines. blochsim supplies the dictionary, the basis and the model
 operator; the masked FFT is bartorch's, the conjugate-gradient solve of the
 subspace route is written in the figure's code, and the nonlinear route is
-bartorch's `nlop.IRGNM`. Errors are the mean relative T2 error inside the phantom.
+bartorch's `nlop.irgnm`. Errors are the mean relative T2 error inside the phantom.
 ```
 
 ### Forward operator
@@ -99,7 +99,7 @@ The coefficient reconstruction is linear, so a least-squares objective is convex
 
 ### Nonlinear route
 
-An iterative solver can compute Gauss–Newton steps without forming a dense Jacobian. Applying $J$ consists of the model's `A_jvp` followed by encoding; applying its adjoint consists of the adjoint encoding followed by `A_vjp`. bartorch's `nlop.SignalModel` supplies these products to its iteratively regularized Gauss–Newton solver. For deepinv integration, the `physics()` wrapper instead permits differentiation of the encoding and model composition through autograd.
+An iterative solver can compute Gauss–Newton steps without forming a dense Jacobian. Applying $J$ consists of the model's `A_jvp` followed by encoding; applying its adjoint consists of the adjoint encoding followed by `A_vjp`. bartorch's `nlop.SignalModel` supplies these products to `nlop.irgnm`, its iteratively regularized Gauss–Newton solver. For deepinv integration, the `physics()` wrapper instead permits differentiation of the encoding and model composition through autograd.
 
 
 

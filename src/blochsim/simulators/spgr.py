@@ -25,13 +25,13 @@ class SPGRSimulator(Simulator):
     radians. The complex phase factor is
     ``exp(i 2 pi (chemshift - B0) TE_s)``, with echo time in seconds.
     Variable-flip-angle T1 estimation based on this model is known as DESPOT1
-    [2]_. Supply the actual excitation flip angle: this analytic model does not
-    apply the common ``B1`` tissue parameter to it.
+    [2]_. The actual excitation flip angle is the nominal angle multiplied by
+    ``B1``.
 
     Parameters
     ----------
     flip : float or array-like
-        Excitation flip angle, in degrees.
+        Nominal excitation flip angle, in degrees.
     TR : float or array-like
         Repetition time, in ms.
     TE : float or array-like
@@ -43,6 +43,8 @@ class SPGRSimulator(Simulator):
         Longitudinal relaxation time and effective transverse relaxation time, in ms.
     M0 : float or array-like, default=1.0
         Equilibrium magnetization.
+    B1 : float or array-like, default=1.0
+        Transmit amplitude relative to the nominal flip angle.
     B0 : float or array-like, default=0.0
         Off-resonance, in Hz.
     chemshift : float or array-like, default=0.0
@@ -67,12 +69,14 @@ class SPGRSimulator(Simulator):
 
         sequence = SPGRSimulator(flip=13.0, TR=10.0, TE=5.0)
         signal = sequence.simulate(T1=1000.0, T2star=30.0)
+
     """
 
     properties = {
         "T1": None,
         "T2star": None,
         "M0": None,
+        "B1": None,
         "B0": None,
         "chemshift": None,
     }
@@ -91,7 +95,7 @@ class SPGRSimulator(Simulator):
     ) -> torch.Tensor:
         """Return the transverse magnetization a TE after the excitation."""
         held = self.with_contrast_axis(properties, flip, TR, TE)
-        angle = torch.pi / 180.0 * flip
+        angle = torch.pi / 180.0 * flip * held.get("B1", 1.0)
         repetition_s = TR * 1e-3
         echo_s = TE * 1e-3
 

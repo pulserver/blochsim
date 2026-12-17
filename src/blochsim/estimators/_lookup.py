@@ -54,7 +54,7 @@ class LookupTable(Estimator):
 
         protocol = dict(
             TI=(800.0, 2700.0), flip=(4.0, 5.0),
-            TRspgr=6.7, TRmp2rage=6000.0, nshots=128,
+            TR=6.7, TRinv=6000.0, nshots=128,
         )
         T1 = torch.arange(50.0, 5000.0, 50.0)
         blocks = MP2RAGESimulator(**protocol).simulate(

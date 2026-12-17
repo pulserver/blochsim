@@ -21,14 +21,13 @@ class bSSFPSimulator(Simulator):
     The model evaluates the complex transverse signal at the echo time, including
     the additional precession and T2 decay between excitation and readout.
     DESPOT2 estimates T2 from a set of such contrasts, given T1 (for example
-    from :class:`~blochsim.simulators.SPGRSimulator`) [1]_. Supply the actual
-    excitation flip angle: this analytic model does not apply the common
-    ``B1`` tissue parameter to it.
+    from :class:`~blochsim.simulators.SPGRSimulator`) [1]_. The actual excitation flip
+    angle is the nominal angle multiplied by ``B1``.
 
     Parameters
     ----------
     flip : float or array-like
-        Excitation flip angle, in degrees.
+        Nominal excitation flip angle, in degrees.
     TR : float or array-like
         Repetition time, in ms.
     TE : float or array-like, default=None
@@ -43,6 +42,8 @@ class bSSFPSimulator(Simulator):
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0
         Equilibrium magnetization.
+    B1 : float or array-like, default=1.0
+        Transmit amplitude relative to the nominal flip angle.
     B0 : float or array-like, default=0.0
         Off-resonance, in Hz.
     chemshift : float or array-like, default=0.0
@@ -64,12 +65,14 @@ class bSSFPSimulator(Simulator):
 
         sequence = bSSFPSimulator(flip=60.0, TR=10.0, TE=5.0)
         signal = sequence.simulate(T1=1000.0, T2=100.0)
+
     """
 
     properties = {
         "T1": None,
         "T2": None,
         "M0": None,
+        "B1": None,
         "B0": None,
         "chemshift": None,
     }
@@ -92,7 +95,7 @@ class bSSFPSimulator(Simulator):
             TE = TR / 2
         held = self.with_contrast_axis(properties, flip, TR, TE, phase_inc)
         radians = torch.pi / 180.0
-        angle = radians * flip
+        angle = radians * flip * held.get("B1", 1.0)
         cycling = radians * phase_inc
         repetition_s = TR * 1e-3
         echo_s = TE * 1e-3

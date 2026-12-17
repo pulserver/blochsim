@@ -15,7 +15,6 @@ from blochsim.simulators import (
     DiffusionSimulator,
     HSFPSimulator,
     IRbSSFPSimulator,
-    IRMultiGradientEchoSimulator,
     LookLockerSimulator,
     LorentzianSimulator,
     MOLLISimulator,
@@ -207,7 +206,7 @@ def test_ir_gradient_echo_recovers_water_and_fat_along_their_own_t1():
     ti, te = np.meshgrid([30.0, 300.0, 1500.0], [1.2, 2.4], indexing="ij")
     ti, te = ti.ravel(), te.ravel()
     t1, fat_t1, ff, t2s, b0 = 1100.0, 350.0, 0.25, 30.0, 12.0
-    signal = IRMultiGradientEchoSimulator(TI=ti, TE=te).simulate(
+    signal = MultiGradientEchoSimulator(TI=ti, TE=te).simulate(
         T1=t1, fat_T1=fat_t1, fat_fraction=ff, T2star=t2s, B0=b0, inv_efficiency=0.9
     )
     water = (1 - ff) * (1 - 1.9 * np.exp(-ti / t1))
@@ -318,7 +317,7 @@ def test_asl_follows_the_general_kinetic_model(labelling, tau, alpha):
         (SpinEchoSimulator(TE=(10.0, 20.0), TR=900.0), {"T1": 900.0, "T2": 60.0}, ("T1", "T2")),
         (HSFPSimulator(flip=np.linspace(10, 60, 40), TR=4.0), {"T1": 900.0, "T2": 60.0}, ("T1", "T2")),
         (MultiGradientEchoSimulator(TE=(1.0, 2.0, 3.0)), {"fat_fraction": 0.2, "T2star": 30.0, "B0": 5.0}, ("fat_fraction", "T2star", "B0")),
-        (IRMultiGradientEchoSimulator(TI=(20.0, 900.0), TE=(1.0, 2.0)), {"T1": 900.0, "fat_fraction": 0.2}, ("T1", "fat_fraction")),
+        (MultiGradientEchoSimulator(TI=(20.0, 900.0), TE=(1.0, 2.0)), {"T1": 900.0, "fat_fraction": 0.2}, ("T1", "fat_fraction")),
         (DiffusionSimulator(b=(0.0, 1000.0)), {"D": 0.8}, ("D",)),
         (LorentzianSimulator(1, offsets=(-1.0, 0.0, 1.0)), {"pool1_amplitude": 0.9, "pool1_width": 1.0, "pool1_shift": 0.1}, ("pool1_width", "pool1_shift")),
         (ASLSimulator(t=(1000.0, 2500.0, 4000.0), tau=1800.0), {"CBF": 60.0, "ATT": 1200.0, "T1": 1400.0}, ("CBF", "ATT")),
