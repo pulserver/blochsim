@@ -38,6 +38,8 @@ class SPGRSimulator(Simulator):
         Longitudinal relaxation time and effective transverse relaxation time, in ms.
     M0 : float or array-like, default=1.0
         Equilibrium magnetization.
+    B1 : float or array-like, default=1.0
+        Transmit field, as a fraction of the nominal flip angle.
     B0 : float or array-like, default=0.0
         Off-resonance, in Hz.
     chemshift : float or array-like, default=0.0
@@ -69,6 +71,7 @@ class SPGRSimulator(Simulator):
         "T1": None,
         "T2star": None,
         "M0": None,
+        "B1": None,
         "B0": None,
         "chemshift": None,
     }
@@ -87,7 +90,7 @@ class SPGRSimulator(Simulator):
     ) -> torch.Tensor:
         """Return the transverse magnetization a TE after the excitation."""
         held = self.with_contrast_axis(properties, flip, TR, TE)
-        angle = torch.pi / 180.0 * flip
+        angle = torch.pi / 180.0 * flip * held.get("B1", 1.0)
         repetition_s = TR * 1e-3
         echo_s = TE * 1e-3
 

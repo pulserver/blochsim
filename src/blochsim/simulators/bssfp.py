@@ -39,6 +39,8 @@ class bSSFPSimulator(Simulator):
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0
         Equilibrium magnetization.
+    B1 : float or array-like, default=1.0
+        Transmit field, as a fraction of the nominal flip angle.
     B0 : float or array-like, default=0.0
         Off-resonance, in Hz.
     chemshift : float or array-like, default=0.0
@@ -67,6 +69,7 @@ class bSSFPSimulator(Simulator):
         "T1": None,
         "T2": None,
         "M0": None,
+        "B1": None,
         "B0": None,
         "chemshift": None,
     }
@@ -89,7 +92,7 @@ class bSSFPSimulator(Simulator):
             TE = TR / 2
         held = self.with_contrast_axis(properties, flip, TR, TE, phase_inc)
         radians = torch.pi / 180.0
-        angle = radians * flip
+        angle = radians * flip * held.get("B1", 1.0)
         cycling = radians * phase_inc
         repetition_s = TR * 1e-3
         echo_s = TE * 1e-3

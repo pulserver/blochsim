@@ -40,12 +40,13 @@ class MP2RAGESimulator(Simulator):
         Readouts per block: a total split evenly around the sampled shot, or
         ``(before, after)`` with the sampled shot counted in ``after``.
     phases : float or array-like, default=0.0
-        Excitation phases, in degrees; scalar, or one per block. Read by
-        :meth:`layout` only.
+        Excitation phases, in degrees; scalar, or one per block. The receiver
+        follows the excitation phase, so the samples do not depend on them.
     states : int, default=1
         Configuration states; only the longitudinal state is carried.
     record : {"all", "acquired"}, default="acquired"
-        Samples recorded: only the two sampled shots.
+        Samples recorded: ``"acquired"`` the two sampled shots, in closed form;
+        ``"all"`` every shot of both blocks, played by :meth:`layout`.
 
     Other Parameters
     ----------------
@@ -53,6 +54,8 @@ class MP2RAGESimulator(Simulator):
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0
         Equilibrium magnetization.
+    B1 : float or array-like, default=1.0
+        Transmit field, as a fraction of the nominal flip angle.
     inv_efficiency : float or array-like, default=1.0
         Fraction of a perfect inversion.
 
@@ -84,6 +87,7 @@ class MP2RAGESimulator(Simulator):
     properties = {
         "T1": "t1_ms",
         "M0": "m0",
+        "B1": "b1",
         "inv_efficiency": "inversion_efficiency",
     }
     # Both blocks spoil after each readout, so nothing transverse survives
@@ -92,9 +96,15 @@ class MP2RAGESimulator(Simulator):
     operators = SPOILED_OPERATORS
     states = 1
     record = "acquired"
+    receiver = 1j
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the closed-form signal, two samples along a trailing axis."""
+        """Return the closed-form signal, two samples along a trailing axis.
+
+        Recording ``"all"`` plays :meth:`layout` instead.
+        """
+        if sequence.get("record", self.record) == "all":
+            return super().evaluate(properties, **sequence)
         return self._signal(properties, **self.tensors(**self.played(**sequence)))
 
     def layout(
@@ -162,10 +172,13 @@ class MP2RAGESimulator(Simulator):
         TRspgr: float | npt.ArrayLike,
         TRmp2rage: float | npt.ArrayLike,
         nshots: int | npt.ArrayLike,
+        phases: float | npt.ArrayLike = 0.0,
     ) -> torch.Tensor:
         """Return the two sampled magnetizations along a trailing axis."""
+        del phases
         radians = torch.pi / 180.0
-        angle = _shared_or_two(radians * flip)
+        transmit = properties.get("B1", 1.0)
+        angle = [transmit * value for value in _shared_or_two(radians * flip)]
         before, after = _shots_either_side(nshots)
         inversion_s = TI.flatten() * 1e-3
         readout_s = TRspgr * 1e-3
@@ -183,7 +196,7 @@ class MP2RAGESimulator(Simulator):
         )
         held = [torch.exp(-rate * wait) for wait in waits]
         shot = torch.exp(-rate * readout_s)
-        turn = torch.cos(angle)
+        turn = [torch.cos(value) for value in angle]
         shots = before + after
 
         # The steady state one whole block leaves behind, which is what the

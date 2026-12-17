@@ -37,7 +37,8 @@ class MPRAGESimulator(Simulator):
     states : int, default=1
         Configuration states; only the longitudinal state is carried.
     record : {"all", "acquired"}, default="acquired"
-        Samples recorded: only the sampled shot.
+        Samples recorded: ``"acquired"`` gives the sampled shot alone, ``"all"``
+        one sample per shot along a trailing axis.
 
     Other Parameters
     ----------------
@@ -45,6 +46,8 @@ class MPRAGESimulator(Simulator):
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0
         Equilibrium magnetization.
+    B1 : float or array-like, default=1.0
+        Transmit field, as a fraction of the nominal flip angle.
     inv_efficiency : float or array-like, default=1.0
         Fraction of a perfect inversion.
 
@@ -62,6 +65,7 @@ class MPRAGESimulator(Simulator):
     properties = {
         "T1": "t1_ms",
         "M0": "m0",
+        "B1": "b1",
         "inv_efficiency": "inversion_efficiency",
     }
     # The train samples at the pulse and spoils after it, so no transverse
@@ -121,8 +125,11 @@ class MPRAGESimulator(Simulator):
         return parts
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the acquired sample."""
-        return super().evaluate(properties, **sequence)[..., 0]
+        """Return the sampled shot, or every shot when recording ``"all"``."""
+        signal = super().evaluate(properties, **sequence)
+        if sequence.get("record", self.record) == "all":
+            return signal
+        return signal[..., 0]
 
 
 # %% private module subroutines

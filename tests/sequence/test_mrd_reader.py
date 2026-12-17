@@ -95,7 +95,8 @@ def _rows(sequence):
         elif block.adc is not None:
             kinds.append(int(EventType.ADC))
             times_us.append(
-                1e6 * (start_s + block.adc.delay + (SAMPLES // 2) * block.adc.dwell)
+                1e6
+                * (start_s + block.adc.delay + (SAMPLES // 2 + 0.5) * block.adc.dwell)
             )
             row[:3] = [1, float(block.adc.phase_offset), 1]
         else:
