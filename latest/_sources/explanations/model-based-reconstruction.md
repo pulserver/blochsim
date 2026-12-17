@@ -92,7 +92,7 @@ phase-encode line in three per echo, shifted from echo to echo, plus six
 central lines. blochsim supplies the dictionary, the basis and the model
 operator; the masked FFT is bartorch's, the conjugate-gradient solve of the
 subspace route is written in the figure's code, and the nonlinear route is
-bartorch's `nlop.IRGNM`. Errors are the mean relative T2 error inside the phantom.
+bartorch's `nlop.irgnm`. Errors are the mean relative T2 error inside the phantom.
 ```
 
 ### Forward operator
@@ -127,7 +127,7 @@ Each Gauss-Newton step linearizes $F$ at the current maps and solves the
 damped least-squares problem for the step. With an encoding, the step is
 solved by an iterative solver from products alone: one encoding application
 and one `A_jvp` forward, one adjoint encoding and one `A_vjp` back. These are
-the three products bartorch's `nlop.ModelOperator` hands to BART, so the loop
+the three products bartorch's `nlop.SignalModel` hands to BART, so the loop
 is BART's iteratively regularized Gauss-Newton method. Composing through
 `physics()` instead lets deepinv differentiate the whole chain by autograd,
 which gives up these analytic products.

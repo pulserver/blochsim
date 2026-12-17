@@ -462,7 +462,8 @@
 <span class="sd">    TR : float or array-like, default=1e6</span>
 <span class="sd">        Repetition time, in ms; sets the longitudinal recovery between trains.</span>
 <span class="sd">    states : int, default=10</span>
-<span class="sd">        Configuration states kept by the EPG simulation.</span>
+<span class="sd">        Configuration states kept; an approximation for long trains of long-T2</span>
+<span class="sd">        tissue, so raise it until the samples stop changing.</span>
 <span class="sd">    repetitions : int or "auto", default=2</span>
 <span class="sd">        Playings of the train; the second, recorded, starts from the recovered</span>
 <span class="sd">        steady state of a 90 degree excitation. Other excitations need ``"auto"``.</span>

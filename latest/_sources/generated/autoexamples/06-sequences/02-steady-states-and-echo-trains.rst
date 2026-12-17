@@ -300,7 +300,7 @@ What this example did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.375 seconds)
+   **Total running time of the script:** (0 minutes 0.279 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_06-sequences_02-steady-states-and-echo-trains.py:

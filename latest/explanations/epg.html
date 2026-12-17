@@ -785,6 +785,11 @@ dropped after every gradient.</p></li>
 the third echo on.</p></li>
 <li><p>Four states are close; sixteen reproduce the train of the previous page,
 which the default of ten already does at this echo count.</p></li>
+<li><p>The error of a truncated train grows with <span class="math notranslate nohighlight">\(T_2\)</span> relative to the echo spacing
+or TR and with the train length: ten states that suit white and grey matter
+can miss a long-<span class="math notranslate nohighlight">\(T_2\)</span> fluid by several percent of the train’s peak. Raise
+<code class="docutils literal notranslate"><span class="pre">states</span></code> until the samples stop changing for the tissues of interest; a train
+with as many states as echoes is exact.</p></li>
 </ul>
 </section>
 <section id="sequences-as-operator-chains">

@@ -503,9 +503,9 @@ field <code class="docutils literal notranslate"><span class="pre">(drive.real,<
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>drive</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a><em> or </em><em>iterable</em><em> of </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – Transverse field per sample, in radians per sample: a tensor with the
+<li><p><strong>drive</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em> or </em><em>iterable</em><em> of </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Transverse field per sample, in radians per sample: a tensor with the
 sample axis first, or an iterable of per-sample tensors.</p></li>
-<li><p><strong>turn_z</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a><em> or </em><em>iterable</em><em> of </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – Longitudinal turn per sample, in rad, one per spin: one tensor for all
+<li><p><strong>turn_z</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em> or </em><em>iterable</em><em> of </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Longitudinal turn per sample, in rad, one per spin: one tensor for all
 samples, or an iterable of one per sample.</p></li>
 </ul>
 </dd>
@@ -514,7 +514,7 @@ samples, or an iterable of one per sample.</p></li>
 and <code class="docutils literal notranslate"><span class="pre">Mz</span> <span class="pre">=</span> <span class="pre">|a|^2</span> <span class="pre">-</span> <span class="pre">|b|^2</span></code> for a spin starting along <code class="docutils literal notranslate"><span class="pre">+z</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If an iterable <code class="docutils literal notranslate"><span class="pre">turn_z</span></code> and <code class="docutils literal notranslate"><span class="pre">drive</span></code> differ in length.</p>

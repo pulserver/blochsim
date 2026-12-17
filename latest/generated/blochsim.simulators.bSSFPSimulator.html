@@ -535,6 +535,7 @@ degrees.</p></li>
 <li><p><strong>T1</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Relaxation times, in ms.</p></li>
 <li><p><strong>T2</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Relaxation times, in ms.</p></li>
 <li><p><strong>M0</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=1.0</em>) – Equilibrium magnetization.</p></li>
+<li><p><strong>B1</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=1.0</em>) – Transmit field, as a fraction of the nominal flip angle.</p></li>
 <li><p><strong>B0</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=0.0</em>) – Off-resonance, in Hz.</p></li>
 <li><p><strong>chemshift</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=0.0</em>) – Chemical shift of the species, in Hz; enters the phase with the opposite
 sign to <code class="docutils literal notranslate"><span class="pre">B0</span></code>.</p></li>
@@ -614,7 +615,9 @@ pp. 237-241. <a class="reference external" href="https://doi.org/10.1002/mrm.203
 <dl class="py property">
 <dt class="sig sig-object py" id="blochsim.simulators.bSSFPSimulator.accepts">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">accepts</span></span><a class="headerlink" href="#blochsim.simulators.bSSFPSimulator.accepts" title="Link to this definition">#</a></dt>
-<dd><p>Names of every property a call may give, the declared ones and all tissue fields.</p>
+<dd><p>Names of every tissue property a call may give.</p>
+<p>A model that plays events takes every tissue field, since the engine
+carries the physics of each; a closed form takes only those it declares.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -737,7 +740,7 @@ sequence stacks one before the samples.</p></li>
 <code class="docutils literal notranslate"><span class="pre">(*voxel_shape,</span> <span class="pre">[parameters,]</span> <span class="pre">samples)</span></code> for the Jacobian.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">diff</span></code> names something the model does not expose, or
@@ -788,14 +791,14 @@ dtype of <code class="docutils literal notranslate"><span class="pre">reference<
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>value</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – One value, or one value per entry of <code class="docutils literal notranslate"><span class="pre">reference</span></code>.</p></li>
-<li><p><strong>reference</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – The per-event values the result is matched to.</p></li>
+<li><p><strong>reference</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – The per-event values the result is matched to.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">value</span></code> with the shape and dtype of <code class="docutils literal notranslate"><span class="pre">reference</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">value</span></code> has more than one entry and its shape differs from
@@ -839,7 +842,7 @@ the repetition time exceeds it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>played_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – Span covered by the layout, in seconds.</p></li>
+<li><p><strong>played_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Span covered by the layout, in seconds.</p></li>
 <li><p><strong>**protocol</strong> – The arguments of <a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator.layout" title="blochsim.Simulator.layout"><code class="xref py py-meth docutils literal notranslate"><span class="pre">layout()</span></code></a>.</p></li>
 </ul>
 </dd>
@@ -847,7 +850,7 @@ the repetition time exceeds it.</p>
 <dd class="field-even"><p>Repetition time, in seconds.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -862,7 +865,7 @@ the repetition time exceeds it.</p>
 <dt class="sig sig-object py" id="blochsim.simulators.bSSFPSimulator.simulate">
 <span class="sig-name descname"><span class="pre">simulate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#blochsim.simulators.bSSFPSimulator.simulate" title="Link to this definition">#</a></dt>
 <dd><p>Return the recorded signal.</p>
-<p>Differentiating a cost of the result with <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.Tensor.backward.html#torch.Tensor.backward" title="(in PyTorch v2.15)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.backward()</span></code></a>
+<p>Differentiating a cost of the result with <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.Tensor.backward.html#torch.Tensor.backward" title="(in PyTorch v2.16)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.backward()</span></code></a>
 gives gradients with respect to sequence arguments by the adjoint.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -874,7 +877,7 @@ the voxel shape; values override those in <code class="docutils literal notransl
 maps. Returned in the caller’s array library.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -891,7 +894,7 @@ returned unchanged.</p>
 <dd class="field-odd"><p><strong>**values</strong> – Protocol values, numbers or arrays.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The same names, each number or array a <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a>.</p>
+<dd class="field-even"><p>The same names, each number or array a <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>
@@ -911,7 +914,7 @@ returned unchanged.</p>
 <dd><p>Return a copy with its protocol and fixed properties on <code class="docutils literal notranslate"><span class="pre">device</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>device</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.15)"><em>torch.device</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Target device.</p>
+<dd class="field-odd"><p><strong>device</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.16)"><em>torch.device</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Target device.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>The copy; <code class="docutils literal notranslate"><span class="pre">self</span></code> is unchanged.</p>
@@ -925,7 +928,9 @@ returned unchanged.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="blochsim.simulators.bSSFPSimulator.variables">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">variables</span></span><a class="headerlink" href="#blochsim.simulators.bSSFPSimulator.variables" title="Link to this definition">#</a></dt>
-<dd><p>Names of the <a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator.layout" title="blochsim.Simulator.layout"><code class="xref py py-meth docutils literal notranslate"><span class="pre">layout()</span></code></a> parameters, the protocol a call takes.</p>
+<dd><p>Names of the protocol parameters a call takes.</p>
+<p>Read from <a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator.layout" title="blochsim.Simulator.layout"><code class="xref py py-meth docutils literal notranslate"><span class="pre">layout()</span></code></a>, or from the closed form’s
+signature for a model that plays no events.</p>
 </dd></dl>
 
 <dl class="py method">

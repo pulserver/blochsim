@@ -113,8 +113,8 @@ every readout, so T1 is the only tissue property that changes them.
     PROTOCOL = dict(
         TI=(800.0, 2700.0),
         flip=(4.0, 5.0),
-        TRspgr=6.7,
-        TRmp2rage=6000.0,
+        TR=6.7,
+        TRinv=6000.0,
         nshots=128,
     )
     INVERSION_EFFICIENCY = 0.96
@@ -265,13 +265,13 @@ Times are the best of three passes over the slice.
      points     match     table     match     table
                 error     error      time      time
     -----------------------------------------------
-         30     7.93%     0.88%     1.8ms     0.6ms
-         60     3.29%     0.75%     2.3ms     0.6ms
-        120     0.78%     0.71%     3.3ms     0.6ms
-        250     0.80%     0.71%     5.3ms     0.7ms
-        500     0.62%     0.71%    10.1ms     0.7ms
-       1000     0.66%     0.71%    20.6ms     0.8ms
-       2000     0.71%     0.71%    57.4ms     0.9ms
+         30     7.93%     0.88%     1.3ms     0.4ms
+         60     3.29%     0.75%     1.7ms     0.4ms
+        120     0.78%     0.71%     2.3ms     0.5ms
+        250     0.80%     0.71%     4.2ms     0.5ms
+        500     0.62%     0.71%     8.6ms     0.5ms
+       1000     0.66%     0.71%    17.6ms     0.6ms
+       2000     0.71%     0.71%    51.1ms     0.7ms
 
 
 
@@ -354,8 +354,8 @@ one inner product per voxel:
 
     method                      train      map     model      peak      T1      M0
     ------------------------------------------------------------------------------
-    lookup, 60 points           0.00s    0.6ms  0.00 MiB        --   0.75%   0.46%
-    match, 2000 atoms           0.00s   56.4ms  0.05 MiB        --   0.71%   0.45%
+    lookup, 60 points           0.00s    0.4ms  0.00 MiB        --   0.75%   0.46%
+    match, 2000 atoms           0.00s   50.2ms  0.05 MiB        --   0.71%   0.45%
 
 
 
@@ -380,7 +380,7 @@ What this page did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.220 seconds)
+   **Total running time of the script:** (0 minutes 1.696 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_02-lookup-table.py:

@@ -519,23 +519,26 @@
 <dt class="sig sig-object py" id="blochsim.simulators.MPRAGESimulator">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.simulators.</span></span><span class="sig-name descname"><span class="pre">MPRAGESimulator</span></span><a class="reference internal" href="../_modules/blochsim/simulators/mprage.html#MPRAGESimulator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.simulators.MPRAGESimulator" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator" title="blochsim._model._state_machine.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a></p>
-<p>MPRAGE: an inversion followed by a spoiled gradient-echo train.</p>
-<p>One inversion, then a train of spoiled gradient-echo readouts of which one,
-the k-space centre, is sampled. <code class="docutils literal notranslate"><span class="pre">TI</span></code> is measured from the inversion to that
-shot. The signal is one complex sample per voxel.</p>
+<p>MPRAGE and MPnRAGE: an inversion followed by a spoiled gradient-echo train.</p>
+<p>One inversion, then <code class="docutils literal notranslate"><span class="pre">nshots</span></code> spoiled gradient-echo readouts. <code class="docutils literal notranslate"><span class="pre">TI</span></code> is
+measured from the inversion to the <code class="docutils literal notranslate"><span class="pre">reference</span></code> shot. MPRAGE samples that
+shot alone, the k-space centre; MPnRAGE (<code class="docutils literal notranslate"><span class="pre">sampled=&quot;all&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">reference=0</span></code>)
+samples every shot along the inversion-recovery curve.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>TI</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Inversion time, in ms, from the inversion to the sampled shot.</p></li>
+<li><p><strong>TI</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Inversion time, in ms, from the inversion to the reference shot.</p></li>
 <li><p><strong>flip</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Excitation flip angle, in degrees; scalar, or one per shot.</p></li>
-<li><p><strong>TRspgr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Repetition time of one readout, in ms.</p></li>
-<li><p><strong>nshots</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>array-like</em>) – Readouts in the block: a total split evenly around the sampled shot, or
-<code class="docutils literal notranslate"><span class="pre">(before,</span> <span class="pre">after)</span></code>, giving <code class="docutils literal notranslate"><span class="pre">before</span> <span class="pre">+</span> <span class="pre">after</span> <span class="pre">+</span> <span class="pre">1</span></code>.</p></li>
+<li><p><strong>TR</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Repetition time of one readout, in ms; scalar or one per shot.</p></li>
+<li><p><strong>nshots</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Excitations in the train.</p></li>
+<li><p><strong>reference</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Index of the shot <code class="docutils literal notranslate"><span class="pre">TI</span></code> is measured to; <code class="docutils literal notranslate"><span class="pre">nshots</span> <span class="pre">//</span> <span class="pre">2</span></code> when not given.</p></li>
+<li><p><strong>sampled</strong> (<em>{&quot;reference&quot;</em><em>, </em><em>&quot;all&quot;}</em><em>, </em><em>default=&quot;reference&quot;</em>) – Shots with an ADC: the reference shot alone, or every shot.</p></li>
 <li><p><strong>phases</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=0.0</em>) – Excitation phases, in degrees; scalar or one per shot.</p></li>
 <li><p><strong>states</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Configuration states; only the longitudinal state is carried.</p></li>
-<li><p><strong>record</strong> (<em>{&quot;all&quot;</em><em>, </em><em>&quot;acquired&quot;}</em><em>, </em><em>default=&quot;acquired&quot;</em>) – Samples recorded: only the sampled shot.</p></li>
+<li><p><strong>record</strong> (<em>{&quot;all&quot;</em><em>, </em><em>&quot;acquired&quot;}</em><em>, </em><em>default=&quot;acquired&quot;</em>) – Samples recorded: those of the sampled shots, or one per shot.</p></li>
 <li><p><strong>T1</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Longitudinal relaxation time, in ms.</p></li>
 <li><p><strong>M0</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=1.0</em>) – Equilibrium magnetization.</p></li>
+<li><p><strong>B1</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=1.0</em>) – Transmit field, as a fraction of the nominal flip angle.</p></li>
 <li><p><strong>inv_efficiency</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=1.0</em>) – Fraction of a perfect inversion.</p></li>
 </ul>
 </dd>
@@ -543,8 +546,16 @@ shot. The signal is one complex sample per voxel.</p>
 <p class="rubric">Examples</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPRAGESimulator</span>
 
-<span class="n">sequence</span> <span class="o">=</span> <span class="n">MPRAGESimulator</span><span class="p">(</span><span class="n">TI</span><span class="o">=</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">flip</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">TRspgr</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">nshots</span><span class="o">=</span><span class="mi">128</span><span class="p">)</span>
+<span class="n">sequence</span> <span class="o">=</span> <span class="n">MPRAGESimulator</span><span class="p">(</span><span class="n">TI</span><span class="o">=</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">flip</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">nshots</span><span class="o">=</span><span class="mi">128</span><span class="p">)</span>
 <span class="n">signal</span> <span class="o">=</span> <span class="n">sequence</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="p">(</span><span class="mf">200.0</span><span class="p">,</span> <span class="mf">1000.0</span><span class="p">),</span> <span class="n">inv_efficiency</span><span class="o">=</span><span class="mf">0.95</span><span class="p">)</span>
+
+<span class="n">curve</span> <span class="o">=</span> <span class="n">MPRAGESimulator</span><span class="p">(</span>
+    <span class="n">TI</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">flip</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">nshots</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">reference</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">sampled</span><span class="o">=</span><span class="s2">"all"</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">curve</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>torch.Size([128])
 </pre></div>
 </div>
 <p class="rubric">Methods</p>
@@ -557,7 +568,7 @@ shot. The signal is one complex sample per voxel.</p>
 <td><p>Return the <a class="reference internal" href="blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceDescription</span></code></a> of a protocol.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.simulators.MPRAGESimulator.evaluate" title="blochsim.simulators.MPRAGESimulator.evaluate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate</span></code></a></p></td>
-<td><p>Return the acquired sample.</p></td>
+<td><p>Return the reference shot, or a sample per shot when more are recorded.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#blochsim.simulators.MPRAGESimulator.from_description" title="blochsim.simulators.MPRAGESimulator.from_description"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_description</span></code></a></p></td>
 <td><p>Return a simulator that plays an existing description.</p></td>
@@ -569,7 +580,7 @@ shot. The signal is one complex sample per voxel.</p>
 <td><p>Return the signal and its derivative with respect to tissue properties.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.simulators.MPRAGESimulator.layout" title="blochsim.simulators.MPRAGESimulator.layout"><code class="xref py py-obj docutils literal notranslate"><span class="pre">layout</span></code></a></p></td>
-<td><p>Return the inversion and the train, with one shot marked as acquired.</p></td>
+<td><p>Return the inversion and the train, with the sampled shots acquired.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#blochsim.simulators.MPRAGESimulator.per_event" title="blochsim.simulators.MPRAGESimulator.per_event"><code class="xref py py-obj docutils literal notranslate"><span class="pre">per_event</span></code></a></p></td>
 <td><p>Return <code class="docutils literal notranslate"><span class="pre">value</span></code> as one entry per entry of <code class="docutils literal notranslate"><span class="pre">reference</span></code>.</p></td>
@@ -601,11 +612,12 @@ shot. The signal is one complex sample per voxel.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="blochsim.simulators.MPRAGESimulator.layout">
 <span class="sig-name descname"><span class="pre">layout</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/simulators/mprage.html#MPRAGESimulator.layout"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.simulators.MPRAGESimulator.layout" title="Link to this definition">#</a></dt>
-<dd><p>Return the inversion and the train, with one shot marked as acquired.</p>
+<dd><p>Return the inversion and the train, with the sampled shots acquired.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the inversion time falls before the first excitation, or <code class="docutils literal notranslate"><span class="pre">flip</span></code>
-    is neither scalar nor one per shot.</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">nshots</span></code> is not positive, <code class="docutils literal notranslate"><span class="pre">reference</span></code> is not one of the
+    shots, <code class="docutils literal notranslate"><span class="pre">sampled</span></code> is unknown, the inversion time falls before the
+    first excitation, or <code class="docutils literal notranslate"><span class="pre">flip</span></code> is neither scalar nor one per shot.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -613,13 +625,15 @@ shot. The signal is one complex sample per voxel.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="blochsim.simulators.MPRAGESimulator.evaluate">
 <span class="sig-name descname"><span class="pre">evaluate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/simulators/mprage.html#MPRAGESimulator.evaluate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.simulators.MPRAGESimulator.evaluate" title="Link to this definition">#</a></dt>
-<dd><p>Return the acquired sample.</p>
+<dd><p>Return the reference shot, or a sample per shot when more are recorded.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="blochsim.simulators.MPRAGESimulator.accepts">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">accepts</span></span><a class="headerlink" href="#blochsim.simulators.MPRAGESimulator.accepts" title="Link to this definition">#</a></dt>
-<dd><p>Names of every property a call may give, the declared ones and all tissue fields.</p>
+<dd><p>Names of every tissue property a call may give.</p>
+<p>A model that plays events takes every tissue field, since the engine
+carries the physics of each; a closed form takes only those it declares.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -742,7 +756,7 @@ sequence stacks one before the samples.</p></li>
 <code class="docutils literal notranslate"><span class="pre">(*voxel_shape,</span> <span class="pre">[parameters,]</span> <span class="pre">samples)</span></code> for the Jacobian.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">diff</span></code> names something the model does not expose, or
@@ -762,14 +776,14 @@ dtype of <code class="docutils literal notranslate"><span class="pre">reference<
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>value</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – One value, or one value per entry of <code class="docutils literal notranslate"><span class="pre">reference</span></code>.</p></li>
-<li><p><strong>reference</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – The per-event values the result is matched to.</p></li>
+<li><p><strong>reference</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – The per-event values the result is matched to.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">value</span></code> with the shape and dtype of <code class="docutils literal notranslate"><span class="pre">reference</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">value</span></code> has more than one entry and its shape differs from
@@ -813,7 +827,7 @@ the repetition time exceeds it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>played_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – Span covered by the layout, in seconds.</p></li>
+<li><p><strong>played_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Span covered by the layout, in seconds.</p></li>
 <li><p><strong>**protocol</strong> – The arguments of <a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator.layout" title="blochsim.Simulator.layout"><code class="xref py py-meth docutils literal notranslate"><span class="pre">layout()</span></code></a>.</p></li>
 </ul>
 </dd>
@@ -821,7 +835,7 @@ the repetition time exceeds it.</p>
 <dd class="field-even"><p>Repetition time, in seconds.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -836,7 +850,7 @@ the repetition time exceeds it.</p>
 <dt class="sig sig-object py" id="blochsim.simulators.MPRAGESimulator.simulate">
 <span class="sig-name descname"><span class="pre">simulate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#blochsim.simulators.MPRAGESimulator.simulate" title="Link to this definition">#</a></dt>
 <dd><p>Return the recorded signal.</p>
-<p>Differentiating a cost of the result with <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.Tensor.backward.html#torch.Tensor.backward" title="(in PyTorch v2.15)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.backward()</span></code></a>
+<p>Differentiating a cost of the result with <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.Tensor.backward.html#torch.Tensor.backward" title="(in PyTorch v2.16)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.backward()</span></code></a>
 gives gradients with respect to sequence arguments by the adjoint.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -848,7 +862,7 @@ the voxel shape; values override those in <code class="docutils literal notransl
 maps. Returned in the caller’s array library.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -865,7 +879,7 @@ returned unchanged.</p>
 <dd class="field-odd"><p><strong>**values</strong> – Protocol values, numbers or arrays.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The same names, each number or array a <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a>.</p>
+<dd class="field-even"><p>The same names, each number or array a <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>
@@ -885,7 +899,7 @@ returned unchanged.</p>
 <dd><p>Return a copy with its protocol and fixed properties on <code class="docutils literal notranslate"><span class="pre">device</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>device</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.15)"><em>torch.device</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Target device.</p>
+<dd class="field-odd"><p><strong>device</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.16)"><em>torch.device</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Target device.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>The copy; <code class="docutils literal notranslate"><span class="pre">self</span></code> is unchanged.</p>
@@ -899,7 +913,9 @@ returned unchanged.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="blochsim.simulators.MPRAGESimulator.variables">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">variables</span></span><a class="headerlink" href="#blochsim.simulators.MPRAGESimulator.variables" title="Link to this definition">#</a></dt>
-<dd><p>Names of the <a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator.layout" title="blochsim.Simulator.layout"><code class="xref py py-meth docutils literal notranslate"><span class="pre">layout()</span></code></a> parameters, the protocol a call takes.</p>
+<dd><p>Names of the protocol parameters a call takes.</p>
+<p>Read from <a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator.layout" title="blochsim.Simulator.layout"><code class="xref py py-meth docutils literal notranslate"><span class="pre">layout()</span></code></a>, or from the closed form’s
+signature for a model that plays no events.</p>
 </dd></dl>
 
 <dl class="py method">

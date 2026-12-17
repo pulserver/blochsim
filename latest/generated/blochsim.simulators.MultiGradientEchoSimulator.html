@@ -519,17 +519,21 @@
 <dt class="sig sig-object py" id="blochsim.simulators.MultiGradientEchoSimulator">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.simulators.</span></span><span class="sig-name descname"><span class="pre">MultiGradientEchoSimulator</span></span><a class="reference internal" href="../_modules/blochsim/simulators/gradient_echo.html#MultiGradientEchoSimulator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.simulators.MultiGradientEchoSimulator" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator" title="blochsim._model._state_machine.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a></p>
-<p>Multi-gradient-echo signal of water and fat, in closed form.</p>
+<p>Multi-gradient-echo signal of water and fat, optionally inversion-recovered, in closed form.</p>
 <p>Fat is a multi-peak spectrum <a class="footnote-reference brackets" href="#id2" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> at fixed chemical shifts, so per voxel only
 the fat amount, the transverse decay and the off-resonance remain to be
 fitted. Water is <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">-</span> <span class="pre">fat_fraction</span></code> of a complex scale and fat
 <code class="docutils literal notranslate"><span class="pre">fat_fraction</span></code> of it, rotated by <code class="docutils literal notranslate"><span class="pre">fat_phase</span></code>. Omitting <code class="docutils literal notranslate"><span class="pre">T2star</span></code> means no
-decay; omitting <code class="docutils literal notranslate"><span class="pre">fat_T2star</span></code> gives fat the water <code class="docutils literal notranslate"><span class="pre">T2star</span></code>. The signal is
-complex, one sample per echo time.</p>
+decay; omitting <code class="docutils literal notranslate"><span class="pre">fat_T2star</span></code> gives fat the water <code class="docutils literal notranslate"><span class="pre">T2star</span></code>. With <code class="docutils literal notranslate"><span class="pre">TI</span></code>,
+water and fat each first recover as <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">-</span> <span class="pre">(1</span> <span class="pre">+</span> <span class="pre">inv_efficiency)</span> <span class="pre">exp(-TI</span> <span class="pre">/</span> <span class="pre">T1)</span></code>;
+<code class="docutils literal notranslate"><span class="pre">TI</span></code> and <code class="docutils literal notranslate"><span class="pre">TE</span></code> then give one contrast per entry, so echo trains after
+several inversion times are their flattened grid. The signal is complex, one
+sample per contrast.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>TE</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Echo times, in ms.</p></li>
+<li><p><strong>TI</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=None</em>) – Inversion times, in ms; <code class="docutils literal notranslate"><span class="pre">None</span></code> plays no inversion, unlike <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p></li>
 <li><p><strong>field_strength</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=3.0</em>) – Main field, in T; sets the fat peak frequencies.</p></li>
 <li><p><strong>fat_spectrum</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=&quot;hamilton2011&quot;</em>) – Fat spectrum, a key of <code class="docutils literal notranslate"><span class="pre">FAT_SPECTRA</span></code>.</p></li>
 <li><p><strong>T2star</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=None</em>) – Transverse relaxation time of water, in ms; no decay when not given.</p></li>
@@ -538,7 +542,15 @@ complex, one sample per echo time.</p>
 <li><p><strong>B0</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=0.0</em>) – Off-resonance, in Hz.</p></li>
 <li><p><strong>fat_fraction</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=0.0</em>) – Fat as a fraction of the signal at zero echo time.</p></li>
 <li><p><strong>fat_phase</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=0.0</em>) – Phase of fat relative to water, in degrees.</p></li>
+<li><p><strong>T1</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Longitudinal relaxation time of water, in ms; required with <code class="docutils literal notranslate"><span class="pre">TI</span></code> only.</p></li>
+<li><p><strong>fat_T1</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=None</em>) – Longitudinal relaxation time of fat, in ms; <code class="docutils literal notranslate"><span class="pre">T1</span></code> when not given.</p></li>
+<li><p><strong>inv_efficiency</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=1.0</em>) – Fraction of a perfect inversion.</p></li>
+<li><p><strong>fat_inv_efficiency</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=None</em>) – Inversion efficiency of fat; <code class="docutils literal notranslate"><span class="pre">inv_efficiency</span></code> when not given.</p></li>
 </ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – At a call with <code class="docutils literal notranslate"><span class="pre">TI</span></code> and no <code class="docutils literal notranslate"><span class="pre">T1</span></code>, or without <code class="docutils literal notranslate"><span class="pre">TI</span></code> and any of
+    <code class="docutils literal notranslate"><span class="pre">T1</span></code>, <code class="docutils literal notranslate"><span class="pre">fat_T1</span></code>, <code class="docutils literal notranslate"><span class="pre">inv_efficiency</span></code>, <code class="docutils literal notranslate"><span class="pre">fat_inv_efficiency</span></code>.</p>
 </dd>
 </dl>
 <div class="admonition-references admonition">
@@ -553,14 +565,25 @@ characterization of the liver fat 1H MR spectrum”, NMR in Biomedicine
 </aside>
 </div>
 <p class="rubric">Examples</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MultiGradientEchoSimulator</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MultiGradientEchoSimulator</span>
 
 <span class="n">sequence</span> <span class="o">=</span> <span class="n">MultiGradientEchoSimulator</span><span class="p">(</span><span class="n">TE</span><span class="o">=</span><span class="p">(</span><span class="mf">1.2</span><span class="p">,</span> <span class="mf">2.4</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">,</span> <span class="mf">4.8</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">,</span> <span class="mf">7.2</span><span class="p">))</span>
 <span class="n">signal</span> <span class="o">=</span> <span class="n">sequence</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">fat_fraction</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">),</span> <span class="n">T2star</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span> <span class="n">B0</span><span class="o">=</span><span class="mf">15.0</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">signal</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+
+<span class="n">TI</span><span class="p">,</span> <span class="n">TE</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">200.0</span><span class="p">,</span> <span class="mf">800.0</span><span class="p">,</span> <span class="mf">2000.0</span><span class="p">]),</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mf">1.2</span><span class="p">,</span> <span class="mf">2.4</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">]),</span>
+    <span class="n">indexing</span><span class="o">=</span><span class="s2">"ij"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">recovered</span> <span class="o">=</span> <span class="n">MultiGradientEchoSimulator</span><span class="p">(</span><span class="n">TI</span><span class="o">=</span><span class="n">TI</span><span class="o">.</span><span class="n">flatten</span><span class="p">(),</span> <span class="n">TE</span><span class="o">=</span><span class="n">TE</span><span class="o">.</span><span class="n">flatten</span><span class="p">())</span>
+<span class="n">signal</span> <span class="o">=</span> <span class="n">recovered</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="mf">900.0</span><span class="p">,</span> <span class="n">fat_T1</span><span class="o">=</span><span class="mf">300.0</span><span class="p">,</span> <span class="n">fat_fraction</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">signal</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>torch.Size([2, 6])
+torch.Size([12])
 </pre></div>
 </div>
 <p class="rubric">Methods</p>
@@ -617,7 +640,9 @@ characterization of the liver fat 1H MR spectrum”, NMR in Biomedicine
 <dl class="py property">
 <dt class="sig sig-object py" id="blochsim.simulators.MultiGradientEchoSimulator.accepts">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">accepts</span></span><a class="headerlink" href="#blochsim.simulators.MultiGradientEchoSimulator.accepts" title="Link to this definition">#</a></dt>
-<dd><p>Names of every property a call may give, the declared ones and all tissue fields.</p>
+<dd><p>Names of every tissue property a call may give.</p>
+<p>A model that plays events takes every tissue field, since the engine
+carries the physics of each; a closed form takes only those it declares.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -740,7 +765,7 @@ sequence stacks one before the samples.</p></li>
 <code class="docutils literal notranslate"><span class="pre">(*voxel_shape,</span> <span class="pre">[parameters,]</span> <span class="pre">samples)</span></code> for the Jacobian.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">diff</span></code> names something the model does not expose, or
@@ -791,14 +816,14 @@ dtype of <code class="docutils literal notranslate"><span class="pre">reference<
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>value</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – One value, or one value per entry of <code class="docutils literal notranslate"><span class="pre">reference</span></code>.</p></li>
-<li><p><strong>reference</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – The per-event values the result is matched to.</p></li>
+<li><p><strong>reference</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – The per-event values the result is matched to.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">value</span></code> with the shape and dtype of <code class="docutils literal notranslate"><span class="pre">reference</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">value</span></code> has more than one entry and its shape differs from
@@ -842,7 +867,7 @@ the repetition time exceeds it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>played_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – Span covered by the layout, in seconds.</p></li>
+<li><p><strong>played_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Span covered by the layout, in seconds.</p></li>
 <li><p><strong>**protocol</strong> – The arguments of <a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator.layout" title="blochsim.Simulator.layout"><code class="xref py py-meth docutils literal notranslate"><span class="pre">layout()</span></code></a>.</p></li>
 </ul>
 </dd>
@@ -850,7 +875,7 @@ the repetition time exceeds it.</p>
 <dd class="field-even"><p>Repetition time, in seconds.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -865,7 +890,7 @@ the repetition time exceeds it.</p>
 <dt class="sig sig-object py" id="blochsim.simulators.MultiGradientEchoSimulator.simulate">
 <span class="sig-name descname"><span class="pre">simulate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#blochsim.simulators.MultiGradientEchoSimulator.simulate" title="Link to this definition">#</a></dt>
 <dd><p>Return the recorded signal.</p>
-<p>Differentiating a cost of the result with <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.Tensor.backward.html#torch.Tensor.backward" title="(in PyTorch v2.15)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.backward()</span></code></a>
+<p>Differentiating a cost of the result with <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.Tensor.backward.html#torch.Tensor.backward" title="(in PyTorch v2.16)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.backward()</span></code></a>
 gives gradients with respect to sequence arguments by the adjoint.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -877,7 +902,7 @@ the voxel shape; values override those in <code class="docutils literal notransl
 maps. Returned in the caller’s array library.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -894,7 +919,7 @@ returned unchanged.</p>
 <dd class="field-odd"><p><strong>**values</strong> – Protocol values, numbers or arrays.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The same names, each number or array a <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a>.</p>
+<dd class="field-even"><p>The same names, each number or array a <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>
@@ -914,7 +939,7 @@ returned unchanged.</p>
 <dd><p>Return a copy with its protocol and fixed properties on <code class="docutils literal notranslate"><span class="pre">device</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>device</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.15)"><em>torch.device</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Target device.</p>
+<dd class="field-odd"><p><strong>device</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.16)"><em>torch.device</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Target device.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>The copy; <code class="docutils literal notranslate"><span class="pre">self</span></code> is unchanged.</p>
@@ -928,7 +953,9 @@ returned unchanged.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="blochsim.simulators.MultiGradientEchoSimulator.variables">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">variables</span></span><a class="headerlink" href="#blochsim.simulators.MultiGradientEchoSimulator.variables" title="Link to this definition">#</a></dt>
-<dd><p>Names of the <a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator.layout" title="blochsim.Simulator.layout"><code class="xref py py-meth docutils literal notranslate"><span class="pre">layout()</span></code></a> parameters, the protocol a call takes.</p>
+<dd><p>Names of the protocol parameters a call takes.</p>
+<p>Read from <a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator.layout" title="blochsim.Simulator.layout"><code class="xref py py-meth docutils literal notranslate"><span class="pre">layout()</span></code></a>, or from the closed form’s
+signature for a model that plays no events.</p>
 </dd></dl>
 
 <dl class="py method">

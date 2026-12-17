@@ -545,18 +545,15 @@ Jacobian. See <a class="reference internal" href="../explanations/signal-model.h
 <td><p>Hybrid-state free precession (HSFP) of a balanced train, in closed form.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.MultiGradientEchoSimulator.html#blochsim.simulators.MultiGradientEchoSimulator" title="blochsim.simulators.MultiGradientEchoSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MultiGradientEchoSimulator</span></code></a></p></td>
-<td><p>Multi-gradient-echo signal of water and fat, in closed form.</p></td>
+<td><p>Multi-gradient-echo signal of water and fat, optionally inversion-recovered, in closed form.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.IRMultiGradientEchoSimulator.html#blochsim.simulators.IRMultiGradientEchoSimulator" title="blochsim.simulators.IRMultiGradientEchoSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IRMultiGradientEchoSimulator</span></code></a></p></td>
-<td><p>Inversion-recovery multi-gradient-echo signal of water and fat, in closed form.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.DiffusionSimulator.html#blochsim.simulators.DiffusionSimulator" title="blochsim.simulators.DiffusionSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DiffusionSimulator</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.DiffusionSimulator.html#blochsim.simulators.DiffusionSimulator" title="blochsim.simulators.DiffusionSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DiffusionSimulator</span></code></a></p></td>
 <td><p>Diffusion-weighted signal attenuation by Gaussian diffusion, in closed form.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.LorentzianSimulator.html#blochsim.simulators.LorentzianSimulator" title="blochsim.simulators.LorentzianSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LorentzianSimulator</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.LorentzianSimulator.html#blochsim.simulators.LorentzianSimulator" title="blochsim.simulators.LorentzianSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LorentzianSimulator</span></code></a></p></td>
 <td><p>Z-spectrum (CEST) as equilibrium minus one Lorentzian line per pool.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.ASLSimulator.html#blochsim.simulators.ASLSimulator" title="blochsim.simulators.ASLSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ASLSimulator</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.ASLSimulator.html#blochsim.simulators.ASLSimulator" title="blochsim.simulators.ASLSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ASLSimulator</span></code></a></p></td>
 <td><p>Arterial spin labelling (ASL) control-label difference signal, in closed form.</p></td>
 </tr>
 </tbody>
@@ -583,24 +580,21 @@ Jacobian. See <a class="reference internal" href="../explanations/signal-model.h
 <td><p>Stimulated-echo sequence: three pulses, sampled at the spin echo and the stimulated echo.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.MPRAGESimulator.html#blochsim.simulators.MPRAGESimulator" title="blochsim.simulators.MPRAGESimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MPRAGESimulator</span></code></a></p></td>
-<td><p>MPRAGE: an inversion followed by a spoiled gradient-echo train.</p></td>
+<td><p>MPRAGE and MPnRAGE: an inversion followed by a spoiled gradient-echo train.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.MPnRAGESimulator.html#blochsim.simulators.MPnRAGESimulator" title="blochsim.simulators.MPnRAGESimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MPnRAGESimulator</span></code></a></p></td>
-<td><p>MPnRAGE: an inversion and a spoiled gradient-echo train, every shot read.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator" title="blochsim.simulators.MRFSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MRFSimulator</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator" title="blochsim.simulators.MRFSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MRFSimulator</span></code></a></p></td>
 <td><p>MR fingerprinting with an unbalanced SSFP (FISP) train.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.FLASHSimulator.html#blochsim.simulators.FLASHSimulator" title="blochsim.simulators.FLASHSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FLASHSimulator</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.FLASHSimulator.html#blochsim.simulators.FLASHSimulator" title="blochsim.simulators.FLASHSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FLASHSimulator</span></code></a></p></td>
 <td><p>Spoiled gradient-echo (FLASH, SPGR) train from equilibrium, optionally inverted first.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.TrueFISPSimulator.html#blochsim.simulators.TrueFISPSimulator" title="blochsim.simulators.TrueFISPSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TrueFISPSimulator</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.TrueFISPSimulator.html#blochsim.simulators.TrueFISPSimulator" title="blochsim.simulators.TrueFISPSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TrueFISPSimulator</span></code></a></p></td>
 <td><p>Balanced SSFP (TrueFISP, FIESTA) train from equilibrium, optionally inverted first.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.fmSSFPSimulator.html#blochsim.simulators.fmSSFPSimulator" title="blochsim.simulators.fmSSFPSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fmSSFPSimulator</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.fmSSFPSimulator.html#blochsim.simulators.fmSSFPSimulator" title="blochsim.simulators.fmSSFPSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fmSSFPSimulator</span></code></a></p></td>
 <td><p>Frequency-modulated balanced SSFP (fmSSFP) train.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.CESTSimulator.html#blochsim.simulators.CESTSimulator" title="blochsim.simulators.CESTSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CESTSimulator</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.CESTSimulator.html#blochsim.simulators.CESTSimulator" title="blochsim.simulators.CESTSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CESTSimulator</span></code></a></p></td>
 <td><p>Chemical exchange saturation transfer (CEST) Z-spectrum by Bloch-McConnell simulation.</p></td>
 </tr>
 </tbody>

@@ -418,11 +418,11 @@
                 <article class="bd-article">
                   
   <h1>Source code for blochsim.simulators.gradient_echo</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Multi-gradient-echo water and fat, in closed form."""</span>
+<span></span><span class="sd">"""Multi-gradient-echo water and fat, optionally inversion-recovered, in closed form."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"IRMultiGradientEchoSimulator"</span><span class="p">,</span> <span class="s2">"MultiGradientEchoSimulator"</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"MultiGradientEchoSimulator"</span><span class="p">]</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
@@ -535,19 +535,24 @@
 <div class="viewcode-block" id="MultiGradientEchoSimulator">
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.MultiGradientEchoSimulator.html#blochsim.simulators.MultiGradientEchoSimulator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">MultiGradientEchoSimulator</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Multi-gradient-echo signal of water and fat, in closed form.</span>
+<span class="w">    </span><span class="sd">"""Multi-gradient-echo signal of water and fat, optionally inversion-recovered, in closed form.</span>
 
 <span class="sd">    Fat is a multi-peak spectrum [1]_ at fixed chemical shifts, so per voxel only</span>
 <span class="sd">    the fat amount, the transverse decay and the off-resonance remain to be</span>
 <span class="sd">    fitted. Water is ``1 - fat_fraction`` of a complex scale and fat</span>
 <span class="sd">    ``fat_fraction`` of it, rotated by ``fat_phase``. Omitting ``T2star`` means no</span>
-<span class="sd">    decay; omitting ``fat_T2star`` gives fat the water ``T2star``. The signal is</span>
-<span class="sd">    complex, one sample per echo time.</span>
+<span class="sd">    decay; omitting ``fat_T2star`` gives fat the water ``T2star``. With ``TI``,</span>
+<span class="sd">    water and fat each first recover as ``1 - (1 + inv_efficiency) exp(-TI / T1)``;</span>
+<span class="sd">    ``TI`` and ``TE`` then give one contrast per entry, so echo trains after</span>
+<span class="sd">    several inversion times are their flattened grid. The signal is complex, one</span>
+<span class="sd">    sample per contrast.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    TE : float or array-like</span>
 <span class="sd">        Echo times, in ms.</span>
+<span class="sd">    TI : float or array-like, default=None</span>
+<span class="sd">        Inversion times, in ms; ``None`` plays no inversion, unlike ``0``.</span>
 <span class="sd">    field_strength : float or array-like, default=3.0</span>
 <span class="sd">        Main field, in T; sets the fat peak frequencies.</span>
 <span class="sd">    fat_spectrum : str, default="hamilton2011"</span>
@@ -567,6 +572,20 @@
 <span class="sd">        Fat as a fraction of the signal at zero echo time.</span>
 <span class="sd">    fat_phase : float or array-like, default=0.0</span>
 <span class="sd">        Phase of fat relative to water, in degrees.</span>
+<span class="sd">    T1 : float or array-like</span>
+<span class="sd">        Longitudinal relaxation time of water, in ms; required with ``TI`` only.</span>
+<span class="sd">    fat_T1 : float or array-like, default=None</span>
+<span class="sd">        Longitudinal relaxation time of fat, in ms; ``T1`` when not given.</span>
+<span class="sd">    inv_efficiency : float or array-like, default=1.0</span>
+<span class="sd">        Fraction of a perfect inversion.</span>
+<span class="sd">    fat_inv_efficiency : float or array-like, default=None</span>
+<span class="sd">        Inversion efficiency of fat; ``inv_efficiency`` when not given.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        At a call with ``TI`` and no ``T1``, or without ``TI`` and any of</span>
+<span class="sd">        ``T1``, ``fat_T1``, ``inv_efficiency``, ``fat_inv_efficiency``.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
@@ -578,103 +597,20 @@
 <span class="sd">    --------</span>
 <span class="sd">    .. exec::</span>
 
+<span class="sd">        import torch</span>
 <span class="sd">        from blochsim.simulators import MultiGradientEchoSimulator</span>
 
 <span class="sd">        sequence = MultiGradientEchoSimulator(TE=(1.2, 2.4, 3.6, 4.8, 6.0, 7.2))</span>
 <span class="sd">        signal = sequence.simulate(fat_fraction=(0.0, 0.2), T2star=30.0, B0=15.0)</span>
 <span class="sd">        print(signal.shape)</span>
 
-<span class="sd">    """</span>
-
-    <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">"T2star"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="s2">"M0"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="s2">"B0"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="s2">"fat_fraction"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="s2">"fat_phase"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="s2">"fat_T2star"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="p">}</span>
-
-<div class="viewcode-block" id="MultiGradientEchoSimulator.evaluate">
-<a class="viewcode-back" href="../../../generated/blochsim.simulators.MultiGradientEchoSimulator.html#blochsim.simulators.MultiGradientEchoSimulator.evaluate">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the closed-form signal."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_signal</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">tensors</span><span class="p">(</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">played</span><span class="p">(</span><span class="o">**</span><span class="n">sequence</span><span class="p">)))</span></div>
-
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_signal</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
-        <span class="o">*</span><span class="p">,</span>
-        <span class="n">TE</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
-        <span class="n">field_strength</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">=</span> <span class="mf">3.0</span><span class="p">,</span>
-        <span class="n">fat_spectrum</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"hamilton2011"</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the transverse magnetization at each echo time."""</span>
-        <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">TE</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">_water_and_fat</span><span class="p">(</span><span class="n">held</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">TE</span><span class="p">,</span> <span class="n">field_strength</span><span class="p">,</span> <span class="n">fat_spectrum</span><span class="p">)</span></div>
-
-
-
-<div class="viewcode-block" id="IRMultiGradientEchoSimulator">
-<a class="viewcode-back" href="../../../generated/blochsim.simulators.IRMultiGradientEchoSimulator.html#blochsim.simulators.IRMultiGradientEchoSimulator">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">IRMultiGradientEchoSimulator</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Inversion-recovery multi-gradient-echo signal of water and fat, in closed form.</span>
-
-<span class="sd">    Water and fat each recover as ``1 - (1 + inv_efficiency) exp(-TI / T1)``, and</span>
-<span class="sd">    each echo train then dephases and decays as in</span>
-<span class="sd">    :class:`MultiGradientEchoSimulator`. ``TI`` and ``TE`` give one contrast per</span>
-<span class="sd">    entry, so an echo train after each of several inversion times is their</span>
-<span class="sd">    flattened grid. The signal is complex.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    TI : float or array-like</span>
-<span class="sd">        Inversion times, in ms.</span>
-<span class="sd">    TE : float or array-like</span>
-<span class="sd">        Echo times, in ms.</span>
-<span class="sd">    field_strength : float or array-like, default=3.0</span>
-<span class="sd">        Main field, in T; sets the fat peak frequencies.</span>
-<span class="sd">    fat_spectrum : str, default="hamilton2011"</span>
-<span class="sd">        Fat spectrum, a key of ``FAT_SPECTRA``.</span>
-
-<span class="sd">    Other Parameters</span>
-<span class="sd">    ----------------</span>
-<span class="sd">    T1 : float or array-like</span>
-<span class="sd">        Longitudinal relaxation time of water, in ms.</span>
-<span class="sd">    fat_T1 : float or array-like, default=None</span>
-<span class="sd">        Longitudinal relaxation time of fat, in ms; ``T1`` when not given.</span>
-<span class="sd">    T2star : float or array-like, default=None</span>
-<span class="sd">        Transverse relaxation time of water, in ms; no decay when not given.</span>
-<span class="sd">    fat_T2star : float or array-like, default=None</span>
-<span class="sd">        Transverse relaxation time of fat, in ms; ``T2star`` when not given.</span>
-<span class="sd">    M0 : float or array-like, default=1.0</span>
-<span class="sd">        Complex scale of water plus fat.</span>
-<span class="sd">    B0 : float or array-like, default=0.0</span>
-<span class="sd">        Off-resonance, in Hz.</span>
-<span class="sd">    inv_efficiency : float or array-like, default=1.0</span>
-<span class="sd">        Fraction of a perfect inversion.</span>
-<span class="sd">    fat_inv_efficiency : float or array-like, default=None</span>
-<span class="sd">        Inversion efficiency of fat; ``inv_efficiency`` when not given.</span>
-<span class="sd">    fat_fraction : float or array-like, default=0.0</span>
-<span class="sd">        Fat as a fraction of the signal.</span>
-<span class="sd">    fat_phase : float or array-like, default=0.0</span>
-<span class="sd">        Phase of fat relative to water, in degrees.</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    .. exec::</span>
-
-<span class="sd">        import torch</span>
-<span class="sd">        from blochsim.simulators import IRMultiGradientEchoSimulator</span>
-
 <span class="sd">        TI, TE = torch.meshgrid(</span>
 <span class="sd">            torch.tensor([20.0, 200.0, 800.0, 2000.0]),</span>
 <span class="sd">            torch.tensor([1.2, 2.4, 3.6]),</span>
 <span class="sd">            indexing="ij",</span>
 <span class="sd">        )</span>
-<span class="sd">        sequence = IRMultiGradientEchoSimulator(TI=TI.flatten(), TE=TE.flatten())</span>
-<span class="sd">        signal = sequence.simulate(T1=900.0, fat_T1=300.0, fat_fraction=0.2)</span>
+<span class="sd">        recovered = MultiGradientEchoSimulator(TI=TI.flatten(), TE=TE.flatten())</span>
+<span class="sd">        signal = recovered.simulate(T1=900.0, fat_T1=300.0, fat_fraction=0.2)</span>
 <span class="sd">        print(signal.shape)</span>
 
 <span class="sd">    """</span>
@@ -692,8 +628,8 @@
         <span class="s2">"fat_inv_efficiency"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">}</span>
 
-<div class="viewcode-block" id="IRMultiGradientEchoSimulator.evaluate">
-<a class="viewcode-back" href="../../../generated/blochsim.simulators.IRMultiGradientEchoSimulator.html#blochsim.simulators.IRMultiGradientEchoSimulator.evaluate">[docs]</a>
+<div class="viewcode-block" id="MultiGradientEchoSimulator.evaluate">
+<a class="viewcode-back" href="../../../generated/blochsim.simulators.MultiGradientEchoSimulator.html#blochsim.simulators.MultiGradientEchoSimulator.evaluate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the closed-form signal."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_signal</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">tensors</span><span class="p">(</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">played</span><span class="p">(</span><span class="o">**</span><span class="n">sequence</span><span class="p">)))</span></div>
@@ -703,12 +639,22 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
         <span class="o">*</span><span class="p">,</span>
-        <span class="n">TI</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
         <span class="n">TE</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
+        <span class="n">TI</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">field_strength</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">=</span> <span class="mf">3.0</span><span class="p">,</span>
         <span class="n">fat_spectrum</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"hamilton2011"</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the transverse magnetization at each inversion and echo time."""</span>
+<span class="w">        </span><span class="sd">"""Return the transverse magnetization at each echo, or inversion and echo, time."""</span>
+        <span class="k">if</span> <span class="n">TI</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">recovery</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">properties</span><span class="p">)</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">_RECOVERY</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">recovery</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">recovery</span><span class="si">}</span><span class="s2"> take effect only with an inversion time TI"</span>
+                <span class="p">)</span>
+            <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">TE</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">_water_and_fat</span><span class="p">(</span><span class="n">held</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">TE</span><span class="p">,</span> <span class="n">field_strength</span><span class="p">,</span> <span class="n">fat_spectrum</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"T1"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">properties</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"an inversion time TI needs the tissue's T1"</span><span class="p">)</span>
         <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">TI</span><span class="p">,</span> <span class="n">TE</span><span class="p">)</span>
         <span class="n">inversion_s</span> <span class="o">=</span> <span class="n">TI</span> <span class="o">*</span> <span class="mf">1e-3</span>
         <span class="n">water_rate</span> <span class="o">=</span> <span class="mf">1e3</span> <span class="o">/</span> <span class="n">held</span><span class="p">[</span><span class="s2">"T1"</span><span class="p">]</span>
@@ -719,6 +665,10 @@
         <span class="n">fat</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">fat_efficiency</span><span class="p">)</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">fat_rate</span> <span class="o">*</span> <span class="n">inversion_s</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">_water_and_fat</span><span class="p">(</span><span class="n">held</span><span class="p">,</span> <span class="n">water</span><span class="p">,</span> <span class="n">fat</span><span class="p">,</span> <span class="n">TE</span><span class="p">,</span> <span class="n">field_strength</span><span class="p">,</span> <span class="n">fat_spectrum</span><span class="p">)</span></div>
 
+
+
+<span class="c1">#: Tissue properties only an inversion gives a meaning to.</span>
+<span class="n">_RECOVERY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"T1"</span><span class="p">,</span> <span class="s2">"fat_T1"</span><span class="p">,</span> <span class="s2">"inv_efficiency"</span><span class="p">,</span> <span class="s2">"fat_inv_efficiency"</span><span class="p">)</span>
 </pre></div>
 
                 </article>

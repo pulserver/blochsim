@@ -502,7 +502,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="blochsim.optim.SequenceDesign">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.optim.</span></span><span class="sig-name descname"><span class="pre">SequenceDesign</span></span><a class="reference internal" href="../_modules/blochsim/optim/_design.html#SequenceDesign"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.optim.SequenceDesign" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module" title="(in PyTorch v2.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></a></p>
+<dd><p>Bases: <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module" title="(in PyTorch v2.16)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></a></p>
 <p>A cost, the parameters it is minimized over, and their limits.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -562,7 +562,7 @@ belongs in <a class="reference internal" href="blochsim.optim.Bounded.html#bloch
 <dd class="field-odd"><p>The cost, one number, attached to the autograd graph.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the cost does not return one number.</p>
@@ -581,7 +581,7 @@ belongs in <a class="reference internal" href="blochsim.optim.Bounded.html#bloch
 <li><p><strong>learning_rate</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.05</em>) – Adam step size on the unconstrained variables, used when
 <code class="docutils literal notranslate"><span class="pre">optimizer_factory</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>. Above 0.</p></li>
 <li><p><strong>optimizer_factory</strong> (<em>callable</em><em>, </em><em>default=None</em>) – Maps the list of unconstrained variables to a
-<a class="reference external" href="https://docs.pytorch.org/docs/stable/optim.html#torch.optim.Optimizer" title="(in PyTorch v2.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.optim.Optimizer</span></code></a>. <code class="docutils literal notranslate"><span class="pre">None</span></code> is Adam.</p></li>
+<a class="reference external" href="https://docs.pytorch.org/docs/stable/optim.html#torch.optim.Optimizer" title="(in PyTorch v2.16)"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.optim.Optimizer</span></code></a>. <code class="docutils literal notranslate"><span class="pre">None</span></code> is Adam.</p></li>
 <li><p><strong>callback</strong> (<em>callable</em><em>, </em><em>default=None</em>) – Called after each update as <code class="docutils literal notranslate"><span class="pre">callback(step,</span> <span class="pre">parameters,</span> <span class="pre">loss)</span></code>
 with detached values; returning <code class="docutils literal notranslate"><span class="pre">True</span></code> stops early.</p></li>
 </ul>

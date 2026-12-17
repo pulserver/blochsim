@@ -590,7 +590,7 @@ phase-encode line in three per echo, shifted from echo to echo, plus six
 central lines. blochsim supplies the dictionary, the basis and the model
 operator; the masked FFT is bartorch’s, the conjugate-gradient solve of the
 subspace route is written in the figure’s code, and the nonlinear route is
-bartorch’s <code class="docutils literal notranslate"><span class="pre">nlop.IRGNM</span></code>. Errors are the mean relative T2 error inside the phantom.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+bartorch’s <code class="docutils literal notranslate"><span class="pre">nlop.irgnm</span></code>. Errors are the mean relative T2 error inside the phantom.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <section id="forward-operator">
@@ -622,7 +622,7 @@ basis.</p>
 damped least-squares problem for the step. With an encoding, the step is
 solved by an iterative solver from products alone: one encoding application
 and one <code class="docutils literal notranslate"><span class="pre">A_jvp</span></code> forward, one adjoint encoding and one <code class="docutils literal notranslate"><span class="pre">A_vjp</span></code> back. These are
-the three products bartorch’s <code class="docutils literal notranslate"><span class="pre">nlop.ModelOperator</span></code> hands to BART, so the loop
+the three products bartorch’s <code class="docutils literal notranslate"><span class="pre">nlop.SignalModel</span></code> hands to BART, so the loop
 is BART’s iteratively regularized Gauss-Newton method. Composing through
 <code class="docutils literal notranslate"><span class="pre">physics()</span></code> instead lets deepinv differentiate the whole chain by autograd,
 which gives up these analytic products.</p>

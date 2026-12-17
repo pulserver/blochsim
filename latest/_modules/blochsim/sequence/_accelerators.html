@@ -1305,7 +1305,7 @@
         <span class="n">tissue</span> <span class="o">=</span> <span class="n">_across_the_table</span><span class="p">(</span><span class="n">tissue</span><span class="p">,</span> <span class="n">locations</span><span class="p">)</span>
     <span class="k">elif</span> <span class="n">shapes</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">slice_profile</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">asked</span> <span class="o">=</span> <span class="n">_reaching</span><span class="p">(</span><span class="n">asked</span><span class="p">,</span> <span class="n">packed</span><span class="o">.</span><span class="n">flip</span><span class="p">)</span>
+            <span class="n">asked</span> <span class="o">=</span> <span class="n">_reaching</span><span class="p">(</span><span class="n">asked</span><span class="p">,</span> <span class="n">packed</span><span class="o">.</span><span class="n">flip</span><span class="p">,</span> <span class="n">tissue</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
         <span class="n">table</span> <span class="o">=</span> <span class="n">SliceTables</span><span class="p">(</span>
             <span class="n">tables</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span>
                 <span class="n">_tabulated</span><span class="p">(</span>
@@ -1385,20 +1385,22 @@
 <span class="c1"># %% private module subroutines</span>
 
 
-<span class="c1">#: How far past the largest nominal flip a table sized to the sequence</span>
-<span class="c1">#: reaches, for the transmit field to scale it by.</span>
+<span class="c1">#: How far past the largest effective flip a table sized to the sequence</span>
+<span class="c1">#: reaches.</span>
 <span class="n">_TRANSMIT_HEADROOM</span> <span class="o">=</span> <span class="mf">1.5</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_reaching</span><span class="p">(</span><span class="n">asked</span><span class="p">:</span> <span class="n">ExactSliceProfile</span><span class="p">,</span> <span class="n">flip</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ExactSliceProfile</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The table request, widened to the flips this sequence drives.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_reaching</span><span class="p">(</span>
+    <span class="n">asked</span><span class="p">:</span> <span class="n">ExactSliceProfile</span><span class="p">,</span> <span class="n">flip</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">transmit</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ExactSliceProfile</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The table request, widened to the effective flips this sequence drives.</span>
 
 <span class="sd">    A pulse that saturates the semisolid pool is driven to many turns, past the</span>
 <span class="sd">    single turn a table covers unless asked for more. The grid is extended by</span>
-<span class="sd">    whole turns at the spacing it already has, with room for the transmit field</span>
-<span class="sd">    to scale the largest flip by :data:`_TRANSMIT_HEADROOM`.</span>
+<span class="sd">    whole turns at the spacing it already has, to the largest nominal flip</span>
+<span class="sd">    scaled by the largest transmit field and by :data:`_TRANSMIT_HEADROOM`.</span>
 <span class="sd">    """</span>
-    <span class="n">largest</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">flip</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">max</span><span class="p">())</span> <span class="k">if</span> <span class="n">flip</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="k">else</span> <span class="mf">0.0</span>
+    <span class="n">largest</span> <span class="o">=</span> <span class="n">_largest</span><span class="p">(</span><span class="n">flip</span><span class="p">)</span> <span class="o">*</span> <span class="n">_largest</span><span class="p">(</span><span class="n">transmit</span><span class="p">,</span> <span class="n">empty</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">largest</span> <span class="o">&lt;=</span> <span class="n">asked</span><span class="o">.</span><span class="n">theta_max</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">asked</span>
     <span class="n">turns</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">_TRANSMIT_HEADROOM</span> <span class="o">*</span> <span class="n">largest</span> <span class="o">/</span> <span class="n">asked</span><span class="o">.</span><span class="n">theta_max</span><span class="p">)</span>
@@ -3124,29 +3126,29 @@
     <span class="k">return</span> <span class="n">profile</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_within_the_table</span><span class="p">(</span><span class="n">profile</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">flip</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_within_the_table</span><span class="p">(</span><span class="n">profile</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">flip</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">transmit</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Refuse a pulse the table does not reach.</span>
 
 <span class="sd">    A flip past the grid saturates at the last knot, which is the right</span>
 <span class="sd">    numerical behaviour -- a cubic run off its end leaves the unit circle --</span>
 <span class="sd">    but a silently saturated pulse is a wrong simulation that still returns</span>
-<span class="sd">    numbers. The nominal flip is checked because that is where the mistake</span>
-<span class="sd">    usually is: a sequence and a table built for different rasters give flips</span>
-<span class="sd">    that differ by the ratio and nothing says so.</span>
-
-<span class="sd">    Transmit scaling on top of the nominal flip is not checked, since reading</span>
-<span class="sd">    its largest value means a reduction over every voxel.</span>
+<span class="sd">    numbers. The effective flip, the nominal one scaled by the largest</span>
+<span class="sd">    transmit field of any voxel, is what the kernels read the table at.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">        ValueError: if any pulse asks for more than the table holds.</span>
 <span class="sd">    """</span>
-    <span class="n">largest</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">flip</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">max</span><span class="p">())</span> <span class="k">if</span> <span class="n">flip</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="k">else</span> <span class="mf">0.0</span>
+    <span class="n">largest</span> <span class="o">=</span> <span class="n">_largest</span><span class="p">(</span><span class="n">flip</span><span class="p">)</span> <span class="o">*</span> <span class="n">_largest</span><span class="p">(</span><span class="n">transmit</span><span class="p">,</span> <span class="n">empty</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">largest</span> <span class="o">&gt;</span> <span class="n">profile</span><span class="o">.</span><span class="n">theta_max</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"the sequence drives a pulse to </span><span class="si">{</span><span class="n">largest</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> rad, past the "</span>
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">profile</span><span class="o">.</span><span class="n">theta_max</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> rad the transition table covers"</span>
         <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_largest</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">empty</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">max</span><span class="p">())</span> <span class="k">if</span> <span class="n">value</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="k">else</span> <span class="n">empty</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_unprofiled</span><span class="p">(</span><span class="n">profile</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">active</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -3753,7 +3755,7 @@
     <span class="k">if</span> <span class="n">lineshape</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">exchanging</span><span class="p">:</span>
         <span class="n">real_axis</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">profile</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">_within_the_table</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+        <span class="n">_within_the_table</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">tissue</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
     <span class="n">choice</span> <span class="o">=</span> <span class="n">_choose</span><span class="p">(</span>
         <span class="s2">"forward"</span><span class="p">,</span>
         <span class="n">tissue</span><span class="p">,</span>
@@ -4045,7 +4047,7 @@
     <span class="k">if</span> <span class="n">lineshape</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">exchanging</span><span class="p">:</span>
         <span class="n">real_axis</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">profile</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">_within_the_table</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+        <span class="n">_within_the_table</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">tissue</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
     <span class="c1"># A chunk of a first-order adjoint is a first-order adjoint, and holding</span>
     <span class="c1"># half the trajectory makes its chunks wider for one budget.</span>
     <span class="n">first_order</span> <span class="o">=</span> <span class="n">real_axis</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="p">(</span>
@@ -4277,7 +4279,7 @@
     <span class="k">if</span> <span class="n">lineshape</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">exchanging</span><span class="p">:</span>
         <span class="n">real_axis</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">profile</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">_within_the_table</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+        <span class="n">_within_the_table</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">tissue</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
     <span class="n">choice</span> <span class="o">=</span> <span class="n">_choose</span><span class="p">(</span>
         <span class="s2">"adjoint"</span><span class="p">,</span>
         <span class="n">tissue</span><span class="p">,</span>
@@ -4506,7 +4508,7 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
     <span class="n">profile</span> <span class="o">=</span> <span class="n">_tables</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="n">dynamic</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">profile</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">_within_the_table</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+        <span class="n">_within_the_table</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">tissue</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
     <span class="k">if</span> <span class="n">real_axis</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="c1"># b1_phase, b0 and RF phase are the directions that leave the subspace,</span>
         <span class="c1"># and the real kernels do not produce derivatives along them.</span>

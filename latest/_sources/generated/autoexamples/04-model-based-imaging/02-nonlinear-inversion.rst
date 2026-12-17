@@ -317,7 +317,7 @@ k-space. You declare two things:
 
 .. GENERATED FROM PYTHON SOURCE LINES 307-311
 
-:class:`bartorch.nlop.ModelOperator` carries it into BART as a nonlinear
+:class:`bartorch.nlop.SignalModel` carries it into BART as a nonlinear
 operator from ``(channels, y, x)`` maps to ``(echoes, y, x)`` images. The
 amplitude starts from the first gridded echo, which costs nothing and makes the
 first Gauss-Newton step well conditioned:
@@ -326,7 +326,7 @@ first Gauss-Newton step well conditioned:
 
 .. code-block:: Python
 
-    M = nlop.ModelOperator(operator, (SIZE, SIZE))
+    M = nlop.SignalModel(operator, (SIZE, SIZE))
     initial = M.initial(T2=100.0, amplitude=gridded[..., 0]).to(device)
 
 
@@ -342,18 +342,24 @@ Gauss-Newton solve
 ------------------
 
 The forward operator is the composition ``encoding @ M``. Each iteration of
-:class:`bartorch.nlop.IRGNM` linearizes it at the current maps, solves the
+:func:`bartorch.nlop.irgnm` linearizes it at the current maps, solves the
 linearized least-squares problem by conjugate gradients and steps, then halves
 the damping. blochsim provides the model and its derivative; the loop and the
 encoding are BART's.
 
-.. GENERATED FROM PYTHON SOURCE LINES 323-336
+.. GENERATED FROM PYTHON SOURCE LINES 323-342
 
 .. code-block:: Python
 
 
-    solver = nlop.IRGNM(iterations=STEPS, alpha=ALPHA, cg_maxiter=CG_ITERATIONS)
-    found = solver(kspace, encoding @ M, x0=initial)
+    found = nlop.irgnm(
+        kspace,
+        encoding @ M,
+        x0=initial,
+        iterations=STEPS,
+        alpha=ALPHA,
+        cg_maxiter=CG_ITERATIONS,
+    )
 
     modelled = M.split(found)["T2"]
 
@@ -366,7 +372,7 @@ encoding are BART's.
 
  .. code-block:: none
 
-    model-based            6.4s   T2 error  11.6 ms ( 9.4%)
+    model-based            3.7s   T2 error  11.6 ms ( 9.4%)
 
     tensor([[100.6485, 100.7202, 101.6285,  ..., 101.3273, 102.0833,  98.8517],
             [100.9671,  98.9119,  97.5817,  ..., 101.4050,  98.1353,  95.5978],
@@ -378,7 +384,7 @@ encoding are BART's.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 337-346
+.. GENERATED FROM PYTHON SOURCE LINES 343-352
 
 ``found`` holds the solved variables and ``M.split`` separates them into named
 maps. No fit follows.
@@ -390,7 +396,7 @@ Each conjugate-gradient step applies the Jacobian and its adjoint once. Each
 product is one application of the encoding operator and one of the model.
 Timing the four shows which part a faster reconstruction has to speed up.
 
-.. GENERATED FROM PYTHON SOURCE LINES 346-383
+.. GENERATED FROM PYTHON SOURCE LINES 352-389
 
 .. code-block:: Python
 
@@ -409,16 +415,16 @@ Timing the four shows which part a faster reconstruction has to speed up.
  .. code-block:: none
 
     per conjugate-gradient step, 3 channels solved for:
-      model    J  v      4.4 ms
-      model    J^H v     1.6 ms
-      encoding A         1.1 ms
-      encoding A^H       1.0 ms
+      model    J  v      2.8 ms
+      model    J^H v     1.1 ms
+      encoding A         0.9 ms
+      encoding A^H       0.8 ms
     the Jacobian this avoids holding: 1.7 MiB, against 0.6 MiB for a signal
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 384-392
+.. GENERATED FROM PYTHON SOURCE LINES 390-398
 
 The products do not build the Jacobian. Its blocks are voxels x channels x
 contrasts, where a signal is voxels x contrasts, so avoiding it saves the
@@ -429,7 +435,7 @@ Maps
 
 The T2 maps use a perceptually uniform colormap reserved for T2 [2]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 392-421
+.. GENERATED FROM PYTHON SOURCE LINES 398-427
 
 
 
@@ -443,7 +449,7 @@ The T2 maps use a perceptually uniform colormap reserved for T2 [2]_.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 422-456
+.. GENERATED FROM PYTHON SOURCE LINES 428-462
 
 Alternative signal model
 ------------------------
@@ -475,7 +481,7 @@ What this Application did, stated the way you would ask an agent for it:
    golden-angle radial spokes per echo. Reconstruct T2 two ways: gridding
    followed by a dictionary match, and a blochsim ModelOperator over the
    simulator with T2 bounded to 20-400 ms, wrapped as bartorch's
-   nlop.ModelOperator under linop.NUFFT and solved by nlop.IRGNM from a T2 of
+   nlop.SignalModel under linop.NUFFT and solved by nlop.irgnm from a T2 of
    100 ms.
    Report time and mean T2 error over the brain, the time of each Jacobian
    product, and the size of the Jacobian that the operator avoids storing.
@@ -483,7 +489,7 @@ What this Application did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 7.427 seconds)
+   **Total running time of the script:** (0 minutes 4.533 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_04-model-based-imaging_02-nonlinear-inversion.py:

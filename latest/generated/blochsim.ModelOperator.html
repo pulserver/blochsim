@@ -510,7 +510,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="blochsim.ModelOperator">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.</span></span><span class="sig-name descname"><span class="pre">ModelOperator</span></span><a class="reference internal" href="../_modules/blochsim/_operator.html#ModelOperator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.ModelOperator" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module" title="(in PyTorch v2.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></a></p>
+<dd><p>Bases: <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module" title="(in PyTorch v2.16)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></a></p>
 <p>A signal model over parameter maps, with its derivatives.</p>
 <p>Maps are stacked on the last axis: <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code> in,
 <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code> out, every leading axis a voxel axis. Only
@@ -529,7 +529,7 @@ default 1. Bounded parameters are scaled by their interval.</p></li>
 channels (real, imaginary).</p></li>
 <li><p><strong>subspace</strong> (<a class="reference internal" href="blochsim.Subspace.html#blochsim.Subspace" title="blochsim.Subspace"><em>Subspace</em></a><em>, </em><em>default=None</em>) – Basis the prediction is projected onto, to solve in the temporal
 basis rather than in the contrasts.</p></li>
-<li><p><strong>execution</strong> (<em>{&quot;auto&quot;</em><em>, </em><em>&quot;cpu&quot;}</em><em>, </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.15)"><em>torch.device</em></a><em> or </em><em>sequence</em><em> of </em><em>device</em><em>, </em><em>default=None</em>) – Where the per-voxel work runs. <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code>) splits large volumes over
+<li><p><strong>execution</strong> (<em>{&quot;auto&quot;</em><em>, </em><em>&quot;cpu&quot;}</em><em>, </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.16)"><em>torch.device</em></a><em> or </em><em>sequence</em><em> of </em><em>device</em><em>, </em><em>default=None</em>) – Where the per-voxel work runs. <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code>) splits large volumes over
 every CUDA device; the answer comes back where the maps are.</p></li>
 </ul>
 </dd>
@@ -603,7 +603,7 @@ constraint then holds exactly at every iterate.</p>
 <dd><p>Convert solved-for variables to properties in their own units.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>x</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>, the variables.</p>
+<dd class="field-odd"><p><strong>x</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>, the variables.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>One entry per unknown, inside its bound, plus complex
@@ -633,7 +633,7 @@ unknowns left out start mid-bound, <code class="docutils literal notranslate"><s
 <code class="docutils literal notranslate"><span class="pre">values</span></code>, the host when none is one.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If an unknown with no two-sided bound is left out, or a value is
@@ -650,7 +650,7 @@ unknowns left out start mid-bound, <code class="docutils literal notranslate"><s
 bound values are unchanged.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>keep</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – Index or boolean mask over the voxel axis.</p>
+<dd class="field-odd"><p><strong>keep</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Index or boolean mask over the voxel axis.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Copy over those voxels; <code class="docutils literal notranslate"><span class="pre">self</span></code> if no bound property is a map.</p>
@@ -667,13 +667,13 @@ bound values are unchanged.</p>
 <dd><p>Predict the contrasts of the maps.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>x</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>.</p>
+<dd class="field-odd"><p><strong>x</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>, complex.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -691,15 +691,15 @@ bound values are unchanged.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>x</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>, the point and the direction.</p></li>
-<li><p><strong>d</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>, the point and the direction.</p></li>
+<li><p><strong>x</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>, the point and the direction.</p></li>
+<li><p><strong>d</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>, the point and the direction.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>, complex.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -713,15 +713,15 @@ bound values are unchanged.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>x</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>, the point.</p></li>
-<li><p><strong>v</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>, the cotangent.</p></li>
+<li><p><strong>x</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>, the point.</p></li>
+<li><p><strong>v</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>, the cotangent.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>, real.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -734,13 +734,13 @@ bound values are unchanged.</p>
 encoding operator.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>x</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>.</p>
+<dd class="field-odd"><p><strong>x</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels,</span> <span class="pre">contrasts)</span></code>, complex.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -766,7 +766,7 @@ composes with an encoding operator.</p>
 <p class="rubric">Notes</p>
 <p>A deepinv <code class="docutils literal notranslate"><span class="pre">ComposedPhysics</span></code> differentiates the chain by autograd, not
 by the analytic products of this class; a Gauss-Newton solver such as
-bartorch’s <code class="docutils literal notranslate"><span class="pre">nlop.IRGNM</span></code> chains the analytic products.</p>
+bartorch’s <code class="docutils literal notranslate"><span class="pre">nlop.irgnm</span></code> chains the analytic products.</p>
 </dd></dl>
 
 </dd></dl>

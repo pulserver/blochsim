@@ -586,9 +586,9 @@ no separate complex amplitude.</p>
 <p>bartorch’s <code class="xref py py-func docutils literal notranslate"><span class="pre">mobafit()</span></code> fits it voxel by voxel by
 Levenberg-Marquardt. All voxels are updated in the same pass; each carries its
 own damping, accepts or rejects its own step, and stops when it converges.
-<code class="xref py py-class docutils literal notranslate"><span class="pre">bartorch.nlop.ModelOperator</span></code> carries the model on the voxel shape, and
+<code class="xref py py-class docutils literal notranslate"><span class="pre">bartorch.nlop.SignalModel</span></code> carries the model on the voxel shape, and
 the images go in with the echoes first:</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">model</span></a> <span class="o">=</span> <span class="n">nlop</span><span class="o">.</span><span class="n">ModelOperator</span><span class="p">(</span><a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><span class="n">operator</span></a><span class="p">,</span> <span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/size.html#torch.Size" title="torch.Size"><span class="n">measured</span><span class="o">.</span><span class="n">shape</span></a><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">,</span><span class="p">)</span><span class="p">)</span><span class="w">
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">model</span></a> <span class="o">=</span> <span class="n">nlop</span><span class="o">.</span><span class="n">SignalModel</span><span class="p">(</span><a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><span class="n">operator</span></a><span class="p">,</span> <span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/size.html#torch.Size" title="torch.Size"><span class="n">measured</span><span class="o">.</span><span class="n">shape</span></a><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">,</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">maps</span></a> <span class="o">=</span> <span class="n">apps</span><span class="o">.</span><span class="n">mobafit</span><span class="p">(</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">measured</span><span class="o">.</span><span class="n">mT</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">model</span></a><span class="p">,</span> <span class="o">*</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">START</span></a><span class="w">
 </span><span class="p">)</span>  <span class="c1"># {&quot;T2&quot;: ..., &quot;M0&quot;: ..., &quot;offset&quot;: ...}</span><span class="w">
@@ -626,12 +626,12 @@ error is the median relative T2 error over the brain voxels.</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>method                           atoms   train     map     model      peak      T2
 ----------------------------------------------------------------------------------
 match, T2 only                     400    0.0s   0.01s   0.1 MiB        --   17.9%
-match, T2 x 10 offsets            4000    0.0s   0.15s   0.5 MiB        --    1.8%
-match, T2 x 20 offsets            8000    0.0s   0.46s   1.1 MiB        --    1.8%
-match, T2 x 40 offsets           16000    0.0s   0.92s   2.1 MiB        --    1.8%
-match, T2 x 80 offsets           32000    0.0s   1.94s   4.3 MiB        --    1.7%
-fit, T2 + M0, floor known           --    0.0s   0.62s   0.0 MiB        --    0.6%
-fit, T2 + M0 + offset               --    0.0s   1.00s   0.0 MiB        --    1.8%
+match, T2 x 10 offsets            4000    0.0s   0.13s   0.5 MiB        --    1.8%
+match, T2 x 20 offsets            8000    0.0s   0.39s   1.1 MiB        --    1.8%
+match, T2 x 40 offsets           16000    0.0s   0.76s   2.1 MiB        --    1.8%
+match, T2 x 80 offsets           32000    0.0s   1.54s   4.3 MiB        --    1.7%
+fit, T2 + M0, floor known           --    0.0s   0.45s   0.0 MiB        --    0.6%
+fit, T2 + M0 + offset               --    0.0s   0.75s   0.0 MiB        --    1.8%
 </pre></div>
 </div>
 </section>
@@ -680,7 +680,7 @@ the offset and with 10 to 80 offset values on the grid. Report mapping
 time, estimator memory and median relative T2 error, and plot the maps.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 19.603 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 15.365 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-02-parameter-inference-03-nonlinear-least-squares-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo1.svg" style="width: 150px;" />

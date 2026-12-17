@@ -113,7 +113,6 @@ from.
    simulators.IRbSSFPSimulator
    simulators.HSFPSimulator
    simulators.MultiGradientEchoSimulator
-   simulators.IRMultiGradientEchoSimulator
    simulators.DiffusionSimulator
    simulators.LorentzianSimulator
    simulators.ASLSimulator
@@ -121,7 +120,6 @@ from.
    simulators.HyperechoSimulator
    simulators.StimulatedEchoSimulator
    simulators.MPRAGESimulator
-   simulators.MPnRAGESimulator
    simulators.MRFSimulator
    simulators.FLASHSimulator
    simulators.TrueFISPSimulator

@@ -231,7 +231,7 @@ inversion times:
     inversion_times = torch.linspace(700.0, 2000.0, 27)
     mprage = torch.stack(
         [
-            MPRAGESimulator(TI=ti, flip=8.0, TRspgr=7.0, nshots=176).simulate(T1=T1)
+            MPRAGESimulator(TI=ti, flip=8.0, TR=7.0, nshots=176).simulate(T1=T1)
             for ti in inversion_times.tolist()
         ],
         dim=-1,
@@ -253,17 +253,17 @@ inversion times:
 .. GENERATED FROM PYTHON SOURCE LINES 173-177
 
 White matter is brightest and CSF stays near or below zero, the T1-weighted
-contrast of a brain MPRAGE. :class:`~blochsim.simulators.MPnRAGESimulator`
-reads every shot of the train instead, which samples the recovery as a
-Look-Locker train does:
+contrast of a brain MPRAGE. MPnRAGE reads every shot of the train instead
+(``sampled="all"``), with ``TI`` to the first shot (``reference=0``), which
+samples the recovery as a Look-Locker train does:
 
 .. GENERATED FROM PYTHON SOURCE LINES 177-182
 
 .. code-block:: Python
 
-    from blochsim.simulators import MPnRAGESimulator
-
-    mpnrage = MPnRAGESimulator(nshots=500, flip=5.0, TR=7.0).simulate(T1=T1)
+    mpnrage = MPRAGESimulator(
+        TI=0.0, flip=5.0, TR=7.0, nshots=500, reference=0, sampled="all"
+    ).simulate(T1=T1)
     print(mpnrage.shape)
 
 
@@ -377,7 +377,7 @@ What this example did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.489 seconds)
+   **Total running time of the script:** (0 minutes 3.651 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_06-sequences_01-t1-mapping.py:

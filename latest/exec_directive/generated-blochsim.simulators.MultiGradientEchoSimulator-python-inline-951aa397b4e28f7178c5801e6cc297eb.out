@@ -1,1 +1,2 @@
 torch.Size([2, 6])
+torch.Size([12])

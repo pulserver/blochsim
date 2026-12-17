@@ -461,6 +461,8 @@
 <span class="sd">        Relaxation times, in ms.</span>
 <span class="sd">    M0 : float or array-like, default=1.0</span>
 <span class="sd">        Equilibrium magnetization.</span>
+<span class="sd">    B1 : float or array-like, default=1.0</span>
+<span class="sd">        Transmit field, as a fraction of the nominal flip angle.</span>
 <span class="sd">    B0 : float or array-like, default=0.0</span>
 <span class="sd">        Off-resonance, in Hz.</span>
 <span class="sd">    chemshift : float or array-like, default=0.0</span>
@@ -489,6 +491,7 @@
         <span class="s2">"T1"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
         <span class="s2">"T2"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
         <span class="s2">"M0"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"B1"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
         <span class="s2">"B0"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
         <span class="s2">"chemshift"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">}</span>
@@ -514,7 +517,7 @@
             <span class="n">TE</span> <span class="o">=</span> <span class="n">TR</span> <span class="o">/</span> <span class="mi">2</span>
         <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">flip</span><span class="p">,</span> <span class="n">TR</span><span class="p">,</span> <span class="n">TE</span><span class="p">,</span> <span class="n">phase_inc</span><span class="p">)</span>
         <span class="n">radians</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mf">180.0</span>
-        <span class="n">angle</span> <span class="o">=</span> <span class="n">radians</span> <span class="o">*</span> <span class="n">flip</span>
+        <span class="n">angle</span> <span class="o">=</span> <span class="n">radians</span> <span class="o">*</span> <span class="n">flip</span> <span class="o">*</span> <span class="n">held</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"B1"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
         <span class="n">cycling</span> <span class="o">=</span> <span class="n">radians</span> <span class="o">*</span> <span class="n">phase_inc</span>
         <span class="n">repetition_s</span> <span class="o">=</span> <span class="n">TR</span> <span class="o">*</span> <span class="mf">1e-3</span>
         <span class="n">echo_s</span> <span class="o">=</span> <span class="n">TE</span> <span class="o">*</span> <span class="mf">1e-3</span>

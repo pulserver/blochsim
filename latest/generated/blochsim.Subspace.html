@@ -517,10 +517,10 @@ move between the contrast and coefficient domains. Instances are immutable.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>basis</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – Orthonormal basis of shape <code class="docutils literal notranslate"><span class="pre">(contrasts,</span> <span class="pre">rank)</span></code>; complex when the
+<li><p><strong>basis</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Orthonormal basis of shape <code class="docutils literal notranslate"><span class="pre">(contrasts,</span> <span class="pre">rank)</span></code>; complex when the
 signals are.</p></li>
-<li><p><strong>singular_values</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – All singular values of the fitted signals, including those not kept.</p></li>
-<li><p><strong>dictionary</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a><em>, </em><em>default=None</em>) – Signals the basis was fitted to, of shape <code class="docutils literal notranslate"><span class="pre">(atoms,</span> <span class="pre">contrasts)</span></code>. Set
+<li><p><strong>singular_values</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – All singular values of the fitted signals, including those not kept.</p></li>
+<li><p><strong>dictionary</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=None</em>) – Signals the basis was fitted to, of shape <code class="docutils literal notranslate"><span class="pre">(atoms,</span> <span class="pre">contrasts)</span></code>. Set
 by <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.simulate_subspace</span></code>, not by <a class="reference internal" href="#blochsim.Subspace.fit" title="blochsim.Subspace.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fit()</span></code></a>.</p></li>
 <li><p><strong>simulation</strong> (<a class="reference internal" href="blochsim.sequence.SimulationResult.html#blochsim.sequence.SimulationResult" title="blochsim.sequence.SimulationResult"><em>SimulationResult</em></a><em>, </em><em>default=None</em>) – The recorded simulation the dictionary came from, with its sample
 labels. Set by <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.simulate_subspace</span></code>.</p></li>
@@ -599,13 +599,13 @@ vectors, <span class="math notranslate nohighlight">\(c_k = \langle b_k, s \rang
 so <a class="reference internal" href="#blochsim.Subspace.expand" title="blochsim.Subspace.expand"><code class="xref py py-meth docutils literal notranslate"><span class="pre">expand()</span></code></a> returns a signal of the span unchanged.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>signals</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – Signals <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>; computed in the wider dtype, on their device.</p>
+<dd class="field-odd"><p><strong>signals</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Signals <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>; computed in the wider dtype, on their device.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">rank)</span></code> coefficients.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -618,13 +618,13 @@ so <a class="reference internal" href="#blochsim.Subspace.expand" title="blochsi
 span of the basis.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>coefficients</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">rank)</span></code>.</p>
+<dd class="field-odd"><p><strong>coefficients</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">rank)</span></code>.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>, on the coefficients’ device.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)">torch.Tensor</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -638,7 +638,7 @@ whose columns are the signals; no mean is removed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>signals</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.15)"><em>torch.Tensor</em></a>) – Signals of shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>; leading axes are flattened
+<li><p><strong>signals</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Signals of shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>; leading axes are flattened
 into atoms.</p></li>
 <li><p><strong>rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of directions to keep.</p></li>
 </ul>

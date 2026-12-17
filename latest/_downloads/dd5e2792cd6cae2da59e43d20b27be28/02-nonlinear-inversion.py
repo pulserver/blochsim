@@ -304,11 +304,11 @@ report("adjoint per echo", clock() - started, adjoint)
 operator = ModelOperator(simulator.to(device), "T2", bounds={"T2": (20.0, 400.0)})
 
 # %%
-# :class:`bartorch.nlop.ModelOperator` carries it into BART as a nonlinear
+# :class:`bartorch.nlop.SignalModel` carries it into BART as a nonlinear
 # operator from ``(channels, y, x)`` maps to ``(echoes, y, x)`` images. The
 # amplitude starts from the first gridded echo, which costs nothing and makes the
 # first Gauss-Newton step well conditioned:
-M = nlop.ModelOperator(operator, (SIZE, SIZE))
+M = nlop.SignalModel(operator, (SIZE, SIZE))
 initial = M.initial(T2=100.0, amplitude=gridded[..., 0]).to(device)
 
 # %%
@@ -316,7 +316,7 @@ initial = M.initial(T2=100.0, amplitude=gridded[..., 0]).to(device)
 # ------------------
 #
 # The forward operator is the composition ``encoding @ M``. Each iteration of
-# :class:`bartorch.nlop.IRGNM` linearizes it at the current maps, solves the
+# :func:`bartorch.nlop.irgnm` linearizes it at the current maps, solves the
 # linearized least-squares problem by conjugate gradients and steps, then halves
 # the damping. blochsim provides the model and its derivative; the loop and the
 # encoding are BART's.
@@ -324,8 +324,14 @@ initial = M.initial(T2=100.0, amplitude=gridded[..., 0]).to(device)
 # sphinx_gallery_start_ignore
 started = clock()
 # sphinx_gallery_end_ignore
-solver = nlop.IRGNM(iterations=STEPS, alpha=ALPHA, cg_maxiter=CG_ITERATIONS)
-found = solver(kspace, encoding @ M, x0=initial)
+found = nlop.irgnm(
+    kspace,
+    encoding @ M,
+    x0=initial,
+    iterations=STEPS,
+    alpha=ALPHA,
+    cg_maxiter=CG_ITERATIONS,
+)
 
 modelled = M.split(found)["T2"]
 
@@ -449,7 +455,7 @@ plt.show()
 #    golden-angle radial spokes per echo. Reconstruct T2 two ways: gridding
 #    followed by a dictionary match, and a blochsim ModelOperator over the
 #    simulator with T2 bounded to 20-400 ms, wrapped as bartorch's
-#    nlop.ModelOperator under linop.NUFFT and solved by nlop.IRGNM from a T2 of
+#    nlop.SignalModel under linop.NUFFT and solved by nlop.irgnm from a T2 of
 #    100 ms.
 #    Report time and mean T2 error over the brain, the time of each Jacobian
 #    product, and the size of the Jacobian that the operator avoids storing.

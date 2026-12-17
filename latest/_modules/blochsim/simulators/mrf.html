@@ -456,7 +456,8 @@
 <span class="sd">    phases : float or array-like, default=0.0</span>
 <span class="sd">        RF phases, in degrees; scalar or one per TR.</span>
 <span class="sd">    states : int, default=10</span>
-<span class="sd">        Configuration states kept by the EPG simulation.</span>
+<span class="sd">        Configuration states kept; an approximation for long-T2 tissue, so raise</span>
+<span class="sd">        it until the samples stop changing.</span>
 <span class="sd">    repetitions : int or "auto", default=1</span>
 <span class="sd">        Playings of the train; the last is the signal.</span>
 

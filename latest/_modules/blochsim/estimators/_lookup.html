@@ -475,7 +475,7 @@
 
 <span class="sd">        protocol = dict(</span>
 <span class="sd">            TI=(800.0, 2700.0), flip=(4.0, 5.0),</span>
-<span class="sd">            TRspgr=6.7, TRmp2rage=6000.0, nshots=128,</span>
+<span class="sd">            TR=6.7, TRinv=6000.0, nshots=128,</span>
 <span class="sd">        )</span>
 <span class="sd">        T1 = torch.arange(50.0, 5000.0, 50.0)</span>
 <span class="sd">        blocks = MP2RAGESimulator(**protocol).simulate(</span>
