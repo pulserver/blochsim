@@ -11,8 +11,8 @@ from blochsim.simulators import MP2RAGESimulator
 PROTOCOL = dict(
     TI=(800.0, 2700.0),
     flip=(4.0, 5.0),
-    TRspgr=6.7,
-    TRmp2rage=6000.0,
+    TR=6.7,
+    TRinv=6000.0,
     nshots=128,
 )
 SPACING_MS = 50.0
@@ -186,7 +186,7 @@ def test_a_t1_map_is_read_from_the_two_blocks() -> None:
     The table states the combination that makes the curve monotonic; the fit
     states the sequence and what is unknown.
     """
-    protocol = dict(PROTOCOL, nshots=(26, 102))
+    protocol = dict(PROTOCOL, nshots=128, reference=26)
     acquisition = MP2RAGESimulator(**protocol, inv_efficiency=0.96)
     grid = torch.arange(50.0, 5000.0, 25.0)
     table = LookupTable(acquisition, combine=_unified_of)

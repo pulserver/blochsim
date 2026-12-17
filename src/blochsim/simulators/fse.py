@@ -40,7 +40,8 @@ class FSESimulator(Simulator):
     TR : float or array-like, default=1e6
         Repetition time, in ms; sets the longitudinal recovery between trains.
     states : int, default=10
-        Configuration states kept by the EPG simulation.
+        Configuration states kept; an approximation for long trains of long-T2
+        tissue, so raise it until the samples stop changing.
     repetitions : int or "auto", default=2
         Playings of the train; the second, recorded, starts from the recovered
         steady state of a 90 degree excitation. Other excitations need ``"auto"``.

@@ -79,7 +79,7 @@ composing them with `@`.
 {class}`ModelOperator` is a signal model as an operator: parameter maps in,
 one image per contrast out, with analytic Jacobian-vector and adjoint
 products, a complex amplitude and box bounds. It is what a model-based
-reconstruction composes with an encoding: bartorch's `nlop.ModelOperator`
+reconstruction composes with an encoding: bartorch's `nlop.SignalModel`
 takes it as a BART nonlinear operator, and `physics()` wraps it for deepinv.
 See {doc}`../explanations/model-based-reconstruction`.
 

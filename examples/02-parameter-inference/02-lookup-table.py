@@ -193,8 +193,8 @@ density = torch.as_tensor(M0_true[mask].copy())
 PROTOCOL = dict(
     TI=(800.0, 2700.0),
     flip=(4.0, 5.0),
-    TRspgr=6.7,
-    TRmp2rage=6000.0,
+    TR=6.7,
+    TRinv=6000.0,
     nshots=128,
 )
 INVERSION_EFFICIENCY = 0.96

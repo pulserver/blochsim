@@ -152,7 +152,7 @@ from blochsim.simulators import MPRAGESimulator
 inversion_times = torch.linspace(700.0, 2000.0, 27)
 mprage = torch.stack(
     [
-        MPRAGESimulator(TI=ti, flip=8.0, TRspgr=7.0, nshots=176).simulate(T1=T1)
+        MPRAGESimulator(TI=ti, flip=8.0, TR=7.0, nshots=176).simulate(T1=T1)
         for ti in inversion_times.tolist()
     ],
     dim=-1,
@@ -171,12 +171,12 @@ plt.show()
 
 # %%
 # White matter is brightest and CSF stays near or below zero, the T1-weighted
-# contrast of a brain MPRAGE. :class:`~blochsim.simulators.MPnRAGESimulator`
-# reads every shot of the train instead, which samples the recovery as a
-# Look-Locker train does:
-from blochsim.simulators import MPnRAGESimulator
-
-mpnrage = MPnRAGESimulator(nshots=500, flip=5.0, TR=7.0).simulate(T1=T1)
+# contrast of a brain MPRAGE. MPnRAGE reads every shot of the train instead
+# (``sampled="all"``), with ``TI`` to the first shot (``reference=0``), which
+# samples the recovery as a Look-Locker train does:
+mpnrage = MPRAGESimulator(
+    TI=0.0, flip=5.0, TR=7.0, nshots=500, reference=0, sampled="all"
+).simulate(T1=T1)
 print(mpnrage.shape)
 
 # %%

@@ -27,8 +27,7 @@ Signals that have an analytic expression, evaluated in one pass.
 | {obj}`~blochsim.simulators.MOLLISimulator` | Modified Look-Locker inversion recovery (MOLLI): readout blocks separated by free recovery. |
 | {obj}`~blochsim.simulators.IRbSSFPSimulator` | Inversion-recovery balanced SSFP (IR-TrueFISP) signal, in closed form. |
 | {obj}`~blochsim.simulators.HSFPSimulator` | Hybrid-state free precession (HSFP) of a balanced train, in closed form. |
-| {obj}`~blochsim.simulators.MultiGradientEchoSimulator` | Multi-gradient-echo signal of water and fat, in closed form. |
-| {obj}`~blochsim.simulators.IRMultiGradientEchoSimulator` | Inversion-recovery multi-gradient-echo signal of water and fat, in closed form. |
+| {obj}`~blochsim.simulators.MultiGradientEchoSimulator` | Multi-gradient-echo signal of water and fat, optionally inversion-recovered, in closed form. |
 | {obj}`~blochsim.simulators.DiffusionSimulator` | Diffusion-weighted signal attenuation by Gaussian diffusion, in closed form. |
 | {obj}`~blochsim.simulators.LorentzianSimulator` | Z-spectrum (CEST) as equilibrium minus one Lorentzian line per pool. |
 | {obj}`~blochsim.simulators.ASLSimulator` | Arterial spin labelling (ASL) control-label difference signal, in closed form. |
@@ -42,8 +41,7 @@ Trains that are played out event by event on the extended phase graph engine ({d
 | {obj}`~blochsim.simulators.FSESimulator` | Fast (turbo) spin echo (FSE, RARE) train, sampled at every echo. |
 | {obj}`~blochsim.simulators.HyperechoSimulator` | Hyperecho train: refocusing pulses mirrored about a central pulse. |
 | {obj}`~blochsim.simulators.StimulatedEchoSimulator` | Stimulated-echo sequence: three pulses, sampled at the spin echo and the stimulated echo. |
-| {obj}`~blochsim.simulators.MPRAGESimulator` | MPRAGE: an inversion followed by a spoiled gradient-echo train. |
-| {obj}`~blochsim.simulators.MPnRAGESimulator` | MPnRAGE: an inversion and a spoiled gradient-echo train, every shot read. |
+| {obj}`~blochsim.simulators.MPRAGESimulator` | MPRAGE and MPnRAGE: an inversion followed by a spoiled gradient-echo train. |
 | {obj}`~blochsim.simulators.MRFSimulator` | MR fingerprinting with an unbalanced SSFP (FISP) train. |
 | {obj}`~blochsim.simulators.FLASHSimulator` | Spoiled gradient-echo (FLASH, SPGR) train from equilibrium, optionally inverted first. |
 | {obj}`~blochsim.simulators.TrueFISPSimulator` | Balanced SSFP (TrueFISP, FIESTA) train from equilibrium, optionally inverted first. |

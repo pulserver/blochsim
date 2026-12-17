@@ -12,6 +12,7 @@ import torch
 
 from .._model import Simulator
 from ..sequence import SPOILED_OPERATORS, AdcRole
+from .mprage import reference_shot, shot_count
 
 
 class MP2RAGESimulator(Simulator):
@@ -32,20 +33,24 @@ class MP2RAGESimulator(Simulator):
         shot of its block.
     flip : float or array-like
         Excitation flip angle, in degrees; scalar, or one per block.
-    TRspgr : float or array-like
+    TR : float or array-like
         Repetition time of one readout, in ms.
-    TRmp2rage : float or array-like
-        Repetition time of the whole inversion block, in ms.
-    nshots : int or array-like
-        Readouts per block: a total split evenly around the sampled shot, or
-        ``(before, after)`` with the sampled shot counted in ``after``.
+    TRinv : float or array-like
+        Time between successive inversions, in ms.
+    nshots : int
+        Excitations per block.
+    reference : int, default=None
+        Index, within each block, of the sampled shot ``TI`` is measured to;
+        ``nshots // 2`` when not given.
     phases : float or array-like, default=0.0
-        Excitation phases, in degrees; scalar, or one per block. Read by
-        :meth:`layout` only.
+        Excitation phases, in degrees; scalar, or one per block. The receiver
+        follows the excitation phase, so the samples do not depend on them.
     states : int, default=1
         Configuration states; only the longitudinal state is carried.
+    repetitions : int or "auto", default="auto"
+        Inversion blocks played, the last recorded; ``"auto"`` is the steady state.
     record : {"all", "acquired"}, default="acquired"
-        Samples recorded: only the two sampled shots.
+        Samples recorded: the two sampled shots, or every shot of both blocks.
 
     Other Parameters
     ----------------
@@ -53,6 +58,8 @@ class MP2RAGESimulator(Simulator):
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0
         Equilibrium magnetization.
+    B1 : float or array-like, default=1.0
+        Transmit field, as a fraction of the nominal flip angle.
     inv_efficiency : float or array-like, default=1.0
         Fraction of a perfect inversion.
 
@@ -73,8 +80,8 @@ class MP2RAGESimulator(Simulator):
         sequence = MP2RAGESimulator(
             TI=(500.0, 1500.0),
             flip=5.0,
-            TRspgr=5.0,
-            TRmp2rage=3000.0,
+            TR=5.0,
+            TRinv=3000.0,
             nshots=128,
         )
         signal = sequence.simulate(T1=(200.0, 1000.0), inv_efficiency=0.95)
@@ -84,6 +91,7 @@ class MP2RAGESimulator(Simulator):
     properties = {
         "T1": "t1_ms",
         "M0": "m0",
+        "B1": "b1",
         "inv_efficiency": "inversion_efficiency",
     }
     # Both blocks spoil after each readout, so nothing transverse survives
@@ -91,10 +99,19 @@ class MP2RAGESimulator(Simulator):
     fixed = {"t2_ms": 100.0}
     operators = SPOILED_OPERATORS
     states = 1
+    repetitions = "auto"
     record = "acquired"
+    receiver = 1j
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the closed-form signal, two samples along a trailing axis."""
+        """Return the two sampled shots of the steady state, in closed form.
+
+        Recording ``"all"``, or a fixed number of repetitions, plays
+        :meth:`layout` instead.
+        """
+        steady = sequence.get("repetitions", self.repetitions) == "auto"
+        if sequence.get("record", self.record) == "all" or not steady:
+            return super().evaluate(properties, **sequence)
         return self._signal(properties, **self.tensors(**self.played(**sequence)))
 
     def layout(
@@ -102,9 +119,10 @@ class MP2RAGESimulator(Simulator):
         *,
         TI: npt.ArrayLike,
         flip: float | npt.ArrayLike,
-        TRspgr: float | npt.ArrayLike,
-        TRmp2rage: float | npt.ArrayLike,
-        nshots: int | npt.ArrayLike,
+        TR: float | npt.ArrayLike,
+        TRinv: float | npt.ArrayLike,
+        nshots: int,
+        reference: int | None = None,
         phases: float | npt.ArrayLike = 0.0,
     ) -> list:
         """Return one inversion followed by two blocks of readouts.
@@ -113,16 +131,16 @@ class MP2RAGESimulator(Simulator):
         ------
         ValueError
             If an inversion time falls before its block's first excitation, or if
-            the second block does not fit inside ``TRmp2rage``.
+            the second block does not fit inside ``TRinv``.
         """
         angle = torch.deg2rad(_shared_or_two(torch.as_tensor(flip)))
         turn = torch.deg2rad(_shared_or_two(self.per_event(phases, angle)))
-        before, after = _shots_either_side(nshots)
-        before, after = int(before), int(after)
-        shots = before + after
-        readout_s = torch.as_tensor(TRspgr).flatten()[0] * 1e-3
+        shots = shot_count(nshots)
+        before = reference_shot(reference, shots)
+        after = shots - before
+        readout_s = torch.as_tensor(TR).flatten()[0] * 1e-3
         inversion_s = torch.as_tensor(TI).flatten() * 1e-3
-        block_s = torch.as_tensor(TRmp2rage).flatten()[0] * 1e-3
+        block_s = torch.as_tensor(TRinv).flatten()[0] * 1e-3
 
         # The same three free-recovery waits the closed form takes: to the
         # first block's sampled shot, between the blocks, and to the end.
@@ -159,17 +177,23 @@ class MP2RAGESimulator(Simulator):
         *,
         TI: npt.ArrayLike,
         flip: float | npt.ArrayLike,
-        TRspgr: float | npt.ArrayLike,
-        TRmp2rage: float | npt.ArrayLike,
-        nshots: int | npt.ArrayLike,
+        TR: float | npt.ArrayLike,
+        TRinv: float | npt.ArrayLike,
+        nshots: int,
+        reference: int | None = None,
+        phases: float | npt.ArrayLike = 0.0,
     ) -> torch.Tensor:
         """Return the two sampled magnetizations along a trailing axis."""
+        del phases
         radians = torch.pi / 180.0
-        angle = _shared_or_two(radians * flip)
-        before, after = _shots_either_side(nshots)
+        transmit = properties.get("B1", 1.0)
+        angle = [transmit * value for value in _shared_or_two(radians * flip)]
+        shots = shot_count(nshots)
+        before = reference_shot(reference, shots)
+        after = shots - before
         inversion_s = TI.flatten() * 1e-3
-        readout_s = TRspgr * 1e-3
-        block_s = TRmp2rage * 1e-3
+        readout_s = TR * 1e-3
+        block_s = TRinv * 1e-3
 
         efficiency = properties.get("inv_efficiency", 1.0)
         rate = 1e3 / properties["T1"]
@@ -183,8 +207,7 @@ class MP2RAGESimulator(Simulator):
         )
         held = [torch.exp(-rate * wait) for wait in waits]
         shot = torch.exp(-rate * readout_s)
-        turn = torch.cos(angle)
-        shots = before + after
+        turn = [torch.cos(value) for value in angle]
 
         # The steady state one whole block leaves behind, which is what the
         # inversion of the next block acts on.
@@ -244,18 +267,9 @@ def _shared_or_two(value: torch.Tensor) -> torch.Tensor:
     return flat.repeat(2) if flat.numel() == 1 else flat
 
 
-def _shots_either_side(nshots: int | npt.ArrayLike) -> tuple[Any, Any]:
-    """Split the readouts into those before and after the sampled one."""
-    counts = torch.as_tensor(nshots).flatten()
-    if counts.numel() == 1:
-        half = counts[0] // 2
-        return half, half
-    return counts[0], counts[1]
-
-
 #: What each of the three free-recovery waits means when it comes out negative.
 _COMPLAINTS = (
     "TI[0] must not precede the first MP2RAGE excitation",
     "TI[1] must leave room for both blocks' readouts between the inversion times",
-    "TRmp2rage must leave room for the second block's readouts",
+    "TRinv must leave room for the second block's readouts",
 )

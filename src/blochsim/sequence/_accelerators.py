@@ -882,7 +882,7 @@ def simulate_native(
         tissue = _across_the_table(tissue, locations)
     elif shapes:
         if slice_profile is None:
-            asked = _reaching(asked, packed.flip)
+            asked = _reaching(asked, packed.flip, tissue[3])
         table = SliceTables(
             tables=tuple(
                 _tabulated(
@@ -962,20 +962,22 @@ def simulate_native(
 # %% private module subroutines
 
 
-#: How far past the largest nominal flip a table sized to the sequence
-#: reaches, for the transmit field to scale it by.
+#: How far past the largest effective flip a table sized to the sequence
+#: reaches.
 _TRANSMIT_HEADROOM = 1.5
 
 
-def _reaching(asked: ExactSliceProfile, flip: torch.Tensor) -> ExactSliceProfile:
-    """The table request, widened to the flips this sequence drives.
+def _reaching(
+    asked: ExactSliceProfile, flip: torch.Tensor, transmit: torch.Tensor
+) -> ExactSliceProfile:
+    """The table request, widened to the effective flips this sequence drives.
 
     A pulse that saturates the semisolid pool is driven to many turns, past the
     single turn a table covers unless asked for more. The grid is extended by
-    whole turns at the spacing it already has, with room for the transmit field
-    to scale the largest flip by :data:`_TRANSMIT_HEADROOM`.
+    whole turns at the spacing it already has, to the largest nominal flip
+    scaled by the largest transmit field and by :data:`_TRANSMIT_HEADROOM`.
     """
-    largest = float(flip.detach().abs().max()) if flip.numel() else 0.0
+    largest = _largest(flip) * _largest(transmit, empty=1.0)
     if largest <= asked.theta_max:
         return asked
     turns = math.ceil(_TRANSMIT_HEADROOM * largest / asked.theta_max)
@@ -2701,29 +2703,29 @@ def _tables(profile: Any, events: tuple[torch.Tensor, ...], dynamic: Any = None)
     return profile
 
 
-def _within_the_table(profile: Any, flip: torch.Tensor) -> None:
+def _within_the_table(profile: Any, flip: torch.Tensor, transmit: torch.Tensor) -> None:
     """Refuse a pulse the table does not reach.
 
     A flip past the grid saturates at the last knot, which is the right
     numerical behaviour -- a cubic run off its end leaves the unit circle --
     but a silently saturated pulse is a wrong simulation that still returns
-    numbers. The nominal flip is checked because that is where the mistake
-    usually is: a sequence and a table built for different rasters give flips
-    that differ by the ratio and nothing says so.
-
-    Transmit scaling on top of the nominal flip is not checked, since reading
-    its largest value means a reduction over every voxel.
+    numbers. The effective flip, the nominal one scaled by the largest
+    transmit field of any voxel, is what the kernels read the table at.
 
     Raises
     ------
         ValueError: if any pulse asks for more than the table holds.
     """
-    largest = float(flip.abs().max()) if flip.numel() else 0.0
+    largest = _largest(flip) * _largest(transmit, empty=1.0)
     if largest > profile.theta_max:
         raise ValueError(
             f"the sequence drives a pulse to {largest:.3f} rad, past the "
             f"{profile.theta_max:.3f} rad the transition table covers"
         )
+
+
+def _largest(value: torch.Tensor, empty: float = 0.0) -> float:
+    return float(value.detach().abs().max()) if value.numel() else empty
 
 
 def _unprofiled(profile: Any, what: str, active: Any) -> None:
@@ -3330,7 +3332,7 @@ def _run_packed(
     if lineshape is not None or exchanging:
         real_axis = None
     if profile is not None:
-        _within_the_table(profile, events[2])
+        _within_the_table(profile, events[2], tissue[3])
     choice = _choose(
         "forward",
         tissue,
@@ -3622,7 +3624,7 @@ def _run_packed_vjp(
     if lineshape is not None or exchanging:
         real_axis = None
     if profile is not None:
-        _within_the_table(profile, events[2])
+        _within_the_table(profile, events[2], tissue[3])
     # A chunk of a first-order adjoint is a first-order adjoint, and holding
     # half the trajectory makes its chunks wider for one budget.
     first_order = real_axis != 1 or (
@@ -3854,7 +3856,7 @@ def _run_packed_vjp_jvp(
     if lineshape is not None or exchanging:
         real_axis = None
     if profile is not None:
-        _within_the_table(profile, events[2])
+        _within_the_table(profile, events[2], tissue[3])
     choice = _choose(
         "adjoint",
         tissue,
@@ -4083,7 +4085,7 @@ def _run_packed_jvp(
 ) -> torch.Tensor:
     profile = _tables(profile, events, dynamic)
     if profile is not None:
-        _within_the_table(profile, events[2])
+        _within_the_table(profile, events[2], tissue[3])
     if real_axis is None:
         # b1_phase, b0 and RF phase are the directions that leave the subspace,
         # and the real kernels do not produce derivatives along them.

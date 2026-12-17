@@ -289,6 +289,11 @@ for states in (2, 4, 16):
   the third echo on.
 - Four states are close; sixteen reproduce the train of the previous page,
   which the default of ten already does at this echo count.
+- The error of a truncated train grows with $T_2$ relative to the echo spacing
+  or TR and with the train length: ten states that suit white and grey matter
+  can miss a long-$T_2$ fluid by several percent of the train's peak. Raise
+  `states` until the samples stop changing for the tissues of interest; a train
+  with as many states as echoes is exact.
 
 ## Sequences as operator chains
 

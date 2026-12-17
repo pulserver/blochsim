@@ -244,9 +244,9 @@ operator = ModelOperator(simulator, *BOUNDS, bounds=BOUNDS, amplitude=False)
 # bartorch's :func:`~bartorch.apps.mobafit` fits it voxel by voxel by
 # Levenberg-Marquardt. All voxels are updated in the same pass; each carries its
 # own damping, accepts or rejects its own step, and stops when it converges.
-# :class:`bartorch.nlop.ModelOperator` carries the model on the voxel shape, and
+# :class:`bartorch.nlop.SignalModel` carries the model on the voxel shape, and
 # the images go in with the echoes first:
-model = nlop.ModelOperator(operator, (measured.shape[0],))
+model = nlop.SignalModel(operator, (measured.shape[0],))
 maps = apps.mobafit(
     measured.mT, model, **START
 )  # {"T2": ..., "M0": ..., "offset": ...}
@@ -258,7 +258,7 @@ def fitted(unknown):
     fixed = {name: START[name] for name in START if name not in unknown}
     if "offset" in fixed:
         fixed["offset"] = FLOOR
-    problem = nlop.ModelOperator(
+    problem = nlop.SignalModel(
         ModelOperator(
             simulator.bind(**fixed),
             *unknown,

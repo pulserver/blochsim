@@ -156,11 +156,12 @@ def test_the_echo_sits_where_the_trajectory_crosses_zero(gradient_echo):
     readout's area, and the sample the sum passes through zero in is the one
     the timestamp is put on.
     """
-    sequence, described = gradient_echo
+    sequence, _from_file = gradient_echo
+    described = SequenceDescription.from_pulseq(sequence)
     expected_s, _centres = _echo_times_s(sequence)
     measured_us = described.events[2].timestamp_us - described.events[0].timestamp_us
 
-    assert measured_us * 1e-6 == pytest.approx(float(expected_s[0]), abs=DWELL_S)
+    assert measured_us == pytest.approx(1e6 * float(expected_s[0]), abs=1e-3)
     assert described.events[2].is_echo
     assert described.events[2].adc_role is AdcRole.SINGLE
 
@@ -319,3 +320,43 @@ def test_a_slice_selective_pulse_from_a_file_excites_only_its_slice(tmp_path):
     centre = played.simulate(**tissue).abs()
     across = played.simulate(**tissue, across_slice=41).abs()
     assert float(across / centre) == pytest.approx(0.5, abs=0.03)
+
+
+def test_the_echo_timestamp_is_the_centre_of_its_dwell(tmp_path):
+    """Pulseq samples at ``delay + (n + 0.5) dwell``; so does the description.
+
+    An odd readout puts k = 0 exactly on one sample, so the timestamp is held to
+    pypulseq's own sample time with no dwell of slack.
+    """
+    system = _system()
+    samples, dwell_s = 65, 8e-6
+    sequence = pp.Sequence(system=system)
+    readout = pp.make_trapezoid(
+        "x", flat_area=samples / FOV_M, flat_time=samples * dwell_s, system=system
+    )
+    adc = pp.make_adc(
+        num_samples=samples, dwell=dwell_s, delay=readout.rise_time, system=system
+    )
+    prewinder = pp.make_trapezoid(
+        "x", area=-readout.area / 2, duration=1e-3, system=system
+    )
+    sequence.add_block(
+        pp.make_block_pulse(
+            flip_angle=math.radians(FLIP_DEG), duration=200e-6, system=system
+        )
+    )
+    sequence.add_block(prewinder)
+    sequence.add_block(readout, adc)
+    sequence.add_block(pp.make_delay(TR_S - sum(sequence.block_durations.values())))
+    sequence.set_definition("TRSize", len(sequence.block_durations))
+    path = tmp_path / "odd.seq"
+    sequence.write(str(path))
+
+    k_adc, _, _, _, t_adc = sequence.calculate_kspace()
+    centre = int(np.argmin(np.abs(np.asarray(k_adc)[0])))
+    assert centre == samples // 2
+    described = SequenceDescription.from_pulseq(path)
+
+    assert described.events[2].timestamp_us == pytest.approx(
+        1e6 * float(np.asarray(t_adc)[centre]), abs=1e-3
+    )
