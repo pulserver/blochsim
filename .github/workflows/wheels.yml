@@ -27,6 +27,10 @@ on:
         description: Completed Wheels run ID containing every supported release artifact.
         type: string
         required: false
+      recover_resume_base:
+        description: Resume only missing CUDA publishes after verifying all already-published base file digests.
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -41,13 +45,14 @@ jobs:
   # versions and hashes, then run the ordinary CUDA-extra tests before publishing.
   recover:
     name: Verify and recover existing release artifacts
-    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.recover_tag != '' && inputs.recover_run != '' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.recover_tag != '' || inputs.recover_run != '' || inputs.recover_resume_base) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
       actions: read
     outputs:
       sha: ${{ steps.verify.outputs.sha }}
+      base_already_published: ${{ steps.verify.outputs.base_already_published }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -61,6 +66,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RECOVER_TAG: ${{ inputs.recover_tag }}
           RECOVER_RUN: ${{ inputs.recover_run }}
+          RECOVER_RESUME_BASE: ${{ inputs.recover_resume_base }}
         run: python scripts/recover_wheels.py "$RECOVER_TAG" "$RECOVER_RUN"
       - uses: actions/upload-artifact@v7
         with:
@@ -100,7 +106,7 @@ jobs:
 
   sdist:
     name: Source distribution
-    if: ${{ !inputs.recover_tag && !inputs.recover_run }}
+    if: ${{ !inputs.recover_tag && !inputs.recover_run && !inputs.recover_resume_base }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -126,7 +132,7 @@ jobs:
 
   wheels:
     name: ${{ matrix.label }}
-    if: ${{ !inputs.recover_tag && !inputs.recover_run }}
+    if: ${{ !inputs.recover_tag && !inputs.recover_run && !inputs.recover_resume_base }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
@@ -173,7 +179,7 @@ jobs:
   # major that torch ships, so it runs against every torch of it.
   wheels-cuda:
     name: Build blochsim-cuda${{ matrix.cuda }} (linux x86_64)
-    if: ${{ !inputs.recover_tag && !inputs.recover_run }}
+    if: ${{ !inputs.recover_tag && !inputs.recover_run && !inputs.recover_resume_base }}
     runs-on: ubuntu-latest
     timeout-minutes: 150
     container:
@@ -326,7 +332,7 @@ jobs:
   publish:
     name: Publish to PyPI
     needs: [sdist, wheels, wheels-cuda, recover, test-cuda-wheels]
-    if: ${{ !cancelled() && needs.test-cuda-wheels.result == 'success' && ((startsWith(github.ref, 'refs/tags/v') && needs.sdist.result == 'success' && needs.wheels.result == 'success' && needs.wheels-cuda.result == 'success') || needs.recover.result == 'success') }}
+    if: ${{ !cancelled() && needs.test-cuda-wheels.result == 'success' && ((startsWith(github.ref, 'refs/tags/v') && needs.sdist.result == 'success' && needs.wheels.result == 'success' && needs.wheels-cuda.result == 'success') || (github.ref == 'refs/heads/main' && needs.recover.result == 'success' && needs.recover.outputs.base_already_published != 'true')) }}
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -349,7 +355,8 @@ jobs:
 
   publish-cuda:
     name: Publish blochsim-cuda${{ matrix.cuda }} to PyPI
-    needs: [publish]
+    needs: [publish, recover, test-cuda-wheels]
+    if: ${{ !cancelled() && needs.test-cuda-wheels.result == 'success' && (needs.publish.result == 'success' || (github.ref == 'refs/heads/main' && needs.publish.result == 'skipped' && needs.recover.result == 'success' && needs.recover.outputs.base_already_published == 'true')) }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
