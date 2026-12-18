@@ -94,155 +94,133 @@ The resulting maps are the reference for this experiment.
 
     Downloading phantom_1.0mm_normal_bck: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_bck: 1.00kB [00:00, 4.22kB/s]
+    Downloading phantom_1.0mm_normal_bck: 1.00kB [00:00, 3.91kB/s]
 
-    Downloading phantom_1.0mm_normal_bck: 40.1kB [00:00, 136kB/s] 
+    Downloading phantom_1.0mm_normal_bck: 257kB [00:00, 851kB/s]  
 
-    Downloading phantom_1.0mm_normal_bck: 209kB [00:00, 588kB/s] 
+    Downloading phantom_1.0mm_normal_bck: 521kB [00:00, 1.44MB/s]
 
-    Downloading phantom_1.0mm_normal_bck: 769kB [00:00, 1.74MB/s]
+    Downloading phantom_1.0mm_normal_bck: 769kB [00:00, 1.69MB/s]
 
-    Downloading phantom_1.0mm_normal_bck: 1.00MB [00:00, 1.89MB/s]
+    Downloading phantom_1.0mm_normal_bck: 1.00MB [00:00, 1.87MB/s]
 
-    Downloading phantom_1.0mm_normal_bck: 1.25MB [00:00, 2.05MB/s]
+    Downloading phantom_1.0mm_normal_bck: 1.25MB [00:00, 1.99MB/s]
 
-    Downloading phantom_1.0mm_normal_bck: 1.50MB [00:01, 2.01MB/s]
+    Downloading phantom_1.0mm_normal_bck: 1.50MB [00:00, 1.97MB/s]
 
-    Downloading phantom_1.0mm_normal_bck: 1.75MB [00:01, 2.08MB/s]
+    Downloading phantom_1.0mm_normal_bck: 1.75MB [00:01, 1.99MB/s]
 
-    Downloading phantom_1.0mm_normal_bck: 2.00MB [00:01, 2.13MB/s]
-
-    Downloading phantom_1.0mm_normal_bck: 2.25MB [00:01, 2.24MB/s]
+    Downloading phantom_1.0mm_normal_bck: 2.00MB [00:01, 1.97MB/s]
 
                                                                   
-    Downloading tissues:  10%|█         | 1/10 [00:02<00:21,  2.39s/it]
+    Downloading tissues:  10%|█         | 1/10 [00:01<00:14,  1.66s/it]
 
     Downloading phantom_1.0mm_normal_csf: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_csf: 1.00kB [00:00, 5.26kB/s]
+    Downloading phantom_1.0mm_normal_csf: 1.00kB [00:00, 8.23kB/s]
 
-    Downloading phantom_1.0mm_normal_csf: 40.1kB [00:00, 152kB/s] 
+    Downloading phantom_1.0mm_normal_csf: 491kB [00:00, 2.69MB/s] 
 
-    Downloading phantom_1.0mm_normal_csf: 204kB [00:00, 615kB/s] 
-
-                                                                
-    Downloading tissues:  20%|██        | 2/10 [00:03<00:13,  1.69s/it]
+                                                                 
+    Downloading tissues:  20%|██        | 2/10 [00:02<00:08,  1.04s/it]
 
     Downloading phantom_1.0mm_normal_gry: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_gry: 1.00kB [00:00, 7.21kB/s]
+    Downloading phantom_1.0mm_normal_gry: 1.00kB [00:00, 7.12kB/s]
 
-    Downloading phantom_1.0mm_normal_gry: 40.1kB [00:00, 172kB/s] 
+    Downloading phantom_1.0mm_normal_gry: 513kB [00:00, 2.42MB/s] 
 
-    Downloading phantom_1.0mm_normal_gry: 188kB [00:00, 596kB/s] 
+    Downloading phantom_1.0mm_normal_gry: 1.00MB [00:00, 3.39MB/s]
 
-    Downloading phantom_1.0mm_normal_gry: 800kB [00:00, 2.34MB/s]
-
-                                                                 
-    Downloading tissues:  30%|███       | 3/10 [00:04<00:10,  1.45s/it]
+                                                                  
+    Downloading tissues:  30%|███       | 3/10 [00:02<00:06,  1.14it/s]
 
     Downloading phantom_1.0mm_normal_wht: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_wht: 1.00kB [00:00, 5.96kB/s]
+    Downloading phantom_1.0mm_normal_wht: 1.00kB [00:00, 5.82kB/s]
 
-    Downloading phantom_1.0mm_normal_wht: 40.1kB [00:00, 163kB/s] 
+    Downloading phantom_1.0mm_normal_wht: 513kB [00:00, 2.20MB/s] 
 
-    Downloading phantom_1.0mm_normal_wht: 184kB [00:00, 624kB/s] 
-
-                                                                
-    Downloading tissues:  40%|████      | 4/10 [00:05<00:07,  1.25s/it]
+                                                                 
+    Downloading tissues:  40%|████      | 4/10 [00:03<00:04,  1.30it/s]
 
     Downloading phantom_1.0mm_normal_fat: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_fat: 1.00kB [00:00, 8.25kB/s]
+    Downloading phantom_1.0mm_normal_fat: 1.00kB [00:00, 7.91kB/s]
 
-    Downloading phantom_1.0mm_normal_fat: 40.1kB [00:00, 181kB/s] 
+    Downloading phantom_1.0mm_normal_fat: 513kB [00:00, 2.50MB/s] 
 
-    Downloading phantom_1.0mm_normal_fat: 204kB [00:00, 668kB/s] 
-
-                                                                
-    Downloading tissues:  50%|█████     | 5/10 [00:06<00:05,  1.14s/it]
+                                                                 
+    Downloading tissues:  50%|█████     | 5/10 [00:04<00:03,  1.45it/s]
 
     Downloading phantom_1.0mm_normal_m-s: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_m-s: 1.00kB [00:00, 4.73kB/s]
+    Downloading phantom_1.0mm_normal_m-s: 1.00kB [00:00, 5.30kB/s]
 
-    Downloading phantom_1.0mm_normal_m-s: 40.1kB [00:00, 144kB/s] 
+    Downloading phantom_1.0mm_normal_m-s: 257kB [00:00, 1.10MB/s] 
 
-    Downloading phantom_1.0mm_normal_m-s: 173kB [00:00, 544kB/s] 
+    Downloading phantom_1.0mm_normal_m-s: 769kB [00:00, 2.20MB/s]
 
-    Downloading phantom_1.0mm_normal_m-s: 432kB [00:00, 1.22MB/s]
+    Downloading phantom_1.0mm_normal_m-s: 1.25MB [00:00, 2.95MB/s]
 
-    Downloading phantom_1.0mm_normal_m-s: 1.00MB [00:00, 2.34MB/s]
+    Downloading phantom_1.0mm_normal_m-s: 1.75MB [00:00, 3.22MB/s]
 
-    Downloading phantom_1.0mm_normal_m-s: 1.50MB [00:00, 2.93MB/s]
-
-    Downloading phantom_1.0mm_normal_m-s: 2.00MB [00:00, 3.25MB/s]
-
-    Downloading phantom_1.0mm_normal_m-s: 2.50MB [00:01, 3.35MB/s]
+    Downloading phantom_1.0mm_normal_m-s: 2.25MB [00:00, 3.19MB/s]
 
                                                                   
-    Downloading tissues:  60%|██████    | 6/10 [00:08<00:05,  1.35s/it]
+    Downloading tissues:  60%|██████    | 6/10 [00:05<00:03,  1.13it/s]
 
     Downloading phantom_1.0mm_normal_skn: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_skn: 1.00kB [00:00, 3.95kB/s]
+    Downloading phantom_1.0mm_normal_skn: 1.00kB [00:00, 5.89kB/s]
 
-    Downloading phantom_1.0mm_normal_skn: 40.1kB [00:00, 131kB/s] 
+    Downloading phantom_1.0mm_normal_skn: 513kB [00:00, 1.71MB/s] 
 
-    Downloading phantom_1.0mm_normal_skn: 201kB [00:00, 596kB/s] 
-
-    Downloading phantom_1.0mm_normal_skn: 482kB [00:00, 1.29MB/s]
-
-    Downloading phantom_1.0mm_normal_skn: 1.00MB [00:00, 2.38MB/s]
+    Downloading phantom_1.0mm_normal_skn: 1.00MB [00:00, 2.44MB/s]
 
     Downloading phantom_1.0mm_normal_skn: 1.50MB [00:00, 2.71MB/s]
 
-    Downloading phantom_1.0mm_normal_skn: 2.00MB [00:01, 2.90MB/s]
+    Downloading phantom_1.0mm_normal_skn: 2.00MB [00:00, 3.00MB/s]
 
-    Downloading phantom_1.0mm_normal_skn: 2.50MB [00:01, 2.89MB/s]
+    Downloading phantom_1.0mm_normal_skn: 2.50MB [00:00, 3.11MB/s]
 
-    Downloading phantom_1.0mm_normal_skn: 2.78MB [00:01, 2.72MB/s]
+    Downloading phantom_1.0mm_normal_skn: 2.80MB [00:01, 2.99MB/s]
 
                                                                   
-    Downloading tissues:  70%|███████   | 7/10 [00:10<00:04,  1.56s/it]
+    Downloading tissues:  70%|███████   | 7/10 [00:06<00:03,  1.06s/it]
 
     Downloading phantom_1.0mm_normal_skl: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_skl: 1.00kB [00:00, 6.98kB/s]
+    Downloading phantom_1.0mm_normal_skl: 1.00kB [00:00, 6.33kB/s]
 
-    Downloading phantom_1.0mm_normal_skl: 40.1kB [00:00, 176kB/s] 
+    Downloading phantom_1.0mm_normal_skl: 513kB [00:00, 2.24MB/s] 
 
-    Downloading phantom_1.0mm_normal_skl: 181kB [00:00, 592kB/s] 
-
-                                                                
-    Downloading tissues:  80%|████████  | 8/10 [00:11<00:02,  1.40s/it]
+                                                                 
+    Downloading tissues:  80%|████████  | 8/10 [00:07<00:01,  1.10it/s]
 
     Downloading phantom_1.0mm_normal_gli: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_gli: 1.00kB [00:00, 5.11kB/s]
+    Downloading phantom_1.0mm_normal_gli: 1.00kB [00:00, 6.49kB/s]
 
                                                                   
-    Downloading tissues:  90%|█████████ | 9/10 [00:12<00:01,  1.22s/it]
+    Downloading tissues:  90%|█████████ | 9/10 [00:07<00:00,  1.23it/s]
 
     Downloading phantom_1.0mm_normal_mit: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_mit: 1.00kB [00:00, 4.69kB/s]
+    Downloading phantom_1.0mm_normal_mit: 1.00kB [00:00, 5.24kB/s]
 
-    Downloading phantom_1.0mm_normal_mit: 40.1kB [00:00, 145kB/s] 
+    Downloading phantom_1.0mm_normal_mit: 257kB [00:00, 1.07MB/s] 
 
-    Downloading phantom_1.0mm_normal_mit: 204kB [00:00, 602kB/s] 
+    Downloading phantom_1.0mm_normal_mit: 755kB [00:00, 2.47MB/s]
 
-    Downloading phantom_1.0mm_normal_mit: 769kB [00:00, 1.87MB/s]
+    Downloading phantom_1.0mm_normal_mit: 1.02MB [00:00, 2.06MB/s]
 
-    Downloading phantom_1.0mm_normal_mit: 1.25MB [00:00, 2.42MB/s]
+    Downloading phantom_1.0mm_normal_mit: 1.50MB [00:00, 2.49MB/s]
 
-    Downloading phantom_1.0mm_normal_mit: 1.75MB [00:00, 2.74MB/s]
-
-    Downloading phantom_1.0mm_normal_mit: 2.01MB [00:01, 2.73MB/s]
+    Downloading phantom_1.0mm_normal_mit: 2.00MB [00:00, 2.78MB/s]
 
                                                                   
-    Downloading tissues: 100%|██████████| 10/10 [00:13<00:00,  1.31s/it]
+    Downloading tissues: 100%|██████████| 10/10 [00:09<00:00,  1.09it/s]
                                                                         
 
 
@@ -530,9 +508,9 @@ this particular simulated experiment, not universal performance rankings.
 
     method                         train     map     model      peak      T1      T2      M0
     ----------------------------------------------------------------------------------------
-    match, 400 contrasts            9.2s   8.73s 122.3 MiB        --    0.6%    1.6%    0.4%
-    match, rank 4                   1.0s   2.95s   1.4 MiB        --    0.6%    1.6%    0.4%
-    match, rank 4 + groups          1.0s   0.12s   1.4 MiB        --    0.6%    1.6%    0.4%
+    match, 400 contrasts           11.2s  10.79s 122.3 MiB        --    0.6%    1.6%    0.4%
+    match, rank 4                   1.2s   3.62s   1.4 MiB        --    0.6%    1.6%    0.4%
+    match, rank 4 + groups          1.2s   0.15s   1.4 MiB        --    0.6%    1.6%    0.4%
 
 
 
@@ -591,7 +569,7 @@ A reproducible specification of this example:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (1 minutes 6.517 seconds)
+   **Total running time of the script:** (1 minutes 13.860 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_01-dictionary-matching.py:
