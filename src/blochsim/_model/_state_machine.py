@@ -99,6 +99,7 @@ RUN_SETTINGS = (
     "repetitions",
     "record",
     "device",
+    "execution",
     "execution_device",
     "pulse",
     "shims",
