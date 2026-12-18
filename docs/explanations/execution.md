@@ -40,6 +40,9 @@ torch.Size([100000, 8])
   stays last.
 - `execution="cpu"` selects host computation. The default `"auto"` offloads sufficiently large workloads when compatible GPU kernels are available (see {func}`~blochsim.cuda_available`).
 - The call is the same for one voxel and for a volume.
+- A closed-form simulator evaluates its analytical expression on the input tensor
+  device using PyTorch; the EPG execution policy does not move this calculation.
+  Place the tensors on the desired device for the analytical calculation.
 
 ## Execution routes
 
