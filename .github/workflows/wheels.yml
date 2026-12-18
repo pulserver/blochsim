@@ -18,6 +18,15 @@ on:
       - scripts/check_wheel.py
       - .github/workflows/wheels.yml
   workflow_dispatch:
+    inputs:
+      recover_tag:
+        description: Existing release tag to recover (leave blank for a normal build).
+        type: string
+        required: false
+      recover_run:
+        description: Completed Wheels run ID containing every supported release artifact.
+        type: string
+        required: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -27,8 +36,71 @@ permissions:
   contents: read
 
 jobs:
+  # A manually selected existing tag can promote its complete, successfully built
+  # supported-platform artifacts. No compiler runs again; verify provenance,
+  # versions and hashes, then run the ordinary CUDA-extra tests before publishing.
+  recover:
+    name: Verify and recover existing release artifacts
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.recover_tag != '' && inputs.recover_run != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sha: ${{ steps.verify.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Verify tagged run and retrieve exact artifacts
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOVER_TAG: ${{ inputs.recover_tag }}
+          RECOVER_RUN: ${{ inputs.recover_run }}
+        run: python scripts/recover_wheels.py "$RECOVER_TAG" "$RECOVER_RUN"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-sdist
+          path: recovered/dist-sdist/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-ubuntu-latest
+          path: recovered/dist-ubuntu-latest/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-ubuntu-24.04-arm
+          path: recovered/dist-ubuntu-24.04-arm/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-windows-latest
+          path: recovered/dist-windows-latest/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cuda-wheel-11
+          path: recovered/cuda-wheel-11/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cuda-wheel-12
+          path: recovered/cuda-wheel-12/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cuda-wheel-13
+          path: recovered/cuda-wheel-13/*
+          if-no-files-found: error
+
   sdist:
     name: Source distribution
+    if: ${{ !inputs.recover_tag && !inputs.recover_run }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -54,6 +126,7 @@ jobs:
 
   wheels:
     name: ${{ matrix.label }}
+    if: ${{ !inputs.recover_tag && !inputs.recover_run }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
@@ -100,6 +173,7 @@ jobs:
   # major that torch ships, so it runs against every torch of it.
   wheels-cuda:
     name: Build blochsim-cuda${{ matrix.cuda }} (linux x86_64)
+    if: ${{ !inputs.recover_tag && !inputs.recover_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 150
     container:
@@ -183,7 +257,8 @@ jobs:
   # nvidia wheel installed, found from the module's own directory.
   test-cuda-wheels:
     name: Test blochsim[cu${{ matrix.cuda }}] on Python ${{ matrix.python }}
-    needs: [wheels, wheels-cuda]
+    needs: [wheels, wheels-cuda, recover]
+    if: ${{ !cancelled() && ((needs.wheels.result == 'success' && needs.wheels-cuda.result == 'success') || needs.recover.result == 'success') }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -206,6 +281,8 @@ jobs:
             torch: cu130
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.recover.outputs.sha || github.sha }}
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
@@ -248,8 +325,8 @@ jobs:
   # blochsim they were built with, so they follow it.
   publish:
     name: Publish to PyPI
-    needs: [sdist, wheels, wheels-cuda, test-cuda-wheels]
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [sdist, wheels, wheels-cuda, recover, test-cuda-wheels]
+    if: ${{ !cancelled() && needs.test-cuda-wheels.result == 'success' && ((startsWith(github.ref, 'refs/tags/v') && needs.sdist.result == 'success' && needs.wheels.result == 'success' && needs.wheels-cuda.result == 'success') || needs.recover.result == 'success') }}
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -273,7 +350,6 @@ jobs:
   publish-cuda:
     name: Publish blochsim-cuda${{ matrix.cuda }} to PyPI
     needs: [publish]
-    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     strategy:
       matrix:
