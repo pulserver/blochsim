@@ -540,6 +540,9 @@
 stays last.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">execution=&quot;cpu&quot;</span></code> selects host computation. The default <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> offloads sufficiently large workloads when compatible GPU kernels are available (see <a class="reference internal" href="../generated/blochsim.cuda_available.html#blochsim.cuda_available" title="blochsim.cuda_available"><code class="xref py py-func docutils literal notranslate"><span class="pre">cuda_available()</span></code></a>).</p></li>
 <li><p>The call is the same for one voxel and for a volume.</p></li>
+<li><p>A closed-form simulator evaluates its analytical expression on the input tensor
+device using PyTorch; the EPG execution policy does not move this calculation.
+Place the tensors on the desired device for the analytical calculation.</p></li>
 </ul>
 </section>
 <section id="execution-routes">

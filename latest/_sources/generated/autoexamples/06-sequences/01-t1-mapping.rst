@@ -381,7 +381,7 @@ Specification
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.539 seconds)
+   **Total running time of the script:** (0 minutes 3.647 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_06-sequences_01-t1-mapping.py:

@@ -582,30 +582,35 @@ the home directory.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.PosixPath" title="pathlib.PosixPath"><span class="n">CACHE</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-method reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path.home" title="pathlib.Path.home"><span class="n">Path</span><span class="o">.</span><span class="n">home</span></a><span class="p">(</span><span class="p">)</span> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">.cache</span><span class="s2">&quot;</span> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">blochsim</span><span class="s2">&quot;</span> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">ixi-tiny</span><span class="s2">&quot;</span><span class="w">
 </span><span class="n">subject</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-utils-data sphx-glr-backref-type-py-class reference external" href="https://docs.pytorch.org/docs/stable/utils/data.html#torch.utils.data.Dataset" title="torch.utils.data.Dataset"><span class="n">tio</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">IXITiny</span></a><span class="p">(</span><span class="nb">str</span><span class="p">(</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.PosixPath" title="pathlib.PosixPath"><span class="n">CACHE</span></a><span class="p">)</span><span class="p">,</span> <span class="n">download</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Downloading https://www.dropbox.com/s/ogxjwjxdv5mieah/ixi_tiny.zip?dl=1 to /tmp/tmp37eujj4j.zip
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Downloading https://www.dropbox.com/s/ogxjwjxdv5mieah/ixi_tiny.zip?dl=1 to /tmp/tmpavg9p06z.zip
 
 0it [00:00, ?it/s]
   0%|          | 0/233926107 [00:01&lt;?, ?it/s]
-  4%|▍         | 8773632/233926107 [00:01&lt;00:02, 87712772.69it/s]
-  9%|▉         | 22069248/233926107 [00:01&lt;00:01, 114078573.35it/s]
- 16%|█▌        | 36708352/233926107 [00:01&lt;00:01, 128805011.12it/s]
- 22%|██▏       | 50995200/233926107 [00:01&lt;00:01, 130933323.87it/s]
- 29%|██▊       | 66838528/233926107 [00:02&lt;00:01, 140677578.22it/s]
- 35%|███▌      | 82452480/233926107 [00:02&lt;00:01, 145745388.33it/s]
- 41%|████▏     | 96608256/233926107 [00:02&lt;00:00, 143697783.81it/s]
- 47%|████▋     | 110616576/233926107 [00:02&lt;00:00, 124819458.40it/s]
- 53%|█████▎    | 123265024/233926107 [00:02&lt;00:00, 115074561.73it/s]
- 58%|█████▊    | 134979584/233926107 [00:02&lt;00:00, 105068893.50it/s]
- 62%|██████▏   | 145727488/233926107 [00:02&lt;00:00, 94268789.03it/s]
- 66%|██████▋   | 155435008/233926107 [00:02&lt;00:00, 90012814.68it/s]
- 71%|███████   | 164937728/233926107 [00:02&lt;00:00, 90022247.03it/s]
- 75%|███████▍  | 175112192/233926107 [00:03&lt;00:00, 93089987.07it/s]
- 79%|███████▉  | 184557568/233926107 [00:03&lt;00:00, 92754245.34it/s]
- 83%|████████▎ | 194117632/233926107 [00:03&lt;00:00, 93540673.27it/s]
- 87%|████████▋ | 203546624/233926107 [00:03&lt;00:00, 83252418.42it/s]
- 91%|█████████ | 213368832/233926107 [00:03&lt;00:00, 85629459.57it/s]
- 96%|█████████▌| 223887360/233926107 [00:03&lt;00:00, 89353242.82it/s]
-233930752it [00:04, 47867351.44it/s]
+  4%|▎         | 8396800/233926107 [00:01&lt;00:02, 79628684.15it/s]
+  8%|▊         | 18481152/233926107 [00:01&lt;00:02, 91830394.70it/s]
+ 12%|█▏        | 28016640/233926107 [00:01&lt;00:02, 87030399.42it/s]
+ 16%|█▌        | 37634048/233926107 [00:01&lt;00:02, 90440388.52it/s]
+ 20%|██        | 46956544/233926107 [00:01&lt;00:02, 84984290.29it/s]
+ 24%|██▍       | 57163776/233926107 [00:02&lt;00:01, 90393746.81it/s]
+ 28%|██▊       | 65945600/233926107 [00:02&lt;00:01, 86325835.03it/s]
+ 33%|███▎      | 76333056/233926107 [00:02&lt;00:01, 91591286.52it/s]
+ 37%|███▋      | 85409792/233926107 [00:02&lt;00:01, 87211791.18it/s]
+ 41%|████      | 95371264/233926107 [00:02&lt;00:01, 90811382.06it/s]
+ 45%|████▍     | 104456192/233926107 [00:02&lt;00:01, 86638882.86it/s]
+ 49%|████▉     | 114327552/233926107 [00:02&lt;00:01, 86428280.05it/s]
+ 53%|█████▎    | 124436480/233926107 [00:02&lt;00:01, 90548358.32it/s]
+ 57%|█████▋    | 133537792/233926107 [00:02&lt;00:01, 86797475.90it/s]
+ 61%|██████    | 142737408/233926107 [00:03&lt;00:01, 88254915.88it/s]
+ 65%|██████▌   | 152223744/233926107 [00:03&lt;00:00, 86333761.91it/s]
+ 69%|██████▉   | 161218560/233926107 [00:03&lt;00:00, 87340207.04it/s]
+ 73%|███████▎  | 170115072/233926107 [00:03&lt;00:00, 87806482.96it/s]
+ 77%|███████▋  | 179568640/233926107 [00:03&lt;00:00, 89762604.24it/s]
+ 81%|████████  | 188571648/233926107 [00:03&lt;00:00, 85667475.35it/s]
+ 85%|████████▍ | 198541312/233926107 [00:03&lt;00:00, 85865578.48it/s]
+ 89%|████████▊ | 207454208/233926107 [00:03&lt;00:00, 86756059.46it/s]
+ 92%|█████████▏| 216186880/233926107 [00:03&lt;00:00, 86916987.97it/s]
+ 97%|█████████▋| 225918976/233926107 [00:04&lt;00:00, 86371757.17it/s]
+233930752it [00:05, 44892439.01it/s]
 </pre></div>
 </div>
 </section>
@@ -677,7 +682,7 @@ one call, as three EPG runs instead of one per voxel.</p>
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">per_class</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.as_tensor.html#torch.as_tensor" title="torch.as_tensor"><span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-method reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator.simulate" title="blochsim.simulators.MRFSimulator.simulate"><span class="n">simulator</span><span class="o">.</span><span class="n">simulate</span></a><span class="p">(</span><span class="n">flip</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">schedule</span></a><span class="p">)</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>3 classes x 400 frames in 0.5s -&gt; (3, 400)
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>3 classes x 400 frames in 0.4s -&gt; (3, 400)
 </pre></div>
 </div>
 </section>
@@ -726,7 +731,7 @@ it is not a scanner gradient waveform or a validated hardware acceleration.</p>
 </span>    <span class="k">for</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">frame</span></a> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">FRAMES</span></a><span class="p">)</span><span class="w">
 </span><span class="p">]</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>400 arms built in 17.7s
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>400 arms built in 19.7s
 </pre></div>
 </div>
 <p>The forward transform takes the coil-weighted image of each frame to k-space:</p>
@@ -736,7 +741,7 @@ it is not a scanner gradient waveform or a validated hardware acceleration.</p>
 </span>    <span class="p">[</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">arms</span></a><span class="p">[</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">frame</span></a><span class="p">]</span><span class="o">.</span><span class="n">op</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">coil_series</span></a><span class="p">[</span><span class="p">:</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">frame</span></a><span class="p">]</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">frame</span></a> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">FRAMES</span></a><span class="p">)</span><span class="p">]</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_01-synthetic-data_002.png" srcset="../../../_images/sphx_glr_01-synthetic-data_002.png" alt="coil 0, coil 1, coil 2, coil 3, 3 of 400 arms" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>forward NUFFT 1.7s -&gt; (400, 8, 768)
+<img src="../../../_images/sphx_glr_01-synthetic-data_002.png" srcset="../../../_images/sphx_glr_01-synthetic-data_002.png" alt="coil 0, coil 1, coil 2, coil 3, 3 of 400 arms" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>forward NUFFT 2.0s -&gt; (400, 8, 768)
 </pre></div>
 </div>
 <p>The figure shows four of the eight coil sensitivities and three of the arms.</p>
@@ -755,7 +760,7 @@ the receive sensitivities would ordinarily be estimated.</p>
 </span>    <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">weights</span></a><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">square</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="mf">1e-6</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>adjoint and combine 1.8s
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>adjoint and combine 2.1s
 </pre></div>
 </div>
 </section>
@@ -843,7 +848,7 @@ each frame by the adjoint and a coil combination. Report the per-frame error
 and the time-course agreement, and save the pair with the maps and schedule.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (2 minutes 40.542 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (2 minutes 52.926 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-05-misc-01-synthetic-data-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/05-misc/01-synthetic-data.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo4.svg" style="width: 150px;" />
