@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim import Simulator
+from blochsim import Simulator, simulate
 from blochsim.sequence import AdcRole
 from blochsim.simulators import (
     InversionRecoverySimulator,
@@ -211,3 +211,35 @@ def test_gradient_echo_asks_for_t1_with_ti_wherever_ti_is_given(where) -> None:
 def test_gradient_echo_without_ti_refuses_recovery_properties() -> None:
     with pytest.raises(ValueError, match="only with an inversion time"):
         MultiGradientEchoSimulator(TE=(1.0, 2.0)).simulate(T1=900.0)
+
+
+@pytest.mark.parametrize("execution", ["auto", "cpu"])
+@pytest.mark.parametrize(
+    "sequence, tissue",
+    [
+        (
+            SPGRSimulator(flip=13.0, TR=10.0, TE=5.0),
+            {"T1": 1000.0, "T2star": 30.0},
+        ),
+        (
+            bSSFPSimulator(flip=60.0, TR=10.0, TE=5.0),
+            {"T1": 1000.0, "T2": 100.0},
+        ),
+        (_mp2rage(), {"T1": 1000.0}),
+    ],
+    ids=["SPGR", "bSSFP", "MP2RAGE"],
+)
+def test_execution_setting_is_not_a_closed_form_protocol_argument(
+    sequence, tissue, execution
+) -> None:
+    expected = sequence.simulate(**tissue)
+    torch.testing.assert_close(
+        sequence.simulate(**tissue, execution=execution), expected
+    )
+    torch.testing.assert_close(
+        sequence.bind(execution=execution).simulate(**tissue), expected
+    )
+    signal, derivative = simulate(sequence, diff="T1", **tissue, execution=execution)
+    expected_signal, expected_derivative = sequence.jacobian("T1", **tissue)
+    torch.testing.assert_close(signal, expected_signal)
+    torch.testing.assert_close(derivative, expected_derivative)
