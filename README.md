@@ -44,7 +44,7 @@ pip install blochsim
 pip install "blochsim[cu12]"  # GPU kernels, beside a CUDA 12 build of PyTorch
 ```
 
-Requires Python 3.10 or later and PyTorch.
+Requires Python 3.10 or later and PyTorch. Linux and Windows are supported; macOS CI and new wheel builds are temporarily suspended.
 
 ## Usage
 
