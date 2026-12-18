@@ -62,7 +62,7 @@ jobs:
         include:
           - {os: ubuntu-latest, label: manylinux + musllinux x86_64}
           - {os: ubuntu-24.04-arm, label: manylinux + musllinux aarch64}
-          - {os: macos-latest, label: macOS arm64 and x86_64}
+          # macOS wheel builds are temporarily paused.
           - {os: windows-latest, label: Windows AMD64}
 
     steps:

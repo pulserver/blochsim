@@ -25,14 +25,6 @@ Choose a CUDA build compatible with your NVIDIA driver, as listed at
 [pytorch.org](https://pytorch.org/get-started/locally/).
 :::
 
-:::{tab-item} macOS
-:sync: mac
-
-```sh
-pip install torch
-```
-:::
-
 ::::
 
 ```sh
@@ -55,8 +47,10 @@ The prebuilt GPU kernels require an NVIDIA driver but not the CUDA toolkit. Inst
 | Platform | Wheels | GPU kernels |
 | --- | --- | --- |
 | Linux | x86-64 and aarch64, glibc and musl | x86-64 |
-| macOS | arm64 and x86-64 | none |
+| macOS | temporarily suspended | none |
 | Windows | AMD64 | none |
+
+Linux and Windows are actively tested. macOS CI and new wheel builds are temporarily suspended; existing wheels remain available, but new source builds are not currently validated.
 
 The wheels use the CPython stable ABI and support Python 3.10 and later. Building the C++ kernels from source requires a C++17 compiler and CMake. No pure-Python fallback is provided.
 

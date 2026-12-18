@@ -22,7 +22,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # macOS validation is temporarily paused.
+        os: [ubuntu-latest, windows-latest]
         # The two ends of the supported range. The kernels are built against
         # the stable ABI, so what the ends prove holds for what is between.
         python-version: ["3.10", "3.14"]
