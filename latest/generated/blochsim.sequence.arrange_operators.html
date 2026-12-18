@@ -497,9 +497,11 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.sequence.arrange_operators">
 <span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">arrange_operators</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_operators.html#arrange_operators"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.arrange_operators" title="Link to this definition">#</a></dt>
-<dd><p>Lay operators out in time and return their events and end time.</p>
-<p>A bare operator starts where the previous one ended. An <code class="docutils literal notranslate"><span class="pre">(offset_s,</span>
-<span class="pre">operator)</span></code> pair starts <code class="docutils literal notranslate"><span class="pre">offset_s</span></code> after <code class="docutils literal notranslate"><span class="pre">start_s</span></code>.</p>
+<dd><p>Resolve the sequence modules into timestamped events.</p>
+<p>Modules without explicit offsets follow one another. A pair
+<code class="docutils literal notranslate"><span class="pre">(offset_s,</span> <span class="pre">module)</span></code> instead starts the module at an offset of
+<code class="docutils literal notranslate"><span class="pre">offset_s</span></code> seconds relative to <code class="docutils literal notranslate"><span class="pre">start_s</span></code>. Return the event stream and
+its end time.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

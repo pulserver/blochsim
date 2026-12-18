@@ -470,12 +470,12 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">read_mrd_description</span><span class="p">(</span>
     <span class="n">stream</span><span class="p">:</span> <span class="n">BinaryIO</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">SequenceDescription</span><span class="p">]]:</span>
-<span class="w">    </span><span class="sd">"""Read an MRD stream up to its sequence description.</span>
+<span class="w">    </span><span class="sd">"""Read the sequence-description waveforms at the start of an MRD stream.</span>
 
-<span class="sd">    The messages ahead of the description -- a config, a config file name, the</span>
-<span class="sd">    XML header, texts, other waveforms such as the physiological traces -- are</span>
-<span class="sd">    read and the stream is left at the message after the description's last</span>
-<span class="sd">    waveform, which is where its first acquisition is.</span>
+<span class="sd">    Consume preceding configuration messages, XML header, text and unrelated</span>
+<span class="sd">    waveforms (including physiological traces). On return, the next unread</span>
+<span class="sd">    message follows the final sequence-description waveform, normally the</span>
+<span class="sd">    first acquisition.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

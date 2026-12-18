@@ -5,9 +5,9 @@
 Applications: parameter mapping
 -------------------------------
 
-Four ways to turn a measured signal into T1, T2 and M0 maps, all built from
-the same simulator and compared on the same BrainWeb slice: dictionary
-matching, a lookup table, nonlinear least squares and PERK.
+Estimate tissue parameters from simulated MRI signals using dictionary
+matching, lookup-table interpolation, nonlinear least squares and PERK.
+Compare the accuracy and cost of these methods under specified models.
 
 
 .. raw:: html
@@ -23,7 +23,7 @@ matching, a lookup table, nonlinear least squares and PERK.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="You map T1, T2 and proton density in a brain slice from a magnetic resonance fingerprinting (MRF) train by dictionary matching, then reduce the cost of the match in two independent ways: by working in the low-rank subspace spanned by the train, and by clustering the dictionary so that most atoms are not scored.">
+    <div class="sphx-glr-thumbcontainer" tooltip="This example estimates T1, T2 and proton density from synthetic magnetic resonance fingerprinting (MRF) signals using dictionary matching. It compares a full dictionary with temporal compression and dictionary clustering, which reduce the number and length of inner products respectively.">
 
 .. only:: html
 
@@ -40,7 +40,7 @@ matching, a lookup table, nonlinear least squares and PERK.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="You map T1 from a two-block MP2RAGE acquisition in two ways, by interpolating along the signal curve and by dictionary matching, and sweep the number of points on the curve to see which method depends on it.">
+    <div class="sphx-glr-thumbcontainer" tooltip="This example estimates T1 from synthetic MP2RAGE measurements using a lookup table and dictionary matching. For a known protocol and fixed nuisance parameters, the combined signal is a scalar function of T1. A lookup table interpolates its monotonic branch, whereas dictionary matching searches a discrete grid. The comparison varies the number of grid points.">
 
 .. only:: html
 
@@ -57,7 +57,7 @@ matching, a lookup table, nonlinear least squares and PERK.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="You map T2 from a multi-echo spin echo by nonlinear least squares and compare the result with dictionary matching on the same slice.">
+    <div class="sphx-glr-thumbcontainer" tooltip="This example estimates T2 from a synthetic multi-echo decay by nonlinear least squares and dictionary matching. A constant additive offset represents an imperfect baseline model. Although this is a useful simplified test of a nuisance parameter, it is not the exact Rician or noncentral-chi distribution of magnitude MRI noise. Ignoring the offset biases the decay fit; including it increases the size of the dictionary or adds a parameter to the nonlinear fit. BlochSim provides the model and its derivatives, while bartorch&#x27;s apps.mobafit performs the voxelwise fit.">
 
 .. only:: html
 
@@ -74,7 +74,7 @@ matching, a lookup table, nonlinear least squares and PERK.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="You map T1, T2 and proton density in a brain slice with PERK, vary the size of the regression, and read the uncertainty it reports against the Cramér-Rao bound.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Parameter estimation via regression with kernels (PERK) learns a mapping from simulated signals to tissue parameters. In this example we train on random draws from a prior, fit ridge regression in a random Fourier feature space, and compare the resulting T1, T2 and proton density maps with dictionary matching. Increasing the number of features trades computational cost for model capacity. The reported uncertainty is compared with a Cramér-Rao bound.">
 
 .. only:: html
 

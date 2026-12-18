@@ -500,8 +500,8 @@
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Case-insensitive; underscores are read as hyphens.</p></li>
-<li><p><strong>factory</strong> (<em>callable</em>) – Called with the operator’s own parameters; returns an <code class="docutils literal notranslate"><span class="pre">SequenceModule</span></code>.</p></li>
+<li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Case-insensitive name; underscores are normalized to hyphens.</p></li>
+<li><p><strong>factory</strong> (<em>callable</em>) – Callable returning a <a class="reference internal" href="blochsim.sequence.SequenceModule.html#blochsim.sequence.SequenceModule" title="blochsim.sequence.SequenceModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceModule</span></code></a> for its parameters.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
@@ -512,9 +512,11 @@
 </dd>
 </dl>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">Excitation</span><span class="p">,</span> <span class="n">Spoil</span><span class="p">,</span> <span class="n">operator</span><span class="p">,</span> <span class="n">register_operator</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">register_operator</span><span class="p">(</span><span class="s2">"spoiled-excitation"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">flip_rad</span><span class="p">:</span> <span class="n">Spoil</span><span class="p">()</span> <span class="o">@</span> <span class="n">Excitation</span><span class="p">(</span><span class="n">flip_rad</span><span class="p">))</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">operator</span><span class="p">(</span><span class="s2">"spoiled_excitation"</span><span class="p">)(</span><span class="mf">0.5</span><span class="p">)</span><span class="o">.</span><span class="n">duration_s</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">Excitation</span><span class="p">,</span> <span class="n">operator</span><span class="p">,</span> <span class="n">operator_names</span><span class="p">,</span> <span class="n">register_operator</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">if</span> <span class="s2">"y-excitation"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">operator_names</span><span class="p">():</span>
+<span class="gp">... </span>    <span class="n">register_operator</span><span class="p">(</span><span class="s2">"y-excitation"</span><span class="p">,</span> <span class="n">partial</span><span class="p">(</span><span class="n">Excitation</span><span class="p">,</span> <span class="n">phase_rad</span><span class="o">=</span><span class="mf">1.57079632679</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">operator</span><span class="p">(</span><span class="s2">"y_excitation"</span><span class="p">)(</span><span class="mf">0.5</span><span class="p">)</span><span class="o">.</span><span class="n">duration_s</span>
 <span class="go">0.0</span>
 </pre></div>
 </div>

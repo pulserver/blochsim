@@ -517,10 +517,9 @@
 <dt class="sig sig-object py" id="blochsim.sequence.SequenceEvent">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">SequenceEvent</span></span><a class="reference internal" href="../_modules/blochsim/sequence/_description.html#SequenceEvent"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.SequenceEvent" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>One WAIT, RF, or ADC state-machine event.</p>
-<p><code class="docutils literal notranslate"><span class="pre">params</span></code> deliberately accepts tensors. This lets a hard-coded sequence
-description carry differentiable flip angles, phases, and timings without
-introducing a second representation for sequence optimization.</p>
+<p>One wait, RF or ADC event in an EPG sequence description.</p>
+<p>Payload entries may be tensors, so the sequence can represent differentiable
+flip angles, phases and timing parameters.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="blochsim.sequence.SequenceEvent.type">
 <span class="sig-name descname"><span class="pre">type</span></span><a class="headerlink" href="#blochsim.sequence.SequenceEvent.type" title="Link to this definition">#</a></dt>
@@ -615,7 +614,8 @@ sits between, the gradient or the ideal spoiling after a readout.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>timestamp_us</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Time of the pulse, in microseconds from the start of the stream.</p></li>
-<li><p><strong>definition_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Key of the <a class="reference internal" href="blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition" title="blochsim.sequence.RfDefinition"><code class="xref py py-class docutils literal notranslate"><span class="pre">RfDefinition</span></code></a> played; 0 is the ideal pulse.</p></li>
+<li><p><strong>definition_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – ID of the <a class="reference internal" href="blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition" title="blochsim.sequence.RfDefinition"><code class="xref py py-class docutils literal notranslate"><span class="pre">RfDefinition</span></code></a>; default resources
+use 0 for an ideal pulse.</p></li>
 <li><p><strong>use</strong> (<a class="reference internal" href="blochsim.sequence.RfUse.html#blochsim.sequence.RfUse" title="blochsim.sequence.RfUse"><em>RfUse</em></a>) – Pulseq RF-use tag; selects the operator a model plays it with.</p></li>
 <li><p><strong>amplitude_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Amplitude in the definition’s normalization: the flip angle in rad for
 definitions built here and for Pulseq files.</p></li>
@@ -674,9 +674,9 @@ against the frequency at the simulated voxel.</p></li>
 <dl class="py property">
 <dt class="sig sig-object py" id="blochsim.sequence.SequenceEvent.rf_amplitude_hz">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">rf_amplitude_hz</span></span><a class="headerlink" href="#blochsim.sequence.SequenceEvent.rf_amplitude_hz" title="Link to this definition">#</a></dt>
-<dd><p>Amplitude of the pulse, in the units of its definition (RF events).</p>
-<p>The flip angle in radians for the definitions built here and for a
-Pulseq file.</p>
+<dd><p>RF amplitude scale in the definition’s normalization (RF events).</p>
+<p>For an RF definition normalized by <a class="reference internal" href="blochsim.sequence.rf_definition.html#blochsim.sequence.rf_definition" title="blochsim.sequence.rf_definition"><code class="xref py py-func docutils literal notranslate"><span class="pre">rf_definition()</span></code></a> or the Pulseq
+reader, its absolute value equals the nominal flip angle in radians.</p>
 </dd></dl>
 
 <dl class="py property">

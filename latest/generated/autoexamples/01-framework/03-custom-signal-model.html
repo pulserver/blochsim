@@ -535,12 +535,13 @@ where the signal comes from a formula instead of a layout.</p>
         </div>
         <section id="class-attributes">
 <h2>Class attributes<a class="headerlink" href="#class-attributes" title="Link to this heading">#</a></h2>
-<p>A simulator states its physics as class attributes:</p>
+<p>A simulator subclass declares its tissue parameters, event handlers and
+simulation defaults as class attributes:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">properties</span></code>: the tissue properties a call takes, each mapped to its
 field of <a class="reference internal" href="../../blochsim.sequence.TissueProperties.html#blochsim.sequence.TissueProperties" title="blochsim.sequence.TissueProperties"><code class="xref py py-class docutils literal notranslate"><span class="pre">TissueProperties</span></code></a> (<code class="docutils literal notranslate"><span class="pre">&quot;T1&quot;:</span> <span class="pre">&quot;t1_ms&quot;</span></code>).
-Properties of lesson 5 that are not listed, such as <code class="docutils literal notranslate"><span class="pre">B0</span></code>, are still
-accepted.</p></li>
+The event-based framework also recognizes additional standard tissue
+parameters, such as <code class="docutils literal notranslate"><span class="pre">B0</span></code> (lesson 5), provided the modeled physics uses them.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">fixed</span></code>: fields held at one value, for a property the sequence is not
 sensitive to.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">operators</span></code>: the preset of lesson 2 that plays each kind of event.</p></li>
@@ -549,9 +550,9 @@ sequence.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">repetitions</span></code>: how many times the layout is played before the signal is
 recorded from the last playing.</p></li>
 </ul>
-<p>The sequence parameters are the keyword arguments of <code class="docutils literal notranslate"><span class="pre">layout</span></code>, in the units
-a user writes (ms, degrees); the layout converts them to the SI units of the
-operators.</p>
+<p>The keyword arguments of <code class="docutils literal notranslate"><span class="pre">layout</span></code> define the sequence parameters. Convert
+public values in milliseconds and degrees to seconds and radians when
+constructing the operators.</p>
 </section>
 <section id="fast-spin-echo">
 <h2>Fast spin echo<a class="headerlink" href="#fast-spin-echo" title="Link to this heading">#</a></h2>
@@ -561,11 +562,14 @@ sample at the echo and play no gradient, and its refocusing pulses are
 crushed: the <code class="docutils literal notranslate"><span class="pre">REFOCUSED_OPERATORS</span></code> preset. The pulses are placed at the
 times they are timed from, <code class="docutils literal notranslate"><span class="pre">(offset_s,</span> <span class="pre">operator)</span></code>, so the echoes fall at
 multiples of ESP whatever each operator’s duration.</p>
-<p>A scanner repeats the train every TR. The first playing starts from
-equilibrium; the second starts from what the first left after the TR
-recovered it. <code class="docutils literal notranslate"><span class="pre">repetitions</span> <span class="pre">=</span> <span class="pre">2</span></code> plays the train twice, and <code class="docutils literal notranslate"><span class="pre">repetition_s</span></code>
-returns the TR in seconds, so the recovery is TR long rather than the span of
-the train. <code class="docutils literal notranslate"><span class="pre">per_event</span></code> turns a scalar phase into one per pulse:</p>
+<p>The first repetition starts in equilibrium; the second begins with the
+magnetization remaining after the first train and the subsequent recovery.
+<code class="docutils literal notranslate"><span class="pre">repetitions</span> <span class="pre">=</span> <span class="pre">2</span></code> records the second train, while <code class="docutils literal notranslate"><span class="pre">repetition_s</span></code> sets
+the total repetition duration (train plus recovery) in seconds. Two
+repetitions reproduce the simple ideal 90-degree excitation case but need
+not reach a steady state for imperfect excitation or residual pathways.
+Use <code class="docutils literal notranslate"><span class="pre">repetitions=&quot;auto&quot;</span></code> or check convergence when that is important.
+<code class="docutils literal notranslate"><span class="pre">per_event</span></code> broadcasts a scalar phase to one value per refocusing pulse.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="w">
 </span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><span class="n">Simulator</span></a><span class="w">
@@ -618,27 +622,29 @@ refocusing pulses are 126 degrees:</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>largest difference: 0.0e+00
 </pre></div>
 </div>
-<p>Played once (<code class="docutils literal notranslate"><span class="pre">repetitions=1</span></code>), the train starts from full magnetization
-instead of what a 3 s TR recovers to, and every echo is a few percent too
-bright. The shorter the TR against T1, the larger the error:</p>
+<p>With one repetition, the initial magnetization is at equilibrium rather
+than recovering after a previous echo train. In this example the first
+train has a larger echo amplitude. The effect of previous repetitions
+generally grows as TR shortens relative to T1; it also depends on excitation
+and the retained coherence pathways.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">once</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><span class="n">FastSpinEcho</span></a><span class="p">(</span><span class="o">*</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">protocol</span></a><span class="p">,</span> <span class="n">repetitions</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T2</span></a><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T2</span></a><span class="p">,</span> <span class="n">B1</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <img src="../../../_images/sphx_glr_03-custom-signal-model_001.png" srcset="../../../_images/sphx_glr_03-custom-signal-model_001.png" alt="03 custom signal model" class = "sphx-glr-single-img"/></section>
 <section id="saturation-recovery">
 <h2>Saturation recovery<a class="headerlink" href="#saturation-recovery" title="Link to this heading">#</a></h2>
-<p>Each block of a saturation recovery is a 90-degree pulse followed by a
-spoiler, which nulls the magnetization; a saturation time TS of free
-recovery; and a low-flip-angle spoiled readout. Over a set of saturation
-times the signal is</p>
+<p>Each block starts with an ideal 90-degree saturation pulse and spoiling,
+which remove the initial longitudinal and transverse magnetization,
+respectively. After free recovery for TS, a low-flip-angle excitation and
+spoiled readout measure the recovered magnetization. With perfect saturation
+and an instantaneous readout, the signal is</p>
 <div class="math notranslate nohighlight">
 \[S(T_S) = M_0 \sin\alpha \, \left(1 - e^{-T_S/T_1}\right),\]</div>
 <p>which serves as the reference for the simulation.</p>
 <p>The readout spoils, so the preset is <code class="docutils literal notranslate"><span class="pre">SPOILED_OPERATORS</span></code>. The saturation
 pulse is played by the <code class="docutils literal notranslate"><span class="pre">preparation</span></code> handler, an excitation tagged as a
-preparation, then <a class="reference internal" href="../../blochsim.sequence.Spoil.html#blochsim.sequence.Spoil" title="blochsim.sequence.Spoil"><code class="xref py py-func docutils literal notranslate"><span class="pre">Spoil()</span></code></a>. Every block starts and
-ends with spoiling, so no transverse coherence survives between events: one
-configuration state is exact, and T2 never reaches the signal, so it is held
-fixed rather than asked for:</p>
+preparation, then <a class="reference internal" href="../../blochsim.sequence.Spoil.html#blochsim.sequence.Spoil" title="blochsim.sequence.Spoil"><code class="xref py py-func docutils literal notranslate"><span class="pre">Spoil()</span></code></a>. Spoiling after both the preparation and readout removes transverse
+coherence. One configuration order therefore suffices, and the instantaneous
+readout does not depend on T2, which we fix rather than expose.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">SPOILED_OPERATORS</span><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.Delay.html#blochsim.sequence.Delay" title="blochsim.sequence.Delay"><span class="n">Delay</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.Spoil.html#blochsim.sequence.Spoil" title="blochsim.sequence.Spoil"><span class="n">Spoil</span></a><span class="w">
 </span><span class="w">
 </span><span class="w">
@@ -709,19 +715,19 @@ Applications use it on complete protocols.</p>
 </section>
 <section id="additional-physics">
 <h2>Additional physics<a class="headerlink" href="#additional-physics" title="Link to this heading">#</a></h2>
-<p>The physics of lesson 5 is controlled by tissue properties and therefore
-applies to any simulator, this one included, unchanged. With B1 = 0.8 the
-saturation pulse is 72 degrees, and saturation is incomplete:</p>
+<p>The event-based framework also models transmit-field errors without changing
+the class. At B1 = 0.8, the saturation pulse rotates longitudinal
+magnetization by only 72 degrees, so saturation is incomplete:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">low_b1</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-method reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator.simulate" title="blochsim.Simulator.simulate"><span class="n">recovery</span><span class="o">.</span><span class="n">simulate</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">B1</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">ideal</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-method reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator.simulate" title="blochsim.Simulator.simulate"><span class="n">recovery</span><span class="o">.</span><span class="n">simulate</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a><span class="o">=</span><span class="mf">830.0</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_03-custom-signal-model_005.png" srcset="../../../_images/sphx_glr_03-custom-signal-model_005.png" alt="03 custom signal model" class = "sphx-glr-single-img"/><p>At short saturation times the residual longitudinal magnetization raises
-the signal; at long ones the 8-degree readout lowers it. A T1 fit that
-ignores B1 is biased by both effects.</p>
+<img src="../../../_images/sphx_glr_03-custom-signal-model_005.png" srcset="../../../_images/sphx_glr_03-custom-signal-model_005.png" alt="03 custom signal model" class = "sphx-glr-single-img"/><p>At short saturation times, the residual longitudinal magnetization raises
+the signal relative to perfect saturation. At long times, the reduced
+8-degree readout angle lowers the signal. Fitting the ideal saturation
+recovery model to this imperfect experiment can bias T1.</p>
 </section>
 <section id="specification">
 <h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>What this lesson built, stated the way you would ask an agent for it:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Write two blochsim Simulators in the shipped form. A fast spin echo:
 T1, T2, M0 and B1 as properties, REFOCUSED_OPERATORS, 10 states, two
 playings, refocusing pulses at (n - 1/2) ESP and echoes at n ESP,
@@ -733,7 +739,7 @@ check it against M0 sin(flip) (1 - exp(-TS/T1)), then take its T1
 derivative and its gradient with respect to TS.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.550 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.484 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-01-framework-03-custom-signal-model-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/01-framework/03-custom-signal-model.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo.svg" style="width: 150px;" />

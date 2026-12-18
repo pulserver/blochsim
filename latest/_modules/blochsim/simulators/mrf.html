@@ -439,10 +439,11 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">MRFSimulator</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""MR fingerprinting with an unbalanced SSFP (FISP) train.</span>
 
-<span class="sd">    An inversion, then one excitation and one readout per TR. The readout</span>
-<span class="sd">    gradient is unbalanced: each TR shifts every configuration state by one</span>
-<span class="sd">    order. The signal is one complex sample per flip angle, from the last</span>
-<span class="sd">    playing of the train.</span>
+<span class="sd">    An inversion prepares a train of excitations and ADC samples with variable</span>
+<span class="sd">    flip angles and repetition times. Each TR includes an unbalanced gradient</span>
+<span class="sd">    that shifts the EPG configuration orders after the ADC. The result is one</span>
+<span class="sd">    complex sample per excitation, recorded during the final repetition of the</span>
+<span class="sd">    train.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -456,8 +457,8 @@
 <span class="sd">    phases : float or array-like, default=0.0</span>
 <span class="sd">        RF phases, in degrees; scalar or one per TR.</span>
 <span class="sd">    states : int, default=10</span>
-<span class="sd">        Configuration states kept; an approximation for long-T2 tissue, so raise</span>
-<span class="sd">        it until the samples stop changing.</span>
+<span class="sd">        Number of retained EPG orders, including order zero. Increase until</span>
+<span class="sd">        the signal converges, particularly for long trains or long-T2 tissue.</span>
 <span class="sd">    repetitions : int or "auto", default=1</span>
 <span class="sd">        Playings of the train; the last is the signal.</span>
 

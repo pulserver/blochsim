@@ -22,15 +22,12 @@
 PERK: kernel ridge regression
 =============================
 
-You map T1, T2 and proton density in a brain slice with PERK, vary the size of
-the regression, and read the uncertainty it reports against the Cramér-Rao
-bound.
-
-PERK builds no dictionary. It is a kernel regression trained on signals drawn
-from a prior instead of laid on a grid. At inference it projects a signal onto
-a fixed set of random Fourier features and reads the estimate off a linear
-combination of them. The cost per voxel does not depend on the number of
-unknown parameters, and the training is paid once.
+Parameter estimation via regression with kernels (PERK) learns a mapping
+from simulated signals to tissue parameters. In this example we train on
+random draws from a prior, fit ridge regression in a random Fourier feature
+space, and compare the resulting T1, T2 and proton density maps with dictionary
+matching. Increasing the number of features trades computational cost for
+model capacity. The reported uncertainty is compared with a Cramér-Rao bound.
 
 **Learning objectives**
 
@@ -40,7 +37,7 @@ unknown parameters, and the training is paid once.
 
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-31
+.. GENERATED FROM PYTHON SOURCE LINES 23-28
 
 .. colab-link::
    :needs_gpu: 0
@@ -48,7 +45,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
    !pip install blochsim matplotlib brainweb-dl cmap
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 31-144
+.. GENERATED FROM PYTHON SOURCE LINES 28-141
 
 .. code-block:: Python
 
@@ -68,18 +65,19 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 145-153
+.. GENERATED FROM PYTHON SOURCE LINES 142-151
 
 Phantom
 -------
 
-The phantom is BrainWeb subject 0, slice 90: an axial 1 mm slice through the
-lateral ventricles. BrainWeb provides fuzzy tissue memberships, so each voxel
-holds a fraction of each tissue and its relaxation times are the
-fraction-weighted average. About a third of the voxels are mixtures, so the
-ground truth is a continuum of values rather than four.
+BrainWeb subject 0, slice 90 provides tissue membership fractions. We assign
+each voxel a single effective relaxation time by averaging the tabulated tissue
+values with these fractions, and compute its proton density in the same way
+(with the occupancy included). This produces a continuous synthetic parameter
+map, not a physical simulation of a mixture of signals from distinct tissues.
+The resulting maps are the reference for this experiment.
 
-.. GENERATED FROM PYTHON SOURCE LINES 153-193
+.. GENERATED FROM PYTHON SOURCE LINES 151-191
 
 
 
@@ -93,17 +91,16 @@ ground truth is a continuum of values rather than four.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 194-201
+.. GENERATED FROM PYTHON SOURCE LINES 192-198
 
 Sequence
 --------
 
-The sequence is an inversion followed by 400 repetitions at TR = 10 ms. The
-flip angle varies smoothly along the train, so that the signal evolutions of
-different tissues differ by physics and not by the noise of an irregular
-schedule.
+The inversion-prepared unbalanced SSFP train contains 400 excitations at
+TR = 10 ms. A smoothly varying flip-angle schedule produces tissue-dependent
+signal evolutions.
 
-.. GENERATED FROM PYTHON SOURCE LINES 201-210
+.. GENERATED FROM PYTHON SOURCE LINES 198-207
 
 .. code-block:: Python
 
@@ -123,14 +120,13 @@ schedule.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 211-215
+.. GENERATED FROM PYTHON SOURCE LINES 208-211
 
-The readouts advance the configuration states and do not rewind them, so no
-transverse magnetization is returned to the imaginary axis and the signal
-evolution is real to float32 precision. The regression then needs only the
-real part. These are the evolutions of white matter, grey matter and CSF:
+At the specified phases and zero off-resonance, this model produces a real
+signal (up to numerical precision). We therefore use its real component in
+this experiment. This simplification is not valid for arbitrary MRF data.
 
-.. GENERATED FROM PYTHON SOURCE LINES 215-232
+.. GENERATED FROM PYTHON SOURCE LINES 211-228
 
 .. code-block:: Python
 
@@ -159,17 +155,17 @@ real part. These are the evolutions of white matter, grey matter and CSF:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 233-240
+.. GENERATED FROM PYTHON SOURCE LINES 229-236
 
 Measurement
 -----------
 
-The measurement is the evolution of every voxel at its true T1 and T2, scaled
-by its proton density, with Gaussian noise of 2% of the peak signal. The
-estimators are given the same noise level: one trained for more noise than
-the scan has trusts the data less and returns values closer to the prior.
+Simulate the MRF signal at each voxel's reference T1 and T2, multiply by its
+proton density, and add independent real Gaussian noise with standard deviation
+2% of the maximum reference fingerprint signal. The relative noise therefore
+varies with the signal amplitude.
 
-.. GENERATED FROM PYTHON SOURCE LINES 240-251
+.. GENERATED FROM PYTHON SOURCE LINES 236-247
 
 .. code-block:: Python
 
@@ -191,16 +187,16 @@ the scan has trusts the data less and returns values closer to the prior.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 252-258
+.. GENERATED FROM PYTHON SOURCE LINES 248-254
 
 Problem statement
 -----------------
 
-The unknowns are T1 and T2. Both span more than a decade, so the prior is
-logarithmic: uniform sampling would spend most of the training draws on long
-T1, where the evolutions are nearly parallel.
+Use a logarithmic grid or prior over T1 and T2. This distributes samples
+approximately uniformly in relative parameter changes instead of concentrating
+samples near the upper end of each linear interval.
 
-.. GENERATED FROM PYTHON SOURCE LINES 258-263
+.. GENERATED FROM PYTHON SOURCE LINES 254-259
 
 .. code-block:: Python
 
@@ -216,31 +212,22 @@ T1, where the evolutions are nearly parallel.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 264-271
+.. GENERATED FROM PYTHON SOURCE LINES 260-266
 
-Subspace basis
---------------
+Subspace rank
+-------------
 
-The 400 contrasts span far fewer than 400 independent directions.
-``Subspace.fit`` computes a basis from simulated evolutions and reports the
-fraction of their energy that a given rank retains; one minus that fraction
-is the relative squared error of projecting onto the basis and back.
+The simulated fingerprints lie close to a low-dimensional linear subspace.
+``Subspace.fit`` estimates an orthonormal basis; one minus the retained energy
+is the relative squared projection error on the training signals.
 
-.. GENERATED FROM PYTHON SOURCE LINES 271-301
+.. GENERATED FROM PYTHON SOURCE LINES 266-288
 
 .. code-block:: Python
 
-    training_signals, _, _ = (
-        PERK(simulator)
-        .fit(
-            T1=log_uniform(*T1_RANGE, SAMPLES),
-            T2=log_uniform(*T2_RANGE, SAMPLES),
-            noise_std=NOISE_STD,
-            seed=0,
-        )
-        .training_set(SAMPLES)
-    )
-    training_signals = training_signals.real
+    training_T1 = log_uniform(*T1_RANGE, SAMPLES)
+    training_T2 = log_uniform(*T2_RANGE, SAMPLES)
+    training_signals = simulator.simulate(T1=training_T1, T2=training_T2).real
 
     RANK = 4
 
@@ -257,35 +244,37 @@ is the relative squared error of projecting onto the basis and back.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 302-312
+.. GENERATED FROM PYTHON SOURCE LINES 289-299
 
-At rank 4 the energy left outside the basis is below the energy the noise
-adds, so rank 4 is used from here on.
+The rank-4 basis retains the variation in these simulated fingerprints with
+small projection error relative to the added noise energy.
 
 Training
 --------
 
-``fit`` draws 20 000 (T1, T2) pairs from the prior, simulates them, adds the
-noise level of the scan, and solves the regularized linear system against
-1000 random Fourier features. The fitted regression maps a measurement to
-the estimates directly:
+Train on 20,000 parameter pairs sampled from the specified prior, with
+simulated Gaussian noise at the chosen amplitude. PERK fits a regularized
+linear system over 1,000 random Fourier features. The fitted model estimates
+parameters directly; the input normalization also permits estimation of M0.
 
-.. GENERATED FROM PYTHON SOURCE LINES 312-371
+.. GENERATED FROM PYTHON SOURCE LINES 299-364
 
 .. code-block:: Python
 
     FEATURES = 1000
 
-    perk = PERK(simulator, n_features=FEATURES, regularization=1e-6, normalize=True).fit(
-        T1=log_uniform(*T1_RANGE, SAMPLES),
-        T2=log_uniform(*T2_RANGE, SAMPLES),
+    perk = PERK(
+        simulator, n_features=FEATURES, regularization=1e-6, normalize=True, feature_seed=0
+    ).fit(
+        T1=training_T1,
+        T2=training_T2,
         noise_std=NOISE_STD,
         seed=0,
         rank=RANK,
         samples=SAMPLES,
     )
 
-    maps = perk(measured)  # {"T1": ..., "T2": ...}, one value per voxel
+    maps = perk(measured)  # {"T1": ..., "T2": ..., "M0": ...}
 
 
 
@@ -302,18 +291,17 @@ the estimates directly:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 372-380
+.. GENERATED FROM PYTHON SOURCE LINES 365-372
 
 Cost and accuracy
 -----------------
 
-The table compares PERK at three sizes with a dictionary match at rank 4 as
-the reference. Times are the best of three passes after a warm-up. *model* is
-the memory the fitted estimator holds between volumes. *peak* is the maximum
-GPU memory allocated while mapping the slice, blank on a machine without a
-GPU. Errors are medians over the brain voxels, relative to the truth.
+Report the minimum of three mapping times after warm-up, the fitted model's
+stored tensor memory and, when CUDA is available, peak allocated GPU memory.
+Errors are median relative errors over the brain mask. The results describe
+this particular simulated experiment, not universal performance rankings.
 
-.. GENERATED FROM PYTHON SOURCE LINES 380-408
+.. GENERATED FROM PYTHON SOURCE LINES 372-400
 
 
 
@@ -326,23 +314,23 @@ GPU. Errors are medians over the brain voxels, relative to the truth.
 
     method                       train     map     model      peak      T1      T2
     ------------------------------------------------------------------------------
-    match, rank 4                 1.0s   2.56s   1.4 MiB        --    0.6%    1.6%
-    PERK, 500 features            1.3s   0.03s   0.0 MiB        --    1.5%    9.5%
-    PERK, 1000 features           1.8s   0.05s   0.1 MiB        --    1.1%    2.8%
-    PERK, 4000 features           9.5s   0.11s   0.4 MiB        --    0.8%    5.2%
+    match, rank 4                 0.9s   2.49s   1.4 MiB        --    0.6%    1.6%
+    PERK, 500 features            1.1s   0.03s   0.0 MiB        --    1.1%    3.7%
+    PERK, 1000 features           1.6s   0.04s   0.1 MiB        --    0.9%    5.8%
+    PERK, 4000 features           9.2s   0.08s   0.4 MiB        --    0.8%    6.6%
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 409-414
+.. GENERATED FROM PYTHON SOURCE LINES 401-406
 
 Maps
 ----
 
-The maps of both methods, and below them the absolute error on a scale of its
-own for each parameter.
+Compare the estimated parameter maps and their absolute errors using shared
+windows for each parameter.
 
-.. GENERATED FROM PYTHON SOURCE LINES 414-464
+.. GENERATED FROM PYTHON SOURCE LINES 406-456
 
 
 
@@ -368,17 +356,17 @@ own for each parameter.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 465-472
+.. GENERATED FROM PYTHON SOURCE LINES 457-464
 
 Uncertainty
 -----------
 
-With ``uncertainty=True`` the regression returns a second set of maps, the
-expected distance of the estimate from the truth. PERK learns it during
-training from the residuals of its own fit, so reporting it costs a matrix
-multiplication and not a second pass over the volume:
+With ``uncertainty=True``, PERK returns an error-scale estimate learned from
+absolute residuals of the training regression (rescaled as for Gaussian
+errors). It is not necessarily a calibrated standard deviation or prediction
+interval, and depends on the training prior and signal amplitude.
 
-.. GENERATED FROM PYTHON SOURCE LINES 472-474
+.. GENERATED FROM PYTHON SOURCE LINES 464-466
 
 .. code-block:: Python
 
@@ -391,20 +379,21 @@ multiplication and not a second pass over the volume:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 475-480
+.. GENERATED FROM PYTHON SOURCE LINES 467-473
 
-The reference is the Cramér-Rao bound: the lowest standard deviation an
-unbiased estimator could reach from this train at this noise level. The bound
-is a property of the sequence, so the gap between it and the spread is what
-the method loses. The bound comes from the Jacobian of the signal with respect
-to T1 and T2, scaled by the proton density:
+For comparison, compute the local Cramér-Rao lower bound from the Jacobian of
+the real signal at the reference parameters and known Gaussian noise variance.
+Because M0 is also estimated, include its derivative as a nuisance parameter.
+The bound is on the variance of locally unbiased estimators under this
+measurement model; a biased regression's learned error is a different
+quantity.
 
-.. GENERATED FROM PYTHON SOURCE LINES 480-524
+.. GENERATED FROM PYTHON SOURCE LINES 473-517
 
 .. code-block:: Python
 
-    _signal, sensitivity = simulator.jacobian(["T1", "T2"], **truth)
-    sensitivity = sensitivity.real * density[:, None, None]
+    _signal, sensitivity = simulator.jacobian(["T1", "T2", "M0"], **truth, M0=density)
+    sensitivity = sensitivity.real
     floor = crlb(sensitivity, noise_variance=NOISE_STD**2, singular="infinite")
     bound = {"T1": floor[:, 0].sqrt(), "T2": floor[:, 1].sqrt()}
 
@@ -423,24 +412,21 @@ to T1 and T2, scaled by the proton density:
  .. code-block:: none
 
                 PERK      CRLB     PERK   (median over the brain)
-    T1        9.7 ms    2.4 ms     1.6%
-    T2       11.7 ms    0.5 ms    15.7%
+    T1        9.6 ms    3.1 ms     1.4%
+    T2       12.4 ms    0.6 ms    16.0%
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 525-554
+.. GENERATED FROM PYTHON SOURCE LINES 518-544
 
 The two absolute columns share a scale in each row; the third column is the
 PERK spread as a percentage of the relaxation time, which shows whether a
 spread of ten milliseconds is small.
 
-Both quantities are largest in CSF, whose long T1 this train resolves least.
-The gap between the spread and the bound is a separate matter: the T1 spread
-is a few times the bound, the T2 spread is more than an order of magnitude
-above it, and the T2 error changed most when the number of features was
-varied. The T1 gap points to the sequence, the T2 gap to the size of the
-regression.
+Differences between the two quantities can reflect training prior,
+representation error, bias or signal amplitude mismatch, rather than only
+inefficiency relative to the bound.
 
 The spread is not the noise alone. A regression trained on a prior returns
 the prior where the data are weak, and is wrong in the same way in every
@@ -449,7 +435,7 @@ realization, so repeating the scan would not reveal that part.
 Specification
 -------------
 
-What this page did, stated the way you would ask an agent for it:
+A reproducible specification of this example:
 
 .. code-block:: text
 
@@ -459,12 +445,12 @@ What this page did, stated the way you would ask an agent for it:
    and 4000 random Fourier features) and compare it with a rank-4
    DictionaryMatcher on the cost table and the maps. Return the PERK
    uncertainty and compare it with the Cramér-Rao bound computed from the
-   simulator Jacobian.
+   simulator Jacobian, including M0 as a nuisance parameter.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 31.161 seconds)
+   **Total running time of the script:** (0 minutes 27.648 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_04-perk.py:

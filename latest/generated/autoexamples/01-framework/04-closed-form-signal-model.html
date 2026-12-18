@@ -533,9 +533,13 @@ recovered since the excitation, so the next excitation finds</p>
 <div class="math notranslate nohighlight">
 \[S = M_0 \left(1 - 2 e^{-(T_R - T_E/2)/T_1} + e^{-T_R/T_1}\right)
     e^{-T_E/T_2},\]</div>
-<p>where <span class="math notranslate nohighlight">\(M_0\)</span> is the equilibrium magnetization. Behind an inversion
-of efficiency <span class="math notranslate nohighlight">\(\eta\)</span> at time <span class="math notranslate nohighlight">\(T_I\)</span>, the bracket is multiplied by
-<span class="math notranslate nohighlight">\(1 - (1 + \eta)\,e^{-T_I/T_1}\)</span>.</p>
+<p>where <span class="math notranslate nohighlight">\(M_0\)</span> is the equilibrium magnetization. The bracket includes
+the effect of the 180-degree pulse on longitudinal magnetization recovered
+during the first half of TE. The library’s simplified optional inversion
+contrast multiplies it by <span class="math notranslate nohighlight">\(1 - (1 + \eta)\,e^{-T_I/T_1}\)</span>, with
+inversion efficiency <span class="math notranslate nohighlight">\(\eta\)</span> and inversion time <span class="math notranslate nohighlight">\(T_I\)</span>. This
+factorization is not a general solution for repeated inversion-prepared
+spin echoes with arbitrary recovery timing.</p>
 </section>
 <section id="evaluate">
 <h2><code class="docutils literal notranslate"><span class="pre">evaluate</span></code><a class="headerlink" href="#evaluate" title="Link to this heading">#</a></h2>
@@ -581,9 +585,10 @@ each other.</p></li>
 </span>        <span class="n">decay</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.exp.html#torch.exp" title="torch.exp"><span class="n">torch</span><span class="o">.</span><span class="n">exp</span></a><span class="p">(</span><span class="o">-</span><span class="mf">1e3</span> <span class="o">/</span> <span class="n">held</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">T2</span><span class="s2">&quot;</span><span class="p">]</span> <span class="o">*</span> <span class="n">echo_s</span><span class="p">)</span><span class="w">
 </span>        <span class="k">return</span> <span class="n">held</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">M0</span><span class="s2">&quot;</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">recovered</span> <span class="o">*</span> <span class="n">decay</span><span class="w">
 </span></pre></div></div>
-<p>Properties a call does not give are absent from the mapping, hence the
-defaults of <code class="docutils literal notranslate"><span class="pre">held.get</span></code>. Compare with the shipped simulator over two
-tissues and four echo times, with and without an inversion:</p>
+<p>Use defaults for properties that the caller omits. Compare our
+implementation with the shipped simulator over two tissues and four echo
+times, with and without inversion. These checks test agreement with the
+same assumed signal equation.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">simulators</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.simulators.SpinEchoSimulator.html#blochsim.simulators.SpinEchoSimulator" title="blochsim.simulators.SpinEchoSimulator"><span class="n">SpinEchoSimulator</span></a><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TE</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.tensor.html#torch.tensor" title="torch.tensor"><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span></a><span class="p">(</span><span class="p">[</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">,</span> <span class="mf">60.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">]</span><span class="p">)</span><span class="w">
@@ -608,17 +613,19 @@ further code, here with respect to T1 and T2 at TR = 2 s:</p>
 </span><span class="n">model</span> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><span class="n">SpinEcho</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TE</span></a><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TE_dense</span></a><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">2000.0</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">signal</span></a><span class="p">,</span> <span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">dT1</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">dT2</span></a><span class="p">)</span> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-method reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator.jacobian" title="blochsim.Simulator.jacobian"><span class="n">model</span><span class="o">.</span><span class="n">jacobian</span></a><span class="p">(</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">T1</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">T2</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T2</span></a><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_04-closed-form-signal-model_001.png" srcset="../../../_images/sphx_glr_04-closed-form-signal-model_001.png" alt="04 closed form signal model" class = "sphx-glr-single-img"/><p>The T2 derivative peaks at TE = T2, the echo time that measures T2 best. A
-closed form is exact only for the sequence its derivation assumes: ideal
-pulses and complete spoiling. Below 180-degree refocusing, as at
-B1 = 0.7 in lesson 3, a layout and the extended phase graph are needed. The
+<img src="../../../_images/sphx_glr_04-closed-form-signal-model_001.png" srcset="../../../_images/sphx_glr_04-closed-form-signal-model_001.png" alt="04 closed form signal model" class = "sphx-glr-single-img"/><p>At fixed initial amplitude, monoexponential decay has greatest absolute
+T2 sensitivity at TE = T2. The finite-TR recovery term also depends on TE;
+joint fitting precision depends on the full Jacobian and the noise model.
+An analytical signal equation applies only under its assumptions. The
+formula here assumes ideal RF pulses and the specified spoiling and
+repetition history. Nonideal refocusing, as at B1 = 0.7 in lesson 3, can
+produce additional pathways that require an event-based model. The
 <a class="reference internal" href="../../../explanations/derivatives.html"><span class="doc">derivatives explanation</span></a> covers how the
 Jacobian is used; the <a class="reference internal" href="../../../api/simulators.html"><span class="doc">simulators API</span></a> lists the
 shipped closed forms.</p>
 </section>
 <section id="specification">
 <h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>What this lesson built, stated the way you would ask an agent for it:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Write a closed-form blochsim Simulator for a spin echo with partial
 longitudinal recovery and an optional inversion: properties T1, T2, M0
 and inv_efficiency mapped to None; evaluate() reads the protocol with
@@ -628,7 +635,7 @@ SpinEchoSimulator with and without TI, then plot its T1 and T2
 derivatives against TE.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.075 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.067 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-01-framework-04-closed-form-signal-model-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/01-framework/04-closed-form-signal-model.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo.svg" style="width: 150px;" />

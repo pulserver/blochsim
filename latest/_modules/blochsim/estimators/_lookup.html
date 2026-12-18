@@ -435,11 +435,12 @@
 <div class="viewcode-block" id="LookupTable">
 <a class="viewcode-back" href="../../../generated/blochsim.estimators.LookupTable.html#blochsim.estimators.LookupTable">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">LookupTable</span><span class="p">(</span><span class="n">Estimator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Read one unknown back from a monotonic signal curve.</span>
+<span class="w">    </span><span class="sd">"""Estimate one unknown by inverting a monotonic signal curve.</span>
 
-<span class="sd">    Linear interpolation between the two nearest atoms of a one-parameter</span>
-<span class="sd">    model removes the dictionary grid spacing from the estimate. The classic</span>
-<span class="sd">    use is the MP2RAGE T1 map [1]_.</span>
+<span class="sd">    Linear interpolation between neighbouring dictionary entries estimates the</span>
+<span class="sd">    parameter at intermediate signal values, instead of restricting it to the</span>
+<span class="sd">    dictionary grid. One application is T1 estimation from the MP2RAGE uniform</span>
+<span class="sd">    image [1]_.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -454,8 +455,8 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Signals outside :attr:`span` are read as the nearer endpoint. The lookup</span>
-<span class="sd">    runs where the signals are and is not streamed.</span>
+<span class="sd">    Signals outside :attr:`span` are assigned the parameter value at the nearest</span>
+<span class="sd">    endpoint. The lookup executes on the input device without volume streaming.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
@@ -486,7 +487,6 @@
 <span class="sd">        table = LookupTable().fit(signals=unified[:, None], parameters=T1[:, None])</span>
 <span class="sd">        print(table.points, "points spanning", [round(v, 3) for v in table.span])</span>
 <span class="sd">        print(table(torch.tensor([[0.1], [-0.2]])).flatten().tolist())</span>
-
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>

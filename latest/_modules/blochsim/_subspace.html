@@ -434,13 +434,13 @@
 <a class="viewcode-back" href="../../generated/blochsim.Subspace.html#blochsim.Subspace">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Subspace</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Orthonormal temporal basis of a set of signals, for subspace reconstruction.</span>
+<span class="w">    </span><span class="sd">"""Orthonormal temporal basis for subspace reconstruction.</span>
 
-<span class="sd">    The basis holds the leading left singular vectors of a dictionary of</span>
-<span class="sd">    simulated signals (for example an MR fingerprinting dictionary), so that a</span>
-<span class="sd">    series of ``contrasts`` images is described by ``rank`` coefficient images.</span>
-<span class="sd">    :meth:`fit` builds one from signals; :meth:`project` and :meth:`expand`</span>
-<span class="sd">    move between the contrast and coefficient domains. Instances are immutable.</span>
+<span class="sd">    Compute the leading left singular vectors of a simulated signal dictionary</span>
+<span class="sd">    with :meth:`fit`. Each signal then has a representation in a smaller set</span>
+<span class="sd">    of coefficient images instead of one image per contrast. :meth:`project`</span>
+<span class="sd">    maps contrasts to coefficients and :meth:`expand` reconstructs the signal</span>
+<span class="sd">    from those coefficients. Instances are immutable.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -476,7 +476,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">rank</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Number of basis directions kept."""</span>
+<span class="w">        </span><span class="sd">"""Number of retained basis vectors."""</span>
         <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">basis</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
 
     <span class="nd">@property</span>
@@ -486,10 +486,10 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">retained_energy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Fraction of the fitted signals' energy the basis keeps.</span>
+<span class="w">        </span><span class="sd">"""Fraction of total squared signal norm captured by the retained basis.</span>
 
-<span class="sd">        One minus this is the relative squared error of projecting the fitted</span>
-<span class="sd">        signals onto the basis and back.</span>
+<span class="sd">        One minus this fraction is the relative squared projection error of the</span>
+<span class="sd">        training signals.</span>
 <span class="sd">        """</span>
         <span class="n">energy</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">singular_values</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">square</span><span class="p">()</span>
         <span class="n">total</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">energy</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
@@ -497,13 +497,14 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">basis_transposed</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The basis conjugate-transposed, ``(rank, contrasts)``: mri-nufft's ``MRISubspace`` layout.</span>
+<span class="w">        </span><span class="sd">"""Hermitian transpose of the basis, shape ``(rank, contrasts)``.</span>
 
-<span class="sd">        ``MRISubspace`` expands ``image_t = sum_k conj(modes[k, t]) c_k`` and</span>
-<span class="sd">        projects ``c_k = sum_t modes[k, t] image_t``, which are :meth:`expand`</span>
-<span class="sd">        and :meth:`project`. BART's ``pics -B`` and bartorch's ``basis=``</span>
-<span class="sd">        contract without the conjugate, ``image_t = sum_k B[k, t] c_k``, so</span>
-<span class="sd">        they take ``basis.mT``; for a real basis the two are the same.</span>
+<span class="sd">        This is the convention used by MRI-NUFFT's ``MRISubspace``. Its expansion</span>
+<span class="sd">        uses ``image_t = sum_k conj(modes[k, t]) c_k``, and its projection uses</span>
+<span class="sd">        ``c_k = sum_t modes[k, t] image_t``, consistent with :meth:`expand` and</span>
+<span class="sd">        :meth:`project`. BART's ``pics -B`` and bartorch's ``basis=`` contract</span>
+<span class="sd">        without conjugation, ``image_t = sum_k B[k, t] c_k``; pass ``basis.mT``</span>
+<span class="sd">        to them instead. The two conventions agree for real bases.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">basis</span><span class="o">.</span><span class="n">mH</span><span class="o">.</span><span class="n">resolve_conj</span><span class="p">()</span>
 
@@ -556,10 +557,10 @@
 <a class="viewcode-back" href="../../generated/blochsim.Subspace.html#blochsim.Subspace.fit">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">signals</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">rank</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Subspace</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Fit the leading ``rank`` singular directions of ``signals``.</span>
+<span class="w">        </span><span class="sd">"""Fit the principal temporal subspace using singular value decomposition.</span>
 
-<span class="sd">        The basis is the first ``rank`` left singular vectors of the matrix</span>
-<span class="sd">        whose columns are the signals; no mean is removed.</span>
+<span class="sd">        The basis comprises the first ``rank`` left singular vectors of the matrix</span>
+<span class="sd">        whose columns contain the individual signals. The data are not centred.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>

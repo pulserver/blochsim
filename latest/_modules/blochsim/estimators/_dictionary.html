@@ -487,8 +487,8 @@
 <span class="sd">        Cluster the dictionary into this many groups and score their</span>
 <span class="sd">        representatives first [1]_. See :attr:`grouping`.</span>
 <span class="sd">    prune : float, default=5e-3</span>
-<span class="sd">        Fraction below its best group score within which a voxel still considers a</span>
-<span class="sd">        group. Raise it for small dictionaries.</span>
+<span class="sd">        Consider groups whose representative score is within this fraction of the</span>
+<span class="sd">        best group score. Larger values reduce the risk of excluding a match.</span>
 <span class="sd">    coarse : int, default=None</span>
 <span class="sd">        Lattice search step: score every ``coarse``-th value per parameter, then the</span>
 <span class="sd">        neighbourhood of the winner. Needs ``parameters``; not with ``groups``.</span>
@@ -498,15 +498,17 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    The coarse-to-fine search assumes the signal changes smoothly along the</span>
-<span class="sd">    lattice, so the best atom lies within ``coarse`` steps of the coarse</span>
-<span class="sd">    winner; on a 3 % logarithmic (T1, T2) grid of 37 000 atoms a stride of 3</span>
-<span class="sd">    scores about 4 200 + 49 atoms per voxel.</span>
+<span class="sd">    The coarse-to-fine search is approximate: it assumes the strongest match</span>
+<span class="sd">    lies in the neighbourhood of the highest-scoring coarse atom on a regular</span>
+<span class="sd">    parameter grid. For example, on a 3% logarithmic (T1, T2) grid of 37,000 atoms,</span>
+<span class="sd">    a stride of 3 evaluates approximately 4,200 coarse candidates and 49 local</span>
+<span class="sd">    candidates per voxel.</span>
 
-<span class="sd">    A ``rank`` given to :meth:`fit` compresses the dictionary to</span>
-<span class="sd">    ``(atoms, rank)`` before grouping. The estimator also returns an ``M0``</span>
-<span class="sd">    map, computed from the match score and atom norms without touching atoms.</span>
-<span class="sd">    Volumes are streamed as ``map(execution=...)`` says.</span>
+<span class="sd">    A subspace rank supplied to :meth:`fit` compresses the dictionary to</span>
+<span class="sd">    shape ``(atoms, rank)`` before grouping. The estimator also returns an</span>
+<span class="sd">    ``M0`` map, derived from the match scores and the norms of the selected atoms.</span>
+<span class="sd">    The ``execution`` argument to :meth:`map` controls device placement and</span>
+<span class="sd">    streaming of the measured volume.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
@@ -580,16 +582,17 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">grouping</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Grouping</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Clustering of the dictionary, or ``None`` without ``groups``.</span>
+<span class="w">        </span><span class="sd">"""Dictionary clustering, or ``None`` without grouping.</span>
 
-<span class="sd">        Its ``condition`` is the condition number of the representatives and</span>
-<span class="sd">        ``compression`` the factor by which in-group inner products shorten.</span>
+<span class="sd">        The clustering's ``condition`` reports the condition number of its</span>
+<span class="sd">        representatives; ``compression`` describes the reduction in the length</span>
+<span class="sd">        of the inner products for the within-group search.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_grouping</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">lattice</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Lattice</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Where each atom sits on its parameters' lattice, or ``None`` without ``coarse``."""</span>
+<span class="w">        </span><span class="sd">"""Parameter-grid index of the dictionary atoms, or ``None`` without a coarse search."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lattice</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_apply</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DictionaryMatcher</span><span class="p">:</span>
@@ -768,7 +771,8 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        MatchResult</span>
-<span class="sd">            Fields shaped ``(..., top_k)``.</span>
+<span class="sd">            Candidate indices, scores and scales of shape ``(..., top_k)``;</span>
+<span class="sd">            parameter values have one additional axis for the parameter columns.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>

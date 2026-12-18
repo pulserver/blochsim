@@ -4,28 +4,21 @@
 .. currentmodule:: blochsim
 ```
 
-{class}`Simulator` is the base class of a pulse sequence protocol and the only
-model interface that estimators, reconstruction and sequence design consume.
+{class}`Simulator` is the signal-model interface shared by the estimators, reconstruction adapters and sequence optimizer.
 
-A subclass states its tissue properties (`properties`), the values it holds
-fixed (`fixed`) and an operator preset (`operators`, one of
-`SPOILED_OPERATORS`, `UNBALANCED_OPERATORS`,
-`BALANCED_OPERATORS`, `REFOCUSED_OPERATORS`) as
-class attributes, binds a handler to each kind of event it plays otherwise, and implements
-{meth}`~Simulator.layout`, which returns the operators of one repetition in
-playing order. A protocol with a closed form implements
-{meth}`~Simulator.evaluate` instead. The same operators interpret a description
-read by {meth}`~Simulator.from_description` or {meth}`~Simulator.from_pulseq`,
-in which case the layout is not called; a pulse is played by the handler its
-Pulseq RF use names. The constructor takes the keywords
-{meth}`~Simulator.simulate` takes, {meth}`~Simulator.bind` fixes more on a
-copy, and a call overrides both. See {doc}`../explanations/signal-model`.
+To implement an event-based model, declare `properties` (the tissue-property mapping), optionally `fixed` values and an `operators` preset, and implement {meth}`~Simulator.layout` to return the timed operators of one repetition. Use {meth}`~Simulator.evaluate` instead for an analytical model. Imported sequence descriptions use the class's handlers without calling its layout. Construct or {meth}`~Simulator.bind` a simulator with default parameters; individual calls to {meth}`~Simulator.simulate` can override them.
+
+This unbalanced inversion-prepared train illustrates the layout:
 
 ```python
+import torch
+
+from blochsim import Simulator
+from blochsim.sequence import UNBALANCED_OPERATORS
+
 class SSFPMRF(Simulator):
-    excitation = Excitation
-    inversion = Inversion
-    readout = FISPSample
+    properties = {"T1": "t1_ms", "T2": "t2_ms"}
+    operators = UNBALANCED_OPERATORS
     states = 10
 
     def layout(self, *, flip, TR, TI=0.0):
@@ -36,32 +29,21 @@ class SSFPMRF(Simulator):
                 self.operators.readout(duration_s=TR * 1e-3),
             ]
         return parts
+
+mrf = SSFPMRF(flip=[5., 10., 20.], TR=12., TI=100.)
+signal = mrf.simulate(T1=1000., T2=80.)
 ```
 
-A model composing other simulators lists its properties in the class body and
-implements {meth}`~Simulator.evaluate`:
-
-```python
-class JointRelaxometry(Simulator):
-    properties = ("T1", "T2", "M0")
-
-    def __init__(self, spgr_flip, ssfp_flip):
-        self.spoiled = SPGRSimulator(TE=2.0, TR=6.0, flip=spgr_flip)
-        self.balanced = bSSFPSimulator(TE=2.5, TR=5.0, flip=ssfp_flip)
-
-    def evaluate(self, properties, **sequence): ...
-```
+This simplified example samples immediately after each excitation; the built-in MRF simulator additionally specifies the echo timing. An analytical model can instead compute the signal directly from the tissue properties (see the {doc}`../examples/course` for implementations).
 
 | Object | Description |
 | --- | --- |
-| {obj}`~blochsim.Simulator` | Base class of a pulse sequence protocol and its signal model. |
-| {obj}`~blochsim.simulate` | Return a simulator's signal, and its Jacobian when ``diff`` is given. |
+| {obj}`~blochsim.Simulator` | Base class for a signal model. |
+| {obj}`~blochsim.simulate` | Evaluate a simulator, with its tissue Jacobian when `diff` is given. |
 
 ## Handlers
 
-A class attribute named after a kind of event binds the operator that plays
-it, overriding the preset's. A handler is a built-in operator from {doc}`sequence` or a function
-composing them with `@`.
+A class-level handler overrides the corresponding operator of the selected preset. Each handler is a callable that returns a {doc}`sequence` operator; operators can be composed using `@`.
 
 | Attribute | Event | Default |
 | --- | --- | --- |
@@ -76,12 +58,7 @@ composing them with `@`.
 
 ## Model operator
 
-{class}`ModelOperator` is a signal model as an operator: parameter maps in,
-one image per contrast out, with analytic Jacobian-vector and adjoint
-products, a complex amplitude and box bounds. It is what a model-based
-reconstruction composes with an encoding: bartorch's `nlop.SignalModel`
-takes it as a BART nonlinear operator, and `physics()` wraps it for deepinv.
-See {doc}`../explanations/model-based-reconstruction`.
+{class}`ModelOperator` maps parameter arrays `(..., channels)` to contrast images `(..., contrasts)` and supplies Jacobian-vector and adjoint products. It supports a complex amplitude and box bounds on the physical parameters. bartorch's `nlop.SignalModel` adapts an existing BlochSim model operator to a nonlinear BART operator; `nlop.BlochSignalModel` provides a convenience constructor. {meth}`ModelOperator.physics` wraps the model for deepinv. See {doc}`../explanations/model-based-reconstruction`.
 
 | Object | Description |
 | --- | --- |
@@ -98,11 +75,8 @@ The same basis serves the estimators on {doc}`estimators`.
 
 ## GPU kernels
 
-{func}`cuda_available` reports whether simulations run on a CUDA device. They
-do when the GPU kernels for torch's CUDA major version are installed
-(`blochsim[cu11]`, `blochsim[cu12]` or `blochsim[cu13]`) and run on the host
-otherwise. See {doc}`../explanations/execution`.
+{func}`cuda_available` reports whether a CUDA device and compatible BlochSim GPU kernels are available. The optional GPU kernel packages must match PyTorch's CUDA major version (`blochsim[cu11]`, `blochsim[cu12]` or `blochsim[cu13]`). The execution policy determines when the GPU is used; see {doc}`../explanations/execution`.
 
 | Object | Description |
 | --- | --- |
-| {obj}`~blochsim.cuda_available` | Whether blochsim runs its GPU kernels on a CUDA device here. |
+| {obj}`~blochsim.cuda_available` | Whether compatible BlochSim GPU kernels and a CUDA device are available. |

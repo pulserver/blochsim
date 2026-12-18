@@ -543,13 +543,14 @@ three fat fractions:</p>
 </span>    <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">fat_fraction</span></a><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">fat_fraction</span></a><span class="p">,</span> <span class="n">T2star</span><span class="o">=</span><span class="mf">30.0</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_03-water-fat-diffusion-perfusion-exchange_001.png" srcset="../../../_images/sphx_glr_03-water-fat-diffusion-perfusion-exchange_001.png" alt="03 water fat diffusion perfusion exchange" class = "sphx-glr-single-img"/><p>An inversion nulls a tissue at <span class="math notranslate nohighlight">\(T_I = T_1 \ln 2\)</span>, so with fat’s short
-T1 (about 300 ms at 3 T) it removes fat before the echoes, the principle of
-STIR. <a class="reference internal" href="../../blochsim.simulators.MultiGradientEchoSimulator.html#blochsim.simulators.MultiGradientEchoSimulator" title="blochsim.simulators.MultiGradientEchoSimulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiGradientEchoSimulator</span></code></a> with <code class="docutils literal notranslate"><span class="pre">TI</span></code> gives
-each echo after each inversion time; <code class="docutils literal notranslate"><span class="pre">TI</span></code> and <code class="docutils literal notranslate"><span class="pre">TE</span></code> are flattened grids:</p>
+<img src="../../../_images/sphx_glr_03-water-fat-diffusion-perfusion-exchange_001.png" srcset="../../../_images/sphx_glr_03-water-fat-diffusion-perfusion-exchange_001.png" alt="03 water fat diffusion perfusion exchange" class = "sphx-glr-single-img"/><p>When inversion is ideal and magnetization starts in equilibrium, a tissue
+crosses zero at <span class="math notranslate nohighlight">\(T_I = T_1 \ln 2\)</span>. Using the relatively short T1
+of fat (300 ms in this example) for the inversion timing suppresses its
+signal, the principle behind STIR. Supply <code class="docutils literal notranslate"><span class="pre">TI</span></code> to the same
+<a class="reference internal" href="../../blochsim.simulators.MultiGradientEchoSimulator.html#blochsim.simulators.MultiGradientEchoSimulator" title="blochsim.simulators.MultiGradientEchoSimulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiGradientEchoSimulator</span></code></a> to model the
+inversion recovery. Use flattened <code class="docutils literal notranslate"><span class="pre">TI</span></code> and <code class="docutils literal notranslate"><span class="pre">TE</span></code> grids for multiple
+echo times per inversion time:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="w">
-</span><span class="w">
-</span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">simulators</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.simulators.MultiGradientEchoSimulator.html#blochsim.simulators.MultiGradientEchoSimulator" title="blochsim.simulators.MultiGradientEchoSimulator"><span class="n">MultiGradientEchoSimulator</span></a><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">FAT_T1</span></a> <span class="o">=</span> <span class="mf">300.0</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">null</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">FAT_T1</span></a> <span class="o">*</span> <a class="sphx-glr-backref-module-math sphx-glr-backref-type-py-function reference external" href="https://docs.python.org/3/library/math.html#math.log" title="math.log"><span class="n">math</span><span class="o">.</span><span class="n">log</span></a><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w">
@@ -586,9 +587,11 @@ s/mm² and D in µm²/ms, here for white matter and CSF:</p>
 </section>
 <section id="perfusion">
 <h2>Perfusion<a class="headerlink" href="#perfusion" title="Link to this heading">#</a></h2>
-<p>Arterial spin labelling subtracts a labelled image from a control. The
-difference rises when labelled blood arrives, after the transit time, and
-decays with T1 once labelling stops.
+<p>Arterial spin labelling subtracts the labelled signal from the control.
+The difference begins when the first tagged blood arrives after the arterial
+transit time. It continues to receive labelled blood until the end of the
+labelling bolus reaches the tissue; after that, relaxation and clearance
+reduce the difference. Here time is measured from the beginning of labelling.
 <a class="reference internal" href="../../blochsim.simulators.ASLSimulator.html#blochsim.simulators.ASLSimulator" title="blochsim.simulators.ASLSimulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ASLSimulator</span></code></a> is the general kinetic model, here
 pseudo-continuous labelling of 1.8 s at three flows:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">simulators</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.simulators.ASLSimulator.html#blochsim.simulators.ASLSimulator" title="blochsim.simulators.ASLSimulator"><span class="n">ASLSimulator</span></a><span class="w">
@@ -623,8 +626,9 @@ Bloch-McConnell equations for it; the shifts of its pools are in Hz:</p>
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <p><a class="reference internal" href="../../blochsim.simulators.LorentzianSimulator.html#blochsim.simulators.LorentzianSimulator" title="blochsim.simulators.LorentzianSimulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">LorentzianSimulator</span></code></a> describes a spectrum as
-equilibrium minus one Lorentzian line per pool, the model Z-spectra are
-usually fitted with. Two lines, water and amide:</p>
+equilibrium minus a sum of Lorentzian lines, one empirical line per pool.
+This illustrates a common approximate Z-spectrum model, not an exact
+solution of Bloch-McConnell exchange. Use two lines for water and amide.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">lines</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.simulators.LorentzianSimulator.html#blochsim.simulators.LorentzianSimulator" title="blochsim.simulators.LorentzianSimulator"><span class="n">LorentzianSimulator</span></a><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">offsets</span></a><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">offsets</span></a><span class="p">)</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="w">
 </span>    <span class="n">pool1_amplitude</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span><span class="w">
 </span>    <span class="n">pool1_width</span><span class="o">=</span><span class="mf">1.1</span><span class="p">,</span><span class="w">
@@ -634,14 +638,13 @@ usually fitted with. Two lines, water and amide:</p>
 </span>    <span class="n">pool2_shift</span><span class="o">=</span><span class="mf">3.5</span><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_03-water-fat-diffusion-perfusion-exchange_003.png" srcset="../../../_images/sphx_glr_03-water-fat-diffusion-perfusion-exchange_003.png" alt="03 water fat diffusion perfusion exchange" class = "sphx-glr-single-img"/><p>The line amplitudes and widths here are read off the simulated spectrum by
-hand, not fitted. Below about 0.5 ppm a single 100 ms block pulse rotates
-the water magnetization rather than saturating it, which no Lorentzian
-describes.</p>
+<img src="../../../_images/sphx_glr_03-water-fat-diffusion-perfusion-exchange_003.png" srcset="../../../_images/sphx_glr_03-water-fat-diffusion-perfusion-exchange_003.png" alt="03 water fat diffusion perfusion exchange" class = "sphx-glr-single-img"/><p>The amplitudes and widths are chosen by inspection rather than fitted.
+Near water resonance, the finite 100 ms block pulse produces direct water
+saturation and coherent rotations, which the smooth Lorentzian line cannot
+reproduce in this example.</p>
 </section>
 <section id="specification">
 <h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>What this example did, stated the way you would ask an agent for it:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>With blochsim's shipped simulators, plot multi-echo gradient-echo
 magnitudes at 3 T for fat fractions 0, 0.2 and 0.5; null fat with an
 inversion at fat T1 ln 2; check diffusion attenuation against exp(-bD);
@@ -650,7 +653,7 @@ Bloch-McConnell Z-spectrum with an amide pool at +3.5 ppm to a
 two-Lorentzian spectrum.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 4.225 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 3.940 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-06-sequences-03-water-fat-diffusion-perfusion-exchange-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo5.svg" style="width: 150px;" />

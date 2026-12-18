@@ -440,9 +440,10 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">PERK</span><span class="p">(</span><span class="n">Estimator</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Parameter estimation via regression with kernels (PERK).</span>
 
-<span class="sd">    Kernel ridge regression from signals to parameters with Gaussian random</span>
-<span class="sd">    Fourier features [1]_. Training accumulates covariances in chunks, so</span>
-<span class="sd">    memory follows ``n_features``, not the number of training samples.</span>
+<span class="sd">    Fit a kernel ridge regression from measured signals to tissue parameters</span>
+<span class="sd">    using Gaussian random Fourier features [1]_. Covariance estimates are</span>
+<span class="sd">    accumulated in batches: for a fixed number of features this avoids</span>
+<span class="sd">    constructing a dense covariance matrix over all training samples.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -476,15 +477,16 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    The stated uncertainty is the regression's total expected error, learned</span>
-<span class="sd">    from the absolute residuals of its own training fit and scaled by</span>
-<span class="sd">    ``sqrt(pi / 2)`` to a standard deviation for a Gaussian error. It includes</span>
-<span class="sd">    the pull of the training prior as well as noise, so it exceeds the scatter</span>
-<span class="sd">    over repeated noise realizations. It is valid at the signal amplitude the</span>
-<span class="sd">    training set was simulated at.</span>
+<span class="sd">    The optional uncertainty model estimates the absolute residuals of the</span>
+<span class="sd">    training fit, converting their expected magnitude into an equivalent standard</span>
+<span class="sd">    deviation by multiplying by ``sqrt(pi / 2)`` under a centred Gaussian</span>
+<span class="sd">    error assumption. This is a learned estimate of total error, not merely</span>
+<span class="sd">    precision across repeated noise realizations; its calibration depends on the</span>
+<span class="sd">    simulated training distributions, noise and signal amplitude.</span>
 
-<span class="sd">    Estimation is differentiable with respect to the signals. Volumes are</span>
-<span class="sd">    streamed as ``map(execution=...)`` says.</span>
+<span class="sd">    Estimation is differentiable with respect to the input signals. Device</span>
+<span class="sd">    placement and streaming are controlled by the ``execution`` argument</span>
+<span class="sd">    to :meth:`map`.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>

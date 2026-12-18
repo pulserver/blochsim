@@ -22,11 +22,11 @@
 RF pulse design by optimal control
 =========================================
 
-In this example you design the samples of a slice-selective RF pulse by
-gradient descent through a Bloch simulation of what they do [1]_. Across a body
-at 3 T the transmit field B1 varies by about a fifth either way, and the flip
-angle inside the slice varies with it. You reshape a 90 degree excitation so
-that it stays close to 90 degrees over that range.
+This example uses gradient-based optimal control through a spinor simulation
+to design a slice-selective RF excitation [1]_. The objective is a transverse
+magnetization magnitude near one in the passband over transmit scalings from
+0.8 to 1.2, and near zero in the stopband. The pulse is dimensionless until a
+physical duration and gradient are chosen.
 
 **Learning objectives**
 
@@ -58,21 +58,19 @@ Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-55
+.. GENERATED FROM PYTHON SOURCE LINES 44-53
 
 Pulse and slice
 ---------------
 
-The pulse has 128 samples. Under the slice-select gradient, each sample
-rotates a spin at ``x`` slice thicknesses from the centre by
-``2 pi TBW x / 128`` about z, where TBW is the time-bandwidth product. The
-drive of each sample is in radians, so the design needs no raster and no
-gradient amplitude: any pulse with this time-bandwidth product can play it.
+Parameterize a 128-sample pulse by the RF rotation per sample in radians and
+slice position in units of slice thickness. Under a constant slice-select
+reference gradient the per-sample z rotation is ``2 pi TBW x / 128``. This
+normalized model does not set the physical RF amplitude, gradient amplitude
+or raster; those must be checked when translating the design to hardware.
+Start with a Hamming-windowed sinc normalized to a 90-degree flip.
 
-The starting point is a Hamming-windowed sinc with the area of a 90 degree
-flip. That is a small-tip design, played here at a large tip:
-
-.. GENERATED FROM PYTHON SOURCE LINES 55-69
+.. GENERATED FROM PYTHON SOURCE LINES 53-67
 
 .. code-block:: Python
 
@@ -97,7 +95,7 @@ flip. That is a small-tip design, played here at a large tip:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 70-77
+.. GENERATED FROM PYTHON SOURCE LINES 68-75
 
 Transmit field
 --------------
@@ -107,7 +105,7 @@ Simulate every spin at five transmit scalings, from 0.8 to 1.2 of nominal.
 ``(a, b)`` per spin, and the transverse magnetization after a pulse applied
 to magnetization along +z is ``2 conj(a) b``:
 
-.. GENERATED FROM PYTHON SOURCE LINES 77-89
+.. GENERATED FROM PYTHON SOURCE LINES 75-87
 
 .. code-block:: Python
 
@@ -130,17 +128,18 @@ to magnetization along +z is ``2 conj(a) b``:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 90-97
+.. GENERATED FROM PYTHON SOURCE LINES 88-96
 
 Cost
 ----
 
-Inside the slice the magnetization should be fully transverse. Outside it
-should be untouched. The transition band between them is left free. A small
-penalty on the pulse energy prevents the optimizer from trading power for
-flatness:
+Penalize deviations of transverse magnetization magnitude from one in the
+passband and from zero in the stopband. This does not constrain the phase of
+Mxy or distinguish inversion from equilibrium outside the slice; a full
+excitation specification would also constrain those quantities. A small
+relative RF-energy penalty regularizes the solution.
 
-.. GENERATED FROM PYTHON SOURCE LINES 97-108
+.. GENERATED FROM PYTHON SOURCE LINES 96-107
 
 .. code-block:: Python
 
@@ -162,16 +161,18 @@ flatness:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 109-115
+.. GENERATED FROM PYTHON SOURCE LINES 108-116
 
 Optimization
 ------------
 
-The real and imaginary parts of every sample are the design parameters, with
-no limits. To respect the scanner's peak B1, you would wrap them in
-:class:`~blochsim.optim.Bounded`:
+Optimize the real and imaginary samples without a peak-amplitude constraint.
+For hardware use, constrain the magnitude of the complex RF envelope after
+conversion to physical B1, not merely its real and imaginary components
+independently. Also verify the actual slice profile, phase, gradient timing
+and SAR.
 
-.. GENERATED FROM PYTHON SOURCE LINES 115-145
+.. GENERATED FROM PYTHON SOURCE LINES 116-146
 
 .. code-block:: Python
 
@@ -200,13 +201,13 @@ no limits. To respect the scanner's peak B1, you would wrap them in
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 146-149
+.. GENERATED FROM PYTHON SOURCE LINES 147-150
 
-Inside the slice, the flip now varies less across the transmit range, most of
-all where B1 is low. Outside the slice the leakage stays at the level of the
-sinc. Compare the mean :math:`|M_{xy}|` inside the slice at each B1:
+The profiles compare transverse magnetization magnitude for each transmit
+scaling. The passband mean below summarizes magnitude robustness, not phase
+uniformity or a scanner-ready waveform.
 
-.. GENERATED FROM PYTHON SOURCE LINES 149-154
+.. GENERATED FROM PYTHON SOURCE LINES 150-155
 
 .. code-block:: Python
 
@@ -229,12 +230,12 @@ sinc. Compare the mean :math:`|M_{xy}|` inside the slice at each B1:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 155-169
+.. GENERATED FROM PYTHON SOURCE LINES 156-170
 
 Specification
 -------------
 
-What this example did, stated the way you would ask an agent for it:
+A reproducible specification of this example:
 
 .. code-block:: text
 
@@ -249,7 +250,7 @@ What this example did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 5.925 seconds)
+   **Total running time of the script:** (0 minutes 5.000 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_03-rf-pulse-design.py:

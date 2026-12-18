@@ -497,10 +497,10 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.sequence.AdcSample">
 <span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">AdcSample</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_operators.html#AdcSample"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.AdcSample" title="Link to this definition">#</a></dt>
-<dd><p>One ADC sample of the transverse magnetization.</p>
-<p>The sample is the transverse magnetization at the start of the module,
-demodulated by <code class="docutils literal notranslate"><span class="pre">phase_rad</span></code>; <code class="docutils literal notranslate"><span class="pre">duration_s</span></code> only sets how long the module
-holds the timeline.</p>
+<dd><p>Sample the transverse magnetization.</p>
+<p>Apply ADC phase demodulation to the transverse magnetization at the start
+of the module. The duration specifies the time until a subsequent module
+begins, rather than a finite ADC sampling interval.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

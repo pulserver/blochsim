@@ -22,17 +22,13 @@
 Subspace reconstruction
 =========================
 
-In this Application you reconstruct one undersampled radial multi-echo spin
-echo three ways: by gridding, by conjugate gradients on each echo separately,
-and in a linear subspace. You compare what each costs and how far its T2 map is
-from the truth.
-
-Quantitative maps are usually obtained in two steps: reconstruct one image per
-contrast, then fit the maps voxel by voxel. The first step recovers eight images
-from undersampled data although each voxel has two unknowns. The multi-echo
-signals span far fewer directions than there are echoes, so you can
-reconstruct the coefficients along those directions instead. This reduces the
-number of unknowns and couples the echoes.
+This example compares gridding, per-echo iterative reconstruction and linear
+subspace reconstruction of synthetic undersampled radial multi-echo data.
+A conventional reconstruction estimates an image for every echo before fitting
+T2. By representing the signal evolution in a low-rank basis, subspace
+reconstruction instead estimates fewer coefficient images from all echoes
+jointly. This reduces the dimension of the inverse problem without imposing
+a nonlinear tissue model in the reconstruction.
 
 **Learning objectives**
 
@@ -42,7 +38,7 @@ number of unknowns and couples the echoes.
 
 Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-33
+.. GENERATED FROM PYTHON SOURCE LINES 24-29
 
 .. colab-link::
    :needs_gpu: 1
@@ -50,17 +46,16 @@ Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation`.
    !pip install blochsim matplotlib brainweb-dl cmap mri-nufft[finufft,cufinufft] deepinv
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 35-42
+.. GENERATED FROM PYTHON SOURCE LINES 31-37
 
 Setup
 -----
 
-blochsim simulates the signal. The radial trajectory and the non-uniform
-Fourier transform come from mri-nufft, and the linear solver and the
-:class:`~deepinv.physics.LinearPhysics` base class come from deepinv. Anything
-that provides ``A`` and ``A_adjoint`` works with the solver.
+BlochSim generates the reference contrast images and estimates the temporal
+basis. MRI-NUFFT provides radial trajectories and nonuniform Fourier encoding;
+DeepInverse provides the linear least-squares solver.
 
-.. GENERATED FROM PYTHON SOURCE LINES 42-105
+.. GENERATED FROM PYTHON SOURCE LINES 37-100
 
 .. code-block:: Python
 
@@ -86,12 +81,12 @@ that provides ``A`` and ``A_adjoint`` works with the solver.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 106-108
+.. GENERATED FROM PYTHON SOURCE LINES 101-103
 
 The experiment is a 96 x 96 matrix read as 16 radial spokes of 192 samples per
 echo, with 8 echoes. The temporal basis has rank 3.
 
-.. GENERATED FROM PYTHON SOURCE LINES 108-120
+.. GENERATED FROM PYTHON SOURCE LINES 103-115
 
 .. code-block:: Python
 
@@ -114,26 +109,28 @@ echo, with 8 echoes. The temporal basis has rank 3.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 121-128
+.. GENERATED FROM PYTHON SOURCE LINES 116-125
 
 Phantom
 -------
 
-The phantom is BrainWeb subject 0, slice 90, resampled to 96 x 96. BrainWeb
-gives fuzzy tissue memberships, not labels. Weighting the tabulated T2 and
-proton density of each tissue by its membership gives maps in which mixed
-voxels lie between the pure tissues, known everywhere.
+BrainWeb subject 0, slice 90 provides tissue membership fractions. We assign
+each voxel a single effective relaxation time by averaging the tabulated tissue
+values with these fractions, and compute its proton density in the same way
+(with the occupancy included). This produces a continuous synthetic parameter
+map, not a physical simulation of a mixture of signals from distinct tissues.
+The resulting maps are the reference for this experiment.
 
-.. GENERATED FROM PYTHON SOURCE LINES 128-161
-
-
-
-
+.. GENERATED FROM PYTHON SOURCE LINES 125-158
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 162-168
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 159-165
 
 Sequence and sampling
 ---------------------
@@ -142,7 +139,7 @@ The sequence is a multi-echo spin echo with eight echoes from 10 to 150 ms.
 Simulating it over the T2 map gives one image per echo, scaled by the proton
 density:
 
-.. GENERATED FROM PYTHON SOURCE LINES 168-176
+.. GENERATED FROM PYTHON SOURCE LINES 165-173
 
 .. code-block:: Python
 
@@ -161,18 +158,16 @@ density:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 177-185
+.. GENERATED FROM PYTHON SOURCE LINES 174-180
 
-Each echo is sampled by 16 radial spokes, rotated by the golden angle from the
-echo before, so the echoes together cover k-space more evenly than any one
-does. 16 spokes across a 96-sample matrix is about ninefold undersampling,
-which is where the reconstructions differ.
+Sample each echo with 16 radial spokes of 192 points, with successive spoke
+angles following a golden-angle schedule across echoes. The angular density is
+roughly ninefold below the conventional radial Nyquist estimate of about
+:math:`\pi N/2` spokes for a matrix width :math:`N=96`. Oversampling along a
+spoke does not remove angular undersampling. Each echo has its own single-coil
+Fourier encoding.
 
-The encoding operator maps the images of all echoes to k-space, with one
-trajectory per echo. It wraps mri-nufft, as a real pipeline would wrap its own
-trajectory, density compensation and coils:
-
-.. GENERATED FROM PYTHON SOURCE LINES 185-215
+.. GENERATED FROM PYTHON SOURCE LINES 180-210
 
 .. code-block:: Python
 
@@ -213,12 +208,13 @@ trajectory, density compensation and coils:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 216-218
+.. GENERATED FROM PYTHON SOURCE LINES 211-214
 
-Scale the k-space so that the gridded image peaks at one. The damping weights
-below are then numbers about the model, not about the receiver gain:
+Normalize the data using the maximum magnitude of the density-compensated
+adjoint image, so regularization parameters are interpreted on this signal
+scale.
 
-.. GENERATED FROM PYTHON SOURCE LINES 218-249
+.. GENERATED FROM PYTHON SOURCE LINES 214-245
 
 .. code-block:: Python
 
@@ -245,20 +241,16 @@ below are then numbers about the model, not about the receiver gain:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 250-260
-
-The maps are what every reconstruction below recovers, and the spokes are all
-that is measured of them.
+.. GENERATED FROM PYTHON SOURCE LINES 246-252
 
 Temporal basis
 --------------
 
-A :class:`~blochsim.estimators.DictionaryMatcher` serves every reconstruction below as
-the estimator that turns images into T2. Giving ``fit`` a rank fits a temporal
-basis to the simulated signals of a grid of T2 values. Three directions hold
-essentially all of an eight-echo exponential decay:
+Fit a rank-3 temporal basis to simulated exponential decays with
+:class:`~blochsim.estimators.DictionaryMatcher`. Use the same T2 estimator for
+each reconstruction so the comparison concerns the reconstruction stage.
 
-.. GENERATED FROM PYTHON SOURCE LINES 260-287
+.. GENERATED FROM PYTHON SOURCE LINES 252-279
 
 .. code-block:: Python
 
@@ -282,23 +274,22 @@ essentially all of an eight-echo exponential decay:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 288-301
+.. GENERATED FROM PYTHON SOURCE LINES 280-292
 
-:attr:`~blochsim.Subspace.retained_energy` is the fraction of the signal the basis
-keeps, so you choose the rank from it before projecting anything.
+The retained energy reports how accurately this basis represents the
+training signals; it does not establish the rank needed for parameter
+estimation or reconstruction under a different acquisition.
 
 Reconstruction contrast by contrast
 -----------------------------------
 
-The conventional route has two forms. Gridding is the adjoint with density
-compensation: one pass, smooth, biased. The iterative form solves a
-least-squares problem for each echo, as CG-SENSE does. Both are followed by
-the same estimator, so the comparison is between reconstructions.
+Gridding applies the density-compensated adjoint; the iterative approach
+solves regularized normal equations for each echo. With density weights in
+the adjoint, these correspond to a weighted data residual. A smaller DeepInverse
+``gamma`` gives stronger quadratic regularization in this formulation.
+Use the same parameter estimator after either reconstruction.
 
-deepinv's ``gamma`` is the inverse regularization weight, so a smaller value
-regularizes harder. Each route was given the best of a short sweep, not shown.
-
-.. GENERATED FROM PYTHON SOURCE LINES 301-325
+.. GENERATED FROM PYTHON SOURCE LINES 292-316
 
 .. code-block:: Python
 
@@ -325,7 +316,7 @@ regularizes harder. Each route was given the best of a short sweep, not shown.
  .. code-block:: none
 
     adjoint per echo       0.0s   T2 error  30.6 ms (20.6%)
-    iterative per echo     0.1s   T2 error  30.7 ms (20.6%)
+    iterative per echo     0.0s   T2 error  30.7 ms (20.6%)
 
     tensor([[ 52.7455,  61.8838,  58.0762,  ...,  96.9138,  74.0681,  63.4068],
             [ 47.4148,  49.6994,  50.4609,  ...,  91.5832,  66.4529,  77.8758],
@@ -337,28 +328,24 @@ regularizes harder. Each route was given the best of a short sweep, not shown.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 326-344
+.. GENERATED FROM PYTHON SOURCE LINES 317-331
 
-Iterating does not reduce the error. 16 spokes of 192 samples are 3072 measurements per
-echo against 9216 unknowns, so each echo alone is underdetermined, and the
-density-weighted adjoint is already the solution the iterations converge to.
-The gain has to come from a constraint across the echoes.
+Each echo is angularly undersampled: 3,072 samples for 9,216 image unknowns.
+A density-compensated adjoint is not in general the solution of the normal
+equations. Iteration and regularization can improve a reconstruction, but
+cannot recover all missing information independently of other constraints.
 
 Reconstruction in the subspace
 ------------------------------
 
-Expressing the signal in the temporal basis reduces the unknowns from 8 echo
-images to 3 coefficient images and couples the echoes. The problem has 24576
-measurements for 27648 unknowns. It remains linear, so it has a single minimum
-and needs no starting guess.
+The temporal basis reduces the number of unknowns to three coefficient
+images while the eight echoes supply complementary samples. The system
+remains underdetermined by the simple counts (24,576 samples and 27,648
+unknowns); the regularization stabilizes the linear solve. Use the transposed
+basis in MRI-NUFFT's convention, then map reconstructed coefficients directly
+with ``from_coefficients``.
 
-``mapping.subspace.basis_transposed`` gives the basis in the layout mri-nufft's subspace
-operator reads. One operator over the trajectories of all echoes replaces the
-per-echo operators, and the solver is the one the gridded route used.
-``from_coefficients`` turns the coefficients into maps without projecting a
-second time.
-
-.. GENERATED FROM PYTHON SOURCE LINES 344-367
+.. GENERATED FROM PYTHON SOURCE LINES 331-354
 
 .. code-block:: Python
 
@@ -387,31 +374,29 @@ second time.
 
  .. code-block:: none
 
-    iterative subspace     0.3s   T2 error  16.9 ms (13.1%)
+    iterative subspace     0.2s   T2 error  16.9 ms (13.1%)
 
     tensor([[ 51.9840,  73.3066,  67.2144,  ...,  86.2525,  60.3607,  35.2305],
             [ 20.0000,  23.0461,  30.6613,  ..., 102.2445,  41.3226,  70.2605],
             [ 30.6613,  66.4529, 121.2826,  ...,  64.1683,  65.6914,  71.7836],
             ...,
             [ 33.7074,  20.0000, 105.2906,  ...,  76.3527,  50.4609,  81.6834],
-            [ 82.4449, 160.8818, 157.0742,  ..., 110.6212,  50.4609,  38.2766],
+            [ 82.4449, 161.6433, 157.0742,  ..., 110.6212,  50.4609,  38.2766],
             [ 93.1062,  84.7295, 110.6212,  ..., 115.9519, 205.0501, 119.7595]])
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 368-377
+.. GENERATED FROM PYTHON SOURCE LINES 355-362
 
 Maps
 ----
 
-The T2 maps use a perceptually uniform colormap reserved for T2, so that a T2
-map is never read as a T1 map [1]_. The subspace is the only route that
-constrains the echoes against one another. On the CPU run of this page its mean
-error is about 55% of either per-echo route's (13% against 21%), at a longer
-reconstruction time than the iterative per-echo route; the timings printed above
-depend on the hardware.
+Compare T2 estimates and errors at the same display scale. Joint encoding
+through the temporal basis reduces aliasing in this synthetic experiment.
+The printed errors and runtimes reflect the chosen rank, regularization,
+trajectory and hardware; they are not general performance guarantees [1]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 377-402
+.. GENERATED FROM PYTHON SOURCE LINES 362-387
 
 
 
@@ -425,7 +410,7 @@ depend on the hardware.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 403-438
+.. GENERATED FROM PYTHON SOURCE LINES 388-423
 
 Limits
 ------
@@ -466,7 +451,7 @@ What this Application did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.815 seconds)
+   **Total running time of the script:** (0 minutes 1.649 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_04-model-based-imaging_01-linear-subspace.py:

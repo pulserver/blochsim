@@ -436,17 +436,20 @@
 <div class="viewcode-block" id="bSSFPSimulator">
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.bSSFPSimulator.html#blochsim.simulators.bSSFPSimulator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">bSSFPSimulator</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Balanced steady-state free precession (bSSFP) signal at the echo time.</span>
+<span class="w">    </span><span class="sd">"""Analytic complex steady-state signal of balanced SSFP (bSSFP).</span>
 
-<span class="sd">    Closed-form steady state of a balanced train as a function of the phase a</span>
-<span class="sd">    voxel accrues across one TR, phase cycling included; no state machine is run.</span>
-<span class="sd">    The signal is complex, with phase set by the off-resonance at ``TE``. Fitting</span>
-<span class="sd">    T2 to a set of these, with T1 from :class:`SPGRSimulator`, is DESPOT2 [1]_.</span>
+<span class="sd">    The steady-state transverse magnetization depends on the phase accrued</span>
+<span class="sd">    from off-resonance, chemical shift and the RF phase increment over one TR.</span>
+<span class="sd">    The model evaluates the complex transverse signal at the echo time, including</span>
+<span class="sd">    the additional precession and T2 decay between excitation and readout.</span>
+<span class="sd">    DESPOT2 estimates T2 from a set of such contrasts, given T1 (for example</span>
+<span class="sd">    from :class:`~blochsim.simulators.SPGRSimulator`) [1]_. The actual excitation flip</span>
+<span class="sd">    angle is the nominal angle multiplied by ``B1``.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    flip : float or array-like</span>
-<span class="sd">        Excitation flip angle, in degrees.</span>
+<span class="sd">        Nominal excitation flip angle, in degrees.</span>
 <span class="sd">    TR : float or array-like</span>
 <span class="sd">        Repetition time, in ms.</span>
 <span class="sd">    TE : float or array-like, default=None</span>
@@ -462,7 +465,7 @@
 <span class="sd">    M0 : float or array-like, default=1.0</span>
 <span class="sd">        Equilibrium magnetization.</span>
 <span class="sd">    B1 : float or array-like, default=1.0</span>
-<span class="sd">        Transmit field, as a fraction of the nominal flip angle.</span>
+<span class="sd">        Transmit amplitude relative to the nominal flip angle.</span>
 <span class="sd">    B0 : float or array-like, default=0.0</span>
 <span class="sd">        Off-resonance, in Hz.</span>
 <span class="sd">    chemshift : float or array-like, default=0.0</span>

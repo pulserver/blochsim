@@ -501,8 +501,7 @@
 <h1>User guide<a class="headerlink" href="#user-guide" title="Link to this heading">#</a></h1>
 <section id="installation">
 <h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">#</a></h2>
-<p>Install PyTorch first, then blochsim. A CPU and a CUDA build of PyTorch share a
-name and version and differ in the index they come from.</p>
+<p>Install PyTorch for the desired hardware before installing BlochSim. Select the CPU or CUDA wheel index appropriate for your system.</p>
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
 <label aria-controls="sd-tab-item-0-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="cpu" for="sd-tab-item-0">
@@ -517,7 +516,7 @@ NVIDIA GPU</label><div class="sd-tab-content docutils" id="sd-tab-item-1-content
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>torch<span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cu128
 </pre></div>
 </div>
-<p>Use the tag for the installed driver, from
+<p>Choose a CUDA build compatible with your NVIDIA driver, as listed at
 <a class="reference external" href="https://pytorch.org/get-started/locally/">pytorch.org</a>.</p>
 </div>
 <input id="sd-tab-item-2" name="sd-tab-set-0" type="radio">
@@ -559,12 +558,7 @@ macOS</label><div class="sd-tab-content docutils" id="sd-tab-item-2-content">
 </tbody>
 </table>
 </div>
-<p>The GPU kernels need an NVIDIA driver, not the CUDA toolkit. An extra that does
-not match PyTorch’s CUDA major version is refused, and the error names the one
-to install. <code class="docutils literal notranslate"><span class="pre">blochsim.cuda_available()</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code> with a CUDA device and the
-GPU kernels. Without the kernels, a CUDA build of PyTorch runs on the CPU
-kernels, and the first call large enough for a card warns with the extra to
-install.</p>
+<p>The prebuilt GPU kernels require an NVIDIA driver but not the CUDA toolkit. Install the extra matching the CUDA major version of PyTorch. <code class="docutils literal notranslate"><span class="pre">blochsim.cuda_available()</span></code> reports whether a CUDA device and compatible GPU kernels are available. With CPU-resident inputs, automatic execution uses the host kernels if the optional GPU kernels are missing; it warns when a workload would otherwise be offloaded.</p>
 </section>
 <section id="platforms">
 <h2>Platforms<a class="headerlink" href="#platforms" title="Link to this heading">#</a></h2>
@@ -591,9 +585,7 @@ install.</p>
 </tbody>
 </table>
 </div>
-<p>One wheel per platform serves every supported Python version. Other platforms
-build the C++ kernels from source, which needs a C++17 compiler and CMake;
-there is no pure-Python fallback.</p>
+<p>The wheels use the CPython stable ABI and support Python 3.10 and later. Building the C++ kernels from source requires a C++17 compiler and CMake. No pure-Python fallback is provided.</p>
 </section>
 <section id="configuration">
 <h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">#</a></h2>
@@ -643,10 +635,7 @@ more, or a pooled one whose orders times pools exceed 1024, is refused.</p></li>
 </tbody>
 </table>
 </div>
-<p>A bug report carries a minimal script, the expected result and its reference (a
-closed form, a published figure or another simulator), the full traceback, the
-environment, and whether it happens on the CPU kernels, the GPU kernels or both.
-Wrong physics is a bug report.</p>
+<p>For a bug report, include a minimal reproducible script, the expected result and its reference (an analytical solution, publication or independent simulator), the full traceback if applicable, and your environment. Specify whether the discrepancy occurs on the CPU, GPU or both. Scientific discrepancies are as important as software errors.</p>
 </section>
 </section>
 

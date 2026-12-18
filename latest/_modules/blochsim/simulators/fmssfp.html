@@ -435,16 +435,16 @@
 <div class="viewcode-block" id="fmSSFPSimulator">
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.fmSSFPSimulator.html#blochsim.simulators.fmSSFPSimulator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">fmSSFPSimulator</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Frequency-modulated balanced SSFP (fmSSFP) train.</span>
+<span class="w">    </span><span class="sd">"""Frequency-modulated balanced SSFP (fmSSFP) signal train.</span>
 
-<span class="sd">    The RF phase is swept through one passband per sweep: pulse ``n`` of a sweep</span>
-<span class="sd">    is played ``pi + 2 pi n / nshots`` rad ahead in phase of the previous pulse,</span>
-<span class="sd">    so each voxel is carried once through the ``1 / TR`` period of the bSSFP</span>
-<span class="sd">    off-resonance profile [1]_. Each sample is demodulated by its pulse's phase,</span>
-<span class="sd">    and ``sweeps`` sweeps are played before the recorded one, as in the radial</span>
-<span class="sd">    acquisition of [2]_. The signal is one complex sample per shot of the recorded</span>
-<span class="sd">    sweep. Pulses are instantaneous rotations unless ``pulse_duration`` is given,</span>
-<span class="sd">    and are then windowed sincs.</span>
+<span class="sd">    The phase increment between RF pulses varies linearly over a sweep:</span>
+<span class="sd">    pulse ``n`` uses an increment of ``pi + 2 pi n / nshots`` radians. This</span>
+<span class="sd">    sweeps the effective off-resonance by one period (1/TR) of the bSSFP frequency</span>
+<span class="sd">    response [1]_. Each sample is demodulated by the corresponding RF phase.</span>
+<span class="sd">    Simulate ``sweeps`` preparation sweeps before recording the last one, as in</span>
+<span class="sd">    the radial acquisition in [2]_. The output contains one complex sample per</span>
+<span class="sd">    shot of the recorded sweep. Pulses are instantaneous by default, or sampled</span>
+<span class="sd">    windowed sincs when a nonzero duration is supplied.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -507,7 +507,6 @@
 <span class="sd">        sequence = fmSSFPSimulator(flip=30.0, TR=5.0, nshots=100)</span>
 <span class="sd">        signal = sequence.simulate(T1=1000.0, T2=100.0, B0=20.0)</span>
 <span class="sd">        print(signal.shape)</span>
-
 <span class="sd">    """</span>
 
     <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span>

@@ -497,12 +497,13 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.trains.effective_te">
 <span class="sig-prename descclassname"><span class="pre">blochsim.trains.</span></span><span class="sig-name descname"><span class="pre">effective_te</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/trains/_prescribed.html#effective_te"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.trains.effective_te" title="Link to this definition">#</a></dt>
-<dd><p>Contrast-equivalent echo time of every echo of a refocusing train.</p>
-<p>The echo of a train of reduced flip angles has decayed less than its echo
-time says, because part of its history was spent stored along z. Its
-contrast-equivalent echo time is the time a spin echo would need for the
-same T2 decay: <code class="docutils literal notranslate"><span class="pre">-T2</span> <span class="pre">*</span> <span class="pre">log(S</span> <span class="pre">/</span> <span class="pre">S0)</span></code>, with <code class="docutils literal notranslate"><span class="pre">S</span></code> the echo of a reference
-tissue and <code class="docutils literal notranslate"><span class="pre">S0</span></code> the same echo without relaxation.</p>
+<dd><p>Compute the contrast-equivalent echo time of a variable-angle refocusing train.</p>
+<p>Reduced refocusing angles create stimulated-echo pathways that store some
+magnetization longitudinally and thus alter the transverse decay compared
+with an ideal 180-degree train. For each echo, define the equivalent
+monoexponential T2 decay time as <code class="docutils literal notranslate"><span class="pre">-T2</span> <span class="pre">*</span> <span class="pre">log(S</span> <span class="pre">/</span> <span class="pre">S0)</span></code>, where S is the echo
+amplitude with reference-tissue relaxation and S0 the amplitude of the same
+echo without relaxation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -549,7 +550,7 @@ time itself.</p>
 
 <section id="examples-using-blochsim-trains-effective-te">
 <span id="sphx-glr-backref-blochsim-trains-effective-te"></span><h2>Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.trains.effective_te</span></code><a class="headerlink" href="#examples-using-blochsim-trains-effective-te" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="You design the refocusing flip angles of long fast spin echo trains by prescribing the echo amplitudes and inverting the extended phase graph, the way 3D FSE sequences (CUBE, SPACE, VISTA) are designed. You then design a Busse train, read its contrast-equivalent echo time, and choose the centre echo that gives a requested T2 weighting."><img alt="" src="../_images/sphx_glr_04-prescribed-trains_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="This example designs variable refocusing flip angles for long fast spin-echo trains by prescribing the echo amplitudes and inverting the extended phase graph. Unlike gradient descent in 01-echo-train-design, it solves the scalar refocusing-angle problem one echo at a time. It then illustrates a Busse-type train and selects the central echo for a target contrast-equivalent echo time."><img alt="" src="../_images/sphx_glr_04-prescribed-trains_thumb.png" />
 <p><a class="reference internal" href="autoexamples/03-sequence-optimization/04-prescribed-trains.html"><span class="doc">Refocusing trains by prescription</span></a></p>
   <div class="sphx-glr-thumbnail-title">Refocusing trains by prescription</div>
 </div></div></section>

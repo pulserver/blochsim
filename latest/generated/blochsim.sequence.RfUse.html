@@ -506,10 +506,9 @@
 <dt class="sig sig-object py" id="blochsim.sequence.RfUse">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">RfUse</span></span><a class="reference internal" href="../_modules/blochsim/sequence/_description.html#RfUse"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.RfUse" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.IntEnum" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">IntEnum</span></code></a></p>
-<p>Pulseq RF-use tag of a pulse.</p>
-<p>The whole tag set, not the subset the operators that ship here happen to
-emit. A file written elsewhere may carry any of them, and an operator
-written later may emit one nothing emits today.</p>
+<p>RF-use tags defined by Pulseq.</p>
+<p>The enumeration includes all supported Pulseq tags, irrespective of which
+tags the built-in operators generate.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">RfUse</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">RfUse</span><span class="o">.</span><span class="n">REFOCUSING</span><span class="o">.</span><span class="n">name</span>

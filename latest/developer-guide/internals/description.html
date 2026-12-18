@@ -512,7 +512,7 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="sequence-description-reading-rules">
 <h1>Sequence description: reading rules<a class="headerlink" href="#sequence-description-reading-rules" title="Link to this heading">#</a></h1>
-<p>Reading rules for a Pulseq file and an MRD stream into a
+<p>Conversion of Pulseq files and MRD streams into a
 <a class="reference internal" href="../../generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceDescription</span></code></a>. Concept:
 <a class="reference internal" href="../../explanations/description.html"><span class="doc">Sequence description</span></a>.</p>
 <section id="events">
@@ -540,29 +540,20 @@
 </tbody>
 </table>
 </div>
-<p>Timestamps are in microseconds from the start of the repetition read. The
-payload is positional, which is why an event’s fields are reached through
-named properties (<code class="docutils literal notranslate"><span class="pre">rf_amplitude_hz</span></code>, <code class="docutils literal notranslate"><span class="pre">adc_role</span></code>, …) rather than by index.</p>
+<p>Timestamps are in microseconds relative to the selected repetition. Access the positional payload through named properties such as <code class="docutils literal notranslate"><span class="pre">rf_amplitude_hz</span></code> and <code class="docutils literal notranslate"><span class="pre">adc_role</span></code>.</p>
 <p>Each event also carries an action word (<code class="docutils literal notranslate"><span class="pre">EventAction</span></code>): <code class="docutils literal notranslate"><span class="pre">CRUSH_BEFORE</span></code> and
 <code class="docutils literal notranslate"><span class="pre">CRUSH_AFTER</span></code> around a refocusing pulse, <code class="docutils literal notranslate"><span class="pre">SHIFT_AFTER</span></code> and <code class="docutils literal notranslate"><span class="pre">SPOIL_AFTER</span></code> after
 a sample. A description read from a file or a stream has no actions; they are
-added when the events are re-emitted through a simulator’s handlers.</p>
+assigned by the simulator when it converts the description into its event operators.</p>
 <section id="rf-use">
 <h3>RF use<a class="headerlink" href="#rf-use" title="Link to this heading">#</a></h3>
 <p>The use tag is Pulseq’s: <code class="docutils literal notranslate"><span class="pre">EXCITATION</span></code>, <code class="docutils literal notranslate"><span class="pre">REFOCUSING</span></code>, <code class="docutils literal notranslate"><span class="pre">INVERSION</span></code>,
 <code class="docutils literal notranslate"><span class="pre">SATURATION</span></code>, <code class="docutils literal notranslate"><span class="pre">PREPARATION</span></code>, <code class="docutils literal notranslate"><span class="pre">OTHER</span></code>, or <code class="docutils literal notranslate"><span class="pre">UNKNOWN</span></code> where the file is silent.
-<a class="reference internal" href="../../generated/blochsim.Simulator.html#blochsim.Simulator.from_description" title="blochsim.Simulator.from_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_description()</span></code></a> sends <code class="docutils literal notranslate"><span class="pre">REFOCUSING</span></code>,
-<code class="docutils literal notranslate"><span class="pre">INVERSION</span></code> and <code class="docutils literal notranslate"><span class="pre">SATURATION</span></code> to the handlers of the same name and every other
-use to <code class="docutils literal notranslate"><span class="pre">excitation</span></code>, so a refocusing pulse reaches the refocusing handler
-whatever angle it turns.</p>
+<a class="reference internal" href="../../generated/blochsim.Simulator.html#blochsim.Simulator.from_description" title="blochsim.Simulator.from_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_description()</span></code></a> dispatches the tags <code class="docutils literal notranslate"><span class="pre">REFOCUSING</span></code>, <code class="docutils literal notranslate"><span class="pre">INVERSION</span></code>, <code class="docutils literal notranslate"><span class="pre">SATURATION</span></code>, <code class="docutils literal notranslate"><span class="pre">PREPARATION</span></code> and <code class="docutils literal notranslate"><span class="pre">OTHER</span></code> to the respective handlers. <code class="docutils literal notranslate"><span class="pre">EXCITATION</span></code> and unknown use tags default to <code class="docutils literal notranslate"><span class="pre">excitation</span></code>. The RF use, rather than flip angle, determines the handler.</p>
 </section>
 <section id="adc-role-and-echo-flag">
 <h3>ADC role and echo flag<a class="headerlink" href="#adc-role-and-echo-flag" title="Link to this heading">#</a></h3>
-<p>The role relates a sample to the other samples of its repetition: <code class="docutils literal notranslate"><span class="pre">SINGLE</span></code>
-where a repetition takes one and where several are alike, <code class="docutils literal notranslate"><span class="pre">ECHO_CENTER</span></code> for
-the one nearest the centre of a train whose samples are not alike,
-<code class="docutils literal notranslate"><span class="pre">NON_CENTER</span></code> for the rest, and <code class="docutils literal notranslate"><span class="pre">NON_ACQUIRED</span></code> for a window that records
-nothing. The echo flag says whether the position reaches <span class="math notranslate nohighlight">\(k = 0\)</span>.
+<p>The ADC role classifies a readout relative to other readouts in the repetition: <code class="docutils literal notranslate"><span class="pre">SINGLE</span></code> for a single or several equivalent central readouts, <code class="docutils literal notranslate"><span class="pre">ECHO_CENTER</span></code> for a unique central readout, <code class="docutils literal notranslate"><span class="pre">NON_CENTER</span></code> for the remaining acquired readouts and <code class="docutils literal notranslate"><span class="pre">NON_ACQUIRED</span></code> for a window with no acquisition. The echo flag separately identifies the readouts nearest the global k-space centre, according to the tolerance defined below.
 <code class="docutils literal notranslate"><span class="pre">record=&quot;all&quot;</span></code> keeps every ADC event, <code class="docutils literal notranslate"><span class="pre">&quot;acquired&quot;</span></code> those whose role is not
 <code class="docutils literal notranslate"><span class="pre">NON_ACQUIRED</span></code>, and <code class="docutils literal notranslate"><span class="pre">&quot;echo&quot;</span></code> those flagged.</p>
 </section>
@@ -580,14 +571,7 @@ and the slice-select amplitude under each pulse’s isocentre, the magnitude of
 the vector the three axes play there.</p>
 <section id="repetition-selection">
 <h3>Repetition selection<a class="headerlink" href="#repetition-selection" title="Link to this heading">#</a></h3>
-<p>The <code class="docutils literal notranslate"><span class="pre">TRSize</span></code> definition states how many blocks one repetition holds, and
-reading is refused without it: the period is declared by the design, not
-searched for. The repetition read is, in order of precedence, <code class="docutils literal notranslate"><span class="pre">tr_index</span></code>
-(counted in whole repetitions), the file’s <code class="docutils literal notranslate"><span class="pre">TRRef</span></code> definition, and the first
-repetition that acquires. The last is refused when the acquiring repetitions
-play different pulses (compared by shape and flip angle, so an RF-spoiling
-phase increment is no difference), as in an optimised echo train or a
-fingerprinting schedule.</p>
+<p>The required <code class="docutils literal notranslate"><span class="pre">TRSize</span></code> definition gives the number of blocks in one repetition; the reader does not infer a repetition period. The repetition is selected by <code class="docutils literal notranslate"><span class="pre">tr_index</span></code> (in units of repetitions), then by the file’s <code class="docutils literal notranslate"><span class="pre">TRRef</span></code>, and otherwise by the first acquiring repetition. The reader rejects this last implicit selection if acquiring repetitions contain different RF shapes or flip angles. An RF-spoiling phase increment does not, by itself, distinguish these repetitions.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSESimulator</span>
 
 <span class="c1"># The tissue is given; the echo spacing, the train length, the refocusing</span>
@@ -600,10 +584,7 @@ fingerprinting schedule.</p>
 </section>
 <section id="rf-definitions">
 <h2>RF definitions<a class="headerlink" href="#rf-definitions" title="Link to this heading">#</a></h2>
-<p>An RF event names a definition. Pulseq writes a library row per pulse
-occurrence, so RF spoiling writes one row per repetition of the same shape;
-rows with the same magnitude, phase and time shapes (normalised to their peak)
-collapse onto one definition.</p>
+<p>RF events reference a waveform definition. The Pulseq reader consolidates library entries that differ only by amplitude, phase or frequency while sharing the waveform magnitude, phase and time shapes.</p>
 <p>A definition can carry a phase per sample, sample times of its own, a
 slice-select gradient per sample, up to eight frequency bands, and one envelope
 per transmit channel. Which of those are present decides the rotation mode
@@ -650,8 +631,7 @@ since a definition read from a file is played one sample per dwell.</p>
 </section>
 <section id="echo-detection">
 <h2>Echo detection<a class="headerlink" href="#echo-detection" title="Link to this heading">#</a></h2>
-<p>A Pulseq file does not say which sample is the echo; the trajectory
-<span class="math notranslate nohighlight">\(k = \gamma \int G\,\mathrm{d}t\)</span> does. A readout’s centre is the sample where
+<p>The reader determines an ADC event time from the Pulseq trajectory <span class="math notranslate nohighlight">\(k=\bar\gamma\int G\,\mathrm{d}t\)</span>, using <span class="math notranslate nohighlight">\(\bar\gamma\)</span> in Hz/T (or accounting for prior RF refocusing in the calculated trajectory). A readout’s centre is the sample where
 the axes that readout sweeps come closest to zero, an axis being swept when
 its span across the readout exceeds <span class="math notranslate nohighlight">\(10^{-6}\)</span> of its largest absolute
 coordinate there (or of 1 m<span class="math notranslate nohighlight">\(^{-1}\)</span>, whichever is larger).</p>
@@ -664,14 +644,12 @@ in the readout direction; one of the eight is also at the centre of the
 phase-encode direction.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p>Two questions follow, answered over every instance of an ADC position in the
-file.</p>
-<p><strong>Whether a position bears an echo</strong> is absolute. Its smallest <span class="math notranslate nohighlight">\(|k|\)</span> at the
+<p>The role and echo flag are determined from all instances of each ADC block position within the repetitions.</p>
+<p><strong>Echo flag.</strong> Its smallest <span class="math notranslate nohighlight">\(|k|\)</span> at the
 centre sample is compared with the scan’s own closest approach to <span class="math notranslate nohighlight">\(k = 0\)</span>,
 within <span class="math notranslate nohighlight">\(10^{-5}\)</span> of the largest coordinate the scan reaches plus <span class="math notranslate nohighlight">\(10^{-6}\)</span>
-m<span class="math notranslate nohighlight">\(^{-1}\)</span>. A finite phase-encode offset stays out and accumulated
-floating-point error stays in.</p>
-<p><strong>What a position’s role is</strong> is structural. The norm is taken only along the
+m<span class="math notranslate nohighlight">\(^{-1}\)</span>. This tolerance accommodates numerical trajectory errors while normally excluding finite phase-encoding offsets.</p>
+<p><strong>ADC role.</strong> The norm is taken only along the
 axes the readout sweeps, so a CPMG echo is central whatever line it encodes.
 Where a repetition takes several samples, those within <span class="math notranslate nohighlight">\(10^{-3}\)</span> of the
 largest of these norms from the smallest are central and the rest

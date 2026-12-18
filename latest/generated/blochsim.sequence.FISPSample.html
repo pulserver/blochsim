@@ -497,9 +497,9 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.sequence.FISPSample">
 <span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">FISPSample</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_operators.html#FISPSample"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.FISPSample" title="Link to this definition">#</a></dt>
-<dd><p>Unbalanced SSFP readout (FISP): a sample, then one unbalanced gradient.</p>
-<p>The gradient advances every configuration order by one, so the free
-induction decay is sampled before the order shift.</p>
+<dd><p>Sample a FISP signal, followed by an unbalanced gradient and delay.</p>
+<p>ADC precedes the EPG order shift, so it samples the current transverse
+coherence before dephasing.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

@@ -22,16 +22,14 @@
 T2 mapping by nonlinear least squares
 =====================================
 
-You map T2 from a multi-echo spin echo by nonlinear least squares and compare
-the result with dictionary matching on the same slice.
-
-The comparison turns on a nuisance parameter. A magnitude reconstruction sits
-on a noise floor, so the decay does not reach zero. Unlike the proton density,
-this offset does not divide out of a normalized match: ignoring it biases T2,
-and adding it to the dictionary multiplies the number of atoms. A fit instead
-adds one column to the Jacobian, at the cost of no guarantee that it finds the
-global minimum. blochsim supplies the model and its derivative; the fit is
-`bartorch <https://github.com/pulserver/bartorch>`_'s ``apps.mobafit``.
+This example estimates T2 from a synthetic multi-echo decay by nonlinear
+least squares and dictionary matching. A constant additive offset represents
+an imperfect baseline model. Although this is a useful simplified test of a
+nuisance parameter, it is not the exact Rician or noncentral-chi distribution
+of magnitude MRI noise. Ignoring the offset biases the decay fit; including
+it increases the size of the dictionary or adds a parameter to the nonlinear
+fit. BlochSim provides the model and its derivatives, while bartorch's
+``apps.mobafit`` performs the voxelwise fit.
 
 **Learning objectives**
 
@@ -41,7 +39,7 @@ global minimum. blochsim supplies the model and its derivative; the fit is
 
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-32
+.. GENERATED FROM PYTHON SOURCE LINES 25-30
 
 .. colab-link::
    :needs_gpu: 0
@@ -49,7 +47,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
    !pip install blochsim bartorch matplotlib brainweb-dl cmap
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-140
+.. GENERATED FROM PYTHON SOURCE LINES 30-138
 
 .. code-block:: Python
 
@@ -70,18 +68,19 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 141-149
+.. GENERATED FROM PYTHON SOURCE LINES 139-148
 
 Phantom
 -------
 
-The phantom is BrainWeb subject 0, slice 90: an axial 1 mm slice through the
-lateral ventricles. BrainWeb provides fuzzy tissue memberships, so each voxel
-holds a fraction of each tissue and its T2 is the fraction-weighted average.
-About a third of the voxels are mixtures, so the ground truth is a continuum
-of values rather than four.
+BrainWeb subject 0, slice 90 provides tissue membership fractions. We assign
+each voxel a single effective relaxation time by averaging the tabulated tissue
+values with these fractions, and compute its proton density in the same way
+(with the occupancy included). This produces a continuous synthetic parameter
+map, not a physical simulation of a mixture of signals from distinct tissues.
+The resulting maps are the reference for this experiment.
 
-.. GENERATED FROM PYTHON SOURCE LINES 149-190
+.. GENERATED FROM PYTHON SOURCE LINES 148-189
 
 .. code-block:: Python
 
@@ -101,17 +100,17 @@ of values rather than four.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 191-198
+.. GENERATED FROM PYTHON SOURCE LINES 190-197
 
 Measurement and noise floor
 ---------------------------
 
-The sequence is a multi-echo spin echo with 16 echoes from 10 to 200 ms. The
-signal is the proton density times the T2 decay, plus a constant offset. A
-magnitude reconstruction rectifies the noise, so late echoes measure the
-floor and not zero, and a fit that does not model it absorbs it into T2.
+Simulate 16 echoes from 10 to 200 ms with a monoexponential signal
+:math:`M_0\exp(-TE/T_2)+c`. Here the constant baseline offset is 0.05 and the
+added real Gaussian noise has standard deviation 0.005. This is an illustrative
+additive-offset model, not an exact magnitude-noise likelihood.
 
-.. GENERATED FROM PYTHON SOURCE LINES 198-209
+.. GENERATED FROM PYTHON SOURCE LINES 197-208
 
 .. code-block:: Python
 
@@ -133,10 +132,11 @@ floor and not zero, and a fit that does not model it absorbs it into T2.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 210-212
+.. GENERATED FROM PYTHON SOURCE LINES 209-212
 
-The 70 ms decay approaches the floor only in the last echoes, where the
-offset and T2 are hardest to separate; the long-T2 voxel never reaches it.
+Late echoes of the shorter-T2 tissues approach the offset. A long-T2 decay
+remains above it throughout this echo train, making T2 and the baseline more
+difficult to separate.
 
 .. GENERATED FROM PYTHON SOURCE LINES 212-228
 
@@ -152,19 +152,17 @@ offset and T2 are hardest to separate; the long-T2 voxel never reaches it.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 229-238
+.. GENERATED FROM PYTHON SOURCE LINES 229-236
 
 Nonlinear fit
 -------------
 
-A :class:`~blochsim.ModelOperator` declares the unknowns and the range of
-each. The bounds are enforced by fitting a transformed variable, not by
-clipping: no iterate leaves the interval and no bound is active at the
-solution. The transformation also puts all parameters on a common scale,
-which the damping assumes. M0 is one of the unknowns, so the operator carries
-no separate complex amplitude.
+Specify the unknown parameters and bounds with :class:`~blochsim.ModelOperator`.
+The bounds use a transformed variable rather than clipping the iterates. M0
+is an explicit real parameter in the decay, so disable the additional complex
+amplitude.
 
-.. GENERATED FROM PYTHON SOURCE LINES 238-243
+.. GENERATED FROM PYTHON SOURCE LINES 236-241
 
 .. code-block:: Python
 
@@ -180,15 +178,14 @@ no separate complex amplitude.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 244-249
+.. GENERATED FROM PYTHON SOURCE LINES 242-246
 
-bartorch's :func:`~bartorch.apps.mobafit` fits it voxel by voxel by
-Levenberg-Marquardt. All voxels are updated in the same pass; each carries its
-own damping, accepts or rejects its own step, and stops when it converges.
-:class:`bartorch.nlop.SignalModel` carries the model on the voxel shape, and
-the images go in with the echoes first:
+bartorch's :func:`~bartorch.apps.mobafit` uses a voxelwise Levenberg-Marquardt
+fit. Each voxel has its own damping and convergence decision.
+:class:`bartorch.nlop.SignalModel` adapts the BlochSim model to bartorch's
+contrast-first image layout.
 
-.. GENERATED FROM PYTHON SOURCE LINES 249-298
+.. GENERATED FROM PYTHON SOURCE LINES 246-295
 
 .. code-block:: Python
 
@@ -212,17 +209,16 @@ the images go in with the echoes first:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 299-306
+.. GENERATED FROM PYTHON SOURCE LINES 296-302
 
 Dictionary match
 ----------------
 
-The same problem posed to a dictionary. A match normalizes both sides, so
-any positive scale is free and M0 drops out of the grid. The offset survives
-normalization, so modelling it requires putting it on the grid. The first
-dictionary ignores the offset:
+Normalize the atom and data signals before matching. The common positive scale
+is eliminated, but the ratio of the additive offset to M0 still affects the
+normalized shape. The first dictionary assumes zero offset.
 
-.. GENERATED FROM PYTHON SOURCE LINES 306-310
+.. GENERATED FROM PYTHON SOURCE LINES 302-306
 
 .. code-block:: Python
 
@@ -237,12 +233,13 @@ dictionary ignores the offset:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 311-313
+.. GENERATED FROM PYTHON SOURCE LINES 307-310
 
-The second has the offset on the grid, which is then the product of the T2
-and offset grids: 400 by 40 atoms.
+The second dictionary samples the offset relative to unit proton density,
+with 400 T2 values and 40 relative offset values. Scaling the selected atom
+then accounts for the amplitude.
 
-.. GENERATED FROM PYTHON SOURCE LINES 313-348
+.. GENERATED FROM PYTHON SOURCE LINES 310-345
 
 .. code-block:: Python
 
@@ -262,17 +259,17 @@ and offset grids: 400 by 40 atoms.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 349-356
+.. GENERATED FROM PYTHON SOURCE LINES 346-353
 
 Cost and accuracy
 -----------------
 
-Times are the best of three passes after a warm-up. *model* is the memory the
-fitted estimator holds between volumes, none for a fit. *peak* is the maximum GPU memory
-allocated while mapping the slice, blank on a machine without a GPU. The
-error is the median relative T2 error over the brain voxels.
+Report the minimum of three mapping times after warm-up, the fitted model's
+stored tensor memory and, when CUDA is available, peak allocated GPU memory.
+Errors are median relative errors over the brain mask. The results describe
+this particular simulated experiment, not universal performance rankings.
 
-.. GENERATED FROM PYTHON SOURCE LINES 356-394
+.. GENERATED FROM PYTHON SOURCE LINES 353-391
 
 
 
@@ -286,37 +283,30 @@ error is the median relative T2 error over the brain voxels.
     method                           atoms   train     map     model      peak      T2
     ----------------------------------------------------------------------------------
     match, T2 only                     400    0.0s   0.01s   0.1 MiB        --   17.9%
-    match, T2 x 10 offsets            4000    0.0s   0.13s   0.5 MiB        --    1.8%
-    match, T2 x 20 offsets            8000    0.0s   0.39s   1.1 MiB        --    1.8%
-    match, T2 x 40 offsets           16000    0.0s   0.76s   2.1 MiB        --    1.8%
-    match, T2 x 80 offsets           32000    0.0s   1.54s   4.3 MiB        --    1.7%
-    fit, T2 + M0, floor known           --    0.0s   0.45s   0.0 MiB        --    0.6%
-    fit, T2 + M0 + offset               --    0.0s   0.75s   0.0 MiB        --    1.8%
+    match, T2 x 10 offsets            4000    0.0s   0.19s   0.5 MiB        --    1.8%
+    match, T2 x 20 offsets            8000    0.0s   0.36s   1.1 MiB        --    1.8%
+    match, T2 x 40 offsets           16000    0.0s   0.73s   2.1 MiB        --    1.8%
+    match, T2 x 80 offsets           32000    0.0s   1.52s   4.3 MiB        --    1.7%
+    fit, T2 + M0, floor known           --    0.0s   0.43s   0.0 MiB        --    0.6%
+    fit, T2 + M0 + offset               --    0.0s   0.69s   0.0 MiB        --    1.8%
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 395-412
+.. GENERATED FROM PYTHON SOURCE LINES 392-402
 
 Interpretation
 --------------
 
-The T2-only match is the fastest method here and the least accurate: the
-model it matches is not the model that produced the data. The residual it
-minimizes is small, at the wrong T2, and the estimator does not report the
-mismatch.
+The dictionary without an offset fits a different signal model from the one
+used to synthesize the data, leading to systematic T2 error. Allowing an
+additional parameter reduces model mismatch, but expands the dictionary.
+The nonlinear fit has a fixed number of unknowns and iteratively evaluates the
+signal and derivatives. It avoids a stored dictionary but may take more time
+and depend on the starting point. The trade-off depends on the parameter
+ranges, grid resolution, and hardware.
 
-With the offset on the grid the match recovers. The cost is the number of
-offset values: ten values multiply the number of atoms and the memory by ten,
-for a parameter that adds one column to the fit's Jacobian.
-
-The fit is slower in wall-clock time, because a Levenberg-Marquardt loop takes
-tens of passes where a match takes one. Each additional nuisance parameter
-multiplies the number of atoms but adds one column to the Jacobian, so the
-time curves cross at some number of nuisance values. The fit holds no table
-between volumes at all, so its memory does not appear on the right.
-
-.. GENERATED FROM PYTHON SOURCE LINES 412-441
+.. GENERATED FROM PYTHON SOURCE LINES 402-431
 
 
 
@@ -330,15 +320,15 @@ between volumes at all, so its memory does not appear on the right.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 442-447
+.. GENERATED FROM PYTHON SOURCE LINES 432-437
 
 Maps
 ----
 
-T2 from the match without the offset, the match with it, and the fit of all
-three parameters, with the absolute error in the second row.
+Compare the estimated parameter maps and their absolute errors using shared
+windows for each parameter.
 
-.. GENERATED FROM PYTHON SOURCE LINES 447-470
+.. GENERATED FROM PYTHON SOURCE LINES 437-460
 
 
 
@@ -352,17 +342,15 @@ three parameters, with the absolute error in the second row.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 471-500
+.. GENERATED FROM PYTHON SOURCE LINES 461-488
 
 Limits
 ------
 
-The fit has no guarantee of reaching the global minimum. Here it started every
-voxel at 100 ms and converged to the correct T2 everywhere, because the
-residual of a single exponential decay has one minimum. A model whose
-residual has several, such as a fingerprinting train or a fat-water fit at a
-wrong field map, can start in the wrong basin and stay there. A match cannot,
-because it scores every atom.
+The nonlinear fit has no general guarantee of reaching the global minimum.
+Initialization, bounds, noise and the parameterization affect convergence.
+Exhaustive dictionary matching finds the best sampled atom, not necessarily
+the best continuous parameter value.
 
 Equality constraints belong in the model, not in the bounds. Two fractions
 that sum to one are written with one as the unknown and the other as ``1 - f``
@@ -371,7 +359,7 @@ inside the model, so the constraint holds at every iterate.
 Specification
 -------------
 
-What this page did, stated the way you would ask an agent for it:
+A reproducible specification of this example:
 
 .. code-block:: text
 
@@ -387,7 +375,7 @@ What this page did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 15.365 seconds)
+   **Total running time of the script:** (0 minutes 14.772 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_03-nonlinear-least-squares.py:

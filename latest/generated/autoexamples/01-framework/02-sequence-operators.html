@@ -527,11 +527,11 @@ where the minimal simulator becomes one in the shipped form.</p>
         </div>
         <section id="operators">
 <h2>Operators<a class="headerlink" href="#operators" title="Link to this heading">#</a></h2>
-<p>An operator (<a class="reference internal" href="../../blochsim.sequence.SequenceModule.html#blochsim.sequence.SequenceModule" title="blochsim.sequence.SequenceModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceModule</span></code></a>) is a piece of a
-sequence: the events it plays and the time it holds the timeline. Operators
-take SI units, seconds and radians; simulators take milliseconds and degrees
-and convert. The RF operators are instantaneous rotations unless given an RF
-definition (lesson 5):</p>
+<p>A sequence operator (<a class="reference internal" href="../../blochsim.sequence.SequenceModule.html#blochsim.sequence.SequenceModule" title="blochsim.sequence.SequenceModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceModule</span></code></a>) contains
+events and a duration. The low-level operators use seconds and radians;
+simulator layouts convert the public timings and angles from milliseconds
+and degrees. RF operators describe instantaneous rotations unless supplied
+with a sampled RF definition (lesson 5):</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="../../blochsim.sequence.Excitation.html#blochsim.sequence.Excitation" title="blochsim.sequence.Excitation"><code class="xref py py-func docutils literal notranslate"><span class="pre">Excitation()</span></code></a> and
 <a class="reference internal" href="../../blochsim.sequence.Refocusing.html#blochsim.sequence.Refocusing" title="blochsim.sequence.Refocusing"><code class="xref py py-func docutils literal notranslate"><span class="pre">Refocusing()</span></code></a>: a pulse of a flip angle about a
@@ -605,12 +605,13 @@ sample, ideal spoiling and the rest of the repetition:</p>
 </section>
 <section id="readouts-and-presets">
 <h2>Readouts and presets<a class="headerlink" href="#readouts-and-presets" title="Link to this heading">#</a></h2>
-<p>What follows a sample decides the sequence family, so blochsim ships one
-readout per family:</p>
+<p>These readout operators encode the sequence’s dephasing assumptions. In
+particular, the position of the sample relative to the gradient shift
+distinguishes the two unbalanced steady-state signals:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Readout</p></th>
-<th class="head"><p>After the sample</p></th>
+<th class="head"><p>Dephasing and sample ordering</p></th>
 </tr>
 </thead>
 <tbody>
@@ -657,9 +658,10 @@ BALANCED_OPERATORS    readout = bSSFPSample
 REFOCUSED_OPERATORS   readout = FSESample
 </pre></div>
 </div>
-<p>A simulator plays its events through a preset, which is how the same RF and
-ADC events of a Pulseq file become a spoiled, an SSFP or a spin echo
-sequence (lesson 6).</p>
+<p>A preset specifies how the simulator handles imported RF and ADC events,
+including dephasing that is not represented by explicit gradient moments.
+Select the preset appropriate to the acquired sequence (lesson 6); choosing
+different handlers generally changes the predicted signal.</p>
 </section>
 <section id="simulation">
 <h2>Simulation<a class="headerlink" href="#simulation" title="Link to this heading">#</a></h2>
@@ -701,16 +703,17 @@ rest.</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>tensor([0.4290]) 0.4290376560138343
 </pre></div>
 </div>
-<p>This class plays its operators directly, so a Pulseq file cannot be read
-through it, and it declares nothing about its tissue or how many times the
-sequence repeats. Lesson 3 writes the same kind of class in the form every
-shipped simulator takes. The <a class="reference internal" href="../../../explanations/signal-model.html"><span class="doc">signal model</span></a>
-and <a class="reference internal" href="../../../explanations/epg.html"><span class="doc">EPG</span></a> explanations give the theory; the
-<a class="reference internal" href="../../../api/sequence.html"><span class="doc">sequence API</span></a> lists every operator.</p>
+<p>This class specifies the spin echo explicitly in its layout and uses the
+default simulation settings. It evaluates a single train from equilibrium;
+it does not define a repeated acquisition or a custom preset for interpreting
+imported events. Lesson 3 develops a reusable simulator with explicit tissue
+parameters, handlers and repetition time. The
+<a class="reference internal" href="../../../explanations/signal-model.html"><span class="doc">signal model</span></a> and
+<a class="reference internal" href="../../../explanations/epg.html"><span class="doc">EPG</span></a> explanations describe the underlying physics;
+see the <a class="reference internal" href="../../../api/sequence.html"><span class="doc">sequence API</span></a> for all operators.</p>
 </section>
 <section id="specification">
 <h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>What this lesson built, stated the way you would ask an agent for it:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>With blochsim operators, build a spin echo: a 90-degree excitation at 0,
 a crushed 180-degree refocusing pulse at TE/2 and a sample at TE. Print
 its events, check that a hand-built spoiled readout equals SPGRSample,
@@ -718,7 +721,7 @@ list the readout of each preset, and simulate the spin echo at five echo
 times against exp(-TE/T2).
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.084 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.075 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-01-framework-02-sequence-operators-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/01-framework/02-sequence-operators.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo.svg" style="width: 150px;" />

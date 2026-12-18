@@ -511,24 +511,25 @@
 <dt class="sig sig-object py" id="blochsim.ModelOperator">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.</span></span><span class="sig-name descname"><span class="pre">ModelOperator</span></span><a class="reference internal" href="../_modules/blochsim/_operator.html#ModelOperator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.ModelOperator" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module" title="(in PyTorch v2.16)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></a></p>
-<p>A signal model over parameter maps, with its derivatives.</p>
-<p>Maps are stacked on the last axis: <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code> in,
-<code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code> out, every leading axis a voxel axis. Only
-<a class="reference internal" href="#blochsim.ModelOperator.physics" title="blochsim.ModelOperator.physics"><code class="xref py py-meth docutils literal notranslate"><span class="pre">physics()</span></code></a> moves the channel axis to the front, as deepinv expects.</p>
+<p>Nonlinear MRI signal model for voxelwise parameter maps.</p>
+<p>The last axis contains unknown parameter and optional amplitude channels.
+Each voxel’s prediction is a contrast series: input shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>,
+output shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>. Each leading dimension indexes voxels.
+<a class="reference internal" href="#blochsim.ModelOperator.physics" title="blochsim.ModelOperator.physics"><code class="xref py py-meth docutils literal notranslate"><span class="pre">physics()</span></code></a> adapts the layout for DeepInverse.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>acquisition</strong> (<a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><em>Simulator</em></a>) – Sequence being inverted, with every property not solved for already
-bound. A property bound as a map is one value per voxel.</p></li>
+<li><p><strong>acquisition</strong> (<a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><em>Simulator</em></a>) – Signal model with all non-estimated tissue properties bound. A bound
+map provides one value per voxel.</p></li>
 <li><p><strong>*unknown</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Names of the properties solved for, in channel order. At least one.</p></li>
 <li><p><strong>bounds</strong> (<em>mapping</em><em>, </em><em>default=None</em>) – <code class="docutils literal notranslate"><span class="pre">{name:</span> <span class="pre">(low,</span> <span class="pre">high)}</span></code> in the property’s units, either end <code class="docutils literal notranslate"><span class="pre">None</span></code>;
 iterates never leave them. <code class="docutils literal notranslate"><span class="pre">None</span></code> leaves every unknown unbounded.</p></li>
 <li><p><strong>scale</strong> (<em>mapping</em><em>, </em><em>default=None</em>) – <code class="docutils literal notranslate"><span class="pre">{name:</span> <span class="pre">value}</span></code> step scale of unbounded parameters, in their units;
 default 1. Bounded parameters are scaled by their interval.</p></li>
-<li><p><strong>amplitude</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Carry a complex amplitude multiplying the model output, as two extra
-channels (real, imaginary).</p></li>
-<li><p><strong>subspace</strong> (<a class="reference internal" href="blochsim.Subspace.html#blochsim.Subspace" title="blochsim.Subspace"><em>Subspace</em></a><em>, </em><em>default=None</em>) – Basis the prediction is projected onto, to solve in the temporal
-basis rather than in the contrasts.</p></li>
+<li><p><strong>amplitude</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=True</em>) – Include a multiplicative complex signal amplitude, represented by two
+extra real-valued channels (real and imaginary parts).</p></li>
+<li><p><strong>subspace</strong> (<a class="reference internal" href="blochsim.Subspace.html#blochsim.Subspace" title="blochsim.Subspace"><em>Subspace</em></a><em>, </em><em>default=None</em>) – Project the predicted contrasts onto this temporal basis, yielding
+subspace coefficients instead of individual contrasts.</p></li>
 <li><p><strong>execution</strong> (<em>{&quot;auto&quot;</em><em>, </em><em>&quot;cpu&quot;}</em><em>, </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.16)"><em>torch.device</em></a><em> or </em><em>sequence</em><em> of </em><em>device</em><em>, </em><em>default=None</em>) – Where the per-voxel work runs. <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code>) splits large volumes over
 every CUDA device; the answer comes back where the maps are.</p></li>
 </ul>
@@ -562,16 +563,16 @@ constraint then holds exactly at every iterate.</p>
 <td><p>The name a reconstruction knows the forward operator by.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#blochsim.ModelOperator.A_jvp" title="blochsim.ModelOperator.A_jvp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">A_jvp</span></code></a></p></td>
-<td><p>Directional derivative <code class="docutils literal notranslate"><span class="pre">J</span> <span class="pre">d</span></code> by one forward-mode pass.</p></td>
+<td><p>Evaluate the Jacobian-vector product <code class="docutils literal notranslate"><span class="pre">J</span> <span class="pre">d</span></code> by forward-mode differentiation.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.ModelOperator.A_vjp" title="blochsim.ModelOperator.A_vjp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">A_vjp</span></code></a></p></td>
-<td><p>Adjoint product <code class="docutils literal notranslate"><span class="pre">J^H</span> <span class="pre">v</span></code> by one reverse-mode pass.</p></td>
+<td><p>Evaluate the adjoint Jacobian-vector product by reverse-mode differentiation.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#blochsim.ModelOperator.initial" title="blochsim.ModelOperator.initial"><code class="xref py py-obj docutils literal notranslate"><span class="pre">initial</span></code></a></p></td>
-<td><p>Build starting variables from property values.</p></td>
+<td><p>Initialize the optimization variables from physical parameter values.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.ModelOperator.jacobian" title="blochsim.ModelOperator.jacobian"><code class="xref py py-obj docutils literal notranslate"><span class="pre">jacobian</span></code></a></p></td>
-<td><p>Build the derivative block of every voxel.</p></td>
+<td><p>Evaluate the voxelwise Jacobian explicitly.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#blochsim.ModelOperator.physics" title="blochsim.ModelOperator.physics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">physics</span></code></a></p></td>
 <td><p>Wrap the operator as a <code class="docutils literal notranslate"><span class="pre">deepinv.physics.Physics</span></code>.</p></td>
@@ -580,7 +581,7 @@ constraint then holds exactly at every iterate.</p>
 <td><p>Restrict the operator to a subset of the voxels.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#blochsim.ModelOperator.split" title="blochsim.ModelOperator.split"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split</span></code></a></p></td>
-<td><p>Convert solved-for variables to properties in their own units.</p></td>
+<td><p>Transform the optimization variables to physical tissue parameters.</p></td>
 </tr>
 </tbody>
 </table>
@@ -600,7 +601,7 @@ constraint then holds exactly at every iterate.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="blochsim.ModelOperator.split">
 <span class="sig-name descname"><span class="pre">split</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_operator.html#ModelOperator.split"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.ModelOperator.split" title="Link to this definition">#</a></dt>
-<dd><p>Convert solved-for variables to properties in their own units.</p>
+<dd><p>Transform the optimization variables to physical tissue parameters.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>x</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>, the variables.</p>
@@ -618,8 +619,8 @@ constraint then holds exactly at every iterate.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="blochsim.ModelOperator.initial">
 <span class="sig-name descname"><span class="pre">initial</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_operator.html#ModelOperator.initial"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.ModelOperator.initial" title="Link to this definition">#</a></dt>
-<dd><p>Build starting variables from property values.</p>
-<p>Inverse of <a class="reference internal" href="#blochsim.ModelOperator.split" title="blochsim.ModelOperator.split"><code class="xref py py-meth docutils literal notranslate"><span class="pre">split()</span></code></a>.</p>
+<dd><p>Initialize the optimization variables from physical parameter values.</p>
+<p>Applies the inverse of <a class="reference internal" href="#blochsim.ModelOperator.split" title="blochsim.ModelOperator.split"><code class="xref py py-meth docutils literal notranslate"><span class="pre">split()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -664,7 +665,7 @@ bound values are unchanged.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="blochsim.ModelOperator.forward">
 <span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_operator.html#ModelOperator.forward"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.ModelOperator.forward" title="Link to this definition">#</a></dt>
-<dd><p>Predict the contrasts of the maps.</p>
+<dd><p>Evaluate the model for the supplied parameter maps.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>x</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>.</p>
@@ -687,7 +688,7 @@ bound values are unchanged.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="blochsim.ModelOperator.A_jvp">
 <span class="sig-name descname"><span class="pre">A_jvp</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_operator.html#ModelOperator.A_jvp"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.ModelOperator.A_jvp" title="Link to this definition">#</a></dt>
-<dd><p>Directional derivative <code class="docutils literal notranslate"><span class="pre">J</span> <span class="pre">d</span></code> by one forward-mode pass.</p>
+<dd><p>Evaluate the Jacobian-vector product <code class="docutils literal notranslate"><span class="pre">J</span> <span class="pre">d</span></code> by forward-mode differentiation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -707,9 +708,10 @@ bound values are unchanged.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="blochsim.ModelOperator.A_vjp">
 <span class="sig-name descname"><span class="pre">A_vjp</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_operator.html#ModelOperator.A_vjp"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.ModelOperator.A_vjp" title="Link to this definition">#</a></dt>
-<dd><p>Adjoint product <code class="docutils literal notranslate"><span class="pre">J^H</span> <span class="pre">v</span></code> by one reverse-mode pass.</p>
-<p>The result is the real part of the conjugate product, the adjoint of
-<a class="reference internal" href="#blochsim.ModelOperator.A_jvp" title="blochsim.ModelOperator.A_jvp"><code class="xref py py-meth docutils literal notranslate"><span class="pre">A_jvp()</span></code></a> under the real inner product.</p>
+<dd><p>Evaluate the adjoint Jacobian-vector product by reverse-mode differentiation.</p>
+<p>Since the optimization variables are real and the signal is complex, this
+returns the real part of the Hermitian product, <code class="docutils literal notranslate"><span class="pre">Re(J^H</span> <span class="pre">v)</span></code>. It is the
+adjoint of <a class="reference internal" href="#blochsim.ModelOperator.A_jvp" title="blochsim.ModelOperator.A_jvp"><code class="xref py py-meth docutils literal notranslate"><span class="pre">A_jvp()</span></code></a> with respect to the real inner product.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -729,9 +731,10 @@ bound values are unchanged.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="blochsim.ModelOperator.jacobian">
 <span class="sig-name descname"><span class="pre">jacobian</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_operator.html#ModelOperator.jacobian"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.ModelOperator.jacobian" title="Link to this definition">#</a></dt>
-<dd><p>Build the derivative block of every voxel.</p>
-<p>Used by voxel-wise fits; use <a class="reference internal" href="#blochsim.ModelOperator.A_jvp" title="blochsim.ModelOperator.A_jvp"><code class="xref py py-meth docutils literal notranslate"><span class="pre">A_jvp()</span></code></a> and <a class="reference internal" href="#blochsim.ModelOperator.A_vjp" title="blochsim.ModelOperator.A_vjp"><code class="xref py py-meth docutils literal notranslate"><span class="pre">A_vjp()</span></code></a> under an
-encoding operator.</p>
+<dd><p>Evaluate the voxelwise Jacobian explicitly.</p>
+<p>For voxelwise parameter fitting this provides one dense Jacobian per voxel.
+When composing the model with an encoding operator, use <a class="reference internal" href="#blochsim.ModelOperator.A_jvp" title="blochsim.ModelOperator.A_jvp"><code class="xref py py-meth docutils literal notranslate"><span class="pre">A_jvp()</span></code></a> and
+<a class="reference internal" href="#blochsim.ModelOperator.A_vjp" title="blochsim.ModelOperator.A_vjp"><code class="xref py py-meth docutils literal notranslate"><span class="pre">A_vjp()</span></code></a> to avoid forming the Jacobian.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>x</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>.</p>
@@ -773,13 +776,13 @@ bartorch’s <code class="docutils literal notranslate"><span class="pre">nlop.i
 
 <section id="examples-using-blochsim-modeloperator">
 <span id="sphx-glr-backref-blochsim-modeloperator"></span><h2>Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.ModelOperator</span></code><a class="headerlink" href="#examples-using-blochsim-modeloperator" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="You map T2 from a multi-echo spin echo by nonlinear least squares and compare the result with dictionary matching on the same slice."><img alt="" src="../_images/sphx_glr_03-nonlinear-least-squares_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="This example estimates T2 from a synthetic multi-echo decay by nonlinear least squares and dictionary matching. A constant additive offset represents an imperfect baseline model. Although this is a useful simplified test of a nuisance parameter, it is not the exact Rician or noncentral-chi distribution of magnitude MRI noise. Ignoring the offset biases the decay fit; including it increases the size of the dictionary or adds a parameter to the nonlinear fit. BlochSim provides the model and its derivatives, while bartorch&#x27;s apps.mobafit performs the voxelwise fit."><img alt="" src="../_images/sphx_glr_03-nonlinear-least-squares_thumb.png" />
 <p><a class="reference internal" href="autoexamples/02-parameter-inference/03-nonlinear-least-squares.html"><span class="doc">T2 mapping by nonlinear least squares</span></a></p>
   <div class="sphx-glr-thumbnail-title">T2 mapping by nonlinear least squares</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="In this example you choose the flip angles of a DESPOT protocol so that a joint fit of T1 and T2 is as precise as possible [1]_. DESPOT estimates T1 from spoiled gradient-echo scans at several flip angles and T2 from balanced SSFP scans. A joint fit uses all the data for both parameters."><img alt="" src="../_images/sphx_glr_02-joint-relaxometry_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="This example selects flip angles for joint T1 and T2 estimation using a DESPOT-style protocol comprising spoiled gradient echo and balanced SSFP measurements [1]_. A Cramér-Rao bound derived from the joint signal Jacobian provides a local precision objective. The optimized protocol is then tested in a synthetic BrainWeb mapping experiment."><img alt="" src="../_images/sphx_glr_02-joint-relaxometry_thumb.png" />
 <p><a class="reference internal" href="autoexamples/03-sequence-optimization/02-joint-relaxometry.html"><span class="doc">Joint relaxometry protocol design</span></a></p>
   <div class="sphx-glr-thumbnail-title">Joint relaxometry protocol design</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="In this Application you reconstruct T2 maps directly from k-space, with the signal model inside the forward operator, and compare the result with gridding followed by a fit."><img alt="" src="../_images/sphx_glr_02-nonlinear-inversion_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="This example reconstructs T2 directly from undersampled radial k-space and compares the result with gridding followed by dictionary matching."><img alt="" src="../_images/sphx_glr_02-nonlinear-inversion_thumb.png" />
 <p><a class="reference internal" href="autoexamples/04-model-based-imaging/02-nonlinear-inversion.html"><span class="doc">Nonlinear inversion from k-space</span></a></p>
   <div class="sphx-glr-thumbnail-title">Nonlinear inversion from k-space</div>
 </div></div></section>

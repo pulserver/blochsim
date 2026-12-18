@@ -936,18 +936,18 @@
     <span class="n">threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">AUTO_THREADS</span><span class="p">,</span>
     <span class="n">jacobian</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Variable refocusing flip angles of a long echo train, after Busse.</span>
+<span class="w">    </span><span class="sd">"""Design a long variable-flip-angle FSE refocusing train using the Busse method.</span>
 
-<span class="sd">    The echo signal is prescribed without relaxation: an opening transient</span>
-<span class="sd">    from the first echo, a rise through the centre echo, and a linear rise to</span>
-<span class="sd">    the last one, each level the pseudo-steady-state amplitude of a flip</span>
-<span class="sd">    angle [1]_ [2]_. :func:`prescribed_flips` inverts it, and the three levels</span>
-<span class="sd">    are found by shooting so that the angles played are the ones asked for:</span>
-<span class="sd">    the lowest before the centre is ``min_flip``, the centre echo's is</span>
-<span class="sd">    ``centre_flip``, and the first and the last are ``max_flip``.</span>
+<span class="sd">    Prescribe a relaxation-free echo amplitude envelope: an initial transient,</span>
+<span class="sd">    an increase toward the central echo, and a linear increase toward the final</span>
+<span class="sd">    echo. Each prescribed level corresponds to the pseudo-steady-state echo</span>
+<span class="sd">    amplitude of a specified flip angle [1]_ [2]_. Compute the refocusing</span>
+<span class="sd">    angles by EPG inversion (:func:`prescribed_flips`), and iteratively adjust</span>
+<span class="sd">    the envelope levels until the specified minimum, central, first and last</span>
+<span class="sd">    pulse angles are reached.</span>
 
-<span class="sd">    Every argument may be an array; they broadcast, and each element is a</span>
-<span class="sd">    train of its own. The trains are solved together.</span>
+<span class="sd">    All array-valued arguments broadcast to a batch of independent trains,</span>
+<span class="sd">    which are solved together.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -990,9 +990,10 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    The rise to the centre follows a power of 1.5 and the one after it is</span>
-<span class="sd">    linear [2]_. The flip angles do not depend on the echo spacing; what</span>
-<span class="sd">    relaxation makes of them is :func:`effective_te`'s and the simulators'.</span>
+<span class="sd">    The prescribed rise to the centre has a power of 1.5 and the subsequent</span>
+<span class="sd">    rise is linear [2]_. The flip-angle design is independent of echo spacing.</span>
+<span class="sd">    To evaluate its contrast including relaxation, use :func:`effective_te`</span>
+<span class="sd">    or simulate the train.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
@@ -1011,7 +1012,6 @@
 <span class="sd">    &gt;&gt;&gt; flip = busse_flips(106)</span>
 <span class="sd">    &gt;&gt;&gt; bool(np.allclose([flip[1:55].min(), flip[55], flip[-1]], [25, 70, 120]))</span>
 <span class="sd">    True</span>
-
 <span class="sd">    """</span>
     <span class="c1"># The centre and the startup echoes shape the batch like the rest.</span>
     <span class="n">every</span> <span class="o">=</span> <span class="p">[</span><span class="n">length</span><span class="p">,</span> <span class="n">min_flip</span><span class="p">,</span> <span class="n">centre_flip</span><span class="p">,</span> <span class="n">max_flip</span><span class="p">,</span> <span class="n">initial_decay</span><span class="p">,</span> <span class="n">startup_echoes</span><span class="p">]</span>
@@ -1074,17 +1074,16 @@
     <span class="n">T2</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">100.0</span><span class="p">,</span>
     <span class="n">threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">AUTO_THREADS</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""The centre echo whose contrast-equivalent echo time is nearest ``TE``.</span>
+<span class="w">    </span><span class="sd">"""Choose the centre-echo index nearest a requested contrast-equivalent TE.</span>
 
-<span class="sd">    A Busse train is designed around its centre echo, so moving the centre</span>
-<span class="sd">    changes the train and with it the contrast the centre is acquired at.</span>
-<span class="sd">    Every centre the trains allow is tried at once: the train is designed for</span>
-<span class="sd">    it, and :func:`effective_te` of its centre echo is compared with ``TE``.</span>
+<span class="sd">    For each eligible centre-echo index, design the corresponding Busse train</span>
+<span class="sd">    and evaluate that echo's effective TE using :func:`effective_te`. Return</span>
+<span class="sd">    the candidate closest to the requested TE.</span>
 
-<span class="sd">    ``length`` and the three angles broadcast to several trains that share</span>
-<span class="sd">    the centre echo -- the trains of a shot-dependent schedule. A centre is</span>
-<span class="sd">    kept only when every one of them can be designed for it, and the echo</span>
-<span class="sd">    time is that of the first.</span>
+<span class="sd">    The train lengths and flip-angle parameters can broadcast to a batch of</span>
+<span class="sd">    shot-dependent schedules sharing a single centre-echo index. A candidate</span>
+<span class="sd">    must admit a valid design for every train, and the effective TE is</span>
+<span class="sd">    evaluated for the first train.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1134,7 +1133,6 @@
 <span class="sd">    &gt;&gt;&gt; centre, te = busse_centre_echo(60.0, 66, 3.672, max_flip=100.0)</span>
 <span class="sd">    &gt;&gt;&gt; centre</span>
 <span class="sd">    38</span>
-
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">TE</span><span class="p">)</span> <span class="ow">or</span> <span class="n">TE</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"TE must be positive and finite"</span><span class="p">)</span>

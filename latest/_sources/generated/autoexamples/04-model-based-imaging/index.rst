@@ -5,8 +5,9 @@
 Applications: model-based reconstruction
 ----------------------------------------
 
-Reconstruct parameter maps straight from k-space, with the signal model inside
-the forward operator: linear, in a subspace, or nonlinear.
+Reconstruct undersampled radial multi-echo data using linear temporal
+subspaces and nonlinear signal models. Compare with conventional gridding
+and post-reconstruction parameter fitting.
 
 
 .. raw:: html
@@ -22,7 +23,7 @@ the forward operator: linear, in a subspace, or nonlinear.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="In this Application you reconstruct one undersampled radial multi-echo spin echo three ways: by gridding, by conjugate gradients on each echo separately, and in a linear subspace. You compare what each costs and how far its T2 map is from the truth.">
+    <div class="sphx-glr-thumbcontainer" tooltip="This example compares gridding, per-echo iterative reconstruction and linear subspace reconstruction of synthetic undersampled radial multi-echo data. A conventional reconstruction estimates an image for every echo before fitting T2. By representing the signal evolution in a low-rank basis, subspace reconstruction instead estimates fewer coefficient images from all echoes jointly. This reduces the dimension of the inverse problem without imposing a nonlinear tissue model in the reconstruction.">
 
 .. only:: html
 
@@ -39,7 +40,7 @@ the forward operator: linear, in a subspace, or nonlinear.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="In this Application you reconstruct T2 maps directly from k-space, with the signal model inside the forward operator, and compare the result with gridding followed by a fit.">
+    <div class="sphx-glr-thumbcontainer" tooltip="This example reconstructs T2 directly from undersampled radial k-space and compares the result with gridding followed by dictionary matching.">
 
 .. only:: html
 

@@ -439,16 +439,16 @@
 <div class="viewcode-block" id="LorentzianSimulator">
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.LorentzianSimulator.html#blochsim.simulators.LorentzianSimulator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">LorentzianSimulator</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Z-spectrum (CEST) as equilibrium minus one Lorentzian line per pool.</span>
+<span class="w">    </span><span class="sd">"""Lorentzian model of a chemical exchange saturation transfer (CEST) Z-spectrum.</span>
 
-<span class="sd">    Each pool saturates the water signal along a Lorentzian line centred on its</span>
-<span class="sd">    own offset [1]_, and the lines add:</span>
+<span class="sd">    The model represents the water signal as the superposition of Lorentzian</span>
+<span class="sd">    dips centred at the pool offsets [1]_:</span>
 
 <span class="sd">    ``M0 (1 - sum_i A_i (W_i / 2)^2 / ((W_i / 2)^2 + (offset - shift_i)^2))``</span>
 
-<span class="sd">    The signal is real, the water magnetization relative to ``M0`` at each</span>
-<span class="sd">    saturation offset; no Bloch-McConnell evolution is run (see</span>
-<span class="sd">    :class:`CESTSimulator` for that).</span>
+<span class="sd">    The result is a real water signal with one value per saturation frequency.</span>
+<span class="sd">    This empirical model does not simulate exchange dynamics; see</span>
+<span class="sd">    :class:`~blochsim.simulators.CESTSimulator` for a Bloch–McConnell model.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -493,7 +493,6 @@
 <span class="sd">            pool2_amplitude=0.1, pool2_width=2.0, pool2_shift=3.5,</span>
 <span class="sd">        )</span>
 <span class="sd">        print(signal.shape)</span>
-
 <span class="sd">    """</span>
 
     <span class="n">properties</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"M0"</span><span class="p">,)</span>
@@ -541,15 +540,15 @@
 <div class="viewcode-block" id="CESTSimulator">
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.CESTSimulator.html#blochsim.simulators.CESTSimulator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">CESTSimulator</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Chemical exchange saturation transfer (CEST) Z-spectrum by Bloch-McConnell simulation.</span>
+<span class="w">    </span><span class="sd">"""Simulate a CEST Z-spectrum using the Bloch–McConnell equations.</span>
 
-<span class="sd">    Per saturation offset, a train of rectangular pulses, a spoiled delay and a</span>
-<span class="sd">    pi/2 read pulse, each starting from equilibrium. Free water and the</span>
-<span class="sd">    exchanging pools (``poolB_*`` to ``poolE_*``, the Bloch-McConnell model [1]_)</span>
-<span class="sd">    evolve through the pulses and the delay, and the longitudinal magnetization</span>
-<span class="sd">    at the read is the point of the spectrum. Each pulse starts at the phase the</span>
-<span class="sd">    previous one ended at; the delays between pulses accrue none. The signal is</span>
-<span class="sd">    real, with offsets on the last axis.</span>
+<span class="sd">    Each saturation frequency is simulated from equilibrium with a train of</span>
+<span class="sd">    rectangular pulses, an ideally spoiled recovery delay and a pi/2 readout pulse.</span>
+<span class="sd">    Free water and the specified exchanging pools (``poolB_*`` to ``poolE_*``)</span>
+<span class="sd">    evolve throughout the preparation [1]_. RF phase is continuous across the</span>
+<span class="sd">    pulse train, with phase advanced during the pulses but not during the</span>
+<span class="sd">    interpulse delays. The real output is the longitudinal magnetization sampled</span>
+<span class="sd">    at each saturation frequency, with frequency on the trailing axis.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -612,7 +611,6 @@
 <span class="sd">            poolB_T2=10.0, poolB_shift=3.5 * 127.7,</span>
 <span class="sd">        )</span>
 <span class="sd">        print(spectrum.shape)</span>
-
 <span class="sd">    """</span>
 
     <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span>

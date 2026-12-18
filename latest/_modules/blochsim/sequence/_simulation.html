@@ -573,64 +573,46 @@
 <a class="viewcode-back" href="../../../generated/blochsim.sequence.TissueProperties.html#blochsim.sequence.TissueProperties">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">TissueProperties</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Tissue and transmit-field properties.</span>
+<span class="w">    </span><span class="sd">"""Tissue and transmit-field parameters for an EPG simulation.</span>
 
-<span class="sd">    Values may be scalars or broadcastable tensors. Relaxation times use</span>
-<span class="sd">    milliseconds; off-resonance uses Hz. The apparent diffusion coefficient</span>
-<span class="sd">    uses um**2/ms, so free water at body temperature is about 3; it damps the</span>
-<span class="sd">    states only where the sequence also declares the gradient that dephases</span>
-<span class="sd">    them, and costs nothing at its default of zero.</span>
+<span class="sd">    The values can be scalars or broadcastable arrays. Relaxation times are in</span>
+<span class="sd">    ms, off-resonance in Hz and apparent diffusion coefficients in µm²/ms.</span>
+<span class="sd">    Order-dependent diffusion attenuation requires the description to specify</span>
+<span class="sd">    dephasing geometry. Free water at body temperature has an apparent</span>
+<span class="sd">    diffusion coefficient of approximately 3 µm²/ms.</span>
 
-<span class="sd">    Velocity uses m/s and drives two terms through the geometry the sequence</span>
-<span class="sd">    declares. Across an unbalanced gradient it turns each dephasing order</span>
-<span class="sd">    through a phase rather than damping it, which is what takes the states out</span>
-<span class="sd">    of any real subspace. Across the voxel itself it washes the spins out and</span>
-<span class="sd">    replaces them with unexcited magnetization, which needs no gradient at all.</span>
+<span class="sd">    The velocity (m/s) contributes both the phase accumulated by motion through</span>
+<span class="sd">    an unbalanced gradient and voxel washout. The latter exchanges magnetization</span>
+<span class="sd">    with unexcited inflowing spins and depends on voxel length, but does not</span>
+<span class="sd">    require a gradient.</span>
 
-<span class="sd">    ``b1`` and ``b1_phase_rad`` are the transmit field a voxel sees. Where the</span>
-<span class="sd">    sequence declares a shim they carry one transmit channel each along a</span>
-<span class="sd">    leading axis and are combined into that field; see the transmit-field explanation for</span>
-<span class="sd">    what the array model assumes.</span>
+<span class="sd">    The transmit amplitude ``b1`` and phase ``b1_phase_rad`` describe the local</span>
+<span class="sd">    RF field. With parallel-transmit shims, a leading channel axis contains the</span>
+<span class="sd">    individual channel sensitivities used to form the effective field.</span>
 
-<span class="sd">    ``bound_fraction`` is the share of the magnetization held by the</span>
-<span class="sd">    macromolecule-bound proton pool, which RF saturates and which exchanges</span>
-<span class="sd">    with the free water at ``bound_exchange_hz``. It is the gate on the whole</span>
-<span class="sd">    second pool: at its default of zero the exchange conserves nothing across</span>
-<span class="sd">    pools and the bound pool starts empty, so the simulation is single-pool.</span>
-<span class="sd">    ``t1_bound_ms`` is that pool's own longitudinal relaxation time. It has no</span>
-<span class="sd">    transverse magnetization to relax, so its ``t2_bound_ms`` does not decay</span>
-<span class="sd">    anything: it is the width of the super-Lorentzian lineshape the pool</span>
-<span class="sd">    absorbs a pulse through, and so sets how strongly a pulse played off</span>
-<span class="sd">    resonance saturates it. That lineshape is tabulated once per run, so the</span>
-<span class="sd">    time is one value across the voxels and carries no derivative.</span>
+<span class="sd">    The semisolid pool, defined by nonzero ``bound_fraction``, exchanges</span>
+<span class="sd">    longitudinal magnetization with free water at rate ``bound_exchange_hz``.</span>
+<span class="sd">    Its longitudinal relaxation time is ``t1_bound_ms``. Semisolid transverse</span>
+<span class="sd">    magnetization is not represented explicitly; ``t2_bound_ms`` sets the</span>
+<span class="sd">    width of its super-Lorentzian absorption lineshape. This lineshape is</span>
+<span class="sd">    tabulated for the entire simulation, so this relaxation time must be a</span>
+<span class="sd">    scalar and cannot be differentiated.</span>
 
-<span class="sd">    ``pool_b_fraction`` gates a second pool of a different kind: one that</span>
-<span class="sd">    exchanges chemically rather than by saturation, and that carries</span>
-<span class="sd">    transverse magnetization of its own. It therefore has both a</span>
-<span class="sd">    ``t1_pool_b_ms`` and a ``t2_pool_b_ms``, and it sits ``pool_b_shift_hz``</span>
-<span class="sd">    off the free water -- which itself sits at ``b0_hz``. Fat beside water,</span>
-<span class="sd">    myelin water beside free water, a metabolite beside its solvent.</span>
+<span class="sd">    Pools B through E are optional chemically exchanging pools, each with its</span>
+<span class="sd">    own transverse and longitudinal magnetization, relaxation times and</span>
+<span class="sd">    chemical shift relative to free water. Each exchanges with free water,</span>
+<span class="sd">    not with the other additional pools. A nonzero pool fraction activates the</span>
+<span class="sd">    corresponding pool; the sum of all additional pool fractions, including</span>
+<span class="sd">    the semisolid pool, cannot exceed one.</span>
 
-<span class="sd">    A tissue may declare both, which is a three-pool system: the free water</span>
-<span class="sd">    exchanges with each second pool and the two do not exchange with each</span>
-<span class="sd">    other. Only the longitudinal axis sees all three, and the fractions share</span>
-<span class="sd">    the voxel with the free water, so they cannot sum past one.</span>
-
-<span class="sd">    The pool letters name the slots of the model, not a tissue: the same pool</span>
-<span class="sd">    stands for myelin water, fat or a metabolite according to what the</span>
-<span class="sd">    simulation is about. Pools ``c``, ``d`` and ``e`` are further chemically</span>
-<span class="sd">    exchanging pools on pool B's terms, up to four beside the free water: each</span>
-<span class="sd">    exchanges with the free water alone, and every</span>
-<span class="sd">    fraction, the semisolid one included, shares the voxel with it.</span>
-
-<span class="sd">    ``t2_prime_ms`` is the spread of the field *within* the voxel, where</span>
-<span class="sd">    ``b0_hz`` is where the voxel as a whole sits. A Lorentzian spread of that</span>
-<span class="sd">    half-width damps a sample by ``exp(-|tau| / T2')`` in the time ``tau`` it</span>
-<span class="sd">    has gone unrefocused, so it takes a gradient echo to ``T2*`` and leaves a</span>
-<span class="sd">    spin echo at ``T2``. It reaches the signal rather than the states: a</span>
-<span class="sd">    configuration order carries the winding it has been through and not the</span>
-<span class="sd">    time, so the sequence has to wind at one steady rate for the two to be the</span>
-<span class="sd">    same thing.</span>
+<span class="sd">    Reversible dephasing from intravoxel field variation is controlled by</span>
+<span class="sd">    ``t2_prime_ms``, distinct from the mean voxel off-resonance ``b0_hz``.</span>
+<span class="sd">    The model uses a Lorentzian frequency distribution to attenuate sampled</span>
+<span class="sd">    signal by ``exp(-|tau| / T2')``, where tau is the unrefocused evolution</span>
+<span class="sd">    time; the effect is equivalent to T2* decay for a gradient echo and is</span>
+<span class="sd">    refocused at a spin echo. This approximation requires the sequence's</span>
+<span class="sd">    configuration order to track the unrefocused time, as with regular</span>
+<span class="sd">    dephasing intervals.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -652,8 +634,8 @@
 <span class="sd">    velocity_m_per_s : float or array-like, default=0.0</span>
 <span class="sd">        Spin velocity, in m/s.</span>
 <span class="sd">    bound_fraction : float or array-like, default=0.0</span>
-<span class="sd">        Share of the magnetization held by the macromolecule-bound pool, and</span>
-<span class="sd">        the gate on that whole pool.</span>
+<span class="sd">        Equilibrium fraction of the semisolid macromolecular pool; zero</span>
+<span class="sd">        excludes this pool from the simulation.</span>
 <span class="sd">    bound_exchange_hz : float or array-like, default=0.0</span>
 <span class="sd">        Exchange rate between the bound pool and the free water, in Hz.</span>
 <span class="sd">    t1_bound_ms : float or array-like, default=1000.0</span>
@@ -662,23 +644,22 @@
 <span class="sd">        Transverse relaxation time of the bound pool, in milliseconds, which</span>
 <span class="sd">        sets the width of its absorption lineshape. One value per run.</span>
 <span class="sd">    pool_b_fraction : float or array-like, default=0.0</span>
-<span class="sd">        Share of the magnetization held by a chemically exchanging second</span>
-<span class="sd">        pool, and the gate on it.</span>
+<span class="sd">        Equilibrium fraction of exchanging water pool B; zero excludes it.</span>
 <span class="sd">    pool_b_exchange_hz : float or array-like, default=0.0</span>
 <span class="sd">        Exchange rate between that pool and the free water, in Hz.</span>
 <span class="sd">    t1_pool_b_ms, t2_pool_b_ms : float or array-like</span>
 <span class="sd">        Its relaxation times, in milliseconds; 1000 and 100 by default.</span>
 <span class="sd">    pool_b_shift_hz : float or array-like, default=0.0</span>
-<span class="sd">        How far it sits off the free water, in Hz.</span>
+<span class="sd">        Chemical shift relative to free water, in Hz.</span>
 <span class="sd">    pool_c_fraction, pool_d_fraction, pool_e_fraction : float or array-like, default=0.0</span>
-<span class="sd">        Shares of the magnetization held by further chemically exchanging</span>
-<span class="sd">        pools, each the gate on its pool.</span>
+<span class="sd">        Equilibrium fractions of additional chemically exchanging pools; a</span>
+<span class="sd">        zero fraction excludes that pool.</span>
 <span class="sd">    pool_c_exchange_hz, pool_d_exchange_hz, pool_e_exchange_hz : float or array-like, default=0.0</span>
 <span class="sd">        Their exchange rates with the free water, in Hz.</span>
 <span class="sd">    t1_pool_c_ms, t2_pool_c_ms, t1_pool_d_ms, t2_pool_d_ms, t1_pool_e_ms, t2_pool_e_ms : float or array-like</span>
 <span class="sd">        Their relaxation times, in milliseconds; 1000 and 100 by default.</span>
 <span class="sd">    pool_c_shift_hz, pool_d_shift_hz, pool_e_shift_hz : float or array-like, default=0.0</span>
-<span class="sd">        How far each sits off the free water, in Hz.</span>
+<span class="sd">        Chemical shifts relative to free water, in Hz.</span>
 <span class="sd">    t2_prime_ms : float or array-like, default=inf</span>
 <span class="sd">        Lorentzian intravoxel field spread, as the reciprocal angular half-width in</span>
 <span class="sd">        ms; ``inf`` is none.</span>
@@ -731,24 +712,23 @@
 <a class="viewcode-back" href="../../../generated/blochsim.sequence.SimulationResult.html#blochsim.sequence.SimulationResult">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SimulationResult</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""What one run of :meth:`EpgEngine.simulate` recorded.</span>
+<span class="w">    </span><span class="sd">"""Samples and acquisition metadata from an EPG simulation.</span>
 
-<span class="sd">    The signal, and the labels saying where in the sequence each sample of it</span>
-<span class="sd">    came from -- which is what lets a caller pick out the echoes it wanted</span>
-<span class="sd">    without counting events itself.</span>
+<span class="sd">    The time, event, repetition and echo index of each signal sample locate</span>
+<span class="sd">    the recorded ADC event within the simulated sequence.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    signal : torch.Tensor</span>
-<span class="sd">        ``(..., samples)`` -- what was recorded, complex.</span>
+<span class="sd">        Complex signal, shape ``(..., samples)``.</span>
 <span class="sd">    time_us : torch.Tensor</span>
-<span class="sd">        When each sample was taken, in microseconds.</span>
+<span class="sd">        Sample timestamps in microseconds.</span>
 <span class="sd">    event_index : torch.Tensor</span>
-<span class="sd">        Which event of the stream produced each sample.</span>
+<span class="sd">        Event index for each sample.</span>
 <span class="sd">    repetition : torch.Tensor</span>
-<span class="sd">        Which playing of the stream each sample belongs to.</span>
+<span class="sd">        Repetition index for each sample.</span>
 <span class="sd">    echo : torch.Tensor</span>
-<span class="sd">        Which echo within its repetition each sample is.</span>
+<span class="sd">        Echo index for each sample within its repetition.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -772,13 +752,13 @@
 <div class="viewcode-block" id="EpgEngine">
 <a class="viewcode-back" href="../../../generated/blochsim.sequence.EpgEngine.html#blochsim.sequence.EpgEngine">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">EpgEngine</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Run a :class:`SequenceDescription` on the fused EPG kernels.</span>
+<span class="w">    </span><span class="sd">"""Simulate a :class:`SequenceDescription` with the fused EPG kernels.</span>
 
-<span class="sd">    For a description held directly: one from</span>
-<span class="sd">    :meth:`~blochsim.Simulator.describe`, one composed from operators, or one</span>
-<span class="sd">    read from a scanner. :class:`~blochsim.Simulator` wraps this engine and</span>
-<span class="sd">    adds fixed tissue and protocol, :meth:`~blochsim.Simulator.jacobian` and</span>
-<span class="sd">    device placement.</span>
+<span class="sd">    This is the low-level interface for an existing event stream, whether</span>
+<span class="sd">    constructed from operators or imported from a scanner sequence.</span>
+<span class="sd">    :class:`~blochsim.Simulator` provides the higher-level signal model interface,</span>
+<span class="sd">    including protocol and tissue parameter binding, automatic differentiation</span>
+<span class="sd">    with respect to tissue parameters, and execution policy.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -793,9 +773,10 @@
 <div class="viewcode-block" id="EpgEngine.shifts_per_repetition">
 <a class="viewcode-back" href="../../../generated/blochsim.sequence.EpgEngine.html#blochsim.sequence.EpgEngine.shifts_per_repetition">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">shifts_per_repetition</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">description</span><span class="p">:</span> <span class="n">SequenceDescription</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return how many configuration orders one repetition winds on.</span>
+<span class="w">        </span><span class="sd">"""Count the EPG configuration-order shifts in one repetition.</span>
 
-<span class="sd">        Counted from the actions the events carry.</span>
+<span class="sd">        The count is determined by the dephasing actions associated with the</span>
+<span class="sd">        sequence events.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -902,7 +883,7 @@
         <span class="n">_every</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="n">_receiver</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SimulationResult</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Play a description on a tissue and record its ADC samples.</span>
+<span class="w">        </span><span class="sd">"""Simulate the event stream and return the selected ADC samples.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -911,13 +892,13 @@
 <span class="sd">        tissue : TissueProperties</span>
 <span class="sd">            Tissue and transmit-field properties, broadcast over voxels.</span>
 <span class="sd">        repetitions : int or "auto", default=1</span>
-<span class="sd">            Playings of the description, the last recorded; ``"auto"`` extrapolates the</span>
-<span class="sd">            steady state.</span>
+<span class="sd">            Number of repetitions to simulate, recording the final one;</span>
+<span class="sd">            ``"auto"`` estimates the steady state.</span>
 <span class="sd">        record : {"all", "acquired", "echo"}, default="all"</span>
 <span class="sd">            Which ADC events are recorded.</span>
 <span class="sd">        nstates : int, default=None</span>
-<span class="sd">            Configuration orders carried. ``None`` sizes them from the</span>
-<span class="sd">            dephasing the description plays.</span>
+<span class="sd">            Number of EPG configuration orders retained. ``None`` selects the</span>
+<span class="sd">            count based on the dephasing actions in the description.</span>
 <span class="sd">        across_slice : ExactSliceProfile, default=None</span>
 <span class="sd">            Positions across the slice at which shaped pulses are integrated.</span>
 <span class="sd">            ``None`` uses the slice centre.</span>

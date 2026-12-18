@@ -497,8 +497,9 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.sequence.bSSFPSample">
 <span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">bSSFPSample</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_operators.html#bSSFPSample"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.bSSFPSample" title="Link to this definition">#</a></dt>
-<dd><p>Balanced SSFP readout: a sample, then the rest of the repetition time.</p>
-<p>No gradient action is played, so the dephasing over a repetition is zero.</p>
+<dd><p>Sample a balanced SSFP signal, followed by a free-evolution interval.</p>
+<p>No EPG order shift or spoiling is applied after the ADC; the gradient
+balance over the repetition is assumed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

@@ -438,14 +438,14 @@
 <div class="viewcode-block" id="FLASHSimulator">
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.FLASHSimulator.html#blochsim.simulators.FLASHSimulator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">FLASHSimulator</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Spoiled gradient-echo (FLASH, SPGR) train from equilibrium, optionally inverted first.</span>
+<span class="w">    </span><span class="sd">"""Transient spoiled gradient-echo (FLASH/SPGR) signal train.</span>
 
-<span class="sd">    Each excitation is a windowed sinc played sample by sample, or an</span>
-<span class="sd">    instantaneous rotation when ``pulse_duration`` is zero. Transverse</span>
-<span class="sd">    magnetization is spoiled ideally, or by RF spoiling with a gradient winding</span>
-<span class="sd">    one configuration order per repetition [2]_; with ``inversion`` the train is</span>
-<span class="sd">    the inversion-recovery FLASH of Look-Locker T1 mapping [1]_. The signal is</span>
-<span class="sd">    one complex sample per shot, at ``TE`` after the pulse centre.</span>
+<span class="sd">    Excitations are sampled windowed sinc pulses, or instantaneous rotations</span>
+<span class="sd">    when ``pulse_duration`` is zero. Choose ideal transverse spoiling or RF</span>
+<span class="sd">    spoiling with an unbalanced gradient that shifts EPG configurations by one</span>
+<span class="sd">    order per repetition [2]_. An optional inversion prepares the train, as in</span>
+<span class="sd">    inversion-recovery FLASH for Look-Locker T1 mapping [1]_. The output contains</span>
+<span class="sd">    one complex sample per shot at ``TE`` after excitation centre.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -522,7 +522,6 @@
 <span class="sd">        )</span>
 <span class="sd">        signal = sequence.simulate(T1=1000.0, T2=100.0)</span>
 <span class="sd">        print(signal.shape)</span>
-
 <span class="sd">    """</span>
 
     <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span>
@@ -600,7 +599,7 @@
 <div class="viewcode-block" id="FLASHSimulator.evaluate">
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.FLASHSimulator.html#blochsim.simulators.FLASHSimulator.evaluate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Simulate the train, on one configuration order unless it winds."""</span>
+<span class="w">        </span><span class="sd">"""Simulate the train using one EPG order under ideal spoiling, or multiple orders under RF spoiling."""</span>
         <span class="k">if</span> <span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">states</span> <span class="ow">is</span> <span class="kc">None</span>
             <span class="ow">and</span> <span class="n">sequence</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"states"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>

@@ -54,6 +54,8 @@
     <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
     <script src="../../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
@@ -508,15 +510,14 @@ to download the full example code or to run this example in your browser via Bin
 </div>
 <section class="sphx-glr-example-title" id="t2-mapping-by-nonlinear-least-squares">
 <span id="sphx-glr-generated-autoexamples-02-parameter-inference-03-nonlinear-least-squares-py"></span><h1>T2 mapping by nonlinear least squares<a class="headerlink" href="#t2-mapping-by-nonlinear-least-squares" title="Link to this heading">#</a></h1>
-<p>You map T2 from a multi-echo spin echo by nonlinear least squares and compare
-the result with dictionary matching on the same slice.</p>
-<p>The comparison turns on a nuisance parameter. A magnitude reconstruction sits
-on a noise floor, so the decay does not reach zero. Unlike the proton density,
-this offset does not divide out of a normalized match: ignoring it biases T2,
-and adding it to the dictionary multiplies the number of atoms. A fit instead
-adds one column to the Jacobian, at the cost of no guarantee that it finds the
-global minimum. blochsim supplies the model and its derivative; the fit is
-<a class="reference external" href="https://github.com/pulserver/bartorch">bartorch</a>’s <code class="docutils literal notranslate"><span class="pre">apps.mobafit</span></code>.</p>
+<p>This example estimates T2 from a synthetic multi-echo decay by nonlinear
+least squares and dictionary matching. A constant additive offset represents
+an imperfect baseline model. Although this is a useful simplified test of a
+nuisance parameter, it is not the exact Rician or noncentral-chi distribution
+of magnitude MRI noise. Ignoring the offset biases the decay fit; including
+it increases the size of the dictionary or adds a parameter to the nonlinear
+fit. BlochSim provides the model and its derivatives, while bartorch’s
+<code class="docutils literal notranslate"><span class="pre">apps.mobafit</span></code> performs the voxelwise fit.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
 <li><p>Supply a blochsim model and its Jacobian to a nonlinear least-squares fit.</p></li>
@@ -541,21 +542,22 @@ global minimum. blochsim supplies the model and its derivative; the fit is
 </span></pre></div></div>
 <section id="phantom">
 <h2>Phantom<a class="headerlink" href="#phantom" title="Link to this heading">#</a></h2>
-<p>The phantom is BrainWeb subject 0, slice 90: an axial 1 mm slice through the
-lateral ventricles. BrainWeb provides fuzzy tissue memberships, so each voxel
-holds a fraction of each tissue and its T2 is the fraction-weighted average.
-About a third of the voxels are mixtures, so the ground truth is a continuum
-of values rather than four.</p>
+<p>BrainWeb subject 0, slice 90 provides tissue membership fractions. We assign
+each voxel a single effective relaxation time by averaging the tabulated tissue
+values with these fractions, and compute its proton density in the same way
+(with the occupancy included). This produces a continuous synthetic parameter
+map, not a physical simulation of a mixture of signals from distinct tissues.
+The resulting maps are the reference for this experiment.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">truth</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.as_tensor.html#torch.as_tensor" title="torch.as_tensor"><span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span></a><span class="p">(</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">T2_true</span></a><span class="p">[</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">mask</span></a><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">density</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.as_tensor.html#torch.as_tensor" title="torch.as_tensor"><span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span></a><span class="p">(</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">M0_true</span></a><span class="p">[</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">mask</span></a><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <img src="../../../_images/sphx_glr_03-nonlinear-least-squares_001.png" srcset="../../../_images/sphx_glr_03-nonlinear-least-squares_001.png" alt="BrainWeb subject 0, slice 90" class = "sphx-glr-single-img"/></section>
 <section id="measurement-and-noise-floor">
 <h2>Measurement and noise floor<a class="headerlink" href="#measurement-and-noise-floor" title="Link to this heading">#</a></h2>
-<p>The sequence is a multi-echo spin echo with 16 echoes from 10 to 200 ms. The
-signal is the proton density times the T2 decay, plus a constant offset. A
-magnitude reconstruction rectifies the noise, so late echoes measure the
-floor and not zero, and a fit that does not model it absorbs it into T2.</p>
+<p>Simulate 16 echoes from 10 to 200 ms with a monoexponential signal
+<span class="math notranslate nohighlight">\(M_0\exp(-TE/T_2)+c\)</span>. Here the constant baseline offset is 0.05 and the
+added real Gaussian noise has standard deviation 0.005. This is an illustrative
+additive-offset model, not an exact magnitude-noise likelihood.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">ECHOES</span></a> <span class="o">=</span> <span class="mi">16</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TE</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.linspace.html#torch.linspace" title="torch.linspace"><span class="n">torch</span><span class="o">.</span><span class="n">linspace</span></a><span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">200.0</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">ECHOES</span></a><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">NOISE_STD</span></a> <span class="o">=</span> <span class="mf">0.005</span><span class="w">
@@ -567,27 +569,25 @@ floor and not zero, and a fit that does not model it absorbs it into T2.</p>
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.Generator.html#torch.Generator" title="torch.Generator"><span class="n">generator</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.Generator.html#torch.Generator" title="torch.Generator"><span class="n">torch</span><span class="o">.</span><span class="n">Generator</span></a><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">measured</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">clean</span></a> <span class="o">+</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">NOISE_STD</span></a> <span class="o">*</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.randn.html#torch.randn" title="torch.randn"><span class="n">torch</span><span class="o">.</span><span class="n">randn</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/size.html#torch.Size" title="torch.Size"><span class="n">clean</span><span class="o">.</span><span class="n">shape</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.Generator.html#torch.Generator" title="torch.Generator"><span class="n">generator</span></a><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.Generator.html#torch.Generator" title="torch.Generator"><span class="n">generator</span></a><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<p>The 70 ms decay approaches the floor only in the last echoes, where the
-offset and T2 are hardest to separate; the long-T2 voxel never reaches it.</p>
+<p>Late echoes of the shorter-T2 tissues approach the offset. A long-T2 decay
+remains above it throughout this echo train, making T2 and the baseline more
+difficult to separate.</p>
 <img src="../../../_images/sphx_glr_03-nonlinear-least-squares_002.png" srcset="../../../_images/sphx_glr_03-nonlinear-least-squares_002.png" alt="03 nonlinear least squares" class = "sphx-glr-single-img"/></section>
 <section id="nonlinear-fit">
 <h2>Nonlinear fit<a class="headerlink" href="#nonlinear-fit" title="Link to this heading">#</a></h2>
-<p>A <a class="reference internal" href="../../blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a> declares the unknowns and the range of
-each. The bounds are enforced by fitting a transformed variable, not by
-clipping: no iterate leaves the interval and no bound is active at the
-solution. The transformation also puts all parameters on a common scale,
-which the damping assumes. M0 is one of the unknowns, so the operator carries
-no separate complex amplitude.</p>
+<p>Specify the unknown parameters and bounds with <a class="reference internal" href="../../blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a>.
+The bounds use a transformed variable rather than clipping the iterates. M0
+is an explicit real parameter in the decay, so disable the additional complex
+amplitude.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">BOUNDS</span></a> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;</span><span class="s2">T2</span><span class="s2">&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">500.0</span><span class="p">)</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">M0</span><span class="s2">&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">)</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">offset</span><span class="s2">&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">)</span><span class="p">}</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">START</span></a> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;</span><span class="s2">T2</span><span class="s2">&quot;</span><span class="p">:</span> <span class="mf">100.0</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">M0</span><span class="s2">&quot;</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">offset</span><span class="s2">&quot;</span><span class="p">:</span> <span class="mf">0.02</span><span class="p">}</span><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><span class="n">operator</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><span class="n">ModelOperator</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.simulators.MultiEchoSimulator.html#blochsim.simulators.MultiEchoSimulator" title="blochsim.simulators.MultiEchoSimulator"><span class="n">simulator</span></a><span class="p">,</span> <span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">BOUNDS</span></a><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">BOUNDS</span></a><span class="p">,</span> <span class="n">amplitude</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<p>bartorch’s <code class="xref py py-func docutils literal notranslate"><span class="pre">mobafit()</span></code> fits it voxel by voxel by
-Levenberg-Marquardt. All voxels are updated in the same pass; each carries its
-own damping, accepts or rejects its own step, and stops when it converges.
-<code class="xref py py-class docutils literal notranslate"><span class="pre">bartorch.nlop.SignalModel</span></code> carries the model on the voxel shape, and
-the images go in with the echoes first:</p>
+<p>bartorch’s <code class="xref py py-func docutils literal notranslate"><span class="pre">mobafit()</span></code> uses a voxelwise Levenberg-Marquardt
+fit. Each voxel has its own damping and convergence decision.
+<code class="xref py py-class docutils literal notranslate"><span class="pre">bartorch.nlop.SignalModel</span></code> adapts the BlochSim model to bartorch’s
+contrast-first image layout.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">model</span></a> <span class="o">=</span> <span class="n">nlop</span><span class="o">.</span><span class="n">SignalModel</span><span class="p">(</span><a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><span class="n">operator</span></a><span class="p">,</span> <span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/size.html#torch.Size" title="torch.Size"><span class="n">measured</span><span class="o">.</span><span class="n">shape</span></a><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">,</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">maps</span></a> <span class="o">=</span> <span class="n">apps</span><span class="o">.</span><span class="n">mobafit</span><span class="p">(</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">measured</span><span class="o">.</span><span class="n">mT</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">model</span></a><span class="p">,</span> <span class="o">*</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">START</span></a><span class="w">
@@ -599,16 +599,16 @@ the images go in with the echoes first:</p>
 </section>
 <section id="dictionary-match">
 <h2>Dictionary match<a class="headerlink" href="#dictionary-match" title="Link to this heading">#</a></h2>
-<p>The same problem posed to a dictionary. A match normalizes both sides, so
-any positive scale is free and M0 drops out of the grid. The offset survives
-normalization, so modelling it requires putting it on the grid. The first
-dictionary ignores the offset:</p>
+<p>Normalize the atom and data signals before matching. The common positive scale
+is eliminated, but the ratio of the additive offset to M0 still affects the
+normalized shape. The first dictionary assumes zero offset.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T2_GRID</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.logspace.html#torch.logspace" title="torch.logspace"><span class="n">torch</span><span class="o">.</span><span class="n">logspace</span></a><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ufunc.html#numpy.ufunc" title="numpy.ufunc"><span class="n">np</span><span class="o">.</span><span class="n">log10</span></a><span class="p">(</span><span class="mf">500.0</span><span class="p">)</span><span class="p">,</span> <span class="mi">400</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-blochsim-estimators sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher" title="blochsim.estimators.DictionaryMatcher"><span class="n">match</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-estimators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher" title="blochsim.estimators.DictionaryMatcher"><span class="n">DictionaryMatcher</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-method reference internal" href="../../blochsim.simulators.MultiEchoSimulator.html#blochsim.simulators.MultiEchoSimulator.bind" title="blochsim.simulators.MultiEchoSimulator.bind"><span class="n">simulator</span><span class="o">.</span><span class="n">bind</span></a><span class="p">(</span><span class="n">M0</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">T2</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T2_GRID</span></a><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<p>The second has the offset on the grid, which is then the product of the T2
-and offset grids: 400 by 40 atoms.</p>
+<p>The second dictionary samples the offset relative to unit proton density,
+with 400 T2 values and 40 relative offset values. Scaling the selected atom
+then accounts for the amplitude.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">offsets</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.linspace.html#torch.linspace" title="torch.linspace"><span class="n">torch</span><span class="o">.</span><span class="n">linspace</span></a><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">grid_t2</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">grid_offset</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.meshgrid.html#torch.meshgrid" title="torch.meshgrid"><span class="n">torch</span><span class="o">.</span><span class="n">meshgrid</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T2_GRID</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">offsets</span></a><span class="p">,</span> <span class="n">indexing</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">ij</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="w">
@@ -619,57 +619,50 @@ and offset grids: 400 by 40 atoms.</p>
 </section>
 <section id="cost-and-accuracy">
 <h2>Cost and accuracy<a class="headerlink" href="#cost-and-accuracy" title="Link to this heading">#</a></h2>
-<p>Times are the best of three passes after a warm-up. <em>model</em> is the memory the
-fitted estimator holds between volumes, none for a fit. <em>peak</em> is the maximum GPU memory
-allocated while mapping the slice, blank on a machine without a GPU. The
-error is the median relative T2 error over the brain voxels.</p>
+<p>Report the minimum of three mapping times after warm-up, the fitted model’s
+stored tensor memory and, when CUDA is available, peak allocated GPU memory.
+Errors are median relative errors over the brain mask. The results describe
+this particular simulated experiment, not universal performance rankings.</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>method                           atoms   train     map     model      peak      T2
 ----------------------------------------------------------------------------------
 match, T2 only                     400    0.0s   0.01s   0.1 MiB        --   17.9%
-match, T2 x 10 offsets            4000    0.0s   0.13s   0.5 MiB        --    1.8%
-match, T2 x 20 offsets            8000    0.0s   0.39s   1.1 MiB        --    1.8%
-match, T2 x 40 offsets           16000    0.0s   0.76s   2.1 MiB        --    1.8%
-match, T2 x 80 offsets           32000    0.0s   1.54s   4.3 MiB        --    1.7%
-fit, T2 + M0, floor known           --    0.0s   0.45s   0.0 MiB        --    0.6%
-fit, T2 + M0 + offset               --    0.0s   0.75s   0.0 MiB        --    1.8%
+match, T2 x 10 offsets            4000    0.0s   0.19s   0.5 MiB        --    1.8%
+match, T2 x 20 offsets            8000    0.0s   0.36s   1.1 MiB        --    1.8%
+match, T2 x 40 offsets           16000    0.0s   0.73s   2.1 MiB        --    1.8%
+match, T2 x 80 offsets           32000    0.0s   1.52s   4.3 MiB        --    1.7%
+fit, T2 + M0, floor known           --    0.0s   0.43s   0.0 MiB        --    0.6%
+fit, T2 + M0 + offset               --    0.0s   0.69s   0.0 MiB        --    1.8%
 </pre></div>
 </div>
 </section>
 <section id="interpretation">
 <h2>Interpretation<a class="headerlink" href="#interpretation" title="Link to this heading">#</a></h2>
-<p>The T2-only match is the fastest method here and the least accurate: the
-model it matches is not the model that produced the data. The residual it
-minimizes is small, at the wrong T2, and the estimator does not report the
-mismatch.</p>
-<p>With the offset on the grid the match recovers. The cost is the number of
-offset values: ten values multiply the number of atoms and the memory by ten,
-for a parameter that adds one column to the fit’s Jacobian.</p>
-<p>The fit is slower in wall-clock time, because a Levenberg-Marquardt loop takes
-tens of passes where a match takes one. Each additional nuisance parameter
-multiplies the number of atoms but adds one column to the Jacobian, so the
-time curves cross at some number of nuisance values. The fit holds no table
-between volumes at all, so its memory does not appear on the right.</p>
+<p>The dictionary without an offset fits a different signal model from the one
+used to synthesize the data, leading to systematic T2 error. Allowing an
+additional parameter reduces model mismatch, but expands the dictionary.
+The nonlinear fit has a fixed number of unknowns and iteratively evaluates the
+signal and derivatives. It avoids a stored dictionary but may take more time
+and depend on the starting point. The trade-off depends on the parameter
+ranges, grid resolution, and hardware.</p>
 <img src="../../../_images/sphx_glr_03-nonlinear-least-squares_003.png" srcset="../../../_images/sphx_glr_03-nonlinear-least-squares_003.png" alt="time, memory" class = "sphx-glr-single-img"/></section>
 <section id="maps">
 <h2>Maps<a class="headerlink" href="#maps" title="Link to this heading">#</a></h2>
-<p>T2 from the match without the offset, the match with it, and the fit of all
-three parameters, with the absolute error in the second row.</p>
+<p>Compare the estimated parameter maps and their absolute errors using shared
+windows for each parameter.</p>
 <img src="../../../_images/sphx_glr_03-nonlinear-least-squares_004.png" srcset="../../../_images/sphx_glr_03-nonlinear-least-squares_004.png" alt="truth, match, T2, match + offset, fit, all three" class = "sphx-glr-single-img"/></section>
 <section id="limits">
 <h2>Limits<a class="headerlink" href="#limits" title="Link to this heading">#</a></h2>
-<p>The fit has no guarantee of reaching the global minimum. Here it started every
-voxel at 100 ms and converged to the correct T2 everywhere, because the
-residual of a single exponential decay has one minimum. A model whose
-residual has several, such as a fingerprinting train or a fat-water fit at a
-wrong field map, can start in the wrong basin and stay there. A match cannot,
-because it scores every atom.</p>
+<p>The nonlinear fit has no general guarantee of reaching the global minimum.
+Initialization, bounds, noise and the parameterization affect convergence.
+Exhaustive dictionary matching finds the best sampled atom, not necessarily
+the best continuous parameter value.</p>
 <p>Equality constraints belong in the model, not in the bounds. Two fractions
 that sum to one are written with one as the unknown and the other as <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">-</span> <span class="pre">f</span></code>
 inside the model, so the constraint holds at every iterate.</p>
 </section>
 <section id="specification">
 <h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>What this page did, stated the way you would ask an agent for it:</p>
+<p>A reproducible specification of this example:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>With blochsim and bartorch, map T2 in BrainWeb subject 0, slice 90, from a
 16-echo multi-echo spin echo (TE 10 to 200 ms) with a constant noise-floor
 offset of 0.05 and Gaussian noise of 0.005. Fit T2, M0 and the offset with
@@ -680,7 +673,7 @@ the offset and with 10 to 80 offset values on the grid. Report mapping
 time, estimator memory and median relative T2 error, and plot the maps.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 15.365 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 14.772 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-02-parameter-inference-03-nonlinear-least-squares-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo1.svg" style="width: 150px;" />

@@ -441,11 +441,11 @@
     <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Return a simulator's signal, and its Jacobian when ``diff`` is given.</span>
+<span class="w">    </span><span class="sd">"""Evaluate a signal model and optionally its tissue-parameter Jacobian.</span>
 
-<span class="sd">    Tissue properties and protocol parameters are passed together, as to</span>
-<span class="sd">    :meth:`Simulator.simulate`. Arguments given as ``None`` are dropped, so a</span>
-<span class="sd">    caller can forward optional values unconditionally.</span>
+<span class="sd">    Pass the same tissue and protocol parameters accepted by</span>
+<span class="sd">    :meth:`~blochsim.Simulator.simulate`. Keyword arguments with value ``None``</span>
+<span class="sd">    are ignored.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

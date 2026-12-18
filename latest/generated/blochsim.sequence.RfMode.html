@@ -502,13 +502,12 @@
 <dt class="sig sig-object py" id="blochsim.sequence.RfMode">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">RfMode</span></span><a class="reference internal" href="../_modules/blochsim/sequence/_description.html#RfMode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.RfMode" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.IntEnum" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">IntEnum</span></code></a></p>
-<p>How a pulse’s rotation is reached.</p>
-<p>The three are alternatives rather than combinable. <code class="docutils literal notranslate"><span class="pre">INSTANT</span></code> turns
-through a flip angle and a phase. <code class="docutils literal notranslate"><span class="pre">PROFILED</span></code> reads the rotation from a
-table over slice position and effective flip. <code class="docutils literal notranslate"><span class="pre">DYNAMIC</span></code> reads it per
-voxel, which is what a pulse whose channel weights vary while it plays
-needs – and which subsumes a profile, since a rotation integrated at the
-voxel’s own position is one.</p>
+<p>RF rotation evaluation mode.</p>
+<p>The three modes are mutually exclusive. <code class="docutils literal notranslate"><span class="pre">INSTANT</span></code> represents a rotation
+by a flip angle and phase. <code class="docutils literal notranslate"><span class="pre">PROFILED</span></code> interpolates a precomputed rotation
+table over slice position and flip angle. <code class="docutils literal notranslate"><span class="pre">DYNAMIC</span></code> computes the composite
+rotation for individual voxels when distinct channel waveforms cannot be
+represented by a single complex transmit sensitivity.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">RfMode</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">RfMode</span><span class="o">.</span><span class="n">INSTANT</span><span class="o">.</span><span class="n">name</span>

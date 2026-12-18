@@ -535,17 +535,23 @@
 <div class="viewcode-block" id="MultiGradientEchoSimulator">
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.MultiGradientEchoSimulator.html#blochsim.simulators.MultiGradientEchoSimulator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">MultiGradientEchoSimulator</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Multi-gradient-echo signal of water and fat, optionally inversion-recovered, in closed form.</span>
+<span class="w">    </span><span class="sd">"""Analytic water–fat signal model with optional inversion recovery.</span>
 
-<span class="sd">    Fat is a multi-peak spectrum [1]_ at fixed chemical shifts, so per voxel only</span>
-<span class="sd">    the fat amount, the transverse decay and the off-resonance remain to be</span>
-<span class="sd">    fitted. Water is ``1 - fat_fraction`` of a complex scale and fat</span>
-<span class="sd">    ``fat_fraction`` of it, rotated by ``fat_phase``. Omitting ``T2star`` means no</span>
-<span class="sd">    decay; omitting ``fat_T2star`` gives fat the water ``T2star``. With ``TI``,</span>
-<span class="sd">    water and fat each first recover as ``1 - (1 + inv_efficiency) exp(-TI / T1)``;</span>
-<span class="sd">    ``TI`` and ``TE`` then give one contrast per entry, so echo trains after</span>
-<span class="sd">    several inversion times are their flattened grid. The signal is complex, one</span>
-<span class="sd">    sample per contrast.</span>
+<span class="sd">    The fat signal is a weighted sum of spectral peaks at fixed chemical shifts</span>
+<span class="sd">    [1]_. Water and fat contribute fractions ``1 - fat_fraction`` and</span>
+<span class="sd">    ``fat_fraction`` of a common complex amplitude, with an additional</span>
+<span class="sd">    relative phase for fat (``fat_phase``). Both experience voxel off-resonance</span>
+<span class="sd">    and exponential transverse decay. Water has no decay if ``T2star`` is</span>
+<span class="sd">    omitted; fat uses the water T2* unless specified separately.</span>
+
+<span class="sd">    With an inversion time TI, the water and fat amplitudes are weighted by</span>
+<span class="sd">    their respective inversion-recovery factors</span>
+<span class="sd">    ``1 - (1 + inv_efficiency) exp(-TI / T1)``. T1 is required when TI is</span>
+<span class="sd">    specified; relaxation and inversion-efficiency properties for recovery</span>
+<span class="sd">    are rejected when TI is omitted. TI equal to zero models the immediate</span>
+<span class="sd">    post-inversion signal; TI equal to None models no inversion. TI and TE</span>
+<span class="sd">    are paired entry by entry, so use flattened grids for multiple echo times</span>
+<span class="sd">    per inversion time. The result is one complex sample per contrast.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

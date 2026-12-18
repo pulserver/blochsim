@@ -625,12 +625,12 @@
     <span class="n">lanes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
     <span class="n">reserve_bytes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_RESERVE_BYTES</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="kc">None</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Set where per-voxel work runs inside the block.</span>
+<span class="w">    </span><span class="sd">"""Configure the scoped device-placement policy for voxelwise computations.</span>
 
-<span class="sd">    With ``target="auto"``, which is also the policy outside any block, work</span>
-<span class="sd">    too small to repay a device launch runs where its tensors are, and larger</span>
-<span class="sd">    work is cut into chunks of voxels spread over every CUDA device. Blocks</span>
-<span class="sd">    nest; the previous policy is restored on exit.</span>
+<span class="sd">    The default automatic policy keeps small workloads on the device of the</span>
+<span class="sd">    input tensors. Larger workloads can be divided into chunks and distributed</span>
+<span class="sd">    across the available CUDA devices. The previous policy is restored when</span>
+<span class="sd">    the context exits, including when nested.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -703,13 +703,13 @@
 <div class="viewcode-block" id="cuda_available">
 <a class="viewcode-back" href="../../generated/blochsim.cuda_available.html#blochsim.cuda_available">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">cuda_available</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Whether blochsim runs its GPU kernels on a CUDA device here.</span>
+<span class="w">    </span><span class="sd">"""Report whether BlochSim's CUDA kernels are available.</span>
 
-<span class="sd">    True where torch sees a CUDA device and the GPU kernels built for torch's</span>
-<span class="sd">    CUDA major version are installed: ``pip install "blochsim[cu12]"`` beside</span>
-<span class="sd">    a CUDA 12 build of torch, ``"blochsim[cu13]"`` beside a CUDA 13 one.</span>
-<span class="sd">    Where it is False, ``execution="auto"`` keeps every call where its</span>
-<span class="sd">    tensors are, so a call on host tensors runs on the CPU kernels.</span>
+<span class="sd">    CUDA must be available to PyTorch and the BlochSim GPU extension must match</span>
+<span class="sd">    its CUDA major version (or be built locally from source). For example,</span>
+<span class="sd">    install ``blochsim[cu12]`` with CUDA 12 PyTorch or ``blochsim[cu13]``</span>
+<span class="sd">    with CUDA 13 PyTorch. If the extension is unavailable, automatic execution</span>
+<span class="sd">    of host tensors uses the CPU kernels.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>

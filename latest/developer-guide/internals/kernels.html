@@ -519,17 +519,12 @@ fused CPU and CUDA kernels that run them.</p>
 <a class="reference internal" href="../../explanations/derivatives.html"><span class="doc">Derivatives</span></a>, <a class="reference internal" href="../../explanations/execution.html"><span class="doc">Execution</span></a>.</p>
 <section id="event-packing">
 <h2>Event packing<a class="headerlink" href="#event-packing" title="Link to this heading">#</a></h2>
-<p>A description is a list of events, each with a timestamp, a payload and an
-action word. Whatever assembled it – composed operators, a shipped builder, a
-Pulseq file or an MRD stream – the path afterwards is the same.</p>
+<p>The simulation kernels receive a packed sequence description: a time-ordered list of events with their parameters and action flags. BlochSim uses the same packed representation for Python layouts and compatible descriptions imported from Pulseq or MRD.</p>
 <figure class="align-default" id="id7">
 <a class="reference internal image-reference" href="../../_images/pipeline.png"><img alt="Operators to description to packed buffers to fused kernel to signal." src="../../_images/pipeline.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Left of the dashed line is Python and runs once per structure; right of it is
-compiled and runs once per call. The kernels do not interpret a sequence and
-do not dispatch per event: they receive the tissue arrays and nine flat event
-arrays.</span><a class="headerlink" href="#id7" title="Link to this image">#</a></p>
+<p><span class="caption-text">Python constructs or rebinds the packed structure (left); the compiled kernel evaluates it (right). The kernel receives tissue arrays and nine flat event arrays and processes the complete event stream within one dispatch.</span><a class="headerlink" href="#id7" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <p>The event arrays are <code class="docutils literal notranslate"><span class="pre">duration</span></code>, <code class="docutils literal notranslate"><span class="pre">kind</span></code>, <code class="docutils literal notranslate"><span class="pre">flip</span></code>, <code class="docutils literal notranslate"><span class="pre">phase</span></code>, <code class="docutils literal notranslate"><span class="pre">action</span></code>,
@@ -538,14 +533,7 @@ arrays.</span><a class="headerlink" href="#id7" title="Link to this image">#</a>
 ABI shared by the dispatch, the C++ extension and the CUDA kernels).</p>
 <section id="events-and-action-words">
 <h3>Events and action words<a class="headerlink" href="#events-and-action-words" title="Link to this heading">#</a></h3>
-<p>An event is a wait, an RF pulse or an ADC. Gradients are not events. A Pulseq
-file has no gradient use field, so a crusher cannot be told from a phase encode
-without tracking the k-space moment through the TR; instead each event carries
-its role as bits of <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.EventAction</span></code>: <code class="docutils literal notranslate"><span class="pre">CRUSH_BEFORE</span></code> and
-<code class="docutils literal notranslate"><span class="pre">CRUSH_AFTER</span></code> for the unbalanced gradients a refocusing pulse sits between,
-<code class="docutils literal notranslate"><span class="pre">SHIFT_AFTER</span></code> for one played after a readout, <code class="docutils literal notranslate"><span class="pre">SPOIL_AFTER</span></code> for ideal
-transverse spoiling there instead. The same bit values are the packed action
-word.</p>
+<p>The supported event kinds are WAIT, RF and ADC. Gradient-induced configuration-state shifts <a class="footnote-reference brackets" href="#id5" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> and spoiling are associated with events via the <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.EventAction</span></code> bit mask. <code class="docutils literal notranslate"><span class="pre">CRUSH_BEFORE</span></code> and <code class="docutils literal notranslate"><span class="pre">CRUSH_AFTER</span></code> apply the refocusing crushers, <code class="docutils literal notranslate"><span class="pre">SHIFT_AFTER</span></code> shifts by one order after a readout, and <code class="docutils literal notranslate"><span class="pre">SPOIL_AFTER</span></code> implements ideal spoiling. These actions are defined by the signal model rather than inferred from arbitrary gradient moments in a Pulseq file.</p>
 <figure class="align-default" id="id8">
 <a class="reference internal image-reference" href="../../_images/event_stream.png"><img alt="A timeline of RF, ADC and wait events for a four-echo refocused train." src="../../_images/event_stream.png" style="width: 100%;" />
 </a>
@@ -571,21 +559,8 @@ MT saturation, a shaped pulse – reaches the kernels unchanged.</p>
 <p><span class="caption-text">What a call with different numbers rebuilds when the structure is resolved.</span><a class="headerlink" href="#id9" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p>A layout turns its arguments into event parameters by scaling and offsetting
-them: degrees to radians, a flip angle divided and multiplied by the pulse’s
-envelope integral, a phase plus the integral’s argument, a timestamp
-accumulating a spacing. Each entry of <code class="docutils literal notranslate"><span class="pre">duration</span></code>, <code class="docutils literal notranslate"><span class="pre">flip</span></code> and <code class="docutils literal notranslate"><span class="pre">phase</span></code> is
-therefore <code class="docutils literal notranslate"><span class="pre">offset</span> <span class="pre">+</span> <span class="pre">scale</span> <span class="pre">*</span> <span class="pre">value</span></code> in one element of one argument. Two
-forward-mode passes recover the map – a tangent of ones gives the scale, a
-tangent of <code class="docutils literal notranslate"><span class="pre">1,</span> <span class="pre">2,</span> <span class="pre">3,</span> <span class="pre">...</span></code> gives the scale times the source index – and later
-calls rebuild these buffers with whole-tensor arithmetic. Sample times are not
-mapped: a timestamp is the running total of every interval before it, so they
-are read off the rebuilt intervals.</p>
-<p>The map is refused when a recovered index is not a whole number (an entry
-draws on more than one element) or when a rebuild disagrees with a fresh
-packing at a point the map was not read at (<code class="docutils literal notranslate"><span class="pre">src/blochsim/_model/_binding.py</span></code>).
-A refusal is remembered rather than retried each call. With
-<code class="docutils literal notranslate"><span class="pre">repetitions=&quot;auto&quot;</span></code> no structure is held across calls.</p>
+<p>Protocol values are often mapped affinely into packed event parameters: for example degrees are converted to radians and timestamps accumulate multiples of an echo spacing. The binder attempts to represent each duration, flip angle and phase as an offset plus a scaled value from one argument. Two forward-mode passes recover the scale and source index, using a unit tangent and a tangent of consecutive integers. Subsequent calls can then update the buffers using array operations. Sample times are obtained from the cumulative durations.</p>
+<p>The map is rejected if the recovered indices are nonintegers or if its predictions fail verification against a separate fresh packing (<code class="docutils literal notranslate"><span class="pre">src/blochsim/_model/_binding.py</span></code>). Rejected bindings are cached; <code class="docutils literal notranslate"><span class="pre">repetitions=&quot;auto&quot;</span></code> also precludes reuse of a fixed packed structure.</p>
 </section>
 </section>
 <section id="per-voxel-state">
@@ -595,14 +570,11 @@ A refusal is remembered rather than retried each call. With
 </a>
 <figcaption>
 <p><span class="caption-text">One voxel’s state, and its memory as more orders are carried. In complex64, a
-voxel at 20 orders is 480 bytes, so a million-voxel volume holds a few hundred
-megabytes of state: a run is bounded by how many voxels a card holds rather
-than by the sequence.</span><a class="headerlink" href="#id10" title="Link to this image">#</a></p>
+voxel at 20 orders is 480 bytes, so a million-voxel volume requires about 480 MB just for these states. The simulation also needs buffers for tissue, events, samples and, when requested, derivatives.</span><a class="headerlink" href="#id10" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <p>The state of a voxel is the three families <span class="math notranslate nohighlight">\(F^+_k\)</span>, <span class="math notranslate nohighlight">\(F^-_k\)</span> and <span class="math notranslate nohighlight">\(Z_k\)</span> over
-the orders it carries. <code class="docutils literal notranslate"><span class="pre">states=</span></code> on a simulator, or <code class="docutils literal notranslate"><span class="pre">nstates=</span></code> on a call, sets
-the order count. Left unset, it is one more than the winding the description
+the orders it carries. <code class="docutils literal notranslate"><span class="pre">states=</span></code> on a simulator, or <code class="docutils literal notranslate"><span class="pre">nstates=</span></code> on the lower-level engine, sets the order count. Left unset, it is one more than the winding the description
 declares – every <code class="docutils literal notranslate"><span class="pre">CRUSH_BEFORE</span></code>, <code class="docutils literal notranslate"><span class="pre">CRUSH_AFTER</span></code> and <code class="docutils literal notranslate"><span class="pre">SHIFT_AFTER</span></code> over every
 repetition – clamped to between 8 and 64.</p>
 </section>
@@ -612,19 +584,13 @@ repetition – clamped to between 8 and 64.</p>
 <a class="reference internal image-reference" href="../../_images/fusion.png"><img alt="A launch per event crossing memory each time, against one fused launch." src="../../_images/fusion.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Written as tensor operations, an EPG simulation is one launch per event, each
-reading the state from memory and writing it back. The fused program walks the
-whole event stream with the state in registers, touching memory at the start,
-at the end and at each recorded sample. The loop is over events; the
-parallelism is over voxels.</span><a class="headerlink" href="#id11" title="Link to this image">#</a></p>
+<p><span class="caption-text">A tensor-based EPG implementation may launch separate operations for every sequence event and transfer its state through global memory repeatedly. Fusing the event loop reduces those intermediate transfers. The CUDA implementation retains state in registers or shared memory where possible, and parallelizes the event evaluation across voxels.</span><a class="headerlink" href="#id11" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <p>The CPU kernels are a threaded C++ extension (<code class="docutils literal notranslate"><span class="pre">_epg_cpu.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">_perk_cpu.cpp</span></code>)
 over a worker pool that outlives the calls (<code class="docutils literal notranslate"><span class="pre">_threads.hpp</span></code>). The CUDA kernels
 are compiled ahead of time (<code class="docutils literal notranslate"><span class="pre">_gpu.cu</span></code>, <code class="docutils literal notranslate"><span class="pre">_epg_kernels.hpp</span></code>, <code class="docutils literal notranslate"><span class="pre">_pools_kernels.hpp</span></code>),
-with a block of threads per program. Every mode exists on both sides –
-forward, forward mode, adjoint, forward-over-reverse, the real-subspace
-specialization and the pool models – and the two agree to float32 round-off.
+with a block of threads per program. Both kernel implementations provide the simulation, supported derivative modes, real-subspace specialization and pool models. Their agreement is checked numerically to float32 precision.
 On Linux the same CUDA kernels are also compiled for the host (<code class="docutils literal notranslate"><span class="pre">_gpu_host</span></code>),
 which is how the suite checks them without a card.</p>
 <p>The train-design kernels (<code class="docutils literal notranslate"><span class="pre">_trains_cpu.cpp</span></code>, behind <code class="docutils literal notranslate"><span class="pre">blochsim.trains</span></code>) are a
@@ -662,10 +628,7 @@ not fit rather than truncating it.</p></li>
 </section>
 <section id="declared-terms">
 <h2>Declared terms<a class="headerlink" href="#declared-terms" title="Link to this heading">#</a></h2>
-<p>A tissue property has an identity value, at which it has no effect, and a run
-reads which properties were given as maps to decide which terms the kernel
-evaluates. Off-resonance, diffusion, flow, a transmit array and a second pool
-are each absent unless a model declares them and a call gives them.</p>
+<p>Optional tissue terms can be excluded or simplified when they are absent or have neutral scalar values. The simulation determines the kernel configuration from the property fields and supplied inputs. In particular, off-resonance, diffusion, flow and transmit terms can require different calculations, and additional pools require coupled relaxation and exchange.</p>
 <figure class="align-default" id="id12">
 <a class="reference internal image-reference" href="../../_images/declared_physics.png"><img alt="Run time of the same schedule with off-resonance and with diffusion declared." src="../../_images/declared_physics.png" style="width: 100%;" />
 </a>
@@ -673,25 +636,13 @@ are each absent unless a model declares them and a call gives them.</p>
 <p><span class="caption-text">The same fingerprinting schedule over the same voxels, with more physics
 declared each time, measured on the machine that built this page. A second
 pool is not a term on top of these: it selects a different kernel, with a
-coupled relaxation-exchange operator <a class="footnote-reference brackets" href="#id4" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> in place of the two scalar factors.</span><a class="headerlink" href="#id12" title="Link to this image">#</a></p>
+coupled relaxation-exchange operator <a class="footnote-reference brackets" href="#id4" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> in place of the two scalar factors.</span><a class="headerlink" href="#id12" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 </section>
 <section id="real-subspace-path">
 <h2>Real-subspace path<a class="headerlink" href="#real-subspace-path" title="Link to this heading">#</a></h2>
-<p>If every refocusing pulse shares one phase, the excitation is in phase with
-them or a half turn away, and there is no off-resonance, transmit phase or
-flow, the states stay on one axis of the complex plane for the whole train:
-the CPMG and anti-CPMG arrangements of the EPG literature <a class="footnote-reference brackets" href="#id5" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. The arithmetic
-can then be done in real numbers: the shift’s conjugate coupling becomes a
-sign, and the rotation reduces to a real 3x3 matrix.</p>
-<p>A pulse a half turn round is the same pulse turning the other way, and a
-sample demodulated a half turn round is the same sample negated. The event
-stream is packed with those half turns removed – the flips they negate carry
-the sign, and the samples they negate pass theirs to the signal – so an
-anti-CPMG train, or one alternating its phase by a half turn every repetition
-as a phase-cycled balanced sequence does, takes this path. Both identities hold
-at every phase, so the rewrite is differentiated exactly.</p>
+<p>For suitable sequences with a common RF phase (possibly reversed by 180°), negligible off-resonance, no transmit phase variation or flow and hard pulses, the configuration states can be confined to a one-dimensional complex subspace. The real-subspace kernel represents this evolution using real arithmetic. Opposite RF phases can be encoded as signed flip angles, and a 180° receiver phase shift as a sign change. These transformations preserve the evolution and its derivatives.</p>
 <figure class="align-default" id="id13">
 <a class="reference internal image-reference" href="../../_images/real_subspace.png"><img alt="A state trajectory on a line against one filling the plane, and the run times of each." src="../../_images/real_subspace.png" style="width: 100%;" />
 </a>
@@ -716,11 +667,7 @@ one-train-at-a-time kernels instead.</p>
 </section>
 <section id="pulses">
 <h2>Pulses<a class="headerlink" href="#pulses" title="Link to this heading">#</a></h2>
-<p>Pulses are instantaneous rotations by default. A slice-selective pulse can be
-integrated ahead of time into a table over slice position and effective flip
-angle <a class="footnote-reference brackets" href="#id6" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>, read back by cubic Hermite interpolation. The flip angle and the
-transmit scaling enter only through their product and the RF phase factors
-out, which keeps that table small. It is requested with <code class="docutils literal notranslate"><span class="pre">across_slice=</span></code>.</p>
+<p>The default RF events are instantaneous rotations. A shaped pulse can be integrated into a transition table over slice position and effective flip angle <a class="footnote-reference brackets" href="#id6" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>, evaluated by cubic Hermite interpolation. The transmit scaling multiplies the nominal flip angle and the RF phase factors out. Supply a shaped RF definition with <code class="docutils literal notranslate"><span class="pre">pulse=</span></code> and request spatial averaging with <code class="docutils literal notranslate"><span class="pre">across_slice=</span></code> (see <a class="reference internal" href="epg.html"><span class="doc">Extended phase graphs: operators</span></a>).</p>
 </section>
 <section id="verification-against-closed-forms">
 <h2>Verification against closed forms<a class="headerlink" href="#verification-against-closed-forms" title="Link to this heading">#</a></h2>
@@ -745,18 +692,11 @@ repetitions have not reached the state the closed form gives.</span><a class="he
 <section id="scope-of-the-kernels">
 <h2>Scope of the kernels<a class="headerlink" href="#scope-of-the-kernels" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>Gradient waveforms.</strong> A description declares one crusher moment for the
-whole sequence and dephasing is quantized to whole orders, so a bipolar
-pair, a b-value of its own, or a crusher of twice its neighbour’s area has no
-representation.</p></li>
-<li><p><strong>Intravoxel field variation.</strong> Off-resonance is a per-voxel constant, so
-<span class="math notranslate nohighlight">\(T_2'\)</span> dephasing comes from a distribution across voxels rather than from
-within one.</p></li>
-<li><p><strong>Three pools beyond a voxel’s magnetization.</strong> Three pools with two
-different second pools are carried, but a tissue cannot declare more than a
-voxel’s worth of magnetization between them.</p></li>
+<li><p><strong>Gradient waveforms.</strong> The configuration-order model uses one reference crusher moment for a sequence. It does not represent arbitrary per-event gradient waveforms, independent bipolar moments or a general <span class="math notranslate nohighlight">\(b\)</span>-tensor.</p></li>
+<li><p><strong>Intravoxel off-resonance.</strong> The simulator accepts a mean voxel off-resonance and, for supported regular dephasing schedules, a Lorentzian intravoxel broadening parameter <span class="math notranslate nohighlight">\(T_2'\)</span>. Arbitrary spatial field distributions are not represented.</p></li>
+<li><p><strong>Exchange topology.</strong> Free water, up to four secondary exchanging pools and a semisolid pool are supported. Each secondary pool exchanges only with the primary water pool, and the pool fractions cannot exceed the available voxel magnetization.</p></li>
 </ul>
-<p>These are boundaries of the model rather than of the implementation.</p>
+<p>See <a class="reference internal" href="capabilities.html"><span class="doc">Capabilities and limits</span></a> for additional limits of execution and differentiation.</p>
 </section>
 <section id="references">
 <h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
@@ -764,14 +704,14 @@ voxel’s worth of magnetization between them.</p></li>
 </section>
 <aside class="footnote-list brackets">
 <aside class="footnote brackets" id="id4" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">1</a><span class="fn-bracket">]</span></span>
 <p>Malik, S. J., Teixeira, R. P. A. G., Hajnal, J. V., “Extended phase
 graph formalism for systems with magnetization transfer and exchange”,
 Magnetic Resonance in Medicine 80.2 (2018), pp. 767-779.
 <a class="reference external" href="https://doi.org/10.1002/mrm.27040">https://doi.org/10.1002/mrm.27040</a></p>
 </aside>
 <aside class="footnote brackets" id="id5" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">2</a><span class="fn-bracket">]</span></span>
 <p>Weigel, M., “Extended phase graphs: dephasing, RF pulses, and echoes -
 pure and simple”, Journal of Magnetic Resonance Imaging 41.2 (2015),
 pp. 266-295. <a class="reference external" href="https://doi.org/10.1002/jmri.24619">https://doi.org/10.1002/jmri.24619</a></p>

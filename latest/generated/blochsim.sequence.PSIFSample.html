@@ -497,10 +497,10 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.sequence.PSIFSample">
 <span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">PSIFSample</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_operators.html#PSIFSample"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.PSIFSample" title="Link to this definition">#</a></dt>
-<dd><p>Reversed SSFP readout (PSIF): one unbalanced gradient, then a sample.</p>
-<p>The sample reads the echo of the previous excitation (the T2-weighted
-half of a reversed-FISP pair). The order shift is that
-of <a class="reference internal" href="blochsim.sequence.FISPSample.html#blochsim.sequence.FISPSample" title="blochsim.sequence.FISPSample"><code class="xref py py-func docutils literal notranslate"><span class="pre">FISPSample()</span></code></a>, applied before the sample.</p>
+<dd><p>Sample a PSIF signal after an unbalanced gradient.</p>
+<p>The EPG order shift precedes the ADC, which samples the refocused
+coherence from previously excited pathways (the T2-weighted reversed
+FISP component).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

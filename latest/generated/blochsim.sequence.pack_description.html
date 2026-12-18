@@ -496,10 +496,10 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.sequence.pack_description">
 <span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">pack_description</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_accelerators.html#pack_description"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.pack_description" title="Link to this definition">#</a></dt>
-<dd><p>Pack a description’s events into the buffers a kernel reads.</p>
-<p>For a caller that holds one description’s structure fixed across many
-sets of values: pass the result to <a class="reference internal" href="blochsim.sequence.EpgEngine.html#blochsim.sequence.EpgEngine.simulate" title="blochsim.sequence.EpgEngine.simulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">EpgEngine.simulate()</span></code></a> as
-<code class="docutils literal notranslate"><span class="pre">events</span></code>.</p>
+<dd><p>Pack sequence events into the input buffers for the EPG kernels.</p>
+<p>Use this when repeatedly simulating the same sequence description with
+different tissue properties. Pass the resulting buffers as <code class="docutils literal notranslate"><span class="pre">events</span></code> to
+<a class="reference internal" href="blochsim.sequence.EpgEngine.html#blochsim.sequence.EpgEngine.simulate" title="blochsim.sequence.EpgEngine.simulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">EpgEngine.simulate()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

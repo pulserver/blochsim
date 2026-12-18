@@ -54,8 +54,6 @@
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
-    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
-    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'explanations/index';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
@@ -487,37 +485,37 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="explanations">
 <h1>Explanations<a class="headerlink" href="#explanations" title="Link to this heading">#</a></h1>
-<p>blochsim computes the signal a pulse sequence records from a tissue, with the extended phase graph formalism carrying the stimulated echoes that imperfect pulses create. The sequence comes either from a layout written in Python or from its Pulseq file, and the same kernels return the derivatives of the signal with respect to tissue properties and sequence parameters, for one voxel or a whole volume. Those derivatives turn the simulator into parameter estimation from images, model-based reconstruction from k-space and protocol design.</p>
+<p>BlochSim simulates MR signal evolution and its derivatives. The explanations introduce the signal-model interface, its extended phase graph implementation and the sequence description used to reconstruct events from acquisition files. They then describe the numerical methods that use the signal model for parameter mapping, model-based reconstruction and protocol optimization.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Page</p></th>
-<th class="head"><p>Question it answers</p></th>
+<th class="head"><p>Topic</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="signal-model.html"><span class="doc">Signal model</span></a></p></td>
-<td><p>Which events does the fast spin echo play, and in which order?</p></td>
+<td><p>Sequence parameters, tissue properties and the simulator interface.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="epg.html"><span class="doc">Extended phase graphs</span></a></p></td>
-<td><p>What do those events do to the magnetization, and why is the second echo brighter than the first?</p></td>
+<td><p>Magnetization pathways, RF pulses, dephasing, relaxation and stimulated echoes.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="description.html"><span class="doc">Sequence description</span></a></p></td>
-<td><p>How is the same scan simulated from its Pulseq file instead of restated by hand?</p></td>
+<td><p>Sequence descriptions from Python, Pulseq or an MRD stream.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="derivatives.html"><span class="doc">Derivatives</span></a></p></td>
-<td><p>How do the echoes change with <span class="math notranslate nohighlight">\(T_2\)</span>, <span class="math notranslate nohighlight">\(B_1\)</span> and the refocusing angles?</p></td>
+<td><p>Derivatives of the signal with respect to tissue and sequence parameters.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="execution.html"><span class="doc">Execution</span></a></p></td>
-<td><p>How do the echoes and their derivatives run for every voxel of a volume?</p></td>
+<td><p>Parallel simulation and memory management.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="parameter-estimation.html"><span class="doc">Parameter estimation</span></a></p></td>
-<td><p>How do echo images become <span class="math notranslate nohighlight">\(T_2\)</span> and <span class="math notranslate nohighlight">\(B_1\)</span> maps?</p></td>
+<td><p>Dictionary matching, lookup tables, PERK and nonlinear least squares.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="model-based-reconstruction.html"><span class="doc">Model-based reconstruction</span></a></p></td>
-<td><p>How are the maps fitted to undersampled k-space instead of to aliased echo images?</p></td>
+<td><p>Direct parameter estimation from k-space and temporal subspace reconstruction.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="sequence-design.html"><span class="doc">Sequence design</span></a></p></td>
-<td><p>Which refocusing angles measure <span class="math notranslate nohighlight">\(T_2\)</span> best?</p></td>
+<td><p>Differentiable optimization of sequence parameters.</p></td>
 </tr>
 </tbody>
 </table>

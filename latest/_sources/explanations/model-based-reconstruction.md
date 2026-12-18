@@ -3,57 +3,41 @@
 ```{admonition} TL;DR
 :class: tldr
 
-- The signal model sits inside the forward operator, and maps are fitted to k-space directly.
-- A linear route projects onto a temporal subspace; a nonlinear route solves Gauss-Newton steps.
-- Undersampled echo images no longer need to be reconstructed one by one.
+- A signal model can be included directly in the MRI forward model to estimate parameter maps from k-space data.
+- A temporal subspace gives a linear reconstruction of coefficient images followed by parameter estimation.
+- Nonlinear reconstruction retains the signal model and uses its Jacobian in iterative Gauss–Newton methods.
 ```
 
-The previous page fitted $T_2$ to images of the fast spin echo echoes. Parameter maps are reconstructed directly from k-space, with the signal model
-inside the forward operator rather than fitted to images afterwards.
+When every contrast is reconstructed independently, undersampling and noise can distort the measured temporal signal evolution. Model-based reconstruction instead uses the expected signal evolution as part of the encoding model.
 
 ## Fitting in k-space
 
-Parameter maps are usually estimated in two steps: reconstruct one image per
-contrast, then fit the signal model in each voxel. When the contrasts are
-undersampled, the first step produces aliased images and the second fits their
-artifacts. Model-based reconstruction fits the maps directly to the measured
-k-space $y$. The forward operator maps parameter maps $\theta$ to the k-space
-that would be measured:
+The predicted k-space signal for a set of tissue maps $\theta$ is
 
 $$
 y = P\,\mathcal{F}\,C\,M(\theta),
 $$
 
-where $y$ is the measured k-space, $\theta$ the parameter maps, $M$ the signal model of the sequence, $C$ the coil sensitivities,
-$\mathcal{F}$ the Fourier transform and $P$ the sampling of each contrast.
-The unknowns are the few maps rather than one image per contrast, so
-undersampling that makes each contrast ill-posed can leave the maps determined.
+where $M$ is the voxel-wise signal model, $C$ denotes multiplication by receive coil sensitivities, $\mathcal{F}$ is Fourier encoding and $P$ is the sampling operator for each contrast. By relating the contrasts through the signal model, the reconstruction may reduce the number of independent unknowns and improve conditioning under undersampling; identifiability still depends on the acquisition and model.
 
-Two routes follow. If the signal evolution lies in a low-dimensional temporal
-subspace, $M$ is replaced by a basis and the unknowns are the coefficients; the
-problem is linear. Otherwise $M$ is kept as it is and the problem is solved
-by Gauss-Newton: at each step $F(\theta)$ is linearized with the Jacobian of
-$M$, the damped linear problem is solved, and the maps are updated.
+If signal evolutions can be approximated in a low-dimensional temporal basis, the coefficient images can be reconstructed by linear methods. Alternatively, the nonlinear signal model can be retained in the forward operator $F(\theta)$, with Gauss–Newton steps based on its Jacobian.
 
 ## Three echoes of one voxel
 
-Take one voxel, full sampling ($P$ and $\mathcal{F}$ identity, one coil) and three
-echoes of the fast spin echo with a known $T_2$, $e^{-\mathrm{ESP}/T_2} = 0.5$, so the
-shape is $m = (1, 0.5, 0.25)$, so the only
-unknown is $M_0$. The forward operator is $y = M_0\, m$. With the measurement
-$y = (2.1, 0.9, 0.55)$, the least-squares map is
+Consider one fully sampled voxel ($P$, $\mathcal{F}$ and $C$ are identities), with a known $T_2$ and three ideal spin echoes. For $e^{-\mathrm{ESP}/T_2}=0.5$, the evolution normalized to the first echo is $m=(1,0.5,0.25)$. The forward operator for this simplified example is $y=a\,m$, where $a$ is the first-echo amplitude. For measurements $y=(2.1,0.9,0.55)$, the least-squares estimate is
 
 $$
-\hat M_0 = \frac{m^\mathsf{H} y}{m^\mathsf{H} m} = \frac{2.1 + 0.45 + 0.1375}{1 + 0.25 + 0.0625} = 2.05,
+\hat a = \frac{m^\mathsf{H} y}{m^\mathsf{H} m} = \frac{2.1 + 0.45 + 0.1375}{1 + 0.25 + 0.0625} = 2.0476.
 $$
 
-where $m^\mathsf{H}$ is the conjugate transpose. One unknown replaces three
-contrast values. With undersampling, $P$ removes samples from each contrast
-but the one unknown is still determined by the remaining ones, whereas an
-image per contrast would not be. When the model has several parameters,
-$m$ becomes the Jacobian $J$ and the same normal equations
-$(J^\mathsf{H} J + \lambda I)\,\delta = J^\mathsf{H} r$ give each Gauss-Newton step $\delta$, where
-$r$ is the residual in k-space and $\lambda$ the damping.
+One amplitude describes three contrast values. In an encoded experiment with multiple real-valued unknown parameters, let $J=\partial F/\partial\theta$ and $r=y-F(\theta)$. A damped least-squares Gauss–Newton step solves
+
+$$
+\bigl(\operatorname{Re}(J^\mathsf{H}J)+\lambda I\bigr)\delta
+= \operatorname{Re}(J^\mathsf{H}r),
+$$
+
+where $J$ includes both encoding and signal-model derivatives, and $\lambda$ is the damping parameter.
 
 ## The operator in code
 
@@ -75,8 +59,7 @@ operator.names, operator.A(maps)[0, 0].abs()
 
 - The unknowns are stacked on a last channel axis: $T_2$ and the complex
   amplitude.
-- $T_2$ is stored through a logit onto its bounds, so a solver step can never
-  leave 10 to 300 ms.
+- The free optimization variable is mapped to the specified $T_2$ range by a scaled sigmoid. Thus the optimizer need not enforce the 10–300 ms constraint directly.
 - `A` maps the parameter maps to one image per echo; an encoding operator
   applied after it gives k-space, and `A_jvp` and `A_vjp` give the products a
   Gauss-Newton solver needs.
@@ -104,37 +87,21 @@ F = P\,\mathcal{F}\,C\,M
 $$
 
 of sampling $P$, Fourier encoding $\mathcal{F}$, coil sensitivities $C$ and the
-signal model $M$. Only $M$ depends on
-the sequence. {class}`~blochsim.ModelOperator` is $M$: maps in `(..., channels)`,
+signal model $M$. The temporal signal evolution enters through $M$; the encoding and sampling also depend on how the acquisition is performed. {class}`~blochsim.ModelOperator` is $M$: maps in `(..., channels)`,
 images out in `(..., contrasts)`. The encoding receives the contrast axis at
 axis 1, as deepinv and mri-nufft lay it out.
 
 ### Linear route
 
-An estimator fitted with `rank` carries a {class}`~blochsim.Subspace`.
-{attr}`~blochsim.Subspace.basis_transposed` gives the basis as `(rank, contrasts)`, the
-layout mri-nufft's `MRISubspace` reads; BART's `pics -B` and bartorch's
-`basis=` contract without its conjugate and read `subspace.basis.mT`. The reconstruction
-is linear in the coefficients, has one minimum and needs no starting point.
-{meth}`~blochsim.estimators.DictionaryMatcher.from_coefficients` then maps the coefficients
-without projecting them again. A signal that needs many components, such as a
-phase-modulated train or a model with several parameters, gives no small
-basis.
+An estimator fitted with `rank` carries a {class}`~blochsim.Subspace`. Its {attr}`~blochsim.Subspace.basis_transposed` property gives the basis in the `(rank, contrasts)` layout used by MRI-NUFFT's `MRISubspace`; BART's `pics -B` and bartorch's `basis=` use `subspace.basis.mT` instead, consistent with their different conjugation conventions.
+
+The coefficient reconstruction is linear, so a least-squares objective is convex; uniqueness depends on the encoding and any constraints or regularization. {meth}`~blochsim.estimators.DictionaryMatcher.from_coefficients` accepts the reconstructed coefficients directly. The required rank is determined by the singular-value spectrum of the simulated signals and the desired approximation accuracy.
 
 ### Nonlinear route
 
-Each Gauss-Newton step linearizes $F$ at the current maps and solves the
-damped least-squares problem for the step. With an encoding, the step is
-solved by an iterative solver from products alone: one encoding application
-and one `A_jvp` forward, one adjoint encoding and one `A_vjp` back. These are
-the three products bartorch's `nlop.SignalModel` hands to BART, so the loop
-is BART's iteratively regularized Gauss-Newton method. Composing through
-`physics()` instead lets deepinv differentiate the whole chain by autograd,
-which gives up these analytic products.
+An iterative solver can compute Gauss–Newton steps without forming a dense Jacobian. Applying $J$ consists of the model's `A_jvp` followed by encoding; applying its adjoint consists of the adjoint encoding followed by `A_vjp`. bartorch's `nlop.SignalModel` supplies these products to `nlop.irgnm`, its iteratively regularized Gauss–Newton solver. For deepinv integration, the `physics()` wrapper instead permits differentiation of the encoding and model composition through autograd.
 
-## Wrapping up
 
-The map is now limited by the noise and by how much each echo says about $T_2$ and $B_1$, which the protocol decides: the refocusing angles and the echo spacing. Choosing them is the last stage ({doc}`sequence-design`).
 
 ```{note}
 API: {class}`~blochsim.ModelOperator`, {class}`~blochsim.Subspace`.

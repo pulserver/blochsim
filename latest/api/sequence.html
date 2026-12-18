@@ -499,18 +499,10 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="sequences">
 <h1>Sequences<a class="headerlink" href="#sequences" title="Link to this heading">#</a></h1>
-<p>Device-agnostic description of an acquisition: a list of events with the
-timing and tissue interaction each carries, shared by the interpreter, the
-estimators and the sequence optimizer.</p>
-<p>Simulators are written on <a class="reference internal" href="model.html"><span class="doc">Signal models</span></a>, which also holds the temporal basis a
-run spans. Concepts are in
-<a class="reference internal" href="../explanations/description.html"><span class="doc">Sequence description</span></a>.</p>
+<p>This module defines the RF, ADC and free-evolution event description, the magnetization operators and the EPG simulation engine. For the user-facing simulator interface, see <a class="reference internal" href="model.html"><span class="doc">Signal models</span></a>; for description conventions, see <a class="reference internal" href="../explanations/description.html"><span class="doc">Sequence description</span></a>.</p>
 <section id="operators">
 <h2>Operators<a class="headerlink" href="#operators" title="Link to this heading">#</a></h2>
-<p>Modules a sequence is assembled from. An operator is a function returning
-the events it plays and the time it holds the timeline; <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> composes two
-operators into one. <a class="reference internal" href="../generated/blochsim.sequence.SampledPulse.html#blochsim.sequence.SampledPulse" title="blochsim.sequence.SampledPulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">SampledPulse()</span></code></a> plays a waveform as one hard pulse per
-sample, with relaxation, precession and exchange between samples.</p>
+<p>Operator factories return a timed module of sequence events. Compose consecutive modules with <code class="docutils literal notranslate"><span class="pre">&#64;</span></code>. <a class="reference internal" href="../generated/blochsim.sequence.SampledPulse.html#blochsim.sequence.SampledPulse" title="blochsim.sequence.SampledPulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">SampledPulse()</span></code></a> represents a waveform as hard-pulse rotations at each sample with intervening free evolution, including supported relaxation, precession and exchange.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Object</p></th>
@@ -569,11 +561,7 @@ sample, with relaxation, precession and exchange between samples.</p>
 </section>
 <section id="pulses-and-shims">
 <h2>Pulses and shims<a class="headerlink" href="#pulses-and-shims" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../generated/blochsim.sequence.rf_definition.html#blochsim.sequence.rf_definition" title="blochsim.sequence.rf_definition"><code class="xref py py-func docutils literal notranslate"><span class="pre">rf_definition()</span></code></a> builds an RF definition from a complex envelope, one row
-per transmit channel. <a class="reference internal" href="../generated/blochsim.sequence.ShimDefinition.html#blochsim.sequence.ShimDefinition" title="blochsim.sequence.ShimDefinition"><code class="xref py py-class docutils literal notranslate"><span class="pre">ShimDefinition</span></code></a> holds the amplitude and phase of
-each channel. A simulator takes them as <code class="docutils literal notranslate"><span class="pre">pulse=</span></code> and <code class="docutils literal notranslate"><span class="pre">shims=</span></code>.
-<a class="reference internal" href="../generated/blochsim.sequence.compose_spinor.html#blochsim.sequence.compose_spinor" title="blochsim.sequence.compose_spinor"><code class="xref py py-func docutils literal notranslate"><span class="pre">compose_spinor()</span></code></a> composes the rotation a shaped pulse leaves on each
-spin, differentiably with respect to the samples.</p>
+<p><a class="reference internal" href="../generated/blochsim.sequence.rf_definition.html#blochsim.sequence.rf_definition" title="blochsim.sequence.rf_definition"><code class="xref py py-func docutils literal notranslate"><span class="pre">rf_definition()</span></code></a> constructs an RF definition from complex waveform samples. <a class="reference internal" href="../generated/blochsim.sequence.ShimDefinition.html#blochsim.sequence.ShimDefinition" title="blochsim.sequence.ShimDefinition"><code class="xref py py-class docutils literal notranslate"><span class="pre">ShimDefinition</span></code></a> specifies static complex transmit weights. Pass these to a simulator using <code class="docutils literal notranslate"><span class="pre">pulse=</span></code> and <code class="docutils literal notranslate"><span class="pre">shims=</span></code>. <a class="reference internal" href="../generated/blochsim.sequence.compose_spinor.html#blochsim.sequence.compose_spinor" title="blochsim.sequence.compose_spinor"><code class="xref py py-func docutils literal notranslate"><span class="pre">compose_spinor()</span></code></a> computes the net rotation of a shaped pulse and supports differentiation with respect to the waveform samples.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Object</p></th>
@@ -596,7 +584,7 @@ spin, differentiably with respect to the samples.</p>
 </section>
 <section id="description">
 <h2>Description<a class="headerlink" href="#description" title="Link to this heading">#</a></h2>
-<p>The event stream a layout composes to, or a scanner sequence is read into.
+<p>A time-ordered representation of the events of one sequence repetition.
 <a class="reference internal" href="../generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription.from_operators" title="blochsim.sequence.SequenceDescription.from_operators"><code class="xref py py-meth docutils literal notranslate"><span class="pre">SequenceDescription.from_operators()</span></code></a> builds one from operators,
 <a class="reference internal" href="../generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription.from_pulseq" title="blochsim.sequence.SequenceDescription.from_pulseq"><code class="xref py py-meth docutils literal notranslate"><span class="pre">SequenceDescription.from_pulseq()</span></code></a> reads a Pulseq <code class="docutils literal notranslate"><span class="pre">.seq</span></code> file or an
 in-memory sequence, <a class="reference internal" href="../generated/blochsim.sequence.read_mrd_description.html#blochsim.sequence.read_mrd_description" title="blochsim.sequence.read_mrd_description"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_mrd_description()</span></code></a> reads those an MRD stream
@@ -667,12 +655,7 @@ carries ahead of its first acquisition, and
 </section>
 <section id="presets-and-registry">
 <h2>Presets and registry<a class="headerlink" href="#presets-and-registry" title="Link to this heading">#</a></h2>
-<p>Four operator sets cover the standard sequence families, and a class assigns
-one as <code class="docutils literal notranslate"><span class="pre">operators</span></code>. <code class="docutils literal notranslate"><span class="pre">SPOILED_OPERATORS</span></code> plays a spoiled gradient-echo readout,
-<code class="docutils literal notranslate"><span class="pre">UNBALANCED_OPERATORS</span></code> an unbalanced SSFP readout, <code class="docutils literal notranslate"><span class="pre">BALANCED_OPERATORS</span></code> a balanced one and
-<code class="docutils literal notranslate"><span class="pre">REFOCUSED_OPERATORS</span></code> a refocused train with crushers. <a class="reference internal" href="../generated/blochsim.sequence.arrange_operators.html#blochsim.sequence.arrange_operators" title="blochsim.sequence.arrange_operators"><code class="xref py py-func docutils literal notranslate"><span class="pre">arrange_operators()</span></code></a> lays operators
-out in time, <a class="reference internal" href="../generated/blochsim.sequence.combine_operators.html#blochsim.sequence.combine_operators" title="blochsim.sequence.combine_operators"><code class="xref py py-func docutils literal notranslate"><span class="pre">combine_operators()</span></code></a> packages several as one, and the registry names an
-operator so a description can refer to it.</p>
+<p>The four operator presets specify the dephasing and refocusing conventions of standard sequence families. Configure a simulator by setting its <code class="docutils literal notranslate"><span class="pre">operators</span></code> attribute. <a class="reference internal" href="../generated/blochsim.sequence.arrange_operators.html#blochsim.sequence.arrange_operators" title="blochsim.sequence.arrange_operators"><code class="xref py py-func docutils literal notranslate"><span class="pre">arrange_operators()</span></code></a> schedules modules in time; <a class="reference internal" href="../generated/blochsim.sequence.combine_operators.html#blochsim.sequence.combine_operators" title="blochsim.sequence.combine_operators"><code class="xref py py-func docutils literal notranslate"><span class="pre">combine_operators()</span></code></a> composes modules into one. The registry associates names with operator factories.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Object</p></th>

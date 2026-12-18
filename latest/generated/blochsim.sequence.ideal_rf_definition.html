@@ -496,11 +496,11 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.sequence.ideal_rf_definition">
 <span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">ideal_rf_definition</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_description.html#ideal_rf_definition"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.ideal_rf_definition" title="Link to this definition">#</a></dt>
-<dd><p>Return the definition of a pulse that turns instantly and selects nothing.</p>
-<p>Its envelope integrates to exactly <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(2</span> <span class="pre">pi)</span></code> seconds, so an event
-amplitude expressed in radians comes back unchanged as the flip that event
-turns. It declares no bandwidth, which is what keeps a sequence built from
-it on the instant operator rather than on a tabulated rotation.</p>
+<dd><p>Construct the RF definition for an instantaneous, nonselective rotation.</p>
+<p>The time integral encodes the flip-angle normalization, 1/(2 pi) seconds
+on the default RF raster, rather than a physical pulse duration. The event
+amplitude therefore specifies the nominal flip angle in radians. The
+zero bandwidth identifies this definition as nonselective.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>definition_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=0</em>) – The identifier events name this pulse by.</p>

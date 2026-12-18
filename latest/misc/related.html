@@ -497,34 +497,15 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="related-projects">
 <h1>Related Projects<a class="headerlink" href="#related-projects" title="Link to this heading">#</a></h1>
-<p>MR simulators are not one kind of thing, and the first question about any of
-them is what it is <em>for</em>. Two families answer different questions, and a
-package is usually only comparable to the others in its own.</p>
-<p><strong>Image formation.</strong> Given a pulse sequence with its real waveforms and a
-phantom with positions, what raw data comes off the scanner? These integrate
-the Bloch equation over isochromats that have coordinates, so gradients,
-off-resonance maps, coil sensitivities, motion and the readout itself are all
-in the model. JEMRIS <a class="footnote-reference brackets" href="#id14" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>, MRiLab <a class="footnote-reference brackets" href="#id15" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>, KomaMRI.jl <a class="footnote-reference brackets" href="#id16" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>, CMRsim <a class="footnote-reference brackets" href="#id17" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a> and
-MRzero-Core <a class="footnote-reference brackets" href="#id18" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a> answer this question.</p>
-<p><strong>Signal evolution.</strong> Given a train of pulses and a tissue, what does one
-voxel record? No coordinates, no k-space, no image: the sequence is a stream
-of events and the answer is a curve per tissue. That is what a dictionary, a
-fit, a Cramer-Rao bound and a model-based reconstruction are built from, and
-it is what an extended phase graph computes in a fraction of the states an
-isochromat ensemble needs. sycomore <a class="footnote-reference brackets" href="#id19" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>, epgpy <a class="footnote-reference brackets" href="#id20" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>, EpyG <a class="footnote-reference brackets" href="#id21" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>,
-mri-sim-py <a class="footnote-reference brackets" href="#id22" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a>, snapMRF <a class="footnote-reference brackets" href="#id23" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a> and BlochSim answer this one.
-BlochSimulators.jl <a class="footnote-reference brackets" href="#id24" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a> answers both, from the same sequence description.</p>
-<p><strong>BlochSim is the second kind.</strong> It has no gradient waveforms, no phantom
-coordinates and no encoding operator of its own – <a class="reference internal" href="../developer-guide/internals/kernels.html"><span class="doc">Kernels</span></a>
-lists what that rules out. What it adds instead is the derivative: the same
-kernels that produce a signal produce its Jacobian with respect to tissue, and
-its gradient with respect to the sequence, which is what the estimators, the
-model-based reconstruction and the sequence design on these pages consume.</p>
+<p>MR simulation packages differ in the physical models they implement and their intended outputs:</p>
+<ul class="simple">
+<li><p><strong>Image-formation simulation</strong> propagates the magnetization of spatially distributed isochromats or phase distributions to generate spatially encoded MR data. Examples include JEMRIS <a class="footnote-reference brackets" href="#id14" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>, MRiLab <a class="footnote-reference brackets" href="#id15" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>, KomaMRI.jl <a class="footnote-reference brackets" href="#id16" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>, CMRsim <a class="footnote-reference brackets" href="#id17" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a> and MRzero-Core <a class="footnote-reference brackets" href="#id18" id="id5" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>.</p></li>
+<li><p><strong>Voxel-wise signal simulation</strong> predicts the magnetization evolution for a local tissue model under a sequence’s RF and dephasing events. It is often used for dictionary generation, parameter fitting, Cramér–Rao analysis and model-based reconstruction. Examples include sycomore <a class="footnote-reference brackets" href="#id19" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>, epgpy <a class="footnote-reference brackets" href="#id20" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>, EpyG <a class="footnote-reference brackets" href="#id21" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>8<span class="fn-bracket">]</span></a>, mri-sim-py <a class="footnote-reference brackets" href="#id22" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>9<span class="fn-bracket">]</span></a>, snapMRF <a class="footnote-reference brackets" href="#id23" id="id10" role="doc-noteref"><span class="fn-bracket">[</span>10<span class="fn-bracket">]</span></a> and BlochSim. BlochSimulators.jl <a class="footnote-reference brackets" href="#id24" id="id11" role="doc-noteref"><span class="fn-bracket">[</span>11<span class="fn-bracket">]</span></a> supports isochromat and EPG simulation.</p></li>
+</ul>
+<p>BlochSim focuses on voxel-wise simulation and derivatives of the signal with respect to tissue and sequence parameters. It does not model arbitrary spatial gradient waveforms or scanner encoding directly (see <a class="reference internal" href="../developer-guide/internals/kernels.html"><span class="doc">Kernels</span></a>). Encoding libraries can be composed with BlochSim’s signal-model operator.</p>
 <section id="the-landscape">
 <h2>The landscape<a class="headerlink" href="#the-landscape" title="Link to this heading">#</a></h2>
-<p>Read as of August 2026, from each project’s own documentation. A blank is not
-a criticism: a scanner simulator has no reason to carry a dictionary Jacobian,
-and a signal-model simulator has no reason to carry a coil.</p>
+<p>The following snapshot reflects project documentation as of August 2026. A dash indicates a feature not reported in this comparison. Packages emphasize different modelling requirements, so the columns are not a ranking.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Project</p></th>
@@ -626,23 +607,8 @@ and a signal-model simulator has no reason to carry a coil.</p>
 </section>
 <section id="choosing-a-simulator">
 <h2>Choosing a simulator<a class="headerlink" href="#choosing-a-simulator" title="Link to this heading">#</a></h2>
-<p><strong>A sequence you are developing, and the image it makes.</strong> KomaMRI, JEMRIS,
-CMRsim or MRzero-Core. They read the waveforms you will play, carry the spins
-through them at their coordinates, and hand back k-space. BlochSim reads a
-sequence as events rather than waveforms, and stops at the signal.</p>
-<p><strong>One curve, read interactively, with the model in front of you.</strong> sycomore or
-epgpy. Both are a few milliseconds for one tissue with nothing to warm up, and
-sycomore’s units make an expression read like the paper it came from. BlochSim
-resolves the structure of a sequence before it runs one, which is seconds it
-does not repay until there is a dictionary to sweep or a loop to run.</p>
-<p><strong>A dictionary, a fit, a design loop, or a map solved from k-space.</strong>
-BlochSim. The batching across tissues, the derivative, and the estimators and
-reconstruction that consume it are the point of the package; <code class="docutils literal notranslate"><span class="pre">benchmarks/</span></code> in
-the repository measures the first two against the alternatives above and
-states the agreement between them.</p>
-<p><strong>A steady state that has a closed form.</strong> Its expression, which is faster
-than any of these – and several ship here as
-<a class="reference internal" href="../api/simulators.html"><span class="doc">closed-form simulators</span></a>.</p>
+<p>Choose the model according to the intended experiment and required physics. For predicting spatially encoded raw data from explicit gradient waveforms, an image-formation simulator is appropriate. For voxel-wise parameter mapping or protocol optimization, an EPG or analytical model may offer more efficient evaluation and differentiation. For an isolated steady state with a valid analytical signal expression, a closed-form model is usually sufficient.</p>
+<p>See the repository’s <code class="docutils literal notranslate"><span class="pre">benchmarks/</span></code> directory for specific comparisons against independent implementations, including accuracy and workload assumptions. For analytical models in BlochSim, see <a class="reference internal" href="../api/simulators.html"><span class="doc">Simulators</span></a>.</p>
 </section>
 <section id="references">
 <h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>

@@ -68,13 +68,14 @@ plt.show()
 # sphinx_gallery_end_ignore
 
 # %%
-# An inversion nulls a tissue at :math:`T_I = T_1 \ln 2`, so with fat's short
-# T1 (about 300 ms at 3 T) it removes fat before the echoes, the principle of
-# STIR. :class:`~blochsim.simulators.MultiGradientEchoSimulator` with ``TI`` gives
-# each echo after each inversion time; ``TI`` and ``TE`` are flattened grids:
+# When inversion is ideal and magnetization starts in equilibrium, a tissue
+# crosses zero at :math:`T_I = T_1 \ln 2`. Using the relatively short T1
+# of fat (300 ms in this example) for the inversion timing suppresses its
+# signal, the principle behind STIR. Supply ``TI`` to the same
+# :class:`~blochsim.simulators.MultiGradientEchoSimulator` to model the
+# inversion recovery. Use flattened ``TI`` and ``TE`` grids for multiple
+# echo times per inversion time:
 import math
-
-from blochsim.simulators import MultiGradientEchoSimulator
 
 FAT_T1 = 300.0
 null = FAT_T1 * math.log(2)
@@ -107,9 +108,11 @@ print(attenuation[:, -1], torch.exp(-b[-1] * D * 1e-3))
 # Perfusion
 # ---------
 #
-# Arterial spin labelling subtracts a labelled image from a control. The
-# difference rises when labelled blood arrives, after the transit time, and
-# decays with T1 once labelling stops.
+# Arterial spin labelling subtracts the labelled signal from the control.
+# The difference begins when the first tagged blood arrives after the arterial
+# transit time. It continues to receive labelled blood until the end of the
+# labelling bolus reaches the tissue; after that, relaxation and clearance
+# reduce the difference. Here time is measured from the beginning of labelling.
 # :class:`~blochsim.simulators.ASLSimulator` is the general kinetic model, here
 # pseudo-continuous labelling of 1.8 s at three flows:
 from blochsim.simulators import ASLSimulator
@@ -158,8 +161,9 @@ spectrum = CESTSimulator(offsets=offsets, B1sat=1.0, pulse_duration=100.0).simul
 
 # %%
 # :class:`~blochsim.simulators.LorentzianSimulator` describes a spectrum as
-# equilibrium minus one Lorentzian line per pool, the model Z-spectra are
-# usually fitted with. Two lines, water and amide:
+# equilibrium minus a sum of Lorentzian lines, one empirical line per pool.
+# This illustrates a common approximate Z-spectrum model, not an exact
+# solution of Bloch-McConnell exchange. Use two lines for water and amide.
 lines = LorentzianSimulator(2, offsets=offsets).simulate(
     pool1_amplitude=1.0,
     pool1_width=1.1,
@@ -180,15 +184,13 @@ plt.show()
 # sphinx_gallery_end_ignore
 
 # %%
-# The line amplitudes and widths here are read off the simulated spectrum by
-# hand, not fitted. Below about 0.5 ppm a single 100 ms block pulse rotates
-# the water magnetization rather than saturating it, which no Lorentzian
-# describes.
+# The amplitudes and widths are chosen by inspection rather than fitted.
+# Near water resonance, the finite 100 ms block pulse produces direct water
+# saturation and coherent rotations, which the smooth Lorentzian line cannot
+# reproduce in this example.
 #
 # Specification
 # -------------
-#
-# What this example did, stated the way you would ask an agent for it:
 #
 # .. code-block:: text
 #

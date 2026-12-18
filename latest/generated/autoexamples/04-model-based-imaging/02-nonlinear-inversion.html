@@ -512,21 +512,18 @@ to download the full example code or to run this example in your browser via Bin
 </div>
 <section class="sphx-glr-example-title" id="nonlinear-inversion-from-k-space">
 <span id="sphx-glr-generated-autoexamples-04-model-based-imaging-02-nonlinear-inversion-py"></span><h1>Nonlinear inversion from k-space<a class="headerlink" href="#nonlinear-inversion-from-k-space" title="Link to this heading">#</a></h1>
-<p>In this Application you reconstruct T2 maps directly from k-space, with the
-signal model inside the forward operator, and compare the result with gridding
-followed by a fit.</p>
-<p>The forward operator is the chain</p>
+<p>This example reconstructs T2 directly from undersampled radial k-space and
+compares the result with gridding followed by dictionary matching.</p>
+<p>The general multicoil forward model is</p>
 <div class="math notranslate nohighlight">
 \[F = P \, \mathcal{F} \, C \, M\]</div>
-<p>of sampling <span class="math notranslate nohighlight">\(P\)</span>, Fourier encoding <span class="math notranslate nohighlight">\(\mathcal{F}\)</span>, coil sensitivities
-<span class="math notranslate nohighlight">\(C\)</span> and the signal model <span class="math notranslate nohighlight">\(M\)</span> <a class="footnote-reference brackets" href="#id3" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. Only <span class="math notranslate nohighlight">\(M\)</span> changes with the
-sequence, and it is the only factor blochsim supplies: a
-<a class="reference internal" href="../../blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a> wraps any simulator as <span class="math notranslate nohighlight">\(M\)</span>. The encoding
-and the Gauss-Newton solver come from
-<a class="reference external" href="https://github.com/pulserver/bartorch">bartorch</a>. The problem is nonlinear
-in the maps, so it needs a starting guess and an outer Gauss-Newton loop. In
-exchange the model can have any number of parameters, where a linear subspace
-would have to span the product of their ranges.</p>
+<p>with sampling <span class="math notranslate nohighlight">\(P\)</span>, Fourier encoding <span class="math notranslate nohighlight">\(\mathcal{F}\)</span>, coil
+sensitivities <span class="math notranslate nohighlight">\(C\)</span> and the voxelwise signal model <span class="math notranslate nohighlight">\(M\)</span> <a class="footnote-reference brackets" href="#id3" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.
+<a class="reference internal" href="../../blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a> defines the signal model and derivatives;
+bartorch provides encoding and the Gauss-Newton solver. Here we use a single
+coil, estimate T2 and complex amplitude, and apply regularized Gauss-Newton
+iterations. The nonlinear inversion depends on initialization and model
+accuracy.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
 <li><p>Wrap a simulator as a signal model with <cite>ModelOperator</cite>.</p></li>
@@ -574,10 +571,12 @@ echo, with 8 echoes. The baseline estimator uses a rank-3 temporal basis.</p>
 </section>
 <section id="phantom">
 <h2>Phantom<a class="headerlink" href="#phantom" title="Link to this heading">#</a></h2>
-<p>The phantom is BrainWeb subject 0, slice 90, resampled to 96 x 96. BrainWeb
-gives fuzzy tissue memberships, not labels. Weighting the tabulated T2 and
-proton density of each tissue by its membership gives maps in which mixed
-voxels lie between the pure tissues, known everywhere.</p>
+<p>BrainWeb subject 0, slice 90 provides tissue membership fractions. We assign
+each voxel a single effective relaxation time by averaging the tabulated tissue
+values with these fractions, and compute its proton density in the same way
+(with the occupancy included). This produces a continuous synthetic parameter
+map, not a physical simulation of a mixture of signals from distinct tissues.
+The resulting maps are the reference for this experiment.</p>
 </section>
 <section id="sequence-and-sampling">
 <h2>Sequence and sampling<a class="headerlink" href="#sequence-and-sampling" title="Link to this heading">#</a></h2>
@@ -592,14 +591,13 @@ density:</p>
 </span>    <span class="o">*</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">M0_true</span></a><span class="o">.</span><span class="n">to</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.dtype" title="torch.dtype"><span class="n">torch</span><span class="o">.</span><span class="n">complex64</span></a><span class="p">)</span><span class="p">[</span><span class="o">.</span><span class="o">.</span><span class="o">.</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<p>Each echo is sampled by 16 radial spokes, rotated by the golden angle from the
-echo before, so the echoes together cover k-space more evenly than any one
-does. 16 spokes across a 96-sample matrix is about ninefold undersampling,
-which is where the reconstructions differ.</p>
-<p>The trajectory is <code class="docutils literal notranslate"><span class="pre">(echoes,</span> <span class="pre">spokes,</span> <span class="pre">samples,</span> <span class="pre">2)</span></code> in grid units. Each echo
-has its own <code class="xref py py-class docutils literal notranslate"><span class="pre">bartorch.linop.NUFFT</span></code> along its own spokes, and
-<code class="xref py py-func docutils literal notranslate"><span class="pre">bartorch.linop.block_diag()</span></code> stacks them into one operator from the
-<code class="docutils literal notranslate"><span class="pre">(echoes,</span> <span class="pre">y,</span> <span class="pre">x)</span></code> images to the <code class="docutils literal notranslate"><span class="pre">(echoes,</span> <span class="pre">spokes,</span> <span class="pre">samples)</span></code> k-space:</p>
+<p>Each echo has 16 radial spokes of 192 samples. Golden-angle progression
+across the echo trains provides complementary coverage. Relative to the
+rough radial Nyquist estimate of <span class="math notranslate nohighlight">\(\pi N/2\)</span> spokes, angular sampling is
+about ninefold below Nyquist for <span class="math notranslate nohighlight">\(N=96\)</span>.</p>
+<p>The trajectory is in grid units with shape <code class="docutils literal notranslate"><span class="pre">(echoes,</span> <span class="pre">spokes,</span> <span class="pre">samples,</span> <span class="pre">2)</span></code>.
+Stack a separate single-coil <code class="xref py py-class docutils literal notranslate"><span class="pre">bartorch.linop.NUFFT</span></code> for each echo using
+<code class="xref py py-func docutils literal notranslate"><span class="pre">bartorch.linop.block_diag()</span></code>.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">golden</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">torch</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">*</span> <span class="p">(</span><span class="mf">3.0</span> <span class="o">-</span> <span class="mf">5.0</span><span class="o">*</span><span class="o">*</span><span class="mf">0.5</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">angle</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">golden</span></a> <span class="o">*</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.arange.html#torch.arange" title="torch.arange"><span class="n">torch</span><span class="o">.</span><span class="n">arange</span></a><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">ECHOES</span></a> <span class="o">*</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">SPOKES</span></a><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">ECHOES</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">SPOKES</span></a><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">radius</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.linspace.html#torch.linspace" title="torch.linspace"><span class="n">torch</span><span class="o">.</span><span class="n">linspace</span></a><span class="p">(</span><span class="o">-</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">SIZE</span></a> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">SIZE</span></a> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">SAMPLES</span></a> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span><span class="p">[</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w">
@@ -615,9 +613,9 @@ has its own <code class="xref py py-class docutils literal notranslate"><span cl
 </span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">kspace</span></a> <span class="o">=</span> <span class="n">encoding</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">images</span></a><span class="o">.</span><span class="n">movedim</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">contiguous</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<p>Gridding is the adjoint after a ramp density compensation. Scale the k-space
-so that the gridded image peaks at one; the damping weights below are then
-numbers about the model, not about the receiver gain:</p>
+<p>Apply a radial density weight before the adjoint to form the gridding
+baseline. Scale measured k-space and the resulting images by the peak
+magnitude of this baseline before fitting.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">ramp</span></a> <span class="o">=</span> <span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">radius</span></a><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">device</span></a><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">SIZE</span></a> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">gridded</span></a> <span class="o">=</span> <span class="n">encoding</span><span class="o">.</span><span class="n">H</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">kspace</span></a> <span class="o">*</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">ramp</span></a><span class="p">)</span><span class="o">.</span><span class="n">movedim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">scale</span></a> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">gridded</span></a><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="w">
@@ -626,15 +624,12 @@ numbers about the model, not about the receiver gain:</p>
 <img src="../../../_images/sphx_glr_02-nonlinear-inversion_001.png" srcset="../../../_images/sphx_glr_02-nonlinear-inversion_001.png" alt="ground truth, proton density, 3 of 8 echoes" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>16 spokes per echo: 9x undersampled
 </pre></div>
 </div>
-<p>The maps are what both reconstructions below recover, and the spokes are all
-that is measured of them.</p>
 </section>
 <section id="gridding-baseline">
 <h2>Gridding baseline<a class="headerlink" href="#gridding-baseline" title="Link to this heading">#</a></h2>
-<p>The baseline reconstructs the eight images and then fits them. The fit needs
-an estimator, here a dictionary match over a rank-3 temporal basis, which
-holds essentially all of an eight-echo exponential decay. The nonlinear
-reconstruction has no such step, because its result is the maps.</p>
+<p>Estimate T2 from the gridded echo images using a dictionary compressed to
+rank three. The model-based reconstruction instead estimates parameter maps
+directly without forming independent echo images.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">grid</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.linspace.html#torch.linspace" title="torch.linspace"><span class="n">torch</span><span class="o">.</span><span class="n">linspace</span></a><span class="p">(</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">400.0</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-blochsim-estimators sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher" title="blochsim.estimators.DictionaryMatcher"><span class="n">mapping</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-estimators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher" title="blochsim.estimators.DictionaryMatcher"><span class="n">DictionaryMatcher</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.simulators.MultiEchoSimulator.html#blochsim.simulators.MultiEchoSimulator" title="blochsim.simulators.MultiEchoSimulator"><span class="n">simulator</span></a><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">T2</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">grid</span></a><span class="p">,</span> <span class="n">M0</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">rank</span><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">RANK</span></a><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="w">
 </span><span class="w">
@@ -652,41 +647,33 @@ tensor([[ 48.9379,  20.7615,  32.1844,  ..., 164.6894, 400.0000, 400.0000],
         [ 41.3226, 363.4469, 223.3266,  ...,  21.5230,  23.0461,  20.0000]])
 </pre></div>
 </div>
-<p>Gridding is the adjoint with density compensation. 16 spokes of 192 samples are
-3072 measurements per echo against 9216 unknowns, so each echo alone is
-underdetermined and iterating per echo does not reduce the error. The
-improvement has to come from a constraint across the echoes, which is the
-signal model.</p>
+<p>Each echo is angularly undersampled. The gridded image is a density-compensated
+adjoint, not an inverse. The nonlinear inversion uses the shared signal model
+to constrain the images across echoes.</p>
 </section>
 <section id="signal-model">
 <h2>Signal model<a class="headerlink" href="#signal-model" title="Link to this heading">#</a></h2>
-<p>The model stays in the forward operator and the maps are solved for against
-k-space. You declare two things:</p>
-<ul class="simple">
-<li><p>the unknowns: <code class="docutils literal notranslate"><span class="pre">T2</span></code> and the complex amplitude the operator carries with it,
-which combines proton density and receive phase;</p></li>
-<li><p>the range of T2. The bound is enforced by solving for a transformed
-variable, so no iterate leaves it. This matters more here than in a voxelwise
-fit, because the model is evaluated in every voxel to predict every k-space
-sample, and one unphysical voxel corrupts the whole residual.</p></li>
-</ul>
+<p>Use <a class="reference internal" href="../../blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a> to specify the unknown T2 and complex
+amplitude; the latter includes proton density and receive phase. Transform
+T2 to an unconstrained variable within the requested physical bounds. This
+prevents out-of-range iterates but does not guarantee identifiability.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><span class="n">operator</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><span class="n">ModelOperator</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-method reference internal" href="../../blochsim.simulators.MultiEchoSimulator.html#blochsim.simulators.MultiEchoSimulator.to" title="blochsim.simulators.MultiEchoSimulator.to"><span class="n">simulator</span><span class="o">.</span><span class="n">to</span></a><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">device</span></a><span class="p">)</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">T2</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;</span><span class="s2">T2</span><span class="s2">&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">400.0</span><span class="p">)</span><span class="p">}</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<p><code class="xref py py-class docutils literal notranslate"><span class="pre">bartorch.nlop.SignalModel</span></code> carries it into BART as a nonlinear
-operator from <code class="docutils literal notranslate"><span class="pre">(channels,</span> <span class="pre">y,</span> <span class="pre">x)</span></code> maps to <code class="docutils literal notranslate"><span class="pre">(echoes,</span> <span class="pre">y,</span> <span class="pre">x)</span></code> images. The
-amplitude starts from the first gridded echo, which costs nothing and makes the
-first Gauss-Newton step well conditioned:</p>
+<p>Adapt the BlochSim model with <code class="xref py py-class docutils literal notranslate"><span class="pre">bartorch.nlop.SignalModel</span></code> to the
+contrast-first encoding layout. Initialize T2 uniformly and the complex
+amplitude with the first gridded echo. This is a practical starting point,
+not a guarantee of a well-conditioned nonlinear fit.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">M</span> <span class="o">=</span> <span class="n">nlop</span><span class="o">.</span><span class="n">SignalModel</span><span class="p">(</span><a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><span class="n">operator</span></a><span class="p">,</span> <span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">SIZE</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">SIZE</span></a><span class="p">)</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">initial</span></a> <span class="o">=</span> <span class="n">M</span><span class="o">.</span><span class="n">initial</span><span class="p">(</span><span class="n">T2</span><span class="o">=</span><span class="mf">100.0</span><span class="p">,</span> <span class="n">amplitude</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">gridded</span></a><span class="p">[</span><span class="o">.</span><span class="o">.</span><span class="o">.</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">device</span></a><span class="p">)</span><span class="w">
 </span></pre></div></div>
 </section>
 <section id="gauss-newton-solve">
 <h2>Gauss-Newton solve<a class="headerlink" href="#gauss-newton-solve" title="Link to this heading">#</a></h2>
-<p>The forward operator is the composition <code class="docutils literal notranslate"><span class="pre">encoding</span> <span class="pre">&#64;</span> <span class="pre">M</span></code>. Each iteration of
-<code class="xref py py-func docutils literal notranslate"><span class="pre">bartorch.nlop.irgnm()</span></code> linearizes it at the current maps, solves the
-linearized least-squares problem by conjugate gradients and steps, then halves
-the damping. blochsim provides the model and its derivative; the loop and the
-encoding are BART’s.</p>
+<p>Compose <code class="docutils literal notranslate"><span class="pre">encoding</span> <span class="pre">&#64;</span> <span class="pre">M</span></code>. Each IRGNM iteration linearizes this nonlinear
+forward operator, approximately solves a regularized linear problem by
+conjugate gradients, and updates the parameter estimate with decreasing
+damping. The signal model supplies Jacobian products without forming a full
+encoding Jacobian.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">found</span></a> <span class="o">=</span> <span class="n">nlop</span><span class="o">.</span><span class="n">irgnm</span><span class="p">(</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">kspace</span></a><span class="p">,</span><span class="w">
 </span>    <span class="n">encoding</span> <span class="o">&#64;</span> <span class="n">M</span><span class="p">,</span><span class="w">
@@ -698,7 +685,7 @@ encoding are BART’s.</p>
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">modelled</span></a> <span class="o">=</span> <span class="n">M</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">found</span></a><span class="p">)</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">T2</span><span class="s2">&quot;</span><span class="p">]</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>model-based            3.7s   T2 error  11.6 ms ( 9.4%)
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>model-based            3.2s   T2 error  11.6 ms ( 9.4%)
 
 tensor([[100.6485, 100.7202, 101.6285,  ..., 101.3273, 102.0833,  98.8517],
         [100.9671,  98.9119,  97.5817,  ..., 101.4050,  98.1353,  95.5978],
@@ -709,34 +696,34 @@ tensor([[100.6485, 100.7202, 101.6285,  ..., 101.3273, 102.0833,  98.8517],
         [100.9880, 100.9246, 101.3378,  ...,  94.5218,  98.9739, 103.9938]])
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">found</span></code> holds the solved variables and <code class="docutils literal notranslate"><span class="pre">M.split</span></code> separates them into named
-maps. No fit follows.</p>
+<p><code class="docutils literal notranslate"><span class="pre">M.split</span></code> converts the solved coefficients into maps in physical units.</p>
 </section>
 <section id="time-and-memory">
 <h2>Time and memory<a class="headerlink" href="#time-and-memory" title="Link to this heading">#</a></h2>
-<p>Each conjugate-gradient step applies the Jacobian and its adjoint once. Each
-product is one application of the encoding operator and one of the model.
-Timing the four shows which part a faster reconstruction has to speed up.</p>
+<p>Measure the linearized forward and adjoint products to compare the cost of
+the signal-model derivative and the Fourier encoding. These timings depend
+on problem size and hardware.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">point</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-method reference internal" href="../../blochsim.ModelOperator.html#blochsim.ModelOperator.initial" title="blochsim.ModelOperator.initial"><span class="n">operator</span><span class="o">.</span><span class="n">initial</span></a><span class="p">(</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">SIZE</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">SIZE</span></a><span class="p">)</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">100.0</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">device</span></a><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">tangent</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.randn_like.html#torch.randn_like" title="torch.randn_like"><span class="n">torch</span><span class="o">.</span><span class="n">randn_like</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">point</span></a><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">predicted</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-method reference internal" href="../../blochsim.ModelOperator.html#blochsim.ModelOperator.A_jvp" title="blochsim.ModelOperator.A_jvp"><span class="n">operator</span><span class="o">.</span><span class="n">A_jvp</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">point</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">tangent</span></a><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">adjoint_image</span></a> <span class="o">=</span> <span class="n">encoding</span><span class="o">.</span><span class="n">H</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">kspace</span></a><span class="p">)</span><span class="o">.</span><span class="n">movedim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>per conjugate-gradient step, 3 channels solved for:
-  model    J  v      2.8 ms
-  model    J^H v     1.1 ms
-  encoding A         0.9 ms
-  encoding A^H       0.8 ms
+  model    J  v      2.3 ms
+  model    J^H v     0.9 ms
+  encoding A         0.7 ms
+  encoding A^H       0.6 ms
 the Jacobian this avoids holding: 1.7 MiB, against 0.6 MiB for a signal
 </pre></div>
 </div>
-<p>The products do not build the Jacobian. Its blocks are voxels x channels x
-contrasts, where a signal is voxels x contrasts, so avoiding it saves the
-channel count times the signal size at every iteration.</p>
+<p>The products avoid constructing a dense Jacobian of the full encoded
+problem. The memory savings depend on the implementation of the signal
+model and encoding.</p>
 </section>
 <section id="maps">
 <h2>Maps<a class="headerlink" href="#maps" title="Link to this heading">#</a></h2>
-<p>The T2 maps use a perceptually uniform colormap reserved for T2 <a class="footnote-reference brackets" href="#id4" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
+<p>Compare the T2 map obtained from gridding with that from nonlinear inversion,
+using a common display scale <a class="footnote-reference brackets" href="#id4" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
 <img src="../../../_images/sphx_glr_02-nonlinear-inversion_002.png" srcset="../../../_images/sphx_glr_02-nonlinear-inversion_002.png" alt="truth, adjoint, model-based" class = "sphx-glr-single-img"/></section>
 <section id="alternative-signal-model">
 <h2>Alternative signal model<a class="headerlink" href="#alternative-signal-model" title="Link to this heading">#</a></h2>
@@ -776,7 +763,7 @@ Report time and mean T2 error over the brain, the time of each Jacobian
 product, and the size of the Jacobian that the operator avoids storing.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 4.533 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 3.971 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-04-model-based-imaging-02-nonlinear-inversion-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo3.svg" style="width: 150px;" />

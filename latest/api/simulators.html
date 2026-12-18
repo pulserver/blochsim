@@ -496,14 +496,10 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="simulators">
 <h1>Simulators<a class="headerlink" href="#simulators" title="Link to this heading">#</a></h1>
-<p>The sequences that ship with BlochSim, as <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a>
-subclasses. A constructor fixes protocol arguments, the keywords of
-<a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.simulate" title="blochsim.Simulator.simulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">simulate()</span></code></a>; tissue properties are given at the
-call; <a class="reference internal" href="../generated/blochsim.simulate.html#blochsim.simulate" title="blochsim.simulate"><code class="xref py py-func docutils literal notranslate"><span class="pre">simulate()</span></code></a> runs any of them, with or without the
-Jacobian. See <a class="reference internal" href="../explanations/signal-model.html"><span class="doc">Signal model</span></a>.</p>
+<p>Built-in subclasses of <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a>. Supply the protocol and tissue parameters to the constructor or to <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.simulate" title="blochsim.Simulator.simulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">simulate()</span></code></a>; call-time values override constructor defaults. <a class="reference internal" href="../generated/blochsim.simulate.html#blochsim.simulate" title="blochsim.simulate"><code class="xref py py-func docutils literal notranslate"><span class="pre">simulate()</span></code></a> also evaluates the signal and optionally its tissue Jacobian. See <a class="reference internal" href="../explanations/signal-model.html"><span class="doc">Signal model</span></a>.</p>
 <section id="closed-form">
 <h2>Closed form<a class="headerlink" href="#closed-form" title="Link to this heading">#</a></h2>
-<p>Signals that have an analytic expression, evaluated in one pass.</p>
+<p>Signal models evaluated using analytical expressions by default. Some also provide an event layout for simulating the transient response or recording additional samples.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Object</p></th>
@@ -518,7 +514,7 @@ Jacobian. See <a class="reference internal" href="../explanations/signal-model.h
 <td><p>Spoiled gradient echo (SPGR, FLASH) steady state, in closed form.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.MP2RAGESimulator.html#blochsim.simulators.MP2RAGESimulator" title="blochsim.simulators.MP2RAGESimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MP2RAGESimulator</span></code></a></p></td>
-<td><p>MP2RAGE: an inversion followed by two spoiled gradient-echo blocks.</p></td>
+<td><p>MP2RAGE: steady-state reference samples of two spoiled inversion-recovery blocks, or event-based simulation of the full train.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.InversionRecoverySimulator.html#blochsim.simulators.InversionRecoverySimulator" title="blochsim.simulators.InversionRecoverySimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InversionRecoverySimulator</span></code></a></p></td>
 <td><p>Inversion-recovery T1 relaxometry, in closed form.</p></td>
@@ -562,7 +558,7 @@ Jacobian. See <a class="reference internal" href="../explanations/signal-model.h
 </section>
 <section id="state-machine">
 <h2>State machine<a class="headerlink" href="#state-machine" title="Link to this heading">#</a></h2>
-<p>Trains that are played out event by event on the extended phase graph engine (<a class="reference internal" href="../explanations/epg.html"><span class="doc">Extended phase graphs</span></a>).</p>
+<p>Sequence models evaluated event by event with the extended phase graph engine (<a class="reference internal" href="../explanations/epg.html"><span class="doc">Extended phase graphs</span></a>).</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Object</p></th>
@@ -580,7 +576,7 @@ Jacobian. See <a class="reference internal" href="../explanations/signal-model.h
 <td><p>Stimulated-echo sequence: three pulses, sampled at the spin echo and the stimulated echo.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.MPRAGESimulator.html#blochsim.simulators.MPRAGESimulator" title="blochsim.simulators.MPRAGESimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MPRAGESimulator</span></code></a></p></td>
-<td><p>MPRAGE and MPnRAGE: an inversion followed by a spoiled gradient-echo train.</p></td>
+<td><p>Inversion-prepared spoiled GRE: MPRAGE at the reference shot, or MPnRAGE at every excitation.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator" title="blochsim.simulators.MRFSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MRFSimulator</span></code></a></p></td>
 <td><p>MR fingerprinting with an unbalanced SSFP (FISP) train.</p></td>

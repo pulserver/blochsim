@@ -3,67 +3,44 @@
 ```{admonition} TL;DR
 :class: tldr
 
-- Estimation inverts the signal model: from echo images to $T_2$, $B_1$ and $M_0$ maps.
-- Dictionary matching, lookup tables and PERK trade grid size, speed and uncertainty differently.
-- Nuisance parameters such as $B_1$ are estimated alongside, or they bias the map.
+- Parameter estimation fits a tissue model to measured MR signals.
+- Dictionary matching, lookup tables, PERK and nonlinear least squares have different computational and statistical properties.
+- Unmodelled variation in properties such as the transmit field can bias the estimated tissue parameters.
 ```
 
-The previous pages compute the echoes of the fast spin echo from $T_2$; this
-page inverts them. An estimator takes the simulator of the acquisition and the range of each
-unknown, and returns parameter maps from a measured volume.
+An estimator takes a signal model and assumptions about the unknown tissue properties. From images or reconstructed temporal coefficients, it estimates those properties independently at each voxel.
 
 ## The inverse problem
 
-A simulator gives the signal $s(\theta)$ of a tissue with properties
-$\theta$. Parameter estimation is the inverse: given a measured $y$, find the
-$\theta$ that explains it. Because the signal is not an invertible formula for
-most sequences, every estimator uses simulations of the sequence:
+Given a measured voxel signal $y$ and a model $s(\theta)$ with parameters $\theta$, the inverse problem is to infer those parameters. BlochSim offers several estimation strategies:
 
-- **Dictionary matching** simulates $s(\theta)$ on a grid, normalizes each
-  signal, and for each voxel picks the grid point whose signal has the largest
-  inner product with the measurement. The scale of the match gives $M_0$. The
-  precision is limited by the grid spacing.
-- **Lookup tables** apply when one property is unknown and some combination of
-  the measurements, such as the MP2RAGE ratio, is monotonic in it. The
-  simulated curve is inverted by interpolation.
-- **PERK** simulates training examples from a prior over the properties and
-  learns a kernel regression from signal features to properties. Mapping is one
-  projection per voxel, and the regression also estimates its own uncertainty.
-- **Nonlinear least squares** descends the misfit $\lVert y - s(\theta)\rVert^2$
-  with the Jacobian ({doc}`derivatives`), one voxel at a time.
+- **Dictionary matching** simulates a grid of parameter combinations and selects the atom with greatest normalized correlation magnitude with the measurement. The estimated scale is recovered from the match; parameter estimates are restricted to the grid.
+- **Lookup tables** invert a simulated monotonic scalar feature by interpolation, for example an MP2RAGE ratio at a specified transmit field.
+- **PERK** (parameter estimation via regression with kernels) fits a regression using simulations drawn from a prior over the tissue parameters. It can also estimate the magnitude of its prediction error.
+- **Nonlinear least squares** minimizes the signal residual with respect to continuous parameters, typically iteratively using the Jacobian ({doc}`derivatives`). BlochSim supplies the model and its derivatives for such fits.
 
-The choice trades accuracy against cost: a grid grows with the product of the
-parameter ranges, a fit grows by one Jacobian column per parameter, and PERK
-depends on how well its prior covers the tissue.
+Dictionary size increases as the product of the number of grid points along every parameter axis. Lookup tables avoid a multidimensional search when the other properties are known. The cost of nonlinear fitting depends on the number of model and derivative evaluations, while PERK depends on the training distribution and feature dimension.
 
 ## Matching two echoes
 
-A dictionary holds two atoms, the first two echoes of the fast spin echo for
-two values of $T_2$: $d_1 = (1, 0.5)$, where $e^{-\mathrm{ESP}/T_2} = 0.5$, and
-$d_2 = (1, 1)$, the limit of a very long $T_2$. The
-measurement is $y = (0.9, 0.6)$. Matching normalizes the atoms and the
+For illustration, take two candidate two-echo evolutions normalized to their first sample, $d_1=(1,0.5)$ and $d_2=(1,1)$. The first corresponds to $e^{-\mathrm{ESP}/T_2}=0.5$ for ideal spin echoes, and the second to the limit of very long $T_2$.
+
+The measurement is $y = (0.9, 0.6)$. Matching normalizes the atoms and the
 measurement and compares them by inner product:
 
 $$
 \hat d_1 = (0.894, 0.447), \quad \hat d_2 = (0.707, 0.707), \quad \hat y = (0.832, 0.555),
 $$
 
-giving the scores $\hat y \cdot \hat d_1 = 0.992$ and $\hat y \cdot \hat d_2 = 0.980$. The
-voxel takes the $T_2$ of $d_1$. The scale of the match gives $M_0$:
+giving the scores $\hat y \cdot \hat d_1 = 0.992$ and $\hat y \cdot \hat d_2 = 0.980$. Dictionary matching selects the $T_2$ represented by $d_1$. The least-squares scale factor $a$ for this atom is:
 
 $$
-\hat M_0 = \frac{\lVert y \rVert \, (\hat y \cdot \hat d_1)}{\lVert d_1 \rVert} = \frac{1.082 \times 0.992}{1.118} = 0.96,
+\hat a = \frac{\lVert y \rVert \, (\hat y \cdot \hat d_1)}{\lVert d_1 \rVert} = \frac{1.082 \times 0.992}{1.118} = 0.96,
 $$
 
-where $\lVert\cdot\rVert$ is the Euclidean norm; it is the least-squares coefficient
-of $y$ on $d_1$. With more atoms the match is one matrix product per voxel;
-the property is read from the best-scoring row and is limited by the grid
-spacing.
+Here $\lVert\cdot\rVert$ is the Euclidean norm. Because the example atoms were normalized to their first sample, $\hat a$ estimates the first-echo amplitude rather than equilibrium magnetization itself. For the physical dictionary with its full simulated amplitude, the corresponding scale factor estimates $M_0$ (assuming an appropriate receive-sensitivity convention).
 
-For the real FSE, the dictionary also spans $B_1$ as a nuisance parameter. A
-voxel at $B_1 = 0.7$ is then matched to an atom that carries the same
-stimulated echoes, so its $T_2$ is read correctly where an exponential fit is
-not.
+To model imperfect refocusing, generate the FSE dictionary jointly over $T_2$ and $B_1$. This incorporates the stimulated echo pathways associated with the effective flip angle.
 
 ## Estimation in code
 
@@ -86,8 +63,7 @@ matcher(fse.simulate(T1=830.0, T2=80.0, B1=0.7))
   sampled jointly, $T_1$ held fixed.
 - Calling the matcher on measured echoes returns the grid point of highest
   normalized correlation, and the scale $M_0$.
-- $B_1$ is estimated beside $T_2$, so the 126° refocusing no longer biases the
-  $T_2$ map.
+- In this noise-free, in-model example, the grid includes the true $B_1$ and $T_2$, and the matcher recovers both.
 
 ## Estimator properties
 
@@ -109,23 +85,13 @@ accurate at the short-T2 end of its prior. Times are measured at build time.
 
 ### Nuisance parameters
 
-Normalization removes M0 and the receive phase from a match. M0 is recovered as
-the measurement norm times the score divided by the atom norm;
-`PERK(normalize=True)` regresses the reciprocal signal norm instead. A nuisance
-parameter that survives normalization, such as the noise floor of a magnitude
-image, has to be put on the grid.
+A match using normalized correlation magnitude is invariant to a scalar receive phase and amplitude. The amplitude estimate is the measurement norm multiplied by the correlation magnitude and divided by the unnormalized atom norm. `PERK(normalize=True)` uses regression of the reciprocal signal norm to estimate amplitude. Effects that change the signal's relative evolution, such as transmit inhomogeneity or a magnitude-noise floor, must be modelled or otherwise accounted for.
 
 ### Uncertainty
 
-PERK regresses the absolute error of its training estimates on its features,
-so its uncertainty includes the bias toward the prior; it holds at the signal
-amplitude it was trained at. It is read against {func}`~blochsim.optim.crlb`,
-the bound for an unbiased estimator. Grid methods raise
-`NotImplementedError` when asked for one.
+PERK also regresses the absolute error of its training estimates on its features. This reflects error under the simulated prior and noise distribution, including potential bias; it is not a calibrated confidence interval for arbitrary acquisitions. Its dependence on the training signal amplitude and noise level should be considered when applying it to data. {func}`~blochsim.optim.crlb` instead computes a lower bound on the variance of locally unbiased estimators under the specified model and noise assumptions. The grid-based estimators do not implement an uncertainty estimate.
 
-## Wrapping up
 
-Every estimator here needs one image per echo. An FSE acquired fast leaves each echo undersampled, the echo images alias, and the $T_2$ map inherits the aliasing. The next page fits the map to the k-space instead ({doc}`model-based-reconstruction`).
 
 ```{note}
 API: {class}`~blochsim.estimators.DictionaryMatcher`, {class}`~blochsim.estimators.PERK`, {class}`~blochsim.estimators.LookupTable`.

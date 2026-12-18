@@ -5,9 +5,9 @@
 Applications: sequence design
 -----------------------------
 
-Choose sequence parameters by gradient descent through the simulation: the
-refocusing angles of an echo train, the flip angles of a relaxometry
-protocol, and the samples of an RF pulse.
+Design refocusing trains, relaxometry flip angles and RF waveforms using
+differentiable simulation or prescribed echo amplitudes. The examples
+illustrate numerical objectives rather than scanner-validated protocols.
 
 
 .. raw:: html
@@ -23,7 +23,7 @@ protocol, and the samples of an RF pulse.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="In this example you design the refocusing flip angles of a fast spin echo for image quality rather than for precision: first one echo train, then a whole segmented 3D protocol in which each shot has its own repetition time, echo train length and angles.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Variable refocusing flip angles can modify the modulation of k-space along a long fast spin-echo train. This example optimizes the flip-angle schedule using a simplified sharpness, contrast and RF-energy cost [1]_, then extends the parameterization to a segmented 3D protocol with shot-dependent TR and ETL. The result illustrates pulse-sequence optimization, not a scanner-validated protocol.">
 
 .. only:: html
 
@@ -40,7 +40,7 @@ protocol, and the samples of an RF pulse.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="In this example you choose the flip angles of a DESPOT protocol so that a joint fit of T1 and T2 is as precise as possible [1]_. DESPOT estimates T1 from spoiled gradient-echo scans at several flip angles and T2 from balanced SSFP scans. A joint fit uses all the data for both parameters.">
+    <div class="sphx-glr-thumbcontainer" tooltip="This example selects flip angles for joint T1 and T2 estimation using a DESPOT-style protocol comprising spoiled gradient echo and balanced SSFP measurements [1]_. A Cramér-Rao bound derived from the joint signal Jacobian provides a local precision objective. The optimized protocol is then tested in a synthetic BrainWeb mapping experiment.">
 
 .. only:: html
 
@@ -57,7 +57,7 @@ protocol, and the samples of an RF pulse.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="In this example you design the samples of a slice-selective RF pulse by gradient descent through a Bloch simulation of what they do [1]_. Across a body at 3 T the transmit field B1 varies by about a fifth either way, and the flip angle inside the slice varies with it. You reshape a 90 degree excitation so that it stays close to 90 degrees over that range.">
+    <div class="sphx-glr-thumbcontainer" tooltip="This example uses gradient-based optimal control through a spinor simulation to design a slice-selective RF excitation [1]_. The objective is a transverse magnetization magnitude near one in the passband over transmit scalings from 0.8 to 1.2, and near zero in the stopband. The pulse is dimensionless until a physical duration and gradient are chosen.">
 
 .. only:: html
 
@@ -74,7 +74,7 @@ protocol, and the samples of an RF pulse.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="You design the refocusing flip angles of long fast spin echo trains by prescribing the echo amplitudes and inverting the extended phase graph, the way 3D FSE sequences (CUBE, SPACE, VISTA) are designed. You then design a Busse train, read its contrast-equivalent echo time, and choose the centre echo that gives a requested T2 weighting.">
+    <div class="sphx-glr-thumbcontainer" tooltip="This example designs variable refocusing flip angles for long fast spin-echo trains by prescribing the echo amplitudes and inverting the extended phase graph. Unlike gradient descent in 01-echo-train-design, it solves the scalar refocusing-angle problem one echo at a time. It then illustrates a Busse-type train and selects the central echo for a target contrast-equivalent echo time.">
 
 .. only:: html
 

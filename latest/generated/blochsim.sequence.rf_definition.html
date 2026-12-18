@@ -497,10 +497,11 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.sequence.rf_definition">
 <span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">rf_definition</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_description.html#rf_definition"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.rf_definition" title="Link to this definition">#</a></dt>
-<dd><p>Return the RF definition of a pulse envelope.</p>
-<p>The envelope is rescaled so that it integrates to <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(2</span> <span class="pre">pi)</span></code> seconds,
-making an event amplitude in radians the flip angle in radians. The
-waveform’s own phase is kept.</p>
+<dd><p>Construct a normalized RF definition from a sampled complex envelope.</p>
+<p>Rescale the amplitude so that the magnitude of the time integral of the
+combined envelope is 1/(2 pi) seconds. The absolute event amplitude then
+equals the nominal flip angle in radians; the envelope’s intrinsic phase
+is retained.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

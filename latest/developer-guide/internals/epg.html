@@ -515,7 +515,7 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="extended-phase-graphs-operators">
 <h1>Extended phase graphs: operators<a class="headerlink" href="#extended-phase-graphs-operators" title="Link to this heading">#</a></h1>
-<p>The configuration-state operators blochsim’s kernels implement, and how each tissue term enters. Formalism: <a class="reference internal" href="../../explanations/epg.html"><span class="doc">Extended phase graphs</span></a>. Packing and kernels: <a class="reference internal" href="kernels.html"><span class="doc">Kernels</span></a>. The notation is Weigel’s review <a class="footnote-reference brackets" href="#id5" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
+<p>This page documents the configuration-state operators implemented by the simulation kernels and their tissue parameters. See <a class="reference internal" href="../../explanations/epg.html"><span class="doc">Extended phase graphs</span></a> for the formalism and <a class="reference internal" href="kernels.html"><span class="doc">Kernels</span></a> for the packed representation. The notation follows Weigel <a class="footnote-reference brackets" href="#id5" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
 <section id="rf-pulses">
 <h2>RF pulses<a class="headerlink" href="#rf-pulses" title="Link to this heading">#</a></h2>
 <p>A hard pulse’s flip angle is the prescribed one times the voxel’s <span class="math notranslate nohighlight">\(B_1\)</span>
@@ -523,15 +523,10 @@
 (<code class="docutils literal notranslate"><span class="pre">b1_phase_rad</span></code>). An inversion is scaled by <code class="docutils literal notranslate"><span class="pre">inversion_efficiency</span></code>.</p>
 <section id="transmit-arrays">
 <h3>Transmit arrays<a class="headerlink" href="#transmit-arrays" title="Link to this heading">#</a></h3>
-<p>With several transmit channels the field in a voxel is
-<span class="math notranslate nohighlight">\(B_1(v, s) = \sum_c S_c(v)\, w_c(s)\)</span> for channel sensitivities <span class="math notranslate nohighlight">\(S_c\)</span> and the
-complex weights <span class="math notranslate nohighlight">\(w_c\)</span> of shim <span class="math notranslate nohighlight">\(s\)</span>. When every channel plays the same waveform
-(static parallel transmit) the spatial factor leaves the pulse integral, and
-the rotation is a flip of <span class="math notranslate nohighlight">\(|B_1|\)</span> times the nominal one about an axis at
-<span class="math notranslate nohighlight">\(\arg B_1\)</span>. The combination is a complex sum, done before the kernels, so a
-gradient reaches the sensitivities and the weights by autograd. Two channels
-in antiphase leave the voxel untouched; summing magnitudes and phases
-separately would not.</p>
+<p>For a static transmit shim <span class="math notranslate nohighlight">\(s\)</span>, the effective field in voxel <span class="math notranslate nohighlight">\(v\)</span> is</p>
+<div class="math notranslate nohighlight">
+\[B_1(v,s)=\sum_c S_c(v)\,w_c(s),\]</div>
+<p>where <span class="math notranslate nohighlight">\(S_c\)</span> and <span class="math notranslate nohighlight">\(w_c\)</span> are the complex sensitivity and shim weight of channel <span class="math notranslate nohighlight">\(c\)</span>. When every channel transmits the same waveform, the field factor separates from the waveform. Its magnitude scales the nominal flip angle, and its argument adds to the RF phase. BlochSim evaluates the complex weighted sum outside the fused kernels, permitting autograd to differentiate sensitivities and shim weights.</p>
 </section>
 <section id="integrated-rotation">
 <h3>Integrated rotation<a class="headerlink" href="#integrated-rotation" title="Link to this heading">#</a></h3>
@@ -547,76 +542,27 @@ carries the scaling <span class="math notranslate nohighlight">\(s\)</span>. 180
 <li><p>The RF phase factors out: turning the pulse by <span class="math notranslate nohighlight">\(\varphi\)</span> is
 <span class="math notranslate nohighlight">\(b \rightarrow b\, e^{-i\varphi}\)</span>, so the table is built at zero phase.</p></li>
 </ul>
-<p>64 flip-angle knots, read by cubic Hermite interpolation with the slope stored
-beside each, carry a windowed sinc to about <span class="math notranslate nohighlight">\(10^{-8}\)</span>. Positions are in slice
-thicknesses, the passband being <span class="math notranslate nohighlight">\([-0.5, 0.5]\)</span>, and the off-resonance a
-position adds is the definition’s <code class="docutils literal notranslate"><span class="pre">bandwidth_hz</span></code> times the position. A
-definition with no bandwidth selects nothing and is the same at every
-position.</p>
-<p>The RF definition chooses the mode (<code class="docutils literal notranslate"><span class="pre">RfMode</span></code>). A rectangle with no bandwidth
-is <code class="docutils literal notranslate"><span class="pre">INSTANT</span></code>, since integrating it lands exactly on the hard pulse, and a
-tabulated one read between knots would not. Any other single-channel
-definition is <code class="docutils literal notranslate"><span class="pre">PROFILED</span></code>, and a definition with one waveform per channel is
-<code class="docutils literal notranslate"><span class="pre">DYNAMIC</span></code>. A profiled pulse is integrated at the slice centre unless
-<code class="docutils literal notranslate"><span class="pre">across_slice</span></code> gives positions, in which case the signal is the mean over
-them.</p>
+<p>The default transition table uses 64 flip-angle knots and cubic Hermite interpolation with tabulated derivatives. Accuracy depends on the pulse and flip-angle range; assess convergence for other waveforms. Slice positions are specified relative to the nominal slice thickness (passband <span class="math notranslate nohighlight">\([-0.5,0.5]\)</span>), and the corresponding frequency offset is the position multiplied by the definition’s <code class="docutils literal notranslate"><span class="pre">bandwidth_hz</span></code>. A non-selective definition has zero bandwidth and no positional variation from slice selection.</p>
+<p>The RF definition selects the <code class="docutils literal notranslate"><span class="pre">RfMode</span></code>: a non-selective rectangular hard pulse is <code class="docutils literal notranslate"><span class="pre">INSTANT</span></code>; other single-channel RF waveforms are <code class="docutils literal notranslate"><span class="pre">PROFILED</span></code>; independently varying channel waveforms are <code class="docutils literal notranslate"><span class="pre">DYNAMIC</span></code>. Profiled pulses are evaluated at the slice centre by default or averaged over the positions selected by <code class="docutils literal notranslate"><span class="pre">across_slice</span></code>. Finite-duration off-resonant rectangular pulses use an integrated rotation rather than the instantaneous approximation.</p>
 </section>
 <section id="pulse-offset">
 <h3>Pulse offset<a class="headerlink" href="#pulse-offset" title="Link to this heading">#</a></h3>
-<p>An event’s frequency is where the scanner plays the pulse; what acts on the
-voxel is its offset from the voxel’s spins. Under a slice-select gradient <span class="math notranslate nohighlight">\(G\)</span>
-the voxel sits at the description’s <code class="docutils literal notranslate"><span class="pre">slice_position_m</span></code> where it states one,
-and otherwise in the slice the first excitation stating a gradient selects,
-<span class="math notranslate nohighlight">\(z = f_\text{exc} / G_\text{exc}\)</span>. A pulse played at <span class="math notranslate nohighlight">\(f\)</span> under <span class="math notranslate nohighlight">\(G\)</span> is
-<span class="math notranslate nohighlight">\(f - G z\)</span> off it; a pulse stating no gradient is <span class="math notranslate nohighlight">\(f\)</span> off it. Both the free
-water’s rotation and the semisolid pool’s lineshape read this offset.</p>
-<p>The rotation integrates the envelope with the phase ramp
-<span class="math notranslate nohighlight">\(e^{-2\pi i \Delta f (t - t_\text{mid})}\)</span>, from the middle of the pulse where
-the event sits, so the event’s phase is the phase there and
-<a class="reference internal" href="../../generated/blochsim.sequence.SampledPulse.html#blochsim.sequence.SampledPulse" title="blochsim.sequence.SampledPulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">SampledPulse()</span></code></a> plays the same pulse the same way. A table is
-built per shape and offset. A rectangle played off resonance is tabulated
-too: it turns about a field tilted towards <span class="math notranslate nohighlight">\(z\)</span>, by the Rabi formula, and well past
-its bandwidth by little more than the Bloch–Siegert phase. A selective pulse
-played <span class="math notranslate nohighlight">\(\Delta f\)</span> off is the same pulse selecting the slice
-<span class="math notranslate nohighlight">\(\Delta f / \mathrm{BW}\)</span> thicknesses away, which is how the other slices of
-a multi-slice sequence leave the simulated one alone. A sequence that drives a
-pulse past the table’s flip range without asking for one has the range
-extended by whole turns, with room for <span class="math notranslate nohighlight">\(B_1\)</span> to scale the largest flip by half
-as much again. The ideal pulse of <code class="docutils literal notranslate"><span class="pre">ideal_rf_definition</span></code> has no duration, so
-its rotation ignores the offset.</p>
-<p>The handlers a description is replayed through take no gradient, so they are
-handed the offset rather than the frequency, which keeps the voxel in its
-slice.</p>
-<p>This is the hybrid Bloch–EPG treatment of Guenthner et al. <a class="footnote-reference brackets" href="#id7" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>. A tabulated
-pair is a pure rotation: relaxation, precession and exchange during the pulse
-are not in it. <a class="reference internal" href="../../generated/blochsim.sequence.SampledPulse.html#blochsim.sequence.SampledPulse" title="blochsim.sequence.SampledPulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">SampledPulse()</span></code></a> plays the waveform as one hard
-pulse per sample with free precession between them instead, which is second
-order in the dwell.</p>
+<p>For an RF event with carrier <span class="math notranslate nohighlight">\(f\)</span>, the local offset depends on the position selected by the gradient. Under a slice-select gradient of <span class="math notranslate nohighlight">\(G\)</span> Hz/m, use the description’s <code class="docutils literal notranslate"><span class="pre">slice_position_m</span></code>, or infer the position from the first selective excitation as <span class="math notranslate nohighlight">\(z=f_\text{exc}/G_\text{exc}\)</span>. The effective offset of the pulse is <span class="math notranslate nohighlight">\(\Delta f=f-Gz\)</span>, or <span class="math notranslate nohighlight">\(f\)</span> for an unselected pulse.</p>
+<p>The rotation is computed with an envelope phase ramp <span class="math notranslate nohighlight">\(e^{-2\pi i \Delta f(t-t_\text{mid})}\)</span>, referenced to the pulse centre. This ensures consistency with the event’s phase convention and <a class="reference internal" href="../../generated/blochsim.sequence.SampledPulse.html#blochsim.sequence.SampledPulse" title="blochsim.sequence.SampledPulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">SampledPulse()</span></code></a>. Transition tables are computed for each shape and offset; finite rectangular pulses also require integration when off resonance. For a selective pulse, changing the carrier shifts the slice response by <span class="math notranslate nohighlight">\(\Delta f/\mathrm{BW}\)</span> in units of slice thickness. The table extends its flip-angle domain when necessary to accommodate the nominal angles and transmit scaling. An ideal instantaneous RF definition does not model frequency selectivity.</p>
+<p>This is the hybrid Bloch–EPG approach of Guenthner et al. <a class="footnote-reference brackets" href="#id7" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>. A tabulated Cayley–Klein rotation neglects relaxation and exchange during the pulse itself, while <a class="reference internal" href="../../generated/blochsim.sequence.SampledPulse.html#blochsim.sequence.SampledPulse" title="blochsim.sequence.SampledPulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">SampledPulse()</span></code></a> approximates the waveform by hard rotations and intervening free-evolution steps.</p>
 </section>
 <section id="per-voxel-rotation">
 <h3>Per-voxel rotation<a class="headerlink" href="#per-voxel-rotation" title="Link to this heading">#</a></h3>
-<p>A pulse whose channel weights vary while it plays (kT-points, spokes) does not
-factor into a flip and a phase: its effect on a voxel is a rotation about an
-arbitrary axis. It is integrated per voxel from the voxel’s own sensitivities,
-and, with positions, per slice position too. A static shim beside a dynamic
-pulse is refused.</p>
+<p>A pulse with time-dependent channel weights does not factor into a common waveform, flip and phase. BlochSim computes its rotation per voxel using that voxel’s channel sensitivities and, for integrated slice profiles, at the selected slice positions. A dynamic pulse cannot be combined with a static shim.</p>
 </section>
 </section>
 <section id="gradients">
 <h2>Gradients<a class="headerlink" href="#gradients" title="Link to this heading">#</a></h2>
-<p>The event action word (<code class="docutils literal notranslate"><span class="pre">EventAction</span></code>) says which shifts the sequence makes:
-<code class="docutils literal notranslate"><span class="pre">CRUSH_BEFORE</span></code> and <code class="docutils literal notranslate"><span class="pre">CRUSH_AFTER</span></code> around a refocusing pulse, <code class="docutils literal notranslate"><span class="pre">SHIFT_AFTER</span></code>
-after a readout. <code class="docutils literal notranslate"><span class="pre">SPOIL_AFTER</span></code> sets every transverse order to zero instead,
-the ideal spoiling a spoiled gradient echo assumes of its spoiler and RF phase
-cycling together. Every shift is one order: the sequence has one crusher
-moment, <code class="docutils literal notranslate"><span class="pre">crusher_dephasing_rad</span></code> across <code class="docutils literal notranslate"><span class="pre">voxel_size_m</span></code>, which is what diffusion
-and flow are scaled by.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">EventAction</span></code> flags specify EPG shifts: <code class="docutils literal notranslate"><span class="pre">CRUSH_BEFORE</span></code> and <code class="docutils literal notranslate"><span class="pre">CRUSH_AFTER</span></code> around refocusing, and <code class="docutils literal notranslate"><span class="pre">SHIFT_AFTER</span></code> after readout. <code class="docutils literal notranslate"><span class="pre">SPOIL_AFTER</span></code> instead sets all transverse states to zero, representing ideal spoiling. Each shift is one configuration order; the physical reference moment for diffusion and flow is defined by <code class="docutils literal notranslate"><span class="pre">crusher_dephasing_rad</span></code> across <code class="docutils literal notranslate"><span class="pre">voxel_size_m</span></code>.</p>
 </section>
 <section id="relaxation-and-recovery">
 <h2>Relaxation and recovery<a class="headerlink" href="#relaxation-and-recovery" title="Link to this heading">#</a></h2>
-<p>Relaxation times enter as rates <span class="math notranslate nohighlight">\(1000 / T\)</span>; a non-positive time is clamped to
-a small positive value, so a voxel of zeros in a measured map gives no signal
-rather than NaN.</p>
+<p>The kernels express relaxation rates in s<span class="math notranslate nohighlight">\(^{-1}\)</span> as <span class="math notranslate nohighlight">\(1000/T\)</span> for <span class="math notranslate nohighlight">\(T\)</span> in milliseconds. Non-positive relaxation times are clamped to a small positive value to avoid undefined rates for invalid or background voxels.</p>
 </section>
 <section id="truncation">
 <h2>Truncation<a class="headerlink" href="#truncation" title="Link to this heading">#</a></h2>
@@ -626,45 +572,25 @@ repetitions of <span class="math notranslate nohighlight">\(n_\mathrm{shift}\)</
 </section>
 <section id="off-resonance-and-field-spread">
 <h2>Off-resonance and field spread<a class="headerlink" href="#off-resonance-and-field-spread" title="Link to this heading">#</a></h2>
-<p><span class="math notranslate nohighlight">\(B_0\)</span> (<code class="docutils literal notranslate"><span class="pre">b0_hz</span></code>) precesses the transverse states by <span class="math notranslate nohighlight">\(-2\pi B_0 \Delta t\)</span> over
-each interval, in the frame the pulses define. <span class="math notranslate nohighlight">\(T_2'\)</span> (<code class="docutils literal notranslate"><span class="pre">t2_prime_ms</span></code>) is a
-Lorentzian population of frequencies of half-width <span class="math notranslate nohighlight">\(1/T_2'\)</span> in angular
-frequency, whose average over the voxel is <span class="math notranslate nohighlight">\(e^{-|\tau|/T_2'}\)</span> in the time
-<span class="math notranslate nohighlight">\(\tau\)</span> a sample has gone unrefocused. A configuration order carries the
-winding a state has been through but not the elapsed time, so the spread
-cannot be carried by the states.</p>
-<p>Where the dephasing order advances at one steady rate – every stretch between
-two pulses whose transverse states survive winds the same orders in the same
-time – the order also stands for time, and both terms are applied to the
-samples as one complex factor
-<span class="math notranslate nohighlight">\(e^{-|\tau|/T_2'}\, e^{-2\pi i B_0 \tau}\)</span> with the signed unrefocused time
-<span class="math notranslate nohighlight">\(\tau\)</span> the packing keeps. A gradient echo then decays at <span class="math notranslate nohighlight">\(T_2^*\)</span>, a spin echo
-is left at <span class="math notranslate nohighlight">\(T_2\)</span>, and the decay grows and recovers either side of each echo.
-A semisolid pool reads <span class="math notranslate nohighlight">\(B_0\)</span> inside the kernels, in its lineshape, so with one
-<span class="math notranslate nohighlight">\(B_0\)</span> stays in the states and only the spread is applied to the samples.
-A balanced train, which keeps its coherences unwound across a pulse, and a
-train whose repetitions last unlike, do not wind at one rate: <span class="math notranslate nohighlight">\(B_0\)</span> is then
-carried through the states, and a <span class="math notranslate nohighlight">\(T_2'\)</span> is refused.</p>
+<p><span class="math notranslate nohighlight">\(B_0\)</span> (<code class="docutils literal notranslate"><span class="pre">b0_hz</span></code>) produces transverse precession of <span class="math notranslate nohighlight">\(-2\pi B_0\Delta t\)</span> in radians over an interval of <span class="math notranslate nohighlight">\(\Delta t\)</span> seconds in the frame used by the pulse operators. <span class="math notranslate nohighlight">\(T_2'\)</span> (<code class="docutils literal notranslate"><span class="pre">t2_prime_ms</span></code>) represents reversible dephasing from a Lorentzian distribution of off-resonance frequencies with angular-frequency half-width <span class="math notranslate nohighlight">\(1/T_2'\)</span> (<span class="math notranslate nohighlight">\(T_2'\)</span> in seconds). The spatially averaged signal is attenuated by <span class="math notranslate nohighlight">\(e^{-|\tau|/T_2'}\)</span>, where <span class="math notranslate nohighlight">\(\tau\)</span> is the signed time over which static dephasing has not refocused.</p>
+<p>If the sequence has a regular dephasing schedule, the packed events retain the unrefocused time and the samples can be multiplied by</p>
+<div class="math notranslate nohighlight">
+\[e^{-|\tau|/T_2'}\,e^{-2\pi i B_0\tau}.\]</div>
+<p>In this case gradient echoes contain the additional <span class="math notranslate nohighlight">\(T_2'\)</span> decay, while static off-resonance refocuses at a spin echo. With a semisolid pool, <span class="math notranslate nohighlight">\(B_0\)</span> must also enter the absorption lineshape in the kernels; only the static broadening is applied to the sampled signal. For event schedules that do not admit the required time-order relation (including balanced trains that retain transverse coherence through the pulse), the kernels propagate <span class="math notranslate nohighlight">\(B_0\)</span> during each interval and reject <span class="math notranslate nohighlight">\(T_2'\)</span>.</p>
 </section>
 <section id="second-pools">
 <h2>Second pools<a class="headerlink" href="#second-pools" title="Link to this heading">#</a></h2>
-<p>The semisolid pool and the chemically exchanging pools are the extensions of
-Malik et al. <a class="footnote-reference brackets" href="#id6" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>, counted as in BART’s Bloch–McConnell model: the free water,
-up to four exchanging pools (<code class="docutils literal notranslate"><span class="pre">pool_b</span></code> to <code class="docutils literal notranslate"><span class="pre">pool_e</span></code>), and a semisolid pool. Each
-second pool exchanges with the free water and not with another, and the
-fractions share the voxel, so they cannot sum past one. A pool’s fraction is
-the gate on it: at zero it is left out of the kernels.</p>
+<p>The EPG-X pool extensions follow Malik et al. <a class="footnote-reference brackets" href="#id6" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>. The model includes free water, up to four chemically exchanging pools (<code class="docutils literal notranslate"><span class="pre">pool_b</span></code> to <code class="docutils literal notranslate"><span class="pre">pool_e</span></code>) and a semisolid pool. Each secondary pool exchanges with the primary water pool only. Pool fractions are nonnegative and their sum must not exceed unity; a zero fraction disables the corresponding pool.</p>
 <section id="semisolid-pool">
 <h3>Semisolid pool<a class="headerlink" href="#semisolid-pool" title="Link to this heading">#</a></h3>
 <p>The bound pool (<code class="docutils literal notranslate"><span class="pre">bound_fraction</span></code>, <code class="docutils literal notranslate"><span class="pre">bound_exchange_hz</span></code>, <code class="docutils literal notranslate"><span class="pre">t1_bound_ms</span></code>) has no
-transverse magnetization. <span class="math notranslate nohighlight">\(F^\pm\)</span> stay single-pool; <span class="math notranslate nohighlight">\(Z\)</span> becomes a 2-vector
-with <span class="math notranslate nohighlight">\(Z \leftarrow \mathbf{E}_1 Z\)</span> and
+transverse magnetization. <span class="math notranslate nohighlight">\(F^\pm\)</span> stay single-pool; the longitudinal state becomes a two-component vector. Its homogeneous propagation operator is
 <span class="math notranslate nohighlight">\(\mathbf{E}_1 = \exp\{(\mathbf{K} - \operatorname{diag}(R_1))\,\Delta t\}\)</span>,
 taken in closed form: for a 2x2 generator <span class="math notranslate nohighlight">\(\mathbf{L}\)</span>, with
 <span class="math notranslate nohighlight">\(\tau = \operatorname{tr}\mathbf{L}/2\)</span>, <span class="math notranslate nohighlight">\(d^2 = \tau^2 - \det\mathbf{L}\)</span>,</p>
 <div class="math notranslate nohighlight">
 \[e^{\mathbf{L}} = e^{\tau}\left[\cosh d\,\mathbf{I} + \frac{\sinh d}{d}(\mathbf{L} - \tau\mathbf{I})\right],\]</div>
-<p>and <span class="math notranslate nohighlight">\(d^2\)</span> is a sum of non-negative terms, so no complex branch arises.</p>
+<p>where <span class="math notranslate nohighlight">\(\mathbf L\)</span> includes the interval duration for this exponential. For relaxation with detailed balance, the longitudinal generator gives real eigenvalues. The equilibrium recovery term is added for order zero.</p>
 <p>RF saturates the pool at a rate set by the pulse power and the absorption
 lineshape at the pulse’s offset from the voxel (see <em>Pulse offset</em>) less the
 voxel’s <span class="math notranslate nohighlight">\(B_0\)</span>. The lineshape is the super-Lorentzian,</p>
@@ -675,23 +601,11 @@ voxel’s <span class="math notranslate nohighlight">\(B_0\)</span>. The linesha
 <span class="math notranslate nohighlight">\(|\Delta f|\)</span> and read by cubic Hermite interpolation. The table is one per run,
 so <span class="math notranslate nohighlight">\(T_{2b}\)</span> takes one value across the voxels and carries no derivative. Inside a cutoff near resonance, where the
 integral diverges, the table is filled by a spline mirrored about resonance,
-which keeps it even and its slope zero there. What a pulse deposits per unit of
-flip angle squared, <span class="math notranslate nohighlight">\(-\pi \gamma^2 B_{1,\mathrm{rms}}^2 \tau\)</span>, is a property of
-its shape.</p>
-<p>The read at the pulse’s offset is the carrier read: it puts all of the pulse’s
-power at the frequency the pulse is played at. The absorption is
-<span class="math notranslate nohighlight">\(\pi\gamma^2 \int |B_1(\nu)|^2 G(\Delta f + \nu - B_0)\,\mathrm{d}\nu\)</span>, which
-the carrier read equals while the spectrum is narrow against <span class="math notranslate nohighlight">\(G\)</span>. Under
-<code class="docutils literal notranslate"><span class="pre">lineshape=&quot;spectral&quot;</span></code> a shaped pulse whose spectrum is wide – whose average
-of <span class="math notranslate nohighlight">\(G\)</span> over its power spectrum parts from the carrier read by more than 1% at
-an offset the sequence plays it at – is read across its spectrum instead. The
-average, <span class="math notranslate nohighlight">\(\int P(\nu)\, G(x + \nu)\,\mathrm{d}\nu / \int P\)</span> over the pulse’s
-whole energy, is tabulated for that shape as a stretch of the same table past
-the carrier read, around an origin of its own, and the pulse’s events are
-played at that origin plus their offset. Every kernel then reads it as it reads
-the carrier table, with its slope in <span class="math notranslate nohighlight">\(B_0\)</span>, and nothing a kernel takes changes
-shape. A multiband pulse is the case this is for; a shape whose bands leave
-it no area at the carrier has no flip angle to drive and is refused.</p>
+which keeps it even and its slope zero there. For a fixed normalized waveform shape, RF energy is proportional to the squared nominal flip angle; the semisolid attenuation exponent is proportional to <span class="math notranslate nohighlight">\(-\pi\gamma^2 B_{1,\mathrm{rms}}^2\tau G(\Delta f)\)</span>. Use consistent units (angular gyromagnetic ratio, magnetic field, seconds and lineshape).</p>
+<p>The default carrier approximation evaluates the absorption lineshape at the effective RF carrier, accounting for the voxel’s <span class="math notranslate nohighlight">\(B_0\)</span>. For a shaped pulse with appreciable spectral width, the absorption is instead proportional to</p>
+<div class="math notranslate nohighlight">
+\[\pi\gamma^2\int |B_1(\nu)|^2G(\Delta f+\nu-B_0)\,\mathrm{d}\nu.\]</div>
+<p>With <code class="docutils literal notranslate"><span class="pre">lineshape=&quot;spectral&quot;</span></code>, BlochSim uses this spectrum-weighted lineshape when it differs from the carrier approximation by more than 1% at the tested sequence offsets. It tabulates the energy-normalized lineshape and its derivative for that RF shape, and uses the same lookup interface as for the carrier approximation. This is relevant, for example, to multiband RF waveforms. Shapes with zero area at their carrier cannot be parameterized by the nominal flip angle used here.</p>
 <figure class="align-default" id="id8">
 <a class="reference internal image-reference" href="../../_images/two_pool.png"><img alt="A fingerprinting trajectory with and without a bound pool, and its derivative." src="../../_images/two_pool.png" style="width: 100%;" />
 </a>
@@ -712,23 +626,12 @@ step for one such pool is the 2x2
 by the same closed form with complex entries; <span class="math notranslate nohighlight">\(\cosh d\)</span> and <span class="math notranslate nohighlight">\(\sinh d / d\)</span> are
 even in <span class="math notranslate nohighlight">\(d\)</span>, so the branch of the square root does not reach the result. A
 pulse rotates both pools alike, and the ADC reads the sum over pools.</p>
-<p>With the semisolid pool and one exchanging pool, only <span class="math notranslate nohighlight">\(Z\)</span> sees all three, and
-its 3x3 exponential is formed in closed form in double precision: its
-eigenvalues are real and non-positive by detailed balance, and float32 loses
-accuracy like the square of the interval. With more than one exchanging pool,
-the relaxation and exchange operators are tabulated per voxel and per interval
-length.</p>
+<p>For one exchanging free pool and a semisolid pool, the longitudinal step couples all three pools. The kernels compute the 3×3 exponential in double precision to avoid loss of accuracy. With additional exchanging pools, the relaxation and exchange matrices are tabulated per voxel and interval length.</p>
 </section>
 </section>
 <section id="diffusion">
 <h2>Diffusion<a class="headerlink" href="#diffusion" title="Link to this heading">#</a></h2>
-<p>Over an interval a state at order <span class="math notranslate nohighlight">\(k\)</span> accumulates a b-factor weighted by
-<span class="math notranslate nohighlight">\(k^2\)</span> while longitudinal and by <span class="math notranslate nohighlight">\(k^2 + k + 1/3\)</span> while transverse <a class="footnote-reference brackets" href="#id5" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. The
-rate is <span class="math notranslate nohighlight">\(D\,(\phi / L)^2\)</span> for the crusher dephasing <span class="math notranslate nohighlight">\(\phi\)</span>
-(<code class="docutils literal notranslate"><span class="pre">crusher_dephasing_rad</span></code>) across a voxel of <span class="math notranslate nohighlight">\(L\)</span> (<code class="docutils literal notranslate"><span class="pre">voxel_size_m</span></code>), so <span class="math notranslate nohighlight">\(D\)</span> in
-µm²/ms enters as <span class="math notranslate nohighlight">\(10^{-9}\)</span> m²/s. The longitudinal order zero is not damped;
-the transverse order zero is, with weight 1/3. A dephasing of zero leaves the
-term out.</p>
+<p>In the implemented regular-gradient EPG model, an interval contributes a diffusion exponent with configuration-order weighting <span class="math notranslate nohighlight">\(k^2\)</span> for a longitudinal state and <span class="math notranslate nohighlight">\(k^2+k+1/3\)</span> for a transverse state <a class="footnote-reference brackets" href="#id5" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. The rate scale is <span class="math notranslate nohighlight">\(D(\phi/L)^2\)</span>, where <span class="math notranslate nohighlight">\(\phi\)</span> is the crusher phase across voxel length <span class="math notranslate nohighlight">\(L\)</span>. The input <span class="math notranslate nohighlight">\(D\)</span> in µm²/ms is converted to m²/s by multiplying by <span class="math notranslate nohighlight">\(10^{-9}\)</span>. The longitudinal order-zero state is unaffected by this diffusion term, while the transverse zero-order term has a weight of <span class="math notranslate nohighlight">\(1/3\)</span>. A zero reference moment disables diffusion attenuation; this is not a general diffusion weighting calculation from arbitrary waveforms.</p>
 <figure class="align-default" id="id9">
 <a class="reference internal image-reference" href="../../_images/diffusion.png"><img alt="The b-factor weight per configuration order, and the diffusion attenuation of an echo train." src="../../_images/diffusion.png" style="width: 100%;" />
 </a>
@@ -741,15 +644,8 @@ relative to the same train without diffusion.</span><a class="headerlink" href="
 </section>
 <section id="flow-and-washout">
 <h2>Flow and washout<a class="headerlink" href="#flow-and-washout" title="Link to this heading">#</a></h2>
-<p>A velocity <span class="math notranslate nohighlight">\(v\)</span> (<code class="docutils literal notranslate"><span class="pre">velocity_m_per_s</span></code>) drives two terms through different
-geometry. Flow dephasing turns a longitudinal state at order <span class="math notranslate nohighlight">\(k\)</span> through
-<span class="math notranslate nohighlight">\(-k\,(\phi/L)\,v\,\Delta t\)</span> over an interval, and a transverse one through
-<span class="math notranslate nohighlight">\(-(k + 1/2)\,(\phi/L)\,v\,\Delta t\)</span>, half an order further along the
-gradient; it needs the crusher dephasing, and leaves <span class="math notranslate nohighlight">\(\tilde Z(0)\)</span> alone. Washout replaces the voxel’s spins at the
-rate <span class="math notranslate nohighlight">\(|v| / L\)</span> whether or not a gradient plays, with spins that are relaxed
-and unexcited, which is an affine map of the shape longitudinal recovery has,
-and enters as a scaling of the relaxation factors. A voxel that turns over
-within one interval is clamped. Without <code class="docutils literal notranslate"><span class="pre">voxel_size_m</span></code> neither term acts.</p>
+<p>A velocity <span class="math notranslate nohighlight">\(v\)</span> (<code class="docutils literal notranslate"><span class="pre">velocity_m_per_s</span></code>) produces two effects. In the regular-gradient model, flow adds the phase <span class="math notranslate nohighlight">\(-k(\phi/L)v\Delta t\)</span> to a longitudinal state and <span class="math notranslate nohighlight">\(-(k+1/2)(\phi/L)v\Delta t\)</span> to a transverse state over interval <span class="math notranslate nohighlight">\(\Delta t\)</span>. The flow phase requires a nonzero reference moment and known voxel length.</p>
+<p>Washout is modelled separately as replacement by relaxed equilibrium spins at a rate <span class="math notranslate nohighlight">\(|v|/L\)</span>, independent of the gradient. This scales the surviving magnetization and adds a recovery term; replacement is clamped when the entire voxel would turn over in one interval. A voxel length is required for either term.</p>
 </section>
 <section id="references">
 <h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>

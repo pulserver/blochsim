@@ -5,8 +5,8 @@
 Applications: synthetic data
 ----------------------------
 
-Build training data for a learned reconstruction: what a scanner would measure
-from a fingerprinting exam, and the maps it came from.
+Construct a reference MR fingerprinting image series and undersampled
+encoding, with known tissue composition and assumed relaxation parameters.
 
 
 .. raw:: html
@@ -22,7 +22,7 @@ from a fingerprinting exam, and the maps it came from.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="In this Application you build a training pair for MR fingerprinting: the undersampled image series a scanner would produce, the fully sampled series it approximates, and the T1, T2 and M0 maps they come from.">
+    <div class="sphx-glr-thumbcontainer" tooltip="In this Application you build a training pair for MR fingerprinting: the undersampled image series from an idealized encoding model, a reference image series, and tissue fraction and parameter maps.">
 
 .. only:: html
 

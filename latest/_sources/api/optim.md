@@ -4,12 +4,10 @@
 .. currentmodule:: blochsim.optim
 ```
 
-Minimization of a user-written cost over bounded sequence parameters; see
+Optimize a differentiable objective with respect to sequence parameters; see
 {doc}`../explanations/sequence-design`.
 
-{class}`SequenceDesign` holds the cost and the parameters and runs the loop.
-{class}`Bounded` keeps a parameter inside given limits. {func}`crlb` returns the
-Cramer-Rao lower bound on parameter variance from a signal Jacobian.
+{class}`SequenceDesign` specifies the objective and variables. {class}`Bounded` parameterizes a variable within an interval. {func}`crlb` computes the Cramér–Rao variance bounds from a signal Jacobian and noise model.
 
 | Object | Description |
 | --- | --- |

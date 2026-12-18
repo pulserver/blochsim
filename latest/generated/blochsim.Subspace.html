@@ -508,12 +508,12 @@
 <dt class="sig sig-object py" id="blochsim.Subspace">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.</span></span><span class="sig-name descname"><span class="pre">Subspace</span></span><a class="reference internal" href="../_modules/blochsim/_subspace.html#Subspace"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.Subspace" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Orthonormal temporal basis of a set of signals, for subspace reconstruction.</p>
-<p>The basis holds the leading left singular vectors of a dictionary of
-simulated signals (for example an MR fingerprinting dictionary), so that a
-series of <code class="docutils literal notranslate"><span class="pre">contrasts</span></code> images is described by <code class="docutils literal notranslate"><span class="pre">rank</span></code> coefficient images.
-<a class="reference internal" href="#blochsim.Subspace.fit" title="blochsim.Subspace.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fit()</span></code></a> builds one from signals; <a class="reference internal" href="#blochsim.Subspace.project" title="blochsim.Subspace.project"><code class="xref py py-meth docutils literal notranslate"><span class="pre">project()</span></code></a> and <a class="reference internal" href="#blochsim.Subspace.expand" title="blochsim.Subspace.expand"><code class="xref py py-meth docutils literal notranslate"><span class="pre">expand()</span></code></a>
-move between the contrast and coefficient domains. Instances are immutable.</p>
+<p>Orthonormal temporal basis for subspace reconstruction.</p>
+<p>Compute the leading left singular vectors of a simulated signal dictionary
+with <a class="reference internal" href="#blochsim.Subspace.fit" title="blochsim.Subspace.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fit()</span></code></a>. Each signal then has a representation in a smaller set
+of coefficient images instead of one image per contrast. <a class="reference internal" href="#blochsim.Subspace.project" title="blochsim.Subspace.project"><code class="xref py py-meth docutils literal notranslate"><span class="pre">project()</span></code></a>
+maps contrasts to coefficients and <a class="reference internal" href="#blochsim.Subspace.expand" title="blochsim.Subspace.expand"><code class="xref py py-meth docutils literal notranslate"><span class="pre">expand()</span></code></a> reconstructs the signal
+from those coefficients. Instances are immutable.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -546,7 +546,7 @@ labels. Set by <code class="docutils literal notranslate"><span class="pre">bloc
 <td><p>Expand coefficients to contrasts, giving <code class="docutils literal notranslate"><span class="pre">coefficients</span> <span class="pre">&#64;</span> <span class="pre">basis.mT</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#blochsim.Subspace.fit" title="blochsim.Subspace.fit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit</span></code></a></p></td>
-<td><p>Fit the leading <code class="docutils literal notranslate"><span class="pre">rank</span></code> singular directions of <code class="docutils literal notranslate"><span class="pre">signals</span></code>.</p></td>
+<td><p>Fit the principal temporal subspace using singular value decomposition.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.Subspace.project" title="blochsim.Subspace.project"><code class="xref py py-obj docutils literal notranslate"><span class="pre">project</span></code></a></p></td>
 <td><p>Project <code class="docutils literal notranslate"><span class="pre">signals</span></code> onto the basis, giving <code class="docutils literal notranslate"><span class="pre">signals</span> <span class="pre">&#64;</span> <span class="pre">basis.conj()</span></code>.</p></td>
@@ -557,7 +557,7 @@ labels. Set by <code class="docutils literal notranslate"><span class="pre">bloc
 <dl class="py property">
 <dt class="sig sig-object py" id="blochsim.Subspace.rank">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">rank</span></span><a class="headerlink" href="#blochsim.Subspace.rank" title="Link to this definition">#</a></dt>
-<dd><p>Number of basis directions kept.</p>
+<dd><p>Number of retained basis vectors.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -569,25 +569,21 @@ labels. Set by <code class="docutils literal notranslate"><span class="pre">bloc
 <dl class="py property">
 <dt class="sig sig-object py" id="blochsim.Subspace.retained_energy">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">retained_energy</span></span><a class="headerlink" href="#blochsim.Subspace.retained_energy" title="Link to this definition">#</a></dt>
-<dd><p>Fraction of the fitted signals’ energy the basis keeps.</p>
-<p>One minus this is the relative squared error of projecting the fitted
-signals onto the basis and back.</p>
+<dd><p>Fraction of total squared signal norm captured by the retained basis.</p>
+<p>One minus this fraction is the relative squared projection error of the
+training signals.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="blochsim.Subspace.basis_transposed">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">basis_transposed</span></span><a class="headerlink" href="#blochsim.Subspace.basis_transposed" title="Link to this definition">#</a></dt>
-<dd><p>mri-nufft’s <code class="docutils literal notranslate"><span class="pre">MRISubspace</span></code> layout.</p>
-<p><code class="docutils literal notranslate"><span class="pre">MRISubspace</span></code> expands <code class="docutils literal notranslate"><span class="pre">image_t</span> <span class="pre">=</span> <span class="pre">sum_k</span> <span class="pre">conj(modes[k,</span> <span class="pre">t])</span> <span class="pre">c_k</span></code> and
-projects <code class="docutils literal notranslate"><span class="pre">c_k</span> <span class="pre">=</span> <span class="pre">sum_t</span> <span class="pre">modes[k,</span> <span class="pre">t]</span> <span class="pre">image_t</span></code>, which are <a class="reference internal" href="#blochsim.Subspace.expand" title="blochsim.Subspace.expand"><code class="xref py py-meth docutils literal notranslate"><span class="pre">expand()</span></code></a>
-and <a class="reference internal" href="#blochsim.Subspace.project" title="blochsim.Subspace.project"><code class="xref py py-meth docutils literal notranslate"><span class="pre">project()</span></code></a>. BART’s <code class="docutils literal notranslate"><span class="pre">pics</span> <span class="pre">-B</span></code> and bartorch’s <code class="docutils literal notranslate"><span class="pre">basis=</span></code>
-contract without the conjugate, <code class="docutils literal notranslate"><span class="pre">image_t</span> <span class="pre">=</span> <span class="pre">sum_k</span> <span class="pre">B[k,</span> <span class="pre">t]</span> <span class="pre">c_k</span></code>, so
-they take <code class="docutils literal notranslate"><span class="pre">basis.mT</span></code>; for a real basis the two are the same.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The basis conjugate-transposed, <code class="docutils literal notranslate"><span class="pre">(rank,</span> <span class="pre">contrasts)</span></code></p>
-</dd>
-</dl>
+<dd><p>Hermitian transpose of the basis, shape <code class="docutils literal notranslate"><span class="pre">(rank,</span> <span class="pre">contrasts)</span></code>.</p>
+<p>This is the convention used by MRI-NUFFT’s <code class="docutils literal notranslate"><span class="pre">MRISubspace</span></code>. Its expansion
+uses <code class="docutils literal notranslate"><span class="pre">image_t</span> <span class="pre">=</span> <span class="pre">sum_k</span> <span class="pre">conj(modes[k,</span> <span class="pre">t])</span> <span class="pre">c_k</span></code>, and its projection uses
+<code class="docutils literal notranslate"><span class="pre">c_k</span> <span class="pre">=</span> <span class="pre">sum_t</span> <span class="pre">modes[k,</span> <span class="pre">t]</span> <span class="pre">image_t</span></code>, consistent with <a class="reference internal" href="#blochsim.Subspace.expand" title="blochsim.Subspace.expand"><code class="xref py py-meth docutils literal notranslate"><span class="pre">expand()</span></code></a> and
+<a class="reference internal" href="#blochsim.Subspace.project" title="blochsim.Subspace.project"><code class="xref py py-meth docutils literal notranslate"><span class="pre">project()</span></code></a>. BART’s <code class="docutils literal notranslate"><span class="pre">pics</span> <span class="pre">-B</span></code> and bartorch’s <code class="docutils literal notranslate"><span class="pre">basis=</span></code> contract
+without conjugation, <code class="docutils literal notranslate"><span class="pre">image_t</span> <span class="pre">=</span> <span class="pre">sum_k</span> <span class="pre">B[k,</span> <span class="pre">t]</span> <span class="pre">c_k</span></code>; pass <code class="docutils literal notranslate"><span class="pre">basis.mT</span></code>
+to them instead. The two conventions agree for real bases.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -632,9 +628,9 @@ span of the basis.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="blochsim.Subspace.fit">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">fit</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_subspace.html#Subspace.fit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.Subspace.fit" title="Link to this definition">#</a></dt>
-<dd><p>Fit the leading <code class="docutils literal notranslate"><span class="pre">rank</span></code> singular directions of <code class="docutils literal notranslate"><span class="pre">signals</span></code>.</p>
-<p>The basis is the first <code class="docutils literal notranslate"><span class="pre">rank</span></code> left singular vectors of the matrix
-whose columns are the signals; no mean is removed.</p>
+<dd><p>Fit the principal temporal subspace using singular value decomposition.</p>
+<p>The basis comprises the first <code class="docutils literal notranslate"><span class="pre">rank</span></code> left singular vectors of the matrix
+whose columns contain the individual signals. The data are not centred.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

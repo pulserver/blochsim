@@ -501,12 +501,12 @@
 <dt class="sig sig-object py" id="blochsim.sequence.EpgEngine">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">EpgEngine</span></span><a class="reference internal" href="../_modules/blochsim/sequence/_simulation.html#EpgEngine"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.EpgEngine" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Run a <a class="reference internal" href="blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceDescription</span></code></a> on the fused EPG kernels.</p>
-<p>For a description held directly: one from
-<a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator.describe" title="blochsim.Simulator.describe"><code class="xref py py-meth docutils literal notranslate"><span class="pre">describe()</span></code></a>, one composed from operators, or one
-read from a scanner. <a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a> wraps this engine and
-adds fixed tissue and protocol, <a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator.jacobian" title="blochsim.Simulator.jacobian"><code class="xref py py-meth docutils literal notranslate"><span class="pre">jacobian()</span></code></a> and
-device placement.</p>
+<p>Simulate a <a class="reference internal" href="blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceDescription</span></code></a> with the fused EPG kernels.</p>
+<p>This is the low-level interface for an existing event stream, whether
+constructed from operators or imported from a scanner sequence.
+<a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a> provides the higher-level signal model interface,
+including protocol and tissue parameter binding, automatic differentiation
+with respect to tissue parameters, and execution policy.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">EpgEngine</span><span class="p">,</span> <span class="n">TissueProperties</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSESimulator</span>
@@ -520,10 +520,10 @@ device placement.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.sequence.EpgEngine.shifts_per_repetition" title="blochsim.sequence.EpgEngine.shifts_per_repetition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shifts_per_repetition</span></code></a></p></td>
-<td><p>Return how many configuration orders one repetition winds on.</p></td>
+<td><p>Count the EPG configuration-order shifts in one repetition.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#blochsim.sequence.EpgEngine.simulate" title="blochsim.sequence.EpgEngine.simulate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulate</span></code></a></p></td>
-<td><p>Play a description on a tissue and record its ADC samples.</p></td>
+<td><p>Simulate the event stream and return the selected ADC samples.</p></td>
 </tr>
 </tbody>
 </table>
@@ -531,8 +531,9 @@ device placement.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="blochsim.sequence.EpgEngine.shifts_per_repetition">
 <span class="sig-name descname"><span class="pre">shifts_per_repetition</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_simulation.html#EpgEngine.shifts_per_repetition"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.EpgEngine.shifts_per_repetition" title="Link to this definition">#</a></dt>
-<dd><p>Return how many configuration orders one repetition winds on.</p>
-<p>Counted from the actions the events carry.</p>
+<dd><p>Count the EPG configuration-order shifts in one repetition.</p>
+<p>The count is determined by the dephasing actions associated with the
+sequence events.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>description</strong> (<a class="reference internal" href="blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><em>SequenceDescription</em></a>) – The sequence.</p>
@@ -557,17 +558,17 @@ device placement.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="blochsim.sequence.EpgEngine.simulate">
 <span class="sig-name descname"><span class="pre">simulate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_simulation.html#EpgEngine.simulate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.EpgEngine.simulate" title="Link to this definition">#</a></dt>
-<dd><p>Play a description on a tissue and record its ADC samples.</p>
+<dd><p>Simulate the event stream and return the selected ADC samples.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>description</strong> (<a class="reference internal" href="blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><em>SequenceDescription</em></a>) – The event stream of one repetition.</p></li>
 <li><p><strong>tissue</strong> (<a class="reference internal" href="blochsim.sequence.TissueProperties.html#blochsim.sequence.TissueProperties" title="blochsim.sequence.TissueProperties"><em>TissueProperties</em></a>) – Tissue and transmit-field properties, broadcast over voxels.</p></li>
-<li><p><strong>repetitions</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>&quot;auto&quot;</em><em>, </em><em>default=1</em>) – Playings of the description, the last recorded; <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> extrapolates the
-steady state.</p></li>
+<li><p><strong>repetitions</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>&quot;auto&quot;</em><em>, </em><em>default=1</em>) – Number of repetitions to simulate, recording the final one;
+<code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> estimates the steady state.</p></li>
 <li><p><strong>record</strong> (<em>{&quot;all&quot;</em><em>, </em><em>&quot;acquired&quot;</em><em>, </em><em>&quot;echo&quot;}</em><em>, </em><em>default=&quot;all&quot;</em>) – Which ADC events are recorded.</p></li>
-<li><p><strong>nstates</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Configuration orders carried. <code class="docutils literal notranslate"><span class="pre">None</span></code> sizes them from the
-dephasing the description plays.</p></li>
+<li><p><strong>nstates</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Number of EPG configuration orders retained. <code class="docutils literal notranslate"><span class="pre">None</span></code> selects the
+count based on the dephasing actions in the description.</p></li>
 <li><p><strong>across_slice</strong> (<a class="reference internal" href="blochsim.sequence.ExactSliceProfile.html#blochsim.sequence.ExactSliceProfile" title="blochsim.sequence.ExactSliceProfile"><em>ExactSliceProfile</em></a><em>, </em><em>default=None</em>) – Positions across the slice at which shaped pulses are integrated.
 <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the slice centre.</p></li>
 <li><p><strong>rf_raster_time_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Raster the RF sample times count in, in seconds. <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the

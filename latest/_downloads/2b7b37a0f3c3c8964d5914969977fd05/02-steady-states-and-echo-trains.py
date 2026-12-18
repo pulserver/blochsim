@@ -63,8 +63,9 @@ approach = train.simulate(T1=1000.0, T2=80.0)
 print(f"steady state {steady.abs():.4f}, last shot {approach[-1].abs():.4f}")
 
 # %%
-# The first shots are brighter: the train starts from :math:`M_0` and settles
-# over a few T1.
+# Starting from equilibrium, the initial shots are brighter than the steady
+# state in this example. The settling rate depends on T1, TR and the flip
+# angle.
 #
 # Balanced steady state
 # ---------------------
@@ -88,9 +89,11 @@ print(f"largest difference: {error:.1e}")
 # Frequency modulation
 # --------------------
 #
-# fmSSFP sweeps the RF phase through one period of the profile over the
-# train, so every voxel passes once through all of it. The mean over a sweep
-# no longer depends on the off-resonance:
+# Frequency-modulated SSFP varies the RF phase increment over the train, moving
+# the frequency response across an off-resonance period. If the modulation is
+# sufficiently slow and the transient response small, averaging the magnitude
+# over a full sweep can reduce banding. A finite sweep need not be perfectly
+# independent of off-resonance.
 from blochsim.simulators import fmSSFPSimulator
 
 swept = fmSSFPSimulator(flip=30.0, TR=5.0, nshots=400)
@@ -118,9 +121,10 @@ plt.show()
 # Hybrid state
 # ------------
 #
-# Hybrid-state free precession varies the flip angle smoothly along a balanced
-# train, so the magnetization moves between steady states instead of sitting
-# in one, and the train encodes T1 and T2 together.
+# Hybrid-state free precession varies the flip angle gradually along a balanced
+# train so that the magnetization direction approximately follows the
+# instantaneous steady-state direction while its magnitude evolves
+# transiently. This hybrid response encodes both T1 and T2.
 # :class:`~blochsim.simulators.HSFPSimulator` is its closed form for a train
 # that repeats:
 from blochsim.simulators import HSFPSimulator
@@ -143,11 +147,13 @@ plt.show()
 # Hyperecho
 # ---------
 #
-# Refocusing pulses below 180 degrees split the magnetization over many
-# pathways (lesson 1). A hyperecho train mirrors its pulses about a central
-# 180-degree pulse, with negated angles and phases, so every pathway is
-# brought back at the last echo. Without relaxation that echo is the full
-# magnetization, where a plain train at 60 degrees has lost half of it:
+# Refocusing below 180 degrees transfers magnetization among several
+# coherence pathways (lesson 1). A hyperecho train arranges mirrored RF
+# rotations around a central 180-degree pulse to refocus these pathways
+# coherently at its final echo. Without relaxation, the hyperecho in this
+# example restores the full excitation amplitude; the plain 60-degree train
+# retains a much smaller observable echo, with magnetization remaining in
+# other orders.
 from blochsim.simulators import FSESimulator, HyperechoSimulator
 
 hyper = HyperechoSimulator(flip=torch.full((5,), 60.0), ESP=10.0, repetitions=1)
@@ -161,10 +167,11 @@ print(
 # Stimulated echo
 # ---------------
 #
-# Three pulses at 0, TE/2 and TE/2 + TM give a spin echo at TE and a
-# stimulated echo at TE + TM. With 90-degree pulses each holds half the
-# magnetization; the stimulated echo was stored along z for TM, so it decays
-# with T1 then rather than T2:
+# With the timings and gradient shifts in the following example, three
+# 90-degree pulses at 0, TE/2 and TE/2 + TM yield a spin echo at TE and a
+# stimulated echo at TE + TM. Both have half the initial transverse amplitude
+# before relaxation. The stimulated-echo pathway stores magnetization along
+# the longitudinal axis during TM, where it is attenuated by T1 rather than T2.
 import math
 
 from blochsim.simulators import StimulatedEchoSimulator
@@ -178,8 +185,6 @@ print(f"{stimulated.abs():.4f} {0.5 * math.exp(-20.0 / 80.0 - 100.0 / 1000.0):.4
 # %%
 # Specification
 # -------------
-#
-# What this example did, stated the way you would ask an agent for it:
 #
 # .. code-block:: text
 #

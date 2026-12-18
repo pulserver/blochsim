@@ -497,15 +497,14 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.trains.busse_centre_echo">
 <span class="sig-prename descclassname"><span class="pre">blochsim.trains.</span></span><span class="sig-name descname"><span class="pre">busse_centre_echo</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/trains/_busse.html#busse_centre_echo"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.trains.busse_centre_echo" title="Link to this definition">#</a></dt>
-<dd><p>The centre echo whose contrast-equivalent echo time is nearest <code class="docutils literal notranslate"><span class="pre">TE</span></code>.</p>
-<p>A Busse train is designed around its centre echo, so moving the centre
-changes the train and with it the contrast the centre is acquired at.
-Every centre the trains allow is tried at once: the train is designed for
-it, and <a class="reference internal" href="blochsim.trains.effective_te.html#blochsim.trains.effective_te" title="blochsim.trains.effective_te"><code class="xref py py-func docutils literal notranslate"><span class="pre">effective_te()</span></code></a> of its centre echo is compared with <code class="docutils literal notranslate"><span class="pre">TE</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">length</span></code> and the three angles broadcast to several trains that share
-the centre echo – the trains of a shot-dependent schedule. A centre is
-kept only when every one of them can be designed for it, and the echo
-time is that of the first.</p>
+<dd><p>Choose the centre-echo index nearest a requested contrast-equivalent TE.</p>
+<p>For each eligible centre-echo index, design the corresponding Busse train
+and evaluate that echo’s effective TE using <a class="reference internal" href="blochsim.trains.effective_te.html#blochsim.trains.effective_te" title="blochsim.trains.effective_te"><code class="xref py py-func docutils literal notranslate"><span class="pre">effective_te()</span></code></a>. Return
+the candidate closest to the requested TE.</p>
+<p>The train lengths and flip-angle parameters can broadcast to a batch of
+shot-dependent schedules sharing a single centre-echo index. A candidate
+must admit a valid design for every train, and the effective TE is
+evaluated for the first train.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -548,7 +547,7 @@ centres equally near, the earlier.</p></li>
 
 <section id="examples-using-blochsim-trains-busse-centre-echo">
 <span id="sphx-glr-backref-blochsim-trains-busse-centre-echo"></span><h2>Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.trains.busse_centre_echo</span></code><a class="headerlink" href="#examples-using-blochsim-trains-busse-centre-echo" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="You design the refocusing flip angles of long fast spin echo trains by prescribing the echo amplitudes and inverting the extended phase graph, the way 3D FSE sequences (CUBE, SPACE, VISTA) are designed. You then design a Busse train, read its contrast-equivalent echo time, and choose the centre echo that gives a requested T2 weighting."><img alt="" src="../_images/sphx_glr_04-prescribed-trains_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="This example designs variable refocusing flip angles for long fast spin-echo trains by prescribing the echo amplitudes and inverting the extended phase graph. Unlike gradient descent in 01-echo-train-design, it solves the scalar refocusing-angle problem one echo at a time. It then illustrates a Busse-type train and selects the central echo for a target contrast-equivalent echo time."><img alt="" src="../_images/sphx_glr_04-prescribed-trains_thumb.png" />
 <p><a class="reference internal" href="autoexamples/03-sequence-optimization/04-prescribed-trains.html"><span class="doc">Refocusing trains by prescription</span></a></p>
   <div class="sphx-glr-thumbnail-title">Refocusing trains by prescription</div>
 </div></div></section>

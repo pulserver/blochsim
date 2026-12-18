@@ -61,11 +61,11 @@ where the minimal simulator becomes one in the shipped form.
 Operators
 ---------
 
-An operator (:class:`~blochsim.sequence.SequenceModule`) is a piece of a
-sequence: the events it plays and the time it holds the timeline. Operators
-take SI units, seconds and radians; simulators take milliseconds and degrees
-and convert. The RF operators are instantaneous rotations unless given an RF
-definition (lesson 5):
+A sequence operator (:class:`~blochsim.sequence.SequenceModule`) contains
+events and a duration. The low-level operators use seconds and radians;
+simulator layouts convert the public timings and angles from milliseconds
+and degrees. RF operators describe instantaneous rotations unless supplied
+with a sampled RF definition (lesson 5):
 
 - :func:`~blochsim.sequence.Excitation` and
   :func:`~blochsim.sequence.Refocusing`: a pulse of a flip angle about a
@@ -169,16 +169,17 @@ sample, ideal spoiling and the rest of the repetition:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 115-135
+.. GENERATED FROM PYTHON SOURCE LINES 115-136
 
 Readouts and presets
 --------------------
 
-What follows a sample decides the sequence family, so blochsim ships one
-readout per family:
+These readout operators encode the sequence's dephasing assumptions. In
+particular, the position of the sample relative to the gradient shift
+distinguishes the two unbalanced steady-state signals:
 
 ======================================  ======================================
-Readout                                 After the sample
+Readout                                 Dephasing and sample ordering
 ======================================  ======================================
 :func:`~blochsim.sequence.SPGRSample`   ideal spoiling (spoiled gradient echo)
 :func:`~blochsim.sequence.FISPSample`   one unbalanced gradient (FID of an SSFP train)
@@ -192,7 +193,7 @@ A preset assigns one operator to each kind of event: ``excitation``,
 four shipped presets differ in the readout, and the balanced one also leaves
 refocusing pulses uncrushed:
 
-.. GENERATED FROM PYTHON SOURCE LINES 135-150
+.. GENERATED FROM PYTHON SOURCE LINES 136-151
 
 .. code-block:: Python
 
@@ -227,11 +228,12 @@ refocusing pulses uncrushed:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 151-161
+.. GENERATED FROM PYTHON SOURCE LINES 152-163
 
-A simulator plays its events through a preset, which is how the same RF and
-ADC events of a Pulseq file become a spoiled, an SSFP or a spin echo
-sequence (lesson 6).
+A preset specifies how the simulator handles imported RF and ADC events,
+including dephasing that is not represented by explicit gradient moments.
+Select the preset appropriate to the acquired sequence (lesson 6); choosing
+different handlers generally changes the predicted signal.
 
 Simulation
 ----------
@@ -240,7 +242,7 @@ To simulate operators, a :class:`~blochsim.Simulator` subclass returns them
 from ``layout``. Its keyword arguments are the sequence parameters, here TE
 in milliseconds:
 
-.. GENERATED FROM PYTHON SOURCE LINES 161-191
+.. GENERATED FROM PYTHON SOURCE LINES 163-193
 
 .. code-block:: Python
 
@@ -283,7 +285,7 @@ in milliseconds:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 192-197
+.. GENERATED FROM PYTHON SOURCE LINES 194-199
 
 Each echo is exp(-TE/T2), the spin echo's closed form. At B1 = 0.7 the
 pulses fall short, 63 and 126 degrees, and the echo is
@@ -291,7 +293,7 @@ sin(63°) sin²(63°) exp(-TE/T2): the excitation leaves part of the
 magnetization along z, and the refocusing pulse brings back only part of the
 rest.
 
-.. GENERATED FROM PYTHON SOURCE LINES 197-201
+.. GENERATED FROM PYTHON SOURCE LINES 199-203
 
 .. code-block:: Python
 
@@ -312,19 +314,19 @@ rest.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 202-221
+.. GENERATED FROM PYTHON SOURCE LINES 204-223
 
-This class plays its operators directly, so a Pulseq file cannot be read
-through it, and it declares nothing about its tissue or how many times the
-sequence repeats. Lesson 3 writes the same kind of class in the form every
-shipped simulator takes. The :doc:`signal model </explanations/signal-model>`
-and :doc:`EPG </explanations/epg>` explanations give the theory; the
-:doc:`sequence API </api/sequence>` lists every operator.
+This class specifies the spin echo explicitly in its layout and uses the
+default simulation settings. It evaluates a single train from equilibrium;
+it does not define a repeated acquisition or a custom preset for interpreting
+imported events. Lesson 3 develops a reusable simulator with explicit tissue
+parameters, handlers and repetition time. The
+:doc:`signal model </explanations/signal-model>` and
+:doc:`EPG </explanations/epg>` explanations describe the underlying physics;
+see the :doc:`sequence API </api/sequence>` for all operators.
 
 Specification
 -------------
-
-What this lesson built, stated the way you would ask an agent for it:
 
 .. code-block:: text
 
@@ -337,7 +339,7 @@ What this lesson built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.084 seconds)
+   **Total running time of the script:** (0 minutes 0.075 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_02-sequence-operators.py:

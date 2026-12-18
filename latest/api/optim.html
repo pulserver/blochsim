@@ -485,11 +485,9 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="sequence-design">
 <h1>Sequence design<a class="headerlink" href="#sequence-design" title="Link to this heading">#</a></h1>
-<p>Minimization of a user-written cost over bounded sequence parameters; see
+<p>Optimize a differentiable objective with respect to sequence parameters; see
 <a class="reference internal" href="../explanations/sequence-design.html"><span class="doc">Sequence design</span></a>.</p>
-<p><a class="reference internal" href="../generated/blochsim.optim.SequenceDesign.html#blochsim.optim.SequenceDesign" title="blochsim.optim.SequenceDesign"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceDesign</span></code></a> holds the cost and the parameters and runs the loop.
-<a class="reference internal" href="../generated/blochsim.optim.Bounded.html#blochsim.optim.Bounded" title="blochsim.optim.Bounded"><code class="xref py py-class docutils literal notranslate"><span class="pre">Bounded</span></code></a> keeps a parameter inside given limits. <a class="reference internal" href="../generated/blochsim.optim.crlb.html#blochsim.optim.crlb" title="blochsim.optim.crlb"><code class="xref py py-func docutils literal notranslate"><span class="pre">crlb()</span></code></a> returns the
-Cramer-Rao lower bound on parameter variance from a signal Jacobian.</p>
+<p><a class="reference internal" href="../generated/blochsim.optim.SequenceDesign.html#blochsim.optim.SequenceDesign" title="blochsim.optim.SequenceDesign"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceDesign</span></code></a> specifies the objective and variables. <a class="reference internal" href="../generated/blochsim.optim.Bounded.html#blochsim.optim.Bounded" title="blochsim.optim.Bounded"><code class="xref py py-class docutils literal notranslate"><span class="pre">Bounded</span></code></a> parameterizes a variable within an interval. <a class="reference internal" href="../generated/blochsim.optim.crlb.html#blochsim.optim.crlb" title="blochsim.optim.crlb"><code class="xref py py-func docutils literal notranslate"><span class="pre">crlb()</span></code></a> computes the Cramér–Rao variance bounds from a signal Jacobian and noise model.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Object</p></th>

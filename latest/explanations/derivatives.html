@@ -492,7 +492,6 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#precision-and-the-fisher-information">Precision and the Fisher information</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
 </ul>
             </nav>
         </div>
@@ -509,16 +508,12 @@
 <div class="tldr admonition">
 <p class="admonition-title">TL;DR</p>
 <ul class="simple">
-<li><p>Tissue derivatives (forward mode) serve fitting and Cramér-Rao bounds.</p></li>
-<li><p>Sequence derivatives (reverse mode) serve protocol design.</p></li>
-<li><p>Both come from the kernels that compute the signal, never from finite differences.</p></li>
+<li><p>Forward-mode differentiation computes the signal Jacobian with respect to tissue properties for fitting or precision analysis.</p></li>
+<li><p>Reverse-mode differentiation computes gradients of a scalar objective with respect to sequence parameters.</p></li>
+<li><p>Supported event-based kernels propagate derivatives analytically; no finite-difference step size is required.</p></li>
 </ul>
 </div>
-<p>The fast spin echo of the previous pages returns echoes for a given <span class="math notranslate nohighlight">\(T_2\)</span> and
-given refocusing angles. The derivative of the signal with respect to tissue properties serves to fit,
-map or bound them; the derivative with respect to the sequence serves to
-design it. Both are computed by the same fused kernels that compute the
-signal.</p>
+<p>The same signal model is used for simulation, parameter estimation and protocol optimization. These latter tasks require derivatives with respect to different sets of variables.</p>
 <section id="jacobians-of-a-signal-model">
 <h2>Jacobians of a signal model<a class="headerlink" href="#jacobians-of-a-signal-model" title="Link to this heading">#</a></h2>
 <p>A signal <span class="math notranslate nohighlight">\(s(\theta, p)\)</span> depends on tissue properties <span class="math notranslate nohighlight">\(\theta\)</span> and sequence
@@ -526,21 +521,8 @@ parameters <span class="math notranslate nohighlight">\(p\)</span>. Its derivati
 $<span class="math notranslate nohighlight">\(
 J_{ij} = \frac{\partial s_i}{\partial \theta_j},
 \)</span>$</p>
-<p>where <span class="math notranslate nohighlight">\(s_i\)</span> is the <span class="math notranslate nohighlight">\(i\)</span>-th sample of the signal, in units of <span class="math notranslate nohighlight">\(M_0\)</span>, and <span class="math notranslate nohighlight">\(\theta_j\)</span> the
-<span class="math notranslate nohighlight">\(j\)</span>-th tissue property, in its own unit (ms for <span class="math notranslate nohighlight">\(T_1\)</span> and <span class="math notranslate nohighlight">\(T_2\)</span>, Hz for <span class="math notranslate nohighlight">\(B_0\)</span>).
-Each entry is how much a sample moves when a property changes. A fit follows it downhill to find the properties that
-explain a measurement, and the Cramér-Rao bound is built from it (<a class="reference internal" href="../generated/blochsim.optim.crlb.html#blochsim.optim.crlb" title="blochsim.optim.crlb"><code class="xref py py-func docutils literal notranslate"><span class="pre">crlb()</span></code></a>).
-The derivative with respect to <span class="math notranslate nohighlight">\(p\)</span> tells a design how to change the flip angles
-or timings to lower a cost.</p>
-<p>The two derivatives are computed differently because their shapes differ.
-There are few tissue properties and many samples, so each property is
-differentiated in its own pass, and the passes run side by side over all
-voxels: <em>forward mode</em>. There are many sequence parameters and one cost, so
-a single backward pass that yields the derivative with respect to every
-parameter at once is cheaper: <em>reverse mode</em>, the same algorithm as
-backpropagation in a neural network. Finite differences are not used. They
-need one extra simulation per parameter, and their accuracy depends on a step
-that has to be chosen.</p>
+<p>where <span class="math notranslate nohighlight">\(s_i\)</span> is the <span class="math notranslate nohighlight">\(i\)</span>-th signal sample and <span class="math notranslate nohighlight">\(\theta_j\)</span> a tissue property (for example <span class="math notranslate nohighlight">\(T_2\)</span> in ms). The Jacobian describes the local signal sensitivity to the parameters and enters the normal equations of a nonlinear least-squares fit, as well as the Fisher information matrix.</p>
+<p>There are typically many readouts and relatively few tissue parameters. Forward mode efficiently evaluates a Jacobian column per direction. Conversely, an optimization may involve hundreds of protocol parameters and a scalar objective. Reverse mode efficiently computes all of the corresponding objective derivatives in one backward pass. In both cases the derivatives follow the operations of the simulator rather than approximating perturbations of its inputs by finite differences.</p>
 </section>
 <section id="forward-and-reverse-mode">
 <h2>Forward and reverse mode<a class="headerlink" href="#forward-and-reverse-mode" title="Link to this heading">#</a></h2>
@@ -548,8 +530,7 @@ that has to be chosen.</p>
 <a class="reference internal image-reference" href="../_images/derivative_cost.png"><img alt="Cost in simulations against the number of derivatives, rising for forward mode and flat for reverse mode." src="../_images/derivative_cost.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Forward mode costs one pass per direction; reverse mode costs a fixed number
-of simulations whatever the number of sequence parameters. Measured on the
+<p><span class="caption-text">Forward-mode cost increases with the number of differentiation directions. Reverse mode evaluates the derivatives of a scalar objective together; its cost also depends on the event count and parameterization. Measured on the
 machine that built this page; the ratios depend on the schedule and the
 hardware.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
 </figcaption>
@@ -565,11 +546,7 @@ derivative one, <span class="math notranslate nohighlight">\(T_2 + \varepsilon\)
 s = e^{-\mathrm{TE}/T_2}\left(1 + \varepsilon\,\frac{\mathrm{TE}}{T_2^2}\right),\]</div>
 <p>and the coefficient of <span class="math notranslate nohighlight">\(\varepsilon\)</span> is <span class="math notranslate nohighlight">\(\partial s / \partial T_2 = (\mathrm{TE}/T_2^2)\, e^{-\mathrm{TE}/T_2}\)</span>. For
 the eighth echo at ESP = 10 ms, <span class="math notranslate nohighlight">\(\mathrm{TE} = T_2 = 80\)</span> ms, this is <span class="math notranslate nohighlight">\(e^{-1}/80 = 0.0046\)</span> per ms.</p>
-<p>Reverse mode computes the same number for a cost. With <span class="math notranslate nohighlight">\(L = (s - s_0)^2\)</span>, where <span class="math notranslate nohighlight">\(s_0\)</span>
-is a target signal, the backward pass starts at <span class="math notranslate nohighlight">\(\partial L / \partial s = 2(s - s_0)\)</span> and
-multiplies by <span class="math notranslate nohighlight">\(\partial s / \partial T_2\)</span> on the way back. One backward pass gives the
-derivative with respect to every input at once, which is why it serves the
-many parameters of a sequence.</p>
+<p>For a real-valued illustrative echo, consider the squared error <span class="math notranslate nohighlight">\(L=(s-s_0)^2\)</span>. Reverse mode starts with <span class="math notranslate nohighlight">\(\partial L/\partial s=2(s-s_0)\)</span> and applies the chain rule to obtain the derivative with respect to <span class="math notranslate nohighlight">\(T_2\)</span>. For a complex signal and a real loss, PyTorch uses the real and imaginary components consistently in the corresponding vector–Jacobian product.</p>
 </section>
 <section id="derivatives-in-code">
 <h3>Derivatives in code<a class="headerlink" href="#derivatives-in-code" title="Link to this heading">#</a></h3>
@@ -580,50 +557,25 @@ many parameters of a sequence.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>tensor([0.0010, 0.0017, 0.0024, 0.0027, 0.0032, 0.0032, 0.0035, 0.0035])
 </pre></div>
 </div>
-<ul class="simple">
-<li><p>One call returns the echoes and their derivative with respect to <span class="math notranslate nohighlight">\(T_2\)</span>, per
-ms, from the same pass through the kernel.</p></li>
-<li><p>The derivative grows along the train: late echoes say most about <span class="math notranslate nohighlight">\(T_2\)</span>,
-early echoes mostly about <span class="math notranslate nohighlight">\(M_0\)</span> and <span class="math notranslate nohighlight">\(B_1\)</span>.</p></li>
-<li><p>Passing several names, such as <code class="docutils literal notranslate"><span class="pre">(&quot;T2&quot;,</span> <span class="pre">&quot;B1&quot;)</span></code>, returns one column per name.</p></li>
-</ul>
+<p>The call returns the complex echo train and its derivative with respect to <span class="math notranslate nohighlight">\(T_2\)</span> (per millisecond). In this example the magnitude of the derivative tends to increase with echo time. That alone does not determine the precision of a joint fit: the sensitivity to other unknowns and the noise also matter.</p>
+<p>Passing a sequence of property names, for example <code class="docutils literal notranslate"><span class="pre">(&quot;T2&quot;,</span> <span class="pre">&quot;B1&quot;)</span></code>, returns a Jacobian with a parameter axis immediately before the sample axis, <code class="docutils literal notranslate"><span class="pre">(*voxel_shape,</span> <span class="pre">parameters,</span> <span class="pre">samples)</span></code>.</p>
 </section>
 <section id="forward-mode-tissue-derivatives">
 <h3>Forward-mode tissue derivatives<a class="headerlink" href="#forward-mode-tissue-derivatives" title="Link to this heading">#</a></h3>
-<p>Voxels are independent, so a tangent of ones along one property gives that
-property’s derivative in every voxel in one pass. The cost scales with the
-number of properties differentiated and not with the voxels or samples. The
-kernels carry a tangent beside each state value (dual numbers: the value and
-its derivative along one direction, propagated through every operator), so each
-operator is differentiated exactly rather than by finite differences.</p>
+<p>The signal model treats voxels independently. Seeding the same differentiation direction in every voxel gives one property derivative per voxel in a directional pass. The work scales with the number of voxels, events and retained configuration states, and with the number of requested differentiation directions. The forward-mode kernels propagate the value and tangent of each state together (dual numbers).</p>
 </section>
 <section id="reverse-mode-sequence-derivatives">
 <h3>Reverse-mode sequence derivatives<a class="headerlink" href="#reverse-mode-sequence-derivatives" title="Link to this heading">#</a></h3>
-<p>A design cost is one number over tens to hundreds of flip angles. The adjoint
-kernel walks the event stream backwards and returns the gradient with respect
-to every flip angle, phase and duration together. The forward sweep stores the state only at
-checkpoints, every few events, and the reverse sweep recomputes each stretch
-between two checkpoints from the one before it. Memory therefore grows with the
-number of checkpoints, not with the number of events, at the price of one
-extra forward evaluation of each stretch. No wrapper is needed: the
-engine reads which inputs require a gradient and selects the adjoint kernel.</p>
+<p>The event-based adjoint computes the gradient of a scalar loss with respect to supported flip angles, phases and event durations. The forward sweep stores periodic state checkpoints; the backward sweep recomputes the intervening event segments. Checkpointing reduces the memory required for intermediate states at the cost of recomputation. To use the adjoint, construct the differentiable sequence parameters as PyTorch tensors, form the scalar loss from the simulated signal and call <code class="docutils literal notranslate"><span class="pre">backward()</span></code>.</p>
 </section>
 <section id="precision-and-the-fisher-information">
 <h3>Precision and the Fisher information<a class="headerlink" href="#precision-and-the-fisher-information" title="Link to this heading">#</a></h3>
-<p>For independent Gaussian noise on the real and imaginary channels, the Fisher
-information is</p>
+<p>For additive independent Gaussian noise of variance <span class="math notranslate nohighlight">\(\sigma^2\)</span> in each real and imaginary component of the signal and real-valued parameters, the Fisher information is</p>
 <div class="math notranslate nohighlight">
 \[F = \frac{\operatorname{Re}(J^\mathsf{H} J)}{\sigma^2},\]</div>
 <p>where <span class="math notranslate nohighlight">\(J\)</span> is the Jacobian of the signal, <span class="math notranslate nohighlight">\(J^\mathsf{H}\)</span> its conjugate transpose
 and <span class="math notranslate nohighlight">\(\sigma^2\)</span> the noise variance of each channel, in the squared unit of the
-signal. <a class="reference internal" href="../generated/blochsim.optim.crlb.html#blochsim.optim.crlb" title="blochsim.optim.crlb"><code class="xref py py-func docutils literal notranslate"><span class="pre">crlb()</span></code></a> returns the diagonal of <span class="math notranslate nohighlight">\(F^{-1}\)</span>. A design that minimizes a bound therefore differentiates a Jacobian
-with respect to the sequence: forward mode inside reverse mode, both in the
-kernels.</p>
-</section>
-</section>
-<section id="wrapping-up">
-<h2>Wrapping up<a class="headerlink" href="#wrapping-up" title="Link to this heading">#</a></h2>
-<p>The Jacobian of one voxel takes one pass per tissue property. A <span class="math notranslate nohighlight">\(T_2\)</span> map needs it, or the signal, for every voxel of a brain, and a dictionary or a reconstruction needs it at every step; one voxel at a time is too slow (<a class="reference internal" href="execution.html"><span class="doc">Execution</span></a>).</p>
+signal. <a class="reference internal" href="../generated/blochsim.optim.crlb.html#blochsim.optim.crlb" title="blochsim.optim.crlb"><code class="xref py py-func docutils literal notranslate"><span class="pre">crlb()</span></code></a> returns the diagonal of <span class="math notranslate nohighlight">\(F^{-1}\)</span>. A design that minimizes a bound requires differentiating the tissue Jacobian with respect to sequence parameters, i.e. forward mode inside reverse mode on the supported paths.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>API: <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.jacobian" title="blochsim.Simulator.jacobian"><code class="xref py py-meth docutils literal notranslate"><span class="pre">jacobian()</span></code></a>, <a class="reference internal" href="../generated/blochsim.optim.crlb.html#blochsim.optim.crlb" title="blochsim.optim.crlb"><code class="xref py py-func docutils literal notranslate"><span class="pre">crlb()</span></code></a>.</p>
@@ -639,6 +591,7 @@ kernels.</p>
 <li><p><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.html"><span class="doc">Joint relaxometry protocol design</span></a>: a schedule designed for Cramer-Rao precision.</p></li>
 </ul>
 </div>
+</section>
 </section>
 </section>
 
@@ -698,7 +651,6 @@ kernels.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#precision-and-the-fisher-information">Precision and the Fisher information</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
 </ul>
   </nav></div>
 

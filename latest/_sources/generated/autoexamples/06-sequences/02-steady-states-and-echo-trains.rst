@@ -99,10 +99,11 @@ equilibrium, shot by shot, with ideal spoiling:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 66-78
+.. GENERATED FROM PYTHON SOURCE LINES 66-79
 
-The first shots are brighter: the train starts from :math:`M_0` and settles
-over a few T1.
+Starting from equilibrium, the initial shots are brighter than the steady
+state in this example. The settling rate depends on T1, TR and the flip
+angle.
 
 Balanced steady state
 ---------------------
@@ -114,7 +115,7 @@ function of the off-resonance, with dark bands every :math:`1/T_R`.
 :class:`~blochsim.simulators.bSSFPSimulator` is the Freeman-Hill closed form;
 :class:`~blochsim.simulators.TrueFISPSimulator` plays the train:
 
-.. GENERATED FROM PYTHON SOURCE LINES 78-87
+.. GENERATED FROM PYTHON SOURCE LINES 79-88
 
 .. code-block:: Python
 
@@ -140,16 +141,18 @@ function of the off-resonance, with dark bands every :math:`1/T_R`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-94
+.. GENERATED FROM PYTHON SOURCE LINES 89-97
 
 Frequency modulation
 --------------------
 
-fmSSFP sweeps the RF phase through one period of the profile over the
-train, so every voxel passes once through all of it. The mean over a sweep
-no longer depends on the off-resonance:
+Frequency-modulated SSFP varies the RF phase increment over the train, moving
+the frequency response across an off-resonance period. If the modulation is
+sufficiently slow and the transient response small, averaging the magnitude
+over a full sweep can reduce banding. A finite sweep need not be perfectly
+independent of off-resonance.
 
-.. GENERATED FROM PYTHON SOURCE LINES 94-117
+.. GENERATED FROM PYTHON SOURCE LINES 97-120
 
 .. code-block:: Python
 
@@ -171,18 +174,19 @@ no longer depends on the off-resonance:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 118-126
+.. GENERATED FROM PYTHON SOURCE LINES 121-130
 
 Hybrid state
 ------------
 
-Hybrid-state free precession varies the flip angle smoothly along a balanced
-train, so the magnetization moves between steady states instead of sitting
-in one, and the train encodes T1 and T2 together.
+Hybrid-state free precession varies the flip angle gradually along a balanced
+train so that the magnetization direction approximately follows the
+instantaneous steady-state direction while its magnitude evolves
+transiently. This hybrid response encodes both T1 and T2.
 :class:`~blochsim.simulators.HSFPSimulator` is its closed form for a train
 that repeats:
 
-.. GENERATED FROM PYTHON SOURCE LINES 126-142
+.. GENERATED FROM PYTHON SOURCE LINES 130-146
 
 .. code-block:: Python
 
@@ -206,18 +210,20 @@ that repeats:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 143-151
+.. GENERATED FROM PYTHON SOURCE LINES 147-157
 
 Hyperecho
 ---------
 
-Refocusing pulses below 180 degrees split the magnetization over many
-pathways (lesson 1). A hyperecho train mirrors its pulses about a central
-180-degree pulse, with negated angles and phases, so every pathway is
-brought back at the last echo. Without relaxation that echo is the full
-magnetization, where a plain train at 60 degrees has lost half of it:
+Refocusing below 180 degrees transfers magnetization among several
+coherence pathways (lesson 1). A hyperecho train arranges mirrored RF
+rotations around a central 180-degree pulse to refocus these pathways
+coherently at its final echo. Without relaxation, the hyperecho in this
+example restores the full excitation amplitude; the plain 60-degree train
+retains a much smaller observable echo, with magnetization remaining in
+other orders.
 
-.. GENERATED FROM PYTHON SOURCE LINES 151-160
+.. GENERATED FROM PYTHON SOURCE LINES 157-166
 
 .. code-block:: Python
 
@@ -243,17 +249,18 @@ magnetization, where a plain train at 60 degrees has lost half of it:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 161-168
+.. GENERATED FROM PYTHON SOURCE LINES 167-175
 
 Stimulated echo
 ---------------
 
-Three pulses at 0, TE/2 and TE/2 + TM give a spin echo at TE and a
-stimulated echo at TE + TM. With 90-degree pulses each holds half the
-magnetization; the stimulated echo was stored along z for TM, so it decays
-with T1 then rather than T2:
+With the timings and gradient shifts in the following example, three
+90-degree pulses at 0, TE/2 and TE/2 + TM yield a spin echo at TE and a
+stimulated echo at TE + TM. Both have half the initial transverse amplitude
+before relaxation. The stimulated-echo pathway stores magnetization along
+the longitudinal axis during TM, where it is attenuated by T1 rather than T2.
 
-.. GENERATED FROM PYTHON SOURCE LINES 168-178
+.. GENERATED FROM PYTHON SOURCE LINES 175-185
 
 .. code-block:: Python
 
@@ -281,12 +288,10 @@ with T1 then rather than T2:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 179-192
+.. GENERATED FROM PYTHON SOURCE LINES 186-197
 
 Specification
 -------------
-
-What this example did, stated the way you would ask an agent for it:
 
 .. code-block:: text
 
@@ -300,7 +305,7 @@ What this example did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.279 seconds)
+   **Total running time of the script:** (0 minutes 0.244 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_06-sequences_02-steady-states-and-echo-trains.py:

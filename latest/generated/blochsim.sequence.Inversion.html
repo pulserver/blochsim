@@ -497,10 +497,11 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.sequence.Inversion">
 <span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">Inversion</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_operators.html#Inversion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.Inversion" title="Link to this definition">#</a></dt>
-<dd><p>Ideal inversion pulse.</p>
-<p>The kernels apply <code class="docutils literal notranslate"><span class="pre">Mz</span> <span class="pre">-&gt;</span> <span class="pre">-efficiency</span> <span class="pre">*</span> <span class="pre">Mz</span></code> on every order with no
-rotation, so the pulse deposits no power in a bound pool. Use
-<a class="reference internal" href="blochsim.sequence.Saturation.html#blochsim.sequence.Saturation" title="blochsim.sequence.Saturation"><code class="xref py py-func docutils literal notranslate"><span class="pre">Saturation()</span></code></a> for a preparation whose saturation matters.</p>
+<dd><p>Construct an ideal inversion event.</p>
+<p>The EPG engine applies inversion efficiency to the longitudinal states,
+<code class="docutils literal notranslate"><span class="pre">Mz</span> <span class="pre">-&gt;</span> <span class="pre">-efficiency</span> <span class="pre">*</span> <span class="pre">Mz</span></code>, rather than performing an RF rotation.
+The ideal inversion does not deposit RF energy in a semisolid pool;
+use <a class="reference internal" href="blochsim.sequence.Saturation.html#blochsim.sequence.Saturation" title="blochsim.sequence.Saturation"><code class="xref py py-func docutils literal notranslate"><span class="pre">Saturation()</span></code></a> to model saturation by an RF preparation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

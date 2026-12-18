@@ -497,7 +497,7 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.optim.crlb">
 <span class="sig-prename descclassname"><span class="pre">blochsim.optim.</span></span><span class="sig-name descname"><span class="pre">crlb</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/optim/_design.html#crlb"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.optim.crlb" title="Link to this definition">#</a></dt>
-<dd><p>Cramer-Rao lower bound on the variance of each parameter.</p>
+<dd><p>Cramér-Rao lower bound on individual parameter variances.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -534,10 +534,10 @@ return an infinite variance at those entries.</p></li>
 
 <section id="examples-using-blochsim-optim-crlb">
 <span id="sphx-glr-backref-blochsim-optim-crlb"></span><h2>Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.optim.crlb</span></code><a class="headerlink" href="#examples-using-blochsim-optim-crlb" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="You map T1, T2 and proton density in a brain slice with PERK, vary the size of the regression, and read the uncertainty it reports against the Cramér-Rao bound."><img alt="" src="../_images/sphx_glr_04-perk_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Parameter estimation via regression with kernels (PERK) learns a mapping from simulated signals to tissue parameters. In this example we train on random draws from a prior, fit ridge regression in a random Fourier feature space, and compare the resulting T1, T2 and proton density maps with dictionary matching. Increasing the number of features trades computational cost for model capacity. The reported uncertainty is compared with a Cramér-Rao bound."><img alt="" src="../_images/sphx_glr_04-perk_thumb.png" />
 <p><a class="reference internal" href="autoexamples/02-parameter-inference/04-perk.html"><span class="doc">PERK: kernel ridge regression</span></a></p>
   <div class="sphx-glr-thumbnail-title">PERK: kernel ridge regression</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="In this example you choose the flip angles of a DESPOT protocol so that a joint fit of T1 and T2 is as precise as possible [1]_. DESPOT estimates T1 from spoiled gradient-echo scans at several flip angles and T2 from balanced SSFP scans. A joint fit uses all the data for both parameters."><img alt="" src="../_images/sphx_glr_02-joint-relaxometry_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="This example selects flip angles for joint T1 and T2 estimation using a DESPOT-style protocol comprising spoiled gradient echo and balanced SSFP measurements [1]_. A Cramér-Rao bound derived from the joint signal Jacobian provides a local precision objective. The optimized protocol is then tested in a synthetic BrainWeb mapping experiment."><img alt="" src="../_images/sphx_glr_02-joint-relaxometry_thumb.png" />
 <p><a class="reference internal" href="autoexamples/03-sequence-optimization/02-joint-relaxometry.html"><span class="doc">Joint relaxometry protocol design</span></a></p>
   <div class="sphx-glr-thumbnail-title">Joint relaxometry protocol design</div>
 </div></div></section>

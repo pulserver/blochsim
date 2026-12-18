@@ -495,25 +495,15 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="parameter-estimation">
 <h1>Parameter estimation<a class="headerlink" href="#parameter-estimation" title="Link to this heading">#</a></h1>
-<p>Estimators map a measured volume to tissue parameter maps. An estimator is
-made from the acquisition it inverts, <code class="docutils literal notranslate"><span class="pre">fit</span></code> states the unknowns and their
-ranges and draws the training set from the acquisition, and <code class="docutils literal notranslate"><span class="pre">map</span></code> returns one
-named map per unknown:</p>
+<p>Estimators infer tissue parameters from measured voxel signals. Construct an estimator with the signal model, fit it using a simulated training set, then apply it to a volume:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fitter</span> <span class="o">=</span> <span class="n">PERK</span><span class="p">(</span><span class="n">acquisition</span><span class="p">,</span> <span class="n">n_features</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
 <span class="n">fitter</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="p">(</span><span class="mf">200.0</span><span class="p">,</span> <span class="mf">3000.0</span><span class="p">),</span> <span class="n">T2</span><span class="o">=</span><span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">300.0</span><span class="p">),</span> <span class="n">noise_std</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
 <span class="n">maps</span> <span class="o">=</span> <span class="n">fitter</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">volume</span><span class="p">)</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">fit(signals=...,</span> <span class="pre">parameters=...)</span></code> takes arrays instead, and <code class="docutils literal notranslate"><span class="pre">map</span></code> then returns
-the parameter columns as a tensor. A <code class="docutils literal notranslate"><span class="pre">rank</span></code> or <code class="docutils literal notranslate"><span class="pre">subspace</span></code> given to <code class="docutils literal notranslate"><span class="pre">fit</span></code> works
-in a temporal <a class="reference internal" href="../generated/blochsim.Subspace.html#blochsim.Subspace" title="blochsim.Subspace"><code class="xref py py-class docutils literal notranslate"><span class="pre">Subspace</span></code></a>, left on the estimator as its
-<code class="docutils literal notranslate"><span class="pre">subspace</span></code> attribute. <code class="docutils literal notranslate"><span class="pre">map(volume,</span> <span class="pre">execution=&quot;auto&quot;)</span></code> streams a volume held on
-the host through the CUDA devices. <code class="docutils literal notranslate"><span class="pre">map(volume,</span> <span class="pre">uncertainty=True)</span></code> also
-returns an uncertainty map; its meaning depends on the method and is stated at
-<a class="reference internal" href="../generated/blochsim.estimators.PERK.html#blochsim.estimators.PERK.uncertainty_of" title="blochsim.estimators.PERK.uncertainty_of"><code class="xref py py-meth docutils literal notranslate"><span class="pre">PERK.uncertainty_of()</span></code></a>. A per-voxel Levenberg-Marquardt fit of the
-same model is bartorch’s <code class="docutils literal notranslate"><span class="pre">apps.mobafit</span></code>, over a
-<a class="reference internal" href="../generated/blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a>. See the
-<a class="reference internal" href="../explanations/parameter-estimation.html"><span class="doc">Parameter estimation</span></a> page for the methods.</p>
+<p><code class="docutils literal notranslate"><span class="pre">fit(signals=...,</span> <span class="pre">parameters=...)</span></code> accepts precomputed training arrays instead of simulator parameters; in this case <code class="docutils literal notranslate"><span class="pre">map</span></code> returns the parameter columns as a tensor. The <code class="docutils literal notranslate"><span class="pre">rank</span></code> or <code class="docutils literal notranslate"><span class="pre">subspace</span></code> argument to <code class="docutils literal notranslate"><span class="pre">fit</span></code> selects a temporal <a class="reference internal" href="../generated/blochsim.Subspace.html#blochsim.Subspace" title="blochsim.Subspace"><code class="xref py py-class docutils literal notranslate"><span class="pre">Subspace</span></code></a>. The fitted basis is available as <code class="docutils literal notranslate"><span class="pre">subspace</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">map(volume,</span> <span class="pre">execution=&quot;auto&quot;)</span></code> can distribute a large volume over the available CUDA devices. PERK also supports estimated absolute prediction errors (<code class="docutils literal notranslate"><span class="pre">uncertainty=True</span></code>; see <a class="reference internal" href="../generated/blochsim.estimators.PERK.html#blochsim.estimators.PERK.uncertainty_of" title="blochsim.estimators.PERK.uncertainty_of"><code class="xref py py-meth docutils literal notranslate"><span class="pre">PERK.uncertainty_of()</span></code></a>). For voxel-wise nonlinear least-squares fitting, bartorch’s <code class="docutils literal notranslate"><span class="pre">apps.mobafit</span></code> uses the signal model and derivatives supplied by <a class="reference internal" href="../generated/blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a>.</p>
+<p>See <a class="reference internal" href="../explanations/parameter-estimation.html"><span class="doc">Parameter estimation</span></a> for the mathematical methods.</p>
 <section id="methods">
 <h2>Methods<a class="headerlink" href="#methods" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -527,7 +517,7 @@ same model is bartorch’s <code class="docutils literal notranslate"><span clas
 <td><p>Match signals to dictionary atoms by normalized complex inner product.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.estimators.LookupTable.html#blochsim.estimators.LookupTable" title="blochsim.estimators.LookupTable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LookupTable</span></code></a></p></td>
-<td><p>Read one unknown back from a monotonic signal curve.</p></td>
+<td><p>Estimate one parameter by interpolation of a monotonic signal feature.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.estimators.PERK.html#blochsim.estimators.PERK" title="blochsim.estimators.PERK"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PERK</span></code></a></p></td>
 <td><p>Parameter estimation via regression with kernels (PERK).</p></td>

@@ -504,13 +504,12 @@
 <dt class="sig sig-object py" id="blochsim.sequence.ExactSliceProfile">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">ExactSliceProfile</span></span><a class="reference internal" href="../_modules/blochsim/sequence/_transition.html#ExactSliceProfile"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.ExactSliceProfile" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Where across the slice a sequence’s pulse is to be integrated.</p>
-<p>Passed as <code class="docutils literal notranslate"><span class="pre">slice_profile=</span></code>. The table is built from the sequence’s own RF
-definition when the simulation runs, because that is where the pulse and
-its raster are known – a caller names positions, never a response.</p>
-<p><code class="docutils literal notranslate"><span class="pre">points</span></code> are the slice positions sampled, in units of the slice
-thickness, so the passband is <code class="docutils literal notranslate"><span class="pre">[-0.5,</span> <span class="pre">0.5]</span></code>. An integer asks for that
-many evenly spaced across <code class="docutils literal notranslate"><span class="pre">extent</span></code> thicknesses; a tensor names them.</p>
+<p>Slice-profile integration settings for shaped RF pulses.</p>
+<p>Pass as <code class="docutils literal notranslate"><span class="pre">across_slice=</span></code> to a <a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a>.
+The rotation response is computed from the RF definition and its raster
+at simulation time. Positions are normalized by the slice thickness, with
+passband <code class="docutils literal notranslate"><span class="pre">[-0.5,</span> <span class="pre">0.5]</span></code>. Specify a tensor of positions, or an integer
+sample count to generate equally spaced positions over <code class="docutils literal notranslate"><span class="pre">extent</span></code>.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="blochsim.sequence.ExactSliceProfile.points">
 <span class="sig-name descname"><span class="pre">points</span></span><a class="headerlink" href="#blochsim.sequence.ExactSliceProfile.points" title="Link to this definition">#</a></dt>
@@ -547,8 +546,8 @@ many evenly spaced across <code class="docutils literal notranslate"><span class
 <dl class="py attribute">
 <dt class="sig sig-object py" id="blochsim.sequence.ExactSliceProfile.theta_max">
 <span class="sig-name descname"><span class="pre">theta_max</span></span><a class="headerlink" href="#blochsim.sequence.ExactSliceProfile.theta_max" title="Link to this definition">#</a></dt>
-<dd><p>Largest effective flip the table covers, in radians. A sequence that
-drives a pulse past this is refused rather than saturated.</p>
+<dd><p>Largest effective flip tabulated, in rad. Nominal flips above it raise;
+B1-scaled flips above it are clamped, so cover the full effective range.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, default=2 * pi</p>

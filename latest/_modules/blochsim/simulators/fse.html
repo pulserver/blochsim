@@ -437,14 +437,16 @@
 <div class="viewcode-block" id="FSESimulator">
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.FSESimulator.html#blochsim.simulators.FSESimulator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">FSESimulator</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Fast (turbo) spin echo (FSE, RARE) train, sampled at every echo.</span>
+<span class="w">    </span><span class="sd">"""Extended phase graph simulation of a fast spin-echo (FSE/TSE/RARE) train.</span>
 
-<span class="sd">    An excitation followed by one refocusing pulse per echo, spaced ``ESP``, with an</span>
-<span class="sd">    echo midway between consecutive pulses. The extended phase graph carries the</span>
-<span class="sd">    stimulated and indirect echoes of refocusing angles below 180 degrees. The signal</span>
-<span class="sd">    is one complex sample per echo, demodulated by the refocusing phase, from the</span>
-<span class="sd">    second playing of the train. Trains with several values of ``TR`` are simulated</span>
-<span class="sd">    separately and stacked along the leading axis.</span>
+<span class="sd">    One excitation is followed by a series of refocusing pulses separated by</span>
+<span class="sd">    ``ESP``, with the first pulse at half the echo spacing. The EPG model</span>
+<span class="sd">    accounts for stimulated and higher-order coherence pathways, including</span>
+<span class="sd">    those arising from non-180-degree refocusing. Each echo yields one complex</span>
+<span class="sd">    sample demodulated by the refocusing phase. By default the second repetition</span>
+<span class="sd">    is recorded after one recovery interval; for steady-state simulations with</span>
+<span class="sd">    an effective excitation flip angle other than 90 degrees, use</span>
+<span class="sd">    ``repetitions="auto"``. Different repetition times can be simulated as a batch.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -462,11 +464,11 @@
 <span class="sd">    TR : float or array-like, default=1e6</span>
 <span class="sd">        Repetition time, in ms; sets the longitudinal recovery between trains.</span>
 <span class="sd">    states : int, default=10</span>
-<span class="sd">        Configuration states kept; an approximation for long trains of long-T2</span>
-<span class="sd">        tissue, so raise it until the samples stop changing.</span>
+<span class="sd">        Number of retained EPG orders, including order zero. Increase until</span>
+<span class="sd">        the signal converges, particularly for long trains or long-T2 tissue.</span>
 <span class="sd">    repetitions : int or "auto", default=2</span>
-<span class="sd">        Playings of the train; the second, recorded, starts from the recovered</span>
-<span class="sd">        steady state of a 90 degree excitation. Other excitations need ``"auto"``.</span>
+<span class="sd">        Number of train repetitions, recording the final one. Use ``"auto"``</span>
+<span class="sd">        for the steady state when the effective excitation is not 90 degrees.</span>
 
 <span class="sd">    Other Parameters</span>
 <span class="sd">    ----------------</span>
@@ -510,7 +512,7 @@
         <span class="n">exc_phase</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">90.0</span><span class="p">,</span>
         <span class="n">TR</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">=</span> <span class="mf">1e6</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the train, placed at the echo times it is timed from."""</span>
+<span class="w">        </span><span class="sd">"""Place the excitation, refocusing pulses and ADC samples at their prescribed times."""</span>
         <span class="n">angles</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">flip</span><span class="p">)))</span>
         <span class="n">turns</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">per_event</span><span class="p">(</span><span class="n">phases</span><span class="p">,</span> <span class="n">angles</span><span class="p">))</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_train</span><span class="p">(</span><span class="n">angles</span><span class="p">,</span> <span class="n">turns</span><span class="p">,</span> <span class="n">turns</span><span class="p">,</span> <span class="n">ESP</span><span class="p">,</span> <span class="n">exc_flip</span><span class="p">,</span> <span class="n">exc_phase</span><span class="p">)</span></div>
@@ -596,14 +598,14 @@
 <div class="viewcode-block" id="HyperechoSimulator">
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.HyperechoSimulator.html#blochsim.simulators.HyperechoSimulator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">HyperechoSimulator</span><span class="p">(</span><span class="n">FSESimulator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Hyperecho train: refocusing pulses mirrored about a central pulse.</span>
+<span class="w">    </span><span class="sd">"""Hyperecho refocusing train with a symmetric pulse schedule.</span>
 
-<span class="sd">    The pulses after the central one replay those before it in reverse order, each</span>
-<span class="sd">    with flip angle ``-alpha`` about phase ``-phi`` (``alpha`` at ``180 - phi``</span>
-<span class="sd">    degrees), so the last echo is the hyperecho [1]_: apart from relaxation, the</span>
-<span class="sd">    full spin echo of the excitation. Every echo is demodulated at zero phase, the</span>
-<span class="sd">    axis of the central pulse. The signal is one complex sample per echo, ``2 n + 1``</span>
-<span class="sd">    for ``n`` flip angles.</span>
+<span class="sd">    After the central pulse, the first half of the schedule is applied in reverse</span>
+<span class="sd">    order, with flipped rotation angle and negated RF phase (equivalently,</span>
+<span class="sd">    angle ``alpha`` at phase ``180 - phi`` degrees). For an ideal central</span>
+<span class="sd">    180-degree refocusing pulse, this restores the full spin-echo amplitude</span>
+<span class="sd">    in the absence of relaxation [1]_. All echoes are demodulated at zero</span>
+<span class="sd">    phase. The output contains 2n + 1 complex echoes for n supplied flip angles.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -656,7 +658,6 @@
 <span class="sd">        sequence = HyperechoSimulator(flip=60.0 * torch.ones(5), ESP=10.0)</span>
 <span class="sd">        signal = sequence.simulate(T1=1000.0, T2=80.0)</span>
 <span class="sd">        print(signal.shape)</span>
-
 <span class="sd">    """</span>
 
     <span class="c1"># The hyperecho is brought back from the highest order the first half</span>
@@ -676,7 +677,7 @@
         <span class="n">exc_phase</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">90.0</span><span class="p">,</span>
         <span class="n">TR</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">=</span> <span class="mf">1e6</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the train, placed at the echo times it is timed from."""</span>
+<span class="w">        </span><span class="sd">"""Construct the symmetric refocusing train and place its echo samples."""</span>
         <span class="n">before</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">flip</span><span class="p">)))</span>
         <span class="n">turns</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">per_event</span><span class="p">(</span><span class="n">phases</span><span class="p">,</span> <span class="n">before</span><span class="p">))</span>
         <span class="n">central</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">before</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:</span><span class="mi">1</span><span class="p">],</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mf">180.0</span> <span class="o">*</span> <span class="n">refocusing</span><span class="p">)</span>

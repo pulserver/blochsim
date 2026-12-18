@@ -436,14 +436,16 @@
 <div class="viewcode-block" id="HSFPSimulator">
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.HSFPSimulator.html#blochsim.simulators.HSFPSimulator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">HSFPSimulator</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Hybrid-state free precession (HSFP) of a balanced train, in closed form.</span>
+<span class="w">    </span><span class="sd">"""Analytic hybrid-state free precession (HSFP) model for a balanced train.</span>
 
-<span class="sd">    For a balanced train with a slowly varying flip angle, the magnetization</span>
-<span class="sd">    stays on the spin-locked axis and only its length evolves, relaxing at</span>
-<span class="sd">    ``sin^2(a) / T2 + cos^2(a) / T1`` and driven by ``cos(a) / T1`` [1]_. The</span>
-<span class="sd">    train is repeated, each pass starting from the end of the previous one times</span>
-<span class="sd">    ``beta``. The signal is the magnetization along the spin-locked axis at each</span>
-<span class="sd">    pulse, the transverse magnetization at the echo for a balanced train.</span>
+<span class="sd">    The hybrid-state approximation assumes that the direction of magnetization</span>
+<span class="sd">    follows the spin-locked axis while its signed magnitude evolves under</span>
+<span class="sd">    relaxation [1]_. For the angle a used in the model, the effective relaxation</span>
+<span class="sd">    rate is ``sin^2(a) / T2 + cos^2(a) / T1`` and the recovery term is</span>
+<span class="sd">    ``M0 cos(a) / T1``. A factor ``beta`` relates the magnetization at the end</span>
+<span class="sd">    of one train to the start of the next. The result is the signed magnetization</span>
+<span class="sd">    along the spin-locked axis before each interval; it is not a separate</span>
+<span class="sd">    projection onto the transverse plane.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -480,7 +482,6 @@
 <span class="sd">        sequence = HSFPSimulator(flip=train, TR=4.5)</span>
 <span class="sd">        signal = sequence.simulate(T1=1000.0, T2=(50.0, 100.0))</span>
 <span class="sd">        print(signal.shape)</span>
-
 <span class="sd">    """</span>
 
     <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span>

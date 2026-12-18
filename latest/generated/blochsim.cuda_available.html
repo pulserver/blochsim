@@ -496,12 +496,12 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.cuda_available">
 <span class="sig-prename descclassname"><span class="pre">blochsim.</span></span><span class="sig-name descname"><span class="pre">cuda_available</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_execution.html#cuda_available"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.cuda_available" title="Link to this definition">#</a></dt>
-<dd><p>Whether blochsim runs its GPU kernels on a CUDA device here.</p>
-<p>True where torch sees a CUDA device and the GPU kernels built for torch’s
-CUDA major version are installed: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;blochsim[cu12]&quot;</span></code> beside
-a CUDA 12 build of torch, <code class="docutils literal notranslate"><span class="pre">&quot;blochsim[cu13]&quot;</span></code> beside a CUDA 13 one.
-Where it is False, <code class="docutils literal notranslate"><span class="pre">execution=&quot;auto&quot;</span></code> keeps every call where its
-tensors are, so a call on host tensors runs on the CPU kernels.</p>
+<dd><p>Report whether BlochSim’s CUDA kernels are available.</p>
+<p>CUDA must be available to PyTorch and the BlochSim GPU extension must match
+its CUDA major version (or be built locally from source). For example,
+install <code class="docutils literal notranslate"><span class="pre">blochsim[cu12]</span></code> with CUDA 12 PyTorch or <code class="docutils literal notranslate"><span class="pre">blochsim[cu13]</span></code>
+with CUDA 13 PyTorch. If the extension is unavailable, automatic execution
+of host tensors uses the CPU kernels.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><strong>ImportError</strong></a> – A GPU build is installed for another CUDA major version than torch’s,

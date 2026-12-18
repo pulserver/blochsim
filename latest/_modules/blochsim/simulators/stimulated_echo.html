@@ -434,15 +434,16 @@
 <div class="viewcode-block" id="StimulatedEchoSimulator">
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.StimulatedEchoSimulator.html#blochsim.simulators.StimulatedEchoSimulator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">StimulatedEchoSimulator</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Stimulated-echo sequence: three pulses, sampled at the spin echo and the stimulated echo.</span>
+<span class="w">    </span><span class="sd">"""Three-pulse sequence with spin-echo and stimulated-echo readouts.</span>
 
-<span class="sd">    The second pulse, ``TE / 2`` after the first, forms a spin echo at ``TE`` and</span>
-<span class="sd">    stores part of the magnetization along z, where it relaxes with T1 alone. The</span>
-<span class="sd">    third pulse, ``TM`` after the second, returns that part to the transverse</span>
-<span class="sd">    plane, where it forms the stimulated echo ``TE / 2`` later [1]_. The</span>
-<span class="sd">    transverse magnetization is spoiled after the spin echo, so the second sample</span>
-<span class="sd">    is the stimulated echo alone. The signal is two complex samples, spin echo</span>
-<span class="sd">    then stimulated echo, along a trailing axis.</span>
+<span class="sd">    The second pulse, at TE/2 after the first, produces a spin echo at TE</span>
+<span class="sd">    and transfers part of the transverse coherence to longitudinal</span>
+<span class="sd">    magnetization. This stored coherence relaxes with T1 during the mixing</span>
+<span class="sd">    interval. The third pulse, applied TM after the second, returns it to</span>
+<span class="sd">    the transverse plane, producing a stimulated echo a further TE/2 later</span>
+<span class="sd">    [1]_. Transverse spoiling after the spin echo suppresses remaining</span>
+<span class="sd">    transverse pathways. The final axis contains the two complex samples in</span>
+<span class="sd">    chronological order.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -490,7 +491,6 @@
 
 <span class="sd">        sequence = StimulatedEchoSimulator(flip=90.0, TE=20.0, TM=100.0)</span>
 <span class="sd">        spin_echo, stimulated_echo = sequence.simulate(T1=1000.0, T2=80.0)</span>
-
 <span class="sd">    """</span>
 
     <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span>

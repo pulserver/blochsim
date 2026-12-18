@@ -22,16 +22,11 @@
 Joint relaxometry protocol design
 ==================================
 
-In this example you choose the flip angles of a DESPOT protocol so that a joint
-fit of T1 and T2 is as precise as possible [1]_. DESPOT estimates T1 from
-spoiled gradient-echo scans at several flip angles and T2 from balanced SSFP
-scans. A joint fit uses all the data for both parameters.
-
-The cost is a Cramer-Rao bound: the lowest variance an unbiased estimate can
-have, given the derivative of the signal with respect to every parameter
-estimated. You minimize it over the flip angles, then play the designed
-protocol on a BrainWeb slice and compare the error of the fitted maps with the
-bound.
+This example selects flip angles for joint T1 and T2 estimation using a
+DESPOT-style protocol comprising spoiled gradient echo and balanced SSFP
+measurements [1]_. A Cramér-Rao bound derived from the joint signal Jacobian
+provides a local precision objective. The optimized protocol is then tested
+in a synthetic BrainWeb mapping experiment.
 
 **Learning objectives**
 
@@ -41,7 +36,7 @@ bound.
 
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-32
+.. GENERATED FROM PYTHON SOURCE LINES 22-27
 
 .. colab-link::
    :needs_gpu: 0
@@ -49,7 +44,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
    !pip install blochsim bartorch matplotlib brainweb-dl cmap
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-89
+.. GENERATED FROM PYTHON SOURCE LINES 27-84
 
 
 
@@ -58,22 +53,17 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 90-102
+.. GENERATED FROM PYTHON SOURCE LINES 85-92
 
 Sequences
 ---------
 
-A design has three pieces. A simulator with the tissue fixed on it, so that
-only the parameters under design are left to give. A cost. And the bounded
-parameters that :class:`~blochsim.optim.SequenceDesign` adjusts.
+The analytical SPGR and bSSFP simulators use fixed representative white- and
+grey-matter properties. The design variables are the scan flip angles. Define
+the Gaussian noise standard deviation relative to the fully relaxed
+magnetization.
 
-Here the simulators are an SPGR and a bSSFP sequence, both in closed form.
-You construct and call them the same way as a sequence that plays events. The
-tissues are white and grey matter at 3 T, and you design for both at once.
-``NOISE`` is the noise standard deviation as a fraction of the fully relaxed
-magnetization:
-
-.. GENERATED FROM PYTHON SOURCE LINES 102-115
+.. GENERATED FROM PYTHON SOURCE LINES 92-105
 
 .. code-block:: Python
 
@@ -97,23 +87,19 @@ magnetization:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 116-129
+.. GENERATED FROM PYTHON SOURCE LINES 106-115
 
 Cost
 ----
 
-You estimate four parameters jointly: T1, T2, the proton density M0 and the
-off-resonance B0. M0 and B0 are nuisance parameters, estimated because they
-affect the data and not because the design is for them.
+Estimate T1, T2, M0 and off-resonance B0 jointly. M0 and B0 are nuisance
+parameters, not assumed known. The SPGR expression depends on T2* (fixed here),
+not T2. Insert zero Jacobian rows for parameters absent from each model and
+concatenate the measurements. The Fisher information of independent
+measurements adds; :func:`~blochsim.optim.crlb` inverts it to give variance
+bounds.
 
-The two sequences carry different information. The spoiled steady state in
-closed form depends on T2* and not on T2, so its T2 row is exactly zero. Each
-block is blind to something, and the Fisher matrix adds them up. ``rows``
-stacks the derivatives of one block with a zero row for each parameter it is
-blind to, and :func:`~blochsim.optim.crlb` turns the stacked derivatives into a
-bound on each parameter:
-
-.. GENERATED FROM PYTHON SOURCE LINES 129-147
+.. GENERATED FROM PYTHON SOURCE LINES 115-133
 
 .. code-block:: Python
 
@@ -142,14 +128,14 @@ bound on each parameter:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 148-152
+.. GENERATED FROM PYTHON SOURCE LINES 134-138
 
-Dividing each bound by its parameter squared makes the terms dimensionless, so
-a T2 of 100 ms and a T1 of 1000 ms are weighted by how well they are known and
-not by how large they are. The logarithm makes the gradient relative, so the
-design does not depend on the noise level:
+Normalize the T1 and T2 variance bounds by the squared reference values
+before averaging. This yields a dimensionless relative-precision objective.
+Taking its logarithm is monotonic and does not change the minimizer for a
+constant noise variance.
 
-.. GENERATED FROM PYTHON SOURCE LINES 152-161
+.. GENERATED FROM PYTHON SOURCE LINES 138-147
 
 .. code-block:: Python
 
@@ -169,16 +155,16 @@ design does not depend on the noise level:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 162-168
+.. GENERATED FROM PYTHON SOURCE LINES 148-154
 
 Design
 ------
 
-The protocol has four scans of each kind, initialized with a spread of angles.
-:class:`~blochsim.optim.Bounded` constrains each angle to the range the scanner
-plays:
+Use four SPGR and four bSSFP acquisitions. The example constrains the design
+angles to illustrative ranges with :class:`~blochsim.optim.Bounded`, not to
+a calibrated RF-power or SAR limit.
 
-.. GENERATED FROM PYTHON SOURCE LINES 168-188
+.. GENERATED FROM PYTHON SOURCE LINES 154-174
 
 .. code-block:: Python
 
@@ -203,12 +189,12 @@ plays:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 189-191
+.. GENERATED FROM PYTHON SOURCE LINES 175-177
 
 The bound gives the standard deviation of each estimate, in percent of the
 value itself:
 
-.. GENERATED FROM PYTHON SOURCE LINES 191-208
+.. GENERATED FROM PYTHON SOURCE LINES 177-194
 
 
 
@@ -220,12 +206,12 @@ value itself:
 
     start              sigma(T1)/T1 = 11.9%, 13.8%   sigma(T2)/T2 = 10.5%, 12.4%
     designed           sigma(T1)/T1 = 8.5%, 9.9%   sigma(T2)/T2 = 7.5%, 9.3%
-    designed in 1.1 s
+    designed in 0.8 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 209-214
+.. GENERATED FROM PYTHON SOURCE LINES 195-200
 
 Flip angles
 -----------
@@ -233,7 +219,7 @@ Flip angles
 The protocol has eight scans, four spoiled and four balanced, which differ
 only in flip angle:
 
-.. GENERATED FROM PYTHON SOURCE LINES 214-240
+.. GENERATED FROM PYTHON SOURCE LINES 200-226
 
 
 
@@ -247,19 +233,15 @@ only in flip angle:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 241-250
+.. GENERATED FROM PYTHON SOURCE LINES 227-232
 
-The design collapses the eight angles onto three and repeats them. The
-information sits at a few places on each curve, and a fixed number of scans is
-best placed there and not on an even sampling of the curve.
+The optimized schedules concentrate measurements at a few flip angles.
+Repeated measurements at informative settings can improve precision under
+independent noise. The particular settings depend on the joint signal model,
+reference tissue values, nuisance parameters, and bounds. Maximum signal does
+not in general imply maximum information about the desired parameters.
 
-The SPGR angle lands above the Ernst angle of both tissues, where the curve
-separates the two T1 values most sharply. The peak itself is where the signal
-is largest and says least. The two bSSFP angles sit either side of the
-steady-state maximum, which makes the pair sensitive to T2. The upper one is
-against its limit and not at an interior optimum.
-
-.. GENERATED FROM PYTHON SOURCE LINES 250-274
+.. GENERATED FROM PYTHON SOURCE LINES 232-256
 
 
 
@@ -273,17 +255,19 @@ against its limit and not at an interior optimum.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 275-282
+.. GENERATED FROM PYTHON SOURCE LINES 257-266
 
 Phantom
 -------
 
-The phantom is BrainWeb subject 0, slice 90, the one the parameter-inference
-examples map. Its fuzzy tissue memberships give a T1, a T2 and a proton
-density at every voxel. You play both protocols on it and compare the fitted
-maps with the truth.
+BrainWeb subject 0, slice 90 provides tissue membership fractions. We assign
+each voxel a single effective relaxation time by averaging the tabulated tissue
+values with these fractions, and compute its proton density in the same way
+(with the occupancy included). This produces a continuous synthetic parameter
+map, not a physical simulation of a mixture of signals from distinct tissues.
+The resulting maps are the reference for this experiment.
 
-.. GENERATED FROM PYTHON SOURCE LINES 282-323
+.. GENERATED FROM PYTHON SOURCE LINES 266-307
 
 
 
@@ -297,18 +281,17 @@ maps with the truth.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 324-332
+.. GENERATED FROM PYTHON SOURCE LINES 308-315
 
 Joint fit
 ---------
 
-The two blocks are one experiment, and you fit them as one. A
-:class:`~blochsim.Simulator` plays each block and concatenates what they
-record. The fit is the same for both protocols: bartorch's per-voxel
-Levenberg-Marquardt, :func:`~bartorch.apps.mobafit`, over the same four
-unknowns, from the same starting values:
+Define a joint model by concatenating the signals of both analytical models.
+Fit the same four parameters for each protocol with bartorch's voxelwise
+Levenberg-Marquardt solver, :func:`~bartorch.apps.mobafit`, using identical
+initialization.
 
-.. GENERATED FROM PYTHON SOURCE LINES 332-359
+.. GENERATED FROM PYTHON SOURCE LINES 315-342
 
 .. code-block:: Python
 
@@ -346,13 +329,13 @@ unknowns, from the same starting values:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 360-363
+.. GENERATED FROM PYTHON SOURCE LINES 343-346
 
 The noise is independent in the real and imaginary channels, each at the
 standard deviation the bound was computed with. Simulate the slice with the
 designed protocol, add the noise and fit every voxel:
 
-.. GENERATED FROM PYTHON SOURCE LINES 363-410
+.. GENERATED FROM PYTHON SOURCE LINES 346-393
 
 .. code-block:: Python
 
@@ -394,12 +377,12 @@ designed protocol, add the noise and fit every voxel:
 
  .. code-block:: none
 
-    38980 joint fits in 2.1 s
+    38980 joint fits in 1.8 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 411-417
+.. GENERATED FROM PYTHON SOURCE LINES 394-400
 
 Predicted precision
 -------------------
@@ -408,7 +391,7 @@ The design bound was computed for two tissues. Evaluated at the relaxation
 times of each voxel, it gives a map of the predicted precision, against which
 the measured error is compared:
 
-.. GENERATED FROM PYTHON SOURCE LINES 417-445
+.. GENERATED FROM PYTHON SOURCE LINES 400-428
 
 .. code-block:: Python
 
@@ -441,16 +424,15 @@ the measured error is compared:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 446-452
+.. GENERATED FROM PYTHON SOURCE LINES 429-434
 
-No unbiased estimator beats the bound. The fit below lands about a fifth
-above it for both protocols, so the reduction the bound predicts is also the
-reduction measured, which is the check that the design optimized the right
-quantity. Both are root-mean-square, because a bound is a standard
-deviation. The median absolute error is about two thirds of a standard
-deviation and would understate the error by that factor:
+Compare the root-mean-square estimation errors with the root mean of the
+predicted variance bounds. The bound assumes locally unbiased estimates and
+the specified Gaussian model; a finite sample of a nonlinear, bounded fit can
+differ from it. This comparison checks the trend in precision for this
+simulation, not a guarantee of attaining the bound.
 
-.. GENERATED FROM PYTHON SOURCE LINES 452-471
+.. GENERATED FROM PYTHON SOURCE LINES 434-453
 
 
 
@@ -469,15 +451,15 @@ deviation and would understate the error by that factor:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 472-477
+.. GENERATED FROM PYTHON SOURCE LINES 454-459
 
 Maps
 ----
 
-The fitted maps and the absolute error of each protocol. The designed protocol
-gives lower noise in both maps.
+Compare the estimated parameter maps and their absolute errors using shared
+windows for each parameter.
 
-.. GENERATED FROM PYTHON SOURCE LINES 477-509
+.. GENERATED FROM PYTHON SOURCE LINES 459-491
 
 
 
@@ -503,12 +485,12 @@ gives lower noise in both maps.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 510-534
+.. GENERATED FROM PYTHON SOURCE LINES 492-516
 
 Specification
 -------------
 
-What this example did, stated the way you would ask an agent for it:
+A reproducible specification of this example:
 
 .. code-block:: text
 
@@ -533,7 +515,7 @@ References
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 5.450 seconds)
+   **Total running time of the script:** (0 minutes 4.665 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_02-joint-relaxometry.py:

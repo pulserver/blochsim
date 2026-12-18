@@ -497,10 +497,10 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.sequence.Refocusing">
 <span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">Refocusing</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_operators.html#Refocusing"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.Refocusing" title="Link to this definition">#</a></dt>
-<dd><p>Refocusing pulse, between crusher gradients by default.</p>
-<p>Plays one RF event with the refocusing tag at the start of the module. With
-<code class="docutils literal notranslate"><span class="pre">crushed</span></code> an unbalanced gradient is played before and after it
-(<code class="docutils literal notranslate"><span class="pre">EventAction.CRUSH_BEFORE</span> <span class="pre">|</span> <span class="pre">CRUSH_AFTER</span></code>).</p>
+<dd><p>Construct a refocusing RF event, with optional crusher gradients.</p>
+<p>The RF event is placed at the start of the module and tagged as a
+refocusing pulse. By default the EPG state is shifted by one order on
+each side of the pulse (<code class="docutils literal notranslate"><span class="pre">EventAction.CRUSH_BEFORE</span> <span class="pre">|</span> <span class="pre">CRUSH_AFTER</span></code>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

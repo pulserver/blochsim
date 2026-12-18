@@ -440,15 +440,15 @@
 <div class="viewcode-block" id="InversionRecoverySimulator">
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.InversionRecoverySimulator.html#blochsim.simulators.InversionRecoverySimulator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">InversionRecoverySimulator</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Inversion-recovery T1 relaxometry, in closed form.</span>
+<span class="w">    </span><span class="sd">"""Analytic inversion-recovery signal for T1 relaxometry.</span>
 
-<span class="sd">    An inversion, a delay ``TI`` and a readout of the longitudinal magnetization,</span>
-<span class="sd">    repeated every ``TR``. The signal is</span>
-<span class="sd">    ``M0 (1 - (1 + inv_efficiency (1 - exp(-(TR - TI) / T1))) exp(-TI / T1)) + offset``,</span>
-<span class="sd">    one real sample per inversion time; with ``TR`` omitted the magnetization is</span>
-<span class="sd">    fully relaxed at each inversion and the bracket reduces to</span>
-<span class="sd">    ``1 - (1 + inv_efficiency) exp(-TI / T1)``. The excitation leaves nothing</span>
-<span class="sd">    longitudinal behind.</span>
+<span class="sd">    An inversion is followed by a delay ``TI`` and a readout that eliminates</span>
+<span class="sd">    the longitudinal magnetization. For a finite inversion-to-inversion</span>
+<span class="sd">    repetition time ``TR``, the recovered signal is</span>
+<span class="sd">    ``M0 (1 - (1 + inv_efficiency (1 - exp(-(TR - TI) / T1))) exp(-TI / T1)) + offset``.</span>
+<span class="sd">    Assuming full recovery between inversions (the default), the bracket reduces</span>
+<span class="sd">    to ``1 - (1 + inv_efficiency) exp(-TI / T1)``. Returns one real sample</span>
+<span class="sd">    per inversion time.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -477,7 +477,6 @@
 <span class="sd">        sequence = InversionRecoverySimulator(TI=(50.0, 400.0, 1100.0, 2500.0))</span>
 <span class="sd">        signal = sequence.simulate(T1=(800.0, 1400.0))</span>
 <span class="sd">        print(signal.shape)</span>
-
 <span class="sd">    """</span>
 
     <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span>
@@ -578,12 +577,12 @@
 <div class="viewcode-block" id="DoubleAngleSimulator">
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.DoubleAngleSimulator.html#blochsim.simulators.DoubleAngleSimulator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">DoubleAngleSimulator</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Double-angle B1 mapping, in closed form.</span>
+<span class="w">    </span><span class="sd">"""Analytic signal model for double-angle transmit-field mapping.</span>
 
-<span class="sd">    A single excitation at each nominal flip angle, read at full relaxation. A</span>
-<span class="sd">    voxel turns through the nominal angle times ``B1``, so the signal is</span>
-<span class="sd">    ``M0 sin(B1 flip)``, one real sample per angle. Two angles in the ratio of</span>
-<span class="sd">    two give ``B1`` in closed form; any set of angles can be fitted.</span>
+<span class="sd">    For a fully relaxed spin system the real signal at nominal flip angle a is</span>
+<span class="sd">    ``M0 sin(B1 a)``, with a expressed in radians. A pair of angles a and 2a</span>
+<span class="sd">    permits a closed-form B1 estimate over the unambiguous range of their signal</span>
+<span class="sd">    ratio. The model also accepts additional angles for numerical fitting.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -606,7 +605,6 @@
 <span class="sd">        sequence = DoubleAngleSimulator(flip=(60.0, 120.0))</span>
 <span class="sd">        signal = sequence.simulate(B1=(0.8, 1.0, 1.2))</span>
 <span class="sd">        print(signal.shape)</span>
-
 <span class="sd">    """</span>
 
     <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span>

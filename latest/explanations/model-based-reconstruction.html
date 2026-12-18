@@ -492,7 +492,6 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nonlinear-route">Nonlinear route</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
 </ul>
             </nav>
         </div>
@@ -509,49 +508,30 @@
 <div class="tldr admonition">
 <p class="admonition-title">TL;DR</p>
 <ul class="simple">
-<li><p>The signal model sits inside the forward operator, and maps are fitted to k-space directly.</p></li>
-<li><p>A linear route projects onto a temporal subspace; a nonlinear route solves Gauss-Newton steps.</p></li>
-<li><p>Undersampled echo images no longer need to be reconstructed one by one.</p></li>
+<li><p>A signal model can be included directly in the MRI forward model to estimate parameter maps from k-space data.</p></li>
+<li><p>A temporal subspace gives a linear reconstruction of coefficient images followed by parameter estimation.</p></li>
+<li><p>Nonlinear reconstruction retains the signal model and uses its Jacobian in iterative Gauss–Newton methods.</p></li>
 </ul>
 </div>
-<p>The previous page fitted <span class="math notranslate nohighlight">\(T_2\)</span> to images of the fast spin echo echoes. Parameter maps are reconstructed directly from k-space, with the signal model
-inside the forward operator rather than fitted to images afterwards.</p>
+<p>When every contrast is reconstructed independently, undersampling and noise can distort the measured temporal signal evolution. Model-based reconstruction instead uses the expected signal evolution as part of the encoding model.</p>
 <section id="fitting-in-k-space">
 <h2>Fitting in k-space<a class="headerlink" href="#fitting-in-k-space" title="Link to this heading">#</a></h2>
-<p>Parameter maps are usually estimated in two steps: reconstruct one image per
-contrast, then fit the signal model in each voxel. When the contrasts are
-undersampled, the first step produces aliased images and the second fits their
-artifacts. Model-based reconstruction fits the maps directly to the measured
-k-space <span class="math notranslate nohighlight">\(y\)</span>. The forward operator maps parameter maps <span class="math notranslate nohighlight">\(\theta\)</span> to the k-space
-that would be measured:</p>
+<p>The predicted k-space signal for a set of tissue maps <span class="math notranslate nohighlight">\(\theta\)</span> is</p>
 <div class="math notranslate nohighlight">
 \[y = P\,\mathcal{F}\,C\,M(\theta),\]</div>
-<p>where <span class="math notranslate nohighlight">\(y\)</span> is the measured k-space, <span class="math notranslate nohighlight">\(\theta\)</span> the parameter maps, <span class="math notranslate nohighlight">\(M\)</span> the signal model of the sequence, <span class="math notranslate nohighlight">\(C\)</span> the coil sensitivities,
-<span class="math notranslate nohighlight">\(\mathcal{F}\)</span> the Fourier transform and <span class="math notranslate nohighlight">\(P\)</span> the sampling of each contrast.
-The unknowns are the few maps rather than one image per contrast, so
-undersampling that makes each contrast ill-posed can leave the maps determined.</p>
-<p>Two routes follow. If the signal evolution lies in a low-dimensional temporal
-subspace, <span class="math notranslate nohighlight">\(M\)</span> is replaced by a basis and the unknowns are the coefficients; the
-problem is linear. Otherwise <span class="math notranslate nohighlight">\(M\)</span> is kept as it is and the problem is solved
-by Gauss-Newton: at each step <span class="math notranslate nohighlight">\(F(\theta)\)</span> is linearized with the Jacobian of
-<span class="math notranslate nohighlight">\(M\)</span>, the damped linear problem is solved, and the maps are updated.</p>
+<p>where <span class="math notranslate nohighlight">\(M\)</span> is the voxel-wise signal model, <span class="math notranslate nohighlight">\(C\)</span> denotes multiplication by receive coil sensitivities, <span class="math notranslate nohighlight">\(\mathcal{F}\)</span> is Fourier encoding and <span class="math notranslate nohighlight">\(P\)</span> is the sampling operator for each contrast. By relating the contrasts through the signal model, the reconstruction may reduce the number of independent unknowns and improve conditioning under undersampling; identifiability still depends on the acquisition and model.</p>
+<p>If signal evolutions can be approximated in a low-dimensional temporal basis, the coefficient images can be reconstructed by linear methods. Alternatively, the nonlinear signal model can be retained in the forward operator <span class="math notranslate nohighlight">\(F(\theta)\)</span>, with Gauss–Newton steps based on its Jacobian.</p>
 </section>
 <section id="three-echoes-of-one-voxel">
 <h2>Three echoes of one voxel<a class="headerlink" href="#three-echoes-of-one-voxel" title="Link to this heading">#</a></h2>
-<p>Take one voxel, full sampling (<span class="math notranslate nohighlight">\(P\)</span> and <span class="math notranslate nohighlight">\(\mathcal{F}\)</span> identity, one coil) and three
-echoes of the fast spin echo with a known <span class="math notranslate nohighlight">\(T_2\)</span>, <span class="math notranslate nohighlight">\(e^{-\mathrm{ESP}/T_2} = 0.5\)</span>, so the
-shape is <span class="math notranslate nohighlight">\(m = (1, 0.5, 0.25)\)</span>, so the only
-unknown is <span class="math notranslate nohighlight">\(M_0\)</span>. The forward operator is <span class="math notranslate nohighlight">\(y = M_0\, m\)</span>. With the measurement
-<span class="math notranslate nohighlight">\(y = (2.1, 0.9, 0.55)\)</span>, the least-squares map is</p>
+<p>Consider one fully sampled voxel (<span class="math notranslate nohighlight">\(P\)</span>, <span class="math notranslate nohighlight">\(\mathcal{F}\)</span> and <span class="math notranslate nohighlight">\(C\)</span> are identities), with a known <span class="math notranslate nohighlight">\(T_2\)</span> and three ideal spin echoes. For <span class="math notranslate nohighlight">\(e^{-\mathrm{ESP}/T_2}=0.5\)</span>, the evolution normalized to the first echo is <span class="math notranslate nohighlight">\(m=(1,0.5,0.25)\)</span>. The forward operator for this simplified example is <span class="math notranslate nohighlight">\(y=a\,m\)</span>, where <span class="math notranslate nohighlight">\(a\)</span> is the first-echo amplitude. For measurements <span class="math notranslate nohighlight">\(y=(2.1,0.9,0.55)\)</span>, the least-squares estimate is</p>
 <div class="math notranslate nohighlight">
-\[\hat M_0 = \frac{m^\mathsf{H} y}{m^\mathsf{H} m} = \frac{2.1 + 0.45 + 0.1375}{1 + 0.25 + 0.0625} = 2.05,\]</div>
-<p>where <span class="math notranslate nohighlight">\(m^\mathsf{H}\)</span> is the conjugate transpose. One unknown replaces three
-contrast values. With undersampling, <span class="math notranslate nohighlight">\(P\)</span> removes samples from each contrast
-but the one unknown is still determined by the remaining ones, whereas an
-image per contrast would not be. When the model has several parameters,
-<span class="math notranslate nohighlight">\(m\)</span> becomes the Jacobian <span class="math notranslate nohighlight">\(J\)</span> and the same normal equations
-<span class="math notranslate nohighlight">\((J^\mathsf{H} J + \lambda I)\,\delta = J^\mathsf{H} r\)</span> give each Gauss-Newton step <span class="math notranslate nohighlight">\(\delta\)</span>, where
-<span class="math notranslate nohighlight">\(r\)</span> is the residual in k-space and <span class="math notranslate nohighlight">\(\lambda\)</span> the damping.</p>
+\[\hat a = \frac{m^\mathsf{H} y}{m^\mathsf{H} m} = \frac{2.1 + 0.45 + 0.1375}{1 + 0.25 + 0.0625} = 2.0476.\]</div>
+<p>One amplitude describes three contrast values. In an encoded experiment with multiple real-valued unknown parameters, let <span class="math notranslate nohighlight">\(J=\partial F/\partial\theta\)</span> and <span class="math notranslate nohighlight">\(r=y-F(\theta)\)</span>. A damped least-squares Gauss–Newton step solves</p>
+<div class="math notranslate nohighlight">
+\[\bigl(\operatorname{Re}(J^\mathsf{H}J)+\lambda I\bigr)\delta
+= \operatorname{Re}(J^\mathsf{H}r),\]</div>
+<p>where <span class="math notranslate nohighlight">\(J\)</span> includes both encoding and signal-model derivatives, and <span class="math notranslate nohighlight">\(\lambda\)</span> is the damping parameter.</p>
 </section>
 <section id="the-operator-in-code">
 <h2>The operator in code<a class="headerlink" href="#the-operator-in-code" title="Link to this heading">#</a></h2>
@@ -572,8 +552,7 @@ image per contrast would not be. When the model has several parameters,
 <ul class="simple">
 <li><p>The unknowns are stacked on a last channel axis: <span class="math notranslate nohighlight">\(T_2\)</span> and the complex
 amplitude.</p></li>
-<li><p><span class="math notranslate nohighlight">\(T_2\)</span> is stored through a logit onto its bounds, so a solver step can never
-leave 10 to 300 ms.</p></li>
+<li><p>The free optimization variable is mapped to the specified <span class="math notranslate nohighlight">\(T_2\)</span> range by a scaled sigmoid. Thus the optimizer need not enforce the 10–300 ms constraint directly.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">A</span></code> maps the parameter maps to one image per echo; an encoding operator
 applied after it gives k-space, and <code class="docutils literal notranslate"><span class="pre">A_jvp</span></code> and <code class="docutils literal notranslate"><span class="pre">A_vjp</span></code> give the products a
 Gauss-Newton solver needs.</p></li>
@@ -599,38 +578,18 @@ bartorch’s <code class="docutils literal notranslate"><span class="pre">nlop.i
 <div class="math notranslate nohighlight">
 \[F = P\,\mathcal{F}\,C\,M\]</div>
 <p>of sampling <span class="math notranslate nohighlight">\(P\)</span>, Fourier encoding <span class="math notranslate nohighlight">\(\mathcal{F}\)</span>, coil sensitivities <span class="math notranslate nohighlight">\(C\)</span> and the
-signal model <span class="math notranslate nohighlight">\(M\)</span>. Only <span class="math notranslate nohighlight">\(M\)</span> depends on
-the sequence. <a class="reference internal" href="../generated/blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a> is <span class="math notranslate nohighlight">\(M\)</span>: maps in <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>,
+signal model <span class="math notranslate nohighlight">\(M\)</span>. The temporal signal evolution enters through <span class="math notranslate nohighlight">\(M\)</span>; the encoding and sampling also depend on how the acquisition is performed. <a class="reference internal" href="../generated/blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a> is <span class="math notranslate nohighlight">\(M\)</span>: maps in <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>,
 images out in <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>. The encoding receives the contrast axis at
 axis 1, as deepinv and mri-nufft lay it out.</p>
 </section>
 <section id="linear-route">
 <h3>Linear route<a class="headerlink" href="#linear-route" title="Link to this heading">#</a></h3>
-<p>An estimator fitted with <code class="docutils literal notranslate"><span class="pre">rank</span></code> carries a <a class="reference internal" href="../generated/blochsim.Subspace.html#blochsim.Subspace" title="blochsim.Subspace"><code class="xref py py-class docutils literal notranslate"><span class="pre">Subspace</span></code></a>.
-<a class="reference internal" href="../generated/blochsim.Subspace.html#blochsim.Subspace.basis_transposed" title="blochsim.Subspace.basis_transposed"><code class="xref py py-attr docutils literal notranslate"><span class="pre">basis_transposed</span></code></a> gives the basis as <code class="docutils literal notranslate"><span class="pre">(rank,</span> <span class="pre">contrasts)</span></code>, the
-layout mri-nufft’s <code class="docutils literal notranslate"><span class="pre">MRISubspace</span></code> reads; BART’s <code class="docutils literal notranslate"><span class="pre">pics</span> <span class="pre">-B</span></code> and bartorch’s
-<code class="docutils literal notranslate"><span class="pre">basis=</span></code> contract without its conjugate and read <code class="docutils literal notranslate"><span class="pre">subspace.basis.mT</span></code>. The reconstruction
-is linear in the coefficients, has one minimum and needs no starting point.
-<a class="reference internal" href="../generated/blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher.from_coefficients" title="blochsim.estimators.DictionaryMatcher.from_coefficients"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_coefficients()</span></code></a> then maps the coefficients
-without projecting them again. A signal that needs many components, such as a
-phase-modulated train or a model with several parameters, gives no small
-basis.</p>
+<p>An estimator fitted with <code class="docutils literal notranslate"><span class="pre">rank</span></code> carries a <a class="reference internal" href="../generated/blochsim.Subspace.html#blochsim.Subspace" title="blochsim.Subspace"><code class="xref py py-class docutils literal notranslate"><span class="pre">Subspace</span></code></a>. Its <a class="reference internal" href="../generated/blochsim.Subspace.html#blochsim.Subspace.basis_transposed" title="blochsim.Subspace.basis_transposed"><code class="xref py py-attr docutils literal notranslate"><span class="pre">basis_transposed</span></code></a> property gives the basis in the <code class="docutils literal notranslate"><span class="pre">(rank,</span> <span class="pre">contrasts)</span></code> layout used by MRI-NUFFT’s <code class="docutils literal notranslate"><span class="pre">MRISubspace</span></code>; BART’s <code class="docutils literal notranslate"><span class="pre">pics</span> <span class="pre">-B</span></code> and bartorch’s <code class="docutils literal notranslate"><span class="pre">basis=</span></code> use <code class="docutils literal notranslate"><span class="pre">subspace.basis.mT</span></code> instead, consistent with their different conjugation conventions.</p>
+<p>The coefficient reconstruction is linear, so a least-squares objective is convex; uniqueness depends on the encoding and any constraints or regularization. <a class="reference internal" href="../generated/blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher.from_coefficients" title="blochsim.estimators.DictionaryMatcher.from_coefficients"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_coefficients()</span></code></a> accepts the reconstructed coefficients directly. The required rank is determined by the singular-value spectrum of the simulated signals and the desired approximation accuracy.</p>
 </section>
 <section id="nonlinear-route">
 <h3>Nonlinear route<a class="headerlink" href="#nonlinear-route" title="Link to this heading">#</a></h3>
-<p>Each Gauss-Newton step linearizes <span class="math notranslate nohighlight">\(F\)</span> at the current maps and solves the
-damped least-squares problem for the step. With an encoding, the step is
-solved by an iterative solver from products alone: one encoding application
-and one <code class="docutils literal notranslate"><span class="pre">A_jvp</span></code> forward, one adjoint encoding and one <code class="docutils literal notranslate"><span class="pre">A_vjp</span></code> back. These are
-the three products bartorch’s <code class="docutils literal notranslate"><span class="pre">nlop.SignalModel</span></code> hands to BART, so the loop
-is BART’s iteratively regularized Gauss-Newton method. Composing through
-<code class="docutils literal notranslate"><span class="pre">physics()</span></code> instead lets deepinv differentiate the whole chain by autograd,
-which gives up these analytic products.</p>
-</section>
-</section>
-<section id="wrapping-up">
-<h2>Wrapping up<a class="headerlink" href="#wrapping-up" title="Link to this heading">#</a></h2>
-<p>The map is now limited by the noise and by how much each echo says about <span class="math notranslate nohighlight">\(T_2\)</span> and <span class="math notranslate nohighlight">\(B_1\)</span>, which the protocol decides: the refocusing angles and the echo spacing. Choosing them is the last stage (<a class="reference internal" href="sequence-design.html"><span class="doc">Sequence design</span></a>).</p>
+<p>An iterative solver can compute Gauss–Newton steps without forming a dense Jacobian. Applying <span class="math notranslate nohighlight">\(J\)</span> consists of the model’s <code class="docutils literal notranslate"><span class="pre">A_jvp</span></code> followed by encoding; applying its adjoint consists of the adjoint encoding followed by <code class="docutils literal notranslate"><span class="pre">A_vjp</span></code>. bartorch’s <code class="docutils literal notranslate"><span class="pre">nlop.SignalModel</span></code> supplies these products to <code class="docutils literal notranslate"><span class="pre">nlop.irgnm</span></code>, its iteratively regularized Gauss–Newton solver. For deepinv integration, the <code class="docutils literal notranslate"><span class="pre">physics()</span></code> wrapper instead permits differentiation of the encoding and model composition through autograd.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>API: <a class="reference internal" href="../generated/blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a>, <a class="reference internal" href="../generated/blochsim.Subspace.html#blochsim.Subspace" title="blochsim.Subspace"><code class="xref py py-class docutils literal notranslate"><span class="pre">Subspace</span></code></a>.</p>
@@ -643,6 +602,7 @@ which gives up these analytic products.</p>
 <li><p><a class="reference internal" href="../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.html"><span class="doc">Nonlinear inversion from k-space</span></a>: the same data reconstructed by bartorch’s Gauss-Newton method with the model inside the operator.</p></li>
 </ul>
 </div>
+</section>
 </section>
 </section>
 
@@ -702,7 +662,6 @@ which gives up these analytic products.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nonlinear-route">Nonlinear route</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
 </ul>
   </nav></div>
 

@@ -491,18 +491,19 @@
 <a class="viewcode-back" href="../../../generated/blochsim.sequence.SequenceModule.html#blochsim.sequence.SequenceModule">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SequenceModule</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""One module of a sequence: the events it plays and the time it spans.</span>
+<span class="w">    </span><span class="sd">"""Composable sequence module with event generation and duration.</span>
 
-<span class="sd">    ``a @ b`` plays two operators back to back as one operator.</span>
+<span class="sd">    The expression ``a @ b`` concatenates two modules in time to produce</span>
+<span class="sd">    another sequence module.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    emit : callable</span>
-<span class="sd">        Maps the module's start time in seconds to the tuple of</span>
-<span class="sd">        ``SequenceEvent`` it plays.</span>
+<span class="sd">        Maps the module start time (seconds) to its tuple of</span>
+<span class="sd">        :class:`~blochsim.sequence.SequenceEvent` objects.</span>
 <span class="sd">    duration_s : float or torch.Tensor, default=0.0</span>
-<span class="sd">        Time the module holds the timeline, in seconds. Zero leaves the next</span>
-<span class="sd">        module to start at the same time.</span>
+<span class="sd">        Module duration in seconds. If zero, the next module starts at the same</span>
+<span class="sd">        time.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -532,10 +533,12 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">arrange_operators</span><span class="p">(</span>
     <span class="o">*</span><span class="n">parts</span><span class="p">:</span> <span class="n">SequenceModule</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">SequenceModule</span><span class="p">],</span> <span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Lay operators out in time and return their events and end time.</span>
+<span class="w">    </span><span class="sd">"""Resolve the sequence modules into timestamped events.</span>
 
-<span class="sd">    A bare operator starts where the previous one ended. An ``(offset_s,</span>
-<span class="sd">    operator)`` pair starts ``offset_s`` after ``start_s``.</span>
+<span class="sd">    Modules without explicit offsets follow one another. A pair</span>
+<span class="sd">    ``(offset_s, module)`` instead starts the module at an offset of</span>
+<span class="sd">    ``offset_s`` seconds relative to ``start_s``. Return the event stream and</span>
+<span class="sd">    its end time.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -574,9 +577,10 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">combine_operators</span><span class="p">(</span>
     <span class="o">*</span><span class="n">parts</span><span class="p">:</span> <span class="n">SequenceModule</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">SequenceModule</span><span class="p">],</span> <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Package operators as one operator.</span>
+<span class="w">    </span><span class="sd">"""Compose several sequence modules into a single module.</span>
 
-<span class="sd">    Offsets inside ``parts`` are relative to the start of the module.</span>
+<span class="sd">    Explicit time offsets in ``parts`` are measured from the start of the new</span>
+<span class="sd">    module.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -619,12 +623,12 @@
     <span class="n">shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
     <span class="n">action</span><span class="p">:</span> <span class="n">EventAction</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Excitation pulse.</span>
+<span class="w">    </span><span class="sd">"""Construct an RF excitation event.</span>
 
-<span class="sd">    Plays one RF event with the excitation tag at the start of the module. The</span>
-<span class="sd">    module holds the timeline for ``duration_s`` without rotating over it: an</span>
-<span class="sd">    ideal pulse (``definition_id=0``) turns instantly, and a shaped one turns</span>
-<span class="sd">    through the integral of its definition.</span>
+<span class="sd">    The RF event is placed at the start of the module and tagged as an</span>
+<span class="sd">    excitation. The rotation is defined by the referenced RF shape, rather</span>
+<span class="sd">    than by the module duration. Definition 0 corresponds to the ideal hard</span>
+<span class="sd">    pulse when using the default RF resources.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -686,11 +690,11 @@
     <span class="n">frequency_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="n">shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Refocusing pulse, between crusher gradients by default.</span>
+<span class="w">    </span><span class="sd">"""Construct a refocusing RF event, with optional crusher gradients.</span>
 
-<span class="sd">    Plays one RF event with the refocusing tag at the start of the module. With</span>
-<span class="sd">    ``crushed`` an unbalanced gradient is played before and after it</span>
-<span class="sd">    (``EventAction.CRUSH_BEFORE | CRUSH_AFTER``).</span>
+<span class="sd">    The RF event is placed at the start of the module and tagged as a</span>
+<span class="sd">    refocusing pulse. By default the EPG state is shifted by one order on</span>
+<span class="sd">    each side of the pulse (``EventAction.CRUSH_BEFORE | CRUSH_AFTER``).</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -754,11 +758,12 @@
     <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="n">definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Ideal inversion pulse.</span>
+<span class="w">    </span><span class="sd">"""Construct an ideal inversion event.</span>
 
-<span class="sd">    The kernels apply ``Mz -&gt; -efficiency * Mz`` on every order with no</span>
-<span class="sd">    rotation, so the pulse deposits no power in a bound pool. Use</span>
-<span class="sd">    :func:`Saturation` for a preparation whose saturation matters.</span>
+<span class="sd">    The EPG engine applies inversion efficiency to the longitudinal states,</span>
+<span class="sd">    ``Mz -&gt; -efficiency * Mz``, rather than performing an RF rotation.</span>
+<span class="sd">    The ideal inversion does not deposit RF energy in a semisolid pool;</span>
+<span class="sd">    use :func:`Saturation` to model saturation by an RF preparation.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -810,13 +815,13 @@
     <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="n">shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Off-resonance saturation pulse that deposits power in a semisolid pool.</span>
+<span class="w">    </span><span class="sd">"""Construct an off-resonance RF saturation event.</span>
 
-<span class="sd">    The deposit follows the waveform of ``definition_id`` and ``offset_hz``,</span>
-<span class="sd">    read against the tissue lineshape. The free water is turned by the same</span>
-<span class="sd">    waveform played ``offset_hz`` off it: about a field tilted towards ``z``,</span>
-<span class="sd">    and well past the pulse's bandwidth by little more than the Bloch-Siegert</span>
-<span class="sd">    phase.</span>
+<span class="sd">    The semisolid-pool saturation depends on the referenced RF waveform and the</span>
+<span class="sd">    offset frequency relative to its absorption lineshape. The free-water</span>
+<span class="sd">    magnetization is rotated about the effective field of the off-resonance</span>
+<span class="sd">    waveform, including the Bloch–Siegert effect at offsets far outside its</span>
+<span class="sd">    bandwidth.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -874,15 +879,15 @@
     <span class="n">definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
     <span class="n">shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Shaped pulse played as one hard pulse per sample, with free evolution between.</span>
+<span class="w">    </span><span class="sd">"""Approximate a shaped pulse by instantaneous rotations between free-evolution intervals.</span>
 
-<span class="sd">    Each sample rotates the magnetization through its area at the middle of</span>
-<span class="sd">    its dwell; between samples each pool precesses, relaxes and exchanges</span>
-<span class="sd">    (hard-pulse approximation [1]_). A complex waveform rotates about the axis</span>
-<span class="sd">    given by its phase; a real one rotates through its signed area. An</span>
-<span class="sd">    ``offset_hz`` advances the rotation axis by ``-2 pi offset_hz`` rad/s from</span>
-<span class="sd">    the start of the pulse. A ``phase_rad`` or ``offset_hz`` with one value per</span>
-<span class="sd">    train plays one train per value.</span>
+<span class="sd">    A sample's integrated RF field determines the rotation at the centre of its</span>
+<span class="sd">    dwell. Relaxation, precession and exchange evolve between instantaneous</span>
+<span class="sd">    rotations (hard-pulse approximation [1]_). Complex samples specify both</span>
+<span class="sd">    rotation angle and axis; real samples specify a signed rotation angle.</span>
+<span class="sd">    An RF frequency offset introduces a phase increment of</span>
+<span class="sd">    ``-2 pi offset_hz`` rad/s relative to the start of the pulse. Array-valued</span>
+<span class="sd">    phase or frequency offsets allow a batch of pulse trains.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -992,11 +997,11 @@
     <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="n">action</span><span class="p">:</span> <span class="n">EventAction</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""One ADC sample of the transverse magnetization.</span>
+<span class="w">    </span><span class="sd">"""Sample the transverse magnetization.</span>
 
-<span class="sd">    The sample is the transverse magnetization at the start of the module,</span>
-<span class="sd">    demodulated by ``phase_rad``; ``duration_s`` only sets how long the module</span>
-<span class="sd">    holds the timeline.</span>
+<span class="sd">    Apply ADC phase demodulation to the transverse magnetization at the start</span>
+<span class="sd">    of the module. The duration specifies the time until a subsequent module</span>
+<span class="sd">    begins, rather than a finite ADC sampling interval.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1042,9 +1047,9 @@
 <div class="viewcode-block" id="Delay">
 <a class="viewcode-back" href="../../../generated/blochsim.sequence.Delay.html#blochsim.sequence.Delay">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">Delay</span><span class="p">(</span><span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="n">EventAction</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Delay, optionally carrying a gradient action.</span>
+<span class="w">    </span><span class="sd">"""Free-evolution interval, optionally preceded by a dephasing action.</span>
 
-<span class="sd">    Free precession, relaxation and exchange act over ``duration_s``.</span>
+<span class="sd">    Precession, relaxation and exchange act for the specified duration.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1078,10 +1083,11 @@
 <div class="viewcode-block" id="DephasingGradient">
 <a class="viewcode-back" href="../../../generated/blochsim.sequence.DephasingGradient.html#blochsim.sequence.DephasingGradient">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">DephasingGradient</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Unbalanced gradient of zero duration.</span>
+<span class="w">    </span><span class="sd">"""Instantaneous EPG gradient-induced coherence shift.</span>
 
-<span class="sd">    Every configuration order advances by one. The dephasing across a voxel</span>
-<span class="sd">    is the description's ``crusher_dephasing_rad``.</span>
+<span class="sd">    Shift the transverse configurations by one order. The gradient dephasing</span>
+<span class="sd">    across a voxel is set by the sequence description's</span>
+<span class="sd">    ``crusher_dephasing_rad``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -1108,9 +1114,10 @@
 <div class="viewcode-block" id="Spoil">
 <a class="viewcode-back" href="../../../generated/blochsim.sequence.Spoil.html#blochsim.sequence.Spoil">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">Spoil</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Ideal transverse spoiling of zero duration.</span>
+<span class="w">    </span><span class="sd">"""Instantaneous ideal transverse spoiling.</span>
 
-<span class="sd">    Every transverse order is discarded.</span>
+<span class="sd">    Discard the transverse magnetization of every EPG order, retaining the</span>
+<span class="sd">    longitudinal configurations.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -1143,9 +1150,10 @@
     <span class="n">role</span><span class="p">:</span> <span class="n">AdcRole</span> <span class="o">=</span> <span class="n">AdcRole</span><span class="o">.</span><span class="n">SINGLE</span><span class="p">,</span>
     <span class="n">is_echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Balanced SSFP readout: a sample, then the rest of the repetition time.</span>
+<span class="w">    </span><span class="sd">"""Sample a balanced SSFP signal, followed by a free-evolution interval.</span>
 
-<span class="sd">    No gradient action is played, so the dephasing over a repetition is zero.</span>
+<span class="sd">    No EPG order shift or spoiling is applied after the ADC; the gradient</span>
+<span class="sd">    balance over the repetition is assumed.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1187,10 +1195,10 @@
     <span class="n">role</span><span class="p">:</span> <span class="n">AdcRole</span> <span class="o">=</span> <span class="n">AdcRole</span><span class="o">.</span><span class="n">SINGLE</span><span class="p">,</span>
     <span class="n">is_echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Unbalanced SSFP readout (FISP): a sample, then one unbalanced gradient.</span>
+<span class="w">    </span><span class="sd">"""Sample a FISP signal, followed by an unbalanced gradient and delay.</span>
 
-<span class="sd">    The gradient advances every configuration order by one, so the free</span>
-<span class="sd">    induction decay is sampled before the order shift.</span>
+<span class="sd">    ADC precedes the EPG order shift, so it samples the current transverse</span>
+<span class="sd">    coherence before dephasing.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1233,11 +1241,11 @@
     <span class="n">role</span><span class="p">:</span> <span class="n">AdcRole</span> <span class="o">=</span> <span class="n">AdcRole</span><span class="o">.</span><span class="n">SINGLE</span><span class="p">,</span>
     <span class="n">is_echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Reversed SSFP readout (PSIF): one unbalanced gradient, then a sample.</span>
+<span class="w">    </span><span class="sd">"""Sample a PSIF signal after an unbalanced gradient.</span>
 
-<span class="sd">    The sample reads the echo of the previous excitation (the T2-weighted</span>
-<span class="sd">    half of a reversed-FISP pair). The order shift is that</span>
-<span class="sd">    of :func:`FISPSample`, applied before the sample.</span>
+<span class="sd">    The EPG order shift precedes the ADC, which samples the refocused</span>
+<span class="sd">    coherence from previously excited pathways (the T2-weighted reversed</span>
+<span class="sd">    FISP component).</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1322,10 +1330,10 @@
     <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="n">is_echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceModule</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Fast spin-echo readout: the sample at a spin echo, marked as the echo centre.</span>
+<span class="w">    </span><span class="sd">"""Sample a spin echo at its centre, followed by a delay.</span>
 
-<span class="sd">    No gradient action is played; dephasing is carried by the refocusing</span>
-<span class="sd">    pulses.</span>
+<span class="sd">    The readout itself applies no EPG order shift; the refocusing modules</span>
+<span class="sd">    specify the crusher gradients.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1382,9 +1390,9 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    name : str</span>
-<span class="sd">        Case-insensitive; underscores are read as hyphens.</span>
+<span class="sd">        Case-insensitive name; underscores are normalized to hyphens.</span>
 <span class="sd">    factory : callable</span>
-<span class="sd">        Called with the operator's own parameters; returns an ``SequenceModule``.</span>
+<span class="sd">        Callable returning a :class:`SequenceModule` for its parameters.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -1397,9 +1405,11 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import Excitation, Spoil, operator, register_operator</span>
-<span class="sd">    &gt;&gt;&gt; register_operator("spoiled-excitation", lambda flip_rad: Spoil() @ Excitation(flip_rad))</span>
-<span class="sd">    &gt;&gt;&gt; operator("spoiled_excitation")(0.5).duration_s</span>
+<span class="sd">    &gt;&gt;&gt; from functools import partial</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import Excitation, operator, operator_names, register_operator</span>
+<span class="sd">    &gt;&gt;&gt; if "y-excitation" not in operator_names():</span>
+<span class="sd">    ...     register_operator("y-excitation", partial(Excitation, phase_rad=1.57079632679))</span>
+<span class="sd">    &gt;&gt;&gt; operator("y_excitation")(0.5).duration_s</span>
 <span class="sd">    0.0</span>
 <span class="sd">    """</span>
     <span class="n">normalized</span> <span class="o">=</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">)</span>

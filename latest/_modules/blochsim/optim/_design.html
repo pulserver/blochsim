@@ -448,10 +448,10 @@
 <a class="viewcode-back" href="../../../generated/blochsim.optim.Bounded.html#blochsim.optim.Bounded">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Bounded</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""An initial value and the interval a designed parameter stays in.</span>
+<span class="w">    </span><span class="sd">"""Initial value and bounds for an optimization parameter.</span>
 
-<span class="sd">    The limits are enforced exactly by optimizing a logit-transformed</span>
-<span class="sd">    variable, so no iterate leaves them.</span>
+<span class="sd">    A logit transformation maps the unconstrained optimization variables to</span>
+<span class="sd">    values within the specified interval.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -498,7 +498,10 @@
 <div class="viewcode-block" id="SequenceDesign">
 <a class="viewcode-back" href="../../../generated/blochsim.optim.SequenceDesign.html#blochsim.optim.SequenceDesign">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">SequenceDesign</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""A cost, the parameters it is minimized over, and their limits.</span>
+<span class="w">    </span><span class="sd">"""Minimize a differentiable objective over sequence parameters.</span>
+
+<span class="sd">    Parameters may be optimized directly or represented by :class:`Bounded`</span>
+<span class="sd">    values to enforce individual interval constraints.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -516,8 +519,9 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    A preference (a soft penalty) belongs in the cost; a hard scanner limit</span>
-<span class="sd">    belongs in :class:`Bounded`.</span>
+<span class="sd">    Use the objective to express soft penalties and :class:`Bounded` to</span>
+<span class="sd">    enforce individual parameter bounds. These bounds alone do not validate</span>
+<span class="sd">    scanner feasibility or safety of the resulting sequence.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -567,7 +571,7 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        torch.Tensor</span>
-<span class="sd">            The cost, one number, attached to the autograd graph.</span>
+<span class="sd">            Scalar objective with its autograd graph.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -592,7 +596,7 @@
         <span class="n">callback</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">],</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">],</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span>
         <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceOptimization</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Minimize the cost over the designed parameters.</span>
+<span class="w">        </span><span class="sd">"""Optimize the sequence parameters to minimize the objective.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -653,7 +657,7 @@
     <span class="n">noise_variance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
     <span class="n">singular</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"raise"</span><span class="p">,</span> <span class="s2">"infinite"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"raise"</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Cramer-Rao lower bound on the variance of each parameter.</span>
+<span class="w">    </span><span class="sd">"""Cramér-Rao lower bound on individual parameter variances.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

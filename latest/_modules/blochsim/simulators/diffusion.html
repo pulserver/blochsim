@@ -440,13 +440,14 @@
 <div class="viewcode-block" id="DiffusionSimulator">
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.DiffusionSimulator.html#blochsim.simulators.DiffusionSimulator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">DiffusionSimulator</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Diffusion-weighted signal attenuation by Gaussian diffusion, in closed form.</span>
+<span class="w">    </span><span class="sd">"""Analytic Gaussian-diffusion signal attenuation.</span>
 
-<span class="sd">    The signal is ``M0 exp(-b D)`` for an isotropic ``D`` [1]_. With</span>
-<span class="sd">    ``directions`` it is ``M0 exp(-b g^T D g)`` for unit gradient directions ``g``,</span>
-<span class="sd">    and the six entries of ``TENSOR`` are the properties in place of ``D``.</span>
-<span class="sd">    Relaxation is not modelled: the signal is relative to the ``b = 0`` value</span>
-<span class="sd">    ``M0``, and real.</span>
+<span class="sd">    For isotropic diffusion, the model is ``M0 exp(-b D)`` [1]_. With</span>
+<span class="sd">    ``directions`` it uses the diffusion tensor and attenuation</span>
+<span class="sd">    ``M0 exp(-b g^T D g)`` for unit gradient directions ``g``. The diffusion</span>
+<span class="sd">    coefficients are supplied in µm²/ms and b-values in s/mm², with unit</span>
+<span class="sd">    conversion applied internally. The signal is real; relaxation is not modelled</span>
+<span class="sd">    and ``M0`` is the signal at b = 0.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -483,7 +484,6 @@
 <span class="sd">        sequence = DiffusionSimulator(b=(0.0, 500.0, 1000.0, 2000.0))</span>
 <span class="sd">        signal = sequence.simulate(D=(0.8, 3.0))</span>
 <span class="sd">        print(signal.shape)</span>
-
 <span class="sd">    """</span>
 
     <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span>

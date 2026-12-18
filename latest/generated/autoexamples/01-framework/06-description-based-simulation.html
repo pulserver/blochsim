@@ -547,14 +547,16 @@ lesson 1:</p>
 </pre></div>
 </div>
 <p>The first 30 ms show the excitation and the refocusing pulses centred
-between readouts. The description contains no gradients: the scanner stream
-does not carry them, and blochsim does not read them from a Pulseq file.</p>
+between readouts. The description includes RF and readout timings and the RF
+definitions, but not a full gradient waveform. Pulseq import uses gradient
+information to locate readout centres and determine slice-selection
+gradients; EPG dephasing is specified separately.</p>
 </section>
 <section id="simulation-from-a-description">
 <h2>Simulation from a description<a class="headerlink" href="#simulation-from-a-description" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">from_description</span></code> constructs a simulator from a description, bypassing
 the layout. Only tissue properties and simulation settings are passed:</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">from_events</span> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-method reference internal" href="../../blochsim.simulators.FSESimulator.html#blochsim.simulators.FSESimulator.from_description" title="blochsim.simulators.FSESimulator.from_description"><span class="n">FSESimulator</span><span class="o">.</span><span class="n">from_description</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><span class="n">description</span></a><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="mi">48</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span><span class="w">
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">from_events</span> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-method reference internal" href="../../blochsim.simulators.FSESimulator.html#blochsim.simulators.FSESimulator.from_description" title="blochsim.simulators.FSESimulator.from_description"><span class="n">FSESimulator</span><span class="o">.</span><span class="n">from_description</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><span class="n">description</span></a><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="mi">193</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">signal</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-method reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator.simulate" title="blochsim.Simulator.simulate"><span class="n">from_events</span><span class="o">.</span><span class="n">simulate</span></a><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <p>The handlers of the class are still used: they play each event and define
@@ -565,21 +567,23 @@ applies one unit of dephasing after each sample, describe a different
 sequence:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MRFSimulator</span><span class="w">
 </span><span class="w">
-</span><span class="n">as_mrf</span> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-method reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator.from_description" title="blochsim.simulators.MRFSimulator.from_description"><span class="n">MRFSimulator</span><span class="o">.</span><span class="n">from_description</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><span class="n">description</span></a><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="mi">48</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span><span class="w">
+</span><span class="n">as_mrf</span> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-method reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator.from_description" title="blochsim.simulators.MRFSimulator.from_description"><span class="n">MRFSimulator</span><span class="o">.</span><span class="n">from_description</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><span class="n">description</span></a><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="mi">193</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">wrong</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-method reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator.simulate" title="blochsim.Simulator.simulate"><span class="n">as_mrf</span><span class="o">.</span><span class="n">simulate</span></a><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_06-description-based-simulation_002.png" srcset="../../../_images/sphx_glr_06-description-based-simulation_002.png" alt="06 description based simulation" class = "sphx-glr-single-img"/><p>With the FSE handlers the result matches the shipped simulator up to a small
-offset: <code class="docutils literal notranslate"><span class="pre">FSESimulator</span></code> also applies the T1 recovery between trains, which is
-not an event and is therefore absent from the description. With the MRF
-handlers the CPMG condition is not met and the echo amplitudes oscillate and
-decay. The class therefore specifies how the events are to be interpreted.</p>
+<img src="../../../_images/sphx_glr_06-description-based-simulation_002.png" srcset="../../../_images/sphx_glr_06-description-based-simulation_002.png" alt="06 description based simulation" class = "sphx-glr-single-img"/><p>The layout and description-based FSE signals agree exactly for this example. The
+description also stores the total repetition duration, including recovery
+after the last echo. The MRF readout applies an additional gradient shift;
+with those handlers the same RF and ADC timings no longer describe the
+CPMG echo train. The simulator class therefore matters when interpreting
+an imported description.</p>
 </section>
 <section id="scanner-stream">
 <h2>Scanner stream<a class="headerlink" href="#scanner-stream" title="Link to this heading">#</a></h2>
-<p>During acquisition, pulserver streams the description of the running
-sequence with the raw data. <a class="reference internal" href="../../blochsim.sequence.read_mrd_description.html#blochsim.sequence.read_mrd_description" title="blochsim.sequence.read_mrd_description"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_mrd_description()</span></code></a> reads it
-from an MRD stream, and <code class="docutils literal notranslate"><span class="pre">from_description</span></code> simulates it as above. A
-reconstruction can thus simulate the sequence that was actually played.</p>
+<p>During acquisition, Pulserver can stream a description of the running
+sequence with the raw data. <a class="reference internal" href="../../blochsim.sequence.read_mrd_description.html#blochsim.sequence.read_mrd_description" title="blochsim.sequence.read_mrd_description"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_mrd_description()</span></code></a>
+reads it from MRD, and <code class="docutils literal notranslate"><span class="pre">from_description</span></code> uses the selected simulator’s
+handlers. This lets a reconstruction use the exported RF and ADC timings
+while still relying on the modeled dephasing assumptions.</p>
 </section>
 <section id="pulseq-file">
 <h2>Pulseq file<a class="headerlink" href="#pulseq-file" title="Link to this heading">#</a></h2>
@@ -592,15 +596,15 @@ pypulseq. The file below is a short FSE:</p>
 8 echoes, 6.3 ms apart
 </pre></div>
 </div>
-<p>Echo spacing, echo train length, refocusing angle and RF shapes are read
-from the file; only the tissue and the handler class are specified.</p>
-<p>The number of blocks per repetition is taken from the <code class="docutils literal notranslate"><span class="pre">TRSize</span></code> definition
-of the file. Each readout is timestamped at the sample where the trajectory
-crosses the k-space centre, i.e. at the echo time.</p>
+<p>The importer reads the echo timings, refocusing angles and RF shapes from
+the file. The <code class="docutils literal notranslate"><span class="pre">TRSize</span></code> definition specifies the number of blocks per
+repetition. Each readout is reduced to the acquired sample nearest the
+k-space centre, which is the echo centre for this FSE file. The time axis
+is relative to the excitation centre. The EPG model does not reconstruct
+the whole readout waveform or validate scanner gradients.</p>
 </section>
 <section id="specification">
 <h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>What this lesson did, stated the way you would ask an agent for it:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>With blochsim, read the sequence in fse.seq with FSESimulator.from_pulseq
 and simulate it in white matter and grey matter (T1 1 s; T2 80 and
 110 ms). Plot the events of one repetition and the signal at each echo
@@ -609,7 +613,7 @@ simulate it with the FSE handlers and with the MRF handlers, to show that
 the handlers decide what happens between the events.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.741 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.684 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-01-framework-06-description-based-simulation-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/01-framework/06-description-based-simulation.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo.svg" style="width: 150px;" />

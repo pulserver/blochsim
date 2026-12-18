@@ -497,9 +497,10 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.sequence.DephasingGradient">
 <span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">DephasingGradient</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_operators.html#DephasingGradient"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.DephasingGradient" title="Link to this definition">#</a></dt>
-<dd><p>Unbalanced gradient of zero duration.</p>
-<p>Every configuration order advances by one. The dephasing across a voxel
-is the description’s <code class="docutils literal notranslate"><span class="pre">crusher_dephasing_rad</span></code>.</p>
+<dd><p>Instantaneous EPG gradient-induced coherence shift.</p>
+<p>Shift the transverse configurations by one order. The gradient dephasing
+across a voxel is set by the sequence description’s
+<code class="docutils literal notranslate"><span class="pre">crusher_dephasing_rad</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>One event, no duration.</p>

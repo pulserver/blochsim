@@ -492,7 +492,6 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#design-result">Design result</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
 </ul>
             </nav>
         </div>
@@ -509,47 +508,26 @@
 <div class="tldr admonition">
 <p class="admonition-title">TL;DR</p>
 <ul class="simple">
-<li><p>Protocol parameters are chosen by gradient descent on a cost computed from the simulated signal.</p></li>
-<li><p>Limits are kept by bounded parameterizations, and precision costs use the Cramér-Rao bound.</p></li>
-<li><p>The Ernst angle is recovered as the simplest case.</p></li>
+<li><p>Differentiable sequence parameters can be optimized using a signal-model-derived objective.</p></li>
+<li><p>Bounds can constrain individual parameters, and Fisher information can quantify the predicted precision of a mapping protocol.</p></li>
+<li><p>Signal optimization does not establish hardware feasibility or scanner safety.</p></li>
 </ul>
 </div>
-<p>The previous pages simulate, differentiate and invert the fast spin echo for
-fixed refocusing angles. This page chooses them. Protocol parameters, such as flip angles, repetition times or echo train
-lengths, are chosen by minimizing a cost computed from what the sequence records.</p>
+<p>The signal model predicts both the contrast and the sensitivity to tissue properties for a candidate protocol. Sequence optimization uses those predictions to select parameters such as flip angles and timings.</p>
 <section id="protocol-optimization">
 <h2>Protocol optimization<a class="headerlink" href="#protocol-optimization" title="Link to this heading">#</a></h2>
-<p>Choosing a protocol means choosing parameters such as flip angles, repetition
-times and echo spacing so that the measurement is as useful as possible. The
-simulator gives the signal for any candidate protocol, so the choice is an
-optimization: write a cost that is low for a good protocol, differentiate it
-with respect to the parameters (<a class="reference internal" href="derivatives.html"><span class="doc">Derivatives</span></a>), and descend.</p>
-<p>What <em>useful</em> means is the cost. For quantitative mapping it is precision. The
-Cramér-Rao bound</p>
+<p>Specify a differentiable scalar objective, the sequence parameters to vary, and any bounds or other constraints. BlochSim computes the objective gradient through the simulated signal (<a class="reference internal" href="derivatives.html"><span class="doc">Derivatives</span></a>).</p>
+<p>For quantitative imaging, one objective is the Cramér–Rao bound:</p>
 <div class="math notranslate nohighlight">
-\[\operatorname{var}(\hat\theta_j) \ge [F^{-1}]_{jj}\]</div>
-<p>is the lowest variance any unbiased estimator <span class="math notranslate nohighlight">\(\hat\theta_j\)</span> of the tissue
-property <span class="math notranslate nohighlight">\(\theta_j\)</span> can reach with this protocol, where <span class="math notranslate nohighlight">\(F\)</span> is the Fisher
-information of the signal (<a class="reference internal" href="derivatives.html"><span class="doc">Derivatives</span></a>). A protocol that
-minimizes the bound makes the parameters least sensitive to noise. For image
-quality it is a property of the signal itself, such as the width of the point
-spread function of an echo train. Either way the cost is a function of the
-simulated signal, so a design needs no more than a simulator and the limits
-the parameters must respect.</p>
+\[\operatorname{var}(\hat\theta_j) \ge [F^{-1}]_{jj},\]</div>
+<p>where <span class="math notranslate nohighlight">\(\hat\theta_j\)</span> is a locally unbiased estimator of a tissue property and <span class="math notranslate nohighlight">\(F\)</span> is the Fisher information matrix under the assumed signal and noise model. Minimizing this bound selects a protocol with lower theoretical variance, not necessarily the lowest actual error of a biased estimator. A different objective may instead target a property of the signal itself, such as the point-spread function of a refocusing train.</p>
 </section>
 <section id="ernst-angle">
 <h2>Ernst angle<a class="headerlink" href="#ernst-angle" title="Link to this heading">#</a></h2>
-<p>The spoiled gradient echo signal is</p>
+<p>For an ideally spoiled gradient echo in steady state, ignoring the constant <span class="math notranslate nohighlight">\(T_2^*\)</span> attenuation at a fixed TE, the signal magnitude is</p>
 <div class="math notranslate nohighlight">
-\[s(\alpha) = M_0\, \frac{(1 - E_1)\sin\alpha}{1 - E_1\cos\alpha}, \qquad E_1 = e^{-T_R/T_1},\]</div>
-<p>where <span class="math notranslate nohighlight">\(\alpha\)</span> is the flip angle, <span class="math notranslate nohighlight">\(T_R\)</span> the repetition time and <span class="math notranslate nohighlight">\(T_1\)</span> the longitudinal
-relaxation time, both in ms. The cost <span class="math notranslate nohighlight">\(-s(\alpha)\)</span> is minimal where its derivative
-vanishes, at <span class="math notranslate nohighlight">\(\cos\alpha = E_1\)</span>, the Ernst angle. For <span class="math notranslate nohighlight">\(T_R = T_1 \ln 2\)</span>, <span class="math notranslate nohighlight">\(E_1 = 0.5\)</span> and
-the optimum is <span class="math notranslate nohighlight">\(\alpha = 60°\)</span>. A design starting from 10° descends the
-gradient of <span class="math notranslate nohighlight">\(-s\)</span> and converges to it, which checks the optimizer against a
-closed form. The same loop designs parameters with no
-closed form, such as 120 refocusing angles of an echo train, because the
-gradient comes from the simulator and not from a formula.</p>
+\[s(\alpha) = M_0\, \frac{(1 - E_1)\sin\alpha}{1 - E_1\cos\alpha}, \qquad E_1 = e^{-T_R/T_1}.\]</div>
+<p>Differentiating with respect to the flip angle <span class="math notranslate nohighlight">\(\alpha\)</span> gives the maximum at <span class="math notranslate nohighlight">\(\cos\alpha=E_1\)</span>, the Ernst angle. For <span class="math notranslate nohighlight">\(T_R=T_1\ln 2\)</span>, the optimal flip angle is 60°. The following optimization starts at 10° and uses the simulator’s derivatives to recover that analytical result.</p>
 </section>
 <section id="design-in-code">
 <h2>Design in code<a class="headerlink" href="#design-in-code" title="Link to this heading">#</a></h2>
@@ -595,38 +573,16 @@ values; one bSSFP angle ends at its 70° limit.</span><a class="headerlink" href
 </figure>
 <section id="cost-function">
 <h3>Cost function<a class="headerlink" href="#cost-function" title="Link to this heading">#</a></h3>
-<p>The cost takes the designed parameters by keyword and returns one number. A
-precision design asks its simulators for <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.jacobian" title="blochsim.Simulator.jacobian"><code class="xref py py-meth docutils literal notranslate"><span class="pre">jacobian()</span></code></a>
-with respect to the estimated tissue properties and passes the result to
-<a class="reference internal" href="../generated/blochsim.optim.crlb.html#blochsim.optim.crlb" title="blochsim.optim.crlb"><code class="xref py py-func docutils literal notranslate"><span class="pre">crlb()</span></code></a>, which returns the diagonal of the inverse Fisher matrix,
-counting real and imaginary channels as separate measurements. Dividing each
-bound by its parameter squared makes the terms dimensionless; taking the
-logarithm makes the gradient independent of the noise level. A block that is
-blind to a parameter contributes a zero row, and the Fisher matrix sums the
-information of all blocks. An image-quality design reads the signal alone, for
-example the width of the point spread function an echo train produces.</p>
+<p>The objective receives the optimized parameters as keyword arguments and returns a scalar. For a precision objective, compute the tissue Jacobian with <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.jacobian" title="blochsim.Simulator.jacobian"><code class="xref py py-meth docutils literal notranslate"><span class="pre">jacobian()</span></code></a> and pass it to <a class="reference internal" href="../generated/blochsim.optim.crlb.html#blochsim.optim.crlb" title="blochsim.optim.crlb"><code class="xref py py-func docutils literal notranslate"><span class="pre">crlb()</span></code></a>. For real unknowns and independent complex data, the Fisher matrix includes the contributions of real and imaginary channels. The diagonal of its inverse gives the individual variance bounds when the Fisher matrix is nonsingular. Dividing by the squared tissue parameter expresses a bound on relative variance. Independent acquisitions contribute additive Fisher information.</p>
+<p>For image-quality objectives, the signal itself may suffice, for example when evaluating a point-spread function from an echo train and a prescribed view order.</p>
 </section>
 <section id="limits-and-parameterization">
 <h3>Limits and parameterization<a class="headerlink" href="#limits-and-parameterization" title="Link to this heading">#</a></h3>
-<p><a class="reference internal" href="../generated/blochsim.optim.Bounded.html#blochsim.optim.Bounded" title="blochsim.optim.Bounded"><code class="xref py py-class docutils literal notranslate"><span class="pre">Bounded</span></code></a> optimizes an unconstrained variable whose scaled
-sigmoid is the parameter, so no iterate leaves the limits; a bare tensor is
-left unconstrained. A limit the scanner cannot exceed belongs in <code class="docutils literal notranslate"><span class="pre">Bounded</span></code>; a
-preference such as RF power or scan time belongs in the cost as a penalty. The
-number of free variables is a choice of parameterization: a 120-echo train can
-be written as a function of three control angles and designed over those.</p>
+<p><a class="reference internal" href="../generated/blochsim.optim.Bounded.html#blochsim.optim.Bounded" title="blochsim.optim.Bounded"><code class="xref py py-class docutils literal notranslate"><span class="pre">Bounded</span></code></a> maps an unconstrained variable to a specified interval with a scaled sigmoid. A bare tensor remains unconstrained. A protocol may also be parameterized by fewer variables (for example a long refocusing train represented by three control angles). Penalties can encode preferences such as shorter scan time. Hard coupled constraints, waveform rasterization, scanner-specific RF and gradient limits and safety certification require separate verification; a bounded flip angle alone does not ensure a feasible scanner protocol.</p>
 </section>
 <section id="design-result">
 <h3>Design result<a class="headerlink" href="#design-result" title="Link to this heading">#</a></h3>
-<p><a class="reference internal" href="../generated/blochsim.optim.SequenceDesign.html#blochsim.optim.SequenceDesign.minimize" title="blochsim.optim.SequenceDesign.minimize"><code class="xref py py-meth docutils literal notranslate"><span class="pre">minimize()</span></code></a> runs Adam (200 steps, learning rate
-0.05 by default; <code class="docutils literal notranslate"><span class="pre">optimizer_factory</span></code> replaces it) and returns a
-<code class="docutils literal notranslate"><span class="pre">SequenceOptimization</span></code>: <code class="docutils literal notranslate"><span class="pre">parameters</span></code>, a dictionary of detached values inside
-their limits, and <code class="docutils literal notranslate"><span class="pre">loss</span></code>, the cost at every step, from which convergence is
-read.</p>
-</section>
-</section>
-<section id="wrapping-up">
-<h2>Wrapping up<a class="headerlink" href="#wrapping-up" title="Link to this heading">#</a></h2>
-<p>The FSE has now been modelled, computed with its stimulated echoes, read from its file, differentiated, run over a volume, inverted into a <span class="math notranslate nohighlight">\(T_2\)</span> map from images and from k-space, and its refocusing train designed. Every stage uses the same signal model.</p>
+<p><a class="reference internal" href="../generated/blochsim.optim.SequenceDesign.html#blochsim.optim.SequenceDesign.minimize" title="blochsim.optim.SequenceDesign.minimize"><code class="xref py py-meth docutils literal notranslate"><span class="pre">minimize()</span></code></a> uses Adam (200 iterations and learning rate 0.05 by default) unless a different <code class="docutils literal notranslate"><span class="pre">optimizer_factory</span></code> is supplied. It returns a <code class="docutils literal notranslate"><span class="pre">SequenceOptimization</span></code> containing the optimized, detached <code class="docutils literal notranslate"><span class="pre">parameters</span></code> and the objective history <code class="docutils literal notranslate"><span class="pre">loss</span></code>. Inspect the history and evaluate the final protocol to assess convergence and sensitivity to initialization.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>API: <a class="reference internal" href="../generated/blochsim.optim.SequenceDesign.html#blochsim.optim.SequenceDesign" title="blochsim.optim.SequenceDesign"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceDesign</span></code></a>, <a class="reference internal" href="../generated/blochsim.optim.Bounded.html#blochsim.optim.Bounded" title="blochsim.optim.Bounded"><code class="xref py py-class docutils literal notranslate"><span class="pre">Bounded</span></code></a>, <a class="reference internal" href="../generated/blochsim.optim.crlb.html#blochsim.optim.crlb" title="blochsim.optim.crlb"><code class="xref py py-func docutils literal notranslate"><span class="pre">crlb()</span></code></a>.</p>
@@ -640,6 +596,7 @@ read.</p>
 <li><p><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design.html"><span class="doc">RF pulse design by optimal control</span></a>: the samples of a slice-selective pulse designed through a Bloch simulation over a range of B1.</p></li>
 </ul>
 </div>
+</section>
 </section>
 </section>
 
@@ -699,7 +656,6 @@ read.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#design-result">Design result</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
 </ul>
   </nav></div>
 

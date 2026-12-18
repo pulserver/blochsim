@@ -497,10 +497,10 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.simulate">
 <span class="sig-prename descclassname"><span class="pre">blochsim.</span></span><span class="sig-name descname"><span class="pre">simulate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_model/_run.html#simulate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.simulate" title="Link to this definition">#</a></dt>
-<dd><p>Return a simulator’s signal, and its Jacobian when <code class="docutils literal notranslate"><span class="pre">diff</span></code> is given.</p>
-<p>Tissue properties and protocol parameters are passed together, as to
-<a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator.simulate" title="blochsim.Simulator.simulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Simulator.simulate()</span></code></a>. Arguments given as <code class="docutils literal notranslate"><span class="pre">None</span></code> are dropped, so a
-caller can forward optional values unconditionally.</p>
+<dd><p>Evaluate a signal model and optionally its tissue-parameter Jacobian.</p>
+<p>Pass the same tissue and protocol parameters accepted by
+<a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator.simulate" title="blochsim.Simulator.simulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">simulate()</span></code></a>. Keyword arguments with value <code class="docutils literal notranslate"><span class="pre">None</span></code>
+are ignored.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

@@ -492,7 +492,6 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#uncertainty">Uncertainty</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
 </ul>
             </nav>
         </div>
@@ -509,59 +508,35 @@
 <div class="tldr admonition">
 <p class="admonition-title">TL;DR</p>
 <ul class="simple">
-<li><p>Estimation inverts the signal model: from echo images to <span class="math notranslate nohighlight">\(T_2\)</span>, <span class="math notranslate nohighlight">\(B_1\)</span> and <span class="math notranslate nohighlight">\(M_0\)</span> maps.</p></li>
-<li><p>Dictionary matching, lookup tables and PERK trade grid size, speed and uncertainty differently.</p></li>
-<li><p>Nuisance parameters such as <span class="math notranslate nohighlight">\(B_1\)</span> are estimated alongside, or they bias the map.</p></li>
+<li><p>Parameter estimation fits a tissue model to measured MR signals.</p></li>
+<li><p>Dictionary matching, lookup tables, PERK and nonlinear least squares have different computational and statistical properties.</p></li>
+<li><p>Unmodelled variation in properties such as the transmit field can bias the estimated tissue parameters.</p></li>
 </ul>
 </div>
-<p>The previous pages compute the echoes of the fast spin echo from <span class="math notranslate nohighlight">\(T_2\)</span>; this
-page inverts them. An estimator takes the simulator of the acquisition and the range of each
-unknown, and returns parameter maps from a measured volume.</p>
+<p>An estimator takes a signal model and assumptions about the unknown tissue properties. From images or reconstructed temporal coefficients, it estimates those properties independently at each voxel.</p>
 <section id="the-inverse-problem">
 <h2>The inverse problem<a class="headerlink" href="#the-inverse-problem" title="Link to this heading">#</a></h2>
-<p>A simulator gives the signal <span class="math notranslate nohighlight">\(s(\theta)\)</span> of a tissue with properties
-<span class="math notranslate nohighlight">\(\theta\)</span>. Parameter estimation is the inverse: given a measured <span class="math notranslate nohighlight">\(y\)</span>, find the
-<span class="math notranslate nohighlight">\(\theta\)</span> that explains it. Because the signal is not an invertible formula for
-most sequences, every estimator uses simulations of the sequence:</p>
+<p>Given a measured voxel signal <span class="math notranslate nohighlight">\(y\)</span> and a model <span class="math notranslate nohighlight">\(s(\theta)\)</span> with parameters <span class="math notranslate nohighlight">\(\theta\)</span>, the inverse problem is to infer those parameters. BlochSim offers several estimation strategies:</p>
 <ul class="simple">
-<li><p><strong>Dictionary matching</strong> simulates <span class="math notranslate nohighlight">\(s(\theta)\)</span> on a grid, normalizes each
-signal, and for each voxel picks the grid point whose signal has the largest
-inner product with the measurement. The scale of the match gives <span class="math notranslate nohighlight">\(M_0\)</span>. The
-precision is limited by the grid spacing.</p></li>
-<li><p><strong>Lookup tables</strong> apply when one property is unknown and some combination of
-the measurements, such as the MP2RAGE ratio, is monotonic in it. The
-simulated curve is inverted by interpolation.</p></li>
-<li><p><strong>PERK</strong> simulates training examples from a prior over the properties and
-learns a kernel regression from signal features to properties. Mapping is one
-projection per voxel, and the regression also estimates its own uncertainty.</p></li>
-<li><p><strong>Nonlinear least squares</strong> descends the misfit <span class="math notranslate nohighlight">\(\lVert y - s(\theta)\rVert^2\)</span>
-with the Jacobian (<a class="reference internal" href="derivatives.html"><span class="doc">Derivatives</span></a>), one voxel at a time.</p></li>
+<li><p><strong>Dictionary matching</strong> simulates a grid of parameter combinations and selects the atom with greatest normalized correlation magnitude with the measurement. The estimated scale is recovered from the match; parameter estimates are restricted to the grid.</p></li>
+<li><p><strong>Lookup tables</strong> invert a simulated monotonic scalar feature by interpolation, for example an MP2RAGE ratio at a specified transmit field.</p></li>
+<li><p><strong>PERK</strong> (parameter estimation via regression with kernels) fits a regression using simulations drawn from a prior over the tissue parameters. It can also estimate the magnitude of its prediction error.</p></li>
+<li><p><strong>Nonlinear least squares</strong> minimizes the signal residual with respect to continuous parameters, typically iteratively using the Jacobian (<a class="reference internal" href="derivatives.html"><span class="doc">Derivatives</span></a>). BlochSim supplies the model and its derivatives for such fits.</p></li>
 </ul>
-<p>The choice trades accuracy against cost: a grid grows with the product of the
-parameter ranges, a fit grows by one Jacobian column per parameter, and PERK
-depends on how well its prior covers the tissue.</p>
+<p>Dictionary size increases as the product of the number of grid points along every parameter axis. Lookup tables avoid a multidimensional search when the other properties are known. The cost of nonlinear fitting depends on the number of model and derivative evaluations, while PERK depends on the training distribution and feature dimension.</p>
 </section>
 <section id="matching-two-echoes">
 <h2>Matching two echoes<a class="headerlink" href="#matching-two-echoes" title="Link to this heading">#</a></h2>
-<p>A dictionary holds two atoms, the first two echoes of the fast spin echo for
-two values of <span class="math notranslate nohighlight">\(T_2\)</span>: <span class="math notranslate nohighlight">\(d_1 = (1, 0.5)\)</span>, where <span class="math notranslate nohighlight">\(e^{-\mathrm{ESP}/T_2} = 0.5\)</span>, and
-<span class="math notranslate nohighlight">\(d_2 = (1, 1)\)</span>, the limit of a very long <span class="math notranslate nohighlight">\(T_2\)</span>. The
-measurement is <span class="math notranslate nohighlight">\(y = (0.9, 0.6)\)</span>. Matching normalizes the atoms and the
+<p>For illustration, take two candidate two-echo evolutions normalized to their first sample, <span class="math notranslate nohighlight">\(d_1=(1,0.5)\)</span> and <span class="math notranslate nohighlight">\(d_2=(1,1)\)</span>. The first corresponds to <span class="math notranslate nohighlight">\(e^{-\mathrm{ESP}/T_2}=0.5\)</span> for ideal spin echoes, and the second to the limit of very long <span class="math notranslate nohighlight">\(T_2\)</span>.</p>
+<p>The measurement is <span class="math notranslate nohighlight">\(y = (0.9, 0.6)\)</span>. Matching normalizes the atoms and the
 measurement and compares them by inner product:</p>
 <div class="math notranslate nohighlight">
 \[\hat d_1 = (0.894, 0.447), \quad \hat d_2 = (0.707, 0.707), \quad \hat y = (0.832, 0.555),\]</div>
-<p>giving the scores <span class="math notranslate nohighlight">\(\hat y \cdot \hat d_1 = 0.992\)</span> and <span class="math notranslate nohighlight">\(\hat y \cdot \hat d_2 = 0.980\)</span>. The
-voxel takes the <span class="math notranslate nohighlight">\(T_2\)</span> of <span class="math notranslate nohighlight">\(d_1\)</span>. The scale of the match gives <span class="math notranslate nohighlight">\(M_0\)</span>:</p>
+<p>giving the scores <span class="math notranslate nohighlight">\(\hat y \cdot \hat d_1 = 0.992\)</span> and <span class="math notranslate nohighlight">\(\hat y \cdot \hat d_2 = 0.980\)</span>. Dictionary matching selects the <span class="math notranslate nohighlight">\(T_2\)</span> represented by <span class="math notranslate nohighlight">\(d_1\)</span>. The least-squares scale factor <span class="math notranslate nohighlight">\(a\)</span> for this atom is:</p>
 <div class="math notranslate nohighlight">
-\[\hat M_0 = \frac{\lVert y \rVert \, (\hat y \cdot \hat d_1)}{\lVert d_1 \rVert} = \frac{1.082 \times 0.992}{1.118} = 0.96,\]</div>
-<p>where <span class="math notranslate nohighlight">\(\lVert\cdot\rVert\)</span> is the Euclidean norm; it is the least-squares coefficient
-of <span class="math notranslate nohighlight">\(y\)</span> on <span class="math notranslate nohighlight">\(d_1\)</span>. With more atoms the match is one matrix product per voxel;
-the property is read from the best-scoring row and is limited by the grid
-spacing.</p>
-<p>For the real FSE, the dictionary also spans <span class="math notranslate nohighlight">\(B_1\)</span> as a nuisance parameter. A
-voxel at <span class="math notranslate nohighlight">\(B_1 = 0.7\)</span> is then matched to an atom that carries the same
-stimulated echoes, so its <span class="math notranslate nohighlight">\(T_2\)</span> is read correctly where an exponential fit is
-not.</p>
+\[\hat a = \frac{\lVert y \rVert \, (\hat y \cdot \hat d_1)}{\lVert d_1 \rVert} = \frac{1.082 \times 0.992}{1.118} = 0.96,\]</div>
+<p>Here <span class="math notranslate nohighlight">\(\lVert\cdot\rVert\)</span> is the Euclidean norm. Because the example atoms were normalized to their first sample, <span class="math notranslate nohighlight">\(\hat a\)</span> estimates the first-echo amplitude rather than equilibrium magnetization itself. For the physical dictionary with its full simulated amplitude, the corresponding scale factor estimates <span class="math notranslate nohighlight">\(M_0\)</span> (assuming an appropriate receive-sensitivity convention).</p>
+<p>To model imperfect refocusing, generate the FSE dictionary jointly over <span class="math notranslate nohighlight">\(T_2\)</span> and <span class="math notranslate nohighlight">\(B_1\)</span>. This incorporates the stimulated echo pathways associated with the effective flip angle.</p>
 </section>
 <section id="estimation-in-code">
 <h2>Estimation in code<a class="headerlink" href="#estimation-in-code" title="Link to this heading">#</a></h2>
@@ -583,8 +558,7 @@ not.</p>
 sampled jointly, <span class="math notranslate nohighlight">\(T_1\)</span> held fixed.</p></li>
 <li><p>Calling the matcher on measured echoes returns the grid point of highest
 normalized correlation, and the scale <span class="math notranslate nohighlight">\(M_0\)</span>.</p></li>
-<li><p><span class="math notranslate nohighlight">\(B_1\)</span> is estimated beside <span class="math notranslate nohighlight">\(T_2\)</span>, so the 126° refocusing no longer biases the
-<span class="math notranslate nohighlight">\(T_2\)</span> map.</p></li>
+<li><p>In this noise-free, in-model example, the grid includes the true <span class="math notranslate nohighlight">\(B_1\)</span> and <span class="math notranslate nohighlight">\(T_2\)</span>, and the matcher recovers both.</p></li>
 </ul>
 </section>
 <section id="estimator-properties">
@@ -609,24 +583,11 @@ accurate at the short-T2 end of its prior. Times are measured at build time.</sp
 </section>
 <section id="nuisance-parameters">
 <h3>Nuisance parameters<a class="headerlink" href="#nuisance-parameters" title="Link to this heading">#</a></h3>
-<p>Normalization removes M0 and the receive phase from a match. M0 is recovered as
-the measurement norm times the score divided by the atom norm;
-<code class="docutils literal notranslate"><span class="pre">PERK(normalize=True)</span></code> regresses the reciprocal signal norm instead. A nuisance
-parameter that survives normalization, such as the noise floor of a magnitude
-image, has to be put on the grid.</p>
+<p>A match using normalized correlation magnitude is invariant to a scalar receive phase and amplitude. The amplitude estimate is the measurement norm multiplied by the correlation magnitude and divided by the unnormalized atom norm. <code class="docutils literal notranslate"><span class="pre">PERK(normalize=True)</span></code> uses regression of the reciprocal signal norm to estimate amplitude. Effects that change the signal’s relative evolution, such as transmit inhomogeneity or a magnitude-noise floor, must be modelled or otherwise accounted for.</p>
 </section>
 <section id="uncertainty">
 <h3>Uncertainty<a class="headerlink" href="#uncertainty" title="Link to this heading">#</a></h3>
-<p>PERK regresses the absolute error of its training estimates on its features,
-so its uncertainty includes the bias toward the prior; it holds at the signal
-amplitude it was trained at. It is read against <a class="reference internal" href="../generated/blochsim.optim.crlb.html#blochsim.optim.crlb" title="blochsim.optim.crlb"><code class="xref py py-func docutils literal notranslate"><span class="pre">crlb()</span></code></a>,
-the bound for an unbiased estimator. Grid methods raise
-<code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code> when asked for one.</p>
-</section>
-</section>
-<section id="wrapping-up">
-<h2>Wrapping up<a class="headerlink" href="#wrapping-up" title="Link to this heading">#</a></h2>
-<p>Every estimator here needs one image per echo. An FSE acquired fast leaves each echo undersampled, the echo images alias, and the <span class="math notranslate nohighlight">\(T_2\)</span> map inherits the aliasing. The next page fits the map to the k-space instead (<a class="reference internal" href="model-based-reconstruction.html"><span class="doc">Model-based reconstruction</span></a>).</p>
+<p>PERK also regresses the absolute error of its training estimates on its features. This reflects error under the simulated prior and noise distribution, including potential bias; it is not a calibrated confidence interval for arbitrary acquisitions. Its dependence on the training signal amplitude and noise level should be considered when applying it to data. <a class="reference internal" href="../generated/blochsim.optim.crlb.html#blochsim.optim.crlb" title="blochsim.optim.crlb"><code class="xref py py-func docutils literal notranslate"><span class="pre">crlb()</span></code></a> instead computes a lower bound on the variance of locally unbiased estimators under the specified model and noise assumptions. The grid-based estimators do not implement an uncertainty estimate.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>API: <a class="reference internal" href="../generated/blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher" title="blochsim.estimators.DictionaryMatcher"><code class="xref py py-class docutils literal notranslate"><span class="pre">DictionaryMatcher</span></code></a>, <a class="reference internal" href="../generated/blochsim.estimators.PERK.html#blochsim.estimators.PERK" title="blochsim.estimators.PERK"><code class="xref py py-class docutils literal notranslate"><span class="pre">PERK</span></code></a>, <a class="reference internal" href="../generated/blochsim.estimators.LookupTable.html#blochsim.estimators.LookupTable" title="blochsim.estimators.LookupTable"><code class="xref py py-class docutils literal notranslate"><span class="pre">LookupTable</span></code></a>.</p>
@@ -641,6 +602,7 @@ the bound for an unbiased estimator. Grid methods raise
 <li><p><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/04-perk.html"><span class="doc">PERK: kernel ridge regression</span></a>: PERK at three regression sizes, and its uncertainty against the Cramér-Rao bound.</p></li>
 </ul>
 </div>
+</section>
 </section>
 </section>
 
@@ -700,7 +662,6 @@ the bound for an unbiased estimator. Grid methods raise
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#uncertainty">Uncertainty</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-up">Wrapping up</a></li>
 </ul>
   </nav></div>
 

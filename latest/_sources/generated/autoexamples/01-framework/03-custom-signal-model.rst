@@ -59,17 +59,18 @@ where the signal comes from a formula instead of a layout.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 46-82
+.. GENERATED FROM PYTHON SOURCE LINES 46-86
 
 Class attributes
 ----------------
 
-A simulator states its physics as class attributes:
+A simulator subclass declares its tissue parameters, event handlers and
+simulation defaults as class attributes:
 
 - ``properties``: the tissue properties a call takes, each mapped to its
   field of :class:`~blochsim.sequence.TissueProperties` (``"T1": "t1_ms"``).
-  Properties of lesson 5 that are not listed, such as ``B0``, are still
-  accepted.
+  The event-based framework also recognizes additional standard tissue
+  parameters, such as ``B0`` (lesson 5), provided the modeled physics uses them.
 - ``fixed``: fields held at one value, for a property the sequence is not
   sensitive to.
 - ``operators``: the preset of lesson 2 that plays each kind of event.
@@ -78,9 +79,9 @@ A simulator states its physics as class attributes:
 - ``repetitions``: how many times the layout is played before the signal is
   recorded from the last playing.
 
-The sequence parameters are the keyword arguments of ``layout``, in the units
-a user writes (ms, degrees); the layout converts them to the SI units of the
-operators.
+The keyword arguments of ``layout`` define the sequence parameters. Convert
+public values in milliseconds and degrees to seconds and radians when
+constructing the operators.
 
 Fast spin echo
 --------------
@@ -92,13 +93,16 @@ crushed: the ``REFOCUSED_OPERATORS`` preset. The pulses are placed at the
 times they are timed from, ``(offset_s, operator)``, so the echoes fall at
 multiples of ESP whatever each operator's duration.
 
-A scanner repeats the train every TR. The first playing starts from
-equilibrium; the second starts from what the first left after the TR
-recovered it. ``repetitions = 2`` plays the train twice, and ``repetition_s``
-returns the TR in seconds, so the recovery is TR long rather than the span of
-the train. ``per_event`` turns a scalar phase into one per pulse:
+The first repetition starts in equilibrium; the second begins with the
+magnetization remaining after the first train and the subsequent recovery.
+``repetitions = 2`` records the second train, while ``repetition_s`` sets
+the total repetition duration (train plus recovery) in seconds. Two
+repetitions reproduce the simple ideal 90-degree excitation case but need
+not reach a steady state for imperfect excitation or residual pathways.
+Use ``repetitions="auto"`` or check convergence when that is important.
+``per_event`` broadcasts a scalar phase to one value per refocusing pulse.
 
-.. GENERATED FROM PYTHON SOURCE LINES 82-121
+.. GENERATED FROM PYTHON SOURCE LINES 86-125
 
 .. code-block:: Python
 
@@ -148,13 +152,13 @@ the train. ``per_event`` turns a scalar phase into one per pulse:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 122-125
+.. GENERATED FROM PYTHON SOURCE LINES 126-129
 
 This is the layout of :class:`~blochsim.simulators.FSESimulator`, which also
 stacks trains of several TRs. Compare the two at B1 = 0.7, where the
 refocusing pulses are 126 degrees:
 
-.. GENERATED FROM PYTHON SOURCE LINES 125-133
+.. GENERATED FROM PYTHON SOURCE LINES 129-137
 
 .. code-block:: Python
 
@@ -179,13 +183,15 @@ refocusing pulses are 126 degrees:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 134-137
+.. GENERATED FROM PYTHON SOURCE LINES 138-143
 
-Played once (``repetitions=1``), the train starts from full magnetization
-instead of what a 3 s TR recovers to, and every echo is a few percent too
-bright. The shorter the TR against T1, the larger the error:
+With one repetition, the initial magnetization is at equilibrium rather
+than recovering after a previous echo train. In this example the first
+train has a larger echo amplitude. The effect of previous repetitions
+generally grows as TR shortens relative to T1; it also depends on excitation
+and the retained coherence pathways.
 
-.. GENERATED FROM PYTHON SOURCE LINES 137-152
+.. GENERATED FROM PYTHON SOURCE LINES 143-158
 
 .. code-block:: Python
 
@@ -204,15 +210,16 @@ bright. The shorter the TR against T1, the larger the error:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 153-173
+.. GENERATED FROM PYTHON SOURCE LINES 159-179
 
 Saturation recovery
 -------------------
 
-Each block of a saturation recovery is a 90-degree pulse followed by a
-spoiler, which nulls the magnetization; a saturation time TS of free
-recovery; and a low-flip-angle spoiled readout. Over a set of saturation
-times the signal is
+Each block starts with an ideal 90-degree saturation pulse and spoiling,
+which remove the initial longitudinal and transverse magnetization,
+respectively. After free recovery for TS, a low-flip-angle excitation and
+spoiled readout measure the recovered magnetization. With perfect saturation
+and an instantaneous readout, the signal is
 
 .. math::
 
@@ -222,12 +229,11 @@ which serves as the reference for the simulation.
 
 The readout spoils, so the preset is ``SPOILED_OPERATORS``. The saturation
 pulse is played by the ``preparation`` handler, an excitation tagged as a
-preparation, then :func:`~blochsim.sequence.Spoil`. Every block starts and
-ends with spoiling, so no transverse coherence survives between events: one
-configuration state is exact, and T2 never reaches the signal, so it is held
-fixed rather than asked for:
+preparation, then :func:`~blochsim.sequence.Spoil`. Spoiling after both the preparation and readout removes transverse
+coherence. One configuration order therefore suffices, and the instantaneous
+readout does not depend on T2, which we fix rather than expose.
 
-.. GENERATED FROM PYTHON SOURCE LINES 173-191
+.. GENERATED FROM PYTHON SOURCE LINES 179-197
 
 .. code-block:: Python
 
@@ -256,7 +262,7 @@ fixed rather than asked for:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 192-200
+.. GENERATED FROM PYTHON SOURCE LINES 198-206
 
 The bare operators play back to back, each starting where the previous
 ended, so the saturation time is the delay between the spoiler and the
@@ -267,7 +273,7 @@ Simulation
 
 The class is used like a shipped simulator, here at three T1 values:
 
-.. GENERATED FROM PYTHON SOURCE LINES 200-222
+.. GENERATED FROM PYTHON SOURCE LINES 206-228
 
 .. code-block:: Python
 
@@ -301,7 +307,7 @@ The class is used like a shipped simulator, here at three T1 values:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 223-232
+.. GENERATED FROM PYTHON SOURCE LINES 229-238
 
 The simulation matches the closed form to single precision. Since blochsim
 evaluates the events individually, the agreement validates the layout.
@@ -313,7 +319,7 @@ Sequence description
 timestamps, as a :class:`~blochsim.sequence.SequenceDescription`; ``plot`` displays
 them. This is the first thing to inspect when a result is unexpected:
 
-.. GENERATED FROM PYTHON SOURCE LINES 232-242
+.. GENERATED FROM PYTHON SOURCE LINES 238-248
 
 .. code-block:: Python
 
@@ -332,7 +338,7 @@ them. This is the first thing to inspect when a result is unexpected:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 243-252
+.. GENERATED FROM PYTHON SOURCE LINES 249-258
 
 Three blocks, each with a saturation pulse, a wait of increasing length, a
 10-degree excitation and a readout. Lesson 6 reads the same kind of object
@@ -344,7 +350,7 @@ Derivatives
 ``jacobian`` works on the new class without additional code. The derivative
 with respect to T1 is what a T1 fit requires:
 
-.. GENERATED FROM PYTHON SOURCE LINES 252-254
+.. GENERATED FROM PYTHON SOURCE LINES 258-260
 
 .. code-block:: Python
 
@@ -357,13 +363,13 @@ with respect to T1 is what a T1 fit requires:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 255-258
+.. GENERATED FROM PYTHON SOURCE LINES 261-264
 
 Sequence parameters are PyTorch tensors, so derivatives with respect to them
 are obtained by reverse-mode autodiff (``backward``). Here, the gradient of
 the summed signal with respect to each saturation time:
 
-.. GENERATED FROM PYTHON SOURCE LINES 258-272
+.. GENERATED FROM PYTHON SOURCE LINES 264-278
 
 .. code-block:: Python
 
@@ -384,7 +390,7 @@ the summed signal with respect to each saturation time:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 273-282
+.. GENERATED FROM PYTHON SOURCE LINES 279-288
 
 This gradient is the basis of sequence optimization; the sequence design
 Applications use it on complete protocols.
@@ -392,11 +398,11 @@ Applications use it on complete protocols.
 Additional physics
 ------------------
 
-The physics of lesson 5 is controlled by tissue properties and therefore
-applies to any simulator, this one included, unchanged. With B1 = 0.8 the
-saturation pulse is 72 degrees, and saturation is incomplete:
+The event-based framework also models transmit-field errors without changing
+the class. At B1 = 0.8, the saturation pulse rotates longitudinal
+magnetization by only 72 degrees, so saturation is incomplete:
 
-.. GENERATED FROM PYTHON SOURCE LINES 282-294
+.. GENERATED FROM PYTHON SOURCE LINES 288-300
 
 .. code-block:: Python
 
@@ -416,16 +422,15 @@ saturation pulse is 72 degrees, and saturation is incomplete:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 295-315
+.. GENERATED FROM PYTHON SOURCE LINES 301-320
 
-At short saturation times the residual longitudinal magnetization raises
-the signal; at long ones the 8-degree readout lowers it. A T1 fit that
-ignores B1 is biased by both effects.
+At short saturation times, the residual longitudinal magnetization raises
+the signal relative to perfect saturation. At long times, the reduced
+8-degree readout angle lowers the signal. Fitting the ideal saturation
+recovery model to this imperfect experiment can bias T1.
 
 Specification
 -------------
-
-What this lesson built, stated the way you would ask an agent for it:
 
 .. code-block:: text
 
@@ -442,7 +447,7 @@ What this lesson built, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.550 seconds)
+   **Total running time of the script:** (0 minutes 0.484 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_03-custom-signal-model.py:

@@ -496,11 +496,11 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.sequence.execution_device">
 <span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">execution_device</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_execution.html#execution_device"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.execution_device" title="Link to this definition">#</a></dt>
-<dd><p>Set where per-voxel work runs inside the block.</p>
-<p>With <code class="docutils literal notranslate"><span class="pre">target=&quot;auto&quot;</span></code>, which is also the policy outside any block, work
-too small to repay a device launch runs where its tensors are, and larger
-work is cut into chunks of voxels spread over every CUDA device. Blocks
-nest; the previous policy is restored on exit.</p>
+<dd><p>Configure the scoped device-placement policy for voxelwise computations.</p>
+<p>The default automatic policy keeps small workloads on the device of the
+input tensors. Larger workloads can be divided into chunks and distributed
+across the available CUDA devices. The previous policy is restored when
+the context exits, including when nested.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

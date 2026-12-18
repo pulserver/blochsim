@@ -496,22 +496,22 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.sequence.integrate_slice_profile">
 <span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">integrate_slice_profile</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_transition.html#integrate_slice_profile"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.integrate_slice_profile" title="Link to this definition">#</a></dt>
-<dd><p>Ask for a pulse to be integrated across the slice.</p>
-<p>A slice profile is a Bloch response, so it is not proportional to the pulse
-driving it and cannot be carried as a scaling on the flip angle. This names
-the positions at which the rotation the pulse actually performs is worked
-out, which is right at any transmit scaling.</p>
-<p>A definition carrying a waveform worth integrating is tabulated whether or
-not this is passed; what this adds is where across the slice to sample it,
-and it puts a pulse that would otherwise be played hard on the same route.</p>
+<dd><p>Configure numerical integration of the RF rotation over the slice profile.</p>
+<p>The magnetization response to a shaped RF pulse generally depends
+nonlinearly on the RF amplitude and local off-resonance. Instead of scaling
+a precomputed profile in flip angle, specify positions across the slice at
+which the simulator computes the spin rotation over a range of effective
+flip angles. RF definitions requiring explicit integration are processed
+even when this option is not set; the integration settings control the
+sample positions and tabulation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=21</em>) – Slice positions, or how many to space evenly across <code class="docutils literal notranslate"><span class="pre">extent</span></code>.</p></li>
 <li><p><strong>extent</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=2.0</em>) – How many slice thicknesses the sampled positions span.</p></li>
 <li><p><strong>bins</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=64</em>) – Knots along the flip-angle axis. 64 carries a sinc to about 1e-8.</p></li>
-<li><p><strong>theta_max</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=2 * pi</em>) – Largest effective flip the table covers, in radians. A sequence that
-drives a pulse past this is refused rather than saturated.</p></li>
+<li><p><strong>theta_max</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=2 * pi</em>) – Largest effective flip tabulated, in rad. Nominal flips above it raise;
+B1-scaled flips above it are clamped, so cover the full effective range.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

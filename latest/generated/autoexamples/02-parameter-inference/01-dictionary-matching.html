@@ -510,10 +510,10 @@ to download the full example code or to run this example in your browser via Bin
 </div>
 <section class="sphx-glr-example-title" id="dictionary-matching">
 <span id="sphx-glr-generated-autoexamples-02-parameter-inference-01-dictionary-matching-py"></span><h1>Dictionary matching<a class="headerlink" href="#dictionary-matching" title="Link to this heading">#</a></h1>
-<p>You map T1, T2 and proton density in a brain slice from a magnetic resonance
-fingerprinting (MRF) train by dictionary matching, then reduce the cost of the
-match in two independent ways: by working in the low-rank subspace spanned by
-the train, and by clustering the dictionary so that most atoms are not scored.</p>
+<p>This example estimates T1, T2 and proton density from synthetic magnetic
+resonance fingerprinting (MRF) signals using dictionary matching. It compares
+a full dictionary with temporal compression and dictionary clustering, which
+reduce the number and length of inner products respectively.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
 <li><p>Build and match an MRF dictionary with <cite>DictionaryMatcher</cite>.</p></li>
@@ -536,70 +536,74 @@ the train, and by clustering the dictionary so that most atoms are not scored.</
 </span></pre></div></div>
 <section id="phantom">
 <h2>Phantom<a class="headerlink" href="#phantom" title="Link to this heading">#</a></h2>
-<p>The phantom is BrainWeb subject 0, slice 90: an axial 1 mm slice through the
-lateral ventricles. BrainWeb provides fuzzy tissue memberships, so each voxel
-holds a fraction of each tissue and its relaxation times are the
-fraction-weighted average. About a third of the voxels are mixtures, so the
-ground truth is a continuum of values rather than four.</p>
+<p>BrainWeb subject 0, slice 90 provides tissue membership fractions. We assign
+each voxel a single effective relaxation time by averaging the tabulated tissue
+values with these fractions, and compute its proton density in the same way
+(with the occupancy included). This produces a continuous synthetic parameter
+map, not a physical simulation of a mixture of signals from distinct tissues.
+The resulting maps are the reference for this experiment.</p>
 <img src="../../../_images/sphx_glr_01-dictionary-matching_001.png" srcset="../../../_images/sphx_glr_01-dictionary-matching_001.png" alt="BrainWeb subject 0, slice 90" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Downloading tissues:   0%|          | 0/10 [00:00&lt;?, ?it/s]
 
 
 Downloading phantom_1.0mm_normal_bck: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_bck: 1.00kB [00:00, 4.37kB/s]
+Downloading phantom_1.0mm_normal_bck: 1.00kB [00:00, 4.33kB/s]
 
 
-Downloading phantom_1.0mm_normal_bck: 257kB [00:00, 899kB/s]
+Downloading phantom_1.0mm_normal_bck: 173kB [00:00, 598kB/s]
 
 
-Downloading phantom_1.0mm_normal_bck: 513kB [00:00, 1.46MB/s]
+Downloading phantom_1.0mm_normal_bck: 513kB [00:00, 1.35MB/s]
 
 
-Downloading phantom_1.0mm_normal_bck: 769kB [00:00, 1.72MB/s]
+Downloading phantom_1.0mm_normal_bck: 769kB [00:00, 1.51MB/s]
 
 
-Downloading phantom_1.0mm_normal_bck: 1.00MB [00:00, 1.70MB/s]
+Downloading phantom_1.0mm_normal_bck: 1.00MB [00:00, 1.71MB/s]
 
 
-Downloading phantom_1.0mm_normal_bck: 1.25MB [00:00, 1.84MB/s]
+Downloading phantom_1.0mm_normal_bck: 1.25MB [00:00, 1.94MB/s]
 
 
-Downloading phantom_1.0mm_normal_bck: 1.50MB [00:00, 1.91MB/s]
+Downloading phantom_1.0mm_normal_bck: 1.50MB [00:01, 1.95MB/s]
 
 
 Downloading phantom_1.0mm_normal_bck: 1.75MB [00:01, 2.02MB/s]
 
 
-Downloading phantom_1.0mm_normal_bck: 2.00MB [00:01, 2.12MB/s]
+Downloading phantom_1.0mm_normal_bck: 2.00MB [00:01, 2.05MB/s]
 
 
 
 
-Downloading tissues:  10%|█         | 1/10 [00:01&lt;00:15,  1.77s/it]
+Downloading tissues:  10%|█         | 1/10 [00:01&lt;00:17,  1.94s/it]
 
 
 Downloading phantom_1.0mm_normal_csf: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_csf: 1.00kB [00:00, 7.56kB/s]
+Downloading phantom_1.0mm_normal_csf: 1.00kB [00:00, 6.78kB/s]
 
 
-Downloading phantom_1.0mm_normal_csf: 429kB [00:00, 2.09MB/s]
+Downloading phantom_1.0mm_normal_csf: 176kB [00:00, 799kB/s]
 
 
 
 
-Downloading tissues:  20%|██        | 2/10 [00:02&lt;00:09,  1.13s/it]
+Downloading tissues:  20%|██        | 2/10 [00:02&lt;00:09,  1.24s/it]
 
 
 Downloading phantom_1.0mm_normal_gry: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_gry: 1.00kB [00:00, 6.46kB/s]
+Downloading phantom_1.0mm_normal_gry: 1.00kB [00:00, 6.90kB/s]
 
 
-Downloading phantom_1.0mm_normal_gry: 431kB [00:00, 1.89MB/s]
+Downloading phantom_1.0mm_normal_gry: 209kB [00:00, 955kB/s]
+
+
+Downloading phantom_1.0mm_normal_gry: 1.00MB [00:00, 3.68MB/s]
 
 
 
@@ -610,144 +614,146 @@ Downloading tissues:  30%|███       | 3/10 [00:03&lt;00:06,  1.02it/s]
 Downloading phantom_1.0mm_normal_wht: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_wht: 1.00kB [00:00, 6.96kB/s]
+Downloading phantom_1.0mm_normal_wht: 1.00kB [00:00, 5.98kB/s]
 
 
-Downloading phantom_1.0mm_normal_wht: 429kB [00:00, 1.95MB/s]
+Downloading phantom_1.0mm_normal_wht: 176kB [00:00, 721kB/s]
 
 
 
 
-Downloading tissues:  40%|████      | 4/10 [00:03&lt;00:05,  1.20it/s]
+Downloading tissues:  40%|████      | 4/10 [00:04&lt;00:05,  1.14it/s]
 
 
 Downloading phantom_1.0mm_normal_fat: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_fat: 1.00kB [00:00, 7.44kB/s]
+Downloading phantom_1.0mm_normal_fat: 1.00kB [00:00, 9.27kB/s]
 
 
-Downloading phantom_1.0mm_normal_fat: 384kB [00:00, 1.86MB/s]
+Downloading phantom_1.0mm_normal_fat: 181kB [00:00, 985kB/s]
 
 
 
 
-Downloading tissues:  50%|█████     | 5/10 [00:04&lt;00:03,  1.33it/s]
+Downloading tissues:  50%|█████     | 5/10 [00:04&lt;00:03,  1.27it/s]
 
 
 Downloading phantom_1.0mm_normal_m-s: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_m-s: 1.00kB [00:00, 6.11kB/s]
+Downloading phantom_1.0mm_normal_m-s: 1.00kB [00:00, 4.71kB/s]
 
 
-Downloading phantom_1.0mm_normal_m-s: 188kB [00:00, 873kB/s]
+Downloading phantom_1.0mm_normal_m-s: 134kB [00:00, 522kB/s]
 
 
-Downloading phantom_1.0mm_normal_m-s: 769kB [00:00, 2.31MB/s]
+Downloading phantom_1.0mm_normal_m-s: 769kB [00:00, 2.04MB/s]
 
 
-Downloading phantom_1.0mm_normal_m-s: 1.25MB [00:00, 2.84MB/s]
+Downloading phantom_1.0mm_normal_m-s: 1.25MB [00:00, 2.74MB/s]
 
 
-Downloading phantom_1.0mm_normal_m-s: 1.75MB [00:00, 3.22MB/s]
+Downloading phantom_1.0mm_normal_m-s: 1.75MB [00:00, 3.01MB/s]
 
 
-Downloading phantom_1.0mm_normal_m-s: 2.25MB [00:00, 3.43MB/s]
+Downloading phantom_1.0mm_normal_m-s: 2.25MB [00:00, 3.27MB/s]
 
 
 
 
-Downloading tissues:  60%|██████    | 6/10 [00:05&lt;00:03,  1.04it/s]
+Downloading tissues:  60%|██████    | 6/10 [00:06&lt;00:03,  1.03it/s]
 
 
 Downloading phantom_1.0mm_normal_skn: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_skn: 1.00kB [00:00, 5.19kB/s]
+Downloading phantom_1.0mm_normal_skn: 1.00kB [00:00, 5.22kB/s]
 
 
-Downloading phantom_1.0mm_normal_skn: 382kB [00:00, 1.52MB/s]
+Downloading phantom_1.0mm_normal_skn: 204kB [00:00, 846kB/s]
 
 
-Downloading phantom_1.0mm_normal_skn: 769kB [00:00, 2.14MB/s]
+Downloading phantom_1.0mm_normal_skn: 769kB [00:00, 2.02MB/s]
 
 
-Downloading phantom_1.0mm_normal_skn: 1.25MB [00:00, 2.68MB/s]
+Downloading phantom_1.0mm_normal_skn: 1.25MB [00:00, 2.48MB/s]
 
 
-Downloading phantom_1.0mm_normal_skn: 1.75MB [00:00, 3.08MB/s]
+Downloading phantom_1.0mm_normal_skn: 1.75MB [00:00, 2.70MB/s]
 
 
-Downloading phantom_1.0mm_normal_skn: 2.25MB [00:00, 3.25MB/s]
+Downloading phantom_1.0mm_normal_skn: 2.25MB [00:00, 2.83MB/s]
 
 
-Downloading phantom_1.0mm_normal_skn: 2.57MB [00:00, 3.15MB/s]
+Downloading phantom_1.0mm_normal_skn: 2.52MB [00:01, 2.82MB/s]
 
 
-Downloading phantom_1.0mm_normal_skn: 2.87MB [00:01, 3.01MB/s]
+Downloading phantom_1.0mm_normal_skn: 2.79MB [00:01, 2.58MB/s]
 
 
 
 
-Downloading tissues:  70%|███████   | 7/10 [00:07&lt;00:03,  1.14s/it]
+Downloading tissues:  70%|███████   | 7/10 [00:07&lt;00:03,  1.22s/it]
 
 
 Downloading phantom_1.0mm_normal_skl: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_skl: 1.00kB [00:00, 7.90kB/s]
+Downloading phantom_1.0mm_normal_skl: 1.00kB [00:00, 5.90kB/s]
 
 
-Downloading phantom_1.0mm_normal_skl: 429kB [00:00, 2.08MB/s]
+Downloading phantom_1.0mm_normal_skl: 137kB [00:00, 554kB/s]
 
 
 
 
-Downloading tissues:  80%|████████  | 8/10 [00:07&lt;00:01,  1.07it/s]
+Downloading tissues:  80%|████████  | 8/10 [00:08&lt;00:02,  1.05s/it]
 
 
 Downloading phantom_1.0mm_normal_gli: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_gli: 1.00kB [00:00, 5.57kB/s]
+Downloading phantom_1.0mm_normal_gli: 1.00kB [00:00, 5.56kB/s]
 
 
 
 
-Downloading tissues:  90%|█████████ | 9/10 [00:08&lt;00:00,  1.21it/s]
+Downloading tissues:  90%|█████████ | 9/10 [00:09&lt;00:00,  1.09it/s]
 
 
 Downloading phantom_1.0mm_normal_mit: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_mit: 1.00kB [00:00, 5.08kB/s]
+Downloading phantom_1.0mm_normal_mit: 1.00kB [00:00, 5.14kB/s]
 
 
-Downloading phantom_1.0mm_normal_mit: 257kB [00:00, 1.05MB/s]
+Downloading phantom_1.0mm_normal_mit: 168kB [00:00, 673kB/s]
 
 
-Downloading phantom_1.0mm_normal_mit: 769kB [00:00, 1.99MB/s]
+Downloading phantom_1.0mm_normal_mit: 591kB [00:00, 1.99MB/s]
 
 
-Downloading phantom_1.0mm_normal_mit: 1.25MB [00:00, 2.47MB/s]
+Downloading phantom_1.0mm_normal_mit: 1.00MB [00:00, 2.21MB/s]
 
 
-Downloading phantom_1.0mm_normal_mit: 1.75MB [00:00, 2.76MB/s]
+Downloading phantom_1.0mm_normal_mit: 1.50MB [00:00, 2.59MB/s]
+
+
+Downloading phantom_1.0mm_normal_mit: 2.00MB [00:00, 2.78MB/s]
 
 
 
 
-Downloading tissues: 100%|██████████| 10/10 [00:09&lt;00:00,  1.02it/s]
+Downloading tissues: 100%|██████████| 10/10 [00:10&lt;00:00,  1.01s/it]
 </pre></div>
 </div>
 </section>
 <section id="sequence">
 <h2>Sequence<a class="headerlink" href="#sequence" title="Link to this heading">#</a></h2>
-<p>The sequence is an inversion followed by 400 repetitions at TR = 10 ms. The
-flip angle varies smoothly along the train, so that the signal evolutions of
-different tissues differ by physics and not by the noise of an irregular
-schedule.</p>
+<p>The inversion-prepared unbalanced SSFP train contains 400 excitations at
+TR = 10 ms. A smoothly varying flip-angle schedule produces tissue-dependent
+signal evolutions.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">CONTRASTS</span></a> <span class="o">=</span> <span class="mi">400</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">TR_MS</span></a> <span class="o">=</span> <span class="mf">10.0</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">TI_MS</span></a> <span class="o">=</span> <span class="mf">20.0</span><span class="w">
@@ -757,10 +763,9 @@ schedule.</p>
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator" title="blochsim.simulators.MRFSimulator"><span class="n">simulator</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator" title="blochsim.simulators.MRFSimulator"><span class="n">MRFSimulator</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">flip</span></a><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">flip</span></a><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">TR_MS</span></a><span class="p">,</span> <span class="n">TI</span><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">TI_MS</span></a><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">M0</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<p>The readouts advance the configuration states and do not rewind them, so the
-signal evolution is real to float32 precision. The dictionary and the inner
-products that search it therefore need only the real part. These are the
-evolutions of white matter, grey matter and CSF:</p>
+<p>At the specified phases and zero off-resonance, this model produces a real
+signal (up to numerical precision). We therefore use its real component in
+this experiment. This simplification is not valid for arbitrary MRF data.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">fingerprints</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-method reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator.simulate" title="blochsim.simulators.MRFSimulator.simulate"><span class="n">simulator</span><span class="o">.</span><span class="n">simulate</span></a><span class="p">(</span><span class="w">
 </span>    <span class="n">T1</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.tensor.html#torch.tensor" title="torch.tensor"><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span></a><span class="p">(</span><span class="p">[</span><span class="mf">500.0</span><span class="p">,</span> <span class="mf">833.0</span><span class="p">,</span> <span class="mf">2569.0</span><span class="p">]</span><span class="p">)</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.tensor.html#torch.tensor" title="torch.tensor"><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span></a><span class="p">(</span><span class="p">[</span><span class="mf">70.0</span><span class="p">,</span> <span class="mf">83.0</span><span class="p">,</span> <span class="mf">329.0</span><span class="p">]</span><span class="p">)</span><span class="w">
 </span><span class="p">)</span><span class="w">
@@ -773,10 +778,10 @@ evolutions of white matter, grey matter and CSF:</p>
 </section>
 <section id="measurement">
 <h2>Measurement<a class="headerlink" href="#measurement" title="Link to this heading">#</a></h2>
-<p>The measurement is the evolution of every voxel at its true T1 and T2, scaled
-by its proton density, with Gaussian noise of 2% of the peak signal. The
-estimators are given the same noise level: one trained for more noise than
-the scan has trusts the data less and returns values closer to the prior.</p>
+<p>Simulate the MRF signal at each voxel’s reference T1 and T2, multiply by its
+proton density, and add independent real Gaussian noise with standard deviation
+2% of the maximum reference fingerprint signal. The relative noise therefore
+varies with the signal amplitude.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">NOISE_STD</span></a> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="mf">0.02</span> <span class="o">*</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">fingerprints</span></a><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">truth</span></a> <span class="o">=</span> <span class="p">{</span><span class="w">
@@ -791,9 +796,9 @@ the scan has trusts the data less and returns values closer to the prior.</p>
 </section>
 <section id="problem-statement">
 <h2>Problem statement<a class="headerlink" href="#problem-statement" title="Link to this heading">#</a></h2>
-<p>The unknowns are T1 and T2. Both span more than a decade, so the parameter
-grids and the training draws are logarithmic: uniform spacing would spend most
-of the atoms on long T1, where the evolutions are nearly parallel.</p>
+<p>Use a logarithmic grid or prior over T1 and T2. This distributes samples
+approximately uniformly in relative parameter changes instead of concentrating
+samples near the upper end of each linear interval.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">T1_RANGE</span></a> <span class="o">=</span> <span class="p">(</span><span class="mf">200.0</span><span class="p">,</span> <span class="mf">5000.0</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">T2_RANGE</span></a> <span class="o">=</span> <span class="p">(</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">600.0</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">SAMPLES</span></a> <span class="o">=</span> <span class="mi">20_000</span><span class="w">
@@ -802,10 +807,9 @@ of the atoms on long T1, where the evolutions are nearly parallel.</p>
 </section>
 <section id="subspace-rank">
 <h2>Subspace rank<a class="headerlink" href="#subspace-rank" title="Link to this heading">#</a></h2>
-<p>The 400 contrasts span far fewer than 400 independent directions.
-<code class="docutils literal notranslate"><span class="pre">Subspace.fit</span></code> computes a basis from simulated evolutions and reports the
-fraction of their energy that a given rank retains; one minus that fraction
-is the relative squared error of projecting onto the basis and back.</p>
+<p>The simulated fingerprints lie close to a low-dimensional linear subspace.
+<code class="docutils literal notranslate"><span class="pre">Subspace.fit</span></code> estimates an orthonormal basis; one minus the retained energy
+is the relative squared projection error on the training signals.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">training_signals</span></a><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="p">(</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-blochsim-estimators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher" title="blochsim.estimators.DictionaryMatcher"><span class="n">DictionaryMatcher</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator" title="blochsim.simulators.MRFSimulator"><span class="n">simulator</span></a><span class="p">)</span><span class="w">
 </span>    <span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="w">
@@ -820,18 +824,16 @@ is the relative squared error of projecting onto the basis and back.</p>
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">RANK</span></a> <span class="o">=</span> <span class="mi">4</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_01-dictionary-matching_003.png" srcset="../../../_images/sphx_glr_01-dictionary-matching_003.png" alt="01 dictionary matching" class = "sphx-glr-single-img"/><p>At rank 4 the energy left outside the basis is below the energy the noise
-adds, so projecting onto four directions loses less than the noise already
-contributes. Every contrast dropped also removes arithmetic from the match.</p>
+<img src="../../../_images/sphx_glr_01-dictionary-matching_003.png" srcset="../../../_images/sphx_glr_01-dictionary-matching_003.png" alt="01 dictionary matching" class = "sphx-glr-single-img"/><p>In this training set, the relative energy outside a rank-4 basis is below
+the plotted noise energy. This is a useful compression criterion, although
+it does not guarantee negligible error in the estimated parameters.</p>
 </section>
 <section id="dictionary">
 <h2>Dictionary<a class="headerlink" href="#dictionary" title="Link to this heading">#</a></h2>
-<p>A dictionary spans the parameters jointly, so its size is the product of the
-grid sizes: here 200 values of T1 by 100 of T2, 20 000 atoms, fine enough
-that the grid spacing does not limit the result. Each additional parameter
-multiplies the size again. <code class="docutils literal notranslate"><span class="pre">fit</span></code> simulates the atoms and <code class="docutils literal notranslate"><span class="pre">map</span></code> returns one
-value per voxel for each parameter, and for M0, which follows from the scale
-between the measurement and the best-matching atom:</p>
+<p>The dictionary contains 200 T1 values and 100 T2 values, for 20,000 atoms.
+Its size grows multiplicatively when another parameter is discretized.
+<code class="docutils literal notranslate"><span class="pre">fit</span></code> simulates and stores the atoms; <code class="docutils literal notranslate"><span class="pre">map</span></code> estimates the parameters of
+the selected atom and fits the signal scale M0.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1_GRID</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.logspace.html#torch.logspace" title="torch.logspace"><span class="n">torch</span><span class="o">.</span><span class="n">logspace</span></a><span class="p">(</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ufunc.html#numpy.ufunc" title="numpy.ufunc"><span class="n">np</span><span class="o">.</span><span class="n">log10</span></a><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">T1_RANGE</span></a><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">)</span><span class="p">,</span> <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ufunc.html#numpy.ufunc" title="numpy.ufunc"><span class="n">np</span><span class="o">.</span><span class="n">log10</span></a><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">T1_RANGE</span></a><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="p">)</span><span class="p">,</span> <span class="mi">200</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T2_GRID</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.logspace.html#torch.logspace" title="torch.logspace"><span class="n">torch</span><span class="o">.</span><span class="n">logspace</span></a><span class="p">(</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ufunc.html#numpy.ufunc" title="numpy.ufunc"><span class="n">np</span><span class="o">.</span><span class="n">log10</span></a><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">T2_RANGE</span></a><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">)</span><span class="p">,</span> <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ufunc.html#numpy.ufunc" title="numpy.ufunc"><span class="n">np</span><span class="o">.</span><span class="n">log10</span></a><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">T2_RANGE</span></a><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="p">)</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">grid_t1</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">grid_t2</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.meshgrid.html#torch.meshgrid" title="torch.meshgrid"><span class="n">torch</span><span class="o">.</span><span class="n">meshgrid</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1_GRID</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T2_GRID</span></a><span class="p">,</span> <span class="n">indexing</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">ij</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
@@ -855,12 +857,10 @@ atoms are scored.</p>
 </section>
 <section id="clustered-dictionary">
 <h2>Clustered dictionary<a class="headerlink" href="#clustered-dictionary" title="Link to this heading">#</a></h2>
-<p>Compression shortens every inner product; clustering reduces how many are
-computed. Atoms of neighbouring tissues have nearly parallel signal
-evolutions, so they fall into groups. Each voxel is scored against one
-representative per group, and groups that cannot contain the best match are
-excluded before any of their atoms is scored. The grouping is computed in the
-compressed basis, the space the measurement is already in.</p>
+<p>Temporal compression reduces the length of each inner product. Clustering
+reduces the number of atoms scored by grouping similar normalized fingerprints
+and selecting candidate groups for further matching. Compare the resulting
+parameter errors with exhaustive matching on the same compressed dictionary.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">GROUPS</span></a> <span class="o">=</span> <span class="mi">32</span><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-blochsim-estimators sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher" title="blochsim.estimators.DictionaryMatcher"><span class="n">grouped</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-estimators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher" title="blochsim.estimators.DictionaryMatcher"><span class="n">DictionaryMatcher</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator" title="blochsim.simulators.MRFSimulator"><span class="n">simulator</span></a><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">GROUPS</span></a><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="w">
@@ -876,23 +876,22 @@ compressed basis, the space the measurement is already in.</p>
 </section>
 <section id="cost-and-accuracy">
 <h2>Cost and accuracy<a class="headerlink" href="#cost-and-accuracy" title="Link to this heading">#</a></h2>
-<p>Times are the best of three passes after a warm-up. <em>model</em> is the memory the
-fitted estimator holds between volumes. <em>peak</em> is the maximum GPU memory
-allocated while mapping the slice, which decides whether a volume fits or
-has to be processed in pieces; it is blank on a machine without a GPU.
-Errors are medians over the brain voxels, relative to the truth.</p>
+<p>Report the minimum of three mapping times after warm-up, the fitted model’s
+stored tensor memory and, when CUDA is available, peak allocated GPU memory.
+Errors are median relative errors over the brain mask. The results describe
+this particular simulated experiment, not universal performance rankings.</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>method                         train     map     model      peak      T1      T2      M0
 ----------------------------------------------------------------------------------------
-match, 400 contrasts            9.2s   8.78s 122.3 MiB        --    0.6%    1.6%    0.4%
-match, rank 4                   1.0s   2.97s   1.4 MiB        --    0.6%    1.6%    0.4%
-match, rank 4 + groups          1.0s   0.12s   1.4 MiB        --    0.6%    1.6%    0.4%
+match, 400 contrasts           10.0s   9.47s 122.3 MiB        --    0.6%    1.6%    0.4%
+match, rank 4                   0.9s   3.01s   1.4 MiB        --    0.6%    1.6%    0.4%
+match, rank 4 + groups          0.9s   0.11s   1.4 MiB        --    0.6%    1.6%    0.4%
 </pre></div>
 </div>
 </section>
 <section id="maps">
 <h2>Maps<a class="headerlink" href="#maps" title="Link to this heading">#</a></h2>
-<p>The maps of each method, and below them the absolute error on a scale of its
-own for each parameter.</p>
+<p>Compare the estimated parameter maps and their absolute errors using shared
+windows for each parameter.</p>
 <ul class="sphx-glr-horizontal">
 <li><img src="../../../_images/sphx_glr_01-dictionary-matching_004.png" srcset="../../../_images/sphx_glr_01-dictionary-matching_004.png" alt="truth, full, rank 4, + groups" class = "sphx-glr-multi-img"/></li>
 <li><img src="../../../_images/sphx_glr_01-dictionary-matching_005.png" srcset="../../../_images/sphx_glr_01-dictionary-matching_005.png" alt="Δ full, Δ rank 4, Δ + groups" class = "sphx-glr-multi-img"/></li>
@@ -900,7 +899,7 @@ own for each parameter.</p>
 </section>
 <section id="specification">
 <h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>What this page did, stated the way you would ask an agent for it:</p>
+<p>A reproducible specification of this example:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>With blochsim, map T1, T2 and M0 in BrainWeb subject 0, slice 90, from an
 inversion-prepared MRF train of 400 repetitions (TR 10 ms, TI 20 ms,
 flip angle 10 + 50 sin^2(pi n / 400) deg) at 2% noise. Use a
@@ -910,7 +909,7 @@ rank 4 with 32 groups, reporting training time, mapping time, estimator
 memory and the median relative error of each map.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (1 minutes 2.931 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (1 minutes 5.608 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-02-parameter-inference-01-dictionary-matching-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/02-parameter-inference/01-dictionary-matching.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo1.svg" style="width: 150px;" />

@@ -772,36 +772,42 @@
 <div class="viewcode-block" id="Simulator">
 <a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Simulator</span><span class="p">(</span><span class="n">_SignalModel</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Base class of a pulse sequence protocol and its signal model.</span>
+<span class="w">    </span><span class="sd">"""Base class for MRI signal models.</span>
 
-<span class="sd">    A subclass declares its physics as class attributes and implements</span>
-<span class="sd">    :meth:`~blochsim.Simulator.layout`, which returns the events of one repetition from the</span>
-<span class="sd">    protocol parameters; a closed-form signal implements :meth:`evaluate`</span>
-<span class="sd">    instead. :meth:`simulate` returns the complex signal of the recorded ADC</span>
-<span class="sd">    events, :meth:`jacobian` its derivative with respect to tissue properties.</span>
+<span class="sd">    A subclass defines the tissue properties and either implements</span>
+<span class="sd">    :meth:`~blochsim.Simulator.layout` to construct a repetition of the sequence</span>
+<span class="sd">    using EPG operators, or implements :meth:`evaluate` for an analytic signal</span>
+<span class="sd">    model. :meth:`simulate` evaluates the signal and :meth:`jacobian` also returns</span>
+<span class="sd">    its derivatives with respect to specified tissue properties.</span>
 
 <span class="sd">    Class attributes:</span>
 
-<span class="sd">    - ``properties``: ``{name: field}``, the tissue properties a call takes,</span>
-<span class="sd">      each mapped to a :class:`~blochsim.sequence.TissueProperties` field.</span>
-<span class="sd">    - ``fixed``: ``{field: value}``, properties held at one value.</span>
+<span class="sd">    - ``properties``: public tissue parameter names. For an EPG model, provide a</span>
+<span class="sd">      mapping to :class:`~blochsim.sequence.TissueProperties` fields; an analytic</span>
+<span class="sd">      model can instead declare a sequence of names.</span>
+<span class="sd">    - ``fixed``: a mapping of tissue fields to default values.</span>
 <span class="sd">    - ``operators``: a preset of event operators,</span>
 <span class="sd">      ``SPOILED_OPERATORS``, ``UNBALANCED_OPERATORS``,</span>
 <span class="sd">      ``BALANCED_OPERATORS`` or ``REFOCUSED_OPERATORS``.</span>
 <span class="sd">    - ``excitation``, ``refocusing``, ``inversion``, ``saturation``,</span>
 <span class="sd">      ``preparation``, ``other``, ``readout``, ``delay``: one operator per</span>
-<span class="sd">      kind of event, overriding the preset's. A handler is a callable</span>
-<span class="sd">      returning an :class:`~blochsim.sequence.SequenceModule`. It plays that event</span>
-<span class="sd">      in :meth:`~blochsim.Simulator.layout` (as ``self.operators.&lt;name&gt;``) and in a description or</span>
-<span class="sd">      Pulseq file read by :meth:`from_description` or :meth:`from_pulseq`. An</span>
-<span class="sd">      RF pulse with no Pulseq use is played by ``excitation``; ``readout``</span>
-<span class="sd">      plays an ADC event and the gradients after it.</span>
+<span class="sd">      event type, overriding the corresponding preset operator. Each handler is a</span>
+<span class="sd">      factory for a :class:`~blochsim.sequence.SequenceModule`. Access these via</span>
+<span class="sd">      ``self.operators.&lt;name&gt;`` in :meth:`layout`. They also interpret events in</span>
+<span class="sd">      descriptions or Pulseq files supplied to :meth:`from_description` or</span>
+<span class="sd">      :meth:`from_pulseq`. RF-use tags select the RF handlers (untagged RF uses</span>
+<span class="sd">      ``excitation``), and the readout handler controls ADC and subsequent</span>
+<span class="sd">      dephasing or spoiling.</span>
 
-<span class="sd">    The constructor fixes the keywords :meth:`simulate` takes, as protocol</span>
-<span class="sd">    parameters, tissue properties or run settings; a call overrides them.</span>
-<span class="sd">    Subclasses document their own protocol parameters; the run settings below</span>
-<span class="sd">    are common to all of them, and a subclass may change their class-level</span>
-<span class="sd">    defaults.</span>
+<span class="sd">    Pass protocol parameters, tissue properties and simulation settings to the</span>
+<span class="sd">    constructor to reuse them across simulations. Values passed to a simulation</span>
+<span class="sd">    call take precedence. Subclasses document their protocol parameters and</span>
+<span class="sd">    can override the common simulation defaults below. The tissue properties and</span>
+<span class="sd">    run settings listed here mainly describe the EPG engine. For an analytic</span>
+<span class="sd">    model, consult the specific subclass: closed-form-only simulators reject</span>
+<span class="sd">    undeclared tissue properties. Hybrid models that can play an event layout</span>
+<span class="sd">    recognize EPG properties, but their analytical path may use only the</span>
+<span class="sd">    properties listed by the subclass.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -809,26 +815,26 @@
 <span class="sd">        Protocol parameters and tissue properties to fix. NumPy, CuPy or torch;</span>
 <span class="sd">        the signal comes back in the same library.</span>
 <span class="sd">    states : int, default=None</span>
-<span class="sd">        Configuration orders carried by the extended-phase-graph simulation.</span>
-<span class="sd">        ``None`` sizes them from the dephasing in the sequence.</span>
+<span class="sd">        Number of EPG configuration orders retained. ``None`` uses the subclass</span>
+<span class="sd">        default, or determines the count from the dephasing actions.</span>
 <span class="sd">    repetitions : int or "auto", default=None</span>
-<span class="sd">        Playings of the sequence, the last recorded; ``None`` takes the class's own,</span>
-<span class="sd">        ``"auto"`` extrapolates the steady state.</span>
+<span class="sd">        Number of repetitions to simulate, recording the final one; ``None`` uses</span>
+<span class="sd">        the subclass default and ``"auto"`` estimates the steady state.</span>
 <span class="sd">    record : {"all", "acquired", "echo"}, default="all"</span>
 <span class="sd">        Which ADC events the signal holds: every one, those that acquire data,</span>
 <span class="sd">        or those flagged as echoes.</span>
 <span class="sd">    execution : str, torch.device or sequence of device, default=None</span>
-<span class="sd">        ``"auto"`` (``None``), ``"cpu"`` or CUDA device(s); ``"auto"`` splits large</span>
-<span class="sd">        problems over every CUDA device and returns where the tissue tensors are.</span>
+<span class="sd">        ``"auto"`` (``None``), ``"cpu"`` or CUDA device(s). Automatic execution</span>
+<span class="sd">        can distribute large batches over GPUs and returns to the input device.</span>
 <span class="sd">    pulse : RfDefinition, default=None</span>
 <span class="sd">        RF waveform replacing the ideal hard pulse of definition 0, which the</span>
 <span class="sd">        shipped operators play.</span>
 <span class="sd">    shims : mapping, default=None</span>
-<span class="sd">        Transmit shims by ``shim_id``. By default one channel drives every</span>
-<span class="sd">        pulse alike.</span>
+<span class="sd">        Transmit shims by ID (see :class:`~blochsim.sequence.ShimDefinition`).</span>
+<span class="sd">        Without a shim, the default is a single transmit channel.</span>
 <span class="sd">    across_slice : int or ExactSliceProfile, default=None</span>
-<span class="sd">        Positions across the slice to integrate a shaped ``pulse`` at, or an</span>
-<span class="sd">        ``integrate_slice_profile()``. ``None`` uses the slice centre.</span>
+<span class="sd">        Number of positions, or an :class:`~blochsim.sequence.ExactSliceProfile`.</span>
+<span class="sd">        ``None`` evaluates the slice centre.</span>
 <span class="sd">    resolve : bool, default=True</span>
 <span class="sd">        Reuse the packed event structure across calls that change only</span>
 <span class="sd">        values. ``False`` rebuilds it every call.</span>
@@ -840,8 +846,8 @@
 <span class="sd">        Voxel position along the slice-select axis, in m, where off-slice pulses</span>
 <span class="sd">        saturate the semisolid pool. ``None`` is the first excited slice.</span>
 <span class="sd">    lineshape : {"carrier", "spectral"}, default="carrier"</span>
-<span class="sd">        Semisolid absorption read at the pulse carrier, or across the power</span>
-<span class="sd">        spectrum of spectrally wide pulses (``"spectral"``).</span>
+<span class="sd">        Evaluate semisolid absorption at the RF carrier or integrate it over</span>
+<span class="sd">        the power spectrum of a shaped pulse (``"spectral"``).</span>
 
 <span class="sd">    Other Parameters</span>
 <span class="sd">    ----------------</span>
@@ -884,14 +890,15 @@
 
 <span class="sd">    &gt;&gt;&gt; import math</span>
 <span class="sd">    &gt;&gt;&gt; from blochsim import Simulator</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import SPOILED_OPERATORS, Excitation, AdcSample, combine_operators</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import SPOILED_OPERATORS, combine_operators</span>
 <span class="sd">    &gt;&gt;&gt; class Flash(Simulator):</span>
 <span class="sd">    ...     properties = {"T1": "t1_ms", "T2": "t2_ms"}</span>
 <span class="sd">    ...     operators = SPOILED_OPERATORS</span>
 <span class="sd">    ...</span>
 <span class="sd">    ...     def layout(self, *, flip, TR, TE):</span>
-<span class="sd">    ...         pulse = Excitation(math.radians(flip))</span>
-<span class="sd">    ...         return [combine_operators(pulse, (1e-3 * TE, AdcSample()), duration_s=1e-3 * TR)]</span>
+<span class="sd">    ...         pulse = self.operators.excitation(math.radians(flip))</span>
+<span class="sd">    ...         sample = self.operators.readout(duration_s=(TR - TE) * 1e-3)</span>
+<span class="sd">    ...         return [combine_operators(pulse, (1e-3 * TE, sample), duration_s=1e-3 * TR)]</span>
 <span class="sd">    &gt;&gt;&gt; sequence = Flash(flip=10.0, TR=10.0, TE=4.0, repetitions=200)</span>
 <span class="sd">    &gt;&gt;&gt; sequence.simulate(T1=1000.0, T2=80.0).shape</span>
 <span class="sd">    torch.Size([1])</span>
@@ -1045,13 +1052,13 @@
 <div class="viewcode-block" id="Simulator.bind">
 <a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator.bind">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">bind</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Simulator</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return a copy with further arguments fixed.</span>
+<span class="w">        </span><span class="sd">"""Return a copy with updated bound arguments.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        **values</span>
-<span class="sd">            Tissue properties, protocol arguments and run settings, as :meth:`simulate`</span>
-<span class="sd">            takes them; they replace earlier fixed values.</span>
+<span class="sd">            Tissue properties, protocol parameters and simulation settings. New values</span>
+<span class="sd">            override those already bound, using the same names as :meth:`simulate`.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1075,18 +1082,18 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">operators</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EventOperators</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The ``EventOperators`` of ``model``, read by :meth:`~blochsim.Simulator.layout`."""</span>
+<span class="w">        </span><span class="sd">"""The event operator set available to :meth:`~blochsim.Simulator.layout`."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">operators</span>
 
 <div class="viewcode-block" id="Simulator.tensors">
 <a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator.tensors">[docs]</a>
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">tensors</span><span class="p">(</span><span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return protocol values as torch tensors, scalars included.</span>
+<span class="w">        </span><span class="sd">"""Convert scalar and array protocol values to PyTorch tensors.</span>
 
-<span class="sd">        For a closed-form :meth:`evaluate`, whose arithmetic is torch's: pass</span>
-<span class="sd">        it what :meth:`played` returns. Strings, booleans and ``None`` are</span>
-<span class="sd">        returned unchanged.</span>
+<span class="sd">        Analytic implementations of :meth:`evaluate` can use this to convert</span>
+<span class="sd">        protocol values from :meth:`played`. Strings, booleans and ``None`` pass</span>
+<span class="sd">        through unchanged.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1113,12 +1120,12 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">with_contrast_axis</span><span class="p">(</span>
         <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">*</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return tissue properties with a trailing axis where the sequence has contrasts.</span>
+<span class="w">        </span><span class="sd">"""Append a contrast axis to the tissue properties when needed.</span>
 
-<span class="sd">        A closed form is elementwise in the tissue, so one evaluation covers</span>
-<span class="sd">        every voxel and every contrast when the two occupy different axes.</span>
-<span class="sd">        Sequence values that are all scalars declare no contrast axis, and</span>
-<span class="sd">        the properties keep their shape.</span>
+<span class="sd">        An analytic signal model should broadcast the tissue and contrast dimensions</span>
+<span class="sd">        independently. When sequence parameters define a contrast axis, add a trailing</span>
+<span class="sd">        singleton dimension to each tissue property. Leave the shapes unchanged when</span>
+<span class="sd">        all sequence values are scalars.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1152,11 +1159,10 @@
 <a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator.per_event">[docs]</a>
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">per_event</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">reference</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return ``value`` as one entry per entry of ``reference``.</span>
+<span class="w">        </span><span class="sd">"""Broadcast a scalar or validate an array of per-event values.</span>
 
-<span class="sd">        A protocol gives a per-event parameter either one value per event or</span>
-<span class="sd">        a single value the train shares; both come back with the shape and</span>
-<span class="sd">        dtype of ``reference``.</span>
+<span class="sd">        Use when a sequence parameter may be specified once for the whole train or</span>
+<span class="sd">        separately for every event. Match the shape and dtype of the reference tensor.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1326,13 +1332,13 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">layout</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">protocol</span><span class="p">:</span> <span class="n">Any</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">SequenceModule</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">SequenceModule</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""Return the operators of one repetition in playing order.</span>
+<span class="w">        </span><span class="sd">"""Construct the sequence modules for one repetition.</span>
 
-<span class="sd">        A bare operator starts where the previous one ended; an</span>
-<span class="sd">        ``(offset_s, operator)`` pair starts ``offset_s`` seconds into the</span>
-<span class="sd">        repetition. A subclass overrides this with the protocol parameters as</span>
-<span class="sd">        keyword-only arguments, in ms and degrees, and documents them on the</span>
-<span class="sd">        class.</span>
+<span class="sd">        A bare module starts at the end of the preceding module; an</span>
+<span class="sd">        ``(offset_s, module)`` pair instead places it at an explicit time in seconds</span>
+<span class="sd">        relative to the start of the repetition. Subclasses specify the protocol as</span>
+<span class="sd">        keyword-only parameters, in public units (ms and degrees), on this method</span>
+<span class="sd">        and document them on the class.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1381,10 +1387,10 @@
 <div class="viewcode-block" id="Simulator.played">
 <a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator.played">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">played</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Return the protocol arguments of :meth:`~blochsim.Simulator.layout`, arrays as torch tensors.</span>
+<span class="w">        </span><span class="sd">"""Resolve the protocol parameters for :meth:`~blochsim.Simulator.layout`.</span>
 
-<span class="sd">        The constructor's protocol overridden by ``sequence``; run settings are</span>
-<span class="sd">        dropped.</span>
+<span class="sd">        Merge parameters supplied at construction with the call-specific overrides,</span>
+<span class="sd">        converting arrays to PyTorch tensors and excluding simulation settings.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1494,12 +1500,14 @@
         <span class="n">model</span><span class="p">:</span> <span class="n">SpinPhysics</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">**</span><span class="n">settings</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Simulator</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return a simulator that plays an existing description.</span>
+<span class="w">        </span><span class="sd">"""Construct a simulator for an existing sequence description.</span>
 
-<span class="sd">        The description carries RF pulses and ADC windows but no gradients, so</span>
-<span class="sd">        its events are re-emitted through this class's operators, which supply</span>
-<span class="sd">        the dephasing (crushers, winding, spoiling). The class the method is</span>
-<span class="sd">        called on therefore selects how the events are interpreted.</span>
+<span class="sd">        When importing RF and ADC events from MRD or Pulseq, the description does not</span>
+<span class="sd">        contain the full gradient waveform history. The simulator therefore interprets</span>
+<span class="sd">        each event through the handlers appropriate to its sequence family. The</span>
+<span class="sd">        handlers specify the EPG dephasing actions, such as crushers, order shifts and</span>
+<span class="sd">        ideal spoiling. Standalone gradient actions are not reconstructed. Choose a</span>
+<span class="sd">        subclass whose handlers accurately describe the acquisition.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>

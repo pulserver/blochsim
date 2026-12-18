@@ -513,23 +513,20 @@ pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </s
 pre-commit<span class="w"> </span>install
 </pre></div>
 </div>
-<p>The install compiles the C++ kernels and needs a C++17 compiler and CMake. The
-CUDA toolkit is needed only to compile the GPU kernels; on Linux they are also
-compiled for the host, so they are tested without a card. A C++ edit needs the
-install again.</p>
+<p>The editable installation builds the C++ kernels using a C++17 compiler and CMake. The CUDA toolkit is needed for a source build of the GPU kernels; on Linux, host versions of these kernels also permit testing without a GPU. Reinstall after modifying native kernel source and check the installation exit status to avoid testing a stale extension.</p>
 </section>
 <section id="repo-structure">
 <h2>Repo structure<a class="headerlink" href="#repo-structure" title="Link to this heading">#</a></h2>
 <dl class="simple myst">
 <dt><strong>src/blochsim/sequence</strong></dt><dd><p>Events, operators and builders, and the dispatch to the kernels. <code class="docutils literal notranslate"><span class="pre">_parameters.py</span></code> is the parameter ABI that the Python dispatch, the C++ extension and the GPU kernels share.</p>
 </dd>
-<dt><strong>src/blochsim/_model</strong></dt><dd><p>The signal model: physics, the simulator that orders events, and the binding that resolves a protocol’s structure once.</p>
+<dt><strong>src/blochsim/_model</strong></dt><dd><p>Signal-model classes, sequence event interpretation and reusable protocol bindings.</p>
 </dd>
-<dt><strong>src/blochsim/simulators, estimators, optim</strong></dt><dd><p>The shipped sequences and what is built on them. Anything specific to one sequence belongs in <code class="docutils literal notranslate"><span class="pre">simulators</span></code>.</p>
+<dt><strong>src/blochsim/simulators, estimators, optim</strong></dt><dd><p>Built-in simulators, tissue-parameter estimators and sequence optimization methods. Sequence-specific implementations belong in <code class="docutils literal notranslate"><span class="pre">simulators</span></code>.</p>
 </dd>
-<dt><strong>src/blochsim/trains</strong></dt><dd><p>Refocusing-train design in double precision on the host, over NumPy with no PyTorch import.</p>
+<dt><strong>src/blochsim/trains</strong></dt><dd><p>Double-precision CPU refocusing-train design with NumPy; independent of PyTorch.</p>
 </dd>
-<dt><strong>src/blochsim/_epg_cpu.cpp, _perk_cpu.cpp, _trains_cpu.cpp, _spinor_cpu.cpp</strong></dt><dd><p>The CPU kernels. Every GPU path exists here too, and the two agree to float32 round-off.</p>
+<dt><strong>src/blochsim/_epg_cpu.cpp, _perk_cpu.cpp, _trains_cpu.cpp, _spinor_cpu.cpp</strong></dt><dd><p>Native CPU kernels. CPU and CUDA implementations are checked for agreement within float32 precision.</p>
 </dd>
 <dt><strong>src/blochsim/_epg_kernels.hpp, _pools_kernels.hpp, _gpu.cu</strong></dt><dd><p>The GPU kernels and their launchers.</p>
 </dd>
@@ -556,21 +553,16 @@ branch.</p>
 </section>
 <section id="docstrings">
 <h2>Docstrings<a class="headerlink" href="#docstrings" title="Link to this heading">#</a></h2>
-<p>We use numpydoc: a one-line summary, then Parameters, Returns, Raises and
-Examples. Types go in the docstring, where they can be qualified, because the
-API pages are built with typehints off. Tests check that every public object
-documents Parameters, Returns and Examples and that its examples run.</p>
-<p>Comments and docstrings describe the code as it is. A comment explains a
-non-obvious algorithm or a choice a reader would otherwise undo; otherwise we
-use a well-named function or a test that states the invariant.</p>
+<p>Use NumPy-style docstrings: a concise summary, followed by Parameters, Returns, Raises and Examples as appropriate. Document types, units, array shapes and defaults in the relevant parameter descriptions; Sphinx suppresses annotations in API signatures. Automated documentation tests check the required sections and examples for public objects.</p>
+<p>Describe current behavior rather than implementation history. Comments should explain non-obvious algorithms or invariants; avoid repeating what the code itself communicates.</p>
 </section>
 <section id="naming-convention">
 <h2>Naming convention<a class="headerlink" href="#naming-convention" title="Link to this heading">#</a></h2>
 <p>We follow PEP 8.</p>
 <ul class="simple">
-<li><p>Units are public at the edges and internal underneath: callers use milliseconds, degrees and Hz; a description timestamps in microseconds and carries radians.</p></li>
+<li><p>Use milliseconds, degrees and Hz at the user-facing protocol interface; sequence descriptions store timestamps in microseconds and phases in radians. Kernel operators use seconds and radians.</p></li>
 <li><p>The unit is part of the identifier (<code class="docutils literal notranslate"><span class="pre">duration_s</span></code>, <code class="docutils literal notranslate"><span class="pre">flip_rad</span></code>, <code class="docutils literal notranslate"><span class="pre">t1_ms</span></code>), not of a comment.</p></li>
-<li><p>A signal model is a <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a> subclass: a handler per kind of event and a layout of one repetition.</p></li>
+<li><p>An event-based signal model subclasses <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a> and defines the protocol layout and operators. Analytical models can implement <code class="docutils literal notranslate"><span class="pre">evaluate</span></code> directly.</p></li>
 <li><p>A Course lesson is one of the numbered gallery pages read in order; an Application stands alone and names the lessons it assumes.</p></li>
 </ul>
 </section>
@@ -581,12 +573,7 @@ pytest<span class="w"> </span>tests/epg/test_shift.py<span class="w"> </span>-k<
 pytest<span class="w"> </span>tests/<span class="w"> </span>-n<span class="w"> </span>auto
 </pre></div>
 </div>
-<p>Tests are plain functions and fixtures; a test name states the invariant it
-protects. Tests that need a card skip without one. A change to the physics
-comes with a test against something outside blochsim: a closed form, a
-published figure, or an isochromat summation written in the test. Whatever
-changes in one kernel changes in the other, and
-<code class="docutils literal notranslate"><span class="pre">tests/sequence/test_host_kernels.py</span></code> holds the GPU kernels to the C++ kernels.</p>
+<p>Write tests against independent physical references: an analytical result, published figure or independent isochromat simulation. Tests requiring a CUDA device skip when none is available. Update both kernel implementations for physics changes; <code class="docutils literal notranslate"><span class="pre">tests/sequence/test_host_kernels.py</span></code> compares the host-compiled GPU kernels with the CPU kernels.</p>
 </section>
 <section id="building-the-documentation">
 <h2>Building the Documentation<a class="headerlink" href="#building-the-documentation" title="Link to this heading">#</a></h2>
@@ -612,7 +599,7 @@ it imports, and its figures are drawn between <code class="docutils literal notr
 <h2>Pull requests<a class="headerlink" href="#pull-requests" title="Link to this heading">#</a></h2>
 <ol class="arabic simple">
 <li><p>Fork the repository and branch from <code class="docutils literal notranslate"><span class="pre">main</span></code>, one subject per branch.</p></li>
-<li><p>Make the change with a test that fails without it.</p></li>
+<li><p>For behavioral changes, include a regression test that fails before the fix. For documentation changes, verify the rendered output and runnable examples.</p></li>
 <li><p>Run <code class="docutils literal notranslate"><span class="pre">pre-commit</span> <span class="pre">run</span> <span class="pre">--all-files</span></code>, <code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">tests/</span></code> and <code class="docutils literal notranslate"><span class="pre">bash</span> <span class="pre">scripts/build_docs.sh</span></code>.</p></li>
 <li><p>Open the pull request against <code class="docutils literal notranslate"><span class="pre">main</span></code> with what changed and how it was checked.</p></li>
 <li><p>Answer review with follow-up commits.</p></li>

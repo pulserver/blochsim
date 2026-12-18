@@ -513,18 +513,18 @@
 <dt class="sig sig-object py" id="blochsim.sequence.SequenceDescription">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">SequenceDescription</span></span><a class="reference internal" href="../_modules/blochsim/sequence/_description.html#SequenceDescription"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.SequenceDescription" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Event stream and RF resources of one repetition of a sequence.</p>
-<p>The ratio <code class="docutils literal notranslate"><span class="pre">crusher_dephasing_rad</span> <span class="pre">/</span> <span class="pre">voxel_size_m</span></code> sets the b-factor
-diffusion is damped by and the phase each dephasing order acquires under
-flow; a zero dephasing leaves both out. <code class="docutils literal notranslate"><span class="pre">voxel_size_m</span></code> also sets the
-distance a moving spin crosses, which washes out the voxel; <code class="docutils literal notranslate"><span class="pre">None</span></code>
-declares no voxel, so spin velocity has no effect.</p>
-<p><code class="docutils literal notranslate"><span class="pre">slice_position_m</span></code> is where along the slice-select axis the simulated
-voxel sits. A pulse played under a slice-select gradient is read against
-the frequency that gradient puts there, so the same stream simulates any
-slice of a multi-slice acquisition. <code class="docutils literal notranslate"><span class="pre">None</span></code> places the voxel in the slice
-the first excitation stating a gradient selects, or at the isocentre when
-none states one.</p>
+<p>Event stream and RF resources for one repetition of a sequence.</p>
+<p>The dephasing per unit length (<code class="docutils literal notranslate"><span class="pre">crusher_dephasing_rad</span> <span class="pre">/</span> <span class="pre">voxel_size_m</span></code>)
+determines the effect of diffusion and flow on the EPG configuration
+orders. Zero dephasing removes order-dependent diffusion and flow terms.
+The voxel length also determines replacement of magnetization by inflowing
+spins, which requires no gradient. Without a voxel length, velocity has
+no effect.</p>
+<p><code class="docutils literal notranslate"><span class="pre">slice_position_m</span></code> specifies the voxel position along the slice-select
+direction. This sets the local frequency offset of each RF pulse under a
+slice-select gradient, including off-slice pulses. If unspecified, the
+voxel lies in the slice selected by the first excitation that specifies a
+slice-select gradient, or at isocentre when no such excitation is present.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="blochsim.sequence.SequenceDescription.subsequence_index">
 <span class="sig-name descname"><span class="pre">subsequence_index</span></span><a class="headerlink" href="#blochsim.sequence.SequenceDescription.subsequence_index" title="Link to this definition">#</a></dt>
@@ -638,7 +638,7 @@ metres.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.sequence.SequenceDescription.from_operators" title="blochsim.sequence.SequenceDescription.from_operators"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_operators</span></code></a></p></td>
-<td><p>Build a description by laying operators out end to end.</p></td>
+<td><p>Construct a description from timestamped or consecutive sequence modules.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#blochsim.sequence.SequenceDescription.from_pulseq" title="blochsim.sequence.SequenceDescription.from_pulseq"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_pulseq</span></code></a></p></td>
 <td><p>Read one repetition of a Pulseq sequence.</p></td>
@@ -652,7 +652,7 @@ metres.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="blochsim.sequence.SequenceDescription.from_operators">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_operators</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_description.html#SequenceDescription.from_operators"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.SequenceDescription.from_operators" title="Link to this definition">#</a></dt>
-<dd><p>Build a description by laying operators out end to end.</p>
+<dd><p>Construct a description from timestamped or consecutive sequence modules.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -660,8 +660,8 @@ metres.</p>
 <li><p><strong>rf_definitions</strong> (<em>mapping</em><em>, </em><em>default=None</em>) – <code class="docutils literal notranslate"><span class="pre">{id:</span> <span class="pre">RfDefinition}</span></code>. One ideal pulse under id 0 when not given.</p></li>
 <li><p><strong>shim_definitions</strong> (<em>mapping</em><em>, </em><em>default=None</em>) – <code class="docutils literal notranslate"><span class="pre">{id:</span> <span class="pre">ShimDefinition}</span></code>.</p></li>
 <li><p><strong>subsequence_index</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=0</em>) – Index of the subsequence within a scan.</p></li>
-<li><p><strong>crusher_dephasing_rad</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Dephasing of one crusher across a voxel, in radians. Diffusion and
-flow are zero without it.</p></li>
+<li><p><strong>crusher_dephasing_rad</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Transverse dephasing across a voxel per crusher, in rad; zero disables
+the order-dependent terms due to diffusion and flow.</p></li>
 <li><p><strong>voxel_size_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Voxel length the dephasing is wound across, in metres.</p></li>
 <li><p><strong>start_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=0.0</em>) – Start time of the first operator, in seconds.</p></li>
 <li><p><strong>slice_position_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Position of the simulated voxel along the slice-select axis, in

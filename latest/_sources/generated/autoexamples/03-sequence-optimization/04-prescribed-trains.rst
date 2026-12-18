@@ -22,16 +22,12 @@
 Refocusing trains by prescription
 =================================
 
-You design the refocusing flip angles of long fast spin echo trains by
-prescribing the echo amplitudes and inverting the extended phase graph, the
-way 3D FSE sequences (CUBE, SPACE, VISTA) are designed. You then design a
-Busse train, read its contrast-equivalent echo time, and choose the centre
-echo that gives a requested T2 weighting.
-
-The design of :doc:`01-echo-train-design` minimizes a cost by gradient
-descent; this one is direct: one echo at a time, the states before a pulse
-fix the echo after it as a function of that pulse's angle alone, so each
-angle is the root of a scalar equation.
+This example designs variable refocusing flip angles for long fast spin-echo
+trains by prescribing the echo amplitudes and inverting the extended phase
+graph. Unlike gradient descent in :doc:`01-echo-train-design`, it solves the
+scalar refocusing-angle problem one echo at a time. It then illustrates a
+Busse-type train and selects the central echo for a target contrast-equivalent
+echo time.
 
 **Learning objectives**
 
@@ -46,7 +42,7 @@ angle is the root of a scalar equation.
 Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
 :doc:`../01-framework/03-custom-signal-model`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-37
+.. GENERATED FROM PYTHON SOURCE LINES 28-33
 
 .. colab-link::
    :needs_gpu: 0
@@ -54,7 +50,7 @@ Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
    !pip install blochsim matplotlib
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-49
+.. GENERATED FROM PYTHON SOURCE LINES 33-45
 
 
 
@@ -63,7 +59,7 @@ Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 50-57
+.. GENERATED FROM PYTHON SOURCE LINES 46-53
 
 A prescribed train
 ------------------
@@ -73,7 +69,7 @@ magnetization, without relaxation. :func:`~blochsim.trains.prescribed_flips`
 returns the angles and the echoes they give, which equal the prescription
 wherever it can be met:
 
-.. GENERATED FROM PYTHON SOURCE LINES 57-65
+.. GENERATED FROM PYTHON SOURCE LINES 53-61
 
 .. code-block:: Python
 
@@ -98,13 +94,13 @@ wherever it can be met:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 66-69
+.. GENERATED FROM PYTHON SOURCE LINES 62-65
 
-The angles fall from 90 degrees towards a pseudo steady state near 37
-degrees. Play them in :class:`~blochsim.simulators.FSESimulator` (one
-playing, enough states for every pathway, no relaxation) to check:
+Verify the prescribed echo amplitudes with :class:`~blochsim.simulators.FSESimulator`.
+Use one repetition, sufficient configuration states, and effectively infinite
+relaxation times to reproduce the design assumptions.
 
-.. GENERATED FROM PYTHON SOURCE LINES 69-75
+.. GENERATED FROM PYTHON SOURCE LINES 65-71
 
 .. code-block:: Python
 
@@ -127,20 +123,18 @@ playing, enough states for every pathway, no relaxation) to check:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 76-86
+.. GENERATED FROM PYTHON SOURCE LINES 72-80
 
 Busse trains
 ------------
 
-A 3D FSE train is long, a hundred echoes or more, so its echoes must not
-decay to nothing before the end, and the echo at the centre of k-space sets
-the contrast. :func:`~blochsim.trains.busse_flips` prescribes an opening
-transient, a rise through the centre echo and a linear rise to the end, and
-finds the levels so that the train plays the angles asked for: lowest
-``min_flip`` before the centre, ``centre_flip`` at it, ``max_flip`` first
-and last. With the defaults:
+A long 3D FSE train can use variable refocusing angles to sustain signal and
+reduce RF deposition relative to a constant 180-degree train. For specified
+minimum, central and maximum angles, :func:`~blochsim.trains.busse_flips`
+constructs the schedule by prescribing an echo evolution and inverting it.
+The contrast also depends on the echo ordering, tissue and preparation.
 
-.. GENERATED FROM PYTHON SOURCE LINES 86-106
+.. GENERATED FROM PYTHON SOURCE LINES 80-100
 
 .. code-block:: Python
 
@@ -166,17 +160,18 @@ and last. With the defaults:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 107-114
+.. GENERATED FROM PYTHON SOURCE LINES 101-109
 
 Contrast-equivalent echo time
 -----------------------------
 
-Low refocusing angles store part of the magnetization along z, where it
-does not decay with T2, so an echo is less T2-weighted than its echo time
-says. The contrast-equivalent echo time is the echo time a 180-degree spin
-echo would need for the same T2 decay of a reference tissue:
+Stimulated-echo pathways temporarily store magnetization longitudinally, so
+elapsed echo time does not directly describe the extent of T2 decay.
+:func:`~blochsim.trains.effective_te` computes a contrast-equivalent echo time
+for specified reference tissue relaxation times. This is not a universal
+replacement for nominal TE.
 
-.. GENERATED FROM PYTHON SOURCE LINES 114-128
+.. GENERATED FROM PYTHON SOURCE LINES 109-123
 
 .. code-block:: Python
 
@@ -198,14 +193,14 @@ echo would need for the same T2 decay of a reference tissue:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 129-133
+.. GENERATED FROM PYTHON SOURCE LINES 124-128
 
 A protocol asks for a contrast-equivalent TE, and the centre echo is chosen
 to give it. :func:`~blochsim.trains.busse_centre_echo` designs the train for
 every centre the length allows and returns the nearest, with its
 equivalent TE:
 
-.. GENERATED FROM PYTHON SOURCE LINES 133-140
+.. GENERATED FROM PYTHON SOURCE LINES 128-135
 
 .. code-block:: Python
 
@@ -229,7 +224,7 @@ equivalent TE:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 141-156
+.. GENERATED FROM PYTHON SOURCE LINES 136-151
 
 The echo read at about 250 ms of a train is as T2-weighted as a 100 ms spin
 echo, which is how a long 3D train still gives a T2-weighted image.
@@ -237,7 +232,7 @@ echo, which is how a long 3D train still gives a T2-weighted image.
 Specification
 -------------
 
-What this example did, stated the way you would ask an agent for it:
+A reproducible specification of this example:
 
 .. code-block:: text
 
@@ -250,7 +245,7 @@ What this example did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.273 seconds)
+   **Total running time of the script:** (0 minutes 0.235 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_04-prescribed-trains.py:

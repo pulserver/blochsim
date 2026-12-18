@@ -22,14 +22,11 @@
 MP2RAGE lookup table
 ====================
 
-You map T1 from a two-block MP2RAGE acquisition in two ways, by interpolating
-along the signal curve and by dictionary matching, and sweep the number of
-points on the curve to see which method depends on it.
-
-With a single unknown, the dictionary atoms lie on a curve instead of filling
-a space. Interpolating between the two nearest points on the curve costs
-nothing and removes the grid spacing from the error; this is what
-:class:`~blochsim.estimators.LookupTable` does.
+This example estimates T1 from synthetic MP2RAGE measurements using a lookup
+table and dictionary matching. For a known protocol and fixed nuisance
+parameters, the combined signal is a scalar function of T1. A lookup table
+interpolates its monotonic branch, whereas dictionary matching searches a
+discrete grid. The comparison varies the number of grid points.
 
 **Learning objectives**
 
@@ -39,7 +36,7 @@ nothing and removes the grid spacing from the error; this is what
 
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-30
+.. GENERATED FROM PYTHON SOURCE LINES 22-27
 
 .. colab-link::
    :needs_gpu: 0
@@ -47,7 +44,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
    !pip install blochsim matplotlib brainweb-dl cmap
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-135
+.. GENERATED FROM PYTHON SOURCE LINES 27-132
 
 .. code-block:: Python
 
@@ -65,18 +62,19 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 136-144
+.. GENERATED FROM PYTHON SOURCE LINES 133-142
 
 Phantom
 -------
 
-The phantom is BrainWeb subject 0, slice 90: an axial 1 mm slice through the
-lateral ventricles. BrainWeb provides fuzzy tissue memberships, so each voxel
-holds a fraction of each tissue and its T1 is the fraction-weighted average.
-About a third of the voxels are mixtures, so the ground truth is a continuum
-of values rather than four.
+BrainWeb subject 0, slice 90 provides tissue membership fractions. We assign
+each voxel a single effective relaxation time by averaging the tabulated tissue
+values with these fractions, and compute its proton density in the same way
+(with the occupancy included). This produces a continuous synthetic parameter
+map, not a physical simulation of a mixture of signals from distinct tissues.
+The resulting maps are the reference for this experiment.
 
-.. GENERATED FROM PYTHON SOURCE LINES 144-185
+.. GENERATED FROM PYTHON SOURCE LINES 142-183
 
 .. code-block:: Python
 
@@ -96,17 +94,17 @@ of values rather than four.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 186-193
+.. GENERATED FROM PYTHON SOURCE LINES 184-191
 
 Protocol
 --------
 
-MP2RAGE applies one inversion and reads two spoiled gradient-echo blocks at
-two inversion times. Each block samples the centre of k-space of its own
-shot train, so a voxel contributes two values. The train is spoiled after
-every readout, so T1 is the only tissue property that changes them.
+MP2RAGE acquires two spoiled gradient-echo blocks after an inversion. Each
+block contributes the signal at the time its central k-space line is acquired.
+Under the ideal spoiling model, with the other protocol and tissue parameters
+fixed, T1 determines the pair's relative amplitudes.
 
-.. GENERATED FROM PYTHON SOURCE LINES 193-204
+.. GENERATED FROM PYTHON SOURCE LINES 191-202
 
 .. code-block:: Python
 
@@ -128,16 +126,17 @@ every readout, so T1 is the only tissue property that changes them.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 205-211
+.. GENERATED FROM PYTHON SOURCE LINES 203-210
 
 Signal curve
 ------------
 
-Neither block alone determines T1, since both are scaled by the proton
-density and the receive gain. The unified combination divides this scale
-out and leaves a value between -0.5 and 0.5 that depends on T1 alone:
+The conventional unified MP2RAGE combination cancels the shared complex gain
+in the absence of noise. It is the real part of the product of one signal and
+the other's conjugate divided by their summed squared magnitudes. Its range
+is -0.5 to 0.5, and for this fixed model it is a function of T1.
 
-.. GENERATED FROM PYTHON SOURCE LINES 211-218
+.. GENERATED FROM PYTHON SOURCE LINES 210-217
 
 .. code-block:: Python
 
@@ -155,14 +154,14 @@ out and leaves a value between -0.5 and 0.5 that depends on T1 alone:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 219-223
+.. GENERATED FROM PYTHON SOURCE LINES 218-222
 
-Whether the unified image is monotonic in T1 depends on the protocol. Where
-it turns back it has no inverse, so the table keeps the longest monotonic run
-and reports the range it spans. The dashed line marks the turning point of
-the unified image at this protocol, beyond which T1 is not invertible.
+A lookup table requires a one-to-one mapping. If the unified signal is not
+monotonic across the requested T1 range, the implementation retains a
+monotonic branch rather than resolving the ambiguity. The plotted turning
+point illustrates where uniqueness is lost.
 
-.. GENERATED FROM PYTHON SOURCE LINES 223-247
+.. GENERATED FROM PYTHON SOURCE LINES 222-246
 
 .. code-block:: Python
 
@@ -182,15 +181,15 @@ the unified image at this protocol, beyond which T1 is not invertible.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 248-253
+.. GENERATED FROM PYTHON SOURCE LINES 247-252
 
 Measurement
 -----------
 
-The measurement is both blocks at the true T1 and proton density of every
-brain voxel, with Gaussian noise of 0.5% of the peak magnetization.
+Simulate both inversion contrasts at each voxel's reference T1 and proton
+density, then add independent Gaussian noise at 0.5% of the peak signal.
 
-.. GENERATED FROM PYTHON SOURCE LINES 253-274
+.. GENERATED FROM PYTHON SOURCE LINES 252-273
 
 .. code-block:: Python
 
@@ -209,18 +208,17 @@ brain voxel, with Gaussian noise of 0.5% of the peak magnetization.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 275-283
+.. GENERATED FROM PYTHON SOURCE LINES 274-281
 
 Estimators
 ----------
 
-Both estimators are fitted on the same T1 grid, with the proton density
-fixed to one. The matcher scores the two-block signal against every atom and
-returns the nearest. The table reduces both blocks to the unified value and
-interpolates along the curve; ``combine`` is the only information it is
-given about the sequence. Neither is given the invertible range.
+Fit both estimators with unit proton density on the same T1 grid. Dictionary
+matching compares the two-component signals; the lookup table interpolates
+T1 from the scalar unified value. The latter is defined only on the retained
+monotonic branch.
 
-.. GENERATED FROM PYTHON SOURCE LINES 283-290
+.. GENERATED FROM PYTHON SOURCE LINES 281-288
 
 .. code-block:: Python
 
@@ -238,7 +236,7 @@ given about the sequence. Neither is given the invertible range.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 291-296
+.. GENERATED FROM PYTHON SOURCE LINES 289-294
 
 Table size
 ----------
@@ -246,7 +244,7 @@ Table size
 Sweeping the number of grid points separates the method from the sampling.
 Times are the best of three passes over the slice.
 
-.. GENERATED FROM PYTHON SOURCE LINES 296-357
+.. GENERATED FROM PYTHON SOURCE LINES 294-355
 
 
 
@@ -265,34 +263,32 @@ Times are the best of three passes over the slice.
      points     match     table     match     table
                 error     error      time      time
     -----------------------------------------------
-         30     7.93%     0.88%     1.3ms     0.4ms
-         60     3.29%     0.75%     1.7ms     0.4ms
-        120     0.78%     0.71%     2.3ms     0.5ms
-        250     0.80%     0.71%     4.2ms     0.5ms
-        500     0.62%     0.71%     8.6ms     0.5ms
-       1000     0.66%     0.71%    17.6ms     0.6ms
-       2000     0.71%     0.71%    51.1ms     0.7ms
+         30     7.93%     0.88%     1.0ms     0.3ms
+         60     3.29%     0.75%     1.2ms     0.3ms
+        120     0.78%     0.71%     1.8ms     0.4ms
+        250     0.80%     0.71%     3.1ms     0.4ms
+        500     0.62%     0.71%     6.5ms     0.5ms
+       1000     0.66%     0.71%    10.8ms     0.5ms
+       2000     0.71%     0.71%    67.9ms     0.6ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 358-371
+.. GENERATED FROM PYTHON SOURCE LINES 356-367
 
-The error floor is set by the noise. The table is within 0.2 percentage
-points of it from 30 points on. The match is about nine times worse at 30
-points and reaches the same floor at about 120, at a cost that grows with
-the number of points: it takes one comparison per atom per voxel, where the table takes a
-binary search that grows with the logarithm of the number of points. A
-sufficiently fine grid makes the match equal to the table; the table does not
-need to be told how fine the grid must be.
+A coarse dictionary introduces discretization error in addition to the noise.
+Lookup interpolation reduces this error when the signal curve is smooth and
+invertible on the retained branch. The results below compare both errors and
+mapping times; a lookup uses a logarithmic search rather than scoring each
+atom. Neither approach removes noise or ambiguity of the signal model.
 
 Maps
 ----
 
-The maps use the number of points each method needs: 60 for the table and
-2000 for the match, a grid fine enough not to limit it.
+Use 60 samples for the table and 2,000 for the dictionary to illustrate the
+relative accuracy at different discretizations.
 
-.. GENERATED FROM PYTHON SOURCE LINES 371-389
+.. GENERATED FROM PYTHON SOURCE LINES 367-385
 
 
 
@@ -307,13 +303,13 @@ The maps use the number of points each method needs: 60 for the table and
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 390-393
+.. GENERATED FROM PYTHON SOURCE LINES 386-389
 
-Neither estimator returns M0. The two blocks predicted for the estimated T1
-are a shape of which the measurement is a multiple, so the proton density is
-one inner product per voxel:
+The lookup estimates T1 from the scale-invariant combination. Given T1, fit
+the proton density by a least-squares scale factor between the predicted pair
+and the measured pair. Use the same calculation for the comparison.
 
-.. GENERATED FROM PYTHON SOURCE LINES 393-483
+.. GENERATED FROM PYTHON SOURCE LINES 389-479
 
 .. code-block:: Python
 
@@ -355,17 +351,17 @@ one inner product per voxel:
     method                      train      map     model      peak      T1      M0
     ------------------------------------------------------------------------------
     lookup, 60 points           0.00s    0.4ms  0.00 MiB        --   0.75%   0.46%
-    match, 2000 atoms           0.00s   50.2ms  0.05 MiB        --   0.71%   0.45%
+    match, 2000 atoms           0.00s   72.0ms  0.05 MiB        --   0.71%   0.45%
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 484-498
+.. GENERATED FROM PYTHON SOURCE LINES 480-494
 
 Specification
 -------------
 
-What this page did, stated the way you would ask an agent for it:
+A reproducible specification of this example:
 
 .. code-block:: text
 
@@ -380,7 +376,7 @@ What this page did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.696 seconds)
+   **Total running time of the script:** (0 minutes 1.628 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_02-lookup-table.py:

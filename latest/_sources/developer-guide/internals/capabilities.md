@@ -1,6 +1,6 @@
 # Capabilities and limits
 
-What each concept page's code carries, with the tests that hold it, and what it leaves out.
+Implemented capabilities, reference tests and model limitations.
 
 ## Signal model
 
@@ -8,12 +8,12 @@ What each concept page's code carries, with the tests that hold it, and what it 
 
 ::::{container} capabilities
 
-- **Builds a sequence from a subclass that states its properties and operators and implements `layout`.**
+- **Constructs a sequence from the tissue-property declaration, operator handlers and `layout` method of a simulator subclass.**
 
   :::{dropdown} Show code and tests
   Code: {class}`~blochsim.Simulator`. Tests: *a protocol with no layout says so*; *a trigger table defaults to the bare operators* (`test_state_machine.py`).
   :::
-- **Composes operators with `@`, each starting where the previous one ends.**
+- **Composes consecutive operators using `@`.**
 
   :::{dropdown} Show code and tests
   Code: `SequenceModule.__matmul__`. Test: *a bare operator follows the one before it* (`test_operators.py`).
@@ -33,12 +33,12 @@ What each concept page's code carries, with the tests that hold it, and what it 
   :::{dropdown} Show code and tests
   Code: {meth}`~blochsim.Simulator.from_pulseq`, {meth}`~blochsim.Simulator.from_description`. Tests: *a description handed over whole skips the layout* (`test_state_machine.py`); *the steady state is the spoiled gradient echo closed form* (`test_pulseq_reader.py`).
   :::
-- **Plays a read description through the handlers of the class it is given to, which supply the dephasing it does not carry.**
+- **Simulates an imported description using the selected simulator's operators, which specify gradient dephasing and spoiling.**
 
   :::{dropdown} Show code and tests
   Code: {meth}`~blochsim.Simulator.from_description`. Test: *which simulator reads a stream is what decides the dephasing* (`test_state_machine.py`).
   :::
-- **Carries a tissue property into the kernels only when a call gives it as a map.**
+- **Accepts array-valued tissue properties and specializes the calculation for the declared physics.**
 
   :::{dropdown} Show code and tests
   Code: `blochsim/_model/_state_machine.py`. Tests: *a property the model does not declare stays out of the kernel*; *a declared property given a map reaches the kernel* (`test_signal_model.py`).
@@ -73,17 +73,17 @@ What each concept page's code carries, with the tests that hold it, and what it 
   :::{dropdown} Show code and tests
   Code: {class}`~blochsim.Simulator` (`states`), `EpgEngine.simulate` (`nstates`). Tests: *a refocused train agrees echo for echo*; *a spoiled train agrees over two hundred repetitions* (`test_against_epgpy.py`).
   :::
-- **Plays an unbalanced gradient as a shift by one order, and ideal spoiling as the loss of every transverse order.**
+- **Represents an unbalanced gradient by a one-order shift and ideal spoiling by zeroing all transverse states.**
 
   :::{dropdown} Show code and tests
   Code: {func}`~blochsim.sequence.DephasingGradient`, {func}`~blochsim.sequence.Spoil`. Tests: *the hyperecho train matches crushed isochromats*; *rf spoiled flash matches crushed isochromats* (`test_epg_trains.py`).
   :::
-- **Scales each flip angle by $B_1$, turns its axis by the transmit phase, and combines per-channel sensitivities with a static RF shim.**
+- **Scales the flip angle by $B_1$, includes transmit phase, and combines channel sensitivities with static RF shim weights.**
 
   :::{dropdown} Show code and tests
   Code: `transmit_field`, {class}`~blochsim.sequence.ShimDefinition`. Tests: *channels in antiphase cancel*; *the field is the complex sum written out* (`test_transmit_array.py`).
   :::
-- **Integrates a shaped pulse into the rotation it performs across the slice, or per voxel when its channel weights vary while it plays; a pulse selecting more than `NONSELECTIVE_THICKNESS_M` (20 mm) is taken at its centre rotation, a slab the encoding resolves.**
+- **Integrates shaped RF rotation across the slice and time-dependent multichannel pulses per voxel. A Pulseq-selected slab thicker than `NONSELECTIVE_THICKNESS_M` (20 mm) is represented by its centre rotation.**
 
   :::{dropdown} Show code and tests
   Code: `integrate_slice_profile`, `transition_table`, `dynamic_pair`. Tests: *the slice shows up when the pulse selects one*; *a slab thicker than the threshold is profiled as its centre* (`test_exact_profile.py`); *the pair is what exponentiating each sample gives* (`test_dynamic_transmit.py`).
@@ -103,7 +103,7 @@ What each concept page's code carries, with the tests that hold it, and what it 
   :::{dropdown} Show code and tests
   Code: `TissueProperties` (`bound_fraction`, `pool_b_fraction` to `pool_e_fraction`), `lineshape_table`. Tests: *the canonical saturation matches the literature number* (`test_bound_pool.py`); *exchange washes the beat out* (`test_exchange.py`); *fast exchange precesses at the population average shift* (`test_many_pools.py`).
   :::
-- **Damps each order by diffusion and turns it through a flow phase, both weighted by its order, and replaces spins that leave the voxel with relaxed, unexcited ones.**
+- **Models diffusion attenuation and flow phase for a regular dephasing moment, and washout as replacement by relaxed spins.**
 
   :::{dropdown} Show code and tests
   Code: `TissueProperties` (`diffusion_um2_per_ms`, `velocity_m_per_s`). Tests: *a declared crusher actually damps* (`test_diffusion_kernels.py`); *flow actually moves the signal* (`test_flow_kernels.py`); *washout only shrinks the signal* (`test_washout_kernels.py`).
@@ -124,7 +124,7 @@ What each concept page's code carries, with the tests that hold it, and what it 
 
 ::::{container} capabilities
 
-- **Reads one repetition of a Pulseq file, as many blocks as its `TRSize` definition states, one event per block.**
+- **Reads the blocks of one declared Pulseq repetition (`TRSize`), converting each block into one RF, ADC or WAIT event.**
 
   :::{dropdown} Show code and tests
   Code: {meth}`~blochsim.sequence.SequenceDescription.from_pulseq`. Tests: *the stream is the blocks the file lists*; *a file without a declared repetition is refused* (`test_pulseq_reader.py`).
@@ -134,7 +134,7 @@ What each concept page's code carries, with the tests that hold it, and what it 
   :::{dropdown} Show code and tests
   Code: {meth}`~blochsim.sequence.SequenceDescription.from_pulseq`. Test: *a sequence in memory reads as the file it writes* (`test_pulseq_reader.py`).
   :::
-- **Takes the repetition named by `tr_index` or by the file's `TRRef`, and otherwise the first that acquires, provided every repetition plays the same pulses.**
+- **Selects the repetition using `tr_index`, the file's `TRRef` or the first acquired repetition if the RF shapes and flip angles are consistent.**
 
   :::{dropdown} Show code and tests
   Code: `read_pulseq_description`. Test: *naming a repetition out of range is refused* (`test_pulseq_reader.py`).
@@ -149,12 +149,12 @@ What each concept page's code carries, with the tests that hold it, and what it 
   :::{dropdown} Show code and tests
   Code: `read_pulseq_description`. Tests: *a pulse under a slice select gradient selects the slice it was designed for*; *a slice selective pulse from a file excites only its slice* (`test_pulseq_reader.py`).
   :::
-- **Stamps an ADC event at the sample where its readout crosses the k-space centre, found on the gradient trajectory.**
+- **Places the ADC event at the acquired sample nearest k-space centre along the traversed axes.**
 
   :::{dropdown} Show code and tests
   Code: `read_pulseq_description`. Test: *the echo sits where the trajectory crosses zero* (`test_pulseq_reader.py`).
   :::
-- **Flags the readouts that pass through $k = 0$, which `record="echo"` keeps.**
+- **Flags readouts nearest the global k-space centre using the echo-detection tolerance, for selection by `record="echo"`.**
 
   :::{dropdown} Show code and tests
   Code: `read_pulseq_description`, `EpgEngine.simulate`. Tests: *only the readout that crosses zero is an echo*; *recording echoes keeps the central readout alone* (`test_pulseq_reader.py`).
@@ -195,7 +195,7 @@ What each concept page's code carries, with the tests that hold it, and what it 
   :::{dropdown} Show code and tests
   Code: {func}`~blochsim.simulate`, {meth}`~blochsim.Simulator.jacobian`. Tests: *scalar derivative*; *multiple gradient* (`test_spgr_func.py`).
   :::
-- **Collapses the parameter axis for a single name and keeps it, before the samples, for a sequence of names.**
+- **Returns no parameter axis for a string-valued differentiation request; a sequence of names introduces an axis before the samples.**
 
   :::{dropdown} Show code and tests
   Code: {meth}`~blochsim.Simulator.jacobian`. Test: *jacobian shapes* (`test_jacobian_contract.py`).
@@ -240,7 +240,7 @@ What each concept page's code carries, with the tests that hold it, and what it 
 
 ::::{container} capabilities
 
-- **Runs a call too small to repay a launch where its tensors are, and a call carrying a gradient through a simulator there too.**
+- **Keeps sufficiently small automatic workloads and supported differentiable calls on the input device.**
 
   :::{dropdown} Show code and tests
   Code: `blochsim/_execution.py`. Tests: *work too small to repay a launch runs where its tensors are* (`test_execution.py`); *a gradient through a simulator runs where its tensors are* (`test_chunks.py`).
@@ -250,7 +250,7 @@ What each concept page's code carries, with the tests that hold it, and what it 
   :::{dropdown} Show code and tests
   Code: `blochsim/_threads.hpp`. Tests: *fused vjp matches the reference*; *fused vjp is bitwise deterministic* (`test_vjp.py`).
   :::
-- **Cuts a larger call into chunks of voxels and deals them to every GPU, whether the tensors are on the host or on a card.**
+- **Distributes large voxel batches across available GPUs, with support for CPU- and GPU-resident inputs.**
 
   :::{dropdown} Show code and tests
   Code: `blochsim/_execution.py`. Tests: *work that fits is shared evenly between the cards*; *a volume larger than the card is cut into chunks* (`test_execution.py`); *a device resident volume is chunked on its card and stays there* (`test_offload.py`).
@@ -260,7 +260,7 @@ What each concept page's code carries, with the tests that hold it, and what it 
   :::{dropdown} Show code and tests
   Code: `blochsim/_execution.py`. Tests: *the reserve is left alone* (`test_execution.py`); *the device footprint stays inside the budget*; *the adjoint footprint stays inside the budget* (`test_offload.py`).
   :::
-- **Cuts every physics a voxel carries with it: transmit shims, slice profiles, per-voxel rotations, semisolid, exchanging and tabulated pools, diffusion and flow.**
+- **Partitions tissue batches while maintaining the corresponding transmit maps, slice profiles, rotations, pool parameters, diffusion and flow inputs.**
 
   :::{dropdown} Show code and tests
   Code: `blochsim/sequence/_accelerators.py`. Tests: *a chunked pass matches the whole volume*; *tabulated pools chunk like the whole volume*; *a chunk holds whole voxels when a table is read*; *a rotation per voxel is cut with its voxels* (`test_chunks.py`).
@@ -275,7 +275,7 @@ What each concept page's code carries, with the tests that hold it, and what it 
   :::{dropdown} Show code and tests
   Code: `blochsim/_execution.py`. Tests: *the host can be demanded whatever the size*; *a named device is used however small the work*; *a device resident call can be forced back to the host* (`test_execution.py`).
   :::
-- **Returns the same signal, Jacobian and gradient on every route.**
+- **Checks numerical agreement of signals, Jacobians and gradients across the supported execution policies.**
 
   :::{dropdown} Show code and tests
   Code: `blochsim/_execution.py`. Tests: *every route gives the same answer* (`test_execution.py`); *a streamed real adjoint matches the cpu run* (`test_offload.py`).
@@ -285,7 +285,7 @@ What each concept page's code carries, with the tests that hold it, and what it 
   :::{dropdown} Show code and tests
   Code: {class}`~blochsim.estimators.DictionaryMatcher`, {class}`~blochsim.estimators.PERK`, {class}`~blochsim.ModelOperator`. Tests: *a match is the same wherever it runs*; *a mapping is the same wherever it runs*; *a small budget really does split the volume* (`test_streaming.py`); *a policy changes where the work runs and nothing else* (`test_operator.py`).
   :::
-- **Resolves the sequence structure once and rebinds the numbers on later calls (`resolve=True`, the default).**
+- **Reuses the sequence structure across calls when the protocol mapping supports rebinding (`resolve=True` by default).**
 
   :::{dropdown} Show code and tests
   Code: {class}`~blochsim.Simulator`. Tests: *a resolved simulator stops packing*; *a resolved simulator answers what the plain one does*; *a layout the map cannot follow is refused* (`test_binding.py`).
@@ -298,7 +298,7 @@ What each concept page's code carries, with the tests that hold it, and what it 
 - **More than 1024 states on a card.** A GPU launch holds one state order per thread of a block, so a simulation with more than 1024 orders, or a pooled one whose orders times pools pass 1024, is refused with the kernel's name. See {doc}`kernels`.
 - **Multi-node execution.** Several cards in one process are supported; several processes or machines are not.
 - **Thresholds measured on your machine.** The work below which a call runs where it is is a fixed constant, not measured where it runs.
-- **Memory you keep elsewhere.** The free memory a card reports is what a chunk is sized against; memory another process claims after the call starts is not.
+- **Memory you keep elsewhere.** Chunk sizing uses the free device memory measured at dispatch. Subsequent allocations by other processes may reduce the available memory.
 
 ## Parameter estimation
 
@@ -306,12 +306,12 @@ What each concept page's code carries, with the tests that hold it, and what it 
 
 ::::{container} capabilities
 
-- **Draws the training set from the simulator being inverted, and returns one named map per unknown.**
+- **Generates training signals from the specified simulator and returns a named map for each estimated property.**
 
   :::{dropdown} Show code and tests
   Code: {meth}`~blochsim.estimators.PERK.fit`, {meth}`~blochsim.estimators.PERK.map`. Tests: *a mapping recovers a tissue it was trained over*; *the maps come back named and shaped like the volume* (`test_mapping.py`).
   :::
-- **Matches by normalized inner products, and returns M0 from the score and the stored atom norm.**
+- **Matches by normalized correlation magnitude and estimates M0 from the score and unnormalized atom norm.**
 
   :::{dropdown} Show code and tests
   Code: {class}`~blochsim.estimators.DictionaryMatcher`. Tests: *dictionary matcher recovers complex scaled atoms* (`test_dictionary.py`); *a match answers with the density without touching an atom* (`test_uncertainty.py`).
@@ -326,7 +326,7 @@ What each concept page's code carries, with the tests that hold it, and what it 
   :::{dropdown} Show code and tests
   Code: `DictionaryMatcher(groups=...)`. Tests: *grouped matching finds what direct matching finds*; *most of the dictionary is ruled out* (`test_grouped.py`).
   :::
-- **Reads one unknown off a monotonic signal curve by interpolation.**
+- **Estimates one parameter by interpolation of a monotonic signal feature.**
 
   :::{dropdown} Show code and tests
   Code: {class}`~blochsim.estimators.LookupTable`. Tests: *interpolating beats the grid it was built on*; *a t1 map is read from the two blocks* (`test_lookup.py`).
@@ -372,7 +372,7 @@ What each concept page's code carries, with the tests that hold it, and what it 
   :::{dropdown} Show code and tests
   Code: {meth}`~blochsim.ModelOperator.A_jvp`, {meth}`~blochsim.ModelOperator.A_vjp`. Tests: *the directional derivative is the jacobian contracted*; *the adjoint is the adjoint* (`test_operator.py`).
   :::
-- **Keeps box bounds at every point it is evaluated at, by solving for a transformed variable, and imposes an equality constraint by writing the model on what is free.**
+- **Enforces box bounds through variable transformations. Equality constraints can be incorporated by reparameterizing the model in terms of its independent variables.**
 
   :::{dropdown} Show code and tests
   Code: `ModelOperator(bounds=...)`. Tests: *a bound holds however far the variable goes* (`test_operator.py`); *an equality constraint is the model written on what is free* (`test_constraints.py`).
@@ -393,7 +393,7 @@ What each concept page's code carries, with the tests that hold it, and what it 
 ### Limits
 
 - **The encoding**: sampling, non-uniform FFT, coil sensitivities, density compensation. bartorch's operators, mri-nufft's and deepinv's `LinearPhysics` all compose with the model operator.
-- **The solver.** bartorch's `nlop.SignalModel` turns the model operator into a BART nonlinear operator; `nlop.irgnm` inverts it under an encoding, `apps.moba` from k-space and `apps.mobafit` voxel by voxel from images.
+- **The solver.** bartorch's `nlop.SignalModel` adapts the BlochSim model operator to a nonlinear BART operator; `nlop.irgnm` inverts it under an encoding, `apps.moba` from k-space and `apps.mobafit` voxel by voxel from images.
 - **Regularizers**, which enter through the linear solver of each Gauss-Newton step (`irgnm(..., inner=...)`).
 
 ## Sequence design
@@ -437,7 +437,7 @@ What each concept page's code carries, with the tests that hold it, and what it 
 
 ### Limits
 
-- **Hardware and safety limits** other than box limits on a parameter: gradient, PNS and SAR constraints enter as penalty terms you write, or are checked by sequence design tools such as pypulseqpp.
+- **Hardware and safety limits.** BlochSim provides scalar parameter bounds and differentiable objectives, not scanner safety enforcement. Gradient timing, amplitude and slew, PNS and SAR require separate sequence design and safety checks.
 - **Global optimization.** The optimizer descends from the starting values, and the result depends on them.
 - **Predefined costs** other than {func}`~blochsim.optim.crlb`. A blur, contrast or power term is a function you write.
 - **Writing the designed protocol** to a Pulseq file.

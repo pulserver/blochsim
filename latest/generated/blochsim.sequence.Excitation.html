@@ -497,11 +497,11 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.sequence.Excitation">
 <span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">Excitation</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_operators.html#Excitation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.Excitation" title="Link to this definition">#</a></dt>
-<dd><p>Excitation pulse.</p>
-<p>Plays one RF event with the excitation tag at the start of the module. The
-module holds the timeline for <code class="docutils literal notranslate"><span class="pre">duration_s</span></code> without rotating over it: an
-ideal pulse (<code class="docutils literal notranslate"><span class="pre">definition_id=0</span></code>) turns instantly, and a shaped one turns
-through the integral of its definition.</p>
+<dd><p>Construct an RF excitation event.</p>
+<p>The RF event is placed at the start of the module and tagged as an
+excitation. The rotation is defined by the referenced RF shape, rather
+than by the module duration. Definition 0 corresponds to the ideal hard
+pulse when using the default RF resources.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

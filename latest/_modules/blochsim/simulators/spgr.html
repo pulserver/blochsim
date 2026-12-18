@@ -436,19 +436,24 @@
 <div class="viewcode-block" id="SPGRSimulator">
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.SPGRSimulator.html#blochsim.simulators.SPGRSimulator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">SPGRSimulator</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Spoiled gradient echo (SPGR, FLASH) steady state, in closed form.</span>
+<span class="w">    </span><span class="sd">"""Analytic steady-state signal of spoiled gradient echo (SPGR/FLASH).</span>
 
-<span class="sd">    Spoiling leaves no transverse magnetization to carry over, so the steady state</span>
-<span class="sd">    is the Ernst expression [1]_,</span>
-<span class="sd">    ``M0 (1 - E1) sin(a) / (1 - E1 cos(a)) exp(-TE / T2*)`` with</span>
-<span class="sd">    ``E1 = exp(-TR / T1)``, times the phase ``exp(i 2 pi (chemshift - B0) TE)``</span>
-<span class="sd">    accrued to the echo. The signal is one complex sample; fitting T1 to several</span>
-<span class="sd">    flip angles is DESPOT1 [2]_.</span>
+<span class="sd">    With ideal spoiling, only longitudinal magnetization persists between</span>
+<span class="sd">    excitations. The transverse steady-state signal [1]_ at the echo time is</span>
+
+<span class="sd">    ``M0 (1 - E1) sin(a) / (1 - E1 cos(a)) exp(-TE / T2*)``</span>
+
+<span class="sd">    where ``E1 = exp(-TR / T1)`` and the actual flip angle a is expressed in</span>
+<span class="sd">    radians. The complex phase factor is</span>
+<span class="sd">    ``exp(i 2 pi (chemshift - B0) TE_s)``, with echo time in seconds.</span>
+<span class="sd">    Variable-flip-angle T1 estimation based on this model is known as DESPOT1</span>
+<span class="sd">    [2]_. The actual excitation flip angle is the nominal angle multiplied by</span>
+<span class="sd">    ``B1``.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    flip : float or array-like</span>
-<span class="sd">        Excitation flip angle, in degrees.</span>
+<span class="sd">        Nominal excitation flip angle, in degrees.</span>
 <span class="sd">    TR : float or array-like</span>
 <span class="sd">        Repetition time, in ms.</span>
 <span class="sd">    TE : float or array-like</span>
@@ -461,7 +466,7 @@
 <span class="sd">    M0 : float or array-like, default=1.0</span>
 <span class="sd">        Equilibrium magnetization.</span>
 <span class="sd">    B1 : float or array-like, default=1.0</span>
-<span class="sd">        Transmit field, as a fraction of the nominal flip angle.</span>
+<span class="sd">        Transmit amplitude relative to the nominal flip angle.</span>
 <span class="sd">    B0 : float or array-like, default=0.0</span>
 <span class="sd">        Off-resonance, in Hz.</span>
 <span class="sd">    chemshift : float or array-like, default=0.0</span>

@@ -91,10 +91,11 @@ Three tissues at 3 T:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 69-88
+.. GENERATED FROM PYTHON SOURCE LINES 69-89
 
-Each curve crosses zero at :math:`T_I = T_1 \ln 2`. One inversion per point
-makes the method slow: minutes per slice.
+Under perfect inversion and full initial recovery, the signed signal crosses
+zero at :math:`T_I = T_1 \ln 2`. Sampling each inversion time in a separate
+experiment with long recovery makes this method relatively time-consuming.
 
 Look-Locker
 -----------
@@ -113,7 +114,7 @@ faster than T1 and settles below :math:`M_0`, at the apparent rate
 event with the extended phase graph, here with instantaneous pulses so that
 the two describe the same sequence:
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-106
+.. GENERATED FROM PYTHON SOURCE LINES 89-107
 
 .. code-block:: Python
 
@@ -151,14 +152,15 @@ the two describe the same sequence:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 107-111
+.. GENERATED FROM PYTHON SOURCE LINES 108-113
 
-The closed form and the EPG agree, so the closed form is a valid model for
-fitting. The real pulse is a 1 ms windowed sinc (``FLASHSimulator``'s
-default), which shortens the time to the first readout and moves every
-sample by a little:
+The analytical and event-based models agree under the same ideal assumptions.
+Now use FLASH's default 1 ms windowed-sinc RF pulse and TE = 2 ms rather
+than an instantaneous excitation and TE = 0. The sample occurs 2.5 ms
+after each nominal pulse start (half the pulse duration plus TE); finite RF
+duration and transverse relaxation can also change the signal.
 
-.. GENERATED FROM PYTHON SOURCE LINES 111-127
+.. GENERATED FROM PYTHON SOURCE LINES 113-134
 
 .. code-block:: Python
 
@@ -178,7 +180,7 @@ sample by a little:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 128-135
+.. GENERATED FROM PYTHON SOURCE LINES 135-142
 
 MOLLI
 -----
@@ -188,7 +190,7 @@ separated by free recovery, so that each block fits in a diastole.
 :class:`~blochsim.simulators.MOLLISimulator` takes the readouts per block and
 the recovery between blocks; the blocks are concatenated:
 
-.. GENERATED FROM PYTHON SOURCE LINES 135-141
+.. GENERATED FROM PYTHON SOURCE LINES 142-148
 
 .. code-block:: Python
 
@@ -211,18 +213,19 @@ the recovery between blocks; the blocks are concatenated:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 142-150
+.. GENERATED FROM PYTHON SOURCE LINES 149-158
 
 MPRAGE and MPnRAGE
 ------------------
 
-MPRAGE uses the inversion for contrast rather than for mapping: it reads one
-k-space line per shot of a spoiled train, and the line at the centre of the
-train sets the contrast. :class:`~blochsim.simulators.MPRAGESimulator`
-returns that sample; ``TI`` runs from the inversion to it. Over a range of
-inversion times:
+MPRAGE uses an inversion-prepared spoiled gradient-echo train for T1-weighted
+imaging. Signal near the centre of k-space has a strong influence on image
+contrast. :class:`~blochsim.simulators.MPRAGESimulator` models the selected
+centre sample: ``TI`` is the interval from inversion to that sample and
+``TR`` is the spacing within the readout train. We vary TI while keeping
+the other parameters fixed.
 
-.. GENERATED FROM PYTHON SOURCE LINES 150-172
+.. GENERATED FROM PYTHON SOURCE LINES 158-180
 
 .. code-block:: Python
 
@@ -250,14 +253,16 @@ inversion times:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 173-177
+.. GENERATED FROM PYTHON SOURCE LINES 181-187
 
-White matter is brightest and CSF stays near or below zero, the T1-weighted
-contrast of a brain MPRAGE. MPnRAGE reads every shot of the train instead
-(``sampled="all"``), with ``TI`` to the first shot (``reference=0``), which
-samples the recovery as a Look-Locker train does:
+The plotted signed centre sample shows distinct tissue contrast, including
+negative signal before CSF crosses zero. A magnitude image would discard
+this sign. Use the same class for MPnRAGE, with ``sampled="all"`
+to acquire every shot and ``reference=0`` to measure TI to the first
+excitation. The resulting Look-Locker-like recovery series can be used
+for mapping. The simulator does not include image encoding.
 
-.. GENERATED FROM PYTHON SOURCE LINES 177-182
+.. GENERATED FROM PYTHON SOURCE LINES 187-192
 
 .. code-block:: Python
 
@@ -279,7 +284,7 @@ samples the recovery as a Look-Locker train does:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 183-192
+.. GENERATED FROM PYTHON SOURCE LINES 193-202
 
 IR-TrueFISP
 -----------
@@ -291,7 +296,7 @@ from its three parameters. :class:`~blochsim.simulators.IRbSSFPSimulator` is
 that single exponential; :class:`~blochsim.simulators.TrueFISPSimulator`
 plays the train:
 
-.. GENERATED FROM PYTHON SOURCE LINES 192-202
+.. GENERATED FROM PYTHON SOURCE LINES 202-212
 
 .. code-block:: Python
 
@@ -318,22 +323,23 @@ plays the train:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 203-215
+.. GENERATED FROM PYTHON SOURCE LINES 213-226
 
-The two differ by a percent or two of the signal: the single exponential is
-an approximation, good enough for fitting, and the EPG train is the
-reference.
+For this on-resonance example the largest magnitude difference is about
+1.5% of the peak analytical signal. The exponential is an approximation;
+its suitability for fitting depends on the acquisition and the tolerated
+parameter bias.
 
 B1 for variable flip angles
 ---------------------------
 
 Methods that fit T1 from several flip angles need the actual flip, so they
 come with a B1 map. The double-angle method takes two images at
-:math:`\alpha` and :math:`2\alpha` with full recovery; their ratio is
+:math:`\alpha` and :math:`2\alpha` with full recovery; the ratio of the signed second to first signal is
 :math:`2\cos\alpha`. :class:`~blochsim.simulators.DoubleAngleSimulator`
 returns the two signals, and the ratio recovers B1:
 
-.. GENERATED FROM PYTHON SOURCE LINES 215-222
+.. GENERATED FROM PYTHON SOURCE LINES 226-233
 
 .. code-block:: Python
 
@@ -357,12 +363,10 @@ returns the two signals, and the ratio recovers B1:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 223-237
+.. GENERATED FROM PYTHON SOURCE LINES 234-246
 
 Specification
 -------------
-
-What this example did, stated the way you would ask an agent for it:
 
 .. code-block:: text
 
@@ -377,7 +381,7 @@ What this example did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.651 seconds)
+   **Total running time of the script:** (0 minutes 3.539 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_06-sequences_01-t1-mapping.py:

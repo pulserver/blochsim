@@ -674,11 +674,11 @@
     <span class="n">record_every</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">slice_profile</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_PackedEvents</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Pack a description's events into the buffers a kernel reads.</span>
+<span class="w">    </span><span class="sd">"""Pack sequence events into the input buffers for the EPG kernels.</span>
 
-<span class="sd">    For a caller that holds one description's structure fixed across many</span>
-<span class="sd">    sets of values: pass the result to :meth:`EpgEngine.simulate` as</span>
-<span class="sd">    ``events``.</span>
+<span class="sd">    Use this when repeatedly simulating the same sequence description with</span>
+<span class="sd">    different tissue properties. Pass the resulting buffers as ``events`` to</span>
+<span class="sd">    :meth:`EpgEngine.simulate`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>

@@ -504,14 +504,13 @@
 <dt class="sig sig-object py" id="blochsim.sequence.SimulationResult">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">SimulationResult</span></span><a class="reference internal" href="../_modules/blochsim/sequence/_simulation.html#SimulationResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.SimulationResult" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>What one run of <a class="reference internal" href="blochsim.sequence.EpgEngine.html#blochsim.sequence.EpgEngine.simulate" title="blochsim.sequence.EpgEngine.simulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">EpgEngine.simulate()</span></code></a> recorded.</p>
-<p>The signal, and the labels saying where in the sequence each sample of it
-came from – which is what lets a caller pick out the echoes it wanted
-without counting events itself.</p>
+<p>Samples and acquisition metadata from an EPG simulation.</p>
+<p>The time, event, repetition and echo index of each signal sample locate
+the recorded ADC event within the simulated sequence.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="blochsim.sequence.SimulationResult.signal">
 <span class="sig-name descname"><span class="pre">signal</span></span><a class="headerlink" href="#blochsim.sequence.SimulationResult.signal" title="Link to this definition">#</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">samples)</span></code> – what was recorded, complex.</p>
+<dd><p>Complex signal, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">samples)</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
@@ -522,7 +521,7 @@ without counting events itself.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="blochsim.sequence.SimulationResult.time_us">
 <span class="sig-name descname"><span class="pre">time_us</span></span><a class="headerlink" href="#blochsim.sequence.SimulationResult.time_us" title="Link to this definition">#</a></dt>
-<dd><p>When each sample was taken, in microseconds.</p>
+<dd><p>Sample timestamps in microseconds.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
@@ -533,7 +532,7 @@ without counting events itself.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="blochsim.sequence.SimulationResult.event_index">
 <span class="sig-name descname"><span class="pre">event_index</span></span><a class="headerlink" href="#blochsim.sequence.SimulationResult.event_index" title="Link to this definition">#</a></dt>
-<dd><p>Which event of the stream produced each sample.</p>
+<dd><p>Event index for each sample.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
@@ -544,7 +543,7 @@ without counting events itself.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="blochsim.sequence.SimulationResult.repetition">
 <span class="sig-name descname"><span class="pre">repetition</span></span><a class="headerlink" href="#blochsim.sequence.SimulationResult.repetition" title="Link to this definition">#</a></dt>
-<dd><p>Which playing of the stream each sample belongs to.</p>
+<dd><p>Repetition index for each sample.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
@@ -555,7 +554,7 @@ without counting events itself.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="blochsim.sequence.SimulationResult.echo">
 <span class="sig-name descname"><span class="pre">echo</span></span><a class="headerlink" href="#blochsim.sequence.SimulationResult.echo" title="Link to this definition">#</a></dt>
-<dd><p>Which echo within its repetition each sample is.</p>
+<dd><p>Echo index for each sample within its repetition.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>

@@ -440,13 +440,18 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">MP2RAGESimulator</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""MP2RAGE: an inversion followed by two spoiled gradient-echo blocks.</span>
 
-<span class="sd">    A single inversion is followed by two blocks of spoiled gradient-echo</span>
-<span class="sd">    readouts, the k-space centre of each sampled at its own inversion time. The</span>
-<span class="sd">    signal is two real samples per voxel, one per block. Only the longitudinal</span>
-<span class="sd">    magnetization carries between shots, so the steady state of the repeated</span>
-<span class="sd">    inversion block has a closed form, evaluated by :meth:`evaluate`; the receive</span>
-<span class="sd">    bias field cancels in the ratio of the two samples [1]_. :meth:`layout` plays</span>
-<span class="sd">    the same sequence event by event.</span>
+<span class="sd">    An inversion is followed by two spoiled gradient-echo blocks, with an</span>
+<span class="sd">    inversion time measured to the reference shot of each block. With ideal</span>
+<span class="sd">    spoiling, only longitudinal magnetization persists between excitations,</span>
+<span class="sd">    so the steady state can be computed analytically. The default simulation</span>
+<span class="sd">    returns the two signed real reference samples. Their normalized combination</span>
+<span class="sd">    cancels a common multiplicative receive bias [1]_.</span>
+
+<span class="sd">    Use ``record="all"`` to evaluate every modeled sample with the event-based</span>
+<span class="sd">    layout at steady state. A fixed repetition count instead simulates that</span>
+<span class="sd">    number of inversion blocks from equilibrium in either recording mode.</span>
+<span class="sd">    The analytic steady-state expression uses only the declared tissue</span>
+<span class="sd">    properties; the full event-based route supports additional EPG physics.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -470,9 +475,11 @@
 <span class="sd">    states : int, default=1</span>
 <span class="sd">        Configuration states; only the longitudinal state is carried.</span>
 <span class="sd">    repetitions : int or "auto", default="auto"</span>
-<span class="sd">        Inversion blocks played, the last recorded; ``"auto"`` is the steady state.</span>
+<span class="sd">        Number of inversion blocks simulated, with the final block recorded;</span>
+<span class="sd">        ``"auto"`` uses the steady state.</span>
 <span class="sd">    record : {"all", "acquired"}, default="acquired"</span>
-<span class="sd">        Samples recorded: the two sampled shots, or every shot of both blocks.</span>
+<span class="sd">        Return the two acquired reference samples or all modeled samples</span>
+<span class="sd">        (a trailing axis of length ``2 * nshots``).</span>
 
 <span class="sd">    Other Parameters</span>
 <span class="sd">    ----------------</span>

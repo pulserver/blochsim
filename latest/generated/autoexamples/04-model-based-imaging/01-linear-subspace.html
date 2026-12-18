@@ -54,6 +54,8 @@
     <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
     <script src="../../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'generated/autoexamples/04-model-based-imaging/01-linear-subspace';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
@@ -509,16 +511,13 @@ to download the full example code or to run this example in your browser via Bin
 </div>
 <section class="sphx-glr-example-title" id="subspace-reconstruction">
 <span id="sphx-glr-generated-autoexamples-04-model-based-imaging-01-linear-subspace-py"></span><h1>Subspace reconstruction<a class="headerlink" href="#subspace-reconstruction" title="Link to this heading">#</a></h1>
-<p>In this Application you reconstruct one undersampled radial multi-echo spin
-echo three ways: by gridding, by conjugate gradients on each echo separately,
-and in a linear subspace. You compare what each costs and how far its T2 map is
-from the truth.</p>
-<p>Quantitative maps are usually obtained in two steps: reconstruct one image per
-contrast, then fit the maps voxel by voxel. The first step recovers eight images
-from undersampled data although each voxel has two unknowns. The multi-echo
-signals span far fewer directions than there are echoes, so you can
-reconstruct the coefficients along those directions instead. This reduces the
-number of unknowns and couples the echoes.</p>
+<p>This example compares gridding, per-echo iterative reconstruction and linear
+subspace reconstruction of synthetic undersampled radial multi-echo data.
+A conventional reconstruction estimates an image for every echo before fitting
+T2. By representing the signal evolution in a low-rank basis, subspace
+reconstruction instead estimates fewer coefficient images from all echoes
+jointly. This reduces the dimension of the inverse problem without imposing
+a nonlinear tissue model in the reconstruction.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
 <li><p>Fit a temporal subspace to simulated echo trains with <cite>Subspace</cite>.</p></li>
@@ -534,10 +533,9 @@ number of unknowns and couples the echoes.</p>
         </div>
         <section id="setup">
 <h2>Setup<a class="headerlink" href="#setup" title="Link to this heading">#</a></h2>
-<p>blochsim simulates the signal. The radial trajectory and the non-uniform
-Fourier transform come from mri-nufft, and the linear solver and the
-<a class="reference external" href="http://deepinv.org/api/stubs/deepinv.physics.LinearPhysics.html#deepinv.physics.LinearPhysics" title="(in deepinv)"><code class="xref py py-class docutils literal notranslate"><span class="pre">LinearPhysics</span></code></a> base class come from deepinv. Anything
-that provides <code class="docutils literal notranslate"><span class="pre">A</span></code> and <code class="docutils literal notranslate"><span class="pre">A_adjoint</span></code> works with the solver.</p>
+<p>BlochSim generates the reference contrast images and estimates the temporal
+basis. MRI-NUFFT provides radial trajectories and nonuniform Fourier encoding;
+DeepInverse provides the linear least-squares solver.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">time</span><span class="w">
 </span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">mrinufft</span><span class="w">
@@ -569,10 +567,12 @@ echo, with 8 echoes. The temporal basis has rank 3.</p>
 </section>
 <section id="phantom">
 <h2>Phantom<a class="headerlink" href="#phantom" title="Link to this heading">#</a></h2>
-<p>The phantom is BrainWeb subject 0, slice 90, resampled to 96 x 96. BrainWeb
-gives fuzzy tissue memberships, not labels. Weighting the tabulated T2 and
-proton density of each tissue by its membership gives maps in which mixed
-voxels lie between the pure tissues, known everywhere.</p>
+<p>BrainWeb subject 0, slice 90 provides tissue membership fractions. We assign
+each voxel a single effective relaxation time by averaging the tabulated tissue
+values with these fractions, and compute its proton density in the same way
+(with the occupancy included). This produces a continuous synthetic parameter
+map, not a physical simulation of a mixture of signals from distinct tissues.
+The resulting maps are the reference for this experiment.</p>
 </section>
 <section id="sequence-and-sampling">
 <h2>Sequence and sampling<a class="headerlink" href="#sequence-and-sampling" title="Link to this heading">#</a></h2>
@@ -587,13 +587,12 @@ density:</p>
 </span>    <span class="o">*</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">M0_true</span></a><span class="o">.</span><span class="n">to</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.dtype" title="torch.dtype"><span class="n">torch</span><span class="o">.</span><span class="n">complex64</span></a><span class="p">)</span><span class="p">[</span><span class="o">.</span><span class="o">.</span><span class="o">.</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<p>Each echo is sampled by 16 radial spokes, rotated by the golden angle from the
-echo before, so the echoes together cover k-space more evenly than any one
-does. 16 spokes across a 96-sample matrix is about ninefold undersampling,
-which is where the reconstructions differ.</p>
-<p>The encoding operator maps the images of all echoes to k-space, with one
-trajectory per echo. It wraps mri-nufft, as a real pipeline would wrap its own
-trajectory, density compensation and coils:</p>
+<p>Sample each echo with 16 radial spokes of 192 points, with successive spoke
+angles following a golden-angle schedule across echoes. The angular density is
+roughly ninefold below the conventional radial Nyquist estimate of about
+<span class="math notranslate nohighlight">\(\pi N/2\)</span> spokes for a matrix width <span class="math notranslate nohighlight">\(N=96\)</span>. Oversampling along a
+spoke does not remove angular undersampling. Each echo has its own single-coil
+Fourier encoding.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">trajectory</span></a> <span class="o">=</span> <span class="p">(</span><span class="w">
 </span>    <span class="n">initialize_2D_radial</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">SPOKES</span></a> <span class="o">*</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">ECHOES</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">SAMPLES</span></a><span class="p">,</span> <span class="n">tilt</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">golden</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span>    <span class="o">.</span><span class="n">astype</span><span class="p">(</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-attribute reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.float32" title="numpy.float32"><span class="n">np</span><span class="o">.</span><span class="n">float32</span></a><span class="p">)</span><span class="w">
@@ -624,8 +623,9 @@ trajectory, density compensation and coils:</p>
 </span><span class="n">encoding</span> <span class="o">=</span> <a class="sphx-glr-backref-module-deepinv-physics sphx-glr-backref-type-py-class reference external" href="http://deepinv.org/api/stubs/deepinv.physics.LinearPhysics.html#deepinv.physics.LinearPhysics" title="deepinv.physics.LinearPhysics"><span class="n">RadialEncoding</span></a><span class="p">(</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">kspace</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-deepinv-physics sphx-glr-backref-type-py-method reference external" href="http://deepinv.org/api/stubs/deepinv.physics.Physics.html#deepinv.physics.Physics.A" title="deepinv.physics.Physics.A"><span class="n">encoding</span><span class="o">.</span><span class="n">A</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">images</span></a><span class="o">.</span><span class="n">movedim</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<p>Scale the k-space so that the gridded image peaks at one. The damping weights
-below are then numbers about the model, not about the receiver gain:</p>
+<p>Normalize the data using the maximum magnitude of the density-compensated
+adjoint image, so regularization parameters are interpreted on this signal
+scale.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">gridded</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-deepinv-physics sphx-glr-backref-type-py-method reference external" href="http://deepinv.org/api/stubs/deepinv.physics.LinearPhysics.html#deepinv.physics.LinearPhysics.A_adjoint" title="deepinv.physics.LinearPhysics.A_adjoint"><span class="n">encoding</span><span class="o">.</span><span class="n">A_adjoint</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">kspace</span></a><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">movedim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">scale</span></a> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">gridded</span></a><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">kspace</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">gridded</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">kspace</span></a> <span class="o">/</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">scale</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">gridded</span></a> <span class="o">/</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">scale</span></a><span class="w">
@@ -633,15 +633,12 @@ below are then numbers about the model, not about the receiver gain:</p>
 <img src="../../../_images/sphx_glr_01-linear-subspace_001.png" srcset="../../../_images/sphx_glr_01-linear-subspace_001.png" alt="ground truth, proton density, 3 of 8 echoes" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>16 spokes per echo: 9x undersampled
 </pre></div>
 </div>
-<p>The maps are what every reconstruction below recovers, and the spokes are all
-that is measured of them.</p>
 </section>
 <section id="temporal-basis">
 <h2>Temporal basis<a class="headerlink" href="#temporal-basis" title="Link to this heading">#</a></h2>
-<p>A <a class="reference internal" href="../../blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher" title="blochsim.estimators.DictionaryMatcher"><code class="xref py py-class docutils literal notranslate"><span class="pre">DictionaryMatcher</span></code></a> serves every reconstruction below as
-the estimator that turns images into T2. Giving <code class="docutils literal notranslate"><span class="pre">fit</span></code> a rank fits a temporal
-basis to the simulated signals of a grid of T2 values. Three directions hold
-essentially all of an eight-echo exponential decay:</p>
+<p>Fit a rank-3 temporal basis to simulated exponential decays with
+<a class="reference internal" href="../../blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher" title="blochsim.estimators.DictionaryMatcher"><code class="xref py py-class docutils literal notranslate"><span class="pre">DictionaryMatcher</span></code></a>. Use the same T2 estimator for
+each reconstruction so the comparison concerns the reconstruction stage.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">grid</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.linspace.html#torch.linspace" title="torch.linspace"><span class="n">torch</span><span class="o">.</span><span class="n">linspace</span></a><span class="p">(</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">400.0</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-blochsim-estimators sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher" title="blochsim.estimators.DictionaryMatcher"><span class="n">mapping</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-estimators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher" title="blochsim.estimators.DictionaryMatcher"><span class="n">DictionaryMatcher</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.simulators.MultiEchoSimulator.html#blochsim.simulators.MultiEchoSimulator" title="blochsim.simulators.MultiEchoSimulator"><span class="n">simulator</span></a><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">T2</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">grid</span></a><span class="p">,</span> <span class="n">M0</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">rank</span><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">RANK</span></a><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="w">
 </span><span class="nb">print</span><span class="p">(</span><span class="w">
@@ -651,17 +648,17 @@ essentially all of an eight-echo exponential decay:</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>rank 3 of 8 keeps 0.999992 of the signal
 </pre></div>
 </div>
-<p><a class="reference internal" href="../../blochsim.Subspace.html#blochsim.Subspace.retained_energy" title="blochsim.Subspace.retained_energy"><code class="xref py py-attr docutils literal notranslate"><span class="pre">retained_energy</span></code></a> is the fraction of the signal the basis
-keeps, so you choose the rank from it before projecting anything.</p>
+<p>The retained energy reports how accurately this basis represents the
+training signals; it does not establish the rank needed for parameter
+estimation or reconstruction under a different acquisition.</p>
 </section>
 <section id="reconstruction-contrast-by-contrast">
 <h2>Reconstruction contrast by contrast<a class="headerlink" href="#reconstruction-contrast-by-contrast" title="Link to this heading">#</a></h2>
-<p>The conventional route has two forms. Gridding is the adjoint with density
-compensation: one pass, smooth, biased. The iterative form solves a
-least-squares problem for each echo, as CG-SENSE does. Both are followed by
-the same estimator, so the comparison is between reconstructions.</p>
-<p>deepinv’s <code class="docutils literal notranslate"><span class="pre">gamma</span></code> is the inverse regularization weight, so a smaller value
-regularizes harder. Each route was given the best of a short sweep, not shown.</p>
+<p>Gridding applies the density-compensated adjoint; the iterative approach
+solves regularized normal equations for each echo. With density weights in
+the adjoint, these correspond to a weighted data residual. A smaller DeepInverse
+<code class="docutils literal notranslate"><span class="pre">gamma</span></code> gives stronger quadratic regularization in this formulation.
+Use the same parameter estimator after either reconstruction.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">adjoint</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-estimators sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher" title="blochsim.estimators.DictionaryMatcher"><span class="n">mapping</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">gridded</span></a><span class="p">)</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">T2</span><span class="s2">&quot;</span><span class="p">]</span><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">images_cg</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-deepinv-optim-linear sphx-glr-backref-type-py-function reference external" href="http://deepinv.org/api/stubs/deepinv.optim.linear.least_squares.html#deepinv.optim.linear.least_squares" title="deepinv.optim.linear.least_squares"><span class="n">least_squares</span></a><span class="p">(</span><span class="w">
@@ -675,7 +672,7 @@ regularizes harder. Each route was given the best of a short sweep, not shown.</
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">separate</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-estimators sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher" title="blochsim.estimators.DictionaryMatcher"><span class="n">mapping</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">images_cg</span></a><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">movedim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="p">)</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">T2</span><span class="s2">&quot;</span><span class="p">]</span><span class="w">
 </span></pre></div></div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>adjoint per echo       0.0s   T2 error  30.6 ms (20.6%)
-iterative per echo     0.1s   T2 error  30.7 ms (20.6%)
+iterative per echo     0.0s   T2 error  30.7 ms (20.6%)
 
 tensor([[ 52.7455,  61.8838,  58.0762,  ...,  96.9138,  74.0681,  63.4068],
         [ 47.4148,  49.6994,  50.4609,  ...,  91.5832,  66.4529,  77.8758],
@@ -686,22 +683,19 @@ tensor([[ 52.7455,  61.8838,  58.0762,  ...,  96.9138,  74.0681,  63.4068],
         [122.0441, 109.0982, 111.3828,  ...,  82.4449,  82.4449,  69.4990]])
 </pre></div>
 </div>
-<p>Iterating does not reduce the error. 16 spokes of 192 samples are 3072 measurements per
-echo against 9216 unknowns, so each echo alone is underdetermined, and the
-density-weighted adjoint is already the solution the iterations converge to.
-The gain has to come from a constraint across the echoes.</p>
+<p>Each echo is angularly undersampled: 3,072 samples for 9,216 image unknowns.
+A density-compensated adjoint is not in general the solution of the normal
+equations. Iteration and regularization can improve a reconstruction, but
+cannot recover all missing information independently of other constraints.</p>
 </section>
 <section id="reconstruction-in-the-subspace">
 <h2>Reconstruction in the subspace<a class="headerlink" href="#reconstruction-in-the-subspace" title="Link to this heading">#</a></h2>
-<p>Expressing the signal in the temporal basis reduces the unknowns from 8 echo
-images to 3 coefficient images and couples the echoes. The problem has 24576
-measurements for 27648 unknowns. It remains linear, so it has a single minimum
-and needs no starting guess.</p>
-<p><code class="docutils literal notranslate"><span class="pre">mapping.subspace.basis_transposed</span></code> gives the basis in the layout mri-nufft’s subspace
-operator reads. One operator over the trajectories of all echoes replaces the
-per-echo operators, and the solver is the one the gridded route used.
-<code class="docutils literal notranslate"><span class="pre">from_coefficients</span></code> turns the coefficients into maps without projecting a
-second time.</p>
+<p>The temporal basis reduces the number of unknowns to three coefficient
+images while the eight echoes supply complementary samples. The system
+remains underdetermined by the simple counts (24,576 samples and 27,648
+unknowns); the regularization stabilizes the linear solve. Use the transposed
+basis in MRI-NUFFT’s convention, then map reconstructed coefficients directly
+with <code class="docutils literal notranslate"><span class="pre">from_coefficients</span></code>.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">flat</span> <span class="o">=</span> <a class="sphx-glr-backref-module-abc sphx-glr-backref-type-py-class reference external" href="https://docs.python.org/3/library/abc.html#abc.ABC" title="abc.ABC"><span class="n">build</span></a><span class="p">(</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">trajectory</span></a><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span><span class="p">,</span> <span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">SIZE</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">SIZE</span></a><span class="p">)</span><span class="p">,</span> <span class="n">n_coils</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">squeeze_dims</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="kc">True</span><span class="w">
 </span><span class="p">)</span><span class="w">
@@ -718,26 +712,24 @@ second time.</p>
 </span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">linear</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-estimators sphx-glr-backref-type-py-method reference internal" href="../../blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher.from_coefficients" title="blochsim.estimators.DictionaryMatcher.from_coefficients"><span class="n">mapping</span><span class="o">.</span><span class="n">from_coefficients</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">coefficients</span></a><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">[</span><span class="p">:</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">movedim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="p">)</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">T2</span><span class="s2">&quot;</span><span class="p">]</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>iterative subspace     0.3s   T2 error  16.9 ms (13.1%)
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>iterative subspace     0.2s   T2 error  16.9 ms (13.1%)
 
 tensor([[ 51.9840,  73.3066,  67.2144,  ...,  86.2525,  60.3607,  35.2305],
         [ 20.0000,  23.0461,  30.6613,  ..., 102.2445,  41.3226,  70.2605],
         [ 30.6613,  66.4529, 121.2826,  ...,  64.1683,  65.6914,  71.7836],
         ...,
         [ 33.7074,  20.0000, 105.2906,  ...,  76.3527,  50.4609,  81.6834],
-        [ 82.4449, 160.8818, 157.0742,  ..., 110.6212,  50.4609,  38.2766],
+        [ 82.4449, 161.6433, 157.0742,  ..., 110.6212,  50.4609,  38.2766],
         [ 93.1062,  84.7295, 110.6212,  ..., 115.9519, 205.0501, 119.7595]])
 </pre></div>
 </div>
 </section>
 <section id="maps">
 <h2>Maps<a class="headerlink" href="#maps" title="Link to this heading">#</a></h2>
-<p>The T2 maps use a perceptually uniform colormap reserved for T2, so that a T2
-map is never read as a T1 map <a class="footnote-reference brackets" href="#id2" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. The subspace is the only route that
-constrains the echoes against one another. On the CPU run of this page its mean
-error is about 55% of either per-echo route’s (13% against 21%), at a longer
-reconstruction time than the iterative per-echo route; the timings printed above
-depend on the hardware.</p>
+<p>Compare T2 estimates and errors at the same display scale. Joint encoding
+through the temporal basis reduces aliasing in this synthetic experiment.
+The printed errors and runtimes reflect the chosen rank, regularization,
+trajectory and hardware; they are not general performance guarantees <a class="footnote-reference brackets" href="#id2" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.</p>
 <img src="../../../_images/sphx_glr_01-linear-subspace_002.png" srcset="../../../_images/sphx_glr_01-linear-subspace_002.png" alt="truth, adjoint, iterative, subspace" class = "sphx-glr-single-img"/></section>
 <section id="limits">
 <h2>Limits<a class="headerlink" href="#limits" title="Link to this heading">#</a></h2>
@@ -775,7 +767,7 @@ Reconstruct T2 by gridding, by CG per echo, and by CG on the subspace
 coefficients. Report the time and the mean T2 error over the brain of each.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.815 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.649 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-04-model-based-imaging-01-linear-subspace-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/04-model-based-imaging/01-linear-subspace.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo3.svg" style="width: 150px;" />

@@ -498,25 +498,17 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="signal-models">
 <h1>Signal models<a class="headerlink" href="#signal-models" title="Link to this heading">#</a></h1>
-<p><a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a> is the base class of a pulse sequence protocol and the only
-model interface that estimators, reconstruction and sequence design consume.</p>
-<p>A subclass states its tissue properties (<code class="docutils literal notranslate"><span class="pre">properties</span></code>), the values it holds
-fixed (<code class="docutils literal notranslate"><span class="pre">fixed</span></code>) and an operator preset (<code class="docutils literal notranslate"><span class="pre">operators</span></code>, one of
-<code class="docutils literal notranslate"><span class="pre">SPOILED_OPERATORS</span></code>, <code class="docutils literal notranslate"><span class="pre">UNBALANCED_OPERATORS</span></code>,
-<code class="docutils literal notranslate"><span class="pre">BALANCED_OPERATORS</span></code>, <code class="docutils literal notranslate"><span class="pre">REFOCUSED_OPERATORS</span></code>) as
-class attributes, binds a handler to each kind of event it plays otherwise, and implements
-<a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.layout" title="blochsim.Simulator.layout"><code class="xref py py-meth docutils literal notranslate"><span class="pre">layout()</span></code></a>, which returns the operators of one repetition in
-playing order. A protocol with a closed form implements
-<a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.evaluate" title="blochsim.Simulator.evaluate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">evaluate()</span></code></a> instead. The same operators interpret a description
-read by <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.from_description" title="blochsim.Simulator.from_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_description()</span></code></a> or <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.from_pulseq" title="blochsim.Simulator.from_pulseq"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pulseq()</span></code></a>,
-in which case the layout is not called; a pulse is played by the handler its
-Pulseq RF use names. The constructor takes the keywords
-<a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.simulate" title="blochsim.Simulator.simulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">simulate()</span></code></a> takes, <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.bind" title="blochsim.Simulator.bind"><code class="xref py py-meth docutils literal notranslate"><span class="pre">bind()</span></code></a> fixes more on a
-copy, and a call overrides both. See <a class="reference internal" href="../explanations/signal-model.html"><span class="doc">Signal model</span></a>.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">SSFPMRF</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
-    <span class="n">excitation</span> <span class="o">=</span> <span class="n">Excitation</span>
-    <span class="n">inversion</span> <span class="o">=</span> <span class="n">Inversion</span>
-    <span class="n">readout</span> <span class="o">=</span> <span class="n">FISPSample</span>
+<p><a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a> is the signal-model interface shared by the estimators, reconstruction adapters and sequence optimizer.</p>
+<p>To implement an event-based model, declare <code class="docutils literal notranslate"><span class="pre">properties</span></code> (the tissue-property mapping), optionally <code class="docutils literal notranslate"><span class="pre">fixed</span></code> values and an <code class="docutils literal notranslate"><span class="pre">operators</span></code> preset, and implement <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.layout" title="blochsim.Simulator.layout"><code class="xref py py-meth docutils literal notranslate"><span class="pre">layout()</span></code></a> to return the timed operators of one repetition. Use <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.evaluate" title="blochsim.Simulator.evaluate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">evaluate()</span></code></a> instead for an analytical model. Imported sequence descriptions use the class’s handlers without calling its layout. Construct or <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.bind" title="blochsim.Simulator.bind"><code class="xref py py-meth docutils literal notranslate"><span class="pre">bind()</span></code></a> a simulator with default parameters; individual calls to <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.simulate" title="blochsim.Simulator.simulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">simulate()</span></code></a> can override them.</p>
+<p>This unbalanced inversion-prepared train illustrates the layout:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <span class="n">Simulator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">UNBALANCED_OPERATORS</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">SSFPMRF</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
+    <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"T1"</span><span class="p">:</span> <span class="s2">"t1_ms"</span><span class="p">,</span> <span class="s2">"T2"</span><span class="p">:</span> <span class="s2">"t2_ms"</span><span class="p">}</span>
+    <span class="n">operators</span> <span class="o">=</span> <span class="n">UNBALANCED_OPERATORS</span>
     <span class="n">states</span> <span class="o">=</span> <span class="mi">10</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">layout</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">flip</span><span class="p">,</span> <span class="n">TR</span><span class="p">,</span> <span class="n">TI</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
@@ -527,20 +519,12 @@ copy, and a call overrides both. See <a class="reference internal" href="../expl
                 <span class="bp">self</span><span class="o">.</span><span class="n">operators</span><span class="o">.</span><span class="n">readout</span><span class="p">(</span><span class="n">duration_s</span><span class="o">=</span><span class="n">TR</span> <span class="o">*</span> <span class="mf">1e-3</span><span class="p">),</span>
             <span class="p">]</span>
         <span class="k">return</span> <span class="n">parts</span>
+
+<span class="n">mrf</span> <span class="o">=</span> <span class="n">SSFPMRF</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="p">[</span><span class="mf">5.</span><span class="p">,</span> <span class="mf">10.</span><span class="p">,</span> <span class="mf">20.</span><span class="p">],</span> <span class="n">TR</span><span class="o">=</span><span class="mf">12.</span><span class="p">,</span> <span class="n">TI</span><span class="o">=</span><span class="mf">100.</span><span class="p">)</span>
+<span class="n">signal</span> <span class="o">=</span> <span class="n">mrf</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="mf">1000.</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>A model composing other simulators lists its properties in the class body and
-implements <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.evaluate" title="blochsim.Simulator.evaluate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">evaluate()</span></code></a>:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">JointRelaxometry</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
-    <span class="n">properties</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"T1"</span><span class="p">,</span> <span class="s2">"T2"</span><span class="p">,</span> <span class="s2">"M0"</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">spgr_flip</span><span class="p">,</span> <span class="n">ssfp_flip</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">spoiled</span> <span class="o">=</span> <span class="n">SPGRSimulator</span><span class="p">(</span><span class="n">TE</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">6.0</span><span class="p">,</span> <span class="n">flip</span><span class="o">=</span><span class="n">spgr_flip</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">balanced</span> <span class="o">=</span> <span class="n">bSSFPSimulator</span><span class="p">(</span><span class="n">TE</span><span class="o">=</span><span class="mf">2.5</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">flip</span><span class="o">=</span><span class="n">ssfp_flip</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="n">sequence</span><span class="p">):</span> <span class="o">...</span>
-</pre></div>
-</div>
+<p>This simplified example samples immediately after each excitation; the built-in MRF simulator additionally specifies the echo timing. An analytical model can instead compute the signal directly from the tissue properties (see the <a class="reference internal" href="../examples/course.html"><span class="doc">Course</span></a> for implementations).</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Object</p></th>
@@ -549,19 +533,17 @@ implements <a class="reference internal" href="../generated/blochsim.Simulator.h
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Simulator</span></code></a></p></td>
-<td><p>Base class of a pulse sequence protocol and its signal model.</p></td>
+<td><p>Base class for a signal model.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulate.html#blochsim.simulate" title="blochsim.simulate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulate</span></code></a></p></td>
-<td><p>Return a simulator’s signal, and its Jacobian when <code class="docutils literal notranslate"><span class="pre">diff</span></code> is given.</p></td>
+<td><p>Evaluate a simulator, with its tissue Jacobian when <code class="docutils literal notranslate"><span class="pre">diff</span></code> is given.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 <section id="handlers">
 <h2>Handlers<a class="headerlink" href="#handlers" title="Link to this heading">#</a></h2>
-<p>A class attribute named after a kind of event binds the operator that plays
-it, overriding the preset’s. A handler is a built-in operator from <a class="reference internal" href="sequence.html"><span class="doc">Sequences</span></a> or a function
-composing them with <code class="docutils literal notranslate"><span class="pre">&#64;</span></code>.</p>
+<p>A class-level handler overrides the corresponding operator of the selected preset. Each handler is a callable that returns a <a class="reference internal" href="sequence.html"><span class="doc">Sequences</span></a> operator; operators can be composed using <code class="docutils literal notranslate"><span class="pre">&#64;</span></code>.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Attribute</p></th>
@@ -608,12 +590,7 @@ composing them with <code class="docutils literal notranslate"><span class="pre"
 </section>
 <section id="model-operator">
 <h2>Model operator<a class="headerlink" href="#model-operator" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../generated/blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a> is a signal model as an operator: parameter maps in,
-one image per contrast out, with analytic Jacobian-vector and adjoint
-products, a complex amplitude and box bounds. It is what a model-based
-reconstruction composes with an encoding: bartorch’s <code class="docutils literal notranslate"><span class="pre">nlop.SignalModel</span></code>
-takes it as a BART nonlinear operator, and <code class="docutils literal notranslate"><span class="pre">physics()</span></code> wraps it for deepinv.
-See <a class="reference internal" href="../explanations/model-based-reconstruction.html"><span class="doc">Model-based reconstruction</span></a>.</p>
+<p><a class="reference internal" href="../generated/blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a> maps parameter arrays <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code> to contrast images <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code> and supplies Jacobian-vector and adjoint products. It supports a complex amplitude and box bounds on the physical parameters. bartorch’s <code class="docutils literal notranslate"><span class="pre">nlop.SignalModel</span></code> adapts an existing BlochSim model operator to a nonlinear BART operator; <code class="docutils literal notranslate"><span class="pre">nlop.BlochSignalModel</span></code> provides a convenience constructor. <a class="reference internal" href="../generated/blochsim.ModelOperator.html#blochsim.ModelOperator.physics" title="blochsim.ModelOperator.physics"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ModelOperator.physics()</span></code></a> wraps the model for deepinv. See <a class="reference internal" href="../explanations/model-based-reconstruction.html"><span class="doc">Model-based reconstruction</span></a>.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Object</p></th>
@@ -648,10 +625,7 @@ The same basis serves the estimators on <a class="reference internal" href="esti
 </section>
 <section id="gpu-kernels">
 <h2>GPU kernels<a class="headerlink" href="#gpu-kernels" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../generated/blochsim.cuda_available.html#blochsim.cuda_available" title="blochsim.cuda_available"><code class="xref py py-func docutils literal notranslate"><span class="pre">cuda_available()</span></code></a> reports whether simulations run on a CUDA device. They
-do when the GPU kernels for torch’s CUDA major version are installed
-(<code class="docutils literal notranslate"><span class="pre">blochsim[cu11]</span></code>, <code class="docutils literal notranslate"><span class="pre">blochsim[cu12]</span></code> or <code class="docutils literal notranslate"><span class="pre">blochsim[cu13]</span></code>) and run on the host
-otherwise. See <a class="reference internal" href="../explanations/execution.html"><span class="doc">Execution</span></a>.</p>
+<p><a class="reference internal" href="../generated/blochsim.cuda_available.html#blochsim.cuda_available" title="blochsim.cuda_available"><code class="xref py py-func docutils literal notranslate"><span class="pre">cuda_available()</span></code></a> reports whether a CUDA device and compatible BlochSim GPU kernels are available. The optional GPU kernel packages must match PyTorch’s CUDA major version (<code class="docutils literal notranslate"><span class="pre">blochsim[cu11]</span></code>, <code class="docutils literal notranslate"><span class="pre">blochsim[cu12]</span></code> or <code class="docutils literal notranslate"><span class="pre">blochsim[cu13]</span></code>). The execution policy determines when the GPU is used; see <a class="reference internal" href="../explanations/execution.html"><span class="doc">Execution</span></a>.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Object</p></th>
@@ -660,7 +634,7 @@ otherwise. See <a class="reference internal" href="../explanations/execution.htm
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.cuda_available.html#blochsim.cuda_available" title="blochsim.cuda_available"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuda_available</span></code></a></p></td>
-<td><p>Whether blochsim runs its GPU kernels on a CUDA device here.</p></td>
+<td><p>Whether compatible BlochSim GPU kernels and a CUDA device are available.</p></td>
 </tr>
 </tbody>
 </table>

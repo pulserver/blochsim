@@ -93,20 +93,21 @@ three fat fractions:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-75
+.. GENERATED FROM PYTHON SOURCE LINES 71-78
 
-An inversion nulls a tissue at :math:`T_I = T_1 \ln 2`, so with fat's short
-T1 (about 300 ms at 3 T) it removes fat before the echoes, the principle of
-STIR. :class:`~blochsim.simulators.MultiGradientEchoSimulator` with ``TI`` gives
-each echo after each inversion time; ``TI`` and ``TE`` are flattened grids:
+When inversion is ideal and magnetization starts in equilibrium, a tissue
+crosses zero at :math:`T_I = T_1 \ln 2`. Using the relatively short T1
+of fat (300 ms in this example) for the inversion timing suppresses its
+signal, the principle behind STIR. Supply ``TI`` to the same
+:class:`~blochsim.simulators.MultiGradientEchoSimulator` to model the
+inversion recovery. Use flattened ``TI`` and ``TE`` grids for multiple
+echo times per inversion time:
 
-.. GENERATED FROM PYTHON SOURCE LINES 75-91
+.. GENERATED FROM PYTHON SOURCE LINES 78-92
 
 .. code-block:: Python
 
     import math
-
-    from blochsim.simulators import MultiGradientEchoSimulator
 
     FAT_T1 = 300.0
     null = FAT_T1 * math.log(2)
@@ -133,7 +134,7 @@ each echo after each inversion time; ``TI`` and ``TE`` are flattened grids:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 92-99
+.. GENERATED FROM PYTHON SOURCE LINES 93-100
 
 Diffusion
 ---------
@@ -143,7 +144,7 @@ Gaussian diffusion attenuates a diffusion-weighted echo by
 :class:`~blochsim.simulators.DiffusionSimulator` takes the b-values in
 s/mm² and D in µm²/ms, here for white matter and CSF:
 
-.. GENERATED FROM PYTHON SOURCE LINES 99-106
+.. GENERATED FROM PYTHON SOURCE LINES 100-107
 
 .. code-block:: Python
 
@@ -167,18 +168,20 @@ s/mm² and D in µm²/ms, here for white matter and CSF:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 107-115
+.. GENERATED FROM PYTHON SOURCE LINES 108-118
 
 Perfusion
 ---------
 
-Arterial spin labelling subtracts a labelled image from a control. The
-difference rises when labelled blood arrives, after the transit time, and
-decays with T1 once labelling stops.
+Arterial spin labelling subtracts the labelled signal from the control.
+The difference begins when the first tagged blood arrives after the arterial
+transit time. It continues to receive labelled blood until the end of the
+labelling bolus reaches the tissue; after that, relaxation and clearance
+reduce the difference. Here time is measured from the beginning of labelling.
 :class:`~blochsim.simulators.ASLSimulator` is the general kinetic model, here
 pseudo-continuous labelling of 1.8 s at three flows:
 
-.. GENERATED FROM PYTHON SOURCE LINES 115-132
+.. GENERATED FROM PYTHON SOURCE LINES 118-135
 
 .. code-block:: Python
 
@@ -201,7 +204,7 @@ pseudo-continuous labelling of 1.8 s at three flows:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 133-145
+.. GENERATED FROM PYTHON SOURCE LINES 136-148
 
 The dashed lines are the arrival of the first and of the last labelled
 blood. The difference is about a percent of M0 or less, which is why ASL is
@@ -216,7 +219,7 @@ saturation to water. Sweeping the saturation frequency gives the
 Z-spectrum. :class:`~blochsim.simulators.CESTSimulator` solves the
 Bloch-McConnell equations for it; the shifts of its pools are in Hz:
 
-.. GENERATED FROM PYTHON SOURCE LINES 145-159
+.. GENERATED FROM PYTHON SOURCE LINES 148-162
 
 .. code-block:: Python
 
@@ -241,13 +244,14 @@ Bloch-McConnell equations for it; the shifts of its pools are in Hz:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 160-163
+.. GENERATED FROM PYTHON SOURCE LINES 163-167
 
 :class:`~blochsim.simulators.LorentzianSimulator` describes a spectrum as
-equilibrium minus one Lorentzian line per pool, the model Z-spectra are
-usually fitted with. Two lines, water and amide:
+equilibrium minus a sum of Lorentzian lines, one empirical line per pool.
+This illustrates a common approximate Z-spectrum model, not an exact
+solution of Bloch-McConnell exchange. Use two lines for water and amide.
 
-.. GENERATED FROM PYTHON SOURCE LINES 163-182
+.. GENERATED FROM PYTHON SOURCE LINES 167-186
 
 .. code-block:: Python
 
@@ -273,17 +277,15 @@ usually fitted with. Two lines, water and amide:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 183-201
+.. GENERATED FROM PYTHON SOURCE LINES 187-203
 
-The line amplitudes and widths here are read off the simulated spectrum by
-hand, not fitted. Below about 0.5 ppm a single 100 ms block pulse rotates
-the water magnetization rather than saturating it, which no Lorentzian
-describes.
+The amplitudes and widths are chosen by inspection rather than fitted.
+Near water resonance, the finite 100 ms block pulse produces direct water
+saturation and coherent rotations, which the smooth Lorentzian line cannot
+reproduce in this example.
 
 Specification
 -------------
-
-What this example did, stated the way you would ask an agent for it:
 
 .. code-block:: text
 
@@ -297,7 +299,7 @@ What this example did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.225 seconds)
+   **Total running time of the script:** (0 minutes 3.940 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_06-sequences_03-water-fat-diffusion-perfusion-exchange.py:

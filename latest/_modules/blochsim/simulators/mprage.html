@@ -439,10 +439,13 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">MPRAGESimulator</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""MPRAGE and MPnRAGE: an inversion followed by a spoiled gradient-echo train.</span>
 
-<span class="sd">    One inversion, then ``nshots`` spoiled gradient-echo readouts. ``TI`` is</span>
-<span class="sd">    measured from the inversion to the ``reference`` shot. MPRAGE samples that</span>
-<span class="sd">    shot alone, the k-space centre; MPnRAGE (``sampled="all"``, ``reference=0``)</span>
-<span class="sd">    samples every shot along the inversion-recovery curve.</span>
+<span class="sd">    The EPG model simulates one inversion followed by a train of spoiled</span>
+<span class="sd">    gradient-echo excitations. For MPRAGE, the reference shot represents the</span>
+<span class="sd">    k-space centre and is marked as acquired. For MPnRAGE, set</span>
+<span class="sd">    ``sampled="all"`` and ``reference=0`` to acquire the recovery curve, with</span>
+<span class="sd">    TI measured to the first excitation. Selecting ``record="all"`` returns the</span>
+<span class="sd">    modeled signal after every excitation without changing the acquisition flags.</span>
+<span class="sd">    The model does not implement spatial encoding.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -457,13 +460,15 @@
 <span class="sd">    reference : int, default=None</span>
 <span class="sd">        Index of the shot ``TI`` is measured to; ``nshots // 2`` when not given.</span>
 <span class="sd">    sampled : {"reference", "all"}, default="reference"</span>
-<span class="sd">        Shots with an ADC: the reference shot alone, or every shot.</span>
+<span class="sd">        Shots marked as acquired in the sequence description: the reference</span>
+<span class="sd">        shot alone, or every shot.</span>
 <span class="sd">    phases : float or array-like, default=0.0</span>
 <span class="sd">        Excitation phases, in degrees; scalar or one per shot.</span>
 <span class="sd">    states : int, default=1</span>
 <span class="sd">        Configuration states; only the longitudinal state is carried.</span>
 <span class="sd">    record : {"all", "acquired"}, default="acquired"</span>
-<span class="sd">        Samples recorded: those of the sampled shots, or one per shot.</span>
+<span class="sd">        Return acquired or all modeled samples. A single acquired reference</span>
+<span class="sd">        shot is scalar per voxel; the full train has a trailing shot axis.</span>
 
 <span class="sd">    Other Parameters</span>
 <span class="sd">    ----------------</span>

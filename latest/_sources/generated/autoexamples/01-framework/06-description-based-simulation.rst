@@ -103,11 +103,13 @@ lesson 1:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 79-88
+.. GENERATED FROM PYTHON SOURCE LINES 79-90
 
 The first 30 ms show the excitation and the refocusing pulses centred
-between readouts. The description contains no gradients: the scanner stream
-does not carry them, and blochsim does not read them from a Pulseq file.
+between readouts. The description includes RF and readout timings and the RF
+definitions, but not a full gradient waveform. Pulseq import uses gradient
+information to locate readout centres and determine slice-selection
+gradients; EPG dephasing is specified separately.
 
 Simulation from a description
 -----------------------------
@@ -115,11 +117,11 @@ Simulation from a description
 ``from_description`` constructs a simulator from a description, bypassing
 the layout. Only tissue properties and simulation settings are passed:
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-91
+.. GENERATED FROM PYTHON SOURCE LINES 90-93
 
 .. code-block:: Python
 
-    from_events = FSESimulator.from_description(description, states=48, T1=1000.0, T2=80.0)
+    from_events = FSESimulator.from_description(description, states=193, T1=1000.0, T2=80.0)
     signal = from_events.simulate()
 
 
@@ -129,7 +131,7 @@ the layout. Only tissue properties and simulation settings are passed:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 92-98
+.. GENERATED FROM PYTHON SOURCE LINES 94-100
 
 The handlers of the class are still used: they play each event and define
 the dephasing between events, which the description does not specify.
@@ -138,13 +140,13 @@ events played with :class:`~blochsim.simulators.MRFSimulator`, whose readout
 applies one unit of dephasing after each sample, describe a different
 sequence:
 
-.. GENERATED FROM PYTHON SOURCE LINES 98-121
+.. GENERATED FROM PYTHON SOURCE LINES 100-123
 
 .. code-block:: Python
 
     from blochsim.simulators import MRFSimulator
 
-    as_mrf = MRFSimulator.from_description(description, states=48, T1=1000.0, T2=80.0)
+    as_mrf = MRFSimulator.from_description(description, states=193, T1=1000.0, T2=80.0)
     wrong = as_mrf.simulate()
 
 
@@ -160,21 +162,23 @@ sequence:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 122-141
+.. GENERATED FROM PYTHON SOURCE LINES 124-145
 
-With the FSE handlers the result matches the shipped simulator up to a small
-offset: ``FSESimulator`` also applies the T1 recovery between trains, which is
-not an event and is therefore absent from the description. With the MRF
-handlers the CPMG condition is not met and the echo amplitudes oscillate and
-decay. The class therefore specifies how the events are to be interpreted.
+The layout and description-based FSE signals agree exactly for this example. The
+description also stores the total repetition duration, including recovery
+after the last echo. The MRF readout applies an additional gradient shift;
+with those handlers the same RF and ADC timings no longer describe the
+CPMG echo train. The simulator class therefore matters when interpreting
+an imported description.
 
 Scanner stream
 --------------
 
-During acquisition, pulserver streams the description of the running
-sequence with the raw data. :func:`~blochsim.sequence.read_mrd_description` reads it
-from an MRD stream, and ``from_description`` simulates it as above. A
-reconstruction can thus simulate the sequence that was actually played.
+During acquisition, Pulserver can stream a description of the running
+sequence with the raw data. :func:`~blochsim.sequence.read_mrd_description`
+reads it from MRD, and ``from_description`` uses the selected simulator's
+handlers. This lets a reconstruction use the exported RF and ADC timings
+while still relying on the modeled dephasing assumptions.
 
 Pulseq file
 -----------
@@ -182,7 +186,7 @@ Pulseq file
 ``from_pulseq`` reads the description from a ``.seq`` file, parsed by
 pypulseq. The file below is a short FSE:
 
-.. GENERATED FROM PYTHON SOURCE LINES 141-160
+.. GENERATED FROM PYTHON SOURCE LINES 145-171
 
 .. code-block:: Python
 
@@ -209,19 +213,17 @@ pypulseq. The file below is a short FSE:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 161-181
+.. GENERATED FROM PYTHON SOURCE LINES 172-190
 
-Echo spacing, echo train length, refocusing angle and RF shapes are read
-from the file; only the tissue and the handler class are specified.
-
-The number of blocks per repetition is taken from the ``TRSize`` definition
-of the file. Each readout is timestamped at the sample where the trajectory
-crosses the k-space centre, i.e. at the echo time.
+The importer reads the echo timings, refocusing angles and RF shapes from
+the file. The ``TRSize`` definition specifies the number of blocks per
+repetition. Each readout is reduced to the acquired sample nearest the
+k-space centre, which is the echo centre for this FSE file. The time axis
+is relative to the excitation centre. The EPG model does not reconstruct
+the whole readout waveform or validate scanner gradients.
 
 Specification
 -------------
-
-What this lesson did, stated the way you would ask an agent for it:
 
 .. code-block:: text
 
@@ -235,7 +237,7 @@ What this lesson did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.741 seconds)
+   **Total running time of the script:** (0 minutes 0.684 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_06-description-based-simulation.py:

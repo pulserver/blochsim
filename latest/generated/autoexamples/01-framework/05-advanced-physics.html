@@ -536,9 +536,9 @@ file or a scanner.</p>
 <h2>Sequence<a class="headerlink" href="#sequence" title="Link to this heading">#</a></h2>
 <p>The test sequence is an inversion-prepared fingerprinting train: 400
 repetitions at TR = 10 ms, with a flip angle that rises from 5 to 55 degrees
-and falls back. The changing flip angle drives every echo pathway, so most of
-the terms below show on it. Where a term needs another readout to be visible,
-only the readout changes.</p>
+and falls back. The changing flip angles reveal several physical effects on the signal.
+For mechanisms that depend on the steady-state family, we change the
+readout preset.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="w">
 </span><span class="w">
@@ -555,8 +555,12 @@ only the readout changes.</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>declared: T1, T2, M0, B1, inv_efficiency
 </pre></div>
 </div>
-<p>It accepts more than it declares. Every property in this lesson can be given
-to any simulator, and giving one is what asks for its physics:</p>
+<p>Event-based simulators recognize additional standard tissue properties
+beyond those they explicitly expose. The list below contains the names the
+framework recognizes, not a promise that every property changes the signal
+of every sequence. Closed-form-only simulators reject undeclared tissue
+properties. Hybrid models may support additional properties only when
+their event-based layout is evaluated.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">accepted: </span><span class="si">{</span><span class="s1">'</span><span class="s1">, </span><span class="s1">'</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-property reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator.accepts" title="blochsim.simulators.MRFSimulator.accepts"><span class="n">fingerprinting</span><span class="o">.</span><span class="n">accepts</span></a><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>accepted: T1, T2, M0, B1, inv_efficiency, B1phase, B0, T2prime, D, v, bound_fraction, bound_exchange, bound_T1, bound_T2, poolB_fraction, poolB_exchange, poolB_T1, poolB_T2, poolB_shift, poolC_fraction, poolC_exchange, poolC_T1, poolC_T2, poolC_shift, poolD_fraction, poolD_exchange, poolD_T1, poolD_T2, poolD_shift, poolE_fraction, poolE_exchange, poolE_T1, poolE_T2, poolE_shift
@@ -565,10 +569,10 @@ to any simulator, and giving one is what asks for its physics:</p>
 </section>
 <section id="transmit-field">
 <h2>Transmit field<a class="headerlink" href="#transmit-field" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">B1</span></code> scales the flip angle a voxel turns. The nominal angle changes every
-repetition, so a transmit error reshapes the signal trajectory instead of
-scaling it. That is why B1 can be estimated together with T1 and T2, and why
-ignoring it biases both.</p>
+<p><code class="docutils literal notranslate"><span class="pre">B1</span></code> is the ratio of actual to nominal transmit amplitude. In this
+variable-flip-angle train, a transmit error changes the signal evolution,
+not merely its scale. A sufficiently informative acquisition may estimate B1
+alongside T1 and T2; ignoring transmit variation can bias their estimates.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">transmit</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.tensor.html#torch.tensor" title="torch.tensor"><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span></a><span class="p">(</span><span class="p">[</span><span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.85</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.15</span><span class="p">]</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">scaled</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-method reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator.simulate" title="blochsim.simulators.MRFSimulator.simulate"><span class="n">fingerprinting</span><span class="o">.</span><span class="n">simulate</span></a><span class="p">(</span><span class="o">*</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">WATER</span></a><span class="p">,</span> <span class="n">B1</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">transmit</span></a><span class="p">)</span><span class="w">
 </span></pre></div></div>
@@ -580,8 +584,9 @@ the channels put there. <code class="docutils literal notranslate"><span class="
 and a <a class="reference internal" href="../../blochsim.sequence.ShimDefinition.html#blochsim.sequence.ShimDefinition" title="blochsim.sequence.ShimDefinition"><code class="xref py py-class docutils literal notranslate"><span class="pre">ShimDefinition</span></code></a> gives the amplitude and phase each
 channel is driven at.</p>
 <p>Take four channels whose sensitivities are a quarter turn apart in phase.
-Driven alike they cancel. Delaying each channel by one more phase step than
-the one before it undoes the offsets, and the field returns:</p>
+Equal complex drive weights cancel these four fields. Applying an opposite
+phase offset to each channel makes the fields add coherently. The tissue
+property <code class="docutils literal notranslate"><span class="pre">B1phase</span></code> and shim phases are in radians.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="w">
 </span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">blochsim</span><span class="w">
@@ -644,9 +649,10 @@ long, for a 5 mm slice, saved beside this file:</p>
 </span>    <span class="n">bandwidth_hz</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><a class="sphx-glr-backref-module-numpy-lib-npyio sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.lib.npyio.NpzFile.html#numpy.lib.npyio.NpzFile" title="numpy.lib.npyio.NpzFile"><span class="n">waveform</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">bandwidth_hz</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">)</span><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<p>Give it to a simulator as <code class="docutils literal notranslate"><span class="pre">pulse</span></code>. <code class="docutils literal notranslate"><span class="pre">across_slice</span></code> is the number of
-positions through the slice the pulse is integrated at. Without it the pulse
-is evaluated at the slice centre only, which reproduces the hard-pulse answer:</p>
+<p>Provide the sampled pulse with <code class="docutils literal notranslate"><span class="pre">pulse</span></code>; it supplies the RF definition for
+the otherwise ideal RF events in this train. <code class="docutils literal notranslate"><span class="pre">across_slice</span></code> sets the
+number of positions through the slice used for signal integration. Without
+it, the simulator evaluates only the centre of the slice.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">PROTOCOL</span></a> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">ESP</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">3000.0</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="mi">48</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">angles</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.full.html#torch.full" title="torch.full"><span class="n">torch</span><span class="o">.</span><span class="n">full</span></a><span class="p">(</span><span class="p">(</span><span class="mi">48</span><span class="p">,</span><span class="p">)</span><span class="p">,</span> <span class="mf">150.0</span><span class="p">)</span><span class="w">
 </span><span class="w">
@@ -662,11 +668,12 @@ averaged over the slice 0.3121
 the profile costs       63% of the signal
 </pre></div>
 </div>
-<p>The flip is flat across the passband and falls away outside it. At the centre
-the shaped pulse gives the hard-pulse signal, which confirms the envelope is
-scaled correctly. Averaged across the slice the signal is much smaller. For a
-refocused train that is more than a scaling: the slice edges see a smaller
-refocusing angle, so they carry a different mix of echo pathways.</p>
+<p>The RF pulse produces a nearly uniform flip across its passband and a
+smaller flip outside. For this waveform, the centre-of-slice signal is
+close to the ideal-pulse result, whereas the slice-integrated signal is
+substantially smaller. In a refocused train, spatially varying refocusing
+angles also alter the relative contributions of the echo pathways. The
+slice profile therefore changes both amplitude and temporal evolution.</p>
 </section>
 <section id="exchange-and-magnetization-transfer">
 <h2>Exchange and magnetization transfer<a class="headerlink" href="#exchange-and-magnetization-transfer" title="Link to this heading">#</a></h2>
@@ -714,9 +721,11 @@ a bound pool          0.04583
 at a fraction of zero the two rejoin it, to 3.9e-07
 </pre></div>
 </div>
-<p>The two move the signal in opposite directions. A second free pool raises it,
-because that pool is recorded too. A bound pool lowers it, because the
-magnetization parked there is never read.</p>
+<p>With these chosen parameters, the secondary free pool increases the
+measured signal and the semisolid pool decreases it. Both changes depend
+on the pool fractions, relaxation rates, exchange rates and RF irradiation.
+The free pools contribute directly to the signal; the semisolid pool affects
+observable magnetization through exchange and saturation.</p>
 <p>The properties are independent, so one voxel can carry both, eight names in
 one call:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">three_pool</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-method reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator.simulate" title="blochsim.simulators.MRFSimulator.simulate"><span class="n">spoiled</span><span class="o">.</span><span class="n">simulate</span></a><span class="p">(</span><span class="w">
@@ -729,11 +738,12 @@ one call:</p>
 </section>
 <section id="off-resonance">
 <h2>Off resonance<a class="headerlink" href="#off-resonance" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">B0</span></code> is the off-resonance frequency in Hz. It rotates the transverse states
-between events, and whether that reaches the signal depends on the sequence.
-A train that dephases by a whole configuration order every repetition
-separates the orders and is insensitive to it. A balanced train shows bands.
-Only the preset changes below:</p>
+<p><code class="docutils literal notranslate"><span class="pre">B0</span></code> is the off-resonance frequency in Hz; it causes coherent phase
+accumulation between events. For this ideal unbalanced train the sampled
+magnitude is nearly insensitive to off-resonance, whereas the balanced
+train develops a periodic frequency response. This difference is specific
+to the readout and timing assumptions, not a general absence of B0 effects
+in unbalanced acquisitions.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">BALANCED_OPERATORS</span><span class="w">
 </span><span class="w">
 </span><span class="w">
@@ -751,9 +761,10 @@ centres.</p>
 </section>
 <section id="inversion-efficiency">
 <h2>Inversion efficiency<a class="headerlink" href="#inversion-efficiency" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">inv_efficiency</span></code> is the fraction of the magnetization the inversion pulse
-turns over. It changes the start of the train, where the inversion sets the
-contrast, and the difference fades as the train goes on:</p>
+<p>For ideal inversion, <code class="docutils literal notranslate"><span class="pre">inv_efficiency</span></code> scales the reversed longitudinal
+magnetization (unity is perfect inversion). The effect on contrast is
+strongest near the beginning of this inversion-prepared train and diminishes
+as the preceding inversion becomes less influential.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">efficiencies</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.tensor.html#torch.tensor" title="torch.tensor"><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span></a><span class="p">(</span><span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">]</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">inverted</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-method reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator.simulate" title="blochsim.simulators.MRFSimulator.simulate"><span class="n">fingerprinting</span><span class="o">.</span><span class="n">simulate</span></a><span class="p">(</span><span class="o">*</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">WATER</span></a><span class="p">,</span> <span class="n">inv_efficiency</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">efficiencies</span></a><span class="p">)</span><span class="w">
 </span></pre></div></div>
@@ -764,12 +775,13 @@ by the four-hundredth the three agree to 3.7e-05
 </section>
 <section id="diffusion-and-flow">
 <h2>Diffusion and flow<a class="headerlink" href="#diffusion-and-flow" title="Link to this heading">#</a></h2>
-<p>Diffusion and flow are read off the phase that a gradient winds onto each
-configuration order, so the sequence has to say how much winding an order
-stands for. Two simulator arguments do that: <code class="docutils literal notranslate"><span class="pre">crusher_dephasing_rad</span></code>, the
-phase one crusher puts across a voxel, and <code class="docutils literal notranslate"><span class="pre">voxel_size_m</span></code>, the distance it
-puts it across. Without them an order has no physical extent and neither term
-does anything. The tissue properties are <code class="docutils literal notranslate"><span class="pre">D</span></code> in µm²/ms and <code class="docutils literal notranslate"><span class="pre">v</span></code> in m/s:</p>
+<p>The EPG diffusion and coherent flow terms require the physical gradient
+moment represented by a unit order shift. Set <code class="docutils literal notranslate"><span class="pre">crusher_dephasing_rad</span></code> to
+the phase difference across a voxel and <code class="docutils literal notranslate"><span class="pre">voxel_size_m</span></code> to the corresponding
+voxel length. The ratio determines spatial wavenumber. Without this gradient
+scale, the diffusion and gradient-induced flow phase terms are inactive;
+flow washout can still occur if a voxel length is specified. Specify <code class="docutils literal notranslate"><span class="pre">D</span></code>
+in µm²/ms and velocity <code class="docutils literal notranslate"><span class="pre">v</span></code> in m/s.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator" title="blochsim.simulators.MRFSimulator"><span class="n">moving</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator" title="blochsim.simulators.MRFSimulator"><span class="n">MRFSimulator</span></a><span class="p">(</span><span class="w">
 </span>    <span class="n">flip</span><span class="o">=</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">FLIP_DEG</span></a><span class="p">,</span><span class="w">
 </span>    <span class="n">TR</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span><span class="w">
@@ -796,10 +808,11 @@ magnetization in, so it reshapes the train.</p>
 </section>
 <section id="unused-properties">
 <h2>Unused properties<a class="headerlink" href="#unused-properties" title="Link to this heading">#</a></h2>
-<p>None. A property held at the value where it has no effect (unit transmit, no
-off resonance, an empty pool) is treated as absent, and its term is left out
-of the kernel that runs. Naming six of them at their neutral values gives the
-baseline back:</p>
+<p>Neutral values recover the baseline physics: unit transmit scaling, zero
+off-resonance and empty additional pools. In the example below, setting
+these parameters explicitly produces the same result as leaving them out.
+The dispatcher can avoid unnecessary computation for inactive physics when
+the path permits it.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">idle</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-method reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator.simulate" title="blochsim.simulators.MRFSimulator.simulate"><span class="n">fingerprinting</span><span class="o">.</span><span class="n">simulate</span></a><span class="p">(</span><span class="w">
 </span>    <span class="o">*</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">WATER</span></a><span class="p">,</span><span class="w">
 </span>    <span class="n">B0</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span><span class="w">
@@ -816,13 +829,13 @@ baseline back:</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>largest difference: 0.0e+00
 </pre></div>
 </div>
-<p>Every term in this lesson is one the kernels already carry. A term they do
-not, such as a third free pool or a gradient moment that varies along the
-train, is a change to blochsim itself and not a name in a call.</p>
+<p>The kernels already support up to four additional exchanging free pools and
+one semisolid pool. Physics beyond the implemented model, such as arbitrary
+per-event gradient moments instead of integer EPG shifts, requires changes
+to the event representation and kernels rather than an extra tissue keyword.</p>
 </section>
 <section id="specification">
 <h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>What this lesson did, stated the way you would ask an agent for it:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>With blochsim, simulate an inversion-prepared MRF train of 400 repetitions
 (TR 10 ms, flip 5 to 55 to 5 degrees) in a voxel with T1 1 s and T2 80 ms.
 Add, one at a time and by naming the tissue property: B1 scaling, a
@@ -832,7 +845,7 @@ B0 on a balanced readout, inversion efficiency, and diffusion and flow.
 Check that each property at its neutral value reproduces the baseline.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.931 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.792 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-01-framework-05-advanced-physics-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/01-framework/05-advanced-physics.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo.svg" style="width: 150px;" />

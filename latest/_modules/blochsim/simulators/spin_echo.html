@@ -436,15 +436,16 @@
 <div class="viewcode-block" id="SpinEchoSimulator">
 <a class="viewcode-back" href="../../../generated/blochsim.simulators.SpinEchoSimulator.html#blochsim.simulators.SpinEchoSimulator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">SpinEchoSimulator</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Spin echo with partial longitudinal recovery, in closed form.</span>
+<span class="w">    </span><span class="sd">"""Analytic spin-echo signal with partial longitudinal recovery.</span>
 
-<span class="sd">    A 90-180 spin echo repeated every ``TR``, optionally behind an inversion. The</span>
-<span class="sd">    refocusing pulse at ``TE / 2`` inverts the magnetization recovered since the</span>
-<span class="sd">    excitation, so the next excitation finds</span>
-<span class="sd">    ``1 - 2 exp(-(TR - TE / 2) / T1) + exp(-TR / T1)`` of equilibrium [1]_, and the</span>
-<span class="sd">    echo decays with T2. An inversion time multiplies this by</span>
-<span class="sd">    ``1 - (1 + inv_efficiency) exp(-TI / T1)``. The signal is one real sample per</span>
-<span class="sd">    echo time.</span>
+<span class="sd">    For a repeated ideal 90–180-degree spin echo, the refocusing pulse at</span>
+<span class="sd">    TE/2 also inverts the longitudinal magnetization recovered after excitation.</span>
+<span class="sd">    The fraction of equilibrium magnetization at the next excitation is</span>
+<span class="sd">    ``1 - 2 exp(-(TR - TE / 2) / T1) + exp(-TR / T1)`` [1]_. Multiply by</span>
+<span class="sd">    the T2 decay to the echo. If ``TI`` is supplied, the model applies the</span>
+<span class="sd">    additional inversion-recovery factor</span>
+<span class="sd">    ``1 - (1 + inv_efficiency) exp(-TI / T1)``.</span>
+<span class="sd">    The output is one real sample per echo time.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -479,7 +480,6 @@
 <span class="sd">        sequence = SpinEchoSimulator(TE=(10.0, 30.0, 60.0, 100.0), TR=2000.0)</span>
 <span class="sd">        signal = sequence.simulate(T1=1000.0, T2=(50.0, 100.0))</span>
 <span class="sd">        print(signal.shape)</span>
-
 <span class="sd">    """</span>
 
     <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span>

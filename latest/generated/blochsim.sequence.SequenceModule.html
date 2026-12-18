@@ -501,15 +501,16 @@
 <dt class="sig sig-object py" id="blochsim.sequence.SequenceModule">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">SequenceModule</span></span><a class="reference internal" href="../_modules/blochsim/sequence/_operators.html#SequenceModule"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.SequenceModule" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>One module of a sequence: the events it plays and the time it spans.</p>
-<p><code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">&#64;</span> <span class="pre">b</span></code> plays two operators back to back as one operator.</p>
+<p>Composable sequence module with event generation and duration.</p>
+<p>The expression <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">&#64;</span> <span class="pre">b</span></code> concatenates two modules in time to produce
+another sequence module.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>emit</strong> (<em>callable</em>) – Maps the module’s start time in seconds to the tuple of
-<code class="docutils literal notranslate"><span class="pre">SequenceEvent</span></code> it plays.</p></li>
-<li><p><strong>duration_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=0.0</em>) – Time the module holds the timeline, in seconds. Zero leaves the next
-module to start at the same time.</p></li>
+<li><p><strong>emit</strong> (<em>callable</em>) – Maps the module start time (seconds) to its tuple of
+<a class="reference internal" href="blochsim.sequence.SequenceEvent.html#blochsim.sequence.SequenceEvent" title="blochsim.sequence.SequenceEvent"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceEvent</span></code></a> objects.</p></li>
+<li><p><strong>duration_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=0.0</em>) – Module duration in seconds. If zero, the next module starts at the same
+time.</p></li>
 </ul>
 </dd>
 </dl>

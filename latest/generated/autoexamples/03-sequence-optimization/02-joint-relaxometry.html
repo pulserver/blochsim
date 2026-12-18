@@ -509,15 +509,11 @@ to download the full example code or to run this example in your browser via Bin
 </div>
 <section class="sphx-glr-example-title" id="joint-relaxometry-protocol-design">
 <span id="sphx-glr-generated-autoexamples-03-sequence-optimization-02-joint-relaxometry-py"></span><h1>Joint relaxometry protocol design<a class="headerlink" href="#joint-relaxometry-protocol-design" title="Link to this heading">#</a></h1>
-<p>In this example you choose the flip angles of a DESPOT protocol so that a joint
-fit of T1 and T2 is as precise as possible <a class="footnote-reference brackets" href="#id2" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. DESPOT estimates T1 from
-spoiled gradient-echo scans at several flip angles and T2 from balanced SSFP
-scans. A joint fit uses all the data for both parameters.</p>
-<p>The cost is a Cramer-Rao bound: the lowest variance an unbiased estimate can
-have, given the derivative of the signal with respect to every parameter
-estimated. You minimize it over the flip angles, then play the designed
-protocol on a BrainWeb slice and compare the error of the fitted maps with the
-bound.</p>
+<p>This example selects flip angles for joint T1 and T2 estimation using a
+DESPOT-style protocol comprising spoiled gradient echo and balanced SSFP
+measurements <a class="footnote-reference brackets" href="#id2" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. A Cramér-Rao bound derived from the joint signal Jacobian
+provides a local precision objective. The optimized protocol is then tested
+in a synthetic BrainWeb mapping experiment.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
 <li><p>Compute a Cramér-Rao bound with <cite>crlb</cite> from a simulator’s Jacobian.</p></li>
@@ -533,14 +529,10 @@ bound.</p>
         </div>
         <section id="sequences">
 <h2>Sequences<a class="headerlink" href="#sequences" title="Link to this heading">#</a></h2>
-<p>A design has three pieces. A simulator with the tissue fixed on it, so that
-only the parameters under design are left to give. A cost. And the bounded
-parameters that <a class="reference internal" href="../../blochsim.optim.SequenceDesign.html#blochsim.optim.SequenceDesign" title="blochsim.optim.SequenceDesign"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceDesign</span></code></a> adjusts.</p>
-<p>Here the simulators are an SPGR and a bSSFP sequence, both in closed form.
-You construct and call them the same way as a sequence that plays events. The
-tissues are white and grey matter at 3 T, and you design for both at once.
-<code class="docutils literal notranslate"><span class="pre">NOISE</span></code> is the noise standard deviation as a fraction of the fully relaxed
-magnetization:</p>
+<p>The analytical SPGR and bSSFP simulators use fixed representative white- and
+grey-matter properties. The design variables are the scan flip angles. Define
+the Gaussian noise standard deviation relative to the fully relaxed
+magnetization.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="w">
 </span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">blochsim</span><span class="w">
@@ -557,15 +549,12 @@ magnetization:</p>
 </section>
 <section id="cost">
 <h2>Cost<a class="headerlink" href="#cost" title="Link to this heading">#</a></h2>
-<p>You estimate four parameters jointly: T1, T2, the proton density M0 and the
-off-resonance B0. M0 and B0 are nuisance parameters, estimated because they
-affect the data and not because the design is for them.</p>
-<p>The two sequences carry different information. The spoiled steady state in
-closed form depends on T2* and not on T2, so its T2 row is exactly zero. Each
-block is blind to something, and the Fisher matrix adds them up. <code class="docutils literal notranslate"><span class="pre">rows</span></code>
-stacks the derivatives of one block with a zero row for each parameter it is
-blind to, and <a class="reference internal" href="../../blochsim.optim.crlb.html#blochsim.optim.crlb" title="blochsim.optim.crlb"><code class="xref py py-func docutils literal notranslate"><span class="pre">crlb()</span></code></a> turns the stacked derivatives into a
-bound on each parameter:</p>
+<p>Estimate T1, T2, M0 and off-resonance B0 jointly. M0 and B0 are nuisance
+parameters, not assumed known. The SPGR expression depends on T2* (fixed here),
+not T2. Insert zero Jacobian rows for parameters absent from each model and
+concatenate the measurements. The Fisher information of independent
+measurements adds; <a class="reference internal" href="../../blochsim.optim.crlb.html#blochsim.optim.crlb" title="blochsim.optim.crlb"><code class="xref py py-func docutils literal notranslate"><span class="pre">crlb()</span></code></a> inverts it to give variance
+bounds.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">JOINT</span></a> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;</span><span class="s2">T1</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">T2</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">M0</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">B0</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><span class="w">
@@ -583,10 +572,10 @@ bound on each parameter:</p>
 </span>    <span class="p">)</span><span class="w">
 </span>    <span class="k">return</span> <a class="sphx-glr-backref-module-blochsim-optim sphx-glr-backref-type-py-function reference internal" href="../../blochsim.optim.crlb.html#blochsim.optim.crlb" title="blochsim.optim.crlb"><span class="n">blochsim</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">crlb</span></a><span class="p">(</span><span class="n">together</span><span class="p">,</span> <span class="n">noise_variance</span><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">NOISE</span></a><span class="o">*</span><span class="o">*</span><span class="mi">2</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<p>Dividing each bound by its parameter squared makes the terms dimensionless, so
-a T2 of 100 ms and a T1 of 1000 ms are weighted by how well they are known and
-not by how large they are. The logarithm makes the gradient relative, so the
-design does not depend on the noise level:</p>
+<p>Normalize the T1 and T2 variance bounds by the squared reference values
+before averaging. This yields a dimensionless relative-precision objective.
+Taking its logarithm is monotonic and does not change the minimizer for a
+constant noise variance.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="k">def</span><span class="w"> </span><span class="nf">precision</span><span class="p">(</span><span class="n">spgr_flip</span><span class="p">,</span> <span class="n">ssfp_flip</span><span class="p">)</span><span class="p">:</span><span class="w">
 </span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Relative variance of T1 and T2, averaged over the design tissues.&quot;&quot;&quot;</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">bound</span></a> <span class="o">=</span> <span class="n">bounds</span><span class="p">(</span><span class="n">spgr_flip</span><span class="p">,</span> <span class="n">ssfp_flip</span><span class="p">)</span><span class="w">
@@ -596,9 +585,9 @@ design does not depend on the noise level:</p>
 </section>
 <section id="design">
 <h2>Design<a class="headerlink" href="#design" title="Link to this heading">#</a></h2>
-<p>The protocol has four scans of each kind, initialized with a spread of angles.
-<a class="reference internal" href="../../blochsim.optim.Bounded.html#blochsim.optim.Bounded" title="blochsim.optim.Bounded"><code class="xref py py-class docutils literal notranslate"><span class="pre">Bounded</span></code></a> constrains each angle to the range the scanner
-plays:</p>
+<p>Use four SPGR and four bSSFP acquisitions. The example constrains the design
+angles to illustrative ranges with <a class="reference internal" href="../../blochsim.optim.Bounded.html#blochsim.optim.Bounded" title="blochsim.optim.Bounded"><code class="xref py py-class docutils literal notranslate"><span class="pre">Bounded</span></code></a>, not to
+a calibrated RF-power or SAR limit.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">spgr_start</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.tensor.html#torch.tensor" title="torch.tensor"><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span></a><span class="p">(</span><span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">8.0</span><span class="p">,</span> <span class="mf">16.0</span><span class="p">]</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">ssfp_start</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.tensor.html#torch.tensor" title="torch.tensor"><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span></a><span class="p">(</span><span class="p">[</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">,</span> <span class="mf">60.0</span><span class="p">]</span><span class="p">)</span><span class="w">
 </span><span class="w">
@@ -617,7 +606,7 @@ plays:</p>
 value itself:</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>start              sigma(T1)/T1 = 11.9%, 13.8%   sigma(T2)/T2 = 10.5%, 12.4%
 designed           sigma(T1)/T1 = 8.5%, 9.9%   sigma(T2)/T2 = 7.5%, 9.3%
-designed in 1.1 s
+designed in 0.8 s
 </pre></div>
 </div>
 </section>
@@ -625,29 +614,27 @@ designed in 1.1 s
 <h2>Flip angles<a class="headerlink" href="#flip-angles" title="Link to this heading">#</a></h2>
 <p>The protocol has eight scans, four spoiled and four balanced, which differ
 only in flip angle:</p>
-<img src="../../../_images/sphx_glr_02-joint-relaxometry_001.png" srcset="../../../_images/sphx_glr_02-joint-relaxometry_001.png" alt="SPGR block, bSSFP block" class = "sphx-glr-single-img"/><p>The design collapses the eight angles onto three and repeats them. The
-information sits at a few places on each curve, and a fixed number of scans is
-best placed there and not on an even sampling of the curve.</p>
-<p>The SPGR angle lands above the Ernst angle of both tissues, where the curve
-separates the two T1 values most sharply. The peak itself is where the signal
-is largest and says least. The two bSSFP angles sit either side of the
-steady-state maximum, which makes the pair sensitive to T2. The upper one is
-against its limit and not at an interior optimum.</p>
+<img src="../../../_images/sphx_glr_02-joint-relaxometry_001.png" srcset="../../../_images/sphx_glr_02-joint-relaxometry_001.png" alt="SPGR block, bSSFP block" class = "sphx-glr-single-img"/><p>The optimized schedules concentrate measurements at a few flip angles.
+Repeated measurements at informative settings can improve precision under
+independent noise. The particular settings depend on the joint signal model,
+reference tissue values, nuisance parameters, and bounds. Maximum signal does
+not in general imply maximum information about the desired parameters.</p>
 <img src="../../../_images/sphx_glr_02-joint-relaxometry_002.png" srcset="../../../_images/sphx_glr_02-joint-relaxometry_002.png" alt="SPGR, bSSFP, convergence" class = "sphx-glr-single-img"/></section>
 <section id="phantom">
 <h2>Phantom<a class="headerlink" href="#phantom" title="Link to this heading">#</a></h2>
-<p>The phantom is BrainWeb subject 0, slice 90, the one the parameter-inference
-examples map. Its fuzzy tissue memberships give a T1, a T2 and a proton
-density at every voxel. You play both protocols on it and compare the fitted
-maps with the truth.</p>
+<p>BrainWeb subject 0, slice 90 provides tissue membership fractions. We assign
+each voxel a single effective relaxation time by averaging the tabulated tissue
+values with these fractions, and compute its proton density in the same way
+(with the occupancy included). This produces a continuous synthetic parameter
+map, not a physical simulation of a mixture of signals from distinct tissues.
+The resulting maps are the reference for this experiment.</p>
 <img src="../../../_images/sphx_glr_02-joint-relaxometry_003.png" srcset="../../../_images/sphx_glr_02-joint-relaxometry_003.png" alt="BrainWeb subject 0, slice 90" class = "sphx-glr-single-img"/></section>
 <section id="joint-fit">
 <h2>Joint fit<a class="headerlink" href="#joint-fit" title="Link to this heading">#</a></h2>
-<p>The two blocks are one experiment, and you fit them as one. A
-<a class="reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a> plays each block and concatenates what they
-record. The fit is the same for both protocols: bartorch’s per-voxel
-Levenberg-Marquardt, <code class="xref py py-func docutils literal notranslate"><span class="pre">mobafit()</span></code>, over the same four
-unknowns, from the same starting values:</p>
+<p>Define a joint model by concatenating the signals of both analytical models.
+Fit the same four parameters for each protocol with bartorch’s voxelwise
+Levenberg-Marquardt solver, <code class="xref py py-func docutils literal notranslate"><span class="pre">mobafit()</span></code>, using identical
+initialization.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">bartorch</span><span class="w"> </span><span class="kn">import</span> <span class="n">apps</span><span class="p">,</span> <span class="n">nlop</span><span class="w">
 </span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><span class="n">ModelOperator</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><span class="n">Simulator</span></a><span class="w">
@@ -705,7 +692,7 @@ designed protocol, add the noise and fit every voxel:</p>
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">maps</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">fitted</span></a><span class="p">(</span><span class="n">joint</span><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">measured</span></a><span class="p">)</span>  <span class="c1"># {&quot;T1&quot;: ..., &quot;T2&quot;: ..., &quot;M0&quot;: ..., &quot;B0&quot;: ...}</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>38980 joint fits in 2.1 s
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>38980 joint fits in 1.8 s
 </pre></div>
 </div>
 </section>
@@ -732,12 +719,11 @@ the measured error is compared:</p>
 </span>        <span class="s2">&quot;</span><span class="s2">T2</span><span class="s2">&quot;</span><span class="p">:</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">bound</span></a><span class="p">[</span><span class="o">.</span><span class="o">.</span><span class="o">.</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="p">)</span> <span class="o">/</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">truth</span></a><span class="p">[</span><span class="s2">&quot;</span><span class="s2">T2</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">,</span><span class="w">
 </span>    <span class="p">}</span><span class="w">
 </span></pre></div></div>
-<p>No unbiased estimator beats the bound. The fit below lands about a fifth
-above it for both protocols, so the reduction the bound predicts is also the
-reduction measured, which is the check that the design optimized the right
-quantity. Both are root-mean-square, because a bound is a standard
-deviation. The median absolute error is about two thirds of a standard
-deviation and would understate the error by that factor:</p>
+<p>Compare the root-mean-square estimation errors with the root mean of the
+predicted variance bounds. The bound assumes locally unbiased estimates and
+the specified Gaussian model; a finite sample of a nonlinear, bounded fit can
+differ from it. This comparison checks the trend in precision for this
+simulation, not a guarantee of attaining the bound.</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>                                          T1                        T2
                        measured        bound     measured        bound
 start                     14.8%        12.0%        13.6%        10.9%
@@ -747,8 +733,8 @@ designed                  11.0%         9.1%         9.9%         8.1%
 </section>
 <section id="maps">
 <h2>Maps<a class="headerlink" href="#maps" title="Link to this heading">#</a></h2>
-<p>The fitted maps and the absolute error of each protocol. The designed protocol
-gives lower noise in both maps.</p>
+<p>Compare the estimated parameter maps and their absolute errors using shared
+windows for each parameter.</p>
 <ul class="sphx-glr-horizontal">
 <li><img src="../../../_images/sphx_glr_02-joint-relaxometry_004.png" srcset="../../../_images/sphx_glr_02-joint-relaxometry_004.png" alt="truth, start, designed" class = "sphx-glr-multi-img"/></li>
 <li><img src="../../../_images/sphx_glr_02-joint-relaxometry_005.png" srcset="../../../_images/sphx_glr_02-joint-relaxometry_005.png" alt="truth, start, designed" class = "sphx-glr-multi-img"/></li>
@@ -756,7 +742,7 @@ gives lower noise in both maps.</p>
 </section>
 <section id="specification">
 <h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>What this example did, stated the way you would ask an agent for it:</p>
+<p>A reproducible specification of this example:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>With blochsim, design the flip angles of a joint DESPOT protocol: four
 SPGR scans (TE 2 ms, TR 6 ms, up to 40 degrees) and four bSSFP scans (TE
 2.5 ms, TR 5 ms, up to 70 degrees), for white and grey matter at 3 T.
@@ -780,7 +766,7 @@ estimation”, Magnetic Resonance in Medicine 79.1 (2018), pp. 234-245.
 <a class="reference external" href="https://doi.org/10.1002/mrm.26670">https://doi.org/10.1002/mrm.26670</a></p>
 </aside>
 </aside>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 5.450 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 4.665 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-03-sequence-optimization-02-joint-relaxometry-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo2.svg" style="width: 150px;" />

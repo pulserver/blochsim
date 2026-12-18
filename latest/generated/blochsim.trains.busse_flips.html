@@ -497,16 +497,16 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.trains.busse_flips">
 <span class="sig-prename descclassname"><span class="pre">blochsim.trains.</span></span><span class="sig-name descname"><span class="pre">busse_flips</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/trains/_busse.html#busse_flips"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.trains.busse_flips" title="Link to this definition">#</a></dt>
-<dd><p>Variable refocusing flip angles of a long echo train, after Busse.</p>
-<p>The echo signal is prescribed without relaxation: an opening transient
-from the first echo, a rise through the centre echo, and a linear rise to
-the last one, each level the pseudo-steady-state amplitude of a flip
-angle <a class="footnote-reference brackets" href="#id4" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id5" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. <a class="reference internal" href="blochsim.trains.prescribed_flips.html#blochsim.trains.prescribed_flips" title="blochsim.trains.prescribed_flips"><code class="xref py py-func docutils literal notranslate"><span class="pre">prescribed_flips()</span></code></a> inverts it, and the three levels
-are found by shooting so that the angles played are the ones asked for:
-the lowest before the centre is <code class="docutils literal notranslate"><span class="pre">min_flip</span></code>, the centre echo’s is
-<code class="docutils literal notranslate"><span class="pre">centre_flip</span></code>, and the first and the last are <code class="docutils literal notranslate"><span class="pre">max_flip</span></code>.</p>
-<p>Every argument may be an array; they broadcast, and each element is a
-train of its own. The trains are solved together.</p>
+<dd><p>Design a long variable-flip-angle FSE refocusing train using the Busse method.</p>
+<p>Prescribe a relaxation-free echo amplitude envelope: an initial transient,
+an increase toward the central echo, and a linear increase toward the final
+echo. Each prescribed level corresponds to the pseudo-steady-state echo
+amplitude of a specified flip angle <a class="footnote-reference brackets" href="#id4" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id5" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. Compute the refocusing
+angles by EPG inversion (<a class="reference internal" href="blochsim.trains.prescribed_flips.html#blochsim.trains.prescribed_flips" title="blochsim.trains.prescribed_flips"><code class="xref py py-func docutils literal notranslate"><span class="pre">prescribed_flips()</span></code></a>), and iteratively adjust
+the envelope levels until the specified minimum, central, first and last
+pulse angles are reached.</p>
+<p>All array-valued arguments broadcast to a batch of independent trains,
+which are solved together.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -539,9 +539,10 @@ degrees per degree of <code class="docutils literal notranslate"><span class="pr
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>The rise to the centre follows a power of 1.5 and the one after it is
-linear <a class="footnote-reference brackets" href="#id5" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. The flip angles do not depend on the echo spacing; what
-relaxation makes of them is <a class="reference internal" href="blochsim.trains.effective_te.html#blochsim.trains.effective_te" title="blochsim.trains.effective_te"><code class="xref py py-func docutils literal notranslate"><span class="pre">effective_te()</span></code></a>’s and the simulators’.</p>
+<p>The prescribed rise to the centre has a power of 1.5 and the subsequent
+rise is linear <a class="footnote-reference brackets" href="#id5" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. The flip-angle design is independent of echo spacing.
+To evaluate its contrast including relaxation, use <a class="reference internal" href="blochsim.trains.effective_te.html#blochsim.trains.effective_te" title="blochsim.trains.effective_te"><code class="xref py py-func docutils literal notranslate"><span class="pre">effective_te()</span></code></a>
+or simulate the train.</p>
 <div class="admonition-references admonition">
 <p class="admonition-title">References</p>
 <aside class="footnote-list brackets">
@@ -573,7 +574,7 @@ modulation and view ordering in 3D fast spin echo. Magn Reson Med.
 
 <section id="examples-using-blochsim-trains-busse-flips">
 <span id="sphx-glr-backref-blochsim-trains-busse-flips"></span><h2>Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.trains.busse_flips</span></code><a class="headerlink" href="#examples-using-blochsim-trains-busse-flips" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="You design the refocusing flip angles of long fast spin echo trains by prescribing the echo amplitudes and inverting the extended phase graph, the way 3D FSE sequences (CUBE, SPACE, VISTA) are designed. You then design a Busse train, read its contrast-equivalent echo time, and choose the centre echo that gives a requested T2 weighting."><img alt="" src="../_images/sphx_glr_04-prescribed-trains_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="This example designs variable refocusing flip angles for long fast spin-echo trains by prescribing the echo amplitudes and inverting the extended phase graph. Unlike gradient descent in 01-echo-train-design, it solves the scalar refocusing-angle problem one echo at a time. It then illustrates a Busse-type train and selects the central echo for a target contrast-equivalent echo time."><img alt="" src="../_images/sphx_glr_04-prescribed-trains_thumb.png" />
 <p><a class="reference internal" href="autoexamples/03-sequence-optimization/04-prescribed-trains.html"><span class="doc">Refocusing trains by prescription</span></a></p>
   <div class="sphx-glr-thumbnail-title">Refocusing trains by prescription</div>
 </div></div></section>

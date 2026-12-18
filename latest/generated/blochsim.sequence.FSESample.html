@@ -497,9 +497,9 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.sequence.FSESample">
 <span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">FSESample</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_operators.html#FSESample"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.FSESample" title="Link to this definition">#</a></dt>
-<dd><p>Fast spin-echo readout: the sample at a spin echo, marked as the echo centre.</p>
-<p>No gradient action is played; dephasing is carried by the refocusing
-pulses.</p>
+<dd><p>Sample a spin echo at its centre, followed by a delay.</p>
+<p>The readout itself applies no EPG order shift; the refocusing modules
+specify the crusher gradients.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

@@ -65,9 +65,9 @@ Sequence
 
 The test sequence is an inversion-prepared fingerprinting train: 400
 repetitions at TR = 10 ms, with a flip angle that rises from 5 to 55 degrees
-and falls back. The changing flip angle drives every echo pathway, so most of
-the terms below show on it. Where a term needs another readout to be visible,
-only the readout changes.
+and falls back. The changing flip angles reveal several physical effects on the signal.
+For mechanisms that depend on the steady-state family, we change the
+readout preset.
 
 .. GENERATED FROM PYTHON SOURCE LINES 55-65
 
@@ -113,12 +113,16 @@ A simulator declares the tissue properties its sequence is written in:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 70-72
+.. GENERATED FROM PYTHON SOURCE LINES 70-76
 
-It accepts more than it declares. Every property in this lesson can be given
-to any simulator, and giving one is what asks for its physics:
+Event-based simulators recognize additional standard tissue properties
+beyond those they explicitly expose. The list below contains the names the
+framework recognizes, not a promise that every property changes the signal
+of every sequence. Closed-form-only simulators reject undeclared tissue
+properties. Hybrid models may support additional properties only when
+their event-based layout is evaluated.
 
-.. GENERATED FROM PYTHON SOURCE LINES 72-74
+.. GENERATED FROM PYTHON SOURCE LINES 76-78
 
 .. code-block:: Python
 
@@ -137,17 +141,17 @@ to any simulator, and giving one is what asks for its physics:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 75-82
+.. GENERATED FROM PYTHON SOURCE LINES 79-86
 
 Transmit field
 --------------
 
-``B1`` scales the flip angle a voxel turns. The nominal angle changes every
-repetition, so a transmit error reshapes the signal trajectory instead of
-scaling it. That is why B1 can be estimated together with T1 and T2, and why
-ignoring it biases both.
+``B1`` is the ratio of actual to nominal transmit amplitude. In this
+variable-flip-angle train, a transmit error changes the signal evolution,
+not merely its scale. A sufficiently informative acquisition may estimate B1
+alongside T1 and T2; ignoring transmit variation can bias their estimates.
 
-.. GENERATED FROM PYTHON SOURCE LINES 82-94
+.. GENERATED FROM PYTHON SOURCE LINES 86-98
 
 .. code-block:: Python
 
@@ -167,7 +171,7 @@ ignoring it biases both.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 95-106
+.. GENERATED FROM PYTHON SOURCE LINES 99-111
 
 Transmit array and RF shim
 --------------------------
@@ -178,10 +182,11 @@ and a :class:`~blochsim.sequence.ShimDefinition` gives the amplitude and phase e
 channel is driven at.
 
 Take four channels whose sensitivities are a quarter turn apart in phase.
-Driven alike they cancel. Delaying each channel by one more phase step than
-the one before it undoes the offsets, and the field returns:
+Equal complex drive weights cancel these four fields. Applying an opposite
+phase offset to each channel makes the fields add coherently. The tissue
+property ``B1phase`` and shim phases are in radians.
 
-.. GENERATED FROM PYTHON SOURCE LINES 106-172
+.. GENERATED FROM PYTHON SOURCE LINES 111-177
 
 .. code-block:: Python
 
@@ -243,7 +248,7 @@ the one before it undoes the offsets, and the field returns:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 173-188
+.. GENERATED FROM PYTHON SOURCE LINES 178-193
 
 A shim belongs to the pulse, not to the sequence: each RF event names the shim
 it is driven on, so an excitation and a refocusing pulse can use different
@@ -261,7 +266,7 @@ blochsim takes the complex RF envelope as it comes off a Pulseq block or an
 MRD sequence description. The one used here is an SLR 90-degree pulse, 2 ms
 long, for a 5 mm slice, saved beside this file:
 
-.. GENERATED FROM PYTHON SOURCE LINES 188-195
+.. GENERATED FROM PYTHON SOURCE LINES 193-200
 
 .. code-block:: Python
 
@@ -279,13 +284,14 @@ long, for a 5 mm slice, saved beside this file:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 196-199
+.. GENERATED FROM PYTHON SOURCE LINES 201-205
 
-Give it to a simulator as ``pulse``. ``across_slice`` is the number of
-positions through the slice the pulse is integrated at. Without it the pulse
-is evaluated at the slice centre only, which reproduces the hard-pulse answer:
+Provide the sampled pulse with ``pulse``; it supplies the RF definition for
+the otherwise ideal RF events in this train. ``across_slice`` sets the
+number of positions through the slice used for signal integration. Without
+it, the simulator evaluates only the centre of the slice.
 
-.. GENERATED FROM PYTHON SOURCE LINES 199-243
+.. GENERATED FROM PYTHON SOURCE LINES 205-249
 
 .. code-block:: Python
 
@@ -320,13 +326,14 @@ is evaluated at the slice centre only, which reproduces the hard-pulse answer:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 244-262
+.. GENERATED FROM PYTHON SOURCE LINES 250-269
 
-The flip is flat across the passband and falls away outside it. At the centre
-the shaped pulse gives the hard-pulse signal, which confirms the envelope is
-scaled correctly. Averaged across the slice the signal is much smaller. For a
-refocused train that is more than a scaling: the slice edges see a smaller
-refocusing angle, so they carry a different mix of echo pathways.
+The RF pulse produces a nearly uniform flip across its passband and a
+smaller flip outside. For this waveform, the centre-of-slice signal is
+close to the ideal-pulse result, whereas the slice-integrated signal is
+substantially smaller. In a refocused train, spatially varying refocusing
+angles also alter the relative contributions of the echo pathways. The
+slice profile therefore changes both amplitude and temporal evolution.
 
 Exchange and magnetization transfer
 -----------------------------------
@@ -341,7 +348,7 @@ values below are the white matter model of Malik et al. (Magn. Reson. Med.
 2018), on a spoiled gradient echo train driven to steady state. Changing the
 preset of a simulator (lesson 2) is a one-line subclass:
 
-.. GENERATED FROM PYTHON SOURCE LINES 262-286
+.. GENERATED FROM PYTHON SOURCE LINES 269-293
 
 .. code-block:: Python
 
@@ -376,12 +383,12 @@ preset of a simulator (lesson 2) is a one-line subclass:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 287-289
+.. GENERATED FROM PYTHON SOURCE LINES 294-296
 
 A pool fraction is a tissue property, so sweeping it is one call over many
 voxels. At a fraction of zero both must return the one-pool signal:
 
-.. GENERATED FROM PYTHON SOURCE LINES 289-327
+.. GENERATED FROM PYTHON SOURCE LINES 296-334
 
 .. code-block:: Python
 
@@ -411,16 +418,18 @@ voxels. At a fraction of zero both must return the one-pool signal:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 328-334
+.. GENERATED FROM PYTHON SOURCE LINES 335-343
 
-The two move the signal in opposite directions. A second free pool raises it,
-because that pool is recorded too. A bound pool lowers it, because the
-magnetization parked there is never read.
+With these chosen parameters, the secondary free pool increases the
+measured signal and the semisolid pool decreases it. Both changes depend
+on the pool fractions, relaxation rates, exchange rates and RF irradiation.
+The free pools contribute directly to the signal; the semisolid pool affects
+observable magnetization through exchange and saturation.
 
 The properties are independent, so one voxel can carry both, eight names in
 one call:
 
-.. GENERATED FROM PYTHON SOURCE LINES 334-342
+.. GENERATED FROM PYTHON SOURCE LINES 343-351
 
 .. code-block:: Python
 
@@ -442,18 +451,19 @@ one call:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 343-351
+.. GENERATED FROM PYTHON SOURCE LINES 352-361
 
 Off resonance
 -------------
 
-``B0`` is the off-resonance frequency in Hz. It rotates the transverse states
-between events, and whether that reaches the signal depends on the sequence.
-A train that dephases by a whole configuration order every repetition
-separates the orders and is insensitive to it. A balanced train shows bands.
-Only the preset changes below:
+``B0`` is the off-resonance frequency in Hz; it causes coherent phase
+accumulation between events. For this ideal unbalanced train the sampled
+magnitude is nearly insensitive to off-resonance, whereas the balanced
+train develops a periodic frequency response. This difference is specific
+to the readout and timing assumptions, not a general absence of B0 effects
+in unbalanced acquisitions.
 
-.. GENERATED FROM PYTHON SOURCE LINES 351-372
+.. GENERATED FROM PYTHON SOURCE LINES 361-382
 
 .. code-block:: Python
 
@@ -482,7 +492,7 @@ Only the preset changes below:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 373-382
+.. GENERATED FROM PYTHON SOURCE LINES 383-393
 
 The signal repeats every 1 / TR = 100 Hz, with the dotted lines at the band
 centres.
@@ -490,11 +500,12 @@ centres.
 Inversion efficiency
 --------------------
 
-``inv_efficiency`` is the fraction of the magnetization the inversion pulse
-turns over. It changes the start of the train, where the inversion sets the
-contrast, and the difference fades as the train goes on:
+For ideal inversion, ``inv_efficiency`` scales the reversed longitudinal
+magnetization (unity is perfect inversion). The effect on contrast is
+strongest near the beginning of this inversion-prepared train and diminishes
+as the preceding inversion becomes less influential.
 
-.. GENERATED FROM PYTHON SOURCE LINES 382-402
+.. GENERATED FROM PYTHON SOURCE LINES 393-413
 
 .. code-block:: Python
 
@@ -521,19 +532,20 @@ contrast, and the difference fades as the train goes on:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 403-412
+.. GENERATED FROM PYTHON SOURCE LINES 414-424
 
 Diffusion and flow
 ------------------
 
-Diffusion and flow are read off the phase that a gradient winds onto each
-configuration order, so the sequence has to say how much winding an order
-stands for. Two simulator arguments do that: ``crusher_dephasing_rad``, the
-phase one crusher puts across a voxel, and ``voxel_size_m``, the distance it
-puts it across. Without them an order has no physical extent and neither term
-does anything. The tissue properties are ``D`` in µm²/ms and ``v`` in m/s:
+The EPG diffusion and coherent flow terms require the physical gradient
+moment represented by a unit order shift. Set ``crusher_dephasing_rad`` to
+the phase difference across a voxel and ``voxel_size_m`` to the corresponding
+voxel length. The ratio determines spatial wavenumber. Without this gradient
+scale, the diffusion and gradient-induced flow phase terms are inactive;
+flow washout can still occur if a voxel length is specified. Specify ``D``
+in µm²/ms and velocity ``v`` in m/s.
 
-.. GENERATED FROM PYTHON SOURCE LINES 412-425
+.. GENERATED FROM PYTHON SOURCE LINES 424-437
 
 .. code-block:: Python
 
@@ -557,13 +569,13 @@ does anything. The tissue properties are ``D`` in µm²/ms and ``v`` in m/s:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 426-429
+.. GENERATED FROM PYTHON SOURCE LINES 438-441
 
 The train is only mildly diffusion-weighted, so the figure shows diffusion as
 the change from a voxel that does not diffuse, relative to its peak signal.
 Flow is large enough to read directly.
 
-.. GENERATED FROM PYTHON SOURCE LINES 429-460
+.. GENERATED FROM PYTHON SOURCE LINES 441-472
 
 
 
@@ -584,7 +596,7 @@ Flow is large enough to read directly.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 461-472
+.. GENERATED FROM PYTHON SOURCE LINES 473-485
 
 Diffusion damps the higher orders, so it costs signal where the train is built
 from them. Flow carries winding out of the voxel and brings unsaturated
@@ -593,12 +605,13 @@ magnetization in, so it reshapes the train.
 Unused properties
 -----------------
 
-None. A property held at the value where it has no effect (unit transmit, no
-off resonance, an empty pool) is treated as absent, and its term is left out
-of the kernel that runs. Naming six of them at their neutral values gives the
-baseline back:
+Neutral values recover the baseline physics: unit transmit scaling, zero
+off-resonance and empty additional pools. In the example below, setting
+these parameters explicitly produces the same result as leaving them out.
+The dispatcher can avoid unnecessary computation for inactive physics when
+the path permits it.
 
-.. GENERATED FROM PYTHON SOURCE LINES 472-485
+.. GENERATED FROM PYTHON SOURCE LINES 485-498
 
 .. code-block:: Python
 
@@ -628,16 +641,15 @@ baseline back:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 486-504
+.. GENERATED FROM PYTHON SOURCE LINES 499-516
 
-Every term in this lesson is one the kernels already carry. A term they do
-not, such as a third free pool or a gradient moment that varies along the
-train, is a change to blochsim itself and not a name in a call.
+The kernels already support up to four additional exchanging free pools and
+one semisolid pool. Physics beyond the implemented model, such as arbitrary
+per-event gradient moments instead of integer EPG shifts, requires changes
+to the event representation and kernels rather than an extra tissue keyword.
 
 Specification
 -------------
-
-What this lesson did, stated the way you would ask an agent for it:
 
 .. code-block:: text
 
@@ -652,7 +664,7 @@ What this lesson did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.931 seconds)
+   **Total running time of the script:** (0 minutes 1.792 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_05-advanced-physics.py:

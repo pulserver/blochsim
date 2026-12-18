@@ -551,8 +551,9 @@ equilibrium, shot by shot, with ideal spoiling:</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>steady state 0.0691, last shot 0.0691
 </pre></div>
 </div>
-<p>The first shots are brighter: the train starts from <span class="math notranslate nohighlight">\(M_0\)</span> and settles
-over a few T1.</p>
+<p>Starting from equilibrium, the initial shots are brighter than the steady
+state in this example. The settling rate depends on T1, TR and the flip
+angle.</p>
 </section>
 <section id="balanced-steady-state">
 <h2>Balanced steady state<a class="headerlink" href="#balanced-steady-state" title="Link to this heading">#</a></h2>
@@ -577,9 +578,11 @@ function of the off-resonance, with dark bands every <span class="math notransla
 </section>
 <section id="frequency-modulation">
 <h2>Frequency modulation<a class="headerlink" href="#frequency-modulation" title="Link to this heading">#</a></h2>
-<p>fmSSFP sweeps the RF phase through one period of the profile over the
-train, so every voxel passes once through all of it. The mean over a sweep
-no longer depends on the off-resonance:</p>
+<p>Frequency-modulated SSFP varies the RF phase increment over the train, moving
+the frequency response across an off-resonance period. If the modulation is
+sufficiently slow and the transient response small, averaging the magnitude
+over a full sweep can reduce banding. A finite sweep need not be perfectly
+independent of off-resonance.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">simulators</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.simulators.fmSSFPSimulator.html#blochsim.simulators.fmSSFPSimulator" title="blochsim.simulators.fmSSFPSimulator"><span class="n">fmSSFPSimulator</span></a><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">swept</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.simulators.fmSSFPSimulator.html#blochsim.simulators.fmSSFPSimulator" title="blochsim.simulators.fmSSFPSimulator"><span class="n">fmSSFPSimulator</span></a><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">nshots</span><span class="o">=</span><span class="mi">400</span><span class="p">)</span><span class="w">
@@ -588,9 +591,10 @@ no longer depends on the off-resonance:</p>
 <img src="../../../_images/sphx_glr_02-steady-states-and-echo-trains_001.png" srcset="../../../_images/sphx_glr_02-steady-states-and-echo-trains_001.png" alt="02 steady states and echo trains" class = "sphx-glr-single-img"/></section>
 <section id="hybrid-state">
 <h2>Hybrid state<a class="headerlink" href="#hybrid-state" title="Link to this heading">#</a></h2>
-<p>Hybrid-state free precession varies the flip angle smoothly along a balanced
-train, so the magnetization moves between steady states instead of sitting
-in one, and the train encodes T1 and T2 together.
+<p>Hybrid-state free precession varies the flip angle gradually along a balanced
+train so that the magnetization direction approximately follows the
+instantaneous steady-state direction while its magnitude evolves
+transiently. This hybrid response encodes both T1 and T2.
 <a class="reference internal" href="../../blochsim.simulators.HSFPSimulator.html#blochsim.simulators.HSFPSimulator" title="blochsim.simulators.HSFPSimulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">HSFPSimulator</span></code></a> is its closed form for a train
 that repeats:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">simulators</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.simulators.HSFPSimulator.html#blochsim.simulators.HSFPSimulator" title="blochsim.simulators.HSFPSimulator"><span class="n">HSFPSimulator</span></a><span class="w">
@@ -603,11 +607,13 @@ that repeats:</p>
 <img src="../../../_images/sphx_glr_02-steady-states-and-echo-trains_002.png" srcset="../../../_images/sphx_glr_02-steady-states-and-echo-trains_002.png" alt="02 steady states and echo trains" class = "sphx-glr-single-img"/></section>
 <section id="hyperecho">
 <h2>Hyperecho<a class="headerlink" href="#hyperecho" title="Link to this heading">#</a></h2>
-<p>Refocusing pulses below 180 degrees split the magnetization over many
-pathways (lesson 1). A hyperecho train mirrors its pulses about a central
-180-degree pulse, with negated angles and phases, so every pathway is
-brought back at the last echo. Without relaxation that echo is the full
-magnetization, where a plain train at 60 degrees has lost half of it:</p>
+<p>Refocusing below 180 degrees transfers magnetization among several
+coherence pathways (lesson 1). A hyperecho train arranges mirrored RF
+rotations around a central 180-degree pulse to refocus these pathways
+coherently at its final echo. Without relaxation, the hyperecho in this
+example restores the full excitation amplitude; the plain 60-degree train
+retains a much smaller observable echo, with magnetization remaining in
+other orders.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">simulators</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.simulators.FSESimulator.html#blochsim.simulators.FSESimulator" title="blochsim.simulators.FSESimulator"><span class="n">FSESimulator</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.simulators.HyperechoSimulator.html#blochsim.simulators.HyperechoSimulator" title="blochsim.simulators.HyperechoSimulator"><span class="n">HyperechoSimulator</span></a><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.simulators.HyperechoSimulator.html#blochsim.simulators.HyperechoSimulator" title="blochsim.simulators.HyperechoSimulator"><span class="n">hyper</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.simulators.HyperechoSimulator.html#blochsim.simulators.HyperechoSimulator" title="blochsim.simulators.HyperechoSimulator"><span class="n">HyperechoSimulator</span></a><span class="p">(</span><span class="n">flip</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.full.html#torch.full" title="torch.full"><span class="n">torch</span><span class="o">.</span><span class="n">full</span></a><span class="p">(</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="p">)</span><span class="p">,</span> <span class="mf">60.0</span><span class="p">)</span><span class="p">,</span> <span class="n">ESP</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">repetitions</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="w">
@@ -623,10 +629,11 @@ magnetization, where a plain train at 60 degrees has lost half of it:</p>
 </section>
 <section id="stimulated-echo">
 <h2>Stimulated echo<a class="headerlink" href="#stimulated-echo" title="Link to this heading">#</a></h2>
-<p>Three pulses at 0, TE/2 and TE/2 + TM give a spin echo at TE and a
-stimulated echo at TE + TM. With 90-degree pulses each holds half the
-magnetization; the stimulated echo was stored along z for TM, so it decays
-with T1 then rather than T2:</p>
+<p>With the timings and gradient shifts in the following example, three
+90-degree pulses at 0, TE/2 and TE/2 + TM yield a spin echo at TE and a
+stimulated echo at TE + TM. Both have half the initial transverse amplitude
+before relaxation. The stimulated-echo pathway stores magnetization along
+the longitudinal axis during TM, where it is attenuated by T1 rather than T2.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="w">
 </span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">simulators</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.simulators.StimulatedEchoSimulator.html#blochsim.simulators.StimulatedEchoSimulator" title="blochsim.simulators.StimulatedEchoSimulator"><span class="n">StimulatedEchoSimulator</span></a><span class="w">
@@ -644,7 +651,6 @@ with T1 then rather than T2:</p>
 </section>
 <section id="specification">
 <h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>What this example did, stated the way you would ask an agent for it:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>With blochsim's shipped simulators, compare the SPGR steady state with the
 last shot of a FLASH train; the bSSFP off-resonance profile with the last
 shot of a TrueFISP train; the fmSSFP sweep mean with the bSSFP bands.
@@ -653,7 +659,7 @@ Show a hybrid-state train for two T2 values, a hyperecho against a plain
 three 90-degree pulses against their closed forms.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.279 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.244 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-06-sequences-02-steady-states-and-echo-trains-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo5.svg" style="width: 150px;" />

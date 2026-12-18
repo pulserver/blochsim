@@ -3,17 +3,13 @@
 Subspace reconstruction
 =========================
 
-In this Application you reconstruct one undersampled radial multi-echo spin
-echo three ways: by gridding, by conjugate gradients on each echo separately,
-and in a linear subspace. You compare what each costs and how far its T2 map is
-from the truth.
-
-Quantitative maps are usually obtained in two steps: reconstruct one image per
-contrast, then fit the maps voxel by voxel. The first step recovers eight images
-from undersampled data although each voxel has two unknowns. The multi-echo
-signals span far fewer directions than there are echoes, so you can
-reconstruct the coefficients along those directions instead. This reduces the
-number of unknowns and couples the echoes.
+This example compares gridding, per-echo iterative reconstruction and linear
+subspace reconstruction of synthetic undersampled radial multi-echo data.
+A conventional reconstruction estimates an image for every echo before fitting
+T2. By representing the signal evolution in a low-rank basis, subspace
+reconstruction instead estimates fewer coefficient images from all echoes
+jointly. This reduces the dimension of the inverse problem without imposing
+a nonlinear tissue model in the reconstruction.
 
 **Learning objectives**
 
@@ -35,10 +31,9 @@ Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation`.
 # Setup
 # -----
 #
-# blochsim simulates the signal. The radial trajectory and the non-uniform
-# Fourier transform come from mri-nufft, and the linear solver and the
-# :class:`~deepinv.physics.LinearPhysics` base class come from deepinv. Anything
-# that provides ``A`` and ``A_adjoint`` works with the solver.
+# BlochSim generates the reference contrast images and estimates the temporal
+# basis. MRI-NUFFT provides radial trajectories and nonuniform Fourier encoding;
+# DeepInverse provides the linear least-squares solver.
 import time
 
 import mrinufft
@@ -121,10 +116,12 @@ backend = "cufinufft" if on_gpu else "finufft"
 # Phantom
 # -------
 #
-# The phantom is BrainWeb subject 0, slice 90, resampled to 96 x 96. BrainWeb
-# gives fuzzy tissue memberships, not labels. Weighting the tabulated T2 and
-# proton density of each tissue by its membership gives maps in which mixed
-# voxels lie between the pure tissues, known everywhere.
+# BrainWeb subject 0, slice 90 provides tissue membership fractions. We assign
+# each voxel a single effective relaxation time by averaging the tabulated tissue
+# values with these fractions, and compute its proton density in the same way
+# (with the occupancy included). This produces a continuous synthetic parameter
+# map, not a physical simulation of a mixture of signals from distinct tissues.
+# The resulting maps are the reference for this experiment.
 
 # sphinx_gallery_start_ignore
 BRAIN_TISSUES = (1, 2, 3, 8)  # CSF, grey matter, white matter, glial matter
@@ -174,14 +171,12 @@ images = (
 )
 
 # %%
-# Each echo is sampled by 16 radial spokes, rotated by the golden angle from the
-# echo before, so the echoes together cover k-space more evenly than any one
-# does. 16 spokes across a 96-sample matrix is about ninefold undersampling,
-# which is where the reconstructions differ.
-#
-# The encoding operator maps the images of all echoes to k-space, with one
-# trajectory per echo. It wraps mri-nufft, as a real pipeline would wrap its own
-# trajectory, density compensation and coils:
+# Sample each echo with 16 radial spokes of 192 points, with successive spoke
+# angles following a golden-angle schedule across echoes. The angular density is
+# roughly ninefold below the conventional radial Nyquist estimate of about
+# :math:`\pi N/2` spokes for a matrix width :math:`N=96`. Oversampling along a
+# spoke does not remove angular undersampling. Each echo has its own single-coil
+# Fourier encoding.
 trajectory = (
     initialize_2D_radial(SPOKES * ECHOES, SAMPLES, tilt="golden")
     .astype(np.float32)
@@ -213,8 +208,9 @@ encoding = RadialEncoding()
 kspace = encoding.A(images.movedim(-1, 0)[None])
 
 # %%
-# Scale the k-space so that the gridded image peaks at one. The damping weights
-# below are then numbers about the model, not about the receiver gain:
+# Normalize the data using the maximum magnitude of the density-compensated
+# adjoint image, so regularization parameters are interpreted on this signal
+# scale.
 gridded = encoding.A_adjoint(kspace)[0].movedim(0, -1)
 scale = float(gridded.abs().max())
 kspace, gridded = kspace / scale, gridded / scale
@@ -247,16 +243,12 @@ plt.show()
 # sphinx_gallery_end_ignore
 
 # %%
-# The maps are what every reconstruction below recovers, and the spokes are all
-# that is measured of them.
-#
 # Temporal basis
 # --------------
 #
-# A :class:`~blochsim.estimators.DictionaryMatcher` serves every reconstruction below as
-# the estimator that turns images into T2. Giving ``fit`` a rank fits a temporal
-# basis to the simulated signals of a grid of T2 values. Three directions hold
-# essentially all of an eight-echo exponential decay:
+# Fit a rank-3 temporal basis to simulated exponential decays with
+# :class:`~blochsim.estimators.DictionaryMatcher`. Use the same T2 estimator for
+# each reconstruction so the comparison concerns the reconstruction stage.
 grid = torch.linspace(20.0, 400.0, 500)
 mapping = DictionaryMatcher(simulator).fit(T2=grid, M0=1.0, rank=RANK, seed=0)
 print(
@@ -285,19 +277,18 @@ def report(name, seconds, found):
 # sphinx_gallery_end_ignore
 
 # %%
-# :attr:`~blochsim.Subspace.retained_energy` is the fraction of the signal the basis
-# keeps, so you choose the rank from it before projecting anything.
+# The retained energy reports how accurately this basis represents the
+# training signals; it does not establish the rank needed for parameter
+# estimation or reconstruction under a different acquisition.
 #
 # Reconstruction contrast by contrast
 # -----------------------------------
 #
-# The conventional route has two forms. Gridding is the adjoint with density
-# compensation: one pass, smooth, biased. The iterative form solves a
-# least-squares problem for each echo, as CG-SENSE does. Both are followed by
-# the same estimator, so the comparison is between reconstructions.
-#
-# deepinv's ``gamma`` is the inverse regularization weight, so a smaller value
-# regularizes harder. Each route was given the best of a short sweep, not shown.
+# Gridding applies the density-compensated adjoint; the iterative approach
+# solves regularized normal equations for each echo. With density weights in
+# the adjoint, these correspond to a weighted data residual. A smaller DeepInverse
+# ``gamma`` gives stronger quadratic regularization in this formulation.
+# Use the same parameter estimator after either reconstruction.
 
 # sphinx_gallery_start_ignore
 started = clock()
@@ -323,24 +314,20 @@ report("iterative per echo", clock() - started, separate)
 # sphinx_gallery_end_ignore
 
 # %%
-# Iterating does not reduce the error. 16 spokes of 192 samples are 3072 measurements per
-# echo against 9216 unknowns, so each echo alone is underdetermined, and the
-# density-weighted adjoint is already the solution the iterations converge to.
-# The gain has to come from a constraint across the echoes.
+# Each echo is angularly undersampled: 3,072 samples for 9,216 image unknowns.
+# A density-compensated adjoint is not in general the solution of the normal
+# equations. Iteration and regularization can improve a reconstruction, but
+# cannot recover all missing information independently of other constraints.
 #
 # Reconstruction in the subspace
 # ------------------------------
 #
-# Expressing the signal in the temporal basis reduces the unknowns from 8 echo
-# images to 3 coefficient images and couples the echoes. The problem has 24576
-# measurements for 27648 unknowns. It remains linear, so it has a single minimum
-# and needs no starting guess.
-#
-# ``mapping.subspace.basis_transposed`` gives the basis in the layout mri-nufft's subspace
-# operator reads. One operator over the trajectories of all echoes replaces the
-# per-echo operators, and the solver is the one the gridded route used.
-# ``from_coefficients`` turns the coefficients into maps without projecting a
-# second time.
+# The temporal basis reduces the number of unknowns to three coefficient
+# images while the eight echoes supply complementary samples. The system
+# remains underdetermined by the simple counts (24,576 samples and 27,648
+# unknowns); the regularization stabilizes the linear solve. Use the transposed
+# basis in MRI-NUFFT's convention, then map reconstructed coefficients directly
+# with ``from_coefficients``.
 flat = build(
     trajectory.reshape(-1, 2), (SIZE, SIZE), n_coils=1, squeeze_dims=False, density=True
 )
@@ -368,12 +355,10 @@ report("iterative subspace", clock() - started, linear)
 # Maps
 # ----
 #
-# The T2 maps use a perceptually uniform colormap reserved for T2, so that a T2
-# map is never read as a T1 map [1]_. The subspace is the only route that
-# constrains the echoes against one another. On the CPU run of this page its mean
-# error is about 55% of either per-echo route's (13% against 21%), at a longer
-# reconstruction time than the iterative per-echo route; the timings printed above
-# depend on the hardware.
+# Compare T2 estimates and errors at the same display scale. Joint encoding
+# through the temporal basis reduces aliasing in this synthetic experiment.
+# The printed errors and runtimes reflect the chosen rank, regularization,
+# trajectory and hardware; they are not general performance guarantees [1]_.
 
 # sphinx_gallery_start_ignore
 shown = (
