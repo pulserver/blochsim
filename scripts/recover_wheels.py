@@ -126,7 +126,36 @@ def ensure_unpublished(package, version):
         require(error.code == 404, f"PyPI check failed: HTTP {error.code}")
 
 
-def recover(repo, tag, run_id, output):
+def verify_published_base(output, version):
+    """Only resume when PyPI has precisely the original base distributions."""
+    expected = {}
+    for name, (_, package, _) in REQUIRED.items():
+        if package != "blochsim":
+            continue
+        for file in (output / name).iterdir():
+            with file.open("rb") as stream:
+                expected[file.name] = hashlib.file_digest(stream, "sha256").hexdigest()
+    with urllib.request.urlopen(
+        f"https://pypi.org/pypi/blochsim/{version}/json", timeout=30
+    ) as response:
+        release = json.load(response)
+    require(
+        canonical(release["info"]["name"]) == "blochsim"
+        and release["info"]["version"] == version,
+        "Wrong published base distribution",
+    )
+    files = release["urls"]
+    actual = {file["filename"]: file["digests"]["sha256"] for file in files}
+    require(
+        len(actual) == len(files)
+        and actual == expected
+        and not any(file["yanked"] for file in files),
+        "Published base file set or digest does not match the original build",
+    )
+    print(f"Verified already-published base: {len(actual)} exact file digests")
+
+
+def recover(repo, tag, run_id, output, resume_base=False):
     require(re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag), "Invalid release tag")
     require(re.fullmatch(r"[0-9]+", run_id), "Invalid source run ID")
     version = tag[1:]
@@ -164,7 +193,8 @@ def recover(repo, tag, run_id, output):
     artifacts = api(f"{root}/runs/{run_id}/artifacts?per_page=100")
     require(artifacts["total_count"] <= 100, "Unexpected number of artifacts")
     for package in sorted({p for _, p, _ in REQUIRED.values()}):
-        ensure_unpublished(package, version)
+        if package != "blochsim" or not resume_base:
+            ensure_unpublished(package, version)
     output.mkdir()
     for name, (_, package, platform) in REQUIRED.items():
         matches = [a for a in artifacts["artifacts"] if a["name"] == name]
@@ -206,12 +236,20 @@ def recover(repo, tag, run_id, output):
         archive.unlink()
         check_files(directory, package, platform, version)
         print(f"Verified {name}: artifact {artifact['id']} {digest}", flush=True)
+    if resume_base:
+        verify_published_base(output, version)
     print(f"Verified release {tag} at {sha} from run {run_id}")
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
         out.write(f"sha={sha}\n")
+        out.write(f"base_already_published={str(resume_base).lower()}\n")
 
 
 if __name__ == "__main__":
+    require(os.environ["GITHUB_REF"] == "refs/heads/main", "Recovery must run on main")
     recover(
-        os.environ["GITHUB_REPOSITORY"], sys.argv[1], sys.argv[2], Path("recovered")
+        os.environ["GITHUB_REPOSITORY"],
+        sys.argv[1],
+        sys.argv[2],
+        Path("recovered"),
+        os.environ.get("RECOVER_RESUME_BASE") == "true",
     )
