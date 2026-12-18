@@ -4,11 +4,11 @@ Only same-repository, same-workflow, immutable-tag artifacts from successful
 build jobs are accepted. Downloaded archives must match their GitHub digest.
 This command never publishes or rebuilds anything.
 """
+
 import email
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
 import sys
@@ -16,7 +16,7 @@ import tarfile
 import urllib.error
 import urllib.request
 import zipfile
-
+from pathlib import Path
 
 REQUIRED = {
     "dist-sdist": ("Source distribution", "blochsim", "sdist"),
@@ -66,8 +66,13 @@ def check_files(directory, package, platform, version):
             f"Unexpected source distribution: {files}",
         )
         with tarfile.open(files[0], "r:gz") as archive:
-            members = [m for m in archive.getmembers() if m.name.count("/") == 1
-                       and m.name.endswith("/PKG-INFO") and m.isfile()]
+            members = [
+                m
+                for m in archive.getmembers()
+                if m.name.count("/") == 1
+                and m.name.endswith("/PKG-INFO")
+                and m.isfile()
+            ]
             require(len(members) == 1, "Missing or ambiguous source PKG-INFO")
             metadata(archive.extractfile(members[0]).read(), package, version)
         return
@@ -76,35 +81,47 @@ def check_files(directory, package, platform, version):
         require(file.suffix == ".whl", f"Unexpected file {file}")
         stem = file.stem.split("-")
         require(len(stem) in (5, 6), f"Invalid wheel name {file.name}")
-        require(canonical(stem[0]) == package and stem[1] == version,
-                f"Incorrect wheel name/version: {file.name}")
+        require(
+            canonical(stem[0]) == package and stem[1] == version,
+            f"Incorrect wheel name/version: {file.name}",
+        )
         plat = stem[-1]
         if platform in ("x86_64", "aarch64"):
             kind = "manylinux" if plat.startswith("manylinux") else "musllinux"
-            require(plat.startswith(kind) and plat.endswith(platform),
-                    f"Unexpected platform: {file.name}")
+            require(
+                plat.startswith(kind) and plat.endswith(platform),
+                f"Unexpected platform: {file.name}",
+            )
             tags.add(kind)
         elif platform == "win_amd64":
             require(plat == "win_amd64", f"Unexpected Windows wheel {file}")
         else:
-            require(plat.startswith("manylinux") and plat.endswith("x86_64"),
-                    f"Unexpected CUDA wheel {file}")
+            require(
+                plat.startswith("manylinux") and plat.endswith("x86_64"),
+                f"Unexpected CUDA wheel {file}",
+            )
         with zipfile.ZipFile(file) as wheel:
-            members = [n for n in wheel.namelist()
-                       if n.endswith(".dist-info/METADATA")]
+            members = [n for n in wheel.namelist() if n.endswith(".dist-info/METADATA")]
             require(len(members) == 1, f"Missing or ambiguous wheel metadata: {file}")
             metadata(wheel.read(members[0]), package, version)
-    require(len(files) == (2 if platform in ("x86_64", "aarch64") else 1),
-            f"Unexpected wheel count for {directory}: {files}")
+    require(
+        len(files) == (2 if platform in ("x86_64", "aarch64") else 1),
+        f"Unexpected wheel count for {directory}: {files}",
+    )
     if platform in ("x86_64", "aarch64"):
-        require(tags == {"manylinux", "musllinux"}, f"Linux variants missing for {directory}")
+        require(
+            tags == {"manylinux", "musllinux"},
+            f"Linux variants missing for {directory}",
+        )
 
 
 def ensure_unpublished(package, version):
     url = f"https://pypi.org/pypi/{package}/{version}/json"
     try:
         with urllib.request.urlopen(url, timeout=30):
-            raise RuntimeError(f"{package} {version} already exists on PyPI; use a separate reviewed recovery")
+            raise RuntimeError(
+                f"{package} {version} already exists on PyPI; use a separate reviewed recovery"
+            )
     except urllib.error.HTTPError as error:
         require(error.code == 404, f"PyPI check failed: HTTP {error.code}")
 
@@ -114,23 +131,36 @@ def recover(repo, tag, run_id, output):
     require(re.fullmatch(r"[0-9]+", run_id), "Invalid source run ID")
     version = tag[1:]
     sha = git("rev-parse", f"refs/tags/{tag}^{{commit}}")
-    subprocess.run(["git", "merge-base", "--is-ancestor", sha, "origin/main"], check=True)
+    subprocess.run(
+        ["git", "merge-base", "--is-ancestor", sha, "origin/main"], check=True
+    )
     root = f"repos/{repo}/actions"
     workflow = api(f"{root}/workflows/wheels.yml")
     run = api(f"{root}/runs/{run_id}")
     require(run["workflow_id"] == workflow["id"], "Wrong source workflow")
-    require(run["head_sha"] == sha and run["head_branch"] == tag, "Source run is not the exact release tag")
-    require(run["repository"]["full_name"] == repo and
-            run["head_repository"]["full_name"] == repo, "Wrong source repository")
-    require(run["event"] in ("push", "workflow_dispatch") and run["status"] == "completed",
-            "Source must be a completed tagged release run")
+    require(
+        run["head_sha"] == sha and run["head_branch"] == tag,
+        "Source run is not the exact release tag",
+    )
+    require(
+        run["repository"]["full_name"] == repo
+        and run["head_repository"]["full_name"] == repo,
+        "Wrong source repository",
+    )
+    require(
+        run["event"] in ("push", "workflow_dispatch") and run["status"] == "completed",
+        "Source must be a completed tagged release run",
+    )
     jobs = api(f"{root}/runs/{run_id}/jobs?filter=all&per_page=100")
     require(jobs["total_count"] <= 100, "Unexpected number of jobs; inspect manually")
     latest = {}
     for job in sorted(jobs["jobs"], key=lambda j: j["id"]):
         latest[job["name"]] = job["conclusion"]
     for job_name, _, _ in REQUIRED.values():
-        require(latest.get(job_name) == "success", f"Required build did not succeed: {job_name}")
+        require(
+            latest.get(job_name) == "success",
+            f"Required build did not succeed: {job_name}",
+        )
     artifacts = api(f"{root}/runs/{run_id}/artifacts?per_page=100")
     require(artifacts["total_count"] <= 100, "Unexpected number of artifacts")
     for package in sorted({p for _, p, _ in REQUIRED.values()}):
@@ -141,15 +171,19 @@ def recover(repo, tag, run_id, output):
         require(len(matches) == 1, f"Missing or duplicate artifact: {name}")
         artifact = matches[0]
         require(not artifact["expired"], f"Expired artifact: {name}")
-        require(artifact["workflow_run"]["id"] == int(run_id) and
-                artifact["workflow_run"]["head_sha"] == sha, f"Wrong artifact lineage: {name}")
+        require(
+            artifact["workflow_run"]["id"] == int(run_id)
+            and artifact["workflow_run"]["head_sha"] == sha,
+            f"Wrong artifact lineage: {name}",
+        )
         digest = artifact.get("digest", "")
         require(re.fullmatch(r"sha256:[0-9a-f]{64}", digest), f"Missing SHA256: {name}")
         archive = output / f"{name}.zip"
         with archive.open("wb") as stream:
             subprocess.run(
                 ["gh", "api", f"{root}/artifacts/{artifact['id']}/zip"],
-                stdout=stream, check=True,
+                stdout=stream,
+                check=True,
             )
         with archive.open("rb") as file:
             actual_digest = "sha256:" + hashlib.file_digest(file, "sha256").hexdigest()
@@ -158,10 +192,14 @@ def recover(repo, tag, run_id, output):
         directory.mkdir()
         with zipfile.ZipFile(archive) as zipped:
             for member in zipped.infolist():
-                require(not member.is_dir() and Path(member.filename).name == member.filename
-                        and "/" not in member.filename and "\\" not in member.filename
-                        and member.filename not in (".", ".."),
-                        f"Unexpected archive path: {member.filename}")
+                require(
+                    not member.is_dir()
+                    and Path(member.filename).name == member.filename
+                    and "/" not in member.filename
+                    and "\\" not in member.filename
+                    and member.filename not in (".", ".."),
+                    f"Unexpected archive path: {member.filename}",
+                )
                 destination = directory / member.filename
                 with destination.open("xb") as file:
                     file.write(zipped.read(member))
@@ -174,4 +212,6 @@ def recover(repo, tag, run_id, output):
 
 
 if __name__ == "__main__":
-    recover(os.environ["GITHUB_REPOSITORY"], sys.argv[1], sys.argv[2], Path("recovered"))
+    recover(
+        os.environ["GITHUB_REPOSITORY"], sys.argv[1], sys.argv[2], Path("recovered")
+    )
