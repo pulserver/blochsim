@@ -1,12 +1,10 @@
 # Applications
 
-Standalone examples beyond the {doc}`course`. Each names the lessons it
-assumes.
+Independent examples applying the methods introduced in the {doc}`course`. Each lists its prerequisites.
 
 ## Shipped sequences
 
-The shipped simulators by what they measure, each checked against a closed
-form or another simulator.
+Built-in signal models grouped by imaging application, with comparisons against analytical results or other models.
 
 | Application | Contents |
 | --- | --- |
@@ -24,7 +22,7 @@ form or another simulator.
 
 ## Parameter mapping
 
-T1, T2 and M0 estimation, compared on one BrainWeb slice.
+T1, T2 and M0 estimation using simulated BrainWeb data.
 
 | Application | Contents |
 | --- | --- |
@@ -44,7 +42,7 @@ T1, T2 and M0 estimation, compared on one BrainWeb slice.
 
 ## Sequence design
 
-Sequence parameters optimized by gradient descent through the simulation.
+Optimization of sequence parameters using differentiable signal models.
 
 | Application | Contents |
 | --- | --- |

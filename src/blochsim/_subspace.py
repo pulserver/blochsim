@@ -12,13 +12,13 @@ import torch
 
 @dataclass(frozen=True)
 class Subspace:
-    """Orthonormal temporal basis of a set of signals, for subspace reconstruction.
+    """Orthonormal temporal basis for subspace reconstruction.
 
-    The basis holds the leading left singular vectors of a dictionary of
-    simulated signals (for example an MR fingerprinting dictionary), so that a
-    series of ``contrasts`` images is described by ``rank`` coefficient images.
-    :meth:`fit` builds one from signals; :meth:`project` and :meth:`expand`
-    move between the contrast and coefficient domains. Instances are immutable.
+    Compute the leading left singular vectors of a simulated signal dictionary
+    with :meth:`fit`. Each signal then has a representation in a smaller set
+    of coefficient images instead of one image per contrast. :meth:`project`
+    maps contrasts to coefficients and :meth:`expand` reconstructs the signal
+    from those coefficients. Instances are immutable.
 
     Parameters
     ----------
@@ -54,7 +54,7 @@ class Subspace:
 
     @property
     def rank(self) -> int:
-        """Number of basis directions kept."""
+        """Number of retained basis vectors."""
         return int(self.basis.shape[-1])
 
     @property
@@ -64,10 +64,10 @@ class Subspace:
 
     @property
     def retained_energy(self) -> float:
-        """Fraction of the fitted signals' energy the basis keeps.
+        """Fraction of total squared signal norm captured by the retained basis.
 
-        One minus this is the relative squared error of projecting the fitted
-        signals onto the basis and back.
+        One minus this fraction is the relative squared projection error of the
+        training signals.
         """
         energy = self.singular_values.to(torch.float64).square()
         total = float(energy.sum())
@@ -75,13 +75,14 @@ class Subspace:
 
     @property
     def basis_transposed(self) -> torch.Tensor:
-        """The basis conjugate-transposed, ``(rank, contrasts)``: mri-nufft's ``MRISubspace`` layout.
+        """Hermitian transpose of the basis, shape ``(rank, contrasts)``.
 
-        ``MRISubspace`` expands ``image_t = sum_k conj(modes[k, t]) c_k`` and
-        projects ``c_k = sum_t modes[k, t] image_t``, which are :meth:`expand`
-        and :meth:`project`. BART's ``pics -B`` and bartorch's ``basis=``
-        contract without the conjugate, ``image_t = sum_k B[k, t] c_k``, so
-        they take ``basis.mT``; for a real basis the two are the same.
+        This is the convention used by MRI-NUFFT's ``MRISubspace``. Its expansion
+        uses ``image_t = sum_k conj(modes[k, t]) c_k``, and its projection uses
+        ``c_k = sum_t modes[k, t] image_t``, consistent with :meth:`expand` and
+        :meth:`project`. BART's ``pics -B`` and bartorch's ``basis=`` contract
+        without conjugation, ``image_t = sum_k B[k, t] c_k``; pass ``basis.mT``
+        to them instead. The two conventions agree for real bases.
         """
         return self.basis.mH.resolve_conj()
 
@@ -126,10 +127,10 @@ class Subspace:
 
     @classmethod
     def fit(cls, signals: torch.Tensor, rank: int) -> Subspace:
-        """Fit the leading ``rank`` singular directions of ``signals``.
+        """Fit the principal temporal subspace using singular value decomposition.
 
-        The basis is the first ``rank`` left singular vectors of the matrix
-        whose columns are the signals; no mean is removed.
+        The basis comprises the first ``rank`` left singular vectors of the matrix
+        whose columns contain the individual signals. The data are not centred.
 
         Parameters
         ----------

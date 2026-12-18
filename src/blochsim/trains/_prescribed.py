@@ -247,17 +247,16 @@ def prescribed_flips(
     first_flip_tangents: npt.ArrayLike | None = None,
     maximum_flip: npt.ArrayLike | None = None,
 ) -> tuple[np.ndarray, ...]:
-    """Refocusing flip angles whose echoes take prescribed amplitudes.
+    """Design a CPMG refocusing train from target echo amplitudes.
 
-    The train is the CPMG arrangement: an ideal 90 degree excitation a quarter
-    turn from the refocusing pulses, each pulse midway between two echoes. The
-    extended phase graph is inverted one echo at a time: the states before a
-    pulse fix the echo after it as a function of its flip angle alone, and the
-    smallest angle in [0, 180] degrees, or in [0, ``maximum_flip``], giving
-    the prescribed amplitude is taken. An amplitude no angle reaches gets the
-    angle that comes nearest,
-    so the returned echoes are the test of a prescription: they equal it
-    exactly where it can be met.
+    Assume an ideal 90-degree excitation in quadrature to the refocusing pulses,
+    each centred between adjacent echo times. Invert the EPG recurrence for
+    each echo in sequence: the state before its refocusing pulse determines
+    the echo amplitude as a function of that pulse's flip angle. The solver
+    selects the smallest angle between zero and the prescribed maximum that
+    reproduces the target amplitude. If the target is unreachable, choose the
+    angle giving the nearest achievable amplitude. The returned achieved echo
+    amplitudes therefore indicate how closely the train meets the prescription.
 
     Parameters
     ----------
@@ -333,7 +332,6 @@ def prescribed_flips(
     >>> flip, achieved = prescribed_flips(np.ones(8))
     >>> bool(np.allclose(flip, 180.0))
     True
-
     """
     target, shape = _rows(signal, "signal")
     count, echoes = target.shape
@@ -404,13 +402,14 @@ def effective_te(
     threads: int = AUTO_THREADS,
     flip_tangents: npt.ArrayLike | None = None,
 ) -> np.ndarray | tuple[np.ndarray, np.ndarray]:
-    """Contrast-equivalent echo time of every echo of a refocusing train.
+    """Compute the contrast-equivalent echo time of a variable-angle refocusing train.
 
-    The echo of a train of reduced flip angles has decayed less than its echo
-    time says, because part of its history was spent stored along z. Its
-    contrast-equivalent echo time is the time a spin echo would need for the
-    same T2 decay: ``-T2 * log(S / S0)``, with ``S`` the echo of a reference
-    tissue and ``S0`` the same echo without relaxation.
+    Reduced refocusing angles create stimulated-echo pathways that store some
+    magnetization longitudinally and thus alter the transverse decay compared
+    with an ideal 180-degree train. For each echo, define the equivalent
+    monoexponential T2 decay time as ``-T2 * log(S / S0)``, where S is the echo
+    amplitude with reference-tissue relaxation and S0 the amplitude of the same
+    echo without relaxation.
 
     Parameters
     ----------
@@ -461,7 +460,6 @@ def effective_te(
     >>> from blochsim.trains import effective_te
     >>> bool(np.allclose(effective_te([180.0] * 3, 4.0), [4.0, 8.0, 12.0]))
     True
-
     """
     angles, shape = _rows(flip, "flip")
     if not np.all(np.isfinite(angles)) or np.any((angles < 0) | (angles > 180 + 1e-6)):

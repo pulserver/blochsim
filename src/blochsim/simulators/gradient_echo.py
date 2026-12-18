@@ -113,17 +113,23 @@ def _water_and_fat(
 
 
 class MultiGradientEchoSimulator(Simulator):
-    """Multi-gradient-echo signal of water and fat, optionally inversion-recovered, in closed form.
+    """Analytic water–fat signal model with optional inversion recovery.
 
-    Fat is a multi-peak spectrum [1]_ at fixed chemical shifts, so per voxel only
-    the fat amount, the transverse decay and the off-resonance remain to be
-    fitted. Water is ``1 - fat_fraction`` of a complex scale and fat
-    ``fat_fraction`` of it, rotated by ``fat_phase``. Omitting ``T2star`` means no
-    decay; omitting ``fat_T2star`` gives fat the water ``T2star``. With ``TI``,
-    water and fat each first recover as ``1 - (1 + inv_efficiency) exp(-TI / T1)``;
-    ``TI`` and ``TE`` then give one contrast per entry, so echo trains after
-    several inversion times are their flattened grid. The signal is complex, one
-    sample per contrast.
+    The fat signal is a weighted sum of spectral peaks at fixed chemical shifts
+    [1]_. Water and fat contribute fractions ``1 - fat_fraction`` and
+    ``fat_fraction`` of a common complex amplitude, with an additional
+    relative phase for fat (``fat_phase``). Both experience voxel off-resonance
+    and exponential transverse decay. Water has no decay if ``T2star`` is
+    omitted; fat uses the water T2* unless specified separately.
+
+    With an inversion time TI, the water and fat amplitudes are weighted by
+    their respective inversion-recovery factors
+    ``1 - (1 + inv_efficiency) exp(-TI / T1)``. T1 is required when TI is
+    specified; relaxation and inversion-efficiency properties for recovery
+    are rejected when TI is omitted. TI equal to zero models the immediate
+    post-inversion signal; TI equal to None models no inversion. TI and TE
+    are paired entry by entry, so use flattened grids for multiple echo times
+    per inversion time. The result is one complex sample per contrast.
 
     Parameters
     ----------

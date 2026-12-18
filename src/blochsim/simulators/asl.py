@@ -14,15 +14,16 @@ from .._model import Simulator
 
 
 class ASLSimulator(Simulator):
-    """Arterial spin labelling (ASL) control-label difference signal, in closed form.
+    """Arterial spin labelling (ASL) control-label difference signal.
 
-    General kinetic model [1]_ for continuous, pseudo-continuous and pulsed
-    labelling. Blood labelled for ``tau`` arrives after ``ATT``, is delivered at
-    rate ``CBF``, and relaxes with ``T1_blood`` before arrival and with the
-    apparent tissue T1, ``1 / (1 / T1 + f / lambda)``, after exchange. The signal
-    is the real magnetization difference, zero before the labelled blood arrives.
-    The default ``T1_blood``, ``partition`` and labelling efficiency are the 3 T
-    consensus values [2]_.
+    Evaluates the general kinetic model [1]_ for continuous (including
+    pseudo-continuous) or pulsed labelling. The labelled bolus lasts ``tau``,
+    arrives after an arterial transit time ``ATT`` and delivers magnetization
+    at a rate determined by cerebral blood flow ``CBF``. Relaxation occurs with
+    blood T1 before arrival and apparent tissue T1 after exchange, where
+    the latter includes a flow-dependent loss term. The real signal is zero
+    before the arrival of the bolus. Default blood T1, partition coefficient and
+    labelling efficiencies follow the 3 T consensus recommendations [2]_.
 
     Parameters
     ----------
@@ -73,7 +74,6 @@ class ASLSimulator(Simulator):
         sequence = ASLSimulator(t=torch.linspace(0.0, 5000.0, 51), tau=1800.0)
         signal = sequence.simulate(CBF=(20.0, 60.0), ATT=1200.0, T1=1400.0)
         print(signal.shape)
-
     """
 
     properties = {

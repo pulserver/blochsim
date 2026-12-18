@@ -13,11 +13,12 @@ from ._mapping import Estimator
 
 
 class LookupTable(Estimator):
-    """Read one unknown back from a monotonic signal curve.
+    """Estimate one unknown by inverting a monotonic signal curve.
 
-    Linear interpolation between the two nearest atoms of a one-parameter
-    model removes the dictionary grid spacing from the estimate. The classic
-    use is the MP2RAGE T1 map [1]_.
+    Linear interpolation between neighbouring dictionary entries estimates the
+    parameter at intermediate signal values, instead of restricting it to the
+    dictionary grid. One application is T1 estimation from the MP2RAGE uniform
+    image [1]_.
 
     Parameters
     ----------
@@ -32,8 +33,8 @@ class LookupTable(Estimator):
 
     Notes
     -----
-    Signals outside :attr:`span` are read as the nearer endpoint. The lookup
-    runs where the signals are and is not streamed.
+    Signals outside :attr:`span` are assigned the parameter value at the nearest
+    endpoint. The lookup executes on the input device without volume streaming.
 
     References
     ----------
@@ -64,7 +65,6 @@ class LookupTable(Estimator):
         table = LookupTable().fit(signals=unified[:, None], parameters=T1[:, None])
         print(table.points, "points spanning", [round(v, 3) for v in table.span])
         print(table(torch.tensor([[0.1], [-0.2]])).flatten().tolist())
-
     """
 
     def __init__(

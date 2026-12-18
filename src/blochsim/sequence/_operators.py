@@ -69,18 +69,19 @@ _TO_US = 1e6
 
 @dataclass(frozen=True)
 class SequenceModule:
-    """One module of a sequence: the events it plays and the time it spans.
+    """Composable sequence module with event generation and duration.
 
-    ``a @ b`` plays two operators back to back as one operator.
+    The expression ``a @ b`` concatenates two modules in time to produce
+    another sequence module.
 
     Parameters
     ----------
     emit : callable
-        Maps the module's start time in seconds to the tuple of
-        ``SequenceEvent`` it plays.
+        Maps the module start time (seconds) to its tuple of
+        :class:`~blochsim.sequence.SequenceEvent` objects.
     duration_s : float or torch.Tensor, default=0.0
-        Time the module holds the timeline, in seconds. Zero leaves the next
-        module to start at the same time.
+        Module duration in seconds. If zero, the next module starts at the same
+        time.
 
     Examples
     --------
@@ -104,10 +105,12 @@ class SequenceModule:
 def arrange_operators(
     *parts: SequenceModule | tuple[Any, SequenceModule], start_s: Any = 0.0
 ) -> tuple[tuple[SequenceEvent, ...], Any]:
-    """Lay operators out in time and return their events and end time.
+    """Resolve the sequence modules into timestamped events.
 
-    A bare operator starts where the previous one ended. An ``(offset_s,
-    operator)`` pair starts ``offset_s`` after ``start_s``.
+    Modules without explicit offsets follow one another. A pair
+    ``(offset_s, module)`` instead starts the module at an offset of
+    ``offset_s`` seconds relative to ``start_s``. Return the event stream and
+    its end time.
 
     Parameters
     ----------
@@ -143,9 +146,10 @@ def arrange_operators(
 def combine_operators(
     *parts: SequenceModule | tuple[Any, SequenceModule], duration_s: Any
 ) -> SequenceModule:
-    """Package operators as one operator.
+    """Compose several sequence modules into a single module.
 
-    Offsets inside ``parts`` are relative to the start of the module.
+    Explicit time offsets in ``parts`` are measured from the start of the new
+    module.
 
     Parameters
     ----------
@@ -185,12 +189,12 @@ def Excitation(
     shim_id: int = 0,
     action: EventAction = EventAction.NONE,
 ) -> SequenceModule:
-    """Excitation pulse.
+    """Construct an RF excitation event.
 
-    Plays one RF event with the excitation tag at the start of the module. The
-    module holds the timeline for ``duration_s`` without rotating over it: an
-    ideal pulse (``definition_id=0``) turns instantly, and a shaped one turns
-    through the integral of its definition.
+    The RF event is placed at the start of the module and tagged as an
+    excitation. The rotation is defined by the referenced RF shape, rather
+    than by the module duration. Definition 0 corresponds to the ideal hard
+    pulse when using the default RF resources.
 
     Parameters
     ----------
@@ -249,11 +253,11 @@ def Refocusing(
     frequency_hz: Any = 0.0,
     shim_id: int = 0,
 ) -> SequenceModule:
-    """Refocusing pulse, between crusher gradients by default.
+    """Construct a refocusing RF event, with optional crusher gradients.
 
-    Plays one RF event with the refocusing tag at the start of the module. With
-    ``crushed`` an unbalanced gradient is played before and after it
-    (``EventAction.CRUSH_BEFORE | CRUSH_AFTER``).
+    The RF event is placed at the start of the module and tagged as a
+    refocusing pulse. By default the EPG state is shifted by one order on
+    each side of the pulse (``EventAction.CRUSH_BEFORE | CRUSH_AFTER``).
 
     Parameters
     ----------
@@ -314,11 +318,12 @@ def Inversion(
     phase_rad: Any = 0.0,
     definition_id: int = 0,
 ) -> SequenceModule:
-    """Ideal inversion pulse.
+    """Construct an ideal inversion event.
 
-    The kernels apply ``Mz -> -efficiency * Mz`` on every order with no
-    rotation, so the pulse deposits no power in a bound pool. Use
-    :func:`Saturation` for a preparation whose saturation matters.
+    The EPG engine applies inversion efficiency to the longitudinal states,
+    ``Mz -> -efficiency * Mz``, rather than performing an RF rotation.
+    The ideal inversion does not deposit RF energy in a semisolid pool;
+    use :func:`Saturation` to model saturation by an RF preparation.
 
     Parameters
     ----------
@@ -367,13 +372,13 @@ def Saturation(
     duration_s: Any = 0.0,
     shim_id: int = 0,
 ) -> SequenceModule:
-    """Off-resonance saturation pulse that deposits power in a semisolid pool.
+    """Construct an off-resonance RF saturation event.
 
-    The deposit follows the waveform of ``definition_id`` and ``offset_hz``,
-    read against the tissue lineshape. The free water is turned by the same
-    waveform played ``offset_hz`` off it: about a field tilted towards ``z``,
-    and well past the pulse's bandwidth by little more than the Bloch-Siegert
-    phase.
+    The semisolid-pool saturation depends on the referenced RF waveform and the
+    offset frequency relative to its absorption lineshape. The free-water
+    magnetization is rotated about the effective field of the off-resonance
+    waveform, including the Bloch–Siegert effect at offsets far outside its
+    bandwidth.
 
     Parameters
     ----------
@@ -428,15 +433,15 @@ def SampledPulse(
     definition_id: int = 0,
     shim_id: int = 0,
 ) -> SequenceModule:
-    """Shaped pulse played as one hard pulse per sample, with free evolution between.
+    """Approximate a shaped pulse by instantaneous rotations between free-evolution intervals.
 
-    Each sample rotates the magnetization through its area at the middle of
-    its dwell; between samples each pool precesses, relaxes and exchanges
-    (hard-pulse approximation [1]_). A complex waveform rotates about the axis
-    given by its phase; a real one rotates through its signed area. An
-    ``offset_hz`` advances the rotation axis by ``-2 pi offset_hz`` rad/s from
-    the start of the pulse. A ``phase_rad`` or ``offset_hz`` with one value per
-    train plays one train per value.
+    A sample's integrated RF field determines the rotation at the centre of its
+    dwell. Relaxation, precession and exchange evolve between instantaneous
+    rotations (hard-pulse approximation [1]_). Complex samples specify both
+    rotation angle and axis; real samples specify a signed rotation angle.
+    An RF frequency offset introduces a phase increment of
+    ``-2 pi offset_hz`` rad/s relative to the start of the pulse. Array-valued
+    phase or frequency offsets allow a batch of pulse trains.
 
     Parameters
     ----------
@@ -543,11 +548,11 @@ def AdcSample(
     duration_s: Any = 0.0,
     action: EventAction = EventAction.NONE,
 ) -> SequenceModule:
-    """One ADC sample of the transverse magnetization.
+    """Sample the transverse magnetization.
 
-    The sample is the transverse magnetization at the start of the module,
-    demodulated by ``phase_rad``; ``duration_s`` only sets how long the module
-    holds the timeline.
+    Apply ADC phase demodulation to the transverse magnetization at the start
+    of the module. The duration specifies the time until a subsequent module
+    begins, rather than a finite ADC sampling interval.
 
     Parameters
     ----------
@@ -590,9 +595,9 @@ def AdcSample(
 
 
 def Delay(duration_s: Any, *, action: EventAction = EventAction.NONE) -> SequenceModule:
-    """Delay, optionally carrying a gradient action.
+    """Free-evolution interval, optionally preceded by a dephasing action.
 
-    Free precession, relaxation and exchange act over ``duration_s``.
+    Precession, relaxation and exchange act for the specified duration.
 
     Parameters
     ----------
@@ -623,10 +628,11 @@ def Delay(duration_s: Any, *, action: EventAction = EventAction.NONE) -> Sequenc
 
 
 def DephasingGradient() -> SequenceModule:
-    """Unbalanced gradient of zero duration.
+    """Instantaneous EPG gradient-induced coherence shift.
 
-    Every configuration order advances by one. The dephasing across a voxel
-    is the description's ``crusher_dephasing_rad``.
+    Shift the transverse configurations by one order. The gradient dephasing
+    across a voxel is set by the sequence description's
+    ``crusher_dephasing_rad``.
 
     Returns
     -------
@@ -650,9 +656,10 @@ def DephasingGradient() -> SequenceModule:
 
 
 def Spoil() -> SequenceModule:
-    """Ideal transverse spoiling of zero duration.
+    """Instantaneous ideal transverse spoiling.
 
-    Every transverse order is discarded.
+    Discard the transverse magnetization of every EPG order, retaining the
+    longitudinal configurations.
 
     Returns
     -------
@@ -682,9 +689,10 @@ def bSSFPSample(
     role: AdcRole = AdcRole.SINGLE,
     is_echo: bool = True,
 ) -> SequenceModule:
-    """Balanced SSFP readout: a sample, then the rest of the repetition time.
+    """Sample a balanced SSFP signal, followed by a free-evolution interval.
 
-    No gradient action is played, so the dephasing over a repetition is zero.
+    No EPG order shift or spoiling is applied after the ADC; the gradient
+    balance over the repetition is assumed.
 
     Parameters
     ----------
@@ -723,10 +731,10 @@ def FISPSample(
     role: AdcRole = AdcRole.SINGLE,
     is_echo: bool = True,
 ) -> SequenceModule:
-    """Unbalanced SSFP readout (FISP): a sample, then one unbalanced gradient.
+    """Sample a FISP signal, followed by an unbalanced gradient and delay.
 
-    The gradient advances every configuration order by one, so the free
-    induction decay is sampled before the order shift.
+    ADC precedes the EPG order shift, so it samples the current transverse
+    coherence before dephasing.
 
     Parameters
     ----------
@@ -766,11 +774,11 @@ def PSIFSample(
     role: AdcRole = AdcRole.SINGLE,
     is_echo: bool = True,
 ) -> SequenceModule:
-    """Reversed SSFP readout (PSIF): one unbalanced gradient, then a sample.
+    """Sample a PSIF signal after an unbalanced gradient.
 
-    The sample reads the echo of the previous excitation (the T2-weighted
-    half of a reversed-FISP pair). The order shift is that
-    of :func:`FISPSample`, applied before the sample.
+    The EPG order shift precedes the ADC, which samples the refocused
+    coherence from previously excited pathways (the T2-weighted reversed
+    FISP component).
 
     Parameters
     ----------
@@ -849,10 +857,10 @@ def FSESample(
     duration_s: Any = 0.0,
     is_echo: bool = True,
 ) -> SequenceModule:
-    """Fast spin-echo readout: the sample at a spin echo, marked as the echo centre.
+    """Sample a spin echo at its centre, followed by a delay.
 
-    No gradient action is played; dephasing is carried by the refocusing
-    pulses.
+    The readout itself applies no EPG order shift; the refocusing modules
+    specify the crusher gradients.
 
     Parameters
     ----------
@@ -906,9 +914,9 @@ def register_operator(name: str, factory: Callable[..., SequenceModule]) -> None
     Parameters
     ----------
     name : str
-        Case-insensitive; underscores are read as hyphens.
+        Case-insensitive name; underscores are normalized to hyphens.
     factory : callable
-        Called with the operator's own parameters; returns an ``SequenceModule``.
+        Callable returning a :class:`SequenceModule` for its parameters.
 
     Raises
     ------
@@ -921,9 +929,11 @@ def register_operator(name: str, factory: Callable[..., SequenceModule]) -> None
 
     Examples
     --------
-    >>> from blochsim.sequence import Excitation, Spoil, operator, register_operator
-    >>> register_operator("spoiled-excitation", lambda flip_rad: Spoil() @ Excitation(flip_rad))
-    >>> operator("spoiled_excitation")(0.5).duration_s
+    >>> from functools import partial
+    >>> from blochsim.sequence import Excitation, operator, operator_names, register_operator
+    >>> if "y-excitation" not in operator_names():
+    ...     register_operator("y-excitation", partial(Excitation, phase_rad=1.57079632679))
+    >>> operator("y_excitation")(0.5).duration_s
     0.0
     """
     normalized = name.lower().replace("_", "-")

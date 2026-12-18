@@ -17,10 +17,13 @@ from ..sequence import SPOILED_OPERATORS, AdcRole
 class MPRAGESimulator(Simulator):
     """MPRAGE and MPnRAGE: an inversion followed by a spoiled gradient-echo train.
 
-    One inversion, then ``nshots`` spoiled gradient-echo readouts. ``TI`` is
-    measured from the inversion to the ``reference`` shot. MPRAGE samples that
-    shot alone, the k-space centre; MPnRAGE (``sampled="all"``, ``reference=0``)
-    samples every shot along the inversion-recovery curve.
+    The EPG model simulates one inversion followed by a train of spoiled
+    gradient-echo excitations. For MPRAGE, the reference shot represents the
+    k-space centre and is marked as acquired. For MPnRAGE, set
+    ``sampled="all"`` and ``reference=0`` to acquire the recovery curve, with
+    TI measured to the first excitation. Selecting ``record="all"`` returns the
+    modeled signal after every excitation without changing the acquisition flags.
+    The model does not implement spatial encoding.
 
     Parameters
     ----------
@@ -35,13 +38,15 @@ class MPRAGESimulator(Simulator):
     reference : int, default=None
         Index of the shot ``TI`` is measured to; ``nshots // 2`` when not given.
     sampled : {"reference", "all"}, default="reference"
-        Shots with an ADC: the reference shot alone, or every shot.
+        Shots marked as acquired in the sequence description: the reference
+        shot alone, or every shot.
     phases : float or array-like, default=0.0
         Excitation phases, in degrees; scalar or one per shot.
     states : int, default=1
         Configuration states; only the longitudinal state is carried.
     record : {"all", "acquired"}, default="acquired"
-        Samples recorded: those of the sampled shots, or one per shot.
+        Return acquired or all modeled samples. A single acquired reference
+        shot is scalar per voxel; the full train has a trailing shot axis.
 
     Other Parameters
     ----------------

@@ -42,11 +42,11 @@ warnings.filterwarnings("ignore")
 # Operators
 # ---------
 #
-# An operator (:class:`~blochsim.sequence.SequenceModule`) is a piece of a
-# sequence: the events it plays and the time it holds the timeline. Operators
-# take SI units, seconds and radians; simulators take milliseconds and degrees
-# and convert. The RF operators are instantaneous rotations unless given an RF
-# definition (lesson 5):
+# A sequence operator (:class:`~blochsim.sequence.SequenceModule`) contains
+# events and a duration. The low-level operators use seconds and radians;
+# simulator layouts convert the public timings and angles from milliseconds
+# and degrees. RF operators describe instantaneous rotations unless supplied
+# with a sampled RF definition (lesson 5):
 #
 # - :func:`~blochsim.sequence.Excitation` and
 #   :func:`~blochsim.sequence.Refocusing`: a pulse of a flip angle about a
@@ -115,11 +115,12 @@ print(ours == shipped)
 # Readouts and presets
 # --------------------
 #
-# What follows a sample decides the sequence family, so blochsim ships one
-# readout per family:
+# These readout operators encode the sequence's dephasing assumptions. In
+# particular, the position of the sample relative to the gradient shift
+# distinguishes the two unbalanced steady-state signals:
 #
 # ======================================  ======================================
-# Readout                                 After the sample
+# Readout                                 Dephasing and sample ordering
 # ======================================  ======================================
 # :func:`~blochsim.sequence.SPGRSample`   ideal spoiling (spoiled gradient echo)
 # :func:`~blochsim.sequence.FISPSample`   one unbalanced gradient (FID of an SSFP train)
@@ -148,9 +149,10 @@ for name, preset in (
     print(f"{name:21s} readout = {preset.readout.__name__}")
 
 # %%
-# A simulator plays its events through a preset, which is how the same RF and
-# ADC events of a Pulseq file become a spoiled, an SSFP or a spin echo
-# sequence (lesson 6).
+# A preset specifies how the simulator handles imported RF and ADC events,
+# including dephasing that is not represented by explicit gradient moments.
+# Select the preset appropriate to the acquired sequence (lesson 6); choosing
+# different handlers generally changes the predicted signal.
 #
 # Simulation
 # ----------
@@ -199,17 +201,17 @@ alpha = math.radians(0.7 * 90.0)
 print(low_b1, math.sin(alpha) * math.sin(alpha) ** 2 * math.exp(-40.0 / T2))
 
 # %%
-# This class plays its operators directly, so a Pulseq file cannot be read
-# through it, and it declares nothing about its tissue or how many times the
-# sequence repeats. Lesson 3 writes the same kind of class in the form every
-# shipped simulator takes. The :doc:`signal model </explanations/signal-model>`
-# and :doc:`EPG </explanations/epg>` explanations give the theory; the
-# :doc:`sequence API </api/sequence>` lists every operator.
+# This class specifies the spin echo explicitly in its layout and uses the
+# default simulation settings. It evaluates a single train from equilibrium;
+# it does not define a repeated acquisition or a custom preset for interpreting
+# imported events. Lesson 3 develops a reusable simulator with explicit tissue
+# parameters, handlers and repetition time. The
+# :doc:`signal model </explanations/signal-model>` and
+# :doc:`EPG </explanations/epg>` explanations describe the underlying physics;
+# see the :doc:`sequence API </api/sequence>` for all operators.
 #
 # Specification
 # -------------
-#
-# What this lesson built, stated the way you would ask an agent for it:
 #
 # .. code-block:: text
 #

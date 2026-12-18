@@ -50,9 +50,13 @@ warnings.filterwarnings("ignore")
 #    S = M_0 \left(1 - 2 e^{-(T_R - T_E/2)/T_1} + e^{-T_R/T_1}\right)
 #        e^{-T_E/T_2},
 #
-# where :math:`M_0` is the equilibrium magnetization. Behind an inversion
-# of efficiency :math:`\eta` at time :math:`T_I`, the bracket is multiplied by
-# :math:`1 - (1 + \eta)\,e^{-T_I/T_1}`.
+# where :math:`M_0` is the equilibrium magnetization. The bracket includes
+# the effect of the 180-degree pulse on longitudinal magnetization recovered
+# during the first half of TE. The library's simplified optional inversion
+# contrast multiplies it by :math:`1 - (1 + \eta)\,e^{-T_I/T_1}`, with
+# inversion efficiency :math:`\eta` and inversion time :math:`T_I`. This
+# factorization is not a general solution for repeated inversion-prepared
+# spin echoes with arbitrary recovery timing.
 #
 # ``evaluate``
 # ------------
@@ -100,9 +104,10 @@ class SpinEcho(Simulator):
 
 
 # %%
-# Properties a call does not give are absent from the mapping, hence the
-# defaults of ``held.get``. Compare with the shipped simulator over two
-# tissues and four echo times, with and without an inversion:
+# Use defaults for properties that the caller omits. Compare our
+# implementation with the shipped simulator over two tissues and four echo
+# times, with and without inversion. These checks test agreement with the
+# same assumed signal equation.
 from blochsim.simulators import SpinEchoSimulator
 
 TE = torch.tensor([10.0, 30.0, 60.0, 100.0])
@@ -136,18 +141,19 @@ plt.show()
 # sphinx_gallery_end_ignore
 
 # %%
-# The T2 derivative peaks at TE = T2, the echo time that measures T2 best. A
-# closed form is exact only for the sequence its derivation assumes: ideal
-# pulses and complete spoiling. Below 180-degree refocusing, as at
-# B1 = 0.7 in lesson 3, a layout and the extended phase graph are needed. The
+# At fixed initial amplitude, monoexponential decay has greatest absolute
+# T2 sensitivity at TE = T2. The finite-TR recovery term also depends on TE;
+# joint fitting precision depends on the full Jacobian and the noise model.
+# An analytical signal equation applies only under its assumptions. The
+# formula here assumes ideal RF pulses and the specified spoiling and
+# repetition history. Nonideal refocusing, as at B1 = 0.7 in lesson 3, can
+# produce additional pathways that require an event-based model. The
 # :doc:`derivatives explanation </explanations/derivatives>` covers how the
 # Jacobian is used; the :doc:`simulators API </api/simulators>` lists the
 # shipped closed forms.
 #
 # Specification
 # -------------
-#
-# What this lesson built, stated the way you would ask an agent for it:
 #
 # .. code-block:: text
 #

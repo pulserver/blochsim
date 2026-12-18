@@ -33,17 +33,18 @@ _AMPLITUDE = ("amplitude.real", "amplitude.imag")
 
 
 class ModelOperator(torch.nn.Module):
-    """A signal model over parameter maps, with its derivatives.
+    """Nonlinear MRI signal model for voxelwise parameter maps.
 
-    Maps are stacked on the last axis: ``(..., channels)`` in,
-    ``(..., contrasts)`` out, every leading axis a voxel axis. Only
-    :meth:`physics` moves the channel axis to the front, as deepinv expects.
+    The last axis contains unknown parameter and optional amplitude channels.
+    Each voxel's prediction is a contrast series: input shape ``(..., channels)``,
+    output shape ``(..., contrasts)``. Each leading dimension indexes voxels.
+    :meth:`physics` adapts the layout for DeepInverse.
 
     Parameters
     ----------
     acquisition : Simulator
-        Sequence being inverted, with every property not solved for already
-        bound. A property bound as a map is one value per voxel.
+        Signal model with all non-estimated tissue properties bound. A bound
+        map provides one value per voxel.
     *unknown : str
         Names of the properties solved for, in channel order. At least one.
     bounds : mapping, default=None
@@ -53,11 +54,11 @@ class ModelOperator(torch.nn.Module):
         ``{name: value}`` step scale of unbounded parameters, in their units;
         default 1. Bounded parameters are scaled by their interval.
     amplitude : bool, default=True
-        Carry a complex amplitude multiplying the model output, as two extra
-        channels (real, imaginary).
+        Include a multiplicative complex signal amplitude, represented by two
+        extra real-valued channels (real and imaginary parts).
     subspace : Subspace, default=None
-        Basis the prediction is projected onto, to solve in the temporal
-        basis rather than in the contrasts.
+        Project the predicted contrasts onto this temporal basis, yielding
+        subspace coefficients instead of individual contrasts.
     execution : {"auto", "cpu"}, torch.device or sequence of device, default=None
         Where the per-voxel work runs. ``"auto"`` (``None``) splits large volumes over
         every CUDA device; the answer comes back where the maps are.
@@ -137,7 +138,7 @@ class ModelOperator(torch.nn.Module):
         return self.unknown + (_AMPLITUDE if self.amplitude else ())
 
     def split(self, x: torch.Tensor) -> dict[str, torch.Tensor]:
-        """Convert solved-for variables to properties in their own units.
+        """Transform the optimization variables to physical tissue parameters.
 
         Parameters
         ----------
@@ -154,9 +155,9 @@ class ModelOperator(torch.nn.Module):
         return given if rho is None else {**given, "amplitude": rho}
 
     def initial(self, shape: Sequence[int] = (), **values: Any) -> torch.Tensor:
-        """Build starting variables from property values.
+        """Initialize the optimization variables from physical parameter values.
 
-        Inverse of :meth:`split`.
+        Applies the inverse of :meth:`split`.
 
         Parameters
         ----------
@@ -250,7 +251,7 @@ class ModelOperator(torch.nn.Module):
         return chosen
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """Predict the contrasts of the maps.
+        """Evaluate the model for the supplied parameter maps.
 
         Parameters
         ----------
@@ -268,7 +269,7 @@ class ModelOperator(torch.nn.Module):
     A = forward
 
     def A_jvp(self, x: torch.Tensor, d: torch.Tensor) -> torch.Tensor:
-        """Directional derivative ``J d`` by one forward-mode pass.
+        """Evaluate the Jacobian-vector product ``J d`` by forward-mode differentiation.
 
         Parameters
         ----------
@@ -288,10 +289,11 @@ class ModelOperator(torch.nn.Module):
         )
 
     def A_vjp(self, x: torch.Tensor, v: torch.Tensor) -> torch.Tensor:
-        """Adjoint product ``J^H v`` by one reverse-mode pass.
+        """Evaluate the adjoint Jacobian-vector product by reverse-mode differentiation.
 
-        The result is the real part of the conjugate product, the adjoint of
-        :meth:`A_jvp` under the real inner product.
+        Since the optimization variables are real and the signal is complex, this
+        returns the real part of the Hermitian product, ``Re(J^H v)``. It is the
+        adjoint of :meth:`A_jvp` with respect to the real inner product.
 
         Parameters
         ----------
@@ -312,10 +314,11 @@ class ModelOperator(torch.nn.Module):
         )
 
     def jacobian(self, x: torch.Tensor) -> torch.Tensor:
-        """Build the derivative block of every voxel.
+        """Evaluate the voxelwise Jacobian explicitly.
 
-        Used by voxel-wise fits; use :meth:`A_jvp` and :meth:`A_vjp` under an
-        encoding operator.
+        For voxelwise parameter fitting this provides one dense Jacobian per voxel.
+        When composing the model with an encoding operator, use :meth:`A_jvp` and
+        :meth:`A_vjp` to avoid forming the Jacobian.
 
         Parameters
         ----------

@@ -17,16 +17,16 @@ from .gradient_echo import GAMMA_BAR_HZ_PER_T
 
 
 class LorentzianSimulator(Simulator):
-    """Z-spectrum (CEST) as equilibrium minus one Lorentzian line per pool.
+    """Lorentzian model of a chemical exchange saturation transfer (CEST) Z-spectrum.
 
-    Each pool saturates the water signal along a Lorentzian line centred on its
-    own offset [1]_, and the lines add:
+    The model represents the water signal as the superposition of Lorentzian
+    dips centred at the pool offsets [1]_:
 
     ``M0 (1 - sum_i A_i (W_i / 2)^2 / ((W_i / 2)^2 + (offset - shift_i)^2))``
 
-    The signal is real, the water magnetization relative to ``M0`` at each
-    saturation offset; no Bloch-McConnell evolution is run (see
-    :class:`CESTSimulator` for that).
+    The result is a real water signal with one value per saturation frequency.
+    This empirical model does not simulate exchange dynamics; see
+    :class:`~blochsim.simulators.CESTSimulator` for a Bloch–McConnell model.
 
     Parameters
     ----------
@@ -71,7 +71,6 @@ class LorentzianSimulator(Simulator):
             pool2_amplitude=0.1, pool2_width=2.0, pool2_shift=3.5,
         )
         print(signal.shape)
-
     """
 
     properties = ("M0",)
@@ -113,15 +112,15 @@ class LorentzianSimulator(Simulator):
 
 
 class CESTSimulator(Simulator):
-    """Chemical exchange saturation transfer (CEST) Z-spectrum by Bloch-McConnell simulation.
+    """Simulate a CEST Z-spectrum using the Bloch–McConnell equations.
 
-    Per saturation offset, a train of rectangular pulses, a spoiled delay and a
-    pi/2 read pulse, each starting from equilibrium. Free water and the
-    exchanging pools (``poolB_*`` to ``poolE_*``, the Bloch-McConnell model [1]_)
-    evolve through the pulses and the delay, and the longitudinal magnetization
-    at the read is the point of the spectrum. Each pulse starts at the phase the
-    previous one ended at; the delays between pulses accrue none. The signal is
-    real, with offsets on the last axis.
+    Each saturation frequency is simulated from equilibrium with a train of
+    rectangular pulses, an ideally spoiled recovery delay and a pi/2 readout pulse.
+    Free water and the specified exchanging pools (``poolB_*`` to ``poolE_*``)
+    evolve throughout the preparation [1]_. RF phase is continuous across the
+    pulse train, with phase advanced during the pulses but not during the
+    interpulse delays. The real output is the longitudinal magnetization sampled
+    at each saturation frequency, with frequency on the trailing axis.
 
     Parameters
     ----------
@@ -184,7 +183,6 @@ class CESTSimulator(Simulator):
             poolB_T2=10.0, poolB_shift=3.5 * 127.7,
         )
         print(spectrum.shape)
-
     """
 
     properties = {

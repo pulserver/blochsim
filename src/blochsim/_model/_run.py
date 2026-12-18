@@ -19,11 +19,11 @@ def simulate(
     device: str | torch.device | None = None,
     **values: Any,
 ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
-    """Return a simulator's signal, and its Jacobian when ``diff`` is given.
+    """Evaluate a signal model and optionally its tissue-parameter Jacobian.
 
-    Tissue properties and protocol parameters are passed together, as to
-    :meth:`Simulator.simulate`. Arguments given as ``None`` are dropped, so a
-    caller can forward optional values unconditionally.
+    Pass the same tissue and protocol parameters accepted by
+    :meth:`~blochsim.Simulator.simulate`. Keyword arguments with value ``None``
+    are ignored.
 
     Parameters
     ----------

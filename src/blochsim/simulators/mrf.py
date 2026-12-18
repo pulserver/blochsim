@@ -17,10 +17,11 @@ from ..sequence import UNBALANCED_OPERATORS
 class MRFSimulator(Simulator):
     """MR fingerprinting with an unbalanced SSFP (FISP) train.
 
-    An inversion, then one excitation and one readout per TR. The readout
-    gradient is unbalanced: each TR shifts every configuration state by one
-    order. The signal is one complex sample per flip angle, from the last
-    playing of the train.
+    An inversion prepares a train of excitations and ADC samples with variable
+    flip angles and repetition times. Each TR includes an unbalanced gradient
+    that shifts the EPG configuration orders after the ADC. The result is one
+    complex sample per excitation, recorded during the final repetition of the
+    train.
 
     Parameters
     ----------
@@ -34,8 +35,8 @@ class MRFSimulator(Simulator):
     phases : float or array-like, default=0.0
         RF phases, in degrees; scalar or one per TR.
     states : int, default=10
-        Configuration states kept; an approximation for long-T2 tissue, so raise
-        it until the samples stop changing.
+        Number of retained EPG orders, including order zero. Increase until
+        the signal converges, particularly for long trains or long-T2 tissue.
     repetitions : int or "auto", default=1
         Playings of the train; the last is the signal.
 

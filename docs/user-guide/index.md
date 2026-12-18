@@ -2,8 +2,7 @@
 
 ## Installation
 
-Install PyTorch first, then blochsim. A CPU and a CUDA build of PyTorch share a
-name and version and differ in the index they come from.
+Install PyTorch for the desired hardware before installing BlochSim. Select the CPU or CUDA wheel index appropriate for your system.
 
 ::::{tab-set}
 
@@ -22,7 +21,7 @@ pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install torch --index-url https://download.pytorch.org/whl/cu128
 ```
 
-Use the tag for the installed driver, from
+Choose a CUDA build compatible with your NVIDIA driver, as listed at
 [pytorch.org](https://pytorch.org/get-started/locally/).
 :::
 
@@ -49,12 +48,7 @@ Python 3.10 or later.
 | `cu13` | `pip install "blochsim[cu13]"` | GPU kernels for PyTorch built for CUDA 13 |
 | `examples` | `pip install "blochsim[examples]"` | Packages the gallery imports |
 
-The GPU kernels need an NVIDIA driver, not the CUDA toolkit. An extra that does
-not match PyTorch's CUDA major version is refused, and the error names the one
-to install. `blochsim.cuda_available()` is `True` with a CUDA device and the
-GPU kernels. Without the kernels, a CUDA build of PyTorch runs on the CPU
-kernels, and the first call large enough for a card warns with the extra to
-install.
+The prebuilt GPU kernels require an NVIDIA driver but not the CUDA toolkit. Install the extra matching the CUDA major version of PyTorch. `blochsim.cuda_available()` reports whether a CUDA device and compatible GPU kernels are available. With CPU-resident inputs, automatic execution uses the host kernels if the optional GPU kernels are missing; it warns when a workload would otherwise be offloaded.
 
 ## Platforms
 
@@ -64,9 +58,7 @@ install.
 | macOS | arm64 and x86-64 | none |
 | Windows | AMD64 | none |
 
-One wheel per platform serves every supported Python version. Other platforms
-build the C++ kernels from source, which needs a C++17 compiler and CMake;
-there is no pure-Python fallback.
+The wheels use the CPython stable ABI and support Python 3.10 and later. Building the C++ kernels from source requires a C++17 compiler and CMake. No pure-Python fallback is provided.
 
 ## Configuration
 
@@ -89,7 +81,4 @@ there is no pure-Python fallback.
 | Bugs, requests | [Issue tracker](https://github.com/pulserver/blochsim/issues/new/choose) |
 | Vulnerabilities | [Private vulnerability reporting](https://github.com/pulserver/blochsim/security/advisories/new) |
 
-A bug report carries a minimal script, the expected result and its reference (a
-closed form, a published figure or another simulator), the full traceback, the
-environment, and whether it happens on the CPU kernels, the GPU kernels or both.
-Wrong physics is a bug report.
+For a bug report, include a minimal reproducible script, the expected result and its reference (an analytical solution, publication or independent simulator), the full traceback if applicable, and your environment. Specify whether the discrepancy occurs on the CPU, GPU or both. Scientific discrepancies are as important as software errors.

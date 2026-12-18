@@ -18,13 +18,18 @@ from .mprage import reference_shot, shot_count
 class MP2RAGESimulator(Simulator):
     """MP2RAGE: an inversion followed by two spoiled gradient-echo blocks.
 
-    A single inversion is followed by two blocks of spoiled gradient-echo
-    readouts, the k-space centre of each sampled at its own inversion time. The
-    signal is two real samples per voxel, one per block. Only the longitudinal
-    magnetization carries between shots, so the steady state of the repeated
-    inversion block has a closed form, evaluated by :meth:`evaluate`; the receive
-    bias field cancels in the ratio of the two samples [1]_. :meth:`layout` plays
-    the same sequence event by event.
+    An inversion is followed by two spoiled gradient-echo blocks, with an
+    inversion time measured to the reference shot of each block. With ideal
+    spoiling, only longitudinal magnetization persists between excitations,
+    so the steady state can be computed analytically. The default simulation
+    returns the two signed real reference samples. Their normalized combination
+    cancels a common multiplicative receive bias [1]_.
+
+    Use ``record="all"`` to evaluate every modeled sample with the event-based
+    layout at steady state. A fixed repetition count instead simulates that
+    number of inversion blocks from equilibrium in either recording mode.
+    The analytic steady-state expression uses only the declared tissue
+    properties; the full event-based route supports additional EPG physics.
 
     Parameters
     ----------
@@ -48,9 +53,11 @@ class MP2RAGESimulator(Simulator):
     states : int, default=1
         Configuration states; only the longitudinal state is carried.
     repetitions : int or "auto", default="auto"
-        Inversion blocks played, the last recorded; ``"auto"`` is the steady state.
+        Number of inversion blocks simulated, with the final block recorded;
+        ``"auto"`` uses the steady state.
     record : {"all", "acquired"}, default="acquired"
-        Samples recorded: the two sampled shots, or every shot of both blocks.
+        Return the two acquired reference samples or all modeled samples
+        (a trailing axis of length ``2 * nshots``).
 
     Other Parameters
     ----------------

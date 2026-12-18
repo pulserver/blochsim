@@ -1,5 +1,5 @@
 Applications: synthetic data
 ----------------------------
 
-Build training data for a learned reconstruction: what a scanner would measure
-from a fingerprinting exam, and the maps it came from.
+Construct a reference MR fingerprinting image series and undersampled
+encoding, with known tissue composition and assumed relaxation parameters.

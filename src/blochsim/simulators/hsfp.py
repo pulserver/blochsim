@@ -14,14 +14,16 @@ from .._model import Simulator
 
 
 class HSFPSimulator(Simulator):
-    """Hybrid-state free precession (HSFP) of a balanced train, in closed form.
+    """Analytic hybrid-state free precession (HSFP) model for a balanced train.
 
-    For a balanced train with a slowly varying flip angle, the magnetization
-    stays on the spin-locked axis and only its length evolves, relaxing at
-    ``sin^2(a) / T2 + cos^2(a) / T1`` and driven by ``cos(a) / T1`` [1]_. The
-    train is repeated, each pass starting from the end of the previous one times
-    ``beta``. The signal is the magnetization along the spin-locked axis at each
-    pulse, the transverse magnetization at the echo for a balanced train.
+    The hybrid-state approximation assumes that the direction of magnetization
+    follows the spin-locked axis while its signed magnitude evolves under
+    relaxation [1]_. For the angle a used in the model, the effective relaxation
+    rate is ``sin^2(a) / T2 + cos^2(a) / T1`` and the recovery term is
+    ``M0 cos(a) / T1``. A factor ``beta`` relates the magnetization at the end
+    of one train to the start of the next. The result is the signed magnetization
+    along the spin-locked axis before each interval; it is not a separate
+    projection onto the transverse plane.
 
     Parameters
     ----------
@@ -58,7 +60,6 @@ class HSFPSimulator(Simulator):
         sequence = HSFPSimulator(flip=train, TR=4.5)
         signal = sequence.simulate(T1=1000.0, T2=(50.0, 100.0))
         print(signal.shape)
-
     """
 
     properties = {

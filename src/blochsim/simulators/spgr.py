@@ -14,19 +14,24 @@ from .._model import Simulator
 
 
 class SPGRSimulator(Simulator):
-    """Spoiled gradient echo (SPGR, FLASH) steady state, in closed form.
+    """Analytic steady-state signal of spoiled gradient echo (SPGR/FLASH).
 
-    Spoiling leaves no transverse magnetization to carry over, so the steady state
-    is the Ernst expression [1]_,
-    ``M0 (1 - E1) sin(a) / (1 - E1 cos(a)) exp(-TE / T2*)`` with
-    ``E1 = exp(-TR / T1)``, times the phase ``exp(i 2 pi (chemshift - B0) TE)``
-    accrued to the echo. The signal is one complex sample; fitting T1 to several
-    flip angles is DESPOT1 [2]_.
+    With ideal spoiling, only longitudinal magnetization persists between
+    excitations. The transverse steady-state signal [1]_ at the echo time is
+
+    ``M0 (1 - E1) sin(a) / (1 - E1 cos(a)) exp(-TE / T2*)``
+
+    where ``E1 = exp(-TR / T1)`` and the actual flip angle a is expressed in
+    radians. The complex phase factor is
+    ``exp(i 2 pi (chemshift - B0) TE_s)``, with echo time in seconds.
+    Variable-flip-angle T1 estimation based on this model is known as DESPOT1
+    [2]_. The actual excitation flip angle is the nominal angle multiplied by
+    ``B1``.
 
     Parameters
     ----------
     flip : float or array-like
-        Excitation flip angle, in degrees.
+        Nominal excitation flip angle, in degrees.
     TR : float or array-like
         Repetition time, in ms.
     TE : float or array-like
@@ -39,7 +44,7 @@ class SPGRSimulator(Simulator):
     M0 : float or array-like, default=1.0
         Equilibrium magnetization.
     B1 : float or array-like, default=1.0
-        Transmit field, as a fraction of the nominal flip angle.
+        Transmit amplitude relative to the nominal flip angle.
     B0 : float or array-like, default=0.0
         Off-resonance, in Hz.
     chemshift : float or array-like, default=0.0

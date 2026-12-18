@@ -3,10 +3,10 @@
 Dictionary matching
 ===================
 
-You map T1, T2 and proton density in a brain slice from a magnetic resonance
-fingerprinting (MRF) train by dictionary matching, then reduce the cost of the
-match in two independent ways: by working in the low-rank subspace spanned by
-the train, and by clustering the dictionary so that most atoms are not scored.
+This example estimates T1, T2 and proton density from synthetic magnetic
+resonance fingerprinting (MRF) signals using dictionary matching. It compares
+a full dictionary with temporal compression and dictionary clustering, which
+reduce the number and length of inner products respectively.
 
 **Learning objectives**
 
@@ -139,11 +139,12 @@ from blochsim.simulators import MRFSimulator
 # Phantom
 # -------
 #
-# The phantom is BrainWeb subject 0, slice 90: an axial 1 mm slice through the
-# lateral ventricles. BrainWeb provides fuzzy tissue memberships, so each voxel
-# holds a fraction of each tissue and its relaxation times are the
-# fraction-weighted average. About a third of the voxels are mixtures, so the
-# ground truth is a continuum of values rather than four.
+# BrainWeb subject 0, slice 90 provides tissue membership fractions. We assign
+# each voxel a single effective relaxation time by averaging the tabulated tissue
+# values with these fractions, and compute its proton density in the same way
+# (with the occupancy included). This produces a continuous synthetic parameter
+# map, not a physical simulation of a mixture of signals from distinct tissues.
+# The resulting maps are the reference for this experiment.
 
 # sphinx_gallery_start_ignore
 BRAIN_TISSUES = (1, 2, 3, 8)  # CSF, grey matter, white matter, glial matter
@@ -188,10 +189,9 @@ plt.show()
 # Sequence
 # --------
 #
-# The sequence is an inversion followed by 400 repetitions at TR = 10 ms. The
-# flip angle varies smoothly along the train, so that the signal evolutions of
-# different tissues differ by physics and not by the noise of an irregular
-# schedule.
+# The inversion-prepared unbalanced SSFP train contains 400 excitations at
+# TR = 10 ms. A smoothly varying flip-angle schedule produces tissue-dependent
+# signal evolutions.
 CONTRASTS = 400
 TR_MS = 10.0
 TI_MS = 20.0
@@ -202,10 +202,9 @@ flip = 10.0 + 50.0 * torch.sin(torch.pi * repetition / CONTRASTS) ** 2
 simulator = MRFSimulator(flip=flip, TR=TR_MS, TI=TI_MS, states=20, M0=1.0)
 
 # %%
-# The readouts advance the configuration states and do not rewind them, so the
-# signal evolution is real to float32 precision. The dictionary and the inner
-# products that search it therefore need only the real part. These are the
-# evolutions of white matter, grey matter and CSF:
+# At the specified phases and zero off-resonance, this model produces a real
+# signal (up to numerical precision). We therefore use its real component in
+# this experiment. This simplification is not valid for arbitrary MRF data.
 fingerprints = simulator.simulate(
     T1=torch.tensor([500.0, 833.0, 2569.0]), T2=torch.tensor([70.0, 83.0, 329.0])
 )
@@ -227,10 +226,10 @@ plt.show()
 # Measurement
 # -----------
 #
-# The measurement is the evolution of every voxel at its true T1 and T2, scaled
-# by its proton density, with Gaussian noise of 2% of the peak signal. The
-# estimators are given the same noise level: one trained for more noise than
-# the scan has trusts the data less and returns values closer to the prior.
+# Simulate the MRF signal at each voxel's reference T1 and T2, multiply by its
+# proton density, and add independent real Gaussian noise with standard deviation
+# 2% of the maximum reference fingerprint signal. The relative noise therefore
+# varies with the signal amplitude.
 NOISE_STD = float(0.02 * fingerprints.max())
 
 truth = {
@@ -246,9 +245,9 @@ measured = clean + NOISE_STD * torch.randn(clean.shape, generator=generator)
 # Problem statement
 # -----------------
 #
-# The unknowns are T1 and T2. Both span more than a decade, so the parameter
-# grids and the training draws are logarithmic: uniform spacing would spend most
-# of the atoms on long T1, where the evolutions are nearly parallel.
+# Use a logarithmic grid or prior over T1 and T2. This distributes samples
+# approximately uniformly in relative parameter changes instead of concentrating
+# samples near the upper end of each linear interval.
 T1_RANGE = (200.0, 5000.0)
 T2_RANGE = (20.0, 600.0)
 SAMPLES = 20_000
@@ -258,10 +257,9 @@ prior = torch.Generator().manual_seed(11)
 # Subspace rank
 # -------------
 #
-# The 400 contrasts span far fewer than 400 independent directions.
-# ``Subspace.fit`` computes a basis from simulated evolutions and reports the
-# fraction of their energy that a given rank retains; one minus that fraction
-# is the relative squared error of projecting onto the basis and back.
+# The simulated fingerprints lie close to a low-dimensional linear subspace.
+# ``Subspace.fit`` estimates an orthonormal basis; one minus the retained energy
+# is the relative squared projection error on the training signals.
 training_signals, _, _ = (
     DictionaryMatcher(simulator)
     .fit(
@@ -293,19 +291,17 @@ plt.show()
 # sphinx_gallery_end_ignore
 
 # %%
-# At rank 4 the energy left outside the basis is below the energy the noise
-# adds, so projecting onto four directions loses less than the noise already
-# contributes. Every contrast dropped also removes arithmetic from the match.
+# In this training set, the relative energy outside a rank-4 basis is below
+# the plotted noise energy. This is a useful compression criterion, although
+# it does not guarantee negligible error in the estimated parameters.
 #
 # Dictionary
 # ----------
 #
-# A dictionary spans the parameters jointly, so its size is the product of the
-# grid sizes: here 200 values of T1 by 100 of T2, 20 000 atoms, fine enough
-# that the grid spacing does not limit the result. Each additional parameter
-# multiplies the size again. ``fit`` simulates the atoms and ``map`` returns one
-# value per voxel for each parameter, and for M0, which follows from the scale
-# between the measurement and the best-matching atom:
+# The dictionary contains 200 T1 values and 100 T2 values, for 20,000 atoms.
+# Its size grows multiplicatively when another parameter is discretized.
+# ``fit`` simulates and stores the atoms; ``map`` estimates the parameters of
+# the selected atom and fits the signal scale M0.
 T1_GRID = torch.logspace(np.log10(T1_RANGE[0]), np.log10(T1_RANGE[1]), 200)
 T2_GRID = torch.logspace(np.log10(T2_RANGE[0]), np.log10(T2_RANGE[1]), 100)
 grid_t1, grid_t2 = torch.meshgrid(T1_GRID, T2_GRID, indexing="ij")
@@ -350,12 +346,10 @@ low_model = footprint(low)
 # Clustered dictionary
 # --------------------
 #
-# Compression shortens every inner product; clustering reduces how many are
-# computed. Atoms of neighbouring tissues have nearly parallel signal
-# evolutions, so they fall into groups. Each voxel is scored against one
-# representative per group, and groups that cannot contain the best match are
-# excluded before any of their atoms is scored. The grouping is computed in the
-# compressed basis, the space the measurement is already in.
+# Temporal compression reduces the length of each inner product. Clustering
+# reduces the number of atoms scored by grouping similar normalized fingerprints
+# and selecting candidate groups for further matching. Compare the resulting
+# parameter errors with exhaustive matching on the same compressed dictionary.
 GROUPS = 32
 
 # sphinx_gallery_start_ignore
@@ -392,11 +386,10 @@ estimates = {
 # Cost and accuracy
 # -----------------
 #
-# Times are the best of three passes after a warm-up. *model* is the memory the
-# fitted estimator holds between volumes. *peak* is the maximum GPU memory
-# allocated while mapping the slice, which decides whether a volume fits or
-# has to be processed in pieces; it is blank on a machine without a GPU.
-# Errors are medians over the brain voxels, relative to the truth.
+# Report the minimum of three mapping times after warm-up, the fitted model's
+# stored tensor memory and, when CUDA is available, peak allocated GPU memory.
+# Errors are median relative errors over the brain mask. The results describe
+# this particular simulated experiment, not universal performance rankings.
 
 # sphinx_gallery_start_ignore
 print(
@@ -445,8 +438,8 @@ for label, name, training, timing, model, peak in rows:
 # Maps
 # ----
 #
-# The maps of each method, and below them the absolute error on a scale of its
-# own for each parameter.
+# Compare the estimated parameter maps and their absolute errors using shared
+# windows for each parameter.
 
 # sphinx_gallery_start_ignore
 panels = [
@@ -501,7 +494,7 @@ plt.show()
 # Specification
 # -------------
 #
-# What this page did, stated the way you would ask an agent for it:
+# A reproducible specification of this example:
 #
 # .. code-block:: text
 #

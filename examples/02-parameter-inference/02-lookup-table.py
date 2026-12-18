@@ -3,14 +3,11 @@
 MP2RAGE lookup table
 ====================
 
-You map T1 from a two-block MP2RAGE acquisition in two ways, by interpolating
-along the signal curve and by dictionary matching, and sweep the number of
-points on the curve to see which method depends on it.
-
-With a single unknown, the dictionary atoms lie on a curve instead of filling
-a space. Interpolating between the two nearest points on the curve costs
-nothing and removes the grid spacing from the error; this is what
-:class:`~blochsim.estimators.LookupTable` does.
+This example estimates T1 from synthetic MP2RAGE measurements using a lookup
+table and dictionary matching. For a known protocol and fixed nuisance
+parameters, the combined signal is a scalar function of T1. A lookup table
+interpolates its monotonic branch, whereas dictionary matching searches a
+discrete grid. The comparison varies the number of grid points.
 
 **Learning objectives**
 
@@ -136,11 +133,12 @@ from blochsim.simulators import MP2RAGESimulator
 # Phantom
 # -------
 #
-# The phantom is BrainWeb subject 0, slice 90: an axial 1 mm slice through the
-# lateral ventricles. BrainWeb provides fuzzy tissue memberships, so each voxel
-# holds a fraction of each tissue and its T1 is the fraction-weighted average.
-# About a third of the voxels are mixtures, so the ground truth is a continuum
-# of values rather than four.
+# BrainWeb subject 0, slice 90 provides tissue membership fractions. We assign
+# each voxel a single effective relaxation time by averaging the tabulated tissue
+# values with these fractions, and compute its proton density in the same way
+# (with the occupancy included). This produces a continuous synthetic parameter
+# map, not a physical simulation of a mixture of signals from distinct tissues.
+# The resulting maps are the reference for this experiment.
 
 # sphinx_gallery_start_ignore
 BRAIN_TISSUES = (1, 2, 3, 8)  # CSF, grey matter, white matter, glial matter
@@ -186,10 +184,10 @@ density = torch.as_tensor(M0_true[mask].copy())
 # Protocol
 # --------
 #
-# MP2RAGE applies one inversion and reads two spoiled gradient-echo blocks at
-# two inversion times. Each block samples the centre of k-space of its own
-# shot train, so a voxel contributes two values. The train is spoiled after
-# every readout, so T1 is the only tissue property that changes them.
+# MP2RAGE acquires two spoiled gradient-echo blocks after an inversion. Each
+# block contributes the signal at the time its central k-space line is acquired.
+# Under the ideal spoiling model, with the other protocol and tissue parameters
+# fixed, T1 determines the pair's relative amplitudes.
 PROTOCOL = dict(
     TI=(800.0, 2700.0),
     flip=(4.0, 5.0),
@@ -205,9 +203,10 @@ simulator = MP2RAGESimulator(**PROTOCOL, inv_efficiency=INVERSION_EFFICIENCY)
 # Signal curve
 # ------------
 #
-# Neither block alone determines T1, since both are scaled by the proton
-# density and the receive gain. The unified combination divides this scale
-# out and leaves a value between -0.5 and 0.5 that depends on T1 alone:
+# The conventional unified MP2RAGE combination cancels the shared complex gain
+# in the absence of noise. It is the real part of the product of one signal and
+# the other's conjugate divided by their summed squared magnitudes. Its range
+# is -0.5 to 0.5, and for this fixed model it is a function of T1.
 
 
 def unified(blocks):
@@ -216,10 +215,10 @@ def unified(blocks):
 
 
 # %%
-# Whether the unified image is monotonic in T1 depends on the protocol. Where
-# it turns back it has no inverse, so the table keeps the longest monotonic run
-# and reports the range it spans. The dashed line marks the turning point of
-# the unified image at this protocol, beyond which T1 is not invertible.
+# A lookup table requires a one-to-one mapping. If the unified signal is not
+# monotonic across the requested T1 range, the implementation retains a
+# monotonic branch rather than resolving the ambiguity. The plotted turning
+# point illustrates where uniqueness is lost.
 sweep = torch.arange(50.0, 6000.0, 10.0)
 curve = unified(simulator.simulate(T1=sweep, M0=1.0))
 
@@ -248,8 +247,8 @@ plt.show()
 # Measurement
 # -----------
 #
-# The measurement is both blocks at the true T1 and proton density of every
-# brain voxel, with Gaussian noise of 0.5% of the peak magnetization.
+# Simulate both inversion contrasts at each voxel's reference T1 and proton
+# density, then add independent Gaussian noise at 0.5% of the peak signal.
 clean = simulator.simulate(T1=truth, M0=density)
 NOISE_STD = float(0.005 * clean.abs().max())
 
@@ -275,11 +274,10 @@ def estimated(make, points):
 # Estimators
 # ----------
 #
-# Both estimators are fitted on the same T1 grid, with the proton density
-# fixed to one. The matcher scores the two-block signal against every atom and
-# returns the nearest. The table reduces both blocks to the unified value and
-# interpolates along the curve; ``combine`` is the only information it is
-# given about the sequence. Neither is given the invertible range.
+# Fit both estimators with unit proton density on the same T1 grid. Dictionary
+# matching compares the two-component signals; the lookup table interpolates
+# T1 from the scalar unified value. The latter is defined only on the retained
+# monotonic branch.
 grid = torch.linspace(50.0, 6000.0, 60)
 
 lookup = LookupTable(simulator.bind(M0=1.0), combine=unified).fit(T1=grid, seed=0)
@@ -355,19 +353,17 @@ plt.show()
 # sphinx_gallery_end_ignore
 
 # %%
-# The error floor is set by the noise. The table is within 0.2 percentage
-# points of it from 30 points on. The match is about nine times worse at 30
-# points and reaches the same floor at about 120, at a cost that grows with
-# the number of points: it takes one comparison per atom per voxel, where the table takes a
-# binary search that grows with the logarithm of the number of points. A
-# sufficiently fine grid makes the match equal to the table; the table does not
-# need to be told how fine the grid must be.
+# A coarse dictionary introduces discretization error in addition to the noise.
+# Lookup interpolation reduces this error when the signal curve is smooth and
+# invertible on the retained branch. The results below compare both errors and
+# mapping times; a lookup uses a logarithmic search rather than scoring each
+# atom. Neither approach removes noise or ambiguity of the signal model.
 #
 # Maps
 # ----
 #
-# The maps use the number of points each method needs: 60 for the table and
-# 2000 for the match, a grid fine enough not to limit it.
+# Use 60 samples for the table and 2,000 for the dictionary to illustrate the
+# relative accuracy at different discretizations.
 
 # sphinx_gallery_start_ignore
 TABLE_POINTS = 60
@@ -387,9 +383,9 @@ print(
 # sphinx_gallery_end_ignore
 
 # %%
-# Neither estimator returns M0. The two blocks predicted for the estimated T1
-# are a shape of which the measurement is a multiple, so the proton density is
-# one inner product per voxel:
+# The lookup estimates T1 from the scale-invariant combination. Given T1, fit
+# the proton density by a least-squares scale factor between the predicted pair
+# and the measured pair. Use the same calculation for the comparison.
 
 
 def proton_density(maps):
@@ -484,7 +480,7 @@ plt.show()
 # Specification
 # -------------
 #
-# What this page did, stated the way you would ask an agent for it:
+# A reproducible specification of this example:
 #
 # .. code-block:: text
 #

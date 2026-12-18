@@ -4,20 +4,11 @@
 .. currentmodule:: blochsim.sequence
 ```
 
-Device-agnostic description of an acquisition: a list of events with the
-timing and tissue interaction each carries, shared by the interpreter, the
-estimators and the sequence optimizer.
-
-Simulators are written on {doc}`model`, which also holds the temporal basis a
-run spans. Concepts are in
-{doc}`../explanations/description`.
+This module defines the RF, ADC and free-evolution event description, the magnetization operators and the EPG simulation engine. For the user-facing simulator interface, see {doc}`model`; for description conventions, see {doc}`../explanations/description`.
 
 ## Operators
 
-Modules a sequence is assembled from. An operator is a function returning
-the events it plays and the time it holds the timeline; `@` composes two
-operators into one. {func}`SampledPulse` plays a waveform as one hard pulse per
-sample, with relaxation, precession and exchange between samples.
+Operator factories return a timed module of sequence events. Compose consecutive modules with `@`. {func}`SampledPulse` represents a waveform as hard-pulse rotations at each sample with intervening free evolution, including supported relaxation, precession and exchange.
 
 | Object | Description |
 | --- | --- |
@@ -39,11 +30,7 @@ sample, with relaxation, precession and exchange between samples.
 
 ## Pulses and shims
 
-{func}`rf_definition` builds an RF definition from a complex envelope, one row
-per transmit channel. {class}`ShimDefinition` holds the amplitude and phase of
-each channel. A simulator takes them as `pulse=` and `shims=`.
-{func}`compose_spinor` composes the rotation a shaped pulse leaves on each
-spin, differentiably with respect to the samples.
+{func}`rf_definition` constructs an RF definition from complex waveform samples. {class}`ShimDefinition` specifies static complex transmit weights. Pass these to a simulator using `pulse=` and `shims=`. {func}`compose_spinor` computes the net rotation of a shaped pulse and supports differentiation with respect to the waveform samples.
 
 | Object | Description |
 | --- | --- |
@@ -53,7 +40,7 @@ spin, differentiably with respect to the samples.
 
 ## Description
 
-The event stream a layout composes to, or a scanner sequence is read into.
+A time-ordered representation of the events of one sequence repetition.
 {meth}`SequenceDescription.from_operators` builds one from operators,
 {meth}`SequenceDescription.from_pulseq` reads a Pulseq `.seq` file or an
 in-memory sequence, {func}`read_mrd_description` reads those an MRD stream
@@ -82,12 +69,7 @@ carries ahead of its first acquisition, and
 
 ## Presets and registry
 
-Four operator sets cover the standard sequence families, and a class assigns
-one as `operators`. `SPOILED_OPERATORS` plays a spoiled gradient-echo readout,
-`UNBALANCED_OPERATORS` an unbalanced SSFP readout, `BALANCED_OPERATORS` a balanced one and
-`REFOCUSED_OPERATORS` a refocused train with crushers. {func}`arrange_operators` lays operators
-out in time, {func}`combine_operators` packages several as one, and the registry names an
-operator so a description can refer to it.
+The four operator presets specify the dephasing and refocusing conventions of standard sequence families. Configure a simulator by setting its `operators` attribute. {func}`arrange_operators` schedules modules in time; {func}`combine_operators` composes modules into one. The registry associates names with operator factories.
 
 | Object | Description |
 | --- | --- |

@@ -203,12 +203,12 @@ def execution_device(
     lanes: int = 1,
     reserve_bytes: int = _RESERVE_BYTES,
 ) -> Iterator[None]:
-    """Set where per-voxel work runs inside the block.
+    """Configure the scoped device-placement policy for voxelwise computations.
 
-    With ``target="auto"``, which is also the policy outside any block, work
-    too small to repay a device launch runs where its tensors are, and larger
-    work is cut into chunks of voxels spread over every CUDA device. Blocks
-    nest; the previous policy is restored on exit.
+    The default automatic policy keeps small workloads on the device of the
+    input tensors. Larger workloads can be divided into chunks and distributed
+    across the available CUDA devices. The previous policy is restored when
+    the context exits, including when nested.
 
     Parameters
     ----------
@@ -278,13 +278,13 @@ def execution_device(
 
 
 def cuda_available() -> bool:
-    """Whether blochsim runs its GPU kernels on a CUDA device here.
+    """Report whether BlochSim's CUDA kernels are available.
 
-    True where torch sees a CUDA device and the GPU kernels built for torch's
-    CUDA major version are installed: ``pip install "blochsim[cu12]"`` beside
-    a CUDA 12 build of torch, ``"blochsim[cu13]"`` beside a CUDA 13 one.
-    Where it is False, ``execution="auto"`` keeps every call where its
-    tensors are, so a call on host tensors runs on the CPU kernels.
+    CUDA must be available to PyTorch and the BlochSim GPU extension must match
+    its CUDA major version (or be built locally from source). For example,
+    install ``blochsim[cu12]`` with CUDA 12 PyTorch or ``blochsim[cu13]``
+    with CUDA 13 PyTorch. If the extension is unavailable, automatic execution
+    of host tensors uses the CPU kernels.
 
     Raises
     ------

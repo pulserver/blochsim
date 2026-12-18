@@ -3,55 +3,34 @@
 ```{admonition} TL;DR
 :class: tldr
 
-- Protocol parameters are chosen by gradient descent on a cost computed from the simulated signal.
-- Limits are kept by bounded parameterizations, and precision costs use the Cramér-Rao bound.
-- The Ernst angle is recovered as the simplest case.
+- Differentiable sequence parameters can be optimized using a signal-model-derived objective.
+- Bounds can constrain individual parameters, and Fisher information can quantify the predicted precision of a mapping protocol.
+- Signal optimization does not establish hardware feasibility or scanner safety.
 ```
 
-The previous pages simulate, differentiate and invert the fast spin echo for
-fixed refocusing angles. This page chooses them. Protocol parameters, such as flip angles, repetition times or echo train
-lengths, are chosen by minimizing a cost computed from what the sequence records.
+The signal model predicts both the contrast and the sensitivity to tissue properties for a candidate protocol. Sequence optimization uses those predictions to select parameters such as flip angles and timings.
 
 ## Protocol optimization
 
-Choosing a protocol means choosing parameters such as flip angles, repetition
-times and echo spacing so that the measurement is as useful as possible. The
-simulator gives the signal for any candidate protocol, so the choice is an
-optimization: write a cost that is low for a good protocol, differentiate it
-with respect to the parameters ({doc}`derivatives`), and descend.
+Specify a differentiable scalar objective, the sequence parameters to vary, and any bounds or other constraints. BlochSim computes the objective gradient through the simulated signal ({doc}`derivatives`).
 
-What *useful* means is the cost. For quantitative mapping it is precision. The
-Cramér-Rao bound
+For quantitative imaging, one objective is the Cramér–Rao bound:
 
 $$
-\operatorname{var}(\hat\theta_j) \ge [F^{-1}]_{jj}
+\operatorname{var}(\hat\theta_j) \ge [F^{-1}]_{jj},
 $$
 
-is the lowest variance any unbiased estimator $\hat\theta_j$ of the tissue
-property $\theta_j$ can reach with this protocol, where $F$ is the Fisher
-information of the signal ({doc}`derivatives`). A protocol that
-minimizes the bound makes the parameters least sensitive to noise. For image
-quality it is a property of the signal itself, such as the width of the point
-spread function of an echo train. Either way the cost is a function of the
-simulated signal, so a design needs no more than a simulator and the limits
-the parameters must respect.
+where $\hat\theta_j$ is a locally unbiased estimator of a tissue property and $F$ is the Fisher information matrix under the assumed signal and noise model. Minimizing this bound selects a protocol with lower theoretical variance, not necessarily the lowest actual error of a biased estimator. A different objective may instead target a property of the signal itself, such as the point-spread function of a refocusing train.
 
 ## Ernst angle
 
-The spoiled gradient echo signal is
+For an ideally spoiled gradient echo in steady state, ignoring the constant $T_2^*$ attenuation at a fixed TE, the signal magnitude is
 
 $$
-s(\alpha) = M_0\, \frac{(1 - E_1)\sin\alpha}{1 - E_1\cos\alpha}, \qquad E_1 = e^{-T_R/T_1},
+s(\alpha) = M_0\, \frac{(1 - E_1)\sin\alpha}{1 - E_1\cos\alpha}, \qquad E_1 = e^{-T_R/T_1}.
 $$
 
-where $\alpha$ is the flip angle, $T_R$ the repetition time and $T_1$ the longitudinal
-relaxation time, both in ms. The cost $-s(\alpha)$ is minimal where its derivative
-vanishes, at $\cos\alpha = E_1$, the Ernst angle. For $T_R = T_1 \ln 2$, $E_1 = 0.5$ and
-the optimum is $\alpha = 60°$. A design starting from 10° descends the
-gradient of $-s$ and converges to it, which checks the optimizer against a
-closed form. The same loop designs parameters with no
-closed form, such as 120 refocusing angles of an echo train, because the
-gradient comes from the simulator and not from a formula.
+Differentiating with respect to the flip angle $\alpha$ gives the maximum at $\cos\alpha=E_1$, the Ernst angle. For $T_R=T_1\ln 2$, the optimal flip angle is 60°. The following optimization starts at 10° and uses the simulator's derivatives to recover that analytical result.
 
 ## Design in code
 
@@ -97,37 +76,19 @@ values; one bSSFP angle ends at its 70° limit.
 
 ### Cost function
 
-The cost takes the designed parameters by keyword and returns one number. A
-precision design asks its simulators for {meth}`~blochsim.Simulator.jacobian`
-with respect to the estimated tissue properties and passes the result to
-{func}`~blochsim.optim.crlb`, which returns the diagonal of the inverse Fisher matrix,
-counting real and imaginary channels as separate measurements. Dividing each
-bound by its parameter squared makes the terms dimensionless; taking the
-logarithm makes the gradient independent of the noise level. A block that is
-blind to a parameter contributes a zero row, and the Fisher matrix sums the
-information of all blocks. An image-quality design reads the signal alone, for
-example the width of the point spread function an echo train produces.
+The objective receives the optimized parameters as keyword arguments and returns a scalar. For a precision objective, compute the tissue Jacobian with {meth}`~blochsim.Simulator.jacobian` and pass it to {func}`~blochsim.optim.crlb`. For real unknowns and independent complex data, the Fisher matrix includes the contributions of real and imaginary channels. The diagonal of its inverse gives the individual variance bounds when the Fisher matrix is nonsingular. Dividing by the squared tissue parameter expresses a bound on relative variance. Independent acquisitions contribute additive Fisher information.
+
+For image-quality objectives, the signal itself may suffice, for example when evaluating a point-spread function from an echo train and a prescribed view order.
 
 ### Limits and parameterization
 
-{class}`~blochsim.optim.Bounded` optimizes an unconstrained variable whose scaled
-sigmoid is the parameter, so no iterate leaves the limits; a bare tensor is
-left unconstrained. A limit the scanner cannot exceed belongs in `Bounded`; a
-preference such as RF power or scan time belongs in the cost as a penalty. The
-number of free variables is a choice of parameterization: a 120-echo train can
-be written as a function of three control angles and designed over those.
+{class}`~blochsim.optim.Bounded` maps an unconstrained variable to a specified interval with a scaled sigmoid. A bare tensor remains unconstrained. A protocol may also be parameterized by fewer variables (for example a long refocusing train represented by three control angles). Penalties can encode preferences such as shorter scan time. Hard coupled constraints, waveform rasterization, scanner-specific RF and gradient limits and safety certification require separate verification; a bounded flip angle alone does not ensure a feasible scanner protocol.
 
 ### Design result
 
-{meth}`~blochsim.optim.SequenceDesign.minimize` runs Adam (200 steps, learning rate
-0.05 by default; `optimizer_factory` replaces it) and returns a
-`SequenceOptimization`: `parameters`, a dictionary of detached values inside
-their limits, and `loss`, the cost at every step, from which convergence is
-read.
+{meth}`~blochsim.optim.SequenceDesign.minimize` uses Adam (200 iterations and learning rate 0.05 by default) unless a different `optimizer_factory` is supplied. It returns a `SequenceOptimization` containing the optimized, detached `parameters` and the objective history `loss`. Inspect the history and evaluate the final protocol to assess convergence and sensitivity to initialization.
 
-## Wrapping up
 
-The FSE has now been modelled, computed with its stimulated echoes, read from its file, differentiated, run over a volume, inverted into a $T_2$ map from images and from k-space, and its refocusing train designed. Every stage uses the same signal model.
 
 ```{note}
 API: {class}`~blochsim.optim.SequenceDesign`, {class}`~blochsim.optim.Bounded`, {func}`~blochsim.optim.crlb`.

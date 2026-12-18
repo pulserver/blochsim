@@ -65,8 +65,8 @@ class DictionaryMatcher(Estimator):
         Cluster the dictionary into this many groups and score their
         representatives first [1]_. See :attr:`grouping`.
     prune : float, default=5e-3
-        Fraction below its best group score within which a voxel still considers a
-        group. Raise it for small dictionaries.
+        Consider groups whose representative score is within this fraction of the
+        best group score. Larger values reduce the risk of excluding a match.
     coarse : int, default=None
         Lattice search step: score every ``coarse``-th value per parameter, then the
         neighbourhood of the winner. Needs ``parameters``; not with ``groups``.
@@ -76,15 +76,17 @@ class DictionaryMatcher(Estimator):
 
     Notes
     -----
-    The coarse-to-fine search assumes the signal changes smoothly along the
-    lattice, so the best atom lies within ``coarse`` steps of the coarse
-    winner; on a 3 % logarithmic (T1, T2) grid of 37 000 atoms a stride of 3
-    scores about 4 200 + 49 atoms per voxel.
+    The coarse-to-fine search is approximate: it assumes the strongest match
+    lies in the neighbourhood of the highest-scoring coarse atom on a regular
+    parameter grid. For example, on a 3% logarithmic (T1, T2) grid of 37,000 atoms,
+    a stride of 3 evaluates approximately 4,200 coarse candidates and 49 local
+    candidates per voxel.
 
-    A ``rank`` given to :meth:`fit` compresses the dictionary to
-    ``(atoms, rank)`` before grouping. The estimator also returns an ``M0``
-    map, computed from the match score and atom norms without touching atoms.
-    Volumes are streamed as ``map(execution=...)`` says.
+    A subspace rank supplied to :meth:`fit` compresses the dictionary to
+    shape ``(atoms, rank)`` before grouping. The estimator also returns an
+    ``M0`` map, derived from the match scores and the norms of the selected atoms.
+    The ``execution`` argument to :meth:`map` controls device placement and
+    streaming of the measured volume.
 
     References
     ----------
@@ -158,16 +160,17 @@ class DictionaryMatcher(Estimator):
 
     @property
     def grouping(self) -> Grouping | None:
-        """Clustering of the dictionary, or ``None`` without ``groups``.
+        """Dictionary clustering, or ``None`` without grouping.
 
-        Its ``condition`` is the condition number of the representatives and
-        ``compression`` the factor by which in-group inner products shorten.
+        The clustering's ``condition`` reports the condition number of its
+        representatives; ``compression`` describes the reduction in the length
+        of the inner products for the within-group search.
         """
         return self._grouping
 
     @property
     def lattice(self) -> Lattice | None:
-        """Where each atom sits on its parameters' lattice, or ``None`` without ``coarse``."""
+        """Parameter-grid index of the dictionary atoms, or ``None`` without a coarse search."""
         return self._lattice
 
     def _apply(self, *args: Any, **kwargs: Any) -> DictionaryMatcher:
@@ -344,7 +347,8 @@ class DictionaryMatcher(Estimator):
         Returns
         -------
         MatchResult
-            Fields shaped ``(..., top_k)``.
+            Candidate indices, scores and scales of shape ``(..., top_k)``;
+            parameter values have one additional axis for the parameter columns.
 
         Raises
         ------

@@ -14,15 +14,16 @@ from .._model import Simulator
 
 
 class SpinEchoSimulator(Simulator):
-    """Spin echo with partial longitudinal recovery, in closed form.
+    """Analytic spin-echo signal with partial longitudinal recovery.
 
-    A 90-180 spin echo repeated every ``TR``, optionally behind an inversion. The
-    refocusing pulse at ``TE / 2`` inverts the magnetization recovered since the
-    excitation, so the next excitation finds
-    ``1 - 2 exp(-(TR - TE / 2) / T1) + exp(-TR / T1)`` of equilibrium [1]_, and the
-    echo decays with T2. An inversion time multiplies this by
-    ``1 - (1 + inv_efficiency) exp(-TI / T1)``. The signal is one real sample per
-    echo time.
+    For a repeated ideal 90–180-degree spin echo, the refocusing pulse at
+    TE/2 also inverts the longitudinal magnetization recovered after excitation.
+    The fraction of equilibrium magnetization at the next excitation is
+    ``1 - 2 exp(-(TR - TE / 2) / T1) + exp(-TR / T1)`` [1]_. Multiply by
+    the T2 decay to the echo. If ``TI`` is supplied, the model applies the
+    additional inversion-recovery factor
+    ``1 - (1 + inv_efficiency) exp(-TI / T1)``.
+    The output is one real sample per echo time.
 
     Parameters
     ----------
@@ -57,7 +58,6 @@ class SpinEchoSimulator(Simulator):
         sequence = SpinEchoSimulator(TE=(10.0, 30.0, 60.0, 100.0), TR=2000.0)
         signal = sequence.simulate(T1=1000.0, T2=(50.0, 100.0))
         print(signal.shape)
-
     """
 
     properties = {

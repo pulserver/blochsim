@@ -49,9 +49,9 @@ DATA = Path("data") if Path("data").is_dir() else Path(__file__).parent / "data"
 #
 # The test sequence is an inversion-prepared fingerprinting train: 400
 # repetitions at TR = 10 ms, with a flip angle that rises from 5 to 55 degrees
-# and falls back. The changing flip angle drives every echo pathway, so most of
-# the terms below show on it. Where a term needs another readout to be visible,
-# only the readout changes.
+# and falls back. The changing flip angles reveal several physical effects on the signal.
+# For mechanisms that depend on the steady-state family, we change the
+# readout preset.
 import numpy as np
 import torch
 
@@ -67,18 +67,22 @@ baseline = fingerprinting.simulate(**WATER)
 print(f"declared: {', '.join(fingerprinting.exposes)}")
 
 # %%
-# It accepts more than it declares. Every property in this lesson can be given
-# to any simulator, and giving one is what asks for its physics:
+# Event-based simulators recognize additional standard tissue properties
+# beyond those they explicitly expose. The list below contains the names the
+# framework recognizes, not a promise that every property changes the signal
+# of every sequence. Closed-form-only simulators reject undeclared tissue
+# properties. Hybrid models may support additional properties only when
+# their event-based layout is evaluated.
 print(f"accepted: {', '.join(fingerprinting.accepts)}")
 
 # %%
 # Transmit field
 # --------------
 #
-# ``B1`` scales the flip angle a voxel turns. The nominal angle changes every
-# repetition, so a transmit error reshapes the signal trajectory instead of
-# scaling it. That is why B1 can be estimated together with T1 and T2, and why
-# ignoring it biases both.
+# ``B1`` is the ratio of actual to nominal transmit amplitude. In this
+# variable-flip-angle train, a transmit error changes the signal evolution,
+# not merely its scale. A sufficiently informative acquisition may estimate B1
+# alongside T1 and T2; ignoring transmit variation can bias their estimates.
 transmit = torch.tensor([0.7, 0.85, 1.0, 1.15])
 scaled = fingerprinting.simulate(**WATER, B1=transmit)
 
@@ -101,8 +105,9 @@ plt.show()
 # channel is driven at.
 #
 # Take four channels whose sensitivities are a quarter turn apart in phase.
-# Driven alike they cancel. Delaying each channel by one more phase step than
-# the one before it undoes the offsets, and the field returns:
+# Equal complex drive weights cancel these four fields. Applying an opposite
+# phase offset to each channel makes the fields add coherently. The tissue
+# property ``B1phase`` and shim phases are in radians.
 import math
 
 import blochsim
@@ -193,9 +198,10 @@ excitation = blochsim.sequence.rf_definition(
 )
 
 # %%
-# Give it to a simulator as ``pulse``. ``across_slice`` is the number of
-# positions through the slice the pulse is integrated at. Without it the pulse
-# is evaluated at the slice centre only, which reproduces the hard-pulse answer:
+# Provide the sampled pulse with ``pulse``; it supplies the RF definition for
+# the otherwise ideal RF events in this train. ``across_slice`` sets the
+# number of positions through the slice used for signal integration. Without
+# it, the simulator evaluates only the centre of the slice.
 PROTOCOL = dict(ESP=5.0, TR=3000.0, T1=830.0, T2=80.0, states=48)
 angles = torch.full((48,), 150.0)
 
@@ -241,11 +247,12 @@ print(
 # sphinx_gallery_end_ignore
 
 # %%
-# The flip is flat across the passband and falls away outside it. At the centre
-# the shaped pulse gives the hard-pulse signal, which confirms the envelope is
-# scaled correctly. Averaged across the slice the signal is much smaller. For a
-# refocused train that is more than a scaling: the slice edges see a smaller
-# refocusing angle, so they carry a different mix of echo pathways.
+# The RF pulse produces a nearly uniform flip across its passband and a
+# smaller flip outside. For this waveform, the centre-of-slice signal is
+# close to the ideal-pulse result, whereas the slice-integrated signal is
+# substantially smaller. In a refocused train, spatially varying refocusing
+# angles also alter the relative contributions of the echo pathways. The
+# slice profile therefore changes both amplitude and temporal evolution.
 #
 # Exchange and magnetization transfer
 # -----------------------------------
@@ -325,9 +332,11 @@ print(
 # sphinx_gallery_end_ignore
 
 # %%
-# The two move the signal in opposite directions. A second free pool raises it,
-# because that pool is recorded too. A bound pool lowers it, because the
-# magnetization parked there is never read.
+# With these chosen parameters, the secondary free pool increases the
+# measured signal and the semisolid pool decreases it. Both changes depend
+# on the pool fractions, relaxation rates, exchange rates and RF irradiation.
+# The free pools contribute directly to the signal; the semisolid pool affects
+# observable magnetization through exchange and saturation.
 #
 # The properties are independent, so one voxel can carry both, eight names in
 # one call:
@@ -343,11 +352,12 @@ print(f"both pools together   {float(abs(np.asarray(three_pool).reshape(-1)[-1])
 # Off resonance
 # -------------
 #
-# ``B0`` is the off-resonance frequency in Hz. It rotates the transverse states
-# between events, and whether that reaches the signal depends on the sequence.
-# A train that dephases by a whole configuration order every repetition
-# separates the orders and is insensitive to it. A balanced train shows bands.
-# Only the preset changes below:
+# ``B0`` is the off-resonance frequency in Hz; it causes coherent phase
+# accumulation between events. For this ideal unbalanced train the sampled
+# magnitude is nearly insensitive to off-resonance, whereas the balanced
+# train develops a periodic frequency response. This difference is specific
+# to the readout and timing assumptions, not a general absence of B0 effects
+# in unbalanced acquisitions.
 from blochsim.sequence import BALANCED_OPERATORS
 
 
@@ -376,9 +386,10 @@ plt.show()
 # Inversion efficiency
 # --------------------
 #
-# ``inv_efficiency`` is the fraction of the magnetization the inversion pulse
-# turns over. It changes the start of the train, where the inversion sets the
-# contrast, and the difference fades as the train goes on:
+# For ideal inversion, ``inv_efficiency`` scales the reversed longitudinal
+# magnetization (unity is perfect inversion). The effect on contrast is
+# strongest near the beginning of this inversion-prepared train and diminishes
+# as the preceding inversion becomes less influential.
 efficiencies = torch.tensor([1.0, 0.9, 0.8])
 inverted = fingerprinting.simulate(**WATER, inv_efficiency=efficiencies)
 
@@ -403,12 +414,13 @@ print(f"by the four-hundredth the three agree to {last:.1e}")
 # Diffusion and flow
 # ------------------
 #
-# Diffusion and flow are read off the phase that a gradient winds onto each
-# configuration order, so the sequence has to say how much winding an order
-# stands for. Two simulator arguments do that: ``crusher_dephasing_rad``, the
-# phase one crusher puts across a voxel, and ``voxel_size_m``, the distance it
-# puts it across. Without them an order has no physical extent and neither term
-# does anything. The tissue properties are ``D`` in µm²/ms and ``v`` in m/s:
+# The EPG diffusion and coherent flow terms require the physical gradient
+# moment represented by a unit order shift. Set ``crusher_dephasing_rad`` to
+# the phase difference across a voxel and ``voxel_size_m`` to the corresponding
+# voxel length. The ratio determines spatial wavenumber. Without this gradient
+# scale, the diffusion and gradient-induced flow phase terms are inactive;
+# flow washout can still occur if a voxel length is specified. Specify ``D``
+# in µm²/ms and velocity ``v`` in m/s.
 moving = MRFSimulator(
     flip=FLIP_DEG,
     TR=10.0,
@@ -465,10 +477,11 @@ print(f"5 cm/s departs by {flow_change:.1f}x the unflowed signal")
 # Unused properties
 # -----------------
 #
-# None. A property held at the value where it has no effect (unit transmit, no
-# off resonance, an empty pool) is treated as absent, and its term is left out
-# of the kernel that runs. Naming six of them at their neutral values gives the
-# baseline back:
+# Neutral values recover the baseline physics: unit transmit scaling, zero
+# off-resonance and empty additional pools. In the example below, setting
+# these parameters explicitly produces the same result as leaving them out.
+# The dispatcher can avoid unnecessary computation for inactive physics when
+# the path permits it.
 idle = fingerprinting.simulate(
     **WATER,
     B0=0.0,
@@ -483,14 +496,13 @@ print(
 )
 
 # %%
-# Every term in this lesson is one the kernels already carry. A term they do
-# not, such as a third free pool or a gradient moment that varies along the
-# train, is a change to blochsim itself and not a name in a call.
+# The kernels already support up to four additional exchanging free pools and
+# one semisolid pool. Physics beyond the implemented model, such as arbitrary
+# per-event gradient moments instead of integer EPG shifts, requires changes
+# to the event representation and kernels rather than an extra tissue keyword.
 #
 # Specification
 # -------------
-#
-# What this lesson did, stated the way you would ask an agent for it:
 #
 # .. code-block:: text
 #
