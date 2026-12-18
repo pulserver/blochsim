@@ -45,9 +45,8 @@ class MPRAGESimulator(Simulator):
     states : int, default=1
         Configuration states; only the longitudinal state is carried.
     record : {"all", "acquired"}, default="acquired"
-        Return only acquired samples or all modeled samples. A single
-        acquired reference shot has scalar signal per voxel; the full train
-        has a trailing shot axis.
+        Return acquired or all modeled samples. A single acquired reference
+        shot is scalar per voxel; the full train has a trailing shot axis.
 
     Other Parameters
     ----------------
