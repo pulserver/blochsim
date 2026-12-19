@@ -62,7 +62,7 @@ Sequence
 The sequence is a CPMG echo train: a 90-degree excitation followed by 48
 refocusing pulses, echo spacing (ESP) 5 ms, repetition time 3 s.
 
-Create an FSE simulator from the echo spacing and repetition time. Simulator
+Create an FSE simulator from the echo spacing and repetition time. SignalModel
 timings are in milliseconds and flip angles in degrees. The flip-angle array
 specifies one refocusing pulse per echo; its length sets the echo train length.
 
@@ -72,9 +72,9 @@ specifies one refocusing pulse per echo; its length sets the echo train length.
 
     import torch
 
-    from blochsim.simulators import FSESimulator
+    from blochsim.models import FSEModel
 
-    fse = FSESimulator(ESP=5.0, TR=3000.0)
+    fse = FSEModel(ESP=5.0, TR=3000.0)
     flip = torch.full((48,), 180.0)
 
 
@@ -102,7 +102,7 @@ T2, rather than model realistic T1 values for all three tissues.
 
     T2 = torch.tensor([80.0, 110.0, 2000.0])
 
-    signal = fse.simulate(flip=flip, T1=1000.0, T2=T2)
+    signal = fse(flip=flip, T1=1000.0, T2=T2)
     print(signal.shape)
 
 
@@ -143,7 +143,7 @@ this simulation and verify convergence below.
 
 .. code-block:: Python
 
-    signal60 = fse.simulate(flip=torch.full((48,), 60.0), T1=1000.0, T2=T2, states=193)
+    signal60 = fse(flip=torch.full((48,), 60.0), T1=1000.0, T2=T2, states=193)
 
 
 
@@ -198,7 +198,7 @@ finite differences. As a check, compare it with a forward difference over a
 .. code-block:: Python
 
     step = 1.0
-    finite = (fse.simulate(flip=flip, T1=1000.0, T2=T2 + step) - signal) / step
+    finite = (fse(flip=flip, T1=1000.0, T2=T2 + step) - signal) / step
 
     error = (dT2 - finite).abs().max() / dT2.abs().max()
     print(f"largest difference: {error:.1e}")
@@ -249,9 +249,9 @@ pulses transfer their magnetization back to observable orders.
 .. code-block:: Python
 
     flip60 = torch.full((48,), 60.0)
-    reference = fse.simulate(flip=flip60, T1=1000.0, T2=T2, states=193)
+    reference = fse(flip=flip60, T1=1000.0, T2=T2, states=193)
     for states in (10, 24, 48, 64, 96, 128):
-        approximate = fse.simulate(flip=flip60, T1=1000.0, T2=T2, states=states)
+        approximate = fse(flip=flip60, T1=1000.0, T2=T2, states=states)
         error = (approximate - reference).abs().max() / reference.abs().max()
         print(f"{states:3d} states: {error:.2%} relative error")
 
@@ -289,7 +289,7 @@ back where the tensors are. ``"cpu"`` or a named device overrides this:
 
 .. code-block:: Python
 
-    on_cpu = fse.simulate(flip=flip, T1=1000.0, T2=T2, execution="cpu")
+    on_cpu = fse(flip=flip, T1=1000.0, T2=T2, execution="cpu")
 
 
 
@@ -320,7 +320,7 @@ its Jacobian:
     from blochsim import simulate
 
     signal, dT2 = simulate(
-        FSESimulator(), flip=flip, ESP=5.0, TR=3000.0, T1=1000.0, T2=T2, diff="T2"
+        FSEModel(), flip=flip, ESP=5.0, TR=3000.0, T1=1000.0, T2=T2, diff="T2"
     )
 
 
@@ -347,7 +347,7 @@ Specification
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.163 seconds)
+   **Total running time of the script:** (0 minutes 1.301 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_01-first-simulation.py:

@@ -240,7 +240,8 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Simulators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
@@ -526,9 +527,9 @@ simulation time.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">integrate_slice_profile</span><span class="p">,</span> <span class="n">rf_definition</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSESimulator</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSEModel</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">pulse</span> <span class="o">=</span> <span class="n">rf_definition</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">hanning</span><span class="p">(</span><span class="mi">200</span><span class="p">),</span> <span class="n">dwell_s</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">,</span> <span class="n">bandwidth_hz</span><span class="o">=</span><span class="mf">2000.0</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">sequence</span> <span class="o">=</span> <span class="n">FSESimulator</span><span class="p">(</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">sequence</span> <span class="o">=</span> <span class="n">FSEModel</span><span class="p">(</span>
 <span class="gp">... </span>    <span class="n">flip</span><span class="o">=</span><span class="p">[</span><span class="mf">150.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">,</span> <span class="n">ESP</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">pulse</span><span class="o">=</span><span class="n">pulse</span><span class="p">,</span> <span class="n">across_slice</span><span class="o">=</span><span class="n">integrate_slice_profile</span><span class="p">(</span><span class="mi">11</span><span class="p">)</span>
 <span class="gp">... </span><span class="p">)</span>
 </pre></div>

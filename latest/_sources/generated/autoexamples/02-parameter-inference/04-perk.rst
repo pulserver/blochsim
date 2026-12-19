@@ -56,7 +56,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
     from blochsim import Subspace
     from blochsim.optim import crlb
     from blochsim.estimators import PERK, DictionaryMatcher
-    from blochsim.simulators import MRFSimulator
+    from blochsim.models import MRFModel
 
 
 
@@ -111,7 +111,7 @@ signal evolutions.
     repetition = torch.arange(CONTRASTS, dtype=torch.float32)
     flip = 10.0 + 50.0 * torch.sin(torch.pi * repetition / CONTRASTS) ** 2
 
-    simulator = MRFSimulator(flip=flip, TR=TR_MS, TI=TI_MS, states=20, M0=1.0)
+    simulator = MRFModel(flip=flip, TR=TR_MS, TI=TI_MS, states=20, M0=1.0)
 
 
 
@@ -130,7 +130,7 @@ this experiment. This simplification is not valid for arbitrary MRF data.
 
 .. code-block:: Python
 
-    fingerprints = simulator.simulate(
+    fingerprints = simulator(
         T1=torch.tensor([500.0, 833.0, 2569.0]), T2=torch.tensor([70.0, 83.0, 329.0])
     )
     print(f"largest imaginary part: {fingerprints.imag.abs().max():.1e}")
@@ -176,7 +176,7 @@ varies with the signal amplitude.
         "T2": torch.as_tensor(T2_true[mask].copy()),
     }
     density = torch.as_tensor(M0_true[mask].copy())
-    clean = simulator.simulate(**truth).real * density[:, None]
+    clean = simulator(**truth).real * density[:, None]
     generator = torch.Generator().manual_seed(42)
     measured = clean + NOISE_STD * torch.randn(clean.shape, generator=generator)
 
@@ -227,7 +227,7 @@ is the relative squared projection error on the training signals.
 
     training_T1 = log_uniform(*T1_RANGE, SAMPLES)
     training_T2 = log_uniform(*T2_RANGE, SAMPLES)
-    training_signals = simulator.simulate(T1=training_T1, T2=training_T2).real
+    training_signals = simulator(T1=training_T1, T2=training_T2).real
 
     RANK = 4
 
@@ -314,10 +314,10 @@ this particular simulated experiment, not universal performance rankings.
 
     method                       train     map     model      peak      T1      T2
     ------------------------------------------------------------------------------
-    match, rank 4                 0.7s   2.09s   1.4 MiB        --    0.6%    1.6%
-    PERK, 500 features            0.8s   0.02s   0.0 MiB        --    1.1%    3.7%
-    PERK, 1000 features           1.1s   0.03s   0.1 MiB        --    0.9%    5.8%
-    PERK, 4000 features           5.3s   0.08s   0.4 MiB        --    0.8%    6.6%
+    match, rank 4                 0.7s   2.18s   1.4 MiB        --    0.6%    1.6%
+    PERK, 500 features            1.0s   0.03s   0.0 MiB        --    1.1%    3.7%
+    PERK, 1000 features           1.4s   0.03s   0.1 MiB        --    0.9%    5.8%
+    PERK, 4000 features           7.8s   0.07s   0.4 MiB        --    0.8%    6.6%
 
 
 
@@ -450,7 +450,7 @@ A reproducible specification of this example:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 20.438 seconds)
+   **Total running time of the script:** (0 minutes 23.930 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_04-perk.py:

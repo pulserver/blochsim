@@ -76,12 +76,12 @@ readout preset.
     import numpy as np
     import torch
 
-    from blochsim.simulators import MRFSimulator
+    from blochsim.models import MRFModel
 
     FLIP_DEG = np.concatenate((np.linspace(5.0, 55.0, 200), np.linspace(55.0, 5.0, 200)))
-    fingerprinting = MRFSimulator(flip=FLIP_DEG, TR=10.0, TI=20.0, states=20)
+    fingerprinting = MRFModel(flip=FLIP_DEG, TR=10.0, TI=20.0, states=20)
     WATER = dict(T1=1000.0, T2=80.0)
-    baseline = fingerprinting.simulate(**WATER)
+    baseline = fingerprinting(**WATER)
 
 
 
@@ -156,7 +156,7 @@ alongside T1 and T2; ignoring transmit variation can bias their estimates.
 .. code-block:: Python
 
     transmit = torch.tensor([0.7, 0.85, 1.0, 1.15])
-    scaled = fingerprinting.simulate(**WATER, B1=transmit)
+    scaled = fingerprinting(**WATER, B1=transmit)
 
 
 
@@ -186,7 +186,7 @@ Equal complex drive weights cancel these four fields. Applying an opposite
 phase offset to each channel makes the fields add coherently. The tissue
 property ``B1phase`` and shim phases are in radians.
 
-.. GENERATED FROM PYTHON SOURCE LINES 111-177
+.. GENERATED FROM PYTHON SOURCE LINES 111-175
 
 .. code-block:: Python
 
@@ -194,7 +194,7 @@ property ``B1phase`` and shim phases are in radians.
 
     import blochsim
     from blochsim.sequence import ShimDefinition
-    from blochsim.simulators import FSESimulator
+    from blochsim.models import FSEModel
 
     CHANNELS, VOXELS = 4, 3
     sensitivity = torch.full((CHANNELS, VOXELS), 1.0 / CHANNELS)
@@ -219,10 +219,8 @@ property ``B1phase`` and shim phases are in radians.
             (1.0,) * CHANNELS,
             tuple(float(-channel * step_rad) for channel in range(CHANNELS)),
         )
-        train = FSESimulator(
-            ESP=5.0, flip=torch.full((8,), 150.0), states=12, shims={0: shim}
-        )
-        return train.simulate(**ARRAY)[..., 0].abs()
+        train = FSEModel(ESP=5.0, flip=torch.full((8,), 150.0), states=12, shims={0: shim})
+        return train(**ARRAY)[..., 0].abs()
 
 
     steps_rad = torch.linspace(0.0, 2.0 * math.pi, 61)
@@ -248,7 +246,7 @@ property ``B1phase`` and shim phases are in radians.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 178-193
+.. GENERATED FROM PYTHON SOURCE LINES 176-191
 
 A shim belongs to the pulse, not to the sequence: each RF event names the shim
 it is driven on, so an excitation and a refocusing pulse can use different
@@ -266,7 +264,7 @@ blochsim takes the complex RF envelope as it comes off a Pulseq block or an
 MRD sequence description. The one used here is an SLR 90-degree pulse, 2 ms
 long, for a 5 mm slice, saved beside this file:
 
-.. GENERATED FROM PYTHON SOURCE LINES 193-200
+.. GENERATED FROM PYTHON SOURCE LINES 191-198
 
 .. code-block:: Python
 
@@ -284,25 +282,23 @@ long, for a 5 mm slice, saved beside this file:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 201-205
+.. GENERATED FROM PYTHON SOURCE LINES 199-203
 
 Provide the sampled pulse with ``pulse``; it supplies the RF definition for
 the otherwise ideal RF events in this train. ``across_slice`` sets the
 number of positions through the slice used for signal integration. Without
 it, the simulator evaluates only the centre of the slice.
 
-.. GENERATED FROM PYTHON SOURCE LINES 205-249
+.. GENERATED FROM PYTHON SOURCE LINES 203-245
 
 .. code-block:: Python
 
     PROTOCOL = dict(ESP=5.0, TR=3000.0, T1=830.0, T2=80.0, states=48)
     angles = torch.full((48,), 150.0)
 
-    hard = FSESimulator(**PROTOCOL).simulate(flip=angles)
-    centre = FSESimulator(**PROTOCOL, pulse=excitation).simulate(flip=angles)
-    across = FSESimulator(**PROTOCOL, pulse=excitation, across_slice=21).simulate(
-        flip=angles
-    )
+    hard = FSEModel(**PROTOCOL)(flip=angles)
+    centre = FSEModel(**PROTOCOL, pulse=excitation)(flip=angles)
+    across = FSEModel(**PROTOCOL, pulse=excitation, across_slice=21)(flip=angles)
 
 
 
@@ -326,7 +322,7 @@ it, the simulator evaluates only the centre of the slice.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 250-269
+.. GENERATED FROM PYTHON SOURCE LINES 246-265
 
 The RF pulse produces a nearly uniform flip across its passband and a
 smaller flip outside. For this waveform, the centre-of-slice signal is
@@ -348,7 +344,7 @@ values below are the white matter model of Malik et al. (Magn. Reson. Med.
 2018), on a spoiled gradient echo train driven to steady state. Changing the
 preset of a simulator (lesson 2) is a one-line subclass:
 
-.. GENERATED FROM PYTHON SOURCE LINES 269-293
+.. GENERATED FROM PYTHON SOURCE LINES 265-289
 
 .. code-block:: Python
 
@@ -361,7 +357,7 @@ preset of a simulator (lesson 2) is a one-line subclass:
     BOUND = dict(bound_exchange=4.3, bound_T1=779.0)
 
 
-    class SpoiledMRF(MRFSimulator):
+    class SpoiledMRF(MRFModel):
         operators = SPOILED_OPERATORS
 
 
@@ -372,9 +368,9 @@ preset of a simulator (lesson 2) is a one-line subclass:
         TI=0.0,
         states=40,
     )
-    one_pool = spoiled.simulate(**WHITE_MATTER)
-    with_free = spoiled.simulate(**WHITE_MATTER, poolB_fraction=0.2, **FREE)
-    with_bound = spoiled.simulate(**WHITE_MATTER, bound_fraction=0.117, **BOUND)
+    one_pool = spoiled(**WHITE_MATTER)
+    with_free = spoiled(**WHITE_MATTER, poolB_fraction=0.2, **FREE)
+    with_bound = spoiled(**WHITE_MATTER, bound_fraction=0.117, **BOUND)
 
 
 
@@ -383,18 +379,18 @@ preset of a simulator (lesson 2) is a one-line subclass:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 294-296
+.. GENERATED FROM PYTHON SOURCE LINES 290-292
 
 A pool fraction is a tissue property, so sweeping it is one call over many
 voxels. At a fraction of zero both must return the one-pool signal:
 
-.. GENERATED FROM PYTHON SOURCE LINES 296-334
+.. GENERATED FROM PYTHON SOURCE LINES 292-330
 
 .. code-block:: Python
 
     fractions = torch.linspace(0.0, 0.3, 31)
-    free_sweep = spoiled.simulate(**WHITE_MATTER, poolB_fraction=fractions, **FREE)
-    bound_sweep = spoiled.simulate(**WHITE_MATTER, bound_fraction=fractions, **BOUND)
+    free_sweep = spoiled(**WHITE_MATTER, poolB_fraction=fractions, **FREE)
+    bound_sweep = spoiled(**WHITE_MATTER, bound_fraction=fractions, **BOUND)
 
 
 
@@ -418,7 +414,7 @@ voxels. At a fraction of zero both must return the one-pool signal:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 335-343
+.. GENERATED FROM PYTHON SOURCE LINES 331-339
 
 With these chosen parameters, the secondary free pool increases the
 measured signal and the semisolid pool decreases it. Both changes depend
@@ -429,11 +425,11 @@ observable magnetization through exchange and saturation.
 The properties are independent, so one voxel can carry both, eight names in
 one call:
 
-.. GENERATED FROM PYTHON SOURCE LINES 343-351
+.. GENERATED FROM PYTHON SOURCE LINES 339-347
 
 .. code-block:: Python
 
-    three_pool = spoiled.simulate(
+    three_pool = spoiled(
         **WHITE_MATTER, poolB_fraction=0.2, **FREE, bound_fraction=0.117, **BOUND
     )
 
@@ -451,7 +447,7 @@ one call:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 352-361
+.. GENERATED FROM PYTHON SOURCE LINES 348-357
 
 Off resonance
 -------------
@@ -463,19 +459,19 @@ train develops a periodic frequency response. This difference is specific
 to the readout and timing assumptions, not a general absence of B0 effects
 in unbalanced acquisitions.
 
-.. GENERATED FROM PYTHON SOURCE LINES 361-382
+.. GENERATED FROM PYTHON SOURCE LINES 357-378
 
 .. code-block:: Python
 
     from blochsim.sequence import BALANCED_OPERATORS
 
 
-    class BalancedMRF(MRFSimulator):
+    class BalancedMRF(MRFModel):
         operators = BALANCED_OPERATORS
 
 
     offsets_hz = torch.linspace(-150.0, 150.0, 121)
-    banded = BalancedMRF(flip=np.full(64, 20.0), TR=10.0, TI=0.0, states=20).simulate(
+    banded = BalancedMRF(flip=np.full(64, 20.0), TR=10.0, TI=0.0, states=20)(
         T1=1000.0, T2=80.0, B0=offsets_hz, repetitions="auto"
     )
 
@@ -492,7 +488,7 @@ in unbalanced acquisitions.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 383-393
+.. GENERATED FROM PYTHON SOURCE LINES 379-389
 
 The signal repeats every 1 / TR = 100 Hz, with the dotted lines at the band
 centres.
@@ -505,12 +501,12 @@ magnetization (unity is perfect inversion). The effect on contrast is
 strongest near the beginning of this inversion-prepared train and diminishes
 as the preceding inversion becomes less influential.
 
-.. GENERATED FROM PYTHON SOURCE LINES 393-413
+.. GENERATED FROM PYTHON SOURCE LINES 389-409
 
 .. code-block:: Python
 
     efficiencies = torch.tensor([1.0, 0.9, 0.8])
-    inverted = fingerprinting.simulate(**WATER, inv_efficiency=efficiencies)
+    inverted = fingerprinting(**WATER, inv_efficiency=efficiencies)
 
 
 
@@ -532,7 +528,7 @@ as the preceding inversion becomes less influential.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 414-424
+.. GENERATED FROM PYTHON SOURCE LINES 410-420
 
 Diffusion and flow
 ------------------
@@ -545,11 +541,11 @@ scale, the diffusion and gradient-induced flow phase terms are inactive;
 flow washout can still occur if a voxel length is specified. Specify ``D``
 in µm²/ms and velocity ``v`` in m/s.
 
-.. GENERATED FROM PYTHON SOURCE LINES 424-437
+.. GENERATED FROM PYTHON SOURCE LINES 420-433
 
 .. code-block:: Python
 
-    moving = MRFSimulator(
+    moving = MRFModel(
         flip=FLIP_DEG,
         TR=10.0,
         TI=20.0,
@@ -559,8 +555,8 @@ in µm²/ms and velocity ``v`` in m/s.
     )
     diffusivities = torch.tensor([0.0, 1.0, 2.0, 3.0])
     velocities = torch.tensor([0.0, 0.01, 0.03, 0.05])
-    diffusing = moving.simulate(**WATER, D=diffusivities)
-    flowing = moving.simulate(**WATER, v=velocities)
+    diffusing = moving(**WATER, D=diffusivities)
+    flowing = moving(**WATER, v=velocities)
 
 
 
@@ -569,13 +565,13 @@ in µm²/ms and velocity ``v`` in m/s.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 438-441
+.. GENERATED FROM PYTHON SOURCE LINES 434-437
 
 The train is only mildly diffusion-weighted, so the figure shows diffusion as
 the change from a voxel that does not diffuse, relative to its peak signal.
 Flow is large enough to read directly.
 
-.. GENERATED FROM PYTHON SOURCE LINES 441-472
+.. GENERATED FROM PYTHON SOURCE LINES 437-468
 
 
 
@@ -596,7 +592,7 @@ Flow is large enough to read directly.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 473-485
+.. GENERATED FROM PYTHON SOURCE LINES 469-481
 
 Diffusion damps the higher orders, so it costs signal where the train is built
 from them. Flow carries winding out of the voxel and brings unsaturated
@@ -611,11 +607,11 @@ these parameters explicitly produces the same result as leaving them out.
 The dispatcher can avoid unnecessary computation for inactive physics when
 the path permits it.
 
-.. GENERATED FROM PYTHON SOURCE LINES 485-498
+.. GENERATED FROM PYTHON SOURCE LINES 481-494
 
 .. code-block:: Python
 
-    idle = fingerprinting.simulate(
+    idle = fingerprinting(
         **WATER,
         B0=0.0,
         D=0.0,
@@ -641,7 +637,7 @@ the path permits it.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 499-516
+.. GENERATED FROM PYTHON SOURCE LINES 495-512
 
 The kernels already support up to four additional exchanging free pools and
 one semisolid pool. Physics beyond the implemented model, such as arbitrary
@@ -664,7 +660,7 @@ Specification
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.642 seconds)
+   **Total running time of the script:** (0 minutes 1.637 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_05-advanced-physics.py:

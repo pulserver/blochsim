@@ -240,7 +240,8 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Simulators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
@@ -522,7 +523,7 @@ image <a class="footnote-reference brackets" href="#id2" id="id1" role="doc-note
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>acquisition</strong> (<a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><em>Simulator</em></a><em>, </em><em>default=None</em>) – The sequence being inverted, with every non-estimated property fixed.
+<li><p><strong>acquisition</strong> (<a class="reference internal" href="blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><em>SignalModel</em></a><em>, </em><em>default=None</em>) – The sequence being inverted, with every non-estimated property fixed.
 Omit to give signals to <a class="reference internal" href="#blochsim.estimators.LookupTable.fit" title="blochsim.estimators.LookupTable.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fit()</span></code></a>.</p></li>
 <li><p><strong>combine</strong> (<em>callable</em><em>, </em><em>default=None</em>) – Reduces <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code> signals to the curve’s <code class="docutils literal notranslate"><span class="pre">(...)</span></code> values, e.g.
 the MP2RAGE uniform image. Not needed for one contrast.</p></li>
@@ -549,14 +550,14 @@ NeuroImage 49.2 (2010), pp. 1271-1281.
 <p class="rubric">Examples</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.estimators</span><span class="w"> </span><span class="kn">import</span> <span class="n">LookupTable</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">MP2RAGESimulator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">MP2RAGEModel</span>
 
 <span class="n">protocol</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
     <span class="n">TI</span><span class="o">=</span><span class="p">(</span><span class="mf">800.0</span><span class="p">,</span> <span class="mf">2700.0</span><span class="p">),</span> <span class="n">flip</span><span class="o">=</span><span class="p">(</span><span class="mf">4.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">),</span>
     <span class="n">TR</span><span class="o">=</span><span class="mf">6.7</span><span class="p">,</span> <span class="n">TRinv</span><span class="o">=</span><span class="mf">6000.0</span><span class="p">,</span> <span class="n">nshots</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">T1</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">50.0</span><span class="p">,</span> <span class="mf">5000.0</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">)</span>
-<span class="n">blocks</span> <span class="o">=</span> <span class="n">MP2RAGESimulator</span><span class="p">(</span><span class="o">**</span><span class="n">protocol</span><span class="p">)</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span>
+<span class="n">blocks</span> <span class="o">=</span> <span class="n">MP2RAGEModel</span><span class="p">(</span><span class="o">**</span><span class="n">protocol</span><span class="p">)(</span>
     <span class="n">T1</span><span class="o">=</span><span class="n">T1</span><span class="p">,</span> <span class="n">inv_efficiency</span><span class="o">=</span><span class="mf">0.96</span>
 <span class="p">)</span>
 <span class="n">unified</span> <span class="o">=</span> <span class="p">(</span><span class="n">blocks</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">blocks</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="n">blocks</span><span class="o">.</span><span class="n">square</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>

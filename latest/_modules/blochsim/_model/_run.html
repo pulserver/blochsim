@@ -241,7 +241,8 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Simulators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
@@ -419,67 +420,114 @@
                 <article class="bd-article">
                   
   <h1>Source code for blochsim._model._run</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""One call that simulates any simulator, with or without its Jacobian."""</span>
+<span></span><span class="sd">"""Forward simulation of an MR signal model."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"simulate"</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Simulator"</span><span class="p">,</span> <span class="s2">"simulate"</span><span class="p">]</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">._state_machine</span><span class="w"> </span><span class="kn">import</span> <span class="n">Simulator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._state_machine</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalModel</span>
+
+
+<div class="viewcode-block" id="Simulator">
+<a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Simulator</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Simulate a signal model, with optional tissue derivatives.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    model : SignalModel</span>
+<span class="sd">        The acquisition to evaluate. It owns protocol and execution settings.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim import Simulator</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.models import SPGRModel</span>
+<span class="sd">    &gt;&gt;&gt; model = SPGRModel(flip=13.0, TR=10.0, TE=5.0)</span>
+<span class="sd">    &gt;&gt;&gt; signal = Simulator(model).simulate(T1=1000.0, T2star=30.0)</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="n">SignalModel</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">model</span>
+
+<div class="viewcode-block" id="Simulator.simulate">
+<a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator.simulate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">diff</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Evaluate the signal and optionally its tissue-parameter Jacobian.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        diff : str or sequence of str, default=None</span>
+<span class="sd">            Tissue properties to differentiate; None returns only the signal.</span>
+<span class="sd">        device : str or torch.device, default=None</span>
+<span class="sd">            Device to run on. None follows the inputs.</span>
+<span class="sd">        **values</span>
+<span class="sd">            Model arguments. None values are ignored.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        signal : array-like</span>
+<span class="sd">            Predicted signal in the input array library.</span>
+<span class="sd">        jacobian : array-like</span>
+<span class="sd">            Returned when diff is specified, as for SignalModel.jacobian.</span>
+<span class="sd">        """</span>
+        <span class="n">given</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">}</span>
+        <span class="k">if</span> <span class="n">device</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">given</span><span class="p">[</span><span class="s2">"device"</span><span class="p">]</span> <span class="o">=</span> <span class="n">device</span>
+        <span class="k">if</span> <span class="n">diff</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="o">**</span><span class="n">given</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">jacobian</span><span class="p">(</span><span class="n">diff</span><span class="p">,</span> <span class="o">**</span><span class="n">given</span><span class="p">)</span></div>
+</div>
+
 
 
 <div class="viewcode-block" id="simulate">
 <a class="viewcode-back" href="../../../generated/blochsim.simulate.html#blochsim.simulate">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span>
-    <span class="n">simulator</span><span class="p">:</span> <span class="n">Simulator</span><span class="p">,</span>
+    <span class="n">model</span><span class="p">:</span> <span class="n">SignalModel</span><span class="p">,</span>
     <span class="n">diff</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Evaluate a signal model and optionally its tissue-parameter Jacobian.</span>
-
-<span class="sd">    Pass the same tissue and protocol parameters accepted by</span>
-<span class="sd">    :meth:`~blochsim.Simulator.simulate`. Keyword arguments with value ``None``</span>
-<span class="sd">    are ignored.</span>
+<span class="w">    </span><span class="sd">"""Simulate a model, optionally returning its tissue Jacobian.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    simulator : Simulator</span>
-<span class="sd">        The sequence to simulate, for example ``SPGRSimulator()``.</span>
+<span class="sd">    model : SignalModel</span>
+<span class="sd">        Acquisition to evaluate.</span>
 <span class="sd">    diff : str or sequence of str, default=None</span>
-<span class="sd">        Tissue properties to differentiate with respect to. ``None`` returns</span>
-<span class="sd">        the signal alone.</span>
+<span class="sd">        Names of the tissue properties to differentiate.</span>
 <span class="sd">    device : str or torch.device, default=None</span>
-<span class="sd">        Device to run on. ``None`` follows the inputs.</span>
+<span class="sd">        Device to run on. None follows the inputs.</span>
 <span class="sd">    **values</span>
-<span class="sd">        Tissue properties and protocol parameters of ``simulator``.</span>
+<span class="sd">        Model arguments; values of None are ignored.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    signal : array-like</span>
-<span class="sd">        The signal, in the array library the values were given in.</span>
+<span class="sd">        Predicted signal in the input array library.</span>
 <span class="sd">    jacobian : array-like</span>
-<span class="sd">        Derivatives of the signal with respect to ``diff``, returned only</span>
-<span class="sd">        when ``diff`` is given; see :meth:`Simulator.jacobian` for its shape.</span>
+<span class="sd">        Returned when diff is specified, as for SignalModel.jacobian.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from blochsim import simulate</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.simulators import SPGRSimulator</span>
-<span class="sd">    &gt;&gt;&gt; signal = simulate(SPGRSimulator(), flip=13.0, TR=10.0, TE=5.0, T1=1000.0, T2star=30.0)</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.models import SPGRModel</span>
+<span class="sd">    &gt;&gt;&gt; signal = simulate(SPGRModel(), flip=13.0, TR=10.0, TE=5.0, T1=1000.0, T2star=30.0)</span>
 <span class="sd">    """</span>
-    <span class="n">given</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">}</span>
-    <span class="k">if</span> <span class="n">device</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">given</span><span class="p">[</span><span class="s2">"device"</span><span class="p">]</span> <span class="o">=</span> <span class="n">device</span>
-    <span class="k">if</span> <span class="n">diff</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">simulator</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="o">**</span><span class="n">given</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">simulator</span><span class="o">.</span><span class="n">jacobian</span><span class="p">(</span><span class="n">diff</span><span class="p">,</span> <span class="o">**</span><span class="n">given</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">Simulator</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">diff</span><span class="o">=</span><span class="n">diff</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">)</span></div>
 
 </pre></div>
 

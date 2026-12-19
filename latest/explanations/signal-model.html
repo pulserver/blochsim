@@ -244,7 +244,8 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Simulators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
@@ -486,6 +487,7 @@
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-non-ideal-fast-spin-echo">A non-ideal fast spin echo</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequences-tissues-and-signals">Sequences, tissues and signals</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluate-a-model">Evaluate a model</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conventions">Conventions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#handlers-and-layout">Handlers and layout</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#properties-and-operators">Properties and operators</a></li>
@@ -510,7 +512,7 @@
 <ul class="simple">
 <li><p>A signal model predicts the MR signal for specified tissue properties and sequence parameters.</p></li>
 <li><p>Imperfect refocusing produces stimulated echoes, so a mono-exponential fit to an FSE echo train can bias <span class="math notranslate nohighlight">\(T_2\)</span>.</p></li>
-<li><p>The simulator defines the sequence timing and the magnetization operators associated with its events.</p></li>
+<li><p>The model defines the sequence timing and the magnetization operators associated with its events.</p></li>
 </ul>
 </div>
 <p>BlochSim computes voxel-wise MR signals and their derivatives. Its event-based simulators use the extended phase graph (EPG), while some sequence families also have analytical signal models. The same model can be used for parameter estimation, model-based reconstruction and sequence optimization.</p>
@@ -522,12 +524,12 @@
 \[s_n = M_0\, e^{-n\,\mathrm{ESP}/T_2},\]</div>
 <p>where <span class="math notranslate nohighlight">\(M_0\)</span> is the equilibrium magnetization and <span class="math notranslate nohighlight">\(n\)</span> is the echo number. A finite TR reduces the magnetization available at excitation. The following simulation compares the nominal and reduced transmit fields:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSESimulator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSEModel</span>
 
-<span class="n">fse</span> <span class="o">=</span> <span class="n">FSESimulator</span><span class="p">(</span><span class="n">ESP</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">3000.0</span><span class="p">)</span>  <span class="c1"># ms</span>
+<span class="n">fse</span> <span class="o">=</span> <span class="n">FSEModel</span><span class="p">(</span><span class="n">ESP</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">3000.0</span><span class="p">)</span>  <span class="c1"># ms</span>
 <span class="n">flip</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">8</span><span class="p">,),</span> <span class="mf">180.0</span><span class="p">)</span>  <span class="c1"># degrees</span>
-<span class="n">ideal</span> <span class="o">=</span> <span class="n">fse</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="n">flip</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span>
-<span class="n">real</span> <span class="o">=</span> <span class="n">fse</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="n">flip</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">,</span> <span class="n">B1</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
+<span class="n">ideal</span> <span class="o">=</span> <span class="n">fse</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="n">flip</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span>
+<span class="n">real</span> <span class="o">=</span> <span class="n">fse</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="n">flip</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">,</span> <span class="n">B1</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>|ideal|: 0.856 0.756 0.667 0.589 0.519 0.458 0.404 0.357
@@ -543,12 +545,24 @@
 <div class="math notranslate nohighlight">
 \[s = M(\text{sequence parameters},\ \text{tissue properties}).\]</div>
 <p>For event-based simulation, a sequence is represented by RF pulses, readouts and free-evolution intervals. Each operates on the voxel’s magnetization state (<a class="reference internal" href="epg.html"><span class="doc">Extended phase graphs</span></a>). Tissue properties include <span class="math notranslate nohighlight">\(T_1\)</span>, <span class="math notranslate nohighlight">\(T_2\)</span> and, where supported, transmit and off-resonance fields, diffusion or exchange rates. The sequence parameters specify its timing and pulse characteristics.</p>
-<p>A simulator defines two complementary parts of the sequence model:</p>
+<p>A signal model defines two complementary parts of the sequence model:</p>
 <ul class="simple">
 <li><p>The <em>layout</em> specifies the events and their timing for a protocol constructed in Python.</p></li>
 <li><p>The <em>handlers</em> specify how each event affects the magnetization, including the integer EPG shifts or spoiling associated with the gradients.</p></li>
 </ul>
-<p>For example, a saturation-recovery experiment consists of a saturation pulse, a recovery interval and a readout. Its layout specifies the recovery times and its handlers implement those magnetization operations. A simulator can use the same handlers with a description imported from a Pulseq file or MRD stream (<a class="reference internal" href="description.html"><span class="doc">Sequence description</span></a>). The description contains the RF and ADC events and their timing but does not model arbitrary gradient waveforms.</p>
+<p>For example, a saturation-recovery experiment consists of a saturation pulse, a recovery interval and a readout. Its layout specifies the recovery times and its handlers implement those magnetization operations. A model can use the same handlers with a description imported from a Pulseq file or MRD stream (<a class="reference internal" href="description.html"><span class="doc">Sequence description</span></a>). The description contains the RF and ADC events and their timing but does not model arbitrary gradient waveforms.</p>
+</section>
+<section id="evaluate-a-model">
+<h2>Evaluate a model<a class="headerlink" href="#evaluate-a-model" title="Link to this heading">#</a></h2>
+<p>The model is callable and owns its acquisition settings. The simulation consumer adds a convenient way to request a signal or its tissue Jacobian:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <span class="n">Simulator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">fse_sim</span>
+
+<span class="n">signal</span><span class="p">,</span> <span class="n">derivative</span> <span class="o">=</span> <span class="n">Simulator</span><span class="p">(</span><span class="n">fse</span><span class="p">)</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="n">flip</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">,</span> <span class="n">diff</span><span class="o">=</span><span class="s2">"T2"</span><span class="p">)</span>
+<span class="n">signal</span> <span class="o">=</span> <span class="n">fse_sim</span><span class="p">(</span><span class="n">ESP</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">3000.0</span><span class="p">,</span> <span class="n">flip</span><span class="o">=</span><span class="n">flip</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Estimators, sequence-design objectives and reconstruction operators consume the same signal model directly.</p>
 </section>
 <section id="conventions">
 <h2>Conventions<a class="headerlink" href="#conventions" title="Link to this heading">#</a></h2>
@@ -565,12 +579,12 @@
 <a class="reference internal image-reference" href="../_images/signal_model.png"><img alt="Three sources of a description, the description, the handlers, and the signal." src="../_images/signal_model.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">A description comes from the layout, a Pulseq file or an MRD stream. The simulator applies the corresponding event operators and computes the signal and its derivatives.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+<p><span class="caption-text">A description comes from the layout, a Pulseq file or an MRD stream. The model applies the corresponding event operators and computes the signal and its derivatives.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <section id="properties-and-operators">
 <h3>Properties and operators<a class="headerlink" href="#properties-and-operators" title="Link to this heading">#</a></h3>
-<p>The <code class="docutils literal notranslate"><span class="pre">properties</span></code> mapping declares the tissue inputs accepted by a model; <code class="docutils literal notranslate"><span class="pre">fixed</span></code> specifies fixed property values. The <code class="docutils literal notranslate"><span class="pre">operators</span></code> attribute selects a preset: <code class="docutils literal notranslate"><span class="pre">SPOILED_OPERATORS</span></code>, <code class="docutils literal notranslate"><span class="pre">UNBALANCED_OPERATORS</span></code>, <code class="docutils literal notranslate"><span class="pre">BALANCED_OPERATORS</span></code> or <code class="docutils literal notranslate"><span class="pre">REFOCUSED_OPERATORS</span></code>. Class-level handlers can override individual operators.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">properties</span></code> mapping declares the tissue inputs accepted by a model; <code class="docutils literal notranslate"><span class="pre">tissue_defaults</span></code> specifies default property values. The <code class="docutils literal notranslate"><span class="pre">operators</span></code> attribute selects a preset: <code class="docutils literal notranslate"><span class="pre">SPOILED_OPERATORS</span></code>, <code class="docutils literal notranslate"><span class="pre">UNBALANCED_OPERATORS</span></code>, <code class="docutils literal notranslate"><span class="pre">BALANCED_OPERATORS</span></code> or <code class="docutils literal notranslate"><span class="pre">REFOCUSED_OPERATORS</span></code>. Use <code class="docutils literal notranslate"><span class="pre">dataclasses.replace</span></code> on a preset to override individual handlers, either on a class or a model instance.</p>
 <p>RF events are dispatched according to their use tags (<code class="docutils literal notranslate"><span class="pre">excitation</span></code>, <code class="docutils literal notranslate"><span class="pre">refocusing</span></code>, <code class="docutils literal notranslate"><span class="pre">inversion</span></code>, <code class="docutils literal notranslate"><span class="pre">saturation</span></code>, <code class="docutils literal notranslate"><span class="pre">preparation</span></code> or <code class="docutils literal notranslate"><span class="pre">other</span></code>); an untagged pulse uses the excitation handler. ADC events use <code class="docutils literal notranslate"><span class="pre">readout</span></code>, and intervals between events use <code class="docutils literal notranslate"><span class="pre">delay</span></code>. The built-in readout operators <code class="docutils literal notranslate"><span class="pre">SPGRSample</span></code>, <code class="docutils literal notranslate"><span class="pre">FISPSample</span></code>, <code class="docutils literal notranslate"><span class="pre">bSSFPSample</span></code> and <code class="docutils literal notranslate"><span class="pre">FSESample</span></code> implement the corresponding spoiling and refocusing conventions.</p>
 </section>
 <section id="layout">
@@ -579,7 +593,7 @@
 <p>BlochSim can reuse the packed event structure when the layout depends affinely on the protocol values (<a class="reference internal" href="execution.html"><span class="doc">Execution</span></a>).</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>API: <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a>, <a class="reference internal" href="../generated/blochsim.simulate.html#blochsim.simulate" title="blochsim.simulate"><code class="xref py py-func docutils literal notranslate"><span class="pre">simulate()</span></code></a>, <a class="reference internal" href="../generated/blochsim.sequence.combine_operators.html#blochsim.sequence.combine_operators" title="blochsim.sequence.combine_operators"><code class="xref py py-func docutils literal notranslate"><span class="pre">combine_operators()</span></code></a>.</p>
+<p>API: <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalModel</span></code></a>, <a class="reference internal" href="../generated/blochsim.simulate.html#blochsim.simulate" title="blochsim.simulate"><code class="xref py py-func docutils literal notranslate"><span class="pre">simulate()</span></code></a>, <a class="reference internal" href="../generated/blochsim.sequence.combine_operators.html#blochsim.sequence.combine_operators" title="blochsim.sequence.combine_operators"><code class="xref py py-func docutils literal notranslate"><span class="pre">combine_operators()</span></code></a>.</p>
 </div>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
@@ -646,6 +660,7 @@
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-non-ideal-fast-spin-echo">A non-ideal fast spin echo</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequences-tissues-and-signals">Sequences, tissues and signals</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluate-a-model">Evaluate a model</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conventions">Conventions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#handlers-and-layout">Handlers and layout</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#properties-and-operators">Properties and operators</a></li>

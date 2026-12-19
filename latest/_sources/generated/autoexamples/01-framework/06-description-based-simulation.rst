@@ -76,9 +76,9 @@ lesson 1:
 
     import torch
 
-    from blochsim.simulators import FSESimulator
+    from blochsim.models import FSEModel
 
-    fse = FSESimulator(ESP=5.0, TR=3000.0)
+    fse = FSEModel(ESP=5.0, TR=3000.0)
     flip = torch.full((48,), 60.0)
 
     description = fse.describe(flip=flip, ESP=5.0, TR=3000.0)
@@ -121,8 +121,8 @@ the layout. Only tissue properties and simulation settings are passed:
 
 .. code-block:: Python
 
-    from_events = FSESimulator.from_description(description, states=193, T1=1000.0, T2=80.0)
-    signal = from_events.simulate()
+    from_events = FSEModel.from_description(description, states=193, T1=1000.0, T2=80.0)
+    signal = from_events()
 
 
 
@@ -135,8 +135,8 @@ the layout. Only tissue properties and simulation settings are passed:
 
 The handlers of the class are still used: they play each event and define
 the dephasing between events, which the description does not specify.
-``FSESimulator`` places crushers around each refocusing pulse. The same
-events played with :class:`~blochsim.simulators.MRFSimulator`, whose readout
+``FSEModel`` places crushers around each refocusing pulse. The same
+events played with :class:`~blochsim.models.MRFModel`, whose readout
 applies one unit of dephasing after each sample, describe a different
 sequence:
 
@@ -144,10 +144,10 @@ sequence:
 
 .. code-block:: Python
 
-    from blochsim.simulators import MRFSimulator
+    from blochsim.models import MRFModel
 
-    as_mrf = MRFSimulator.from_description(description, states=193, T1=1000.0, T2=80.0)
-    wrong = as_mrf.simulate()
+    as_mrf = MRFModel.from_description(description, states=193, T1=1000.0, T2=80.0)
+    wrong = as_mrf()
 
 
 
@@ -190,8 +190,8 @@ pypulseq. The file below is a short FSE:
 
 .. code-block:: Python
 
-    from_file = FSESimulator.from_pulseq(SEQ_FILE, states=20)
-    file_signal = from_file.simulate(T1=1000.0, T2=torch.tensor([80.0, 110.0]))
+    from_file = FSEModel.from_pulseq(SEQ_FILE, states=20)
+    file_signal = from_file(T1=1000.0, T2=torch.tensor([80.0, 110.0]))
 
 
 
@@ -227,7 +227,7 @@ Specification
 
 .. code-block:: text
 
-   With blochsim, read the sequence in fse.seq with FSESimulator.from_pulseq
+   With blochsim, read the sequence in fse.seq with FSEModel.from_pulseq
    and simulate it in white matter and grey matter (T1 1 s; T2 80 and
    110 ms). Plot the events of one repetition and the signal at each echo
    time. Separately, take the description of a 48-echo, 60-degree FSE and
@@ -237,7 +237,7 @@ Specification
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.597 seconds)
+   **Total running time of the script:** (0 minutes 0.581 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_06-description-based-simulation.py:

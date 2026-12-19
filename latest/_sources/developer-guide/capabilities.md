@@ -11,7 +11,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Constructs a sequence from the tissue-property declaration, operator handlers and `layout` method of a simulator subclass.**
 
   :::{dropdown} Show code and tests
-  Code: {class}`~blochsim.Simulator`. Tests: *a protocol with no layout says so*; *a trigger table defaults to the bare operators* (`test_state_machine.py`).
+  Code: {class}`~blochsim.SignalModel`. Tests: *a protocol with no layout says so*; *a trigger table defaults to the bare operators* (`test_state_machine.py`).
   :::
 - **Composes consecutive operators using `@`.**
 
@@ -21,22 +21,22 @@ Implemented capabilities, reference tests and model limitations.
 - **Takes the sequence parameters at construction, and lets a call override them.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.bind`. Test: *the protocol may be overridden per call* (`test_state_machine.py`).
+  Code: {meth}`~blochsim.SignalModel.bind`. Test: *the protocol may be overridden per call* (`test_state_machine.py`).
   :::
 - **Returns the description the layout produced, with the timestamp of every event.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.describe`. Test: *the repetition lasts as long as the operators do* (`test_description_helper.py`).
+  Code: {meth}`~blochsim.SignalModel.describe`. Test: *the repetition lasts as long as the operators do* (`test_description_helper.py`).
   :::
 - **Simulates a description read from a Pulseq file or an MRD stream, skipping the layout.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.from_pulseq`, {meth}`~blochsim.Simulator.from_description`. Tests: *a description handed over whole skips the layout* (`test_state_machine.py`); *the steady state is the spoiled gradient echo closed form* (`test_pulseq_reader.py`).
+  Code: {meth}`~blochsim.SignalModel.from_pulseq`, {meth}`~blochsim.SignalModel.from_description`. Tests: *a description handed over whole skips the layout* (`test_state_machine.py`); *the steady state is the spoiled gradient echo closed form* (`test_pulseq_reader.py`).
   :::
 - **Simulates an imported description using the selected simulator's operators, which specify gradient dephasing and spoiling.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.from_description`. Test: *which simulator reads a stream is what decides the dephasing* (`test_state_machine.py`).
+  Code: {meth}`~blochsim.SignalModel.from_description`. Test: *which simulator reads a stream is what decides the dephasing* (`test_state_machine.py`).
   :::
 - **Accepts array-valued tissue properties and specializes the calculation for the declared physics.**
 
@@ -46,12 +46,12 @@ Implemented capabilities, reference tests and model limitations.
 - **Accepts a closed form (`evaluate`) in place of a layout, with the same batching and derivatives.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.evaluate`. Test: *a closed form travels the same way* (`test_array_backends.py`).
+  Code: {meth}`~blochsim.SignalModel.evaluate`. Test: *a closed form travels the same way* (`test_array_backends.py`).
   :::
 - **Returns the signal in the array library it was given: NumPy, CuPy or PyTorch.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.simulate`. Test: *the signal comes back in the library it was asked in* (`test_array_backends.py`).
+  Code: {meth}`~blochsim.SignalModel.__call__`. Test: *the signal comes back in the library it was asked in* (`test_array_backends.py`).
   :::
 
 ::::
@@ -71,7 +71,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Carries the states $F^+_k$, $F^-_k$ and $Z_k$ up to the order set by `states`.**
 
   :::{dropdown} Show code and tests
-  Code: {class}`~blochsim.Simulator` (`states`), `EpgEngine.simulate` (`nstates`). Tests: *a refocused train agrees echo for echo*; *a spoiled train agrees over two hundred repetitions* (`test_against_epgpy.py`).
+  Code: {class}`~blochsim.SignalModel` (`states`), `EpgEngine.simulate` (`nstates`). Tests: *a refocused train agrees echo for echo*; *a spoiled train agrees over two hundred repetitions* (`test_against_epgpy.py`).
   :::
 - **Represents an unbalanced gradient by a one-order shift and ideal spoiling by zeroing all transverse states.**
 
@@ -167,7 +167,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Reproduces the spoiled gradient-echo steady state from a description read either way.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.from_description`. Tests: *the steady state is the spoiled gradient echo closed form* (`test_pulseq_reader.py`); *a described sequence drives the spoiled gradient echo steady state* (`test_mrd_reader.py`).
+  Code: {meth}`~blochsim.SignalModel.from_description`. Tests: *the steady state is the spoiled gradient echo closed form* (`test_pulseq_reader.py`); *a described sequence drives the spoiled gradient echo steady state* (`test_mrd_reader.py`).
   :::
 
 ::::
@@ -188,32 +188,32 @@ Implemented capabilities, reference tests and model limitations.
 - **Returns the signal and its Jacobian with respect to the tissue properties you name, for every voxel at once.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.jacobian`. Tests: *jacobian matches finite differences*; *signal matches undifferentiated call* (`test_jacobian_contract.py`).
+  Code: {meth}`~blochsim.SignalModel.jacobian`. Tests: *jacobian matches finite differences*; *signal matches undifferentiated call* (`test_jacobian_contract.py`).
   :::
 - **Takes the same request as `diff=` in each functional form, returning `(signal, jacobian)` instead of the signal.**
 
   :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.simulate`, {meth}`~blochsim.Simulator.jacobian`. Tests: *scalar derivative*; *multiple gradient* (`test_spgr_func.py`).
+  Code: {func}`~blochsim.simulate`, {meth}`~blochsim.SignalModel.jacobian`. Tests: *scalar derivative*; *multiple gradient* (`test_spgr_func.py`).
   :::
 - **Returns no parameter axis for a string-valued differentiation request; a sequence of names introduces an axis before the samples.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.jacobian`. Test: *jacobian shapes* (`test_jacobian_contract.py`).
+  Code: {meth}`~blochsim.SignalModel.jacobian`. Test: *jacobian shapes* (`test_jacobian_contract.py`).
   :::
 - **Refuses to differentiate a property the call did not give, and points to `backward()` for a sequence argument.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.jacobian`. Test: *differentiating a property the call did not give says so* (`test_signal_model.py`).
+  Code: {meth}`~blochsim.SignalModel.jacobian`. Test: *differentiating a property the call did not give says so* (`test_signal_model.py`).
   :::
 - **Differentiates a cost back to flip angles, phases and event durations through a fused adjoint kernel.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.simulate`. Tests: *a cost differentiates back to the sequence* (`test_signal_model.py`); *only duration flip and phase carry an event gradient* (`test_parameters.py`); *fused vjp matches the reference* (`test_vjp.py`).
+  Code: {meth}`~blochsim.SignalModel.__call__`. Tests: *a cost differentiates back to the sequence* (`test_signal_model.py`); *only duration flip and phase carry an event gradient* (`test_parameters.py`); *fused vjp matches the reference* (`test_vjp.py`).
   :::
 - **Differentiates a cost that already contains a Jacobian, with both passes in the kernels.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.jacobian` under {meth}`torch.Tensor.backward`. Tests: *forward over reverse matches the reference*; *the second pass reaches the kernels* (`test_vjp.py`).
+  Code: {meth}`~blochsim.SignalModel.jacobian` under {meth}`torch.Tensor.backward`. Tests: *forward over reverse matches the reference*; *the second pass reaches the kernels* (`test_vjp.py`).
   :::
 - **Computes the Cramer-Rao bound from a Jacobian, counting the real and imaginary channels as separate measurements.**
 
@@ -231,7 +231,7 @@ Implemented capabilities, reference tests and model limitations.
 ### Limits
 
 - **Derivatives beyond the second order.** A third is refused rather than returned incomplete (*a third derivative is refused*, `test_vjp.py`).
-- **Forward mode with respect to sequence parameters** through {meth}`~blochsim.Simulator.jacobian`, and reverse mode through NumPy or CuPy inputs: a gradient belongs to a torch tensor (*reverse mode still needs torch*, `test_array_backends.py`).
+- **Forward mode with respect to sequence parameters** through {meth}`~blochsim.SignalModel.jacobian`, and reverse mode through NumPy or CuPy inputs: a gradient belongs to a torch tensor (*reverse mode still needs torch*, `test_array_backends.py`).
 - **A full Jacobian with respect to the sequence.** Each reverse-mode pass gives the gradient of one scalar cost.
 
 ## Execution
@@ -288,7 +288,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Reuses the sequence structure across calls when the protocol mapping supports rebinding (`resolve=True` by default).**
 
   :::{dropdown} Show code and tests
-  Code: {class}`~blochsim.Simulator`. Tests: *a resolved simulator stops packing*; *a resolved simulator answers what the plain one does*; *a layout the map cannot follow is refused* (`test_binding.py`).
+  Code: {class}`~blochsim.SignalModel`. Tests: *a resolved simulator stops packing*; *a resolved simulator answers what the plain one does*; *a layout the map cannot follow is refused* (`test_binding.py`).
   :::
 
 ::::
@@ -425,7 +425,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Reuses the event structure across the calls of a design loop, rebuilding only the values that change.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.Simulator.simulate`. Tests: *a resolved simulator answers what the plain one does* (`test_binding.py`); *an image quality design fits in its budget* (`test_design.py`).
+  Code: {meth}`~blochsim.SignalModel.__call__`. Tests: *a resolved simulator answers what the plain one does* (`test_binding.py`); *an image quality design fits in its budget* (`test_design.py`).
   :::
 - **Returns the cost at every step, and stops early when a callback returns `True`.**
 

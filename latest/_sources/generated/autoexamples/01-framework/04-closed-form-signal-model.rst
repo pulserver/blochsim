@@ -27,7 +27,7 @@ state, a spin echo with partial recovery, an inversion recovery. For those a
 simulator returns the formula instead of playing events, and keeps everything
 else a simulator offers: batched tissue inputs, derivatives, estimators and
 model-based reconstruction. In this lesson you write the spin echo of
-:class:`~blochsim.simulators.SpinEchoSimulator` this way.
+:class:`~blochsim.models.SpinEchoModel` this way.
 
 **Learning objectives**
 
@@ -93,22 +93,19 @@ helpers prepare them:
   parameter has several values, so voxels and echo times broadcast against
   each other.
 
-.. GENERATED FROM PYTHON SOURCE LINES 76-106
+.. GENERATED FROM PYTHON SOURCE LINES 76-103
 
 .. code-block:: Python
 
     import torch
 
-    from blochsim import Simulator
+    from blochsim import SignalModel
 
 
-    class SpinEcho(Simulator):
+    class SpinEcho(SignalModel):
         properties = {"T1": None, "T2": None, "M0": None, "inv_efficiency": None}
 
-        def evaluate(self, properties, **sequence):
-            return self._signal(properties, **self.tensors(**self.played(**sequence)))
-
-        def _signal(self, properties, *, TE, TR, TI=None):
+        def evaluate(self, properties, *, TE, TR, TI=None):
             timings = (TE, TR) if TI is None else (TE, TR, TI)
             held = self.with_contrast_axis(properties, *timings)
             rate = 1e3 / held["T1"]  # 1/s
@@ -134,24 +131,24 @@ helpers prepare them:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 107-111
+.. GENERATED FROM PYTHON SOURCE LINES 104-108
 
 Use defaults for properties that the caller omits. Compare our
 implementation with the shipped simulator over two tissues and four echo
 times, with and without inversion. These checks test agreement with the
 same assumed signal equation.
 
-.. GENERATED FROM PYTHON SOURCE LINES 111-120
+.. GENERATED FROM PYTHON SOURCE LINES 108-117
 
 .. code-block:: Python
 
-    from blochsim.simulators import SpinEchoSimulator
+    from blochsim.models import SpinEchoModel
 
     TE = torch.tensor([10.0, 30.0, 60.0, 100.0])
     T2 = torch.tensor([50.0, 100.0])
     for extra in ({}, {"TI": 400.0}):
-        ours = SpinEcho(TE=TE, TR=2000.0, **extra).simulate(T1=1000.0, T2=T2)
-        shipped = SpinEchoSimulator(TE=TE, TR=2000.0, **extra).simulate(T1=1000.0, T2=T2)
+        ours = SpinEcho(TE=TE, TR=2000.0, **extra)(T1=1000.0, T2=T2)
+        shipped = SpinEchoModel(TE=TE, TR=2000.0, **extra)(T1=1000.0, T2=T2)
         print(ours.shape, f"largest difference: {(ours - shipped).abs().max():.1e}")
 
 
@@ -168,7 +165,7 @@ same assumed signal equation.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 121-129
+.. GENERATED FROM PYTHON SOURCE LINES 118-126
 
 The output has one row per tissue and one column per echo time: the
 contrast axis ``with_contrast_axis`` added.
@@ -179,7 +176,7 @@ Derivatives
 The formula is written in torch, so ``jacobian`` differentiates it with no
 further code, here with respect to T1 and T2 at TR = 2 s:
 
-.. GENERATED FROM PYTHON SOURCE LINES 129-143
+.. GENERATED FROM PYTHON SOURCE LINES 126-140
 
 .. code-block:: Python
 
@@ -200,7 +197,7 @@ further code, here with respect to T1 and T2 at TR = 2 s:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 144-167
+.. GENERATED FROM PYTHON SOURCE LINES 141-164
 
 At fixed initial amplitude, monoexponential decay has greatest absolute
 T2 sensitivity at TE = T2. The finite-TR recovery term also depends on TE;
@@ -218,18 +215,18 @@ Specification
 
 .. code-block:: text
 
-   Write a closed-form blochsim Simulator for a spin echo with partial
+   Write a closed-form blochsim SignalModel for a spin echo with partial
    longitudinal recovery and an optional inversion: properties T1, T2, M0
    and inv_efficiency mapped to None; evaluate() reads the protocol with
    played() and tensors(), puts the echo times on a contrast axis with
    with_contrast_axis(), and returns the signal equation. Check it against
-   SpinEchoSimulator with and without TI, then plot its T1 and T2
+   SpinEchoModel with and without TI, then plot its T1 and T2
    derivatives against TE.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.064 seconds)
+   **Total running time of the script:** (0 minutes 0.054 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_04-closed-form-signal-model.py:

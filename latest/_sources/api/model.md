@@ -4,19 +4,19 @@
 .. currentmodule:: blochsim
 ```
 
-{class}`Simulator` is the signal-model interface shared by the estimators, reconstruction adapters and sequence optimizer.
+{class}`SignalModel` is the signal-model interface shared by the estimators, reconstruction adapters and sequence optimizer.
 
-To implement an event-based model, declare `properties` (the tissue-property mapping), optionally `fixed` values and an `operators` preset, and implement {meth}`~Simulator.layout` to return the timed operators of one repetition. Use {meth}`~Simulator.evaluate` instead for an analytical model. Imported sequence descriptions use the class's handlers without calling its layout. Construct or {meth}`~Simulator.bind` a simulator with default parameters; individual calls to {meth}`~Simulator.simulate` can override them.
+To implement an event-based model, declare `properties` (the tissue-property mapping), optionally `tissue_defaults` and an `operators` preset, and implement {meth}`~SignalModel.layout` to return the timed operators of one repetition. Use {meth}`~SignalModel.evaluate` instead for an analytical model. Imported sequence descriptions use the class's handlers without calling its layout. Construct or {meth}`~SignalModel.bind` a simulator with default parameters; individual calls to {meth}`~SignalModel.__call__` can override them.
 
 This unbalanced inversion-prepared train illustrates the layout:
 
 ```python
 import torch
 
-from blochsim import Simulator
+from blochsim import SignalModel
 from blochsim.sequence import UNBALANCED_OPERATORS
 
-class SSFPMRF(Simulator):
+class SSFPMRF(SignalModel):
     properties = {"T1": "t1_ms", "T2": "t2_ms"}
     operators = UNBALANCED_OPERATORS
     states = 10
@@ -31,19 +31,48 @@ class SSFPMRF(Simulator):
         return parts
 
 mrf = SSFPMRF(flip=[5., 10., 20.], TR=12., TI=100.)
-signal = mrf.simulate(T1=1000., T2=80.)
+signal = mrf(T1=1000., T2=80.)
 ```
 
-This simplified example samples immediately after each excitation; the built-in MRF simulator additionally specifies the echo timing. An analytical model can instead compute the signal directly from the tissue properties (see the {doc}`../examples/course` for implementations).
+This simplified example samples immediately after each excitation; the built-in MRF model additionally specifies the echo timing. An analytical model can instead compute the signal directly from the tissue properties (see the {doc}`../examples/course` for implementations).
+
+The custom model is usable by the same consumers as a built-in model. A simulator adds the forward-simulation interface; the other consumers receive the model itself or its signals and derivatives:
+
+```python
+from blochsim import ModelOperator, Simulator, Subspace
+from blochsim.estimators import DictionaryMatcher, PERK
+from blochsim.optim import Bounded, SequenceDesign, crlb
+
+simulation = Simulator(mrf)
+signal = simulation.simulate(T1=1000., T2=80.)
+t2_grid = torch.linspace(30., 150., 50)
+matcher = DictionaryMatcher(mrf).fit(T1=1000., T2=t2_grid)
+maps = matcher.map(signal)
+perk = PERK(mrf).fit(T1=1000., T2=(30., 150.), samples=1000, seed=0)
+basis = Subspace.fit(mrf(T1=1000., T2=t2_grid), rank=2)
+operator = ModelOperator(mrf.bind(T1=1000.), "T2", amplitude=False)
+
+def cost(flip):
+    _, jac = mrf.jacobian(("T2",), T1=1000., T2=80., flip=flip)
+    return crlb(jac).sum()
+
+design = SequenceDesign(
+    cost, flip=Bounded(torch.tensor([5., 10., 20.]), 1., 40.)
+)
+result = design.minimize(iterations=10)
+```
+
+The example optimizes the T2 sensitivity of the model, not the physical feasibility of the Pulseq sequence.
 
 | Object | Description |
 | --- | --- |
-| {obj}`~blochsim.Simulator` | Base class for a signal model. |
-| {obj}`~blochsim.simulate` | Evaluate a simulator, with its tissue Jacobian when `diff` is given. |
+| {obj}`~blochsim.SignalModel` | Base class for a signal model. |
+| {obj}`~blochsim.Simulator` | Forward-simulation consumer of a signal model. |
+| {obj}`~blochsim.simulate` | Simulate an existing model, optionally returning its tissue Jacobian. |
 
 ## Handlers
 
-A class-level handler overrides the corresponding operator of the selected preset. Each handler is a callable that returns a {doc}`sequence` operator; operators can be composed using `@`.
+Use `dataclasses.replace(preset, readout=my_handler)` to override a handler slot, then assign the result to the class or pass it as `operators=` to a model instance. Each handler is a callable that returns a {doc}`sequence` operator; operators can be composed using `@`.
 
 | Attribute | Event | Default |
 | --- | --- | --- |

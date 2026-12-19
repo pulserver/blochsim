@@ -56,7 +56,7 @@ models, inspect event descriptions, and extend the EPG operator library.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Lesson 2 simulated a spin echo from operators through a minimal Simulator. A shipped simulator is the same kind of class, with a few class attributes that state its tissue, its sequence family and how it repeats. In this lesson you write two in that form: the fast spin echo of lesson 1, checked against FSESimulator, and a saturation recovery, checked against its closed form.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Lesson 2 simulated a spin echo from operators through a minimal SignalModel. A shipped simulator is the same kind of class, with a few class attributes that state its tissue, its sequence family and how it repeats. In this lesson you write two in that form: the fast spin echo of lesson 1, checked against FSEModel, and a saturation recovery, checked against its closed form.">
 
 .. only:: html
 
@@ -73,7 +73,7 @@ models, inspect event descriptions, and extend the EPG operator library.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Many sequences have a signal equation: a spoiled gradient echo in steady state, a spin echo with partial recovery, an inversion recovery. For those a simulator returns the formula instead of playing events, and keeps everything else a simulator offers: batched tissue inputs, derivatives, estimators and model-based reconstruction. In this lesson you write the spin echo of SpinEchoSimulator this way.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Many sequences have a signal equation: a spoiled gradient echo in steady state, a spin echo with partial recovery, an inversion recovery. For those a simulator returns the formula instead of playing events, and keeps everything else a simulator offers: batched tissue inputs, derivatives, estimators and model-based reconstruction. In this lesson you write the spin echo of SpinEchoModel this way.">
 
 .. only:: html
 

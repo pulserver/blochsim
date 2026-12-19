@@ -241,7 +241,8 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Simulators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
@@ -1267,7 +1268,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">ExactSliceProfile</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Slice-profile integration settings for shaped RF pulses.</span>
 
-<span class="sd">    Pass as ``across_slice=`` to a :class:`~blochsim.Simulator`.</span>
+<span class="sd">    Pass as ``across_slice=`` to a :class:`~blochsim.SignalModel`.</span>
 <span class="sd">    The rotation response is computed from the RF definition and its raster</span>
 <span class="sd">    at simulation time. Positions are normalized by the slice thickness, with</span>
 <span class="sd">    passband ``[-0.5, 0.5]``. Specify a tensor of positions, or an integer</span>
@@ -1363,9 +1364,9 @@
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; import numpy as np</span>
 <span class="sd">    &gt;&gt;&gt; from blochsim.sequence import integrate_slice_profile, rf_definition</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.simulators import FSESimulator</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.models import FSEModel</span>
 <span class="sd">    &gt;&gt;&gt; pulse = rf_definition(np.hanning(200), dwell_s=1e-5, bandwidth_hz=2000.0)</span>
-<span class="sd">    &gt;&gt;&gt; sequence = FSESimulator(</span>
+<span class="sd">    &gt;&gt;&gt; sequence = FSEModel(</span>
 <span class="sd">    ...     flip=[150.0] * 4, ESP=5.0, pulse=pulse, across_slice=integrate_slice_profile(11)</span>
 <span class="sd">    ... )</span>
 <span class="sd">    """</span>

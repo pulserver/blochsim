@@ -70,7 +70,7 @@ We follow PEP 8.
 
 - Use milliseconds, degrees and Hz at the user-facing protocol interface; sequence descriptions store timestamps in microseconds and phases in radians. Kernel operators use seconds and radians.
 - The unit is part of the identifier (`duration_s`, `flip_rad`, `t1_ms`), not of a comment.
-- An event-based signal model subclasses {class}`~blochsim.Simulator` and defines the protocol layout and operators. Analytical models can implement `evaluate` directly.
+- An event-based signal model subclasses {class}`~blochsim.SignalModel` and defines the protocol layout and operators. Analytical models can implement `evaluate` directly.
 - A Course lesson is one of the numbered gallery pages read in order; a Tour stands alone and names the lessons it assumes.
 
 ## Testing

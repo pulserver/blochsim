@@ -138,7 +138,7 @@ import torch
 from blochsim import Subspace
 from blochsim.optim import crlb
 from blochsim.estimators import PERK, DictionaryMatcher
-from blochsim.simulators import MRFSimulator
+from blochsim.models import MRFModel
 
 # %%
 # Phantom
@@ -204,13 +204,13 @@ TI_MS = 20.0
 repetition = torch.arange(CONTRASTS, dtype=torch.float32)
 flip = 10.0 + 50.0 * torch.sin(torch.pi * repetition / CONTRASTS) ** 2
 
-simulator = MRFSimulator(flip=flip, TR=TR_MS, TI=TI_MS, states=20, M0=1.0)
+simulator = MRFModel(flip=flip, TR=TR_MS, TI=TI_MS, states=20, M0=1.0)
 
 # %%
 # At the specified phases and zero off-resonance, this model produces a real
 # signal (up to numerical precision). We therefore use its real component in
 # this experiment. This simplification is not valid for arbitrary MRF data.
-fingerprints = simulator.simulate(
+fingerprints = simulator(
     T1=torch.tensor([500.0, 833.0, 2569.0]), T2=torch.tensor([70.0, 83.0, 329.0])
 )
 print(f"largest imaginary part: {fingerprints.imag.abs().max():.1e}")
@@ -242,7 +242,7 @@ truth = {
     "T2": torch.as_tensor(T2_true[mask].copy()),
 }
 density = torch.as_tensor(M0_true[mask].copy())
-clean = simulator.simulate(**truth).real * density[:, None]
+clean = simulator(**truth).real * density[:, None]
 generator = torch.Generator().manual_seed(42)
 measured = clean + NOISE_STD * torch.randn(clean.shape, generator=generator)
 
@@ -267,7 +267,7 @@ prior = torch.Generator().manual_seed(11)
 # is the relative squared projection error on the training signals.
 training_T1 = log_uniform(*T1_RANGE, SAMPLES)
 training_T2 = log_uniform(*T2_RANGE, SAMPLES)
-training_signals = simulator.simulate(T1=training_T1, T2=training_T2).real
+training_signals = simulator(T1=training_T1, T2=training_T2).real
 
 RANK = 4
 

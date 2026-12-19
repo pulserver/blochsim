@@ -36,8 +36,8 @@ where $a$ is the RF amplitude in Hz, $e(t)$ the dimensionless envelope (unity fo
 description = fse.describe(flip=flip, ESP=10.0, TR=3000.0)
 len(description.events), len(description.adc_events)
 
-scanned = FSESimulator.from_pulseq("fse.seq", states=20)
-scanned.simulate(T1=830.0, T2=80.0)
+scanned = FSEModel.from_pulseq("fse.seq", states=20)
+scanned(T1=830.0, T2=80.0)
 ```
 
 ```text
@@ -45,10 +45,10 @@ scanned.simulate(T1=830.0, T2=80.0)
 tensor([0.839, 0.776, 0.717, 0.663, 0.613, 0.567, 0.524, 0.484])
 ```
 
-- {meth}`~blochsim.Simulator.describe` returns the timeline the simulator
+- {meth}`~blochsim.SignalModel.describe` returns the timeline the simulator
   plays: every RF pulse, wait and ADC window with its timestamp, and the eight
   ADC windows that become the eight echoes.
-- {meth}`~blochsim.Simulator.from_pulseq` builds the same simulator from a
+- {meth}`~blochsim.SignalModel.from_pulseq` builds the same simulator from a
   Pulseq file; flip angles, spacing and repetition time come from the file, so
   only the tissue is passed.
 - The gallery's Pulseq file specifies a different refocusing train, so its echoes differ
@@ -80,7 +80,7 @@ Event timestamps are measured relative to the beginning of the selected repetiti
 
 
 ```{note}
-API: {meth}`~blochsim.Simulator.from_pulseq`, {meth}`~blochsim.Simulator.from_description`.
+API: {meth}`~blochsim.SignalModel.from_pulseq`, {meth}`~blochsim.SignalModel.from_description`.
 ```
 
 ```{tip}

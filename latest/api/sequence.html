@@ -68,7 +68,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Parameter estimation" href="estimators.html" />
-    <link rel="prev" title="Simulators" href="simulators.html" />
+    <link rel="prev" title="Simulation" href="sim.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="latest" />
@@ -242,7 +242,8 @@
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">API reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="model.html">Signal models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="simulators.html">Simulators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sim.html">Simulation</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="optim.html">Sequence design</a></li>
@@ -590,7 +591,7 @@
 <a class="reference internal" href="../generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription.from_pulseq" title="blochsim.sequence.SequenceDescription.from_pulseq"><code class="xref py py-meth docutils literal notranslate"><span class="pre">SequenceDescription.from_pulseq()</span></code></a> reads a Pulseq <code class="docutils literal notranslate"><span class="pre">.seq</span></code> file or an
 in-memory sequence, <a class="reference internal" href="../generated/blochsim.sequence.read_mrd_description.html#blochsim.sequence.read_mrd_description" title="blochsim.sequence.read_mrd_description"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_mrd_description()</span></code></a> reads the sequence description from an MRD stream
 before the first acquisition, and
-<a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.from_description" title="blochsim.Simulator.from_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_description()</span></code></a> simulates any of them.</p>
+<a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.from_description" title="blochsim.SignalModel.from_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_description()</span></code></a> simulates any of them.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Object</p></th>
@@ -670,25 +671,28 @@ before the first acquisition, and
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">UNBALANCED_OPERATORS</span></code></p></td>
 <td><p>Operators of an unbalanced SSFP sequence.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BALANCED_OPERATORS</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">EventOperators</span></code></p></td>
+<td><p>Callable factories for interpreting timed events.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BALANCED_OPERATORS</span></code></p></td>
 <td><p>Operators of a balanced SSFP sequence.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">REFOCUSED_OPERATORS</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">REFOCUSED_OPERATORS</span></code></p></td>
 <td><p>Operators of a refocused echo train.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.sequence.arrange_operators.html#blochsim.sequence.arrange_operators" title="blochsim.sequence.arrange_operators"><code class="xref py py-obj docutils literal notranslate"><span class="pre">arrange_operators</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.sequence.arrange_operators.html#blochsim.sequence.arrange_operators" title="blochsim.sequence.arrange_operators"><code class="xref py py-obj docutils literal notranslate"><span class="pre">arrange_operators</span></code></a></p></td>
 <td><p>Resolve modules into timed events and total duration.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.sequence.combine_operators.html#blochsim.sequence.combine_operators" title="blochsim.sequence.combine_operators"><code class="xref py py-obj docutils literal notranslate"><span class="pre">combine_operators</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.sequence.combine_operators.html#blochsim.sequence.combine_operators" title="blochsim.sequence.combine_operators"><code class="xref py py-obj docutils literal notranslate"><span class="pre">combine_operators</span></code></a></p></td>
 <td><p>Compose modules into a single sequence module.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.sequence.register_operator.html#blochsim.sequence.register_operator" title="blochsim.sequence.register_operator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_operator</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.sequence.register_operator.html#blochsim.sequence.register_operator" title="blochsim.sequence.register_operator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_operator</span></code></a></p></td>
 <td><p>Register an operator factory under a name.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.sequence.operator.html#blochsim.sequence.operator" title="blochsim.sequence.operator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">operator</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.sequence.operator.html#blochsim.sequence.operator" title="blochsim.sequence.operator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">operator</span></code></a></p></td>
 <td><p>Return the registered operator factory for a name.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.sequence.operator_names.html#blochsim.sequence.operator_names" title="blochsim.sequence.operator_names"><code class="xref py py-obj docutils literal notranslate"><span class="pre">operator_names</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.sequence.operator_names.html#blochsim.sequence.operator_names" title="blochsim.sequence.operator_names"><code class="xref py py-obj docutils literal notranslate"><span class="pre">operator_names</span></code></a></p></td>
 <td><p>Return every registered operator name, in registration order.</p></td>
 </tr>
 </tbody>
@@ -737,12 +741,12 @@ before the first acquisition, and
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="simulators.html"
+       href="sim.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Simulators</p>
+        <p class="prev-next-title">Simulation</p>
       </div>
     </a>
     <a class="right-next"

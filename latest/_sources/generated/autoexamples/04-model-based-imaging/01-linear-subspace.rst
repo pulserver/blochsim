@@ -71,7 +71,7 @@ DeepInverse provides the linear least-squares solver.
     from mrinufft.trajectories import initialize_2D_radial
 
     from blochsim.estimators import DictionaryMatcher
-    from blochsim.simulators import MultiEchoSimulator
+    from blochsim.models import MultiEchoModel
 
 
 
@@ -144,10 +144,10 @@ density:
 .. code-block:: Python
 
     TE = torch.linspace(10.0, 150.0, ECHOES)
-    simulator = MultiEchoSimulator(TE=TE)
+    simulator = MultiEchoModel(TE=TE)
 
     images = (
-        torch.as_tensor(simulator.to(device).simulate(T2=T2_true)).to(torch.complex64)
+        torch.as_tensor(simulator.to(device)(T2=T2_true)).to(torch.complex64)
         * M0_true.to(torch.complex64)[..., None]
     )
 
@@ -451,7 +451,7 @@ What this Application did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.738 seconds)
+   **Total running time of the script:** (0 minutes 1.338 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_04-model-based-imaging_01-linear-subspace.py:

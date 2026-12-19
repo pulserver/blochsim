@@ -59,7 +59,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
     from blochsim import ModelOperator
     from blochsim.estimators import DictionaryMatcher
-    from blochsim.simulators import MultiEchoSimulator
+    from blochsim.models import MultiEchoModel
 
 
 
@@ -119,9 +119,9 @@ additive-offset model, not an exact magnitude-noise likelihood.
     NOISE_STD = 0.005
     FLOOR = 0.05
 
-    simulator = MultiEchoSimulator(TE=TE)
+    simulator = MultiEchoModel(TE=TE)
 
-    clean = simulator.simulate(T2=truth, M0=density, offset=FLOOR)
+    clean = simulator(T2=truth, M0=density, offset=FLOOR)
     generator = torch.Generator().manual_seed(42)
     measured = clean + NOISE_STD * torch.randn(clean.shape, generator=generator)
 
@@ -283,12 +283,12 @@ this particular simulated experiment, not universal performance rankings.
     method                           atoms   train     map     model      peak      T2
     ----------------------------------------------------------------------------------
     match, T2 only                     400    0.0s   0.01s   0.1 MiB        --   17.9%
-    match, T2 x 10 offsets            4000    0.0s   0.14s   0.5 MiB        --    1.8%
-    match, T2 x 20 offsets            8000    0.0s   0.29s   1.1 MiB        --    1.8%
-    match, T2 x 40 offsets           16000    0.0s   0.57s   2.1 MiB        --    1.8%
-    match, T2 x 80 offsets           32000    0.0s   1.16s   4.3 MiB        --    1.7%
-    fit, T2 + M0, floor known           --    0.0s   0.38s   0.0 MiB        --    0.6%
-    fit, T2 + M0 + offset               --    0.0s   0.63s   0.0 MiB        --    1.8%
+    match, T2 x 10 offsets            4000    0.0s   0.16s   0.5 MiB        --    1.8%
+    match, T2 x 20 offsets            8000    0.0s   0.32s   1.1 MiB        --    1.8%
+    match, T2 x 40 offsets           16000    0.0s   0.62s   2.1 MiB        --    1.8%
+    match, T2 x 80 offsets           32000    0.0s   1.32s   4.3 MiB        --    1.7%
+    fit, T2 + M0, floor known           --    0.0s   0.35s   0.0 MiB        --    0.6%
+    fit, T2 + M0 + offset               --    0.0s   0.59s   0.0 MiB        --    1.8%
 
 
 
@@ -375,7 +375,7 @@ A reproducible specification of this example:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 12.334 seconds)
+   **Total running time of the script:** (0 minutes 12.654 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_03-nonlinear-least-squares.py:

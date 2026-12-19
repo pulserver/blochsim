@@ -53,7 +53,7 @@ from bartorch import linop, nlop
 
 from blochsim import ModelOperator
 from blochsim.estimators import DictionaryMatcher
-from blochsim.simulators import MultiEchoSimulator
+from blochsim.models import MultiEchoModel
 
 # sphinx_gallery_start_ignore
 import csv
@@ -172,10 +172,10 @@ T2_true = torch.where(
 # Simulating it over the T2 map gives one image per echo, scaled by the proton
 # density:
 TE = torch.linspace(10.0, 150.0, ECHOES)
-simulator = MultiEchoSimulator(TE=TE)
+simulator = MultiEchoModel(TE=TE)
 
 images = (
-    torch.as_tensor(simulator.to(device).simulate(T2=T2_true)).to(torch.complex64)
+    torch.as_tensor(simulator.to(device)(T2=T2_true)).to(torch.complex64)
     * M0_true.to(torch.complex64)[..., None]
 )
 
@@ -418,7 +418,7 @@ plt.show()
 # ------------------------
 #
 # The model is the only part that names a relaxation time, and it is an ordinary
-# :class:`~blochsim.Simulator`, the object used in the fitting and design
+# :class:`~blochsim.SignalModel`, the object used in the fitting and design
 # Applications. Water-fat separation, T2* with a field map or a Look-Locker
 # inversion recovery each require a different simulator. The operator, the loop
 # and the encoding are unchanged.

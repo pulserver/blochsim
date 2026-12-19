@@ -242,7 +242,8 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Simulators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
@@ -556,7 +557,7 @@ spiral trajectory and the non-uniform Fourier transform.</p>
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">mrinufft</span><span class="nn">.</span><span class="nn">trajectories</span><span class="w"> </span><span class="kn">import</span> <span class="n">initialize_2D_spiral</span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="pathlib.Path"><span class="n">Path</span></a><span class="w">
 </span><span class="w">
-</span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">simulators</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator" title="blochsim.simulators.MRFSimulator"><span class="n">MRFSimulator</span></a><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">models</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim-models sphx-glr-backref-type-py-class reference internal" href="../../blochsim.models.MRFModel.html#blochsim.models.MRFModel" title="blochsim.models.MRFModel"><span class="n">MRFModel</span></a><span class="w">
 </span></pre></div></div>
 <p>The pair has a 128 x 128 matrix, 400 frames with one spiral arm of 768 samples
 each, and 8 receive channels.</p>
@@ -583,19 +584,36 @@ the home directory.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.PosixPath" title="pathlib.PosixPath"><span class="n">CACHE</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-method reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path.home" title="pathlib.Path.home"><span class="n">Path</span><span class="o">.</span><span class="n">home</span></a><span class="p">(</span><span class="p">)</span> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">.cache</span><span class="s2">&quot;</span> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">blochsim</span><span class="s2">&quot;</span> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">ixi-tiny</span><span class="s2">&quot;</span><span class="w">
 </span><span class="n">subject</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-utils-data sphx-glr-backref-type-py-class reference external" href="https://docs.pytorch.org/docs/stable/utils/data.html#torch.utils.data.Dataset" title="torch.utils.data.Dataset"><span class="n">tio</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">IXITiny</span></a><span class="p">(</span><span class="nb">str</span><span class="p">(</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.PosixPath" title="pathlib.PosixPath"><span class="n">CACHE</span></a><span class="p">)</span><span class="p">,</span> <span class="n">download</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Downloading https://www.dropbox.com/s/ogxjwjxdv5mieah/ixi_tiny.zip?dl=1 to /tmp/tmpudqp0dgo.zip
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Downloading https://www.dropbox.com/s/ogxjwjxdv5mieah/ixi_tiny.zip?dl=1 to /tmp/tmph4v3nb17.zip
 
 0it [00:00, ?it/s]
-  0%|          | 0/233926107 [00:00&lt;?, ?it/s]
- 12%|█▏        | 26943488/233926107 [00:00&lt;00:00, 266684553.12it/s]
- 21%|██        | 49160192/233926107 [00:01&lt;00:00, 207488811.57it/s]
- 28%|██▊       | 66592768/233926107 [00:01&lt;00:00, 193428908.01it/s]
- 41%|████▏     | 96903168/233926107 [00:01&lt;00:00, 234471010.01it/s]
- 51%|█████     | 118611968/233926107 [00:01&lt;00:00, 144784305.80it/s]
- 64%|██████▍   | 150642688/233926107 [00:01&lt;00:00, 186658715.37it/s]
- 74%|███████▍  | 172580864/233926107 [00:01&lt;00:00, 133159795.62it/s]
- 87%|████████▋ | 202530816/233926107 [00:02&lt;00:00, 166259565.09it/s]
-233930752it [00:02, 105863088.85it/s]
+  0%|          | 0/233926107 [00:01&lt;?, ?it/s]
+  0%|          | 450560/233926107 [00:01&lt;00:51, 4492526.13it/s]
+  3%|▎         | 7135232/233926107 [00:01&lt;00:05, 40439217.46it/s]
+  7%|▋         | 16809984/233926107 [00:01&lt;00:03, 63731076.67it/s]
+ 11%|█         | 25444352/233926107 [00:01&lt;00:02, 72416603.50it/s]
+ 15%|█▌        | 35749888/233926107 [00:01&lt;00:02, 79921966.50it/s]
+ 20%|█▉        | 46284800/233926107 [00:01&lt;00:02, 84878999.27it/s]
+ 23%|██▎       | 54665216/233926107 [00:02&lt;00:02, 79446369.85it/s]
+ 27%|██▋       | 62406656/233926107 [00:02&lt;00:03, 53642220.56it/s]
+ 29%|██▉       | 68657152/233926107 [00:02&lt;00:03, 41995034.54it/s]
+ 34%|███▍      | 80011264/233926107 [00:02&lt;00:02, 55827591.33it/s]
+ 38%|███▊      | 88506368/233926107 [00:02&lt;00:02, 60006778.34it/s]
+ 42%|████▏     | 98451456/233926107 [00:02&lt;00:01, 69068738.95it/s]
+ 46%|████▌     | 107462656/233926107 [00:02&lt;00:01, 74046063.23it/s]
+ 50%|█████     | 117981184/233926107 [00:03&lt;00:01, 80191285.58it/s]
+ 54%|█████▍    | 126640128/233926107 [00:03&lt;00:01, 68734743.29it/s]
+ 58%|█████▊    | 135897088/233926107 [00:03&lt;00:01, 74500445.84it/s]
+ 64%|██████▍   | 149504000/233926107 [00:03&lt;00:00, 89613479.95it/s]
+ 69%|██████▊   | 160251904/233926107 [00:03&lt;00:00, 91769071.34it/s]
+ 73%|███████▎  | 169902080/233926107 [00:03&lt;00:00, 82282336.99it/s]
+ 77%|███████▋  | 180371456/233926107 [00:03&lt;00:00, 84918543.72it/s]
+ 82%|████████▏ | 191430656/233926107 [00:03&lt;00:00, 91586591.45it/s]
+ 86%|████████▌ | 200941568/233926107 [00:04&lt;00:00, 90618552.34it/s]
+ 90%|█████████ | 211402752/233926107 [00:04&lt;00:00, 92482432.45it/s]
+ 95%|█████████▍| 221921280/233926107 [00:04&lt;00:00, 93401898.45it/s]
+ 99%|█████████▉| 232456192/233926107 [00:04&lt;00:00, 93654377.21it/s]
+233930752it [00:05, 43747604.07it/s]
 </pre></div>
 </div>
 </section>
@@ -637,7 +655,7 @@ Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmripr
 Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_17_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_17_model.pt
 Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_model.pt
 Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/warp_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/warp_model.pt
-128x128 slice, 5733 brain voxels; 92% are a mixture of two tissues or more
+128x128 slice, 5735 brain voxels; 92% are a mixture of two tissues or more
 </pre></div>
 </div>
 <p>The figure shows the T1-weighted contrast and the three probabilities.</p>
@@ -650,24 +668,24 @@ assumed relaxation and magnetization values, not measurements from this subject.
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">class_T2</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.tensor.html#torch.tensor" title="torch.tensor"><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span></a><span class="p">(</span><span class="p">[</span><span class="mf">95.0</span><span class="p">,</span> <span class="mf">70.0</span><span class="p">,</span> <span class="mf">2000.0</span><span class="p">]</span><span class="p">)</span>  <span class="c1"># ms</span><span class="w">
 </span></pre></div></div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>tissue           voxels     M0  T1 (ms)  T2 (ms)
-grey matter        2428   0.80     1100     95.0
-white matter       2297   0.70      650     70.0
-CSF                 568   1.00     4000   2000.0
+grey matter        2427   0.80     1100     95.0
+white matter       2294   0.70      650     70.0
+CSF                 571   1.00     4000   2000.0
 </pre></div>
 </div>
 </section>
 <section id="simulation-per-class">
 <h2>Simulation per class<a class="headerlink" href="#simulation-per-class" title="Link to this heading">#</a></h2>
 <p>The sequence is an inversion followed by 400 repetitions whose flip angle
-follows a sinusoidal schedule. <a class="reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator" title="blochsim.simulators.MRFSimulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">MRFSimulator</span></code></a>
+follows a sinusoidal schedule. <a class="reference internal" href="../../blochsim.models.MRFModel.html#blochsim.models.MRFModel" title="blochsim.models.MRFModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">MRFModel</span></code></a>
 accepts tensor-valued tissue properties, so the three classes are simulated in
 one call, as three EPG runs instead of one per voxel.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">schedule</span></a> <span class="o">=</span> <span class="mf">5.0</span> <span class="o">+</span> <span class="mf">55.0</span> <span class="o">*</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.sin.html#torch.sin" title="torch.sin"><span class="n">torch</span><span class="o">.</span><span class="n">sin</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.linspace.html#torch.linspace" title="torch.linspace"><span class="n">torch</span><span class="o">.</span><span class="n">linspace</span></a><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mi">4</span> <span class="o">*</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">torch</span><span class="o">.</span><span class="n">pi</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">FRAMES</span></a><span class="p">)</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span><a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator" title="blochsim.simulators.MRFSimulator"><span class="n">simulator</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator" title="blochsim.simulators.MRFSimulator"><span class="n">MRFSimulator</span></a><span class="p">(</span><span class="n">TR</span><span class="o">=</span><span class="mf">12.0</span><span class="p">,</span> <span class="n">TI</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">class_T1</span></a><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">class_T2</span></a><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-blochsim-models sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.models.MRFModel.html#blochsim.models.MRFModel" title="blochsim.models.MRFModel"><span class="n">simulator</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-models sphx-glr-backref-type-py-class reference internal" href="../../blochsim.models.MRFModel.html#blochsim.models.MRFModel" title="blochsim.models.MRFModel"><span class="n">MRFModel</span></a><span class="p">(</span><span class="n">TR</span><span class="o">=</span><span class="mf">12.0</span><span class="p">,</span> <span class="n">TI</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">class_T1</span></a><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">class_T2</span></a><span class="p">)</span><span class="w">
 </span><span class="w">
-</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">per_class</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.as_tensor.html#torch.as_tensor" title="torch.as_tensor"><span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim-simulators sphx-glr-backref-type-py-method reference internal" href="../../blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator.simulate" title="blochsim.simulators.MRFSimulator.simulate"><span class="n">simulator</span><span class="o">.</span><span class="n">simulate</span></a><span class="p">(</span><span class="n">flip</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">schedule</span></a><span class="p">)</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">per_class</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.as_tensor.html#torch.as_tensor" title="torch.as_tensor"><span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim-models sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.models.MRFModel.html#blochsim.models.MRFModel" title="blochsim.models.MRFModel"><span class="n">simulator</span></a><span class="p">(</span><span class="n">flip</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">schedule</span></a><span class="p">)</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>3 classes x 400 frames in 0.3s -&gt; (3, 400)
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>3 classes x 400 frames in 0.4s -&gt; (3, 400)
 </pre></div>
 </div>
 </section>
@@ -716,7 +734,7 @@ it is not a scanner gradient waveform or a validated hardware acceleration.</p>
 </span>    <span class="k">for</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">frame</span></a> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">FRAMES</span></a><span class="p">)</span><span class="w">
 </span><span class="p">]</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>400 arms built in 23.8s
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>400 arms built in 14.7s
 </pre></div>
 </div>
 <p>The forward transform takes the coil-weighted image of each frame to k-space:</p>
@@ -726,7 +744,7 @@ it is not a scanner gradient waveform or a validated hardware acceleration.</p>
 </span>    <span class="p">[</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">arms</span></a><span class="p">[</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">frame</span></a><span class="p">]</span><span class="o">.</span><span class="n">op</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">coil_series</span></a><span class="p">[</span><span class="p">:</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">frame</span></a><span class="p">]</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">frame</span></a> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">FRAMES</span></a><span class="p">)</span><span class="p">]</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_01-synthetic-data_002.png" srcset="../../../_images/sphx_glr_01-synthetic-data_002.png" alt="coil 0, coil 1, coil 2, coil 3, 3 of 400 arms" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>forward NUFFT 1.7s -&gt; (400, 8, 768)
+<img src="../../../_images/sphx_glr_01-synthetic-data_002.png" srcset="../../../_images/sphx_glr_01-synthetic-data_002.png" alt="coil 0, coil 1, coil 2, coil 3, 3 of 400 arms" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>forward NUFFT 1.5s -&gt; (400, 8, 768)
 </pre></div>
 </div>
 <p>The figure shows four of the eight coil sensitivities and three of the arms.</p>
@@ -745,7 +763,7 @@ the receive sensitivities would ordinarily be estimated.</p>
 </span>    <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">weights</span></a><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">square</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="mf">1e-6</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>adjoint and combine 1.7s
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>adjoint and combine 1.5s
 </pre></div>
 </div>
 </section>
@@ -758,8 +776,8 @@ includes substantial spatial interference that also distorts voxelwise time
 courses. The changing trajectory supplies complementary encoding across
 frames. The two series are normalized independently to their respective
 peak magnitudes, so their absolute intensity scales are not preserved.</p>
-<img src="../../../_images/sphx_glr_01-synthetic-data_003.png" srcset="../../../_images/sphx_glr_01-synthetic-data_003.png" alt="frame 0, frame 200, one voxel" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>per-frame error inside the brain :  60.3%
-time-course agreement            : median 0.894, tenth percentile 0.715
+<img src="../../../_images/sphx_glr_01-synthetic-data_003.png" srcset="../../../_images/sphx_glr_01-synthetic-data_003.png" alt="frame 0, frame 200, one voxel" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>per-frame error inside the brain :  60.7%
+time-course agreement            : median 0.893, tenth percentile 0.714
 </pre></div>
 </div>
 <p>The printed error is the mean per-frame error in the brain. The time-course
@@ -826,14 +844,14 @@ Magn Reson Med 93(2):490-506 (2025).</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Build a synthetic MR fingerprinting training pair. Load an IXI subject with
 torchio and segment it into grey matter, white matter and CSF with
 deepmriprep. Give each class M0, T1 and T2 from a table at 1.5 T and
-simulate one inversion-prepared MRFSimulator train of 400 frames per class.
+simulate one inversion-prepared MRFModel train of 400 frames per class.
 Mix the fingerprints by tissue fraction, weight by 8 birdcage coils, encode
 with one golden-angle spiral arm per frame (mri-nufft), then reconstruct
 each frame by the adjoint and a coil combination. Report the per-frame error
 and the time-course agreement, and save the pair with the maps and schedule.
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (2 minutes 24.032 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (2 minutes 19.300 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-05-misc-01-synthetic-data-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/05-misc/01-synthetic-data.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo4.svg" style="width: 150px;" />

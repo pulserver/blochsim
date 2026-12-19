@@ -240,7 +240,8 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Simulators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
@@ -523,7 +524,7 @@ longitudinal configurations.</p>
 <div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Lesson 1 used a shipped simulator. Every shipped simulator is written from the same small set of building blocks, the operators of blochsim.sequence. In this lesson you build a spin echo from them, lay it out in time, and simulate it."><img alt="" src="../_images/sphx_glr_02-sequence-operators_thumb.png" />
 <p><a class="reference internal" href="autoexamples/01-framework/02-sequence-operators.html"><span class="doc">2. Sequence operators</span></a></p>
   <div class="sphx-glr-thumbnail-title">2. Sequence operators</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="Lesson 2 simulated a spin echo from operators through a minimal Simulator. A shipped simulator is the same kind of class, with a few class attributes that state its tissue, its sequence family and how it repeats. In this lesson you write two in that form: the fast spin echo of lesson 1, checked against FSESimulator, and a saturation recovery, checked against its closed form."><img alt="" src="../_images/sphx_glr_03-custom-signal-model_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="Lesson 2 simulated a spin echo from operators through a minimal SignalModel. A shipped simulator is the same kind of class, with a few class attributes that state its tissue, its sequence family and how it repeats. In this lesson you write two in that form: the fast spin echo of lesson 1, checked against FSEModel, and a saturation recovery, checked against its closed form."><img alt="" src="../_images/sphx_glr_03-custom-signal-model_thumb.png" />
 <p><a class="reference internal" href="autoexamples/01-framework/03-custom-signal-model.html"><span class="doc">3. Custom signal model</span></a></p>
   <div class="sphx-glr-thumbnail-title">3. Custom signal model</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="In lessons 2 and 3 you wrote sequences from the operators that ship with blochsim. In this lesson you write two operators of your own: a T2 preparation, and a readout that records two samples in one repetition. An operator is a Python function that returns events, and @ composes operators into one. No kernel changes, and the new operators work in any simulator."><img alt="" src="../_images/sphx_glr_07-custom-operator_thumb.png" />

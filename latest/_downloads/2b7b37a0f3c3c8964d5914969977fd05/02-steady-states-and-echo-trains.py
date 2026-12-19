@@ -50,16 +50,16 @@ warnings.filterwarnings("ignore")
 #    S = M_0 \sin\alpha \, \frac{1 - E_1}{1 - E_1 \cos\alpha}\, e^{-T_E/T_2^*},
 #    \qquad E_1 = e^{-T_R/T_1}.
 #
-# :class:`~blochsim.simulators.SPGRSimulator` is that formula.
-# :class:`~blochsim.simulators.FLASHSimulator` plays the train from
+# :class:`~blochsim.models.SPGRModel` is that formula.
+# :class:`~blochsim.models.SPGRTrainModel` plays the train from
 # equilibrium, shot by shot, with ideal spoiling:
 import torch
 
-from blochsim.simulators import FLASHSimulator, SPGRSimulator
+from blochsim.models import SPGRTrainModel, SPGRModel
 
-steady = SPGRSimulator(flip=10.0, TR=10.0, TE=0.0).simulate(T1=1000.0, T2star=40.0)
-train = FLASHSimulator(flip=10.0, TR=10.0, TE=0.0, nshots=800, pulse_duration=0.0)
-approach = train.simulate(T1=1000.0, T2=80.0)
+steady = SPGRModel(flip=10.0, TR=10.0, TE=0.0)(T1=1000.0, T2star=40.0)
+train = SPGRTrainModel(flip=10.0, TR=10.0, TE=0.0, nshots=800, pulse_duration=0.0)
+approach = train(T1=1000.0, T2=80.0)
 print(f"steady state {steady.abs():.4f}, last shot {approach[-1].abs():.4f}")
 
 # %%
@@ -74,14 +74,14 @@ print(f"steady state {steady.abs():.4f}, last shot {approach[-1].abs():.4f}")
 # kept and refocused each TR. Its steady state depends on T2/T1 and on the
 # phase a voxel accrues over one TR, which makes the signal a periodic
 # function of the off-resonance, with dark bands every :math:`1/T_R`.
-# :class:`~blochsim.simulators.bSSFPSimulator` is the Freeman-Hill closed form;
-# :class:`~blochsim.simulators.TrueFISPSimulator` plays the train:
-from blochsim.simulators import TrueFISPSimulator, bSSFPSimulator
+# :class:`~blochsim.models.bSSFPModel` is the Freeman-Hill closed form;
+# :class:`~blochsim.models.bSSFPTrainModel` plays the train:
+from blochsim.models import bSSFPTrainModel, bSSFPModel
 
 offsets = torch.linspace(-200.0, 200.0, 161)  # Hz
-profile = bSSFPSimulator(flip=30.0, TR=5.0).simulate(T1=1000.0, T2=100.0, B0=offsets)
-played = TrueFISPSimulator(flip=30.0, TR=5.0, nshots=800, pulse_duration=0.0)
-last = played.simulate(T1=1000.0, T2=100.0, B0=offsets[::20])[..., -1]
+profile = bSSFPModel(flip=30.0, TR=5.0)(T1=1000.0, T2=100.0, B0=offsets)
+played = bSSFPTrainModel(flip=30.0, TR=5.0, nshots=800, pulse_duration=0.0)
+last = played(T1=1000.0, T2=100.0, B0=offsets[::20])[..., -1]
 error = (last.abs() - profile[::20].abs()).abs().max() / profile.abs().max()
 print(f"largest difference: {error:.1e}")
 
@@ -94,10 +94,10 @@ print(f"largest difference: {error:.1e}")
 # sufficiently slow and the transient response small, averaging the magnitude
 # over a full sweep can reduce banding. A finite sweep need not be perfectly
 # independent of off-resonance.
-from blochsim.simulators import fmSSFPSimulator
+from blochsim.models import fmSSFPModel
 
-swept = fmSSFPSimulator(flip=30.0, TR=5.0, nshots=400)
-swept = swept.simulate(T1=1000.0, T2=100.0, B0=offsets).abs().mean(-1)
+swept = fmSSFPModel(flip=30.0, TR=5.0, nshots=400)
+swept = swept(T1=1000.0, T2=100.0, B0=offsets).abs().mean(-1)
 
 # sphinx_gallery_start_ignore
 fig, ax = plt.subplots(figsize=(0.8 * PAGE_WIDTH, 0.4 * PAGE_WIDTH))
@@ -109,7 +109,7 @@ ax.plot(
     ms=4,
     mfc="none",
     color=SERIES[0],
-    label="TrueFISP, last shot",
+    label="bSSFP, last shot",
 )
 ax.plot(offsets, swept, color=SERIES[1], label="fmSSFP, sweep mean")
 ax.set(xlabel="off-resonance (Hz)", ylabel="|signal| (a.u.)", ylim=(0, None))
@@ -125,14 +125,12 @@ plt.show()
 # train so that the magnetization direction approximately follows the
 # instantaneous steady-state direction while its magnitude evolves
 # transiently. This hybrid response encodes both T1 and T2.
-# :class:`~blochsim.simulators.HSFPSimulator` is its closed form for a train
+# :class:`~blochsim.models.HSFPModel` is its closed form for a train
 # that repeats:
-from blochsim.simulators import HSFPSimulator
+from blochsim.models import HSFPModel
 
 flips = 60.0 * torch.sin(torch.linspace(0.0, torch.pi, 400)) ** 2
-hybrid = HSFPSimulator(flip=flips, TR=4.5).simulate(
-    T1=1000.0, T2=torch.tensor([50.0, 100.0])
-)
+hybrid = HSFPModel(flip=flips, TR=4.5)(T1=1000.0, T2=torch.tensor([50.0, 100.0]))
 
 # sphinx_gallery_start_ignore
 fig, ax = plt.subplots(figsize=(0.8 * PAGE_WIDTH, 0.4 * PAGE_WIDTH))
@@ -154,14 +152,12 @@ plt.show()
 # example restores the full excitation amplitude; the plain 60-degree train
 # retains a much smaller observable echo, with magnetization remaining in
 # other orders.
-from blochsim.simulators import FSESimulator, HyperechoSimulator
+from blochsim.models import FSEModel, HyperechoModel
 
-hyper = HyperechoSimulator(flip=torch.full((5,), 60.0), ESP=10.0, repetitions=1)
-plain = FSESimulator(flip=torch.full((11,), 60.0), ESP=10.0, repetitions=1)
+hyper = HyperechoModel(flip=torch.full((5,), 60.0), ESP=10.0, repetitions=1)
+plain = FSEModel(flip=torch.full((11,), 60.0), ESP=10.0, repetitions=1)
 no_relaxation = dict(T1=1e8, T2=1e8)
-print(
-    hyper.simulate(**no_relaxation).abs()[-1], plain.simulate(**no_relaxation).abs()[-1]
-)
+print(hyper(**no_relaxation).abs()[-1], plain(**no_relaxation).abs()[-1])
 
 # %%
 # Stimulated echo
@@ -174,9 +170,9 @@ print(
 # the longitudinal axis during TM, where it is attenuated by T1 rather than T2.
 import math
 
-from blochsim.simulators import StimulatedEchoSimulator
+from blochsim.models import StimulatedEchoModel
 
-spin_echo, stimulated = StimulatedEchoSimulator(flip=90.0, TE=20.0, TM=100.0).simulate(
+spin_echo, stimulated = StimulatedEchoModel(flip=90.0, TE=20.0, TM=100.0)(
     T1=1000.0, T2=80.0
 )
 print(f"{spin_echo.abs():.4f} {0.5 * math.exp(-20.0 / 80.0):.4f}")
@@ -189,8 +185,8 @@ print(f"{stimulated.abs():.4f} {0.5 * math.exp(-20.0 / 80.0 - 100.0 / 1000.0):.4
 # .. code-block:: text
 #
 #    With blochsim's shipped simulators, compare the SPGR steady state with the
-#    last shot of a FLASH train; the bSSFP off-resonance profile with the last
-#    shot of a TrueFISP train; the fmSSFP sweep mean with the bSSFP bands.
+#    last shot of a SPGR train; the bSSFP off-resonance profile with the last
+#    shot of a bSSFP train; the fmSSFP sweep mean with the bSSFP bands.
 #    Show a hybrid-state train for two T2 values, a hyperecho against a plain
 #    60-degree train without relaxation, and the spin and stimulated echoes of
 #    three 90-degree pulses against their closed forms.

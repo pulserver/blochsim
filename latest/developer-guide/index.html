@@ -242,7 +242,8 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Simulators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
@@ -564,7 +565,7 @@ branch.</p>
 <ul class="simple">
 <li><p>Use milliseconds, degrees and Hz at the user-facing protocol interface; sequence descriptions store timestamps in microseconds and phases in radians. Kernel operators use seconds and radians.</p></li>
 <li><p>The unit is part of the identifier (<code class="docutils literal notranslate"><span class="pre">duration_s</span></code>, <code class="docutils literal notranslate"><span class="pre">flip_rad</span></code>, <code class="docutils literal notranslate"><span class="pre">t1_ms</span></code>), not of a comment.</p></li>
-<li><p>An event-based signal model subclasses <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a> and defines the protocol layout and operators. Analytical models can implement <code class="docutils literal notranslate"><span class="pre">evaluate</span></code> directly.</p></li>
+<li><p>An event-based signal model subclasses <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalModel</span></code></a> and defines the protocol layout and operators. Analytical models can implement <code class="docutils literal notranslate"><span class="pre">evaluate</span></code> directly.</p></li>
 <li><p>A Course lesson is one of the numbered gallery pages read in order; a Tour stands alone and names the lessons it assumes.</p></li>
 </ul>
 </section>

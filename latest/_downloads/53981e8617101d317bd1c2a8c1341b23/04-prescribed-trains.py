@@ -14,7 +14,7 @@ echo time.
 
 - Invert a prescribed echo amplitude train with
   :func:`~blochsim.trains.prescribed_flips`, and check it with
-  :class:`~blochsim.simulators.FSESimulator`.
+  :class:`~blochsim.models.FSEModel`.
 - Design a Busse train with :func:`~blochsim.trains.busse_flips`.
 - Compute contrast-equivalent echo times with
   :func:`~blochsim.trains.effective_te`, and choose a centre echo with
@@ -59,13 +59,13 @@ flips, echoes = prescribed_flips(np.full(40, 0.5))
 print(flips[:6].round(1))
 
 # %%
-# Verify the prescribed echo amplitudes with :class:`~blochsim.simulators.FSESimulator`.
+# Verify the prescribed echo amplitudes with :class:`~blochsim.models.FSEModel`.
 # Use one repetition, sufficient configuration states, and effectively infinite
 # relaxation times to reproduce the design assumptions.
-from blochsim.simulators import FSESimulator
+from blochsim.models import FSEModel
 
-check = FSESimulator(flip=torch.as_tensor(flips), ESP=4.0, repetitions=1, states=41)
-played = check.simulate(T1=1e12, T2=1e12).abs()
+check = FSEModel(flip=torch.as_tensor(flips), ESP=4.0, repetitions=1, states=41)
+played = check(T1=1e12, T2=1e12).abs()
 print(f"largest difference: {np.abs(played.numpy() - echoes).max():.1e}")
 
 # %%
@@ -83,8 +83,8 @@ ESP = 4.0  # ms
 train = busse_flips(120)
 T1 = torch.tensor([830.0, 1330.0, 4000.0])
 T2 = torch.tensor([80.0, 110.0, 2000.0])
-signal = FSESimulator(flip=torch.as_tensor(train), ESP=ESP, TR=1500.0, states=40)
-signal = signal.simulate(T1=T1, T2=T2).abs()
+signal = FSEModel(flip=torch.as_tensor(train), ESP=ESP, TR=1500.0, states=40)
+signal = signal(T1=T1, T2=T2).abs()
 
 # sphinx_gallery_start_ignore
 fig, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 0.38 * PAGE_WIDTH))
@@ -144,7 +144,7 @@ print(
 # .. code-block:: text
 #
 #    With blochsim.trains, invert a 40-echo CPMG train prescribed at half the
-#    excited magnetization and check the angles with FSESimulator. Design a
+#    excited magnetization and check the angles with FSEModel. Design a
 #    120-echo Busse train, simulate it for white matter, grey matter and CSF,
 #    plot its contrast-equivalent echo times, and pick the centre echo for a
 #    contrast-equivalent TE of 100 ms.

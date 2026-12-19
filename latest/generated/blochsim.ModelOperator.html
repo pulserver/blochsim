@@ -240,7 +240,8 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Simulators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
@@ -520,7 +521,7 @@ output shape <code class="docutils literal notranslate"><span class="pre">(...,<
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>acquisition</strong> (<a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><em>Simulator</em></a>) – Signal model with all non-estimated tissue properties bound. A bound
+<li><p><strong>acquisition</strong> (<a class="reference internal" href="blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><em>SignalModel</em></a>) – Signal model with all non-estimated tissue properties bound. A bound
 map provides one value per voxel.</p></li>
 <li><p><strong>*unknown</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Names of the properties solved for, in channel order. At least one.</p></li>
 <li><p><strong>bounds</strong> (<em>mapping</em><em>, </em><em>default=None</em>) – <code class="docutils literal notranslate"><span class="pre">{name:</span> <span class="pre">(low,</span> <span class="pre">high)}</span></code> in the property’s units, either end <code class="docutils literal notranslate"><span class="pre">None</span></code>;
@@ -549,7 +550,7 @@ the only unknown and write water as <code class="docutils literal notranslate"><
 constraint then holds exactly at every iterate.</p>
 <p class="rubric">Examples</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">operator</span> <span class="o">=</span> <span class="n">ModelOperator</span><span class="p">(</span>
-    <span class="n">MultiEchoSimulator</span><span class="p">(</span><span class="n">TE</span><span class="o">=</span><span class="n">echo_times</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">),</span>
+    <span class="n">MultiEchoModel</span><span class="p">(</span><span class="n">TE</span><span class="o">=</span><span class="n">echo_times</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">),</span>
     <span class="s2">"T2"</span><span class="p">,</span>
     <span class="n">bounds</span><span class="o">=</span><span class="p">{</span><span class="s2">"T2"</span><span class="p">:</span> <span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">300.0</span><span class="p">)},</span>
 <span class="p">)</span>

@@ -78,7 +78,7 @@ spiral trajectory and the non-uniform Fourier transform.
     from mrinufft.trajectories import initialize_2D_spiral
     from pathlib import Path
 
-    from blochsim.simulators import MRFSimulator
+    from blochsim.models import MRFModel
 
 
 
@@ -144,8 +144,8 @@ the home directory.
 
  .. code-block:: none
 
-    Downloading https://www.dropbox.com/s/ogxjwjxdv5mieah/ixi_tiny.zip?dl=1 to /tmp/tmpudqp0dgo.zip
-    0it [00:00, ?it/s]      0%|          | 0/233926107 [00:00<?, ?it/s]     12%|█▏        | 26943488/233926107 [00:00<00:00, 266684553.12it/s]     21%|██        | 49160192/233926107 [00:01<00:00, 207488811.57it/s]     28%|██▊       | 66592768/233926107 [00:01<00:00, 193428908.01it/s]     41%|████▏     | 96903168/233926107 [00:01<00:00, 234471010.01it/s]     51%|█████     | 118611968/233926107 [00:01<00:00, 144784305.80it/s]     64%|██████▍   | 150642688/233926107 [00:01<00:00, 186658715.37it/s]     74%|███████▍  | 172580864/233926107 [00:01<00:00, 133159795.62it/s]     87%|████████▋ | 202530816/233926107 [00:02<00:00, 166259565.09it/s]    233930752it [00:02, 105863088.85it/s]                               
+    Downloading https://www.dropbox.com/s/ogxjwjxdv5mieah/ixi_tiny.zip?dl=1 to /tmp/tmph4v3nb17.zip
+    0it [00:00, ?it/s]      0%|          | 0/233926107 [00:01<?, ?it/s]      0%|          | 450560/233926107 [00:01<00:51, 4492526.13it/s]      3%|▎         | 7135232/233926107 [00:01<00:05, 40439217.46it/s]      7%|▋         | 16809984/233926107 [00:01<00:03, 63731076.67it/s]     11%|█         | 25444352/233926107 [00:01<00:02, 72416603.50it/s]     15%|█▌        | 35749888/233926107 [00:01<00:02, 79921966.50it/s]     20%|█▉        | 46284800/233926107 [00:01<00:02, 84878999.27it/s]     23%|██▎       | 54665216/233926107 [00:02<00:02, 79446369.85it/s]     27%|██▋       | 62406656/233926107 [00:02<00:03, 53642220.56it/s]     29%|██▉       | 68657152/233926107 [00:02<00:03, 41995034.54it/s]     34%|███▍      | 80011264/233926107 [00:02<00:02, 55827591.33it/s]     38%|███▊      | 88506368/233926107 [00:02<00:02, 60006778.34it/s]     42%|████▏     | 98451456/233926107 [00:02<00:01, 69068738.95it/s]     46%|████▌     | 107462656/233926107 [00:02<00:01, 74046063.23it/s]     50%|█████     | 117981184/233926107 [00:03<00:01, 80191285.58it/s]     54%|█████▍    | 126640128/233926107 [00:03<00:01, 68734743.29it/s]     58%|█████▊    | 135897088/233926107 [00:03<00:01, 74500445.84it/s]     64%|██████▍   | 149504000/233926107 [00:03<00:00, 89613479.95it/s]     69%|██████▊   | 160251904/233926107 [00:03<00:00, 91769071.34it/s]     73%|███████▎  | 169902080/233926107 [00:03<00:00, 82282336.99it/s]     77%|███████▋  | 180371456/233926107 [00:03<00:00, 84918543.72it/s]     82%|████████▏ | 191430656/233926107 [00:03<00:00, 91586591.45it/s]     86%|████████▌ | 200941568/233926107 [00:04<00:00, 90618552.34it/s]     90%|█████████ | 211402752/233926107 [00:04<00:00, 92482432.45it/s]     95%|█████████▍| 221921280/233926107 [00:04<00:00, 93401898.45it/s]     99%|█████████▉| 232456192/233926107 [00:04<00:00, 93654377.21it/s]    233930752it [00:05, 43747604.07it/s]                               
 
 
 
@@ -210,7 +210,7 @@ phantom contains partial volume.
     Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_17_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_17_model.pt
     Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_model.pt
     Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/warp_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/warp_model.pt
-    128x128 slice, 5733 brain voxels; 92% are a mixture of two tissues or more
+    128x128 slice, 5735 brain voxels; 92% are a mixture of two tissues or more
 
 
 
@@ -243,9 +243,9 @@ assumed relaxation and magnetization values, not measurements from this subject.
 
 
     tissue           voxels     M0  T1 (ms)  T2 (ms)
-    grey matter        2428   0.80     1100     95.0
-    white matter       2297   0.70      650     70.0
-    CSF                 568   1.00     4000   2000.0
+    grey matter        2427   0.80     1100     95.0
+    white matter       2294   0.70      650     70.0
+    CSF                 571   1.00     4000   2000.0
 
 
 
@@ -256,7 +256,7 @@ Simulation per class
 --------------------
 
 The sequence is an inversion followed by 400 repetitions whose flip angle
-follows a sinusoidal schedule. :class:`~blochsim.simulators.MRFSimulator`
+follows a sinusoidal schedule. :class:`~blochsim.models.MRFModel`
 accepts tensor-valued tissue properties, so the three classes are simulated in
 one call, as three EPG runs instead of one per voxel.
 
@@ -265,9 +265,9 @@ one call, as three EPG runs instead of one per voxel.
 .. code-block:: Python
 
     schedule = 5.0 + 55.0 * torch.sin(torch.linspace(0.0, 4 * torch.pi, FRAMES)).abs()
-    simulator = MRFSimulator(TR=12.0, TI=20.0, T1=class_T1, T2=class_T2)
+    simulator = MRFModel(TR=12.0, TI=20.0, T1=class_T1, T2=class_T2)
 
-    per_class = torch.as_tensor(simulator.simulate(flip=schedule))
+    per_class = torch.as_tensor(simulator(flip=schedule))
 
 
 
@@ -278,7 +278,7 @@ one call, as three EPG runs instead of one per voxel.
 
  .. code-block:: none
 
-    3 classes x 400 frames in 0.3s -> (3, 400)
+    3 classes x 400 frames in 0.4s -> (3, 400)
 
 
 
@@ -372,7 +372,7 @@ it is not a scanner gradient waveform or a validated hardware acceleration.
 
  .. code-block:: none
 
-    400 arms built in 23.8s
+    400 arms built in 14.7s
 
 
 
@@ -404,7 +404,7 @@ The forward transform takes the coil-weighted image of each frame to k-space:
 
  .. code-block:: none
 
-    forward NUFFT 1.7s -> (400, 8, 768)
+    forward NUFFT 1.5s -> (400, 8, 768)
 
 
 
@@ -442,7 +442,7 @@ the receive sensitivities would ordinarily be estimated.
 
  .. code-block:: none
 
-    adjoint and combine 1.7s
+    adjoint and combine 1.5s
 
 
 
@@ -475,8 +475,8 @@ peak magnitudes, so their absolute intensity scales are not preserved.
 
  .. code-block:: none
 
-    per-frame error inside the brain :  60.3%
-    time-course agreement            : median 0.894, tenth percentile 0.715
+    per-frame error inside the brain :  60.7%
+    time-course agreement            : median 0.893, tenth percentile 0.714
 
 
 
@@ -582,7 +582,7 @@ Specification
    Build a synthetic MR fingerprinting training pair. Load an IXI subject with
    torchio and segment it into grey matter, white matter and CSF with
    deepmriprep. Give each class M0, T1 and T2 from a table at 1.5 T and
-   simulate one inversion-prepared MRFSimulator train of 400 frames per class.
+   simulate one inversion-prepared MRFModel train of 400 frames per class.
    Mix the fingerprints by tissue fraction, weight by 8 birdcage coils, encode
    with one golden-angle spiral arm per frame (mri-nufft), then reconstruct
    each frame by the adjoint and a coil combination. Report the per-frame error
@@ -591,7 +591,7 @@ Specification
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (2 minutes 24.032 seconds)
+   **Total running time of the script:** (2 minutes 19.300 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_05-misc_01-synthetic-data.py:

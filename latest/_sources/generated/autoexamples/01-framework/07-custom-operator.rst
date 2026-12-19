@@ -37,7 +37,21 @@ changes, and the new operators work in any simulator.
 
 Previous: :doc:`06-description-based-simulation`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 23-28
+.. GENERATED FROM PYTHON SOURCE LINES 21-24
+
+.. code-block:: Python
+
+
+    from dataclasses import replace
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 25-30
 
 .. colab-link::
    :needs_gpu: 0
@@ -45,7 +59,7 @@ Previous: :doc:`06-description-based-simulation`.
    !pip install blochsim matplotlib
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-39
+.. GENERATED FROM PYTHON SOURCE LINES 30-41
 
 
 
@@ -54,7 +68,7 @@ Previous: :doc:`06-description-based-simulation`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-54
+.. GENERATED FROM PYTHON SOURCE LINES 42-56
 
 Preparation
 -----------
@@ -71,7 +85,7 @@ actual spin-echo preparation, matched crushers around a 180-degree pulse
 preserve the desired spin echo while suppressing unwanted pathways; they
 are not inherently spoiling the desired echo.
 
-.. GENERATED FROM PYTHON SOURCE LINES 54-73
+.. GENERATED FROM PYTHON SOURCE LINES 56-75
 
 .. code-block:: Python
 
@@ -101,7 +115,7 @@ are not inherently spoiling the desired echo.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 74-82
+.. GENERATED FROM PYTHON SOURCE LINES 76-84
 
 Preparation in a sequence
 -------------------------
@@ -112,17 +126,17 @@ it as it would any other longitudinal magnetization. The class is the fast
 spin echo of lesson 3, with the preparation played first and the train
 placed after it:
 
-.. GENERATED FROM PYTHON SOURCE LINES 82-110
+.. GENERATED FROM PYTHON SOURCE LINES 84-112
 
 .. code-block:: Python
 
-    from blochsim import Simulator
+    from blochsim import SignalModel
     from blochsim.sequence import REFOCUSED_OPERATORS
 
     SPOIL_S = 2e-3
 
 
-    class T2PreparedFSE(Simulator):
+    class T2PreparedFSE(SignalModel):
         properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
         operators = REFOCUSED_OPERATORS
         states = 8
@@ -151,7 +165,7 @@ placed after it:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 111-116
+.. GENERATED FROM PYTHON SOURCE LINES 113-118
 
 Contrast weighting
 ------------------
@@ -159,7 +173,7 @@ Contrast weighting
 Sweep TE_prep and compare the first echo with exp(-TE_prep / T2), which is
 what a T2 preparation is for. Times are in milliseconds:
 
-.. GENERATED FROM PYTHON SOURCE LINES 116-150
+.. GENERATED FROM PYTHON SOURCE LINES 118-150
 
 .. code-block:: Python
 
@@ -168,9 +182,7 @@ what a T2 preparation is for. Times are in milliseconds:
 
     prepared = torch.stack(
         [
-            T2PreparedFSE(TE_prep=float(te), ESP=5.0, ETL=1)
-            .simulate(T1=1000.0, T2=T2)[..., 0]
-            .abs()
+            T2PreparedFSE(TE_prep=float(te), ESP=5.0, ETL=1)(T1=1000.0, T2=T2)[..., 0].abs()
             for te in prep_times
         ],
         dim=-1,
@@ -260,10 +272,10 @@ repetition, with the repetition time as the readout's wait:
     FLIP, TR, REPETITIONS = 30.0, 20.0, 64
 
 
-    class DESS(Simulator):
+    class DESS(SignalModel):
         properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
         operators = UNBALANCED_OPERATORS
-        readout = dess_readout
+        operators = replace(SignalModel.operators, readout=dess_readout)
         states = 24
 
         def layout(self, *, flip, TR):
@@ -295,16 +307,16 @@ separates the three simulators:
 
 
     class SSFPFid(DESS):
-        readout = FISPSample
+        operators = replace(DESS.operators, readout=FISPSample)
 
 
     class SSFPEcho(DESS):
-        readout = PSIFSample
+        operators = replace(DESS.operators, readout=PSIFSample)
 
 
     def played(sequence, T1=1000.0):
         train = sequence(flip=FLIP, TR=TR, repetitions=REPETITIONS)
-        return train.simulate(T1=T1, T2=T2)
+        return train(T1=T1, T2=T2)
 
 
     both = played(DESS)
@@ -391,14 +403,14 @@ Specification
    90 degree pulse, wait TE/2, uncrushed 180 degree refocusing, wait TE/2,
    -90 degree pulse, short wait, spoiler. Check the first echo of a spin echo
    train that follows it against exp(-TE/T2). A DESS readout: sample, dephase,
-   sample, wait. Use it as the readout handler of a steady-state Simulator
+   sample, wait. Use it as the readout handler of a steady-state SignalModel
    (30 degrees, TR 20 ms) and check its two samples against the shipped
    FISPSample and PSIFSample.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.248 seconds)
+   **Total running time of the script:** (0 minutes 0.210 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_07-custom-operator.py:

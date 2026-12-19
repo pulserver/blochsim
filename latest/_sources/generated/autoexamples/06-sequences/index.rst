@@ -22,7 +22,7 @@ water-fat imaging, diffusion, perfusion and chemical exchange.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="You simulate the inversion-recovery family that T1 is measured with: inversion recovery, Look-Locker, MOLLI, MPRAGE, MPnRAGE and IR-TrueFISP, and the double-angle B1 map a variable flip angle method needs. Two closed forms are checked against the EPG trains they describe: Look-Locker against a spoiled gradient echo train, and IR-TrueFISP against a balanced one.">
+    <div class="sphx-glr-thumbcontainer" tooltip="You simulate the inversion-recovery family that T1 is measured with: inversion recovery, Look-Locker, MOLLI, MPRAGE, MPnRAGE and IR-bSSFP, and the double-angle B1 map a variable flip angle method needs. Two closed forms are checked against the EPG trains they describe: Look-Locker against a spoiled gradient echo train, and IR-bSSFP against a balanced one.">
 
 .. only:: html
 

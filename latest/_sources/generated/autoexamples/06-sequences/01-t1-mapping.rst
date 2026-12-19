@@ -23,10 +23,10 @@ T1 mapping sequences
 ====================
 
 You simulate the inversion-recovery family that T1 is measured with:
-inversion recovery, Look-Locker, MOLLI, MPRAGE, MPnRAGE and IR-TrueFISP, and
+inversion recovery, Look-Locker, MOLLI, MPRAGE, MPnRAGE and IR-bSSFP, and
 the double-angle B1 map a variable flip angle method needs. Two closed forms
 are checked against the EPG trains they describe: Look-Locker against a
-spoiled gradient echo train, and IR-TrueFISP against a balanced one.
+spoiled gradient echo train, and IR-bSSFP against a balanced one.
 
 **Learning objectives**
 
@@ -63,7 +63,7 @@ Inversion recovery
 The reference method inverts the magnetization and reads it once per
 inversion time, with a long TR so that every inversion starts from
 equilibrium. The signal is :math:`M_0 (1 - 2 e^{-T_I/T_1})`.
-:class:`~blochsim.simulators.InversionRecoverySimulator` is that closed form.
+:class:`~blochsim.models.InversionRecoveryModel` is that closed form.
 Three tissues at 3 T:
 
 .. GENERATED FROM PYTHON SOURCE LINES 50-68
@@ -72,11 +72,11 @@ Three tissues at 3 T:
 
     import torch
 
-    from blochsim.simulators import InversionRecoverySimulator
+    from blochsim.models import InversionRecoveryModel
 
     T1 = torch.tensor([830.0, 1330.0, 4000.0])  # ms
     TI = torch.linspace(10.0, 5000.0, 100)
-    inversion_recovery = InversionRecoverySimulator(TI=TI).simulate(T1=T1)
+    inversion_recovery = InversionRecoveryModel(TI=TI)(T1=T1)
 
 
 
@@ -109,8 +109,8 @@ faster than T1 and settles below :math:`M_0`, at the apparent rate
 
    \frac{1}{T_1^*} = \frac{1}{T_1} - \frac{\ln\cos\alpha}{T_R}.
 
-:class:`~blochsim.simulators.LookLockerSimulator` is that closed form.
-:class:`~blochsim.simulators.FLASHSimulator` plays the same train event by
+:class:`~blochsim.models.LookLockerModel` is that closed form.
+:class:`~blochsim.models.SPGRTrainModel` plays the same train event by
 event with the extended phase graph, here with instantaneous pulses so that
 the two describe the same sequence:
 
@@ -120,15 +120,15 @@ the two describe the same sequence:
 
     import math
 
-    from blochsim.simulators import FLASHSimulator, LookLockerSimulator
+    from blochsim.models import SPGRTrainModel, LookLockerModel
 
     FLIP, TR, SHOTS = 6.0, 4.0, 1000
     times = TR * torch.arange(SHOTS)
-    look_locker = LookLockerSimulator(flip=FLIP, TR=TR, TI=times).simulate(T1=T1)
-    train = FLASHSimulator(
+    look_locker = LookLockerModel(flip=FLIP, TR=TR, TI=times)(T1=T1)
+    train = SPGRTrainModel(
         flip=FLIP, TR=TR, TE=0.0, nshots=SHOTS, inversion="ideal", pulse_duration=0.0
     )
-    flash = train.simulate(T1=T1, T2=80.0)
+    flash = train(T1=T1, T2=80.0)
     error = (flash.abs() - look_locker.abs()).abs().max() / look_locker.abs().max()
     print(f"largest difference: {error:.1e}")
 
@@ -155,7 +155,7 @@ the two describe the same sequence:
 .. GENERATED FROM PYTHON SOURCE LINES 108-113
 
 The analytical and event-based models agree under the same ideal assumptions.
-Now use FLASH's default 1 ms windowed-sinc RF pulse and TE = 2 ms rather
+Now use SPGR's default 1 ms windowed-sinc RF pulse and TE = 2 ms rather
 than an instantaneous excitation and TE = 0. The sample occurs 2.5 ms
 after each nominal pulse start (half the pulse duration plus TE); finite RF
 duration and transverse relaxation can also change the signal.
@@ -164,8 +164,8 @@ duration and transverse relaxation can also change the signal.
 
 .. code-block:: Python
 
-    shaped = FLASHSimulator(flip=FLIP, TR=TR, TE=2.0, nshots=SHOTS, inversion="ideal")
-    shaped = shaped.simulate(T1=T1, T2=80.0)
+    shaped = SPGRTrainModel(flip=FLIP, TR=TR, TE=2.0, nshots=SHOTS, inversion="ideal")
+    shaped = shaped(T1=T1, T2=80.0)
 
 
 
@@ -187,17 +187,17 @@ MOLLI
 
 MOLLI, used for the heart, reads the recovery in short Look-Locker blocks
 separated by free recovery, so that each block fits in a diastole.
-:class:`~blochsim.simulators.MOLLISimulator` takes the readouts per block and
+:class:`~blochsim.models.MOLLIModel` takes the readouts per block and
 the recovery between blocks; the blocks are concatenated:
 
 .. GENERATED FROM PYTHON SOURCE LINES 142-148
 
 .. code-block:: Python
 
-    from blochsim.simulators import MOLLISimulator
+    from blochsim.models import MOLLIModel
 
-    molli = MOLLISimulator(flip=35.0, TR=2.5, readouts=(40, 40, 40), recovery=800.0)
-    blocks = molli.simulate(T1=T1)
+    molli = MOLLIModel(flip=35.0, TR=2.5, readouts=(40, 40, 40), recovery=800.0)
+    blocks = molli(T1=T1)
     print(blocks.shape)
 
 
@@ -220,7 +220,7 @@ MPRAGE and MPnRAGE
 
 MPRAGE uses an inversion-prepared spoiled gradient-echo train for T1-weighted
 imaging. Signal near the centre of k-space has a strong influence on image
-contrast. :class:`~blochsim.simulators.MPRAGESimulator` models the selected
+contrast. :class:`~blochsim.models.MPRAGEModel` models the selected
 centre sample: ``TI`` is the interval from inversion to that sample and
 ``TR`` is the spacing within the readout train. We vary TI while keeping
 the other parameters fixed.
@@ -229,12 +229,12 @@ the other parameters fixed.
 
 .. code-block:: Python
 
-    from blochsim.simulators import MPRAGESimulator
+    from blochsim.models import MPRAGEModel
 
     inversion_times = torch.linspace(700.0, 2000.0, 27)
     mprage = torch.stack(
         [
-            MPRAGESimulator(TI=ti, flip=8.0, TR=7.0, nshots=176).simulate(T1=T1)
+            MPRAGEModel(TI=ti, flip=8.0, TR=7.0, nshots=176)(T1=T1)
             for ti in inversion_times.tolist()
         ],
         dim=-1,
@@ -266,9 +266,9 @@ for mapping. The simulator does not include image encoding.
 
 .. code-block:: Python
 
-    mpnrage = MPRAGESimulator(
-        TI=0.0, flip=5.0, TR=7.0, nshots=500, reference=0, sampled="all"
-    ).simulate(T1=T1)
+    mpnrage = MPRAGEModel(TI=0.0, flip=5.0, TR=7.0, nshots=500, reference=0, sampled="all")(
+        T1=T1
+    )
     print(mpnrage.shape)
 
 
@@ -286,27 +286,27 @@ for mapping. The simulator does not include image encoding.
 
 .. GENERATED FROM PYTHON SOURCE LINES 193-202
 
-IR-TrueFISP
+IR-bSSFP
 -----------
 
 A balanced train after an inversion, prepared by an alpha/2 pulse, recovers
 towards the bSSFP steady state along close to one exponential whose rate
 mixes R1 and R2 by the flip angle (Schmitt et al.); T1, T2 and M0 follow
-from its three parameters. :class:`~blochsim.simulators.IRbSSFPSimulator` is
-that single exponential; :class:`~blochsim.simulators.TrueFISPSimulator`
+from its three parameters. :class:`~blochsim.models.IRbSSFPModel` is
+that single exponential; :class:`~blochsim.models.bSSFPTrainModel`
 plays the train:
 
 .. GENERATED FROM PYTHON SOURCE LINES 202-212
 
 .. code-block:: Python
 
-    from blochsim.simulators import IRbSSFPSimulator, TrueFISPSimulator
+    from blochsim.models import IRbSSFPModel, bSSFPTrainModel
 
     readouts = 4.5 * torch.arange(600)
-    schmitt = IRbSSFPSimulator(flip=45.0, TI=readouts).simulate(T1=1000.0, T2=100.0)
-    balanced = TrueFISPSimulator(
+    schmitt = IRbSSFPModel(flip=45.0, TI=readouts)(T1=1000.0, T2=100.0)
+    balanced = bSSFPTrainModel(
         flip=45.0, TR=4.5, nshots=600, pulse_duration=0.0, inversion="ideal"
-    ).simulate(T1=1000.0, T2=100.0)
+    )(T1=1000.0, T2=100.0)
     error = (balanced.abs() - schmitt.abs()).abs().max() / schmitt.abs().max()
     print(f"largest difference: {error:.1e}")
 
@@ -336,17 +336,17 @@ B1 for variable flip angles
 Methods that fit T1 from several flip angles need the actual flip, so they
 come with a B1 map. The double-angle method takes two images at
 :math:`\alpha` and :math:`2\alpha` with full recovery; the ratio of the signed second to first signal is
-:math:`2\cos\alpha`. :class:`~blochsim.simulators.DoubleAngleSimulator`
+:math:`2\cos\alpha`. :class:`~blochsim.models.DoubleAngleModel`
 returns the two signals, and the ratio recovers B1:
 
 .. GENERATED FROM PYTHON SOURCE LINES 226-233
 
 .. code-block:: Python
 
-    from blochsim.simulators import DoubleAngleSimulator
+    from blochsim.models import DoubleAngleModel
 
     B1 = torch.tensor([0.8, 1.0, 1.2])
-    pair = DoubleAngleSimulator(flip=(60.0, 120.0)).simulate(B1=B1)
+    pair = DoubleAngleModel(flip=(60.0, 120.0))(B1=B1)
     recovered = torch.rad2deg(torch.acos(pair[:, 1] / (2 * pair[:, 0]))) / 60.0
     print(recovered)
 
@@ -371,17 +371,17 @@ Specification
 .. code-block:: text
 
    With blochsim's shipped simulators, simulate inversion recovery,
-   Look-Locker (6 degrees, TR 4 ms) and an EPG FLASH train behind an ideal
+   Look-Locker (6 degrees, TR 4 ms) and an EPG SPGR train behind an ideal
    inversion for white matter, grey matter and CSF; check the Look-Locker
-   closed form against the FLASH train and print T1*. Then simulate MOLLI
-   (3 blocks of 40), MPRAGE over TI 700-2000 ms, MPnRAGE, IR-TrueFISP against
-   a TrueFISP train behind an ideal inversion, and recover B1 from a
+   closed form against the SPGR train and print T1*. Then simulate MOLLI
+   (3 blocks of 40), MPRAGE over TI 700-2000 ms, MPnRAGE, IR-bSSFP against
+   a bSSFP train behind an ideal inversion, and recover B1 from a
    double-angle pair.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.053 seconds)
+   **Total running time of the script:** (0 minutes 3.037 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_06-sequences_01-t1-mapping.py:

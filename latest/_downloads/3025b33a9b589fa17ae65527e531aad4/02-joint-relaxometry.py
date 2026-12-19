@@ -95,14 +95,14 @@ import torch
 
 import blochsim
 from blochsim.optim import Bounded, SequenceDesign
-from blochsim.simulators import SPGRSimulator, bSSFPSimulator
+from blochsim.models import SPGRModel, bSSFPModel
 
 T1_MS = torch.tensor([830.0, 1330.0])
 T2_MS = torch.tensor([80.0, 110.0])
 NOISE = 0.005
 
-spgr = SPGRSimulator(TE=2.0, TR=6.0, T1=T1_MS, T2star=T2_MS, M0=1.0, B0=0.0)
-ssfp = bSSFPSimulator(TE=2.5, TR=5.0, T1=T1_MS, T2=T2_MS, M0=1.0, B0=0.0)
+spgr = SPGRModel(TE=2.0, TR=6.0, T1=T1_MS, T2star=T2_MS, M0=1.0, B0=0.0)
+ssfp = bSSFPModel(TE=2.5, TR=5.0, T1=T1_MS, T2=T2_MS, M0=1.0, B0=0.0)
 
 # %%
 # Cost
@@ -240,12 +240,12 @@ for axis, simulator, start_angles, designed, title in (
     (axes[0], spgr, spgr_start, spgr_designed, "SPGR"),
     (axes[1], ssfp, ssfp_start, ssfp_designed, "bSSFP"),
 ):
-    curve = simulator.simulate(flip=sweep).abs()
+    curve = simulator(flip=sweep).abs()
     axis.plot(sweep, curve[0], color=SERIES[0], label="T1/T2 = 830/80 ms")
     axis.plot(sweep, curve[1], color=SERIES[2], label="T1/T2 = 1330/110 ms")
-    sampled = simulator.simulate(flip=start_angles).abs()
+    sampled = simulator(flip=start_angles).abs()
     axis.plot(start_angles, sampled[0], "o", color=MUTED, label="start")
-    sampled = simulator.simulate(flip=designed).abs()
+    sampled = simulator(flip=designed).abs()
     axis.plot(designed, sampled[0], "*", ms=12, color=SERIES[1], label="designed")
     axis.set(xlabel="flip angle (deg)", ylabel="|signal| (a.u.)", title=title)
 
@@ -316,17 +316,17 @@ plt.show()
 # initialization.
 from bartorch import apps, nlop
 
-from blochsim import ModelOperator, Simulator
+from blochsim import ModelOperator, SignalModel
 
 
-class JointRelaxometry(Simulator):
+class JointRelaxometry(SignalModel):
     """Both blocks at fixed flip angles, as one signal model."""
 
     properties = ("T1", "T2", "M0", "B0")
 
     def __init__(self, spgr_flip, ssfp_flip):
-        self.spoiled = SPGRSimulator(TE=2.0, TR=6.0, flip=spgr_flip)
-        self.balanced = bSSFPSimulator(TE=2.5, TR=5.0, flip=ssfp_flip)
+        self.spoiled = SPGRModel(TE=2.0, TR=6.0, flip=spgr_flip)
+        self.balanced = bSSFPModel(TE=2.5, TR=5.0, flip=ssfp_flip)
 
     def evaluate(self, properties, **sequence):
         T1, T2 = properties["T1"], properties["T2"]
@@ -334,8 +334,8 @@ class JointRelaxometry(Simulator):
         B0 = properties.get("B0", 0.0)
         return torch.cat(
             (
-                self.spoiled.simulate(T1=T1, T2star=T2, M0=M0, B0=B0),
-                self.balanced.simulate(T1=T1, T2=T2, M0=M0, B0=B0),
+                self.spoiled(T1=T1, T2star=T2, M0=M0, B0=B0),
+                self.balanced(T1=T1, T2=T2, M0=M0, B0=B0),
             ),
             dim=-1,
         )
@@ -355,7 +355,7 @@ generator = torch.Generator().manual_seed(7)
 
 joint = JointRelaxometry(spgr_designed, ssfp_designed)
 
-clean = joint.simulate(B0=0.0, **truth)
+clean = joint(B0=0.0, **truth)
 noise = torch.randn((2, *clean.shape), generator=generator, dtype=torch.float32)
 measured = clean + NOISE * torch.complex(noise[0], noise[1])
 
@@ -378,7 +378,7 @@ maps = fitted(joint, measured)  # {"T1": ..., "T2": ..., "M0": ..., "B0": ...}
 def mapped(spgr_flip, ssfp_flip):
     """Play both blocks over the slice, then fit every voxel."""
     block = JointRelaxometry(spgr_flip, ssfp_flip)
-    exact = block.simulate(B0=0.0, **truth)
+    exact = block(B0=0.0, **truth)
     draw = torch.randn((2, *exact.shape), generator=generator, dtype=torch.float32)
     seen = exact + NOISE * torch.complex(draw[0], draw[1])
 
@@ -406,8 +406,8 @@ def predicted_sigma(spgr_flip, ssfp_flip):
     at_voxel = tuple(
         sequence.bind(T1=truth["T1"], M0=1.0, B0=0.0, **{name: truth["T2"]})
         for sequence, name in (
-            (SPGRSimulator(TE=2.0, TR=6.0), "T2star"),
-            (bSSFPSimulator(TE=2.5, TR=5.0), "T2"),
+            (SPGRModel(TE=2.0, TR=6.0), "T2star"),
+            (bSSFPModel(TE=2.5, TR=5.0), "T2"),
         )
     )
     together = torch.cat(

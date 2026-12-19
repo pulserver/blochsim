@@ -23,10 +23,10 @@
 =======================
 
 Lesson 2 simulated a spin echo from operators through a minimal
-:class:`~blochsim.Simulator`. A shipped simulator is the same kind of class,
+:class:`~blochsim.SignalModel`. A shipped simulator is the same kind of class,
 with a few class attributes that state its tissue, its sequence family and
 how it repeats. In this lesson you write two in that form: the fast spin echo
-of lesson 1, checked against :class:`~blochsim.simulators.FSESimulator`, and
+of lesson 1, checked against :class:`~blochsim.models.FSEModel`, and
 a saturation recovery, checked against its closed form.
 
 **Learning objectives**
@@ -71,7 +71,7 @@ simulation defaults as class attributes:
   field of :class:`~blochsim.sequence.TissueProperties` (``"T1": "t1_ms"``).
   The event-based framework also recognizes additional standard tissue
   parameters, such as ``B0`` (lesson 5), provided the modeled physics uses them.
-- ``fixed``: fields held at one value, for a property the sequence is not
+- ``tissue_defaults``: default public tissue values, for a property the sequence is not
   sensitive to.
 - ``operators``: the preset of lesson 2 that plays each kind of event.
 - ``states``: the configuration states kept; ``None`` sizes them from the
@@ -108,11 +108,11 @@ Use ``repetitions="auto"`` or check convergence when that is important.
 
     import torch
 
-    from blochsim import Simulator
+    from blochsim import SignalModel
     from blochsim.sequence import REFOCUSED_OPERATORS
 
 
-    class FastSpinEcho(Simulator):
+    class FastSpinEcho(SignalModel):
         properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
         operators = REFOCUSED_OPERATORS
         states = 10
@@ -154,7 +154,7 @@ Use ``repetitions="auto"`` or check convergence when that is important.
 
 .. GENERATED FROM PYTHON SOURCE LINES 126-129
 
-This is the layout of :class:`~blochsim.simulators.FSESimulator`, which also
+This is the layout of :class:`~blochsim.models.FSEModel`, which also
 stacks trains of several TRs. Compare the two at B1 = 0.7, where the
 refocusing pulses are 126 degrees:
 
@@ -162,12 +162,12 @@ refocusing pulses are 126 degrees:
 
 .. code-block:: Python
 
-    from blochsim.simulators import FSESimulator
+    from blochsim.models import FSEModel
 
     protocol = dict(flip=torch.full((8,), 180.0), ESP=10.0, TR=3000.0)
     T2 = torch.tensor([80.0, 110.0, 2000.0])
-    ours = FastSpinEcho(**protocol).simulate(T1=830.0, T2=T2, B1=0.7)
-    shipped = FSESimulator(**protocol).simulate(T1=830.0, T2=T2, B1=0.7)
+    ours = FastSpinEcho(**protocol)(T1=830.0, T2=T2, B1=0.7)
+    shipped = FSEModel(**protocol)(T1=830.0, T2=T2, B1=0.7)
     print(f"largest difference: {(ours - shipped).abs().max():.1e}")
 
 
@@ -195,7 +195,7 @@ and the retained coherence pathways.
 
 .. code-block:: Python
 
-    once = FastSpinEcho(**protocol, repetitions=1).simulate(T1=830.0, T2=T2, B1=0.7)
+    once = FastSpinEcho(**protocol, repetitions=1)(T1=830.0, T2=T2, B1=0.7)
 
 
 
@@ -240,9 +240,9 @@ readout does not depend on T2, which we fix rather than expose.
     from blochsim.sequence import SPOILED_OPERATORS, Delay, Spoil
 
 
-    class SaturationRecovery(Simulator):
+    class SaturationRecovery(SignalModel):
         properties = {"T1": "t1_ms", "M0": "m0", "B1": "b1"}
-        fixed = {"t2_ms": 100.0}
+        tissue_defaults = {"T2": 100.0}
         operators = SPOILED_OPERATORS
         states = 1
 
@@ -281,7 +281,7 @@ The class is used like a shipped simulator, here at three T1 values:
     T1 = torch.tensor([830.0, 1330.0, 4000.0])
 
     recovery = SaturationRecovery(TS=TS, flip=10.0)
-    signal = recovery.simulate(T1=T1)
+    signal = recovery(T1=T1)
 
     closed_form = torch.sin(torch.deg2rad(torch.tensor(10.0))) * (
         1 - torch.exp(-TS / T1[:, None])
@@ -374,7 +374,7 @@ the summed signal with respect to each saturation time:
 .. code-block:: Python
 
     TS_designed = TS.clone().requires_grad_(True)
-    total = recovery.simulate(TS=TS_designed, T1=830.0).abs().sum()
+    total = recovery(TS=TS_designed, T1=830.0).abs().sum()
     total.backward()
 
 
@@ -406,8 +406,8 @@ magnetization by only 72 degrees, so saturation is incomplete:
 
 .. code-block:: Python
 
-    low_b1 = recovery.simulate(T1=830.0, B1=0.8)
-    ideal = recovery.simulate(T1=830.0)
+    low_b1 = recovery(T1=830.0, B1=0.8)
+    ideal = recovery(T1=830.0)
 
 
 
@@ -437,7 +437,7 @@ Specification
    Write two blochsim Simulators in the shipped form. A fast spin echo:
    T1, T2, M0 and B1 as properties, REFOCUSED_OPERATORS, 10 states, two
    playings, refocusing pulses at (n - 1/2) ESP and echoes at n ESP,
-   repetition time TR; check it against FSESimulator at B1 = 0.7. A
+   repetition time TR; check it against FSEModel at B1 = 0.7. A
    saturation recovery: T1, M0 and B1 as properties, T2 fixed,
    SPOILED_OPERATORS, one state; per saturation time, a 90-degree
    preparation, a spoiler, a wait TS, an excitation and a spoiled readout;
@@ -447,7 +447,7 @@ Specification
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.459 seconds)
+   **Total running time of the script:** (0 minutes 0.402 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_03-custom-signal-model.py:

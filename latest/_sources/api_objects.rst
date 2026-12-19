@@ -24,6 +24,7 @@ from.
    :toctree: generated
    :nosignatures:
 
+   SignalModel
    Simulator
    simulate
    ModelOperator
@@ -95,36 +96,68 @@ from.
    AdcRole
    EventAction
 
+.. currentmodule:: blochsim.simulators
+
+.. autosummary::
+   :toctree: generated
+   :nosignatures:
+
+   asl_sim
+   bssfp_sim
+   bssfp_train_sim
+   cest_sim
+   diffusion_sim
+   double_angle_sim
+   fmssfp_sim
+   fse_sim
+   hsfp_sim
+   hyperecho_sim
+   inversion_recovery_sim
+   irbssfp_sim
+   look_locker_sim
+   lorentzian_sim
+   molli_sim
+   mp2rage_sim
+   mprage_sim
+   mrf_sim
+   multi_echo_sim
+   multi_gradient_echo_sim
+   spgr_sim
+   spgr_train_sim
+   spin_echo_sim
+   stimulated_echo_sim
+   mpnrage_sim
+
 .. currentmodule:: blochsim
 
 .. autosummary::
    :toctree: generated
    :nosignatures:
 
-   simulators.bSSFPSimulator
-   simulators.SPGRSimulator
-   simulators.MP2RAGESimulator
-   simulators.InversionRecoverySimulator
-   simulators.MultiEchoSimulator
-   simulators.DoubleAngleSimulator
-   simulators.SpinEchoSimulator
-   simulators.LookLockerSimulator
-   simulators.MOLLISimulator
-   simulators.IRbSSFPSimulator
-   simulators.HSFPSimulator
-   simulators.MultiGradientEchoSimulator
-   simulators.DiffusionSimulator
-   simulators.LorentzianSimulator
-   simulators.ASLSimulator
-   simulators.FSESimulator
-   simulators.HyperechoSimulator
-   simulators.StimulatedEchoSimulator
-   simulators.MPRAGESimulator
-   simulators.MRFSimulator
-   simulators.FLASHSimulator
-   simulators.TrueFISPSimulator
-   simulators.fmSSFPSimulator
-   simulators.CESTSimulator
+   models.SPGRModel
+   models.SPGRTrainModel
+   models.MultiGradientEchoModel
+   models.bSSFPModel
+   models.bSSFPTrainModel
+   models.fmSSFPModel
+   models.HSFPModel
+   models.IRbSSFPModel
+   models.SpinEchoModel
+   models.MultiEchoModel
+   models.FSEModel
+   models.HyperechoModel
+   models.StimulatedEchoModel
+   models.MPRAGEModel
+   models.MP2RAGEModel
+   models.InversionRecoveryModel
+   models.LookLockerModel
+   models.MOLLIModel
+   models.DoubleAngleModel
+   models.MRFModel
+   models.ASLModel
+   models.DiffusionModel
+   models.CESTModel
+   models.LorentzianModel
 
 .. currentmodule:: blochsim.trains
 

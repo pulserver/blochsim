@@ -60,7 +60,7 @@ The kernels express relaxation rates in s$^{-1}$ as $1000/T$ for $T$ in millisec
 ## Truncation
 
 The number of configuration orders is specified by `states` on a
-{class}`~blochsim.Simulator` and by `nstates` on `EpgEngine.simulate`. The
+{class}`~blochsim.SignalModel` and by `nstates` on `EpgEngine.simulate`. The
 simulator does not accept `nstates`. If unspecified, the count is
 $\max(8, \min(64, 1 + n_\mathrm{rep} n_\mathrm{shift}))$ for $n_\mathrm{rep}$
 repetitions of $n_\mathrm{shift}$ shift actions each.

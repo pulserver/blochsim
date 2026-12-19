@@ -244,7 +244,8 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Simulators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
@@ -569,7 +570,7 @@ a nominal 126° pulse at <span class="math notranslate nohighlight">\(B_1 = 1\)<
 <section id="truncation">
 <h2>Truncation<a class="headerlink" href="#truncation" title="Link to this heading">#</a></h2>
 <p>The number of configuration orders is specified by <code class="docutils literal notranslate"><span class="pre">states</span></code> on a
-<a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a> and by <code class="docutils literal notranslate"><span class="pre">nstates</span></code> on <code class="docutils literal notranslate"><span class="pre">EpgEngine.simulate</span></code>. The
+<a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalModel</span></code></a> and by <code class="docutils literal notranslate"><span class="pre">nstates</span></code> on <code class="docutils literal notranslate"><span class="pre">EpgEngine.simulate</span></code>. The
 simulator does not accept <code class="docutils literal notranslate"><span class="pre">nstates</span></code>. If unspecified, the count is
 <span class="math notranslate nohighlight">\(\max(8, \min(64, 1 + n_\mathrm{rep} n_\mathrm{shift}))\)</span> for <span class="math notranslate nohighlight">\(n_\mathrm{rep}\)</span>
 repetitions of <span class="math notranslate nohighlight">\(n_\mathrm{shift}\)</span> shift actions each.</p>

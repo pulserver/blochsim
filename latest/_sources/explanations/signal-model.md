@@ -5,7 +5,7 @@
 
 - A signal model predicts the MR signal for specified tissue properties and sequence parameters.
 - Imperfect refocusing produces stimulated echoes, so a mono-exponential fit to an FSE echo train can bias $T_2$.
-- The simulator defines the sequence timing and the magnetization operators associated with its events.
+- The model defines the sequence timing and the magnetization operators associated with its events.
 ```
 
 BlochSim computes voxel-wise MR signals and their derivatives. Its event-based simulators use the extended phase graph (EPG), while some sequence families also have analytical signal models. The same model can be used for parameter estimation, model-based reconstruction and sequence optimization.
@@ -24,12 +24,12 @@ where $M_0$ is the equilibrium magnetization and $n$ is the echo number. A finit
 
 ```python
 import torch
-from blochsim.simulators import FSESimulator
+from blochsim.models import FSEModel
 
-fse = FSESimulator(ESP=10.0, TR=3000.0)  # ms
+fse = FSEModel(ESP=10.0, TR=3000.0)  # ms
 flip = torch.full((8,), 180.0)  # degrees
-ideal = fse.simulate(flip=flip, T1=830.0, T2=80.0)
-real = fse.simulate(flip=flip, T1=830.0, T2=80.0, B1=0.7)
+ideal = fse(flip=flip, T1=830.0, T2=80.0)
+real = fse(flip=flip, T1=830.0, T2=80.0, B1=0.7)
 ```
 
 ```text
@@ -51,12 +51,26 @@ $$
 
 For event-based simulation, a sequence is represented by RF pulses, readouts and free-evolution intervals. Each operates on the voxel's magnetization state ({doc}`epg`). Tissue properties include $T_1$, $T_2$ and, where supported, transmit and off-resonance fields, diffusion or exchange rates. The sequence parameters specify its timing and pulse characteristics.
 
-A simulator defines two complementary parts of the sequence model:
+A signal model defines two complementary parts of the sequence model:
 
 - The *layout* specifies the events and their timing for a protocol constructed in Python.
 - The *handlers* specify how each event affects the magnetization, including the integer EPG shifts or spoiling associated with the gradients.
 
-For example, a saturation-recovery experiment consists of a saturation pulse, a recovery interval and a readout. Its layout specifies the recovery times and its handlers implement those magnetization operations. A simulator can use the same handlers with a description imported from a Pulseq file or MRD stream ({doc}`description`). The description contains the RF and ADC events and their timing but does not model arbitrary gradient waveforms.
+For example, a saturation-recovery experiment consists of a saturation pulse, a recovery interval and a readout. Its layout specifies the recovery times and its handlers implement those magnetization operations. A model can use the same handlers with a description imported from a Pulseq file or MRD stream ({doc}`description`). The description contains the RF and ADC events and their timing but does not model arbitrary gradient waveforms.
+
+## Evaluate a model
+
+The model is callable and owns its acquisition settings. The simulation consumer adds a convenient way to request a signal or its tissue Jacobian:
+
+```python
+from blochsim import Simulator
+from blochsim.simulators import fse_sim
+
+signal, derivative = Simulator(fse).simulate(flip=flip, T1=830.0, T2=80.0, diff="T2")
+signal = fse_sim(ESP=10.0, TR=3000.0, flip=flip, T1=830.0, T2=80.0)
+```
+
+Estimators, sequence-design objectives and reconstruction operators consume the same signal model directly.
 
 ## Conventions
 
@@ -71,12 +85,12 @@ For example, a saturation-recovery experiment consists of a saturation pulse, a 
 :width: 100%
 :alt: Three sources of a description, the description, the handlers, and the signal.
 
-A description comes from the layout, a Pulseq file or an MRD stream. The simulator applies the corresponding event operators and computes the signal and its derivatives.
+A description comes from the layout, a Pulseq file or an MRD stream. The model applies the corresponding event operators and computes the signal and its derivatives.
 ```
 
 ### Properties and operators
 
-The `properties` mapping declares the tissue inputs accepted by a model; `fixed` specifies fixed property values. The `operators` attribute selects a preset: `SPOILED_OPERATORS`, `UNBALANCED_OPERATORS`, `BALANCED_OPERATORS` or `REFOCUSED_OPERATORS`. Class-level handlers can override individual operators.
+The `properties` mapping declares the tissue inputs accepted by a model; `tissue_defaults` specifies default property values. The `operators` attribute selects a preset: `SPOILED_OPERATORS`, `UNBALANCED_OPERATORS`, `BALANCED_OPERATORS` or `REFOCUSED_OPERATORS`. Use `dataclasses.replace` on a preset to override individual handlers, either on a class or a model instance.
 
 RF events are dispatched according to their use tags (`excitation`, `refocusing`, `inversion`, `saturation`, `preparation` or `other`); an untagged pulse uses the excitation handler. ADC events use `readout`, and intervals between events use `delay`. The built-in readout operators `SPGRSample`, `FISPSample`, `bSSFPSample` and `FSESample` implement the corresponding spoiling and refocusing conventions.
 
@@ -89,7 +103,7 @@ BlochSim can reuse the packed event structure when the layout depends affinely o
 
 
 ```{note}
-API: {class}`~blochsim.Simulator`, {func}`~blochsim.simulate`, {func}`~blochsim.sequence.combine_operators`.
+API: {class}`~blochsim.SignalModel`, {func}`~blochsim.simulate`, {func}`~blochsim.sequence.combine_operators`.
 ```
 
 ```{tip}

@@ -53,7 +53,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
     import torch
 
     from blochsim.estimators import DictionaryMatcher, LookupTable
-    from blochsim.simulators import MP2RAGESimulator
+    from blochsim.models import MP2RAGEModel
 
 
 
@@ -117,7 +117,7 @@ fixed, T1 determines the pair's relative amplitudes.
     )
     INVERSION_EFFICIENCY = 0.96
 
-    simulator = MP2RAGESimulator(**PROTOCOL, inv_efficiency=INVERSION_EFFICIENCY)
+    simulator = MP2RAGEModel(**PROTOCOL, inv_efficiency=INVERSION_EFFICIENCY)
 
 
 
@@ -166,7 +166,7 @@ point illustrates where uniqueness is lost.
 .. code-block:: Python
 
     sweep = torch.arange(50.0, 6000.0, 10.0)
-    curve = unified(simulator.simulate(T1=sweep, M0=1.0))
+    curve = unified(simulator(T1=sweep, M0=1.0))
 
 
 
@@ -193,7 +193,7 @@ density, then add independent Gaussian noise at 0.5% of the peak signal.
 
 .. code-block:: Python
 
-    clean = simulator.simulate(T1=truth, M0=density)
+    clean = simulator(T1=truth, M0=density)
     NOISE_STD = float(0.005 * clean.abs().max())
 
     generator = torch.Generator().manual_seed(42)
@@ -263,13 +263,13 @@ Times are the best of three passes over the slice.
      points     match     table     match     table
                 error     error      time      time
     -----------------------------------------------
-         30     7.93%     0.88%     1.2ms     0.4ms
-         60     3.29%     0.75%     1.6ms     0.4ms
-        120     0.78%     0.71%     2.2ms     0.4ms
-        250     0.80%     0.71%     3.7ms     0.4ms
-        500     0.62%     0.71%     7.1ms     0.5ms
-       1000     0.66%     0.71%    12.2ms     0.5ms
-       2000     0.71%     0.71%    48.9ms     0.6ms
+         30     7.93%     0.88%     0.8ms     0.3ms
+         60     3.29%     0.75%     1.0ms     0.3ms
+        120     0.78%     0.71%     1.5ms     0.3ms
+        250     0.80%     0.71%     2.5ms     0.3ms
+        500     0.62%     0.71%     5.8ms     0.4ms
+       1000     0.66%     0.71%     9.1ms     0.4ms
+       2000     0.71%     0.71%    57.4ms     0.5ms
 
 
 
@@ -317,7 +317,7 @@ and the measured pair. Use the same calculation for the comparison.
 
     def proton_density(maps):
         """The scale of the measurement relative to the blocks the answer predicts."""
-        predicted = simulator.simulate(T1=maps["T1"], M0=1.0)
+        predicted = simulator(T1=maps["T1"], M0=1.0)
         return (predicted * measured).sum(-1) / predicted.square().sum(-1).clamp_min(1e-12)
 
 
@@ -350,8 +350,8 @@ and the measured pair. Use the same calculation for the comparison.
 
     method                      train      map     model      peak      T1      M0
     ------------------------------------------------------------------------------
-    lookup, 60 points           0.00s    0.4ms  0.00 MiB        --   0.75%   0.46%
-    match, 2000 atoms           0.00s   49.4ms  0.05 MiB        --   0.71%   0.45%
+    lookup, 60 points           0.00s    0.3ms  0.00 MiB        --   0.75%   0.46%
+    match, 2000 atoms           0.00s   60.4ms  0.05 MiB        --   0.71%   0.45%
 
 
 
@@ -376,7 +376,7 @@ A reproducible specification of this example:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.588 seconds)
+   **Total running time of the script:** (0 minutes 1.377 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_02-lookup-table.py:

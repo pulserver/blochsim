@@ -1,45 +1,66 @@
-# Simulators
+# Signal model catalogue
 
 ```{eval-rst}
 .. currentmodule:: blochsim
 ```
 
-Built-in subclasses of {class}`~blochsim.Simulator`. Supply the protocol and tissue parameters to the constructor or to {meth}`~blochsim.Simulator.simulate`; call-time values override constructor defaults. {func}`~blochsim.simulate` also evaluates the signal and optionally its tissue Jacobian. See {doc}`../explanations/signal-model`.
+A model describes an acquisition and can be evaluated directly or supplied to a simulator, estimator, reconstruction adapter or design objective. These models are available from `blochsim.models`.
 
-## Closed form
+## Spoiled and multi-echo gradient echo
 
-Signal models evaluated using analytical expressions by default. Some also provide an event layout for simulating the transient response or recording additional samples.
-
-| Object | Description |
+| Model | Description |
 | --- | --- |
-| {obj}`~blochsim.simulators.bSSFPSimulator` | Balanced steady-state free precession (bSSFP) signal at the echo time. |
-| {obj}`~blochsim.simulators.SPGRSimulator` | Spoiled gradient echo (SPGR, FLASH) steady state, in closed form. |
-| {obj}`~blochsim.simulators.MP2RAGESimulator` | MP2RAGE: steady-state reference samples of two spoiled inversion-recovery blocks, or event-based simulation of the full train. |
-| {obj}`~blochsim.simulators.InversionRecoverySimulator` | Inversion-recovery T1 relaxometry, in closed form. |
-| {obj}`~blochsim.simulators.MultiEchoSimulator` | Multi-echo T2 relaxometry, in closed form. |
-| {obj}`~blochsim.simulators.DoubleAngleSimulator` | Double-angle B1 mapping, in closed form. |
-| {obj}`~blochsim.simulators.SpinEchoSimulator` | Spin echo with partial longitudinal recovery, in closed form. |
-| {obj}`~blochsim.simulators.LookLockerSimulator` | Look-Locker inversion recovery under a spoiled train of small flip angles. |
-| {obj}`~blochsim.simulators.MOLLISimulator` | Modified Look-Locker inversion recovery (MOLLI): readout blocks separated by free recovery. |
-| {obj}`~blochsim.simulators.IRbSSFPSimulator` | Inversion-recovery balanced SSFP (IR-TrueFISP) signal, in closed form. |
-| {obj}`~blochsim.simulators.HSFPSimulator` | Hybrid-state free precession (HSFP) of a balanced train, in closed form. |
-| {obj}`~blochsim.simulators.MultiGradientEchoSimulator` | Multi-gradient-echo signal of water and fat, optionally inversion-recovered, in closed form. |
-| {obj}`~blochsim.simulators.DiffusionSimulator` | Diffusion-weighted signal attenuation by Gaussian diffusion, in closed form. |
-| {obj}`~blochsim.simulators.LorentzianSimulator` | Z-spectrum (CEST) as equilibrium minus one Lorentzian line per pool. |
-| {obj}`~blochsim.simulators.ASLSimulator` | Arterial spin labelling (ASL) control-label difference signal, in closed form. |
+| {obj}`~blochsim.models.SPGRModel` | Spoiled gradient echo (SPGR) steady state, in closed form. |
+| {obj}`~blochsim.models.SPGRTrainModel` | Spoiled gradient-echo (SPGR) train from equilibrium, optionally inverted first. |
+| {obj}`~blochsim.models.MultiGradientEchoModel` | Multi-gradient-echo signal of water and fat, optionally inversion-recovered, in closed form. |
 
-## State machine
+## Balanced and hybrid-state SSFP
 
-Sequence models evaluated event by event with the extended phase graph engine ({doc}`../explanations/epg`).
-
-| Object | Description |
+| Model | Description |
 | --- | --- |
-| {obj}`~blochsim.simulators.FSESimulator` | Fast (turbo) spin echo (FSE, RARE) train, sampled at every echo. |
-| {obj}`~blochsim.simulators.HyperechoSimulator` | Hyperecho train: refocusing pulses mirrored about a central pulse. |
-| {obj}`~blochsim.simulators.StimulatedEchoSimulator` | Stimulated-echo sequence: three pulses, sampled at the spin echo and the stimulated echo. |
-| {obj}`~blochsim.simulators.MPRAGESimulator` | Inversion-prepared spoiled GRE: MPRAGE at the reference shot, or MPnRAGE at every excitation. |
-| {obj}`~blochsim.simulators.MRFSimulator` | MR fingerprinting with an unbalanced SSFP (FISP) train. |
-| {obj}`~blochsim.simulators.FLASHSimulator` | Spoiled gradient-echo (FLASH, SPGR) train from equilibrium, optionally inverted first. |
-| {obj}`~blochsim.simulators.TrueFISPSimulator` | Balanced SSFP (TrueFISP, FIESTA) train from equilibrium, optionally inverted first. |
-| {obj}`~blochsim.simulators.fmSSFPSimulator` | Frequency-modulated balanced SSFP (fmSSFP) train. |
-| {obj}`~blochsim.simulators.CESTSimulator` | Chemical exchange saturation transfer (CEST) Z-spectrum by Bloch-McConnell simulation. |
+| {obj}`~blochsim.models.bSSFPModel` | Balanced steady-state free precession (bSSFP) signal at the echo time. |
+| {obj}`~blochsim.models.bSSFPTrainModel` | Balanced SSFP train from equilibrium, optionally inverted first. |
+| {obj}`~blochsim.models.fmSSFPModel` | Frequency-modulated balanced SSFP (fmSSFP) train. |
+| {obj}`~blochsim.models.HSFPModel` | Hybrid-state free precession (HSFP) of a balanced train, in closed form. |
+| {obj}`~blochsim.models.IRbSSFPModel` | Inversion-recovery balanced SSFP (IR-bSSFP) signal, in closed form. |
+
+## Spin echo and refocusing
+
+| Model | Description |
+| --- | --- |
+| {obj}`~blochsim.models.SpinEchoModel` | Spin echo with partial longitudinal recovery, in closed form. |
+| {obj}`~blochsim.models.MultiEchoModel` | Multi-echo T2 relaxometry, in closed form. |
+| {obj}`~blochsim.models.FSEModel` | Fast (turbo) spin echo (FSE, RARE) train, sampled at every echo. |
+| {obj}`~blochsim.models.HyperechoModel` | Hyperecho train: refocusing pulses mirrored about a central pulse. |
+| {obj}`~blochsim.models.StimulatedEchoModel` | Stimulated-echo sequence: three pulses, sampled at the spin echo and the stimulated echo. |
+
+## Inversion recovery and relaxometry
+
+| Model | Description |
+| --- | --- |
+| {obj}`~blochsim.models.MPRAGEModel` | Inversion-prepared spoiled GRE: MPRAGE at the reference shot, or MPnRAGE at every excitation. |
+| {obj}`~blochsim.models.MP2RAGEModel` | MP2RAGE: steady-state reference samples of two spoiled inversion-recovery blocks, or event-based simulation of the full train. |
+| {obj}`~blochsim.models.InversionRecoveryModel` | Inversion-recovery T1 relaxometry, in closed form. |
+| {obj}`~blochsim.models.LookLockerModel` | Look-Locker inversion recovery under a spoiled train of small flip angles. |
+| {obj}`~blochsim.models.MOLLIModel` | Modified Look-Locker inversion recovery (MOLLI): readout blocks separated by free recovery. |
+
+## B1 mapping
+
+| Model | Description |
+| --- | --- |
+| {obj}`~blochsim.models.DoubleAngleModel` | Double-angle B1 mapping, in closed form. |
+
+## Fingerprinting
+
+| Model | Description |
+| --- | --- |
+| {obj}`~blochsim.models.MRFModel` | MR fingerprinting with an unbalanced SSFP (FISP) train. |
+
+## Other tissue contrast models
+
+| Model | Description |
+| --- | --- |
+| {obj}`~blochsim.models.ASLModel` | Arterial spin labelling (ASL) control-label difference signal, in closed form. |
+| {obj}`~blochsim.models.DiffusionModel` | Diffusion-weighted signal attenuation by Gaussian diffusion, in closed form. |
+| {obj}`~blochsim.models.CESTModel` | Chemical exchange saturation transfer (CEST) Z-spectrum by Bloch-McConnell simulation. |
+| {obj}`~blochsim.models.LorentzianModel` | Z-spectrum (CEST) as equilibrium minus one Lorentzian line per pool. |

@@ -241,7 +241,8 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Simulators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
@@ -734,8 +735,8 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from blochsim.sequence import EpgEngine, TissueProperties</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.simulators import FSESimulator</span>
-<span class="sd">    &gt;&gt;&gt; description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.models import FSEModel</span>
+<span class="sd">    &gt;&gt;&gt; description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)</span>
 <span class="sd">    &gt;&gt;&gt; tissue = TissueProperties(t1_ms=1000.0, t2_ms=80.0)</span>
 <span class="sd">    &gt;&gt;&gt; result = EpgEngine().simulate(description, tissue)</span>
 <span class="sd">    &gt;&gt;&gt; result.signal.shape</span>
@@ -757,15 +758,15 @@
 
 <span class="sd">    This is the low-level interface for an existing event stream, whether</span>
 <span class="sd">    constructed from operators or imported from a scanner sequence.</span>
-<span class="sd">    :class:`~blochsim.Simulator` provides the higher-level signal model interface,</span>
+<span class="sd">    :class:`~blochsim.SignalModel` provides the higher-level signal model interface,</span>
 <span class="sd">    including protocol and tissue parameter binding, automatic differentiation</span>
 <span class="sd">    with respect to tissue parameters, and execution policy.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from blochsim.sequence import EpgEngine, TissueProperties</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.simulators import FSESimulator</span>
-<span class="sd">    &gt;&gt;&gt; description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.models import FSEModel</span>
+<span class="sd">    &gt;&gt;&gt; description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)</span>
 <span class="sd">    &gt;&gt;&gt; tissue = TissueProperties(t1_ms=1000.0, t2_ms=80.0)</span>
 <span class="sd">    &gt;&gt;&gt; EpgEngine().simulate(description, tissue).signal.shape</span>
 <span class="sd">    torch.Size([4])</span>
@@ -792,8 +793,8 @@
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        &gt;&gt;&gt; from blochsim.sequence import EpgEngine, TissueProperties</span>
-<span class="sd">        &gt;&gt;&gt; from blochsim.simulators import FSESimulator</span>
-<span class="sd">        &gt;&gt;&gt; description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)</span>
+<span class="sd">        &gt;&gt;&gt; from blochsim.models import FSEModel</span>
+<span class="sd">        &gt;&gt;&gt; description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)</span>
 <span class="sd">        &gt;&gt;&gt; EpgEngine().shifts_per_repetition(description)</span>
 <span class="sd">        8</span>
 <span class="sd">        """</span>
@@ -932,8 +933,8 @@
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        &gt;&gt;&gt; from blochsim.sequence import EpgEngine, TissueProperties</span>
-<span class="sd">        &gt;&gt;&gt; from blochsim.simulators import FSESimulator</span>
-<span class="sd">        &gt;&gt;&gt; description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)</span>
+<span class="sd">        &gt;&gt;&gt; from blochsim.models import FSEModel</span>
+<span class="sd">        &gt;&gt;&gt; description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)</span>
 <span class="sd">        &gt;&gt;&gt; tissue = TissueProperties(t1_ms=1000.0, t2_ms=80.0)</span>
 <span class="sd">        &gt;&gt;&gt; EpgEngine().simulate(description, tissue, repetitions=3).signal.shape</span>
 <span class="sd">        torch.Size([4])</span>
@@ -1094,8 +1095,8 @@
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; import torch</span>
 <span class="sd">    &gt;&gt;&gt; from blochsim.sequence import TissueProperties, simulate_subspace</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.simulators import FSESimulator</span>
-<span class="sd">    &gt;&gt;&gt; description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.models import FSEModel</span>
+<span class="sd">    &gt;&gt;&gt; description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)</span>
 <span class="sd">    &gt;&gt;&gt; tissue = TissueProperties(t1_ms=1000.0, t2_ms=torch.linspace(20.0, 200.0, 50))</span>
 <span class="sd">    &gt;&gt;&gt; simulate_subspace(description, tissue, rank=2).basis.shape</span>
 <span class="sd">    torch.Size([4, 2])</span>

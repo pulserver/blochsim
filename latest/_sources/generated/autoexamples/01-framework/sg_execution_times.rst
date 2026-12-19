@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:04.245** total execution time for 7 files **from generated/autoexamples/01-framework**:
+**00:04.248** total execution time for 7 files **from generated/autoexamples/01-framework**:
 
 .. container::
 
@@ -33,23 +33,23 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_generated_autoexamples_01-framework_05-advanced-physics.py` (``05-advanced-physics.py``)
-     - 00:01.642
+     - 00:01.637
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_01-framework_01-first-simulation.py` (``01-first-simulation.py``)
-     - 00:01.163
+     - 00:01.301
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_01-framework_06-description-based-simulation.py` (``06-description-based-simulation.py``)
-     - 00:00.597
+     - 00:00.581
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_01-framework_03-custom-signal-model.py` (``03-custom-signal-model.py``)
-     - 00:00.459
+     - 00:00.402
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_01-framework_07-custom-operator.py` (``07-custom-operator.py``)
-     - 00:00.248
+     - 00:00.210
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_01-framework_02-sequence-operators.py` (``02-sequence-operators.py``)
-     - 00:00.071
+     - 00:00.063
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_01-framework_04-closed-form-signal-model.py` (``04-closed-form-signal-model.py``)
-     - 00:00.064
+     - 00:00.054
      - 0.0

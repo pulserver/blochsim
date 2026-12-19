@@ -242,7 +242,8 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/model.html">Signal models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/simulators.html">Simulators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/sim.html">Simulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/optim.html">Sequence design</a></li>
@@ -506,19 +507,22 @@ from.</p>
 </div>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Simulator</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SignalModel</span></code></a></p></td>
 <td><p>Base class for MRI signal models.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulate.html#blochsim.simulate" title="blochsim.simulate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulate</span></code></a></p></td>
-<td><p>Evaluate a signal model and optionally its tissue-parameter Jacobian.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Simulator</span></code></a></p></td>
+<td><p>Simulate a signal model, with optional tissue derivatives.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ModelOperator</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulate.html#blochsim.simulate" title="blochsim.simulate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulate</span></code></a></p></td>
+<td><p>Simulate a model, optionally returning its tissue Jacobian.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ModelOperator</span></code></a></p></td>
 <td><p>Nonlinear MRI signal model for voxelwise parameter maps.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.Subspace.html#blochsim.Subspace" title="blochsim.Subspace"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Subspace</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.Subspace.html#blochsim.Subspace" title="blochsim.Subspace"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Subspace</span></code></a></p></td>
 <td><p>Orthonormal temporal basis for subspace reconstruction.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.cuda_available.html#blochsim.cuda_available" title="blochsim.cuda_available"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuda_available</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.cuda_available.html#blochsim.cuda_available" title="blochsim.cuda_available"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cuda_available</span></code></a></p></td>
 <td><p>Report whether BlochSim's CUDA kernels are available.</p></td>
 </tr>
 </tbody>
@@ -676,77 +680,157 @@ from.</p>
 </div>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.bSSFPSimulator.html#blochsim.simulators.bSSFPSimulator" title="blochsim.simulators.bSSFPSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.bSSFPSimulator</span></code></a></p></td>
-<td><p>Analytic complex steady-state signal of balanced SSFP (bSSFP).</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.asl_sim.html#blochsim.simulators.asl_sim" title="blochsim.simulators.asl_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">asl_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.ASLModel.html#blochsim.models.ASLModel" title="blochsim.models.ASLModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">ASLModel</span></code></a>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.SPGRSimulator.html#blochsim.simulators.SPGRSimulator" title="blochsim.simulators.SPGRSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.SPGRSimulator</span></code></a></p></td>
-<td><p>Analytic steady-state signal of spoiled gradient echo (SPGR/FLASH).</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.bssfp_sim.html#blochsim.simulators.bssfp_sim" title="blochsim.simulators.bssfp_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bssfp_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.bSSFPModel.html#blochsim.models.bSSFPModel" title="blochsim.models.bSSFPModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">bSSFPModel</span></code></a>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.MP2RAGESimulator.html#blochsim.simulators.MP2RAGESimulator" title="blochsim.simulators.MP2RAGESimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.MP2RAGESimulator</span></code></a></p></td>
-<td><p>MP2RAGE: an inversion followed by two spoiled gradient-echo blocks.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.bssfp_train_sim.html#blochsim.simulators.bssfp_train_sim" title="blochsim.simulators.bssfp_train_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bssfp_train_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.bSSFPTrainModel.html#blochsim.models.bSSFPTrainModel" title="blochsim.models.bSSFPTrainModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">bSSFPTrainModel</span></code></a>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.InversionRecoverySimulator.html#blochsim.simulators.InversionRecoverySimulator" title="blochsim.simulators.InversionRecoverySimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.InversionRecoverySimulator</span></code></a></p></td>
-<td><p>Analytic inversion-recovery signal for T1 relaxometry.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.cest_sim.html#blochsim.simulators.cest_sim" title="blochsim.simulators.cest_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cest_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.CESTModel.html#blochsim.models.CESTModel" title="blochsim.models.CESTModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">CESTModel</span></code></a>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.MultiEchoSimulator.html#blochsim.simulators.MultiEchoSimulator" title="blochsim.simulators.MultiEchoSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.MultiEchoSimulator</span></code></a></p></td>
-<td><p>Multi-echo T2 relaxometry, in closed form.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.diffusion_sim.html#blochsim.simulators.diffusion_sim" title="blochsim.simulators.diffusion_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">diffusion_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.DiffusionModel.html#blochsim.models.DiffusionModel" title="blochsim.models.DiffusionModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">DiffusionModel</span></code></a>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.DoubleAngleSimulator.html#blochsim.simulators.DoubleAngleSimulator" title="blochsim.simulators.DoubleAngleSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.DoubleAngleSimulator</span></code></a></p></td>
-<td><p>Analytic signal model for double-angle transmit-field mapping.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.double_angle_sim.html#blochsim.simulators.double_angle_sim" title="blochsim.simulators.double_angle_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">double_angle_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.DoubleAngleModel.html#blochsim.models.DoubleAngleModel" title="blochsim.models.DoubleAngleModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">DoubleAngleModel</span></code></a>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.SpinEchoSimulator.html#blochsim.simulators.SpinEchoSimulator" title="blochsim.simulators.SpinEchoSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.SpinEchoSimulator</span></code></a></p></td>
-<td><p>Analytic spin-echo signal with partial longitudinal recovery.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.fmssfp_sim.html#blochsim.simulators.fmssfp_sim" title="blochsim.simulators.fmssfp_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fmssfp_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.fmSSFPModel.html#blochsim.models.fmSSFPModel" title="blochsim.models.fmSSFPModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">fmSSFPModel</span></code></a>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.LookLockerSimulator.html#blochsim.simulators.LookLockerSimulator" title="blochsim.simulators.LookLockerSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.LookLockerSimulator</span></code></a></p></td>
-<td><p>Analytic Look-Locker inversion-recovery signal with spoiled readouts.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.fse_sim.html#blochsim.simulators.fse_sim" title="blochsim.simulators.fse_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fse_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.FSEModel.html#blochsim.models.FSEModel" title="blochsim.models.FSEModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">FSEModel</span></code></a>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.MOLLISimulator.html#blochsim.simulators.MOLLISimulator" title="blochsim.simulators.MOLLISimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.MOLLISimulator</span></code></a></p></td>
-<td><p>Modified Look-Locker inversion-recovery (MOLLI) signal approximation.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.hsfp_sim.html#blochsim.simulators.hsfp_sim" title="blochsim.simulators.hsfp_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hsfp_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.HSFPModel.html#blochsim.models.HSFPModel" title="blochsim.models.HSFPModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">HSFPModel</span></code></a>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.IRbSSFPSimulator.html#blochsim.simulators.IRbSSFPSimulator" title="blochsim.simulators.IRbSSFPSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.IRbSSFPSimulator</span></code></a></p></td>
-<td><p>Analytic on-resonance inversion-recovery bSSFP (IR-TrueFISP) signal.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.hyperecho_sim.html#blochsim.simulators.hyperecho_sim" title="blochsim.simulators.hyperecho_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hyperecho_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.HyperechoModel.html#blochsim.models.HyperechoModel" title="blochsim.models.HyperechoModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">HyperechoModel</span></code></a>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.HSFPSimulator.html#blochsim.simulators.HSFPSimulator" title="blochsim.simulators.HSFPSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.HSFPSimulator</span></code></a></p></td>
-<td><p>Analytic hybrid-state free precession (HSFP) model for a balanced train.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.inversion_recovery_sim.html#blochsim.simulators.inversion_recovery_sim" title="blochsim.simulators.inversion_recovery_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">inversion_recovery_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.InversionRecoveryModel.html#blochsim.models.InversionRecoveryModel" title="blochsim.models.InversionRecoveryModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">InversionRecoveryModel</span></code></a>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.MultiGradientEchoSimulator.html#blochsim.simulators.MultiGradientEchoSimulator" title="blochsim.simulators.MultiGradientEchoSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.MultiGradientEchoSimulator</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.irbssfp_sim.html#blochsim.simulators.irbssfp_sim" title="blochsim.simulators.irbssfp_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">irbssfp_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.IRbSSFPModel.html#blochsim.models.IRbSSFPModel" title="blochsim.models.IRbSSFPModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">IRbSSFPModel</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.look_locker_sim.html#blochsim.simulators.look_locker_sim" title="blochsim.simulators.look_locker_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">look_locker_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.LookLockerModel.html#blochsim.models.LookLockerModel" title="blochsim.models.LookLockerModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">LookLockerModel</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.lorentzian_sim.html#blochsim.simulators.lorentzian_sim" title="blochsim.simulators.lorentzian_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lorentzian_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.LorentzianModel.html#blochsim.models.LorentzianModel" title="blochsim.models.LorentzianModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">LorentzianModel</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.molli_sim.html#blochsim.simulators.molli_sim" title="blochsim.simulators.molli_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">molli_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.MOLLIModel.html#blochsim.models.MOLLIModel" title="blochsim.models.MOLLIModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">MOLLIModel</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.mp2rage_sim.html#blochsim.simulators.mp2rage_sim" title="blochsim.simulators.mp2rage_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mp2rage_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel" title="blochsim.models.MP2RAGEModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">MP2RAGEModel</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.mprage_sim.html#blochsim.simulators.mprage_sim" title="blochsim.simulators.mprage_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mprage_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel" title="blochsim.models.MPRAGEModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">MPRAGEModel</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.mrf_sim.html#blochsim.simulators.mrf_sim" title="blochsim.simulators.mrf_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mrf_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.MRFModel.html#blochsim.models.MRFModel" title="blochsim.models.MRFModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">MRFModel</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.multi_echo_sim.html#blochsim.simulators.multi_echo_sim" title="blochsim.simulators.multi_echo_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">multi_echo_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.MultiEchoModel.html#blochsim.models.MultiEchoModel" title="blochsim.models.MultiEchoModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiEchoModel</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.multi_gradient_echo_sim.html#blochsim.simulators.multi_gradient_echo_sim" title="blochsim.simulators.multi_gradient_echo_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">multi_gradient_echo_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.MultiGradientEchoModel.html#blochsim.models.MultiGradientEchoModel" title="blochsim.models.MultiGradientEchoModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiGradientEchoModel</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.spgr_sim.html#blochsim.simulators.spgr_sim" title="blochsim.simulators.spgr_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spgr_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.SPGRModel.html#blochsim.models.SPGRModel" title="blochsim.models.SPGRModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SPGRModel</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.spgr_train_sim.html#blochsim.simulators.spgr_train_sim" title="blochsim.simulators.spgr_train_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spgr_train_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.SPGRTrainModel.html#blochsim.models.SPGRTrainModel" title="blochsim.models.SPGRTrainModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SPGRTrainModel</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.spin_echo_sim.html#blochsim.simulators.spin_echo_sim" title="blochsim.simulators.spin_echo_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spin_echo_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.SpinEchoModel.html#blochsim.models.SpinEchoModel" title="blochsim.models.SpinEchoModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpinEchoModel</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.stimulated_echo_sim.html#blochsim.simulators.stimulated_echo_sim" title="blochsim.simulators.stimulated_echo_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stimulated_echo_sim</span></code></a></p></td>
+<td><p>Simulate <a class="reference internal" href="generated/blochsim.models.StimulatedEchoModel.html#blochsim.models.StimulatedEchoModel" title="blochsim.models.StimulatedEchoModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">StimulatedEchoModel</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.mpnrage_sim.html#blochsim.simulators.mpnrage_sim" title="blochsim.simulators.mpnrage_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mpnrage_sim</span></code></a></p></td>
+<td><p>Simulate an MPnRAGE train sampled at every excitation.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.models.SPGRModel.html#blochsim.models.SPGRModel" title="blochsim.models.SPGRModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.SPGRModel</span></code></a></p></td>
+<td><p>Analytic steady-state signal of spoiled gradient echo (SPGR).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.models.SPGRTrainModel.html#blochsim.models.SPGRTrainModel" title="blochsim.models.SPGRTrainModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.SPGRTrainModel</span></code></a></p></td>
+<td><p>Transient spoiled gradient-echo (SPGR) signal train.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.models.MultiGradientEchoModel.html#blochsim.models.MultiGradientEchoModel" title="blochsim.models.MultiGradientEchoModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.MultiGradientEchoModel</span></code></a></p></td>
 <td><p>Analytic water–fat signal model with optional inversion recovery.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.DiffusionSimulator.html#blochsim.simulators.DiffusionSimulator" title="blochsim.simulators.DiffusionSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.DiffusionSimulator</span></code></a></p></td>
-<td><p>Analytic Gaussian-diffusion signal attenuation.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.models.bSSFPModel.html#blochsim.models.bSSFPModel" title="blochsim.models.bSSFPModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.bSSFPModel</span></code></a></p></td>
+<td><p>Analytic complex steady-state signal of balanced SSFP (bSSFP).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.LorentzianSimulator.html#blochsim.simulators.LorentzianSimulator" title="blochsim.simulators.LorentzianSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.LorentzianSimulator</span></code></a></p></td>
-<td><p>Lorentzian model of a chemical exchange saturation transfer (CEST) Z-spectrum.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.models.bSSFPTrainModel.html#blochsim.models.bSSFPTrainModel" title="blochsim.models.bSSFPTrainModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.bSSFPTrainModel</span></code></a></p></td>
+<td><p>Transient balanced SSFP (bSSFP) signal train.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.ASLSimulator.html#blochsim.simulators.ASLSimulator" title="blochsim.simulators.ASLSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.ASLSimulator</span></code></a></p></td>
-<td><p>Arterial spin labelling (ASL) control-label difference signal.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.FSESimulator.html#blochsim.simulators.FSESimulator" title="blochsim.simulators.FSESimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.FSESimulator</span></code></a></p></td>
-<td><p>Extended phase graph simulation of a fast spin-echo (FSE/TSE/RARE) train.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.HyperechoSimulator.html#blochsim.simulators.HyperechoSimulator" title="blochsim.simulators.HyperechoSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.HyperechoSimulator</span></code></a></p></td>
-<td><p>Hyperecho refocusing train with a symmetric pulse schedule.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.StimulatedEchoSimulator.html#blochsim.simulators.StimulatedEchoSimulator" title="blochsim.simulators.StimulatedEchoSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.StimulatedEchoSimulator</span></code></a></p></td>
-<td><p>Three-pulse sequence with spin-echo and stimulated-echo readouts.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.MPRAGESimulator.html#blochsim.simulators.MPRAGESimulator" title="blochsim.simulators.MPRAGESimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.MPRAGESimulator</span></code></a></p></td>
-<td><p>MPRAGE and MPnRAGE: an inversion followed by a spoiled gradient-echo train.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.MRFSimulator.html#blochsim.simulators.MRFSimulator" title="blochsim.simulators.MRFSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.MRFSimulator</span></code></a></p></td>
-<td><p>MR fingerprinting with an unbalanced SSFP (FISP) train.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.FLASHSimulator.html#blochsim.simulators.FLASHSimulator" title="blochsim.simulators.FLASHSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.FLASHSimulator</span></code></a></p></td>
-<td><p>Transient spoiled gradient-echo (FLASH/SPGR) signal train.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.TrueFISPSimulator.html#blochsim.simulators.TrueFISPSimulator" title="blochsim.simulators.TrueFISPSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.TrueFISPSimulator</span></code></a></p></td>
-<td><p>Transient balanced SSFP (TrueFISP/FIESTA) signal train.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.simulators.fmSSFPSimulator.html#blochsim.simulators.fmSSFPSimulator" title="blochsim.simulators.fmSSFPSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.fmSSFPSimulator</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.models.fmSSFPModel.html#blochsim.models.fmSSFPModel" title="blochsim.models.fmSSFPModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.fmSSFPModel</span></code></a></p></td>
 <td><p>Frequency-modulated balanced SSFP (fmSSFP) signal train.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.simulators.CESTSimulator.html#blochsim.simulators.CESTSimulator" title="blochsim.simulators.CESTSimulator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulators.CESTSimulator</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.models.HSFPModel.html#blochsim.models.HSFPModel" title="blochsim.models.HSFPModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.HSFPModel</span></code></a></p></td>
+<td><p>Analytic hybrid-state free precession (HSFP) model for a balanced train.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.models.IRbSSFPModel.html#blochsim.models.IRbSSFPModel" title="blochsim.models.IRbSSFPModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.IRbSSFPModel</span></code></a></p></td>
+<td><p>Analytic on-resonance inversion-recovery bSSFP (IR-bSSFP) signal.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.models.SpinEchoModel.html#blochsim.models.SpinEchoModel" title="blochsim.models.SpinEchoModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.SpinEchoModel</span></code></a></p></td>
+<td><p>Analytic spin-echo signal with partial longitudinal recovery.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.models.MultiEchoModel.html#blochsim.models.MultiEchoModel" title="blochsim.models.MultiEchoModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.MultiEchoModel</span></code></a></p></td>
+<td><p>Multi-echo T2 relaxometry, in closed form.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.models.FSEModel.html#blochsim.models.FSEModel" title="blochsim.models.FSEModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.FSEModel</span></code></a></p></td>
+<td><p>Extended phase graph simulation of a fast spin-echo (FSE/TSE/RARE) train.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.models.HyperechoModel.html#blochsim.models.HyperechoModel" title="blochsim.models.HyperechoModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.HyperechoModel</span></code></a></p></td>
+<td><p>Hyperecho refocusing train with a symmetric pulse schedule.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.models.StimulatedEchoModel.html#blochsim.models.StimulatedEchoModel" title="blochsim.models.StimulatedEchoModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.StimulatedEchoModel</span></code></a></p></td>
+<td><p>Three-pulse sequence with spin-echo and stimulated-echo readouts.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel" title="blochsim.models.MPRAGEModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.MPRAGEModel</span></code></a></p></td>
+<td><p>MPRAGE and MPnRAGE: an inversion followed by a spoiled gradient-echo train.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel" title="blochsim.models.MP2RAGEModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.MP2RAGEModel</span></code></a></p></td>
+<td><p>MP2RAGE: an inversion followed by two spoiled gradient-echo blocks.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.models.InversionRecoveryModel.html#blochsim.models.InversionRecoveryModel" title="blochsim.models.InversionRecoveryModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.InversionRecoveryModel</span></code></a></p></td>
+<td><p>Analytic inversion-recovery signal for T1 relaxometry.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.models.LookLockerModel.html#blochsim.models.LookLockerModel" title="blochsim.models.LookLockerModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.LookLockerModel</span></code></a></p></td>
+<td><p>Analytic Look-Locker inversion-recovery signal with spoiled readouts.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.models.MOLLIModel.html#blochsim.models.MOLLIModel" title="blochsim.models.MOLLIModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.MOLLIModel</span></code></a></p></td>
+<td><p>Modified Look-Locker inversion-recovery (MOLLI) signal approximation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.models.DoubleAngleModel.html#blochsim.models.DoubleAngleModel" title="blochsim.models.DoubleAngleModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.DoubleAngleModel</span></code></a></p></td>
+<td><p>Analytic signal model for double-angle transmit-field mapping.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.models.MRFModel.html#blochsim.models.MRFModel" title="blochsim.models.MRFModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.MRFModel</span></code></a></p></td>
+<td><p>MR fingerprinting with an unbalanced SSFP (FISP) train.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.models.ASLModel.html#blochsim.models.ASLModel" title="blochsim.models.ASLModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.ASLModel</span></code></a></p></td>
+<td><p>Arterial spin labelling (ASL) control-label difference signal.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.models.DiffusionModel.html#blochsim.models.DiffusionModel" title="blochsim.models.DiffusionModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.DiffusionModel</span></code></a></p></td>
+<td><p>Analytic Gaussian-diffusion signal attenuation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.models.CESTModel.html#blochsim.models.CESTModel" title="blochsim.models.CESTModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.CESTModel</span></code></a></p></td>
 <td><p>Simulate a CEST Z-spectrum using the Bloch–McConnell equations.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.models.LorentzianModel.html#blochsim.models.LorentzianModel" title="blochsim.models.LorentzianModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">models.LorentzianModel</span></code></a></p></td>
+<td><p>Lorentzian model of a chemical exchange saturation transfer (CEST) Z-spectrum.</p></td>
 </tr>
 </tbody>
 </table>

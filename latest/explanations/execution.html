@@ -244,7 +244,8 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Simulators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
@@ -529,7 +530,7 @@
 <section id="execution-in-code">
 <h2>Execution in code<a class="headerlink" href="#execution-in-code" title="Link to this heading">#</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">T2</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">100_000</span><span class="p">,),</span> <span class="mf">80.0</span><span class="p">)</span>
-<span class="n">signal</span> <span class="o">=</span> <span class="n">fse</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="n">flip</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="n">T2</span><span class="p">,</span> <span class="n">B1</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span> <span class="n">execution</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">)</span>
+<span class="n">signal</span> <span class="o">=</span> <span class="n">fse</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="n">flip</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="n">T2</span><span class="p">,</span> <span class="n">B1</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span> <span class="n">execution</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">)</span>
 <span class="n">signal</span><span class="o">.</span><span class="n">shape</span>
 </pre></div>
 </div>
@@ -569,7 +570,7 @@ memory determine whether and how the simulation is distributed.</span><a class="
 <p>The first call evaluates the layout and packs the sequence structure. When the protocol-to-event mapping is affine and the structure is reusable, subsequent calls bind new flip angles, phases and durations without rebuilding the entire layout. A simulator with an unsupported mapping repacks the sequence on each call.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>API: <a class="reference internal" href="../generated/blochsim.cuda_available.html#blochsim.cuda_available" title="blochsim.cuda_available"><code class="xref py py-func docutils literal notranslate"><span class="pre">cuda_available()</span></code></a>, the <code class="docutils literal notranslate"><span class="pre">execution=</span></code> argument of <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator.simulate" title="blochsim.Simulator.simulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">simulate()</span></code></a>.</p>
+<p>API: <a class="reference internal" href="../generated/blochsim.cuda_available.html#blochsim.cuda_available" title="blochsim.cuda_available"><code class="xref py py-func docutils literal notranslate"><span class="pre">cuda_available()</span></code></a>, the <code class="docutils literal notranslate"><span class="pre">execution=</span></code> argument of <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.__call__" title="blochsim.SignalModel.__call__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__call__()</span></code></a>.</p>
 </div>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>

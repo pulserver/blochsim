@@ -241,7 +241,8 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Simulators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
@@ -421,13 +422,10 @@
   <h1>Source code for blochsim._model._state_machine</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""What the spins are, and what each kind of event does to them.</span>
 
-<span class="sd">A signal model made of a state machine splits in two. A</span>
-<span class="sd">``SpinPhysics`` says what a voxel holds -- which tissue properties</span>
-<span class="sd">are exposed, and so which physics the kernels carry -- and what each kind of</span>
-<span class="sd">event is realized as: whether an excitation is ideal or integrated from a</span>
-<span class="sd">waveform, whether a readout is followed by an unbalanced gradient, by ideal</span>
-<span class="sd">spoiling, or by nothing. A :class:`~blochsim.Simulator` says what order the</span>
-<span class="sd">events are played in.</span>
+<span class="sd">A :class:`~blochsim.SignalModel` declares tissue properties, event handlers</span>
+<span class="sd">and the order of its events. A handler decides whether an excitation is ideal</span>
+<span class="sd">or integrated from a waveform, or whether a readout is followed by an</span>
+<span class="sd">unbalanced gradient, ideal spoiling, or nothing.</span>
 
 <span class="sd">Splitting them is what lets one be changed without the other. The MRF timing</span>
 <span class="sd">with a selective excitation, or a refocused train whose readout spoils rather</span>
@@ -456,11 +454,10 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">"Simulator"</span><span class="p">,</span>
+    <span class="s2">"SignalModel"</span><span class="p">,</span>
     <span class="s2">"BALANCED_OPERATORS"</span><span class="p">,</span>
     <span class="s2">"REFOCUSED_OPERATORS"</span><span class="p">,</span>
     <span class="s2">"SPOILED_OPERATORS"</span><span class="p">,</span>
-    <span class="s2">"SpinPhysics"</span><span class="p">,</span>
     <span class="s2">"EventOperators"</span><span class="p">,</span>
     <span class="s2">"UNBALANCED_OPERATORS"</span><span class="p">,</span>
 <span class="p">]</span>
@@ -468,7 +465,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">nullcontext</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">copy</span> <span class="k">as</span> <span class="n">shallow_copy</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">replace</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">MappingProxyType</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
@@ -535,7 +532,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">realised</span><span class="p">(</span>
-    <span class="n">description</span><span class="p">:</span> <span class="n">SequenceDescription</span><span class="p">,</span> <span class="n">physics</span><span class="p">:</span> <span class="n">SpinPhysics</span>
+    <span class="n">description</span><span class="p">:</span> <span class="n">SequenceDescription</span><span class="p">,</span> <span class="n">operators</span><span class="p">:</span> <span class="n">EventOperators</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceDescription</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""An arriving event stream, re-emitted through a model's own handlers.</span>
 
@@ -561,9 +558,9 @@
     <span class="k">for</span> <span class="n">event</span><span class="p">,</span> <span class="n">offset</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">description</span><span class="o">.</span><span class="n">events</span><span class="p">,</span> <span class="n">offsets</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
         <span class="n">when</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">timestamp_us</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1e-6</span>
         <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">type</span> <span class="ow">is</span> <span class="n">EventType</span><span class="o">.</span><span class="n">RF</span><span class="p">:</span>
-            <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">when</span><span class="p">,</span> <span class="n">_rf_operator</span><span class="p">(</span><span class="n">event</span><span class="p">,</span> <span class="n">physics</span><span class="o">.</span><span class="n">operators</span><span class="p">,</span> <span class="n">offset</span><span class="p">)))</span>
+            <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">when</span><span class="p">,</span> <span class="n">_rf_operator</span><span class="p">(</span><span class="n">event</span><span class="p">,</span> <span class="n">operators</span><span class="p">,</span> <span class="n">offset</span><span class="p">)))</span>
         <span class="k">elif</span> <span class="n">event</span><span class="o">.</span><span class="n">type</span> <span class="ow">is</span> <span class="n">EventType</span><span class="o">.</span><span class="n">ADC</span><span class="p">:</span>
-            <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">when</span><span class="p">,</span> <span class="n">_adc_operator</span><span class="p">(</span><span class="n">event</span><span class="p">,</span> <span class="n">physics</span><span class="o">.</span><span class="n">operators</span><span class="p">)))</span>
+            <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">when</span><span class="p">,</span> <span class="n">_adc_operator</span><span class="p">(</span><span class="n">event</span><span class="p">,</span> <span class="n">operators</span><span class="p">)))</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">parts</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">description</span>
     <span class="n">events</span><span class="p">,</span> <span class="n">_played_s</span> <span class="o">=</span> <span class="n">arrange_operators</span><span class="p">(</span><span class="o">*</span><span class="n">parts</span><span class="p">)</span>
@@ -658,148 +655,54 @@
     <span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">replace_pulse</span><span class="p">(</span><span class="n">simulator</span><span class="p">:</span> <span class="n">Simulator</span><span class="p">,</span> <span class="n">pulse</span><span class="p">:</span> <span class="n">RfDefinition</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Simulator</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">replace_pulse</span><span class="p">(</span><span class="n">simulator</span><span class="p">:</span> <span class="n">SignalModel</span><span class="p">,</span> <span class="n">pulse</span><span class="p">:</span> <span class="n">RfDefinition</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SignalModel</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return a simulator copy with the supplied RF waveform definition.</span>
 
 <span class="sd">    Built-in operators reference RF definition 0; replacing it changes the</span>
 <span class="sd">    waveform used by those operators.</span>
 <span class="sd">    """</span>
     <span class="n">held</span> <span class="o">=</span> <span class="n">shallow_copy</span><span class="p">(</span><span class="n">simulator</span><span class="p">)</span>
-    <span class="n">held</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">simulator</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">definitions</span><span class="o">=</span><span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="n">replace</span><span class="p">(</span><span class="n">pulse</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="mi">0</span><span class="p">)})</span>
+    <span class="n">held</span><span class="o">.</span><span class="n">rf_definitions</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">simulator</span><span class="o">.</span><span class="n">rf_definitions</span><span class="p">,</span> <span class="mi">0</span><span class="p">:</span> <span class="n">replace</span><span class="p">(</span><span class="n">pulse</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="mi">0</span><span class="p">)}</span>
     <span class="n">held</span><span class="o">.</span><span class="n">_packing</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">held</span><span class="o">.</span><span class="n">_described</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">held</span><span class="o">.</span><span class="n">_refused</span> <span class="o">=</span> <span class="p">()</span>
+    <span class="k">if</span> <span class="n">simulator</span><span class="o">.</span><span class="n">_described</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">held</span><span class="o">.</span><span class="n">_described</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span>
+            <span class="n">simulator</span><span class="o">.</span><span class="n">_described</span><span class="p">,</span> <span class="n">rf_definitions</span><span class="o">=</span><span class="n">held</span><span class="o">.</span><span class="n">rf_definitions</span>
+        <span class="p">)</span>
     <span class="k">return</span> <span class="n">held</span>
 
 
-<span class="c1">#: The kinds of event a model says what to do with.</span>
-<span class="n">_HANDLER_SLOTS</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="s2">"excitation"</span><span class="p">,</span>
-    <span class="s2">"refocusing"</span><span class="p">,</span>
-    <span class="s2">"inversion"</span><span class="p">,</span>
-    <span class="s2">"saturation"</span><span class="p">,</span>
-    <span class="s2">"preparation"</span><span class="p">,</span>
-    <span class="s2">"other"</span><span class="p">,</span>
-    <span class="s2">"readout"</span><span class="p">,</span>
-    <span class="s2">"delay"</span><span class="p">,</span>
-<span class="p">)</span>
-
-
-<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">SpinPhysics</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The tissue properties a model exposes and the operators that realize its events.</span>
-
-<span class="sd">    A :class:`~blochsim.Simulator` subclass assigns one as its ``model``. The properties</span>
-<span class="sd">    are the keys a caller may pass to :meth:`Simulator.simulate`; the</span>
-<span class="sd">    operators decide what each kind of event does to the spins (ideal or</span>
-<span class="sd">    shaped excitation, balanced, unbalanced or spoiled readout).</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    properties : mapping, default={}</span>
-<span class="sd">        ``{public name: tissue field}``. A name mapped to ``None`` reaches the</span>
-<span class="sd">        signal without reaching the tissue, as for a closed form. Tissue</span>
-<span class="sd">        fields not named here are still accepted under their public names.</span>
-<span class="sd">    operators : EventOperators, default=EventOperators()</span>
-<span class="sd">        SequenceModule factory for each kind of event: one of ``BALANCED_OPERATORS``,</span>
-<span class="sd">        ``UNBALANCED_OPERATORS``, ``SPOILED_OPERATORS``, ``REFOCUSED_OPERATORS``, or a custom</span>
-<span class="sd">        ``EventOperators``.</span>
-<span class="sd">    fixed : mapping, default={}</span>
-<span class="sd">        ``{tissue field: value}`` pinned rather than exposed, such as the</span>
-<span class="sd">        ``t2_ms`` a spoiled sequence does not depend on.</span>
-<span class="sd">    definitions : mapping, default={0: ideal hard pulse}</span>
-<span class="sd">        RF definitions by id, in :class:`~blochsim.sequence.RfDefinition`</span>
-<span class="sd">        form. The shipped operators play definition 0.</span>
-<span class="sd">    """</span>
-
-    <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">_EMPTY</span><span class="p">)</span>
-    <span class="n">operators</span><span class="p">:</span> <span class="n">EventOperators</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">EventOperators</span><span class="p">)</span>
-    <span class="n">fixed</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">_EMPTY</span><span class="p">)</span>
-    <span class="n">definitions</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">RfDefinition</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
-        <span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="n">ideal_rf_definition</span><span class="p">()}</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_fields</span><span class="p">(</span>
+    <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Map public tissue names onto the native fields."""</span>
+    <span class="n">declared</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="nb">dict</span><span class="p">(</span><span class="n">properties</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">)</span>
+        <span class="k">else</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">PUBLIC_PROPERTIES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">properties</span><span class="p">}</span>
     <span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">tissue</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">TissueProperties</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the :class:`~blochsim.sequence.TissueProperties` for ``properties``.</span>
-
-<span class="sd">        Fields without a value stay at their scalar defaults, so the kernels</span>
-<span class="sd">        omit their terms. Values in :attr:`fixed` are applied first and are</span>
-<span class="sd">        overridden by a given property.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        properties : mapping</span>
-<span class="sd">            ``{public name: value}``, in public units (ms, degrees, Hz).</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        TissueProperties</span>
-<span class="sd">            The values under the tissue's field names.</span>
-
-<span class="sd">        Raises</span>
-<span class="sd">        ------</span>
-<span class="sd">        ValueError</span>
-<span class="sd">            If a name is mapped to a field the tissue does not have.</span>
-<span class="sd">        """</span>
-        <span class="n">values</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fixed</span><span class="p">)</span>
-        <span class="n">values</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
-            <span class="p">{</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">fields</span><span class="p">[</span><span class="n">name</span><span class="p">]:</span> <span class="n">value</span>
-                <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">properties</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">fields</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="p">}</span>
-        <span class="p">)</span>
-        <span class="k">return</span> <span class="n">TissueProperties</span><span class="p">(</span><span class="o">**</span><span class="n">values</span><span class="p">)</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">fields</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""The ``{public name: tissue field}`` map, validated against the tissue.</span>
-
-<span class="sd">        Every tissue field is nameable; ``properties`` adds model-specific</span>
-<span class="sd">        names.</span>
-
-<span class="sd">        Raises</span>
-<span class="sd">        ------</span>
-<span class="sd">        ValueError</span>
-<span class="sd">            If a name maps to a field the tissue does not have.</span>
-<span class="sd">        """</span>
-        <span class="n">pairs</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">PUBLIC_PROPERTIES</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="p">}</span>
-        <span class="n">unknown</span> <span class="o">=</span> <span class="p">{</span><span class="n">field</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">pairs</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">field</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">}</span>
-        <span class="n">unknown</span> <span class="o">|=</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fixed</span><span class="p">)</span>
-        <span class="n">unknown</span> <span class="o">-=</span> <span class="nb">set</span><span class="p">(</span><span class="n">PROPERTY_NAMES</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">unknown</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown tissue: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">unknown</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">pairs</span>
+    <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">PUBLIC_PROPERTIES</span><span class="p">,</span> <span class="o">**</span><span class="n">declared</span><span class="p">}</span>
 
 
-<div class="viewcode-block" id="Simulator">
-<a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">Simulator</span><span class="p">(</span><span class="n">_SignalModel</span><span class="p">):</span>
+<div class="viewcode-block" id="SignalModel">
+<a class="viewcode-back" href="../../../generated/blochsim.SignalModel.html#blochsim.SignalModel">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SignalModel</span><span class="p">(</span><span class="n">_SignalModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Base class for MRI signal models.</span>
 
 <span class="sd">    A subclass defines the tissue properties and either implements</span>
-<span class="sd">    :meth:`~blochsim.Simulator.layout` to construct a repetition of the sequence</span>
+<span class="sd">    :meth:`~blochsim.SignalModel.layout` to construct a repetition of the sequence</span>
 <span class="sd">    using EPG operators, or implements :meth:`evaluate` for an analytic signal</span>
-<span class="sd">    model. :meth:`simulate` evaluates the signal and :meth:`jacobian` also returns</span>
+<span class="sd">    model. :meth:`__call__` evaluates the signal and :meth:`jacobian` also returns</span>
 <span class="sd">    its derivatives with respect to specified tissue properties.</span>
 
 <span class="sd">    Class attributes:</span>
 
-<span class="sd">    - ``properties``: public tissue parameter names. For an EPG model, provide a</span>
-<span class="sd">      mapping to :class:`~blochsim.sequence.TissueProperties` fields; an analytic</span>
-<span class="sd">      model can instead declare a sequence of names.</span>
-<span class="sd">    - ``fixed``: a mapping of tissue fields to default values.</span>
-<span class="sd">    - ``operators``: a preset of event operators,</span>
-<span class="sd">      ``SPOILED_OPERATORS``, ``UNBALANCED_OPERATORS``,</span>
-<span class="sd">      ``BALANCED_OPERATORS`` or ``REFOCUSED_OPERATORS``.</span>
-<span class="sd">    - ``excitation``, ``refocusing``, ``inversion``, ``saturation``,</span>
-<span class="sd">      ``preparation``, ``other``, ``readout``, ``delay``: one operator per</span>
-<span class="sd">      event type, overriding the corresponding preset operator. Each handler is a</span>
-<span class="sd">      factory for a :class:`~blochsim.sequence.SequenceModule`. Access these via</span>
-<span class="sd">      ``self.operators.&lt;name&gt;`` in :meth:`layout`. They also interpret events in</span>
-<span class="sd">      descriptions or Pulseq files supplied to :meth:`from_description` or</span>
-<span class="sd">      :meth:`from_pulseq`. RF-use tags select the RF handlers (untagged RF uses</span>
-<span class="sd">      ``excitation``), and the readout handler controls ADC and subsequent</span>
-<span class="sd">      dephasing or spoiling.</span>
+<span class="sd">    - ``properties``: public tissue parameter names, as strings or an explicit</span>
+<span class="sd">      name-to-native-field mapping. Analytic models may use arbitrary names.</span>
+<span class="sd">    - ``tissue_defaults``: optional defaults keyed by public tissue names.</span>
+<span class="sd">    - ``operators``: an :class:`~blochsim.sequence.EventOperators` policy.</span>
+<span class="sd">      Replace a preset's factory to customize a particular kind of event.</span>
+<span class="sd">    - ``rf_definitions``: RF waveforms by ID. The default is an ideal hard pulse.</span>
 
 <span class="sd">    Pass protocol parameters, tissue properties and simulation settings to the</span>
 <span class="sd">    constructor to reuse them across simulations. Values passed to a simulation</span>
@@ -816,6 +719,14 @@
 <span class="sd">    **protocol : float or array-like</span>
 <span class="sd">        Protocol parameters and tissue properties to fix. NumPy, CuPy or torch;</span>
 <span class="sd">        the signal comes back in the same library.</span>
+<span class="sd">    properties : sequence or mapping, default=None</span>
+<span class="sd">        Override the class's property declaration.</span>
+<span class="sd">    operators : EventOperators, default=None</span>
+<span class="sd">        Override the class's handler policy.</span>
+<span class="sd">    tissue_defaults : mapping, default=None</span>
+<span class="sd">        Override the class's tissue defaults by public name.</span>
+<span class="sd">    rf_definitions : mapping, default=None</span>
+<span class="sd">        Override RF definitions by ID.</span>
 <span class="sd">    states : int, default=None</span>
 <span class="sd">        Number of EPG configuration orders retained. ``None`` uses the subclass</span>
 <span class="sd">        default, or determines the count from the dephasing actions.</span>
@@ -891,9 +802,9 @@
 <span class="sd">    A spoiled gradient echo, one excitation and one readout per repetition:</span>
 
 <span class="sd">    &gt;&gt;&gt; import math</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim import Simulator</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim import SignalModel</span>
 <span class="sd">    &gt;&gt;&gt; from blochsim.sequence import SPOILED_OPERATORS, combine_operators</span>
-<span class="sd">    &gt;&gt;&gt; class Flash(Simulator):</span>
+<span class="sd">    &gt;&gt;&gt; class SpoiledGRE(SignalModel):</span>
 <span class="sd">    ...     properties = {"T1": "t1_ms", "T2": "t2_ms"}</span>
 <span class="sd">    ...     operators = SPOILED_OPERATORS</span>
 <span class="sd">    ...</span>
@@ -901,12 +812,16 @@
 <span class="sd">    ...         pulse = self.operators.excitation(math.radians(flip))</span>
 <span class="sd">    ...         sample = self.operators.readout(duration_s=(TR - TE) * 1e-3)</span>
 <span class="sd">    ...         return [combine_operators(pulse, (1e-3 * TE, sample), duration_s=1e-3 * TR)]</span>
-<span class="sd">    &gt;&gt;&gt; sequence = Flash(flip=10.0, TR=10.0, TE=4.0, repetitions=200)</span>
-<span class="sd">    &gt;&gt;&gt; sequence.simulate(T1=1000.0, T2=80.0).shape</span>
+<span class="sd">    &gt;&gt;&gt; sequence = SpoiledGRE(flip=10.0, TR=10.0, TE=4.0, repetitions=200)</span>
+<span class="sd">    &gt;&gt;&gt; sequence(T1=1000.0, T2=80.0).shape</span>
 <span class="sd">    torch.Size([1])</span>
 <span class="sd">    """</span>
 
-    <span class="n">model</span><span class="p">:</span> <span class="n">SpinPhysics</span> <span class="o">=</span> <span class="n">SpinPhysics</span><span class="p">()</span>
+    <span class="n">operators</span><span class="p">:</span> <span class="n">EventOperators</span> <span class="o">=</span> <span class="n">EventOperators</span><span class="p">()</span>
+    <span class="n">tissue_defaults</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">_EMPTY</span>
+    <span class="n">rf_definitions</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">RfDefinition</span><span class="p">]</span> <span class="o">=</span> <span class="n">MappingProxyType</span><span class="p">(</span>
+        <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="n">ideal_rf_definition</span><span class="p">()}</span>
+    <span class="p">)</span>
     <span class="n">states</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="c1"># How many playings a sequence needs to reach the state a scanner plays it</span>
     <span class="c1"># in. One is the transient from equilibrium, which is what a scanner plays</span>
@@ -926,7 +841,7 @@
 
     <span class="c1"># Every attribute the constructor sets has a value here as well, so a</span>
     <span class="c1"># closed form that writes an __init__ of its own -- taking the two blocks</span>
-    <span class="c1"># it concatenates, say -- still answers simulate() without chaining to</span>
+    <span class="c1"># it concatenates, say -- still can be called without chaining to</span>
     <span class="c1"># this one. What such a subclass declares in its class body is then the</span>
     <span class="c1"># whole of what it is.</span>
     <span class="n">protocol</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">_EMPTY</span>
@@ -937,56 +852,23 @@
     <span class="n">_refused</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
     <span class="n">_resolving</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Simulator</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Refuse to instantiate :class:`~blochsim.Simulator` itself."""</span>
-        <span class="k">if</span> <span class="bp">cls</span> <span class="ow">is</span> <span class="n">Simulator</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SignalModel</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Refuse to instantiate :class:`~blochsim.SignalModel` itself."""</span>
+        <span class="k">if</span> <span class="bp">cls</span> <span class="ow">is</span> <span class="n">SignalModel</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-                <span class="s2">"Simulator is what a sequence is written against, not a "</span>
+                <span class="s2">"SignalModel is what a sequence is written against, not a "</span>
                 <span class="s2">"sequence: subclass it and implement layout() for a train of "</span>
                 <span class="s2">"events, or evaluate() for a closed form"</span>
             <span class="p">)</span>
         <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">__init_subclass__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Gather the physics declared in the class body into ``model``.</span>
-
-<span class="sd">        ``properties`` (a mapping), ``operators`` (a preset such as</span>
-<span class="sd">        ``SPOILED_OPERATORS``), ``fixed``, ``definitions`` and the</span>
-<span class="sd">        handler slots named in the class body replace the base class's; what</span>
-<span class="sd">        is not named is inherited. A ``model`` defined in the class body takes</span>
-<span class="sd">        precedence over all of them.</span>
-<span class="sd">        """</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__init_subclass__</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-        <span class="n">body</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="vm">__dict__</span>
-        <span class="k">if</span> <span class="s2">"model"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">body</span><span class="p">:</span>
-            <span class="n">physics</span> <span class="o">=</span> <span class="p">{</span>
-                <span class="n">key</span><span class="p">:</span> <span class="n">body</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"fixed"</span><span class="p">,</span> <span class="s2">"definitions"</span><span class="p">)</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">body</span>
-            <span class="p">}</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">body</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"operators"</span><span class="p">),</span> <span class="n">EventOperators</span><span class="p">):</span>
-                <span class="n">physics</span><span class="p">[</span><span class="s2">"operators"</span><span class="p">]</span> <span class="o">=</span> <span class="n">body</span><span class="p">[</span><span class="s2">"operators"</span><span class="p">]</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">body</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"properties"</span><span class="p">),</span> <span class="n">Mapping</span><span class="p">):</span>
-                <span class="n">physics</span><span class="p">[</span><span class="s2">"properties"</span><span class="p">]</span> <span class="o">=</span> <span class="n">body</span><span class="p">[</span><span class="s2">"properties"</span><span class="p">]</span>
-            <span class="n">named</span> <span class="o">=</span> <span class="p">{</span><span class="n">slot</span><span class="p">:</span> <span class="n">body</span><span class="p">[</span><span class="n">slot</span><span class="p">]</span> <span class="k">for</span> <span class="n">slot</span> <span class="ow">in</span> <span class="n">_HANDLER_SLOTS</span> <span class="k">if</span> <span class="n">slot</span> <span class="ow">in</span> <span class="n">body</span><span class="p">}</span>
-            <span class="k">if</span> <span class="n">named</span><span class="p">:</span>
-                <span class="n">base</span> <span class="o">=</span> <span class="n">physics</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"operators"</span><span class="p">,</span> <span class="bp">cls</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">operators</span><span class="p">)</span>
-                <span class="n">physics</span><span class="p">[</span><span class="s2">"operators"</span><span class="p">]</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="o">**</span><span class="n">named</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">physics</span><span class="p">:</span>
-                <span class="bp">cls</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="o">**</span><span class="n">physics</span><span class="p">)</span>
-            <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"fixed"</span><span class="p">,</span> <span class="s2">"definitions"</span><span class="p">,</span> <span class="o">*</span><span class="n">named</span><span class="p">):</span>
-                <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">body</span><span class="p">:</span>
-                    <span class="nb">delattr</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
-            <span class="k">if</span> <span class="s2">"operators"</span> <span class="ow">in</span> <span class="n">physics</span> <span class="ow">and</span> <span class="s2">"operators"</span> <span class="ow">in</span> <span class="n">body</span><span class="p">:</span>
-                <span class="nb">delattr</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="s2">"operators"</span><span class="p">)</span>
-        <span class="c1"># The physics names what the model exposes, unless the class body did</span>
-        <span class="c1"># -- which is what a model composing others, with no physics of its</span>
-        <span class="c1"># own, does.</span>
-        <span class="k">if</span> <span class="s2">"properties"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">:</span>
-            <span class="bp">cls</span><span class="o">.</span><span class="n">properties</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">properties</span>
-
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
-        <span class="n">model</span><span class="p">:</span> <span class="n">SpinPhysics</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">operators</span><span class="p">:</span> <span class="n">EventOperators</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">tissue_defaults</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">rf_definitions</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">RfDefinition</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">states</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">repetitions</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">record</span><span class="p">:</span> <span class="n">RecordMode</span> <span class="o">=</span> <span class="n">_UNSET</span><span class="p">,</span>
@@ -1003,13 +885,19 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Fix the protocol, tissue properties and run settings; see the class."""</span>
         <span class="n">_no_renamed</span><span class="p">(</span><span class="n">protocol</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">model</span> <span class="k">if</span> <span class="n">model</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">model</span>
+        <span class="n">declared</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span> <span class="k">if</span> <span class="n">properties</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">properties</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">properties</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="nb">dict</span><span class="p">(</span><span class="n">declared</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">declared</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">)</span> <span class="k">else</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">declared</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">operators</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">operators</span> <span class="k">if</span> <span class="n">operators</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">operators</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tissue_defaults</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">tissue_defaults</span> <span class="k">if</span> <span class="n">tissue_defaults</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">tissue_defaults</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rf_definitions</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">rf_definitions</span> <span class="k">if</span> <span class="n">rf_definitions</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">rf_definitions</span>
+        <span class="p">)</span>
         <span class="k">if</span> <span class="n">pulse</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">definitions</span><span class="o">=</span><span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="n">replace</span><span class="p">(</span><span class="n">pulse</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="mi">0</span><span class="p">)})</span>
-        <span class="k">if</span> <span class="n">model</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="c1"># A physics given here names the properties; otherwise the class</span>
-            <span class="c1"># body already said them, outright or through its own physics.</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">properties</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">properties</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">rf_definitions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">pulse</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">states</span> <span class="o">=</span> <span class="n">states</span> <span class="k">if</span> <span class="n">states</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">states</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">repetitions</span> <span class="o">=</span> <span class="p">(</span>
             <span class="n">repetitions</span> <span class="k">if</span> <span class="n">repetitions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">repetitions</span>
@@ -1036,7 +924,7 @@
         <span class="c1"># brought, and so the answer knows where to go back to.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_brought</span> <span class="o">=</span> <span class="n">brought</span><span class="p">(</span><span class="n">protocol</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
         <span class="c1"># Split the way a call is split, so the constructor takes exactly what</span>
-        <span class="c1"># simulate() takes and fixes it.</span>
+        <span class="c1"># the model call takes and fixes it.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_no_undeclared</span><span class="p">(</span><span class="n">protocol</span><span class="p">)</span>
         <span class="n">declared</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">accepts</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">bound</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fix</span><span class="p">(</span>
@@ -1051,20 +939,20 @@
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_described</span> <span class="o">=</span> <span class="kc">None</span>
 
-<div class="viewcode-block" id="Simulator.bind">
-<a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator.bind">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">bind</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Simulator</span><span class="p">:</span>
+<div class="viewcode-block" id="SignalModel.bind">
+<a class="viewcode-back" href="../../../generated/blochsim.SignalModel.html#blochsim.SignalModel.bind">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">bind</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SignalModel</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return a copy with updated bound arguments.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        **values</span>
 <span class="sd">            Tissue properties, protocol parameters and simulation settings. New values</span>
-<span class="sd">            override those already bound, using the same names as :meth:`simulate`.</span>
+<span class="sd">            override those already bound, using the same names as :meth:`__call__`.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        Simulator</span>
+<span class="sd">        SignalModel</span>
 <span class="sd">            The copy; ``self`` is unchanged.</span>
 <span class="sd">        """</span>
         <span class="n">_no_renamed</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
@@ -1082,13 +970,42 @@
         <span class="k">return</span> <span class="n">held</span></div>
 
 
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">operators</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EventOperators</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The event operator set available to :meth:`~blochsim.Simulator.layout`."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">operators</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_tissue</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">TissueProperties</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Resolve public tissue values to their engine fields."""</span>
+        <span class="n">fields</span> <span class="o">=</span> <span class="n">_fields</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="p">)</span>
+        <span class="n">unknown</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">fields</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">PROPERTY_NAMES</span><span class="p">)</span> <span class="o">-</span> <span class="p">{</span><span class="kc">None</span><span class="p">}</span>
+        <span class="k">if</span> <span class="n">unknown</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown tissue: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">unknown</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">evaluate</span> <span class="ow">is</span> <span class="n">SignalModel</span><span class="o">.</span><span class="n">evaluate</span><span class="p">:</span>
+            <span class="n">unhandled</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span> <span class="k">if</span> <span class="n">fields</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">unhandled</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"unknown tissue: </span><span class="si">{</span><span class="n">unhandled</span><span class="si">}</span><span class="s2">; map them to engine fields or implement evaluate()"</span>
+                <span class="p">)</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">tissue_defaults</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">target</span> <span class="o">=</span> <span class="n">fields</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">target</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown tissue default: </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">values</span><span class="p">[</span><span class="n">target</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="n">supplied</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">properties</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">target</span> <span class="o">=</span> <span class="n">fields</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">target</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">target</span> <span class="ow">in</span> <span class="n">supplied</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                        <span class="sa">f</span><span class="s2">"multiple aliases supplied for tissue field </span><span class="si">{</span><span class="n">target</span><span class="si">!r}</span><span class="s2">"</span>
+                    <span class="p">)</span>
+                <span class="n">supplied</span><span class="p">[</span><span class="n">target</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="k">return</span> <span class="n">TissueProperties</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="o">**</span><span class="n">values</span><span class="p">,</span> <span class="o">**</span><span class="n">supplied</span><span class="p">})</span>
 
-<div class="viewcode-block" id="Simulator.tensors">
-<a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator.tensors">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_invoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plays_events</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="n">sequence</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">tensors</span><span class="p">(</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">played</span><span class="p">(</span><span class="o">**</span><span class="n">sequence</span><span class="p">)))</span>
+
+<div class="viewcode-block" id="SignalModel.tensors">
+<a class="viewcode-back" href="../../../generated/blochsim.SignalModel.html#blochsim.SignalModel.tensors">[docs]</a>
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">tensors</span><span class="p">(</span><span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Convert scalar and array protocol values to PyTorch tensors.</span>
@@ -1109,15 +1026,15 @@
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
-<span class="sd">        &gt;&gt;&gt; from blochsim import Simulator</span>
-<span class="sd">        &gt;&gt;&gt; Simulator.tensors(flip=10.0, TR=5.0, label="a")["flip"]</span>
+<span class="sd">        &gt;&gt;&gt; from blochsim import SignalModel</span>
+<span class="sd">        &gt;&gt;&gt; SignalModel.tensors(flip=10.0, TR=5.0, label="a")["flip"]</span>
 <span class="sd">        tensor(10.)</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="n">arrays</span><span class="p">(</span><span class="n">values</span><span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="Simulator.with_contrast_axis">
-<a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator.with_contrast_axis">[docs]</a>
+<div class="viewcode-block" id="SignalModel.with_contrast_axis">
+<a class="viewcode-back" href="../../../generated/blochsim.SignalModel.html#blochsim.SignalModel.with_contrast_axis">[docs]</a>
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">with_contrast_axis</span><span class="p">(</span>
         <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">*</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span>
@@ -1144,8 +1061,8 @@
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        &gt;&gt;&gt; import torch</span>
-<span class="sd">        &gt;&gt;&gt; from blochsim import Simulator</span>
-<span class="sd">        &gt;&gt;&gt; held = Simulator.with_contrast_axis(</span>
+<span class="sd">        &gt;&gt;&gt; from blochsim import SignalModel</span>
+<span class="sd">        &gt;&gt;&gt; held = SignalModel.with_contrast_axis(</span>
 <span class="sd">        ...     {"T1": torch.tensor([800.0, 1200.0])}, torch.tensor([5.0, 10.0, 15.0])</span>
 <span class="sd">        ... )</span>
 <span class="sd">        &gt;&gt;&gt; held["T1"].shape</span>
@@ -1157,8 +1074,8 @@
         <span class="k">return</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">value</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">properties</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span></div>
 
 
-<div class="viewcode-block" id="Simulator.per_event">
-<a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator.per_event">[docs]</a>
+<div class="viewcode-block" id="SignalModel.per_event">
+<a class="viewcode-back" href="../../../generated/blochsim.SignalModel.html#blochsim.SignalModel.per_event">[docs]</a>
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">per_event</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">reference</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Broadcast a scalar or validate an array of per-event values.</span>
@@ -1187,8 +1104,8 @@
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        &gt;&gt;&gt; import torch</span>
-<span class="sd">        &gt;&gt;&gt; from blochsim import Simulator</span>
-<span class="sd">        &gt;&gt;&gt; Simulator.per_event(180.0, torch.zeros(3))</span>
+<span class="sd">        &gt;&gt;&gt; from blochsim import SignalModel</span>
+<span class="sd">        &gt;&gt;&gt; SignalModel.per_event(180.0, torch.zeros(3))</span>
 <span class="sd">        tensor([180., 180., 180.])</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="n">matched</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">reference</span><span class="p">)</span></div>
@@ -1198,12 +1115,17 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">variables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Names of the accepted sequence parameters.</span>
 
-<span class="sd">        Derived from :meth:`~blochsim.Simulator.layout` for event-based models,</span>
+<span class="sd">        Derived from :meth:`~blochsim.SignalModel.layout` for event-based models,</span>
 <span class="sd">        or from the analytical signal function’s signature.</span>
 <span class="sd">        """</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">inspect</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span><span class="p">,</span> <span class="n">signature</span>
 
-        <span class="n">written</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">layout</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plays_events</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_signal</span>
+        <span class="n">written</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">layout</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plays_events</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluate</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">layout</span> <span class="ow">is</span> <span class="n">SignalModel</span><span class="o">.</span><span class="n">layout</span>
+            <span class="ow">and</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">describe</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">SignalModel</span><span class="o">.</span><span class="n">describe</span>
+        <span class="p">):</span>
+            <span class="n">written</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">describe</span>
         <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span>
             <span class="n">name</span>
             <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">parameter</span> <span class="ow">in</span> <span class="n">signature</span><span class="p">(</span><span class="n">written</span><span class="p">)</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
@@ -1223,13 +1145,14 @@
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_plays_events</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">(</span>
-            <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">layout</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">Simulator</span><span class="o">.</span><span class="n">layout</span>
+            <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">layout</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">SignalModel</span><span class="o">.</span><span class="n">layout</span>
+            <span class="ow">or</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">describe</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">SignalModel</span><span class="o">.</span><span class="n">describe</span>
             <span class="ow">or</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_described"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
         <span class="p">)</span>
 
-<div class="viewcode-block" id="Simulator.to">
-<a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator.to">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">to</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span> <span class="o">|</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Simulator</span><span class="p">:</span>
+<div class="viewcode-block" id="SignalModel.to">
+<a class="viewcode-back" href="../../../generated/blochsim.SignalModel.html#blochsim.SignalModel.to">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span> <span class="o">|</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SignalModel</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return a copy with its protocol and fixed properties on ``device``.</span>
 
 <span class="sd">        Parameters</span>
@@ -1239,7 +1162,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        Simulator</span>
+<span class="sd">        SignalModel</span>
 <span class="sd">            The copy; ``self`` is unchanged.</span>
 <span class="sd">        """</span>
         <span class="n">moved</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
@@ -1300,6 +1223,8 @@
 <span class="sd">        """</span>
         <span class="n">_no_renamed</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_no_undeclared</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plays_events</span><span class="p">:</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">tissue_defaults</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">}</span>
         <span class="n">held</span><span class="p">,</span> <span class="n">sequence</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_split</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">held</span><span class="p">,</span> <span class="p">{</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">protocol</span><span class="p">,</span> <span class="o">**</span><span class="n">sequence</span><span class="p">}</span>
 
@@ -1329,8 +1254,8 @@
 
     <span class="c1"># -- what a protocol says -----------------------------------------------</span>
 
-<div class="viewcode-block" id="Simulator.layout">
-<a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator.layout">[docs]</a>
+<div class="viewcode-block" id="SignalModel.layout">
+<a class="viewcode-back" href="../../../generated/blochsim.SignalModel.html#blochsim.SignalModel.layout">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">layout</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">protocol</span><span class="p">:</span> <span class="n">Any</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">SequenceModule</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">SequenceModule</span><span class="p">]]:</span>
@@ -1362,8 +1287,8 @@
         <span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="Simulator.repetition_s">
-<a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator.repetition_s">[docs]</a>
+<div class="viewcode-block" id="SignalModel.repetition_s">
+<a class="viewcode-back" href="../../../generated/blochsim.SignalModel.html#blochsim.SignalModel.repetition_s">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">repetition_s</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">played_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">protocol</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the duration of one repetition in seconds.</span>
 
@@ -1375,7 +1300,7 @@
 <span class="sd">        played_s : float or torch.Tensor</span>
 <span class="sd">            Span covered by the layout, in seconds.</span>
 <span class="sd">        **protocol</span>
-<span class="sd">            The arguments of :meth:`~blochsim.Simulator.layout`.</span>
+<span class="sd">            The arguments of :meth:`~blochsim.SignalModel.layout`.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1386,10 +1311,10 @@
         <span class="k">return</span> <span class="n">played_s</span></div>
 
 
-<div class="viewcode-block" id="Simulator.played">
-<a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator.played">[docs]</a>
+<div class="viewcode-block" id="SignalModel.played">
+<a class="viewcode-back" href="../../../generated/blochsim.SignalModel.html#blochsim.SignalModel.played">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">played</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Resolve the protocol parameters for :meth:`~blochsim.Simulator.layout`.</span>
+<span class="w">        </span><span class="sd">"""Resolve the protocol parameters for :meth:`~blochsim.SignalModel.layout`.</span>
 
 <span class="sd">        Merge parameters supplied at construction with the call-specific overrides,</span>
 <span class="sd">        converting arrays to PyTorch tensors and excluding simulation settings.</span>
@@ -1402,7 +1327,7 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        dict</span>
-<span class="sd">            ``{name: value}`` for every protocol argument :meth:`~blochsim.Simulator.layout` receives.</span>
+<span class="sd">            ``{name: value}`` for every protocol argument :meth:`~blochsim.SignalModel.layout` receives.</span>
 <span class="sd">        """</span>
         <span class="n">given</span> <span class="o">=</span> <span class="p">{</span>
             <span class="n">name</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">sequence</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">RUN_SETTINGS</span>
@@ -1417,15 +1342,15 @@
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_described</span><span class="o">.</span><span class="n">rf_raster_time_s</span>
         <span class="k">return</span> <span class="n">_RF_RASTER_TIME_S</span>
 
-<div class="viewcode-block" id="Simulator.describe">
-<a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator.describe">[docs]</a>
+<div class="viewcode-block" id="SignalModel.describe">
+<a class="viewcode-back" href="../../../generated/blochsim.SignalModel.html#blochsim.SignalModel.describe">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">describe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">protocol</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceDescription</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the :class:`~blochsim.sequence.SequenceDescription` of a protocol.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        **protocol</span>
-<span class="sd">            Arguments of :meth:`~blochsim.Simulator.layout`, overriding those</span>
+<span class="sd">            Arguments of :meth:`~blochsim.SignalModel.layout`, overriding those</span>
 <span class="sd">            fixed at construction.</span>
 
 <span class="sd">        Returns</span>
@@ -1442,7 +1367,7 @@
             <span class="n">subsequence_index</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
             <span class="n">tr_duration_us</span><span class="o">=</span><span class="mf">1e6</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">repetition_s</span><span class="p">(</span><span class="n">played_s</span><span class="p">,</span> <span class="o">**</span><span class="n">protocol</span><span class="p">),</span>
             <span class="n">events</span><span class="o">=</span><span class="n">events</span><span class="p">,</span>
-            <span class="n">rf_definitions</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">definitions</span><span class="p">),</span>
+            <span class="n">rf_definitions</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rf_definitions</span><span class="p">),</span>
             <span class="n">shim_definitions</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shims</span><span class="p">),</span>
             <span class="n">crusher_dephasing_rad</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">crusher_dephasing_rad</span><span class="p">,</span>
             <span class="n">voxel_size_m</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">voxel_size_m</span><span class="p">,</span>
@@ -1450,8 +1375,8 @@
         <span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="Simulator.from_pulseq">
-<a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator.from_pulseq">[docs]</a>
+<div class="viewcode-block" id="SignalModel.from_pulseq">
+<a class="viewcode-back" href="../../../generated/blochsim.SignalModel.html#blochsim.SignalModel.from_pulseq">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_pulseq</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span>
@@ -1459,7 +1384,7 @@
         <span class="o">*</span><span class="p">,</span>
         <span class="n">tr_index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">**</span><span class="n">settings</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Simulator</span><span class="p">:</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SignalModel</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return a simulator over one repetition of a Pulseq sequence.</span>
 
 <span class="sd">        The events are re-emitted through this class's operators, as in</span>
@@ -1477,8 +1402,8 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        Simulator</span>
-<span class="sd">            Simulator playing that repetition.</span>
+<span class="sd">        SignalModel</span>
+<span class="sd">            SignalModel playing that repetition.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -1493,15 +1418,19 @@
         <span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="Simulator.from_description">
-<a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator.from_description">[docs]</a>
+<div class="viewcode-block" id="SignalModel.from_description">
+<a class="viewcode-back" href="../../../generated/blochsim.SignalModel.html#blochsim.SignalModel.from_description">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_description</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span>
         <span class="n">description</span><span class="p">:</span> <span class="n">SequenceDescription</span><span class="p">,</span>
-        <span class="n">model</span><span class="p">:</span> <span class="n">SpinPhysics</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">operators</span><span class="p">:</span> <span class="n">EventOperators</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">tissue_defaults</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">rf_definitions</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">RfDefinition</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">**</span><span class="n">settings</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Simulator</span><span class="p">:</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SignalModel</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Construct a simulator for an existing sequence description.</span>
 
 <span class="sd">        When importing RF and ADC events from MRD or Pulseq, the description does not</span>
@@ -1516,44 +1445,59 @@
 <span class="sd">        description : SequenceDescription</span>
 <span class="sd">            Description decoded from an MRD stream or exported from a Pulseq</span>
 <span class="sd">            design.</span>
-<span class="sd">        model : SpinPhysics, default=None</span>
-<span class="sd">            Physics to read it with. Defaults to the class's own.</span>
+<span class="sd">        operators : EventOperators, default=None</span>
+<span class="sd">            Handler policy; defaults to the class declaration.</span>
+<span class="sd">        properties : sequence or mapping, default=None</span>
+<span class="sd">            Tissue property names and optional native aliases.</span>
+<span class="sd">        tissue_defaults : mapping, default=None</span>
+<span class="sd">            Default tissue values keyed by public names.</span>
+<span class="sd">        rf_definitions : mapping, default=None</span>
+<span class="sd">            RF resources overriding the imported definitions by ID.</span>
 <span class="sd">        **settings</span>
 <span class="sd">            Run settings and tissue properties, as for the constructor.</span>
 <span class="sd">            ``repetitions`` defaults to the class's own.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        Simulator</span>
-<span class="sd">            Simulator playing the re-emitted description.</span>
+<span class="sd">        SignalModel</span>
+<span class="sd">            SignalModel playing the re-emitted description.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If called on :class:`~blochsim.Simulator` itself, which names no handlers and</span>
+<span class="sd">            If called on :class:`~blochsim.SignalModel` itself, which names no handlers and</span>
 <span class="sd">            so says nothing about how the stream is to be read.</span>
 <span class="sd">        """</span>
-        <span class="k">if</span> <span class="bp">cls</span> <span class="ow">is</span> <span class="n">Simulator</span> <span class="ow">and</span> <span class="n">model</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">cls</span> <span class="ow">is</span> <span class="n">SignalModel</span> <span class="ow">and</span> <span class="n">operators</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">"from_description reads a stream through a simulator's own "</span>
                 <span class="s2">"handlers, so call it on the simulator whose sequence it is -- "</span>
-                <span class="s2">"FSESimulator.from_description(...) for a refocused train"</span>
+                <span class="s2">"FSEModel.from_description(...) for a refocused train"</span>
             <span class="p">)</span>
-        <span class="n">physics</span> <span class="o">=</span> <span class="n">model</span> <span class="k">if</span> <span class="n">model</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">cls</span><span class="o">.</span><span class="n">model</span>
         <span class="n">settings</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"repetitions"</span><span class="p">,</span> <span class="bp">cls</span><span class="o">.</span><span class="n">repetitions</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">settings</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"slice_position_m"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">description</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span>
                 <span class="n">description</span><span class="p">,</span> <span class="n">slice_position_m</span><span class="o">=</span><span class="n">settings</span><span class="p">[</span><span class="s2">"slice_position_m"</span><span class="p">]</span>
             <span class="p">)</span>
-        <span class="n">simulator</span> <span class="o">=</span> <span class="n">_Described</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">physics</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span>
-        <span class="n">simulator</span><span class="o">.</span><span class="n">_described</span> <span class="o">=</span> <span class="n">realised</span><span class="p">(</span><span class="n">description</span><span class="p">,</span> <span class="n">physics</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">simulator</span></div>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">_Described</span><span class="p">(</span>
+            <span class="n">operators</span><span class="o">=</span><span class="bp">cls</span><span class="o">.</span><span class="n">operators</span> <span class="k">if</span> <span class="n">operators</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">operators</span><span class="p">,</span>
+            <span class="n">properties</span><span class="o">=</span><span class="bp">cls</span><span class="o">.</span><span class="n">properties</span> <span class="k">if</span> <span class="n">properties</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">properties</span><span class="p">,</span>
+            <span class="n">tissue_defaults</span><span class="o">=</span><span class="bp">cls</span><span class="o">.</span><span class="n">tissue_defaults</span>
+            <span class="k">if</span> <span class="n">tissue_defaults</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="n">tissue_defaults</span><span class="p">,</span>
+            <span class="n">rf_definitions</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">description</span><span class="o">.</span><span class="n">rf_definitions</span><span class="p">,</span> <span class="o">**</span><span class="p">(</span><span class="n">rf_definitions</span> <span class="ow">or</span> <span class="p">{})},</span>
+            <span class="o">**</span><span class="n">settings</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">_described</span> <span class="o">=</span> <span class="n">realised</span><span class="p">(</span>
+            <span class="n">replace</span><span class="p">(</span><span class="n">description</span><span class="p">,</span> <span class="n">rf_definitions</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">rf_definitions</span><span class="p">),</span> <span class="n">model</span><span class="o">.</span><span class="n">operators</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">model</span></div>
 
 
     <span class="c1"># -- what a signal model owes -------------------------------------------</span>
 
-<div class="viewcode-block" id="Simulator.evaluate">
-<a class="viewcode-back" href="../../../generated/blochsim.Simulator.html#blochsim.Simulator.evaluate">[docs]</a>
+<div class="viewcode-block" id="SignalModel.evaluate">
+<a class="viewcode-back" href="../../../generated/blochsim.SignalModel.html#blochsim.SignalModel.evaluate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the signal of one simulation of the protocol.</span>
 
@@ -1587,7 +1531,7 @@
         <span class="n">target</span> <span class="o">=</span> <span class="n">given</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"execution"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">execution</span><span class="p">)</span>
         <span class="n">profile</span> <span class="o">=</span> <span class="n">across_the_slice</span><span class="p">(</span><span class="n">given</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"across_slice"</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">across_slice</span>
         <span class="n">played</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">played</span><span class="p">(</span><span class="o">**</span><span class="n">given</span><span class="p">)</span>
-        <span class="n">tissue</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">tissue</span><span class="p">(</span><span class="n">properties</span><span class="p">)</span>
+        <span class="n">tissue</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tissue</span><span class="p">(</span><span class="n">properties</span><span class="p">)</span>
         <span class="n">described</span><span class="p">,</span> <span class="n">events</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_structure</span><span class="p">(</span>
             <span class="n">played</span><span class="p">,</span>
             <span class="n">tissue</span><span class="p">,</span>
@@ -1625,8 +1569,12 @@
 
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">_Described</span><span class="p">(</span><span class="n">Simulator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""A simulator whose description was handed to it whole."""</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_Described</span><span class="p">(</span><span class="n">SignalModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A model whose description was handed to it whole."""</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_plays_events</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">True</span>
 </pre></div>
 
                 </article>

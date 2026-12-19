@@ -15,7 +15,7 @@ lay it out in time, and simulate it.
   operator with ``@`` and :func:`~blochsim.sequence.combine_operators`.
 - Know what each shipped readout plays, and the four presets that group them.
 - Simulate a sequence of operators through a minimal
-  :class:`~blochsim.Simulator`.
+  :class:`~blochsim.SignalModel`.
 
 Previous: :doc:`01-first-simulation`. Next: :doc:`03-custom-signal-model`,
 where the minimal simulator becomes one in the shipped form.
@@ -157,15 +157,15 @@ for name, preset in (
 # Simulation
 # ----------
 #
-# To simulate operators, a :class:`~blochsim.Simulator` subclass returns them
+# To simulate operators, a :class:`~blochsim.SignalModel` subclass returns them
 # from ``layout``. Its keyword arguments are the sequence parameters, here TE
 # in milliseconds:
 import torch
 
-from blochsim import Simulator
+from blochsim import SignalModel
 
 
-class SpinEcho(Simulator):
+class SpinEcho(SignalModel):
     def layout(self, *, TE):
         echo_s = TE * 1e-3
         return [
@@ -177,7 +177,7 @@ class SpinEcho(Simulator):
 
 T2 = 80.0
 echo_times = [10.0, 20.0, 40.0, 80.0, 160.0]
-signal = torch.cat([SpinEcho(TE=te).simulate(T1=1000.0, T2=T2) for te in echo_times])
+signal = torch.cat([SpinEcho(TE=te)(T1=1000.0, T2=T2) for te in echo_times])
 print(signal.abs())
 
 # sphinx_gallery_start_ignore
@@ -196,7 +196,7 @@ plt.show()
 # sin(63°) sin²(63°) exp(-TE/T2): the excitation leaves part of the
 # magnetization along z, and the refocusing pulse brings back only part of the
 # rest.
-low_b1 = SpinEcho(TE=40.0).simulate(T1=1000.0, T2=T2, B1=0.7).abs()
+low_b1 = SpinEcho(TE=40.0)(T1=1000.0, T2=T2, B1=0.7).abs()
 alpha = math.radians(0.7 * 90.0)
 print(low_b1, math.sin(alpha) * math.sin(alpha) ** 2 * math.exp(-40.0 / T2))
 

@@ -240,7 +240,8 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Simulators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
@@ -498,33 +499,28 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="blochsim.simulate">
 <span class="sig-prename descclassname"><span class="pre">blochsim.</span></span><span class="sig-name descname"><span class="pre">simulate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_model/_run.html#simulate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.simulate" title="Link to this definition">#</a></dt>
-<dd><p>Evaluate a signal model and optionally its tissue-parameter Jacobian.</p>
-<p>Pass the same tissue and protocol parameters accepted by
-<a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator.simulate" title="blochsim.Simulator.simulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">simulate()</span></code></a>. Keyword arguments with value <code class="docutils literal notranslate"><span class="pre">None</span></code>
-are ignored.</p>
+<dd><p>Simulate a model, optionally returning its tissue Jacobian.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>simulator</strong> (<a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><em>Simulator</em></a>) – The sequence to simulate, for example <code class="docutils literal notranslate"><span class="pre">SPGRSimulator()</span></code>.</p></li>
-<li><p><strong>diff</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Tissue properties to differentiate with respect to. <code class="docutils literal notranslate"><span class="pre">None</span></code> returns
-the signal alone.</p></li>
-<li><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.16)"><em>torch.device</em></a><em>, </em><em>default=None</em>) – Device to run on. <code class="docutils literal notranslate"><span class="pre">None</span></code> follows the inputs.</p></li>
-<li><p><strong>**values</strong> – Tissue properties and protocol parameters of <code class="docutils literal notranslate"><span class="pre">simulator</span></code>.</p></li>
+<li><p><strong>model</strong> (<a class="reference internal" href="blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><em>SignalModel</em></a>) – Acquisition to evaluate.</p></li>
+<li><p><strong>diff</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Names of the tissue properties to differentiate.</p></li>
+<li><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.16)"><em>torch.device</em></a><em>, </em><em>default=None</em>) – Device to run on. None follows the inputs.</p></li>
+<li><p><strong>**values</strong> – Model arguments; values of None are ignored.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><ul class="simple">
-<li><p><strong>signal</strong> (<em>array-like</em>) – The signal, in the array library the values were given in.</p></li>
-<li><p><strong>jacobian</strong> (<em>array-like</em>) – Derivatives of the signal with respect to <code class="docutils literal notranslate"><span class="pre">diff</span></code>, returned only
-when <code class="docutils literal notranslate"><span class="pre">diff</span></code> is given; see <a class="reference internal" href="blochsim.Simulator.html#blochsim.Simulator.jacobian" title="blochsim.Simulator.jacobian"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Simulator.jacobian()</span></code></a> for its shape.</p></li>
+<li><p><strong>signal</strong> (<em>array-like</em>) – Predicted signal in the input array library.</p></li>
+<li><p><strong>jacobian</strong> (<em>array-like</em>) – Returned when diff is specified, as for SignalModel.jacobian.</p></li>
 </ul>
 </p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <span class="n">simulate</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">SPGRSimulator</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">signal</span> <span class="o">=</span> <span class="n">simulate</span><span class="p">(</span><span class="n">SPGRSimulator</span><span class="p">(),</span> <span class="n">flip</span><span class="o">=</span><span class="mf">13.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">TE</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">T2star</span><span class="o">=</span><span class="mf">30.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">SPGRModel</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">signal</span> <span class="o">=</span> <span class="n">simulate</span><span class="p">(</span><span class="n">SPGRModel</span><span class="p">(),</span> <span class="n">flip</span><span class="o">=</span><span class="mf">13.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">TE</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">T2star</span><span class="o">=</span><span class="mf">30.0</span><span class="p">)</span>
 </pre></div>
 </div>
 </dd></dl>

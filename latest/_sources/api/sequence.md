@@ -45,7 +45,7 @@ A time-ordered representation of the events of one sequence repetition.
 {meth}`SequenceDescription.from_pulseq` reads a Pulseq `.seq` file or an
 in-memory sequence, {func}`read_mrd_description` reads the sequence description from an MRD stream
 before the first acquisition, and
-{meth}`~blochsim.Simulator.from_description` simulates any of them.
+{meth}`~blochsim.SignalModel.from_description` simulates any of them.
 
 | Object | Description |
 | --- | --- |
@@ -75,6 +75,7 @@ The four operator presets specify the dephasing and refocusing conventions of st
 | --- | --- |
 | `SPOILED_OPERATORS` | Operators of a spoiled gradient-echo sequence. |
 | `UNBALANCED_OPERATORS` | Operators of an unbalanced SSFP sequence. |
+| `EventOperators` | Callable factories for interpreting timed events. |
 | `BALANCED_OPERATORS` | Operators of a balanced SSFP sequence. |
 | `REFOCUSED_OPERATORS` | Operators of a refocused echo train. |
 | {obj}`~blochsim.sequence.arrange_operators` | Resolve modules into timed events and total duration. |

@@ -71,14 +71,14 @@ magnetization.
 
     import blochsim
     from blochsim.optim import Bounded, SequenceDesign
-    from blochsim.simulators import SPGRSimulator, bSSFPSimulator
+    from blochsim.models import SPGRModel, bSSFPModel
 
     T1_MS = torch.tensor([830.0, 1330.0])
     T2_MS = torch.tensor([80.0, 110.0])
     NOISE = 0.005
 
-    spgr = SPGRSimulator(TE=2.0, TR=6.0, T1=T1_MS, T2star=T2_MS, M0=1.0, B0=0.0)
-    ssfp = bSSFPSimulator(TE=2.5, TR=5.0, T1=T1_MS, T2=T2_MS, M0=1.0, B0=0.0)
+    spgr = SPGRModel(TE=2.0, TR=6.0, T1=T1_MS, T2star=T2_MS, M0=1.0, B0=0.0)
+    ssfp = bSSFPModel(TE=2.5, TR=5.0, T1=T1_MS, T2=T2_MS, M0=1.0, B0=0.0)
 
 
 
@@ -206,7 +206,7 @@ value itself:
 
     start              sigma(T1)/T1 = 11.9%, 13.8%   sigma(T2)/T2 = 10.5%, 12.4%
     designed           sigma(T1)/T1 = 8.5%, 9.9%   sigma(T2)/T2 = 7.5%, 9.3%
-    designed in 0.9 s
+    designed in 0.7 s
 
 
 
@@ -297,17 +297,17 @@ initialization.
 
     from bartorch import apps, nlop
 
-    from blochsim import ModelOperator, Simulator
+    from blochsim import ModelOperator, SignalModel
 
 
-    class JointRelaxometry(Simulator):
+    class JointRelaxometry(SignalModel):
         """Both blocks at fixed flip angles, as one signal model."""
 
         properties = ("T1", "T2", "M0", "B0")
 
         def __init__(self, spgr_flip, ssfp_flip):
-            self.spoiled = SPGRSimulator(TE=2.0, TR=6.0, flip=spgr_flip)
-            self.balanced = bSSFPSimulator(TE=2.5, TR=5.0, flip=ssfp_flip)
+            self.spoiled = SPGRModel(TE=2.0, TR=6.0, flip=spgr_flip)
+            self.balanced = bSSFPModel(TE=2.5, TR=5.0, flip=ssfp_flip)
 
         def evaluate(self, properties, **sequence):
             T1, T2 = properties["T1"], properties["T2"]
@@ -315,8 +315,8 @@ initialization.
             B0 = properties.get("B0", 0.0)
             return torch.cat(
                 (
-                    self.spoiled.simulate(T1=T1, T2star=T2, M0=M0, B0=B0),
-                    self.balanced.simulate(T1=T1, T2=T2, M0=M0, B0=B0),
+                    self.spoiled(T1=T1, T2star=T2, M0=M0, B0=B0),
+                    self.balanced(T1=T1, T2=T2, M0=M0, B0=B0),
                 ),
                 dim=-1,
             )
@@ -349,7 +349,7 @@ designed protocol, add the noise and fit every voxel:
 
     joint = JointRelaxometry(spgr_designed, ssfp_designed)
 
-    clean = joint.simulate(B0=0.0, **truth)
+    clean = joint(B0=0.0, **truth)
     noise = torch.randn((2, *clean.shape), generator=generator, dtype=torch.float32)
     measured = clean + NOISE * torch.complex(noise[0], noise[1])
 
@@ -377,7 +377,7 @@ designed protocol, add the noise and fit every voxel:
 
  .. code-block:: none
 
-    38980 joint fits in 1.8 s
+    38980 joint fits in 1.6 s
 
 
 
@@ -402,8 +402,8 @@ the measured error is compared:
         at_voxel = tuple(
             sequence.bind(T1=truth["T1"], M0=1.0, B0=0.0, **{name: truth["T2"]})
             for sequence, name in (
-                (SPGRSimulator(TE=2.0, TR=6.0), "T2star"),
-                (bSSFPSimulator(TE=2.5, TR=5.0), "T2"),
+                (SPGRModel(TE=2.0, TR=6.0), "T2star"),
+                (bSSFPModel(TE=2.5, TR=5.0), "T2"),
             )
         )
         together = torch.cat(
@@ -515,7 +515,7 @@ References
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.876 seconds)
+   **Total running time of the script:** (0 minutes 4.035 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_02-joint-relaxometry.py:
