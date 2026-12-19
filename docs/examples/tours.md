@@ -1,4 +1,4 @@
-# Applications
+# Tours
 
 Independent examples applying the methods introduced in the {doc}`course`. Each lists its prerequisites.
 
@@ -6,7 +6,7 @@ Independent examples applying the methods introduced in the {doc}`course`. Each 
 
 Built-in signal models grouped by imaging application, with comparisons against analytical results or other models.
 
-| Application | Contents |
+| Example | Contents |
 | --- | --- |
 | {doc}`/generated/autoexamples/06-sequences/01-t1-mapping` | Inversion recovery, Look-Locker, MOLLI, MPRAGE, MPnRAGE, IR-TrueFISP and double-angle B1 |
 | {doc}`/generated/autoexamples/06-sequences/02-steady-states-and-echo-trains` | Spoiled and balanced steady states, fmSSFP, HSFP, hyperecho and stimulated echo |
@@ -24,7 +24,7 @@ Built-in signal models grouped by imaging application, with comparisons against 
 
 T1, T2 and M0 estimation using simulated BrainWeb data.
 
-| Application | Contents |
+| Example | Contents |
 | --- | --- |
 | {doc}`/generated/autoexamples/02-parameter-inference/01-dictionary-matching` | MRF dictionary matching, low-rank and clustered |
 | {doc}`/generated/autoexamples/02-parameter-inference/02-lookup-table` | MP2RAGE T1 lookup table |
@@ -44,7 +44,7 @@ T1, T2 and M0 estimation using simulated BrainWeb data.
 
 Optimization of sequence parameters using differentiable signal models.
 
-| Application | Contents |
+| Example | Contents |
 | --- | --- |
 | {doc}`/generated/autoexamples/03-sequence-optimization/01-echo-train-design` | Fast spin echo refocusing flip angles for sharpness |
 | {doc}`/generated/autoexamples/03-sequence-optimization/02-joint-relaxometry` | DESPOT flip angles by Cramér-Rao bound |
@@ -65,7 +65,7 @@ Optimization of sequence parameters using differentiable signal models.
 Parameter maps reconstructed from k-space with the signal model in the forward
 operator.
 
-| Application | Contents |
+| Example | Contents |
 | --- | --- |
 | {doc}`/generated/autoexamples/04-model-based-imaging/01-linear-subspace` | Linear subspace reconstruction of radial multi-echo spin echo |
 | {doc}`/generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion` | T2 mapping by nonlinear model-based inversion |
@@ -81,7 +81,7 @@ operator.
 
 Training data for a learned reconstruction.
 
-| Application | Contents |
+| Example | Contents |
 | --- | --- |
 | {doc}`/generated/autoexamples/05-misc/01-synthetic-data` | Synthetic MRF training data |
 

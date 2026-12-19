@@ -1,5 +1,8 @@
 # Developer guide
 
+This guide describes development and contribution procedures. Internal algorithms
+and data representations are specified in the {doc}`../technical-reference/index`.
+
 ## Development install
 
 ```bash
@@ -43,8 +46,6 @@ The editable installation builds the C++ kernels using a C++17 compiler and CMak
 **docs**
 : Sphinx sources. `explanation_figures.py` draws the figures of the explanation pages at build time.
 
-Packing and kernel design are in {doc}`internals/index`.
-
 ## Linting
 
 We use ruff for formatting and linting; `pyproject.toml` is the whole configuration.
@@ -61,7 +62,7 @@ branch.
 
 Use NumPy-style docstrings: a concise summary, followed by Parameters, Returns, Raises and Examples as appropriate. Document types, units, array shapes and defaults in the relevant parameter descriptions; Sphinx suppresses annotations in API signatures. Automated documentation tests check the required sections and examples for public objects.
 
-Describe current behavior rather than implementation history. Comments should explain non-obvious algorithms or invariants; avoid repeating what the code itself communicates.
+Follow the {doc}`documentation` guide. Describe current behavior rather than implementation history. Comments should explain non-obvious algorithms or invariants; avoid repeating what the code itself communicates.
 
 ## Naming convention
 
@@ -70,7 +71,7 @@ We follow PEP 8.
 - Use milliseconds, degrees and Hz at the user-facing protocol interface; sequence descriptions store timestamps in microseconds and phases in radians. Kernel operators use seconds and radians.
 - The unit is part of the identifier (`duration_s`, `flip_rad`, `t1_ms`), not of a comment.
 - An event-based signal model subclasses {class}`~blochsim.Simulator` and defines the protocol layout and operators. Analytical models can implement `evaluate` directly.
-- A Course lesson is one of the numbered gallery pages read in order; an Application stands alone and names the lessons it assumes.
+- A Course lesson is one of the numbered gallery pages read in order; a Tour stands alone and names the lessons it assumes.
 
 ## Testing
 
@@ -101,7 +102,7 @@ numeric prefix orders them and the module docstring becomes the page. Data must
 be hosted publicly. A script is executed when the interpreter can import what
 it imports, and its figures are drawn between `sphinx_gallery_start_ignore` and
 `sphinx_gallery_end_ignore`. Each example has one scope. Add a row to
-`docs/examples/index.md` and to the Course or Applications table.
+`docs/examples/index.md` and to the Course or Tours table.
 
 ## Pull requests
 
@@ -125,5 +126,6 @@ which builds and tests the wheels and publishes to PyPI by trusted publishing.
 ```{toctree}
 :hidden:
 
-internals/index
+documentation
+capabilities
 ```

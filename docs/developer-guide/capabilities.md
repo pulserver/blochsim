@@ -295,7 +295,7 @@ Implemented capabilities, reference tests and model limitations.
 
 ### Limits
 
-- **More than 1024 states on a card.** A GPU launch holds one state order per thread of a block, so a simulation with more than 1024 orders, or a pooled one whose orders times pools pass 1024, is refused with the kernel's name. See {doc}`kernels`.
+- **More than 1024 states on a card.** A GPU launch holds one state order per thread of a block, so a simulation with more than 1024 orders, or a pooled one whose orders times pools pass 1024, is refused with the kernel's name. See {doc}`../technical-reference/kernels`.
 - **Multi-node execution.** Several cards in one process are supported; several processes or machines are not.
 - **Thresholds measured on your machine.** The work below which a call runs where it is is a fixed constant, not measured where it runs.
 - **Memory you keep elsewhere.** Chunk sizing uses the free device memory measured at dispatch. Subsequent allocations by other processes may reduce the available memory.
@@ -351,7 +351,7 @@ Implemented capabilities, reference tests and model limitations.
 
 ### Limits
 
-- **Spatial regularization.** Every estimator is voxel-wise; a spatial prior belongs to {doc}`../../explanations/model-based-reconstruction`.
+- **Spatial regularization.** Every estimator is voxel-wise; a spatial prior belongs to {doc}`../explanations/model-based-reconstruction`.
 - **Neural-network estimators.** PERK's estimate is differentiable with respect to the signal, so it can sit inside one.
 - **Nonlinear least squares.** A per-voxel Levenberg-Marquardt fit of the same simulator is bartorch's `apps.mobafit`, over a {class}`~blochsim.ModelOperator`; its answer depends on its starting point.
 - **Declared equality constraints.** Two fractions summing to one are written into the model, with one of them as the unknown.

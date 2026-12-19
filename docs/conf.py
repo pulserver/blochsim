@@ -522,6 +522,9 @@ def setup(app):
     the links it would add are the only thing lost.
     """
     _hide_ignored_code_from_the_page_only()
+    from redirects import write_redirects
+
+    app.connect("build-finished", write_redirects)
     app.connect("builder-inited", _say_what_is_not_executed)
     app.connect("builder-inited", _draw_explanation_figures)
     app.connect("autodoc-skip-member", _skip_undocumented_specials)

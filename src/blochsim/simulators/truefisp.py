@@ -73,9 +73,8 @@ class TrueFISPSimulator(Simulator):
 
     Notes
     -----
-    Corresponds to the sequences BART's ``sim`` plays as ``BSSFP`` and
-    ``IR-BSSFP``, and with instantaneous pulses to the one its ``epg`` plays as
-    bSSFP.
+    Corresponds to BART's ``sim`` sequences ``BSSFP`` and ``IR-BSSFP``. With
+    instantaneous pulses, it also corresponds to BART's ``epg`` bSSFP model.
 
     References
     ----------

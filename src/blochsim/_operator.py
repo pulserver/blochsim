@@ -148,8 +148,8 @@ class ModelOperator(torch.nn.Module):
         Returns
         -------
         dict
-            One entry per unknown, inside its bound, plus complex
-            ``"amplitude"`` where carried.
+            One entry per unknown, constrained to its bounds, plus complex
+            ``"amplitude"`` if amplitude estimation is enabled.
         """
         given, rho = self._named(x)
         return given if rho is None else {**given, "amplitude": rho}

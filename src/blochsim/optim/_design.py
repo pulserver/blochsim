@@ -84,8 +84,8 @@ class SequenceDesign(torch.nn.Module):
         Called with the designed parameters by keyword; returns a differentiable
         one-element tensor.
     **parameters : Bounded or array-like
-        At least one designed parameter, under the keyword the cost reads; a
-        :class:`Bounded` carries limits, a bare array is unbounded.
+        Initial parameter values, passed to the objective by keyword.
+        :class:`Bounded` specifies bounds; bare arrays are unbounded.
 
     Raises
     ------

@@ -116,11 +116,11 @@ class RfUse(IntEnum):
 
 
 class AdcRole(IntEnum):
-    """Role of an ADC event among those that make up one echo.
+    """ADC event roles within an echo.
 
-    ``NON_ACQUIRED`` is a window that is not sampled, ``SINGLE`` an echo read
-    by one event, ``ECHO_CENTER`` the event of a multi-event echo that sits at
-    its centre, and ``NON_CENTER`` the others.
+    ``NON_ACQUIRED`` identifies an unsampled window; ``SINGLE`` identifies
+    an echo acquired with one event. For multi-event echoes, ``ECHO_CENTER``
+    identifies the central event and ``NON_CENTER`` identifies the others.
 
     Examples
     --------
@@ -147,13 +147,13 @@ class SequenceEvent:
     type : EventType
         Whether this is a wait, an RF pulse or an ADC.
     timestamp_us : float or torch.Tensor
-        When it happens, in microseconds from the start of the stream.
+        Event timestamp in microseconds, relative to the start of the sequence description.
     params : tuple
-        The payload its type defines, read through the named properties rather
-        than by position.
+        Event-type-specific payload. Access individual fields using the named
+        properties.
     action : EventAction
-        What the sequence does around it -- the crushers a refocusing pulse
-        sits between, the gradient or the ideal spoiling after a readout.
+        Gradient-induced EPG shifts before or after refocusing, or shifts and
+        ideal spoiling after an ADC event.
 
     Examples
     --------
@@ -208,7 +208,7 @@ class SequenceEvent:
             ID of the :class:`~blochsim.sequence.RfDefinition`; default resources
             use 0 for an ideal pulse.
         use : RfUse
-            Pulseq RF-use tag; selects the operator a model plays it with.
+            Pulseq RF-use tag determining the simulator's RF event handler.
         amplitude_hz : float or torch.Tensor
             Amplitude in the definition's normalization: the flip angle in rad for
             definitions built here and for Pulseq files.
@@ -336,7 +336,7 @@ class SequenceEvent:
 
     @property
     def is_echo(self) -> bool:
-        """Whether the sample is at the k-space origin (ADC events)."""
+        """Echo-centre flag (ADC events), indicating a sample at the k-space origin."""
         self._require(EventType.ADC)
         return bool(int(self.params[2]))
 
@@ -507,8 +507,8 @@ class RfDefinition:
     def complex_envelope(self) -> np.ndarray:
         """Return the normalized complex RF envelope.
 
-        ``(samples,)`` for a pulse every channel plays alike, ``(channels,
-        samples)`` for one whose channels each carry their own waveform.
+        The envelope has shape ``(samples,)`` for a single RF waveform or
+        ``(channels, samples)`` for independent transmit-channel waveforms.
 
         Returns
         -------

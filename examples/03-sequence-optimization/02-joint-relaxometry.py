@@ -56,7 +56,9 @@ PANEL = (PAGE_WIDTH - 3 * BAR_WIDTH) / 3  # one image panel, inches
 
 
 def panel(axis, values, cmap, limits, title=None):
-    handle = axis.imshow(values, cmap=cmap, vmin=limits[0], vmax=limits[1])
+    handle = axis.imshow(
+        values, cmap=cmap, vmin=limits[0], vmax=limits[1], origin="upper"
+    )
     axis.set(xticks=[], yticks=[], title=title)
     return handle
 
