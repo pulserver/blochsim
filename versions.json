@@ -1,9 +1,14 @@
 [
   {
-    "name": "v0.0.31 (stable)",
-    "version": "v0.0.31",
-    "url": "https://pulserver.github.io/blochsim/v0.0.31/",
+    "name": "v0.0.32 (stable)",
+    "version": "v0.0.32",
+    "url": "https://pulserver.github.io/blochsim/v0.0.32/",
     "preferred": true
+  },
+  {
+    "name": "v0.0.31",
+    "version": "v0.0.31",
+    "url": "https://pulserver.github.io/blochsim/v0.0.31/"
   },
   {
     "name": "v0.0.17",
