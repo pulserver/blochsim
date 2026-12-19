@@ -6,8 +6,8 @@ import pytest
 import torch
 
 from blochsim import ModelOperator, SignalModel, Simulator, Subspace
-from blochsim.estimators import DictionaryMatcher
-from blochsim.optim import crlb
+from blochsim.estimators import PERK, DictionaryMatcher
+from blochsim.optim import Bounded, SequenceDesign, crlb
 from blochsim.sequence import REFOCUSED_OPERATORS, AdcSample
 
 
@@ -46,6 +46,10 @@ def test_model_declarations_and_instance_policy():
     assert basis.project(ensemble).shape[-1] == 2
     matcher = DictionaryMatcher(model).fit(T2=torch.tensor([60.0, 80.0, 100.0]))
     assert float(matcher.map(signal)["T2"]) == pytest.approx(80.0)
+    perk = PERK(model, n_features=32, feature_seed=1).fit(
+        T2=(60.0, 100.0), samples=100, seed=1
+    )
+    assert float(perk.map(signal)["T2"]) == pytest.approx(80.0, abs=10.0)
     operator = ModelOperator(model, "T2", bounds={"T2": (10.0, 300.0)}, amplitude=False)
     torch.testing.assert_close(operator(operator.initial((1,), T2=80.0))[0], signal)
     flip = torch.full((4,), 150.0, requires_grad=True)
@@ -53,6 +57,15 @@ def test_model_declarations_and_instance_policy():
     cost = crlb(jac).sum()
     (grad,) = torch.autograd.grad(cost, flip)
     assert torch.isfinite(grad).all() and grad.abs().max() > 0
+
+    def objective(flip):
+        _, jac = model.jacobian(("T2",), T2=80.0, flip=flip)
+        return crlb(jac).sum()
+
+    design = SequenceDesign(objective, flip=Bounded(flip.detach(), 90.0, 180.0))
+    result = design.minimize(iterations=2)
+    assert torch.isfinite(result.loss).all()
+    assert result.loss[-1] <= result.loss[0]
 
 
 def test_tissue_alias_and_conflict():

@@ -34,7 +34,35 @@ mrf = SSFPMRF(flip=[5., 10., 20.], TR=12., TI=100.)
 signal = mrf(T1=1000., T2=80.)
 ```
 
-This simplified example samples immediately after each excitation; the built-in MRF simulator additionally specifies the echo timing. An analytical model can instead compute the signal directly from the tissue properties (see the {doc}`../examples/course` for implementations).
+This simplified example samples immediately after each excitation; the built-in MRF model additionally specifies the echo timing. An analytical model can instead compute the signal directly from the tissue properties (see the {doc}`../examples/course` for implementations).
+
+The custom model is usable by the same consumers as a built-in model. A simulator adds the forward-simulation interface; the other consumers receive the model itself or its signals and derivatives:
+
+```python
+from blochsim import ModelOperator, Simulator, Subspace
+from blochsim.estimators import DictionaryMatcher, PERK
+from blochsim.optim import Bounded, SequenceDesign, crlb
+
+simulation = Simulator(mrf)
+signal = simulation.simulate(T1=1000., T2=80.)
+t2_grid = torch.linspace(30., 150., 50)
+matcher = DictionaryMatcher(mrf).fit(T1=1000., T2=t2_grid)
+maps = matcher.map(signal)
+perk = PERK(mrf).fit(T1=1000., T2=(30., 150.), samples=1000, seed=0)
+basis = Subspace.fit(mrf(T1=1000., T2=t2_grid), rank=2)
+operator = ModelOperator(mrf.bind(T1=1000.), "T2", amplitude=False)
+
+def cost(flip):
+    _, jac = mrf.jacobian(("T2",), T1=1000., T2=80., flip=flip)
+    return crlb(jac).sum()
+
+design = SequenceDesign(
+    cost, flip=Bounded(torch.tensor([5., 10., 20.]), 1., 40.)
+)
+result = design.minimize(iterations=10)
+```
+
+The example optimizes the T2 sensitivity of the model, not the physical feasibility of the Pulseq sequence.
 
 | Object | Description |
 | --- | --- |
