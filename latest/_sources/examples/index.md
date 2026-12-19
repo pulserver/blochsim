@@ -5,11 +5,11 @@ The gallery contains runnable Python examples. The documentation build executes 
 | Section | Contents |
 | --- | --- |
 | {doc}`course` | Seven sequential lessons, from using a built-in simulator to implementing custom signal models and operators |
-| {doc}`applications` | Standalone examples: parameter mapping, sequence design, model-based reconstruction, synthetic data |
+| {doc}`tours` | Standalone examples: parameter mapping, sequence design, model-based reconstruction, synthetic data |
 
 ```{toctree}
 :hidden:
 
 course
-applications
+tours
 ```

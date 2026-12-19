@@ -447,7 +447,7 @@ Specification
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.634 seconds)
+   **Total running time of the script:** (0 minutes 0.420 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_03-custom-signal-model.py:

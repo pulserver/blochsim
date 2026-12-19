@@ -65,7 +65,7 @@ blochsim simulates the signal. bartorch provides the non-uniform Fourier
 transform, the nonlinear operator that carries the signal model into BART, and
 the iteratively regularized Gauss-Newton solver.
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-107
+.. GENERATED FROM PYTHON SOURCE LINES 47-109
 
 .. code-block:: Python
 
@@ -88,12 +88,12 @@ the iteratively regularized Gauss-Newton solver.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 108-110
+.. GENERATED FROM PYTHON SOURCE LINES 110-112
 
 The experiment is a 96 x 96 matrix read as 16 radial spokes of 192 samples per
 echo, with 8 echoes. The baseline estimator uses a rank-3 temporal basis.
 
-.. GENERATED FROM PYTHON SOURCE LINES 110-122
+.. GENERATED FROM PYTHON SOURCE LINES 112-124
 
 .. code-block:: Python
 
@@ -116,7 +116,7 @@ echo, with 8 echoes. The baseline estimator uses a rank-3 temporal basis.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 123-132
+.. GENERATED FROM PYTHON SOURCE LINES 125-134
 
 Phantom
 -------
@@ -128,7 +128,7 @@ values with these fractions, and compute its proton density in the same way
 map, not a physical simulation of a mixture of signals from distinct tissues.
 The resulting maps are the reference for this experiment.
 
-.. GENERATED FROM PYTHON SOURCE LINES 132-165
+.. GENERATED FROM PYTHON SOURCE LINES 134-167
 
 
 
@@ -137,7 +137,7 @@ The resulting maps are the reference for this experiment.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 166-172
+.. GENERATED FROM PYTHON SOURCE LINES 168-174
 
 Sequence and sampling
 ---------------------
@@ -146,7 +146,7 @@ The sequence is a multi-echo spin echo with eight echoes from 10 to 150 ms.
 Simulating it over the T2 map gives one image per echo, scaled by the proton
 density:
 
-.. GENERATED FROM PYTHON SOURCE LINES 172-180
+.. GENERATED FROM PYTHON SOURCE LINES 174-182
 
 .. code-block:: Python
 
@@ -165,7 +165,7 @@ density:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 181-189
+.. GENERATED FROM PYTHON SOURCE LINES 183-191
 
 Each echo has 16 radial spokes of 192 samples. Golden-angle progression
 across the echo trains provides complementary coverage. Relative to the
@@ -176,7 +176,7 @@ The trajectory is in grid units with shape ``(echoes, spokes, samples, 2)``.
 Stack a separate single-coil :class:`bartorch.linop.NUFFT` for each echo using
 :func:`bartorch.linop.block_diag`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 189-204
+.. GENERATED FROM PYTHON SOURCE LINES 191-206
 
 .. code-block:: Python
 
@@ -202,13 +202,13 @@ Stack a separate single-coil :class:`bartorch.linop.NUFFT` for each echo using
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 205-208
+.. GENERATED FROM PYTHON SOURCE LINES 207-210
 
 Apply a radial density weight before the adjoint to form the gridding
 baseline. Scale measured k-space and the resulting images by the peak
 magnitude of this baseline before fitting.
 
-.. GENERATED FROM PYTHON SOURCE LINES 208-240
+.. GENERATED FROM PYTHON SOURCE LINES 210-242
 
 .. code-block:: Python
 
@@ -236,7 +236,7 @@ magnitude of this baseline before fitting.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 241-247
+.. GENERATED FROM PYTHON SOURCE LINES 243-249
 
 Gridding baseline
 -----------------
@@ -245,7 +245,7 @@ Estimate T2 from the gridded echo images using a dictionary compressed to
 rank three. The model-based reconstruction instead estimates parameter maps
 directly without forming independent echo images.
 
-.. GENERATED FROM PYTHON SOURCE LINES 247-279
+.. GENERATED FROM PYTHON SOURCE LINES 249-281
 
 .. code-block:: Python
 
@@ -275,7 +275,7 @@ directly without forming independent echo images.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 280-291
+.. GENERATED FROM PYTHON SOURCE LINES 282-293
 
 Each echo is angularly undersampled. The gridded image is a density-compensated
 adjoint, not an inverse. The nonlinear inversion uses the shared signal model
@@ -289,7 +289,7 @@ amplitude; the latter includes proton density and receive phase. Transform
 T2 to an unconstrained variable within the requested physical bounds. This
 prevents out-of-range iterates but does not guarantee identifiability.
 
-.. GENERATED FROM PYTHON SOURCE LINES 291-293
+.. GENERATED FROM PYTHON SOURCE LINES 293-295
 
 .. code-block:: Python
 
@@ -302,14 +302,14 @@ prevents out-of-range iterates but does not guarantee identifiability.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 294-298
+.. GENERATED FROM PYTHON SOURCE LINES 296-300
 
 Adapt the BlochSim model with :class:`bartorch.nlop.SignalModel` to the
 contrast-first encoding layout. Initialize T2 uniformly and the complex
 amplitude with the first gridded echo. This is a practical starting point,
 not a guarantee of a well-conditioned nonlinear fit.
 
-.. GENERATED FROM PYTHON SOURCE LINES 298-301
+.. GENERATED FROM PYTHON SOURCE LINES 300-303
 
 .. code-block:: Python
 
@@ -323,7 +323,7 @@ not a guarantee of a well-conditioned nonlinear fit.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 302-310
+.. GENERATED FROM PYTHON SOURCE LINES 304-312
 
 Gauss-Newton solve
 ------------------
@@ -334,7 +334,7 @@ conjugate gradients, and updates the parameter estimate with decreasing
 damping. The signal model supplies Jacobian products without forming a full
 encoding Jacobian.
 
-.. GENERATED FROM PYTHON SOURCE LINES 310-329
+.. GENERATED FROM PYTHON SOURCE LINES 312-331
 
 .. code-block:: Python
 
@@ -359,7 +359,7 @@ encoding Jacobian.
 
  .. code-block:: none
 
-    model-based            4.5s   T2 error  11.6 ms ( 9.4%)
+    model-based            2.8s   T2 error  11.6 ms ( 9.4%)
 
     tensor([[100.6485, 100.7202, 101.6285,  ..., 101.3273, 102.0833,  98.8517],
             [100.9671,  98.9119,  97.5817,  ..., 101.4050,  98.1353,  95.5978],
@@ -371,7 +371,7 @@ encoding Jacobian.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 330-338
+.. GENERATED FROM PYTHON SOURCE LINES 332-340
 
 ``M.split`` converts the solved coefficients into maps in physical units.
 
@@ -382,7 +382,7 @@ Measure the linearized forward and adjoint products to compare the cost of
 the signal-model derivative and the Fourier encoding. These timings depend
 on problem size and hardware.
 
-.. GENERATED FROM PYTHON SOURCE LINES 338-375
+.. GENERATED FROM PYTHON SOURCE LINES 340-377
 
 .. code-block:: Python
 
@@ -401,16 +401,16 @@ on problem size and hardware.
  .. code-block:: none
 
     per conjugate-gradient step, 3 channels solved for:
-      model    J  v      3.5 ms
-      model    J^H v     1.4 ms
-      encoding A         1.1 ms
-      encoding A^H       0.9 ms
+      model    J  v      2.2 ms
+      model    J^H v     0.8 ms
+      encoding A         0.6 ms
+      encoding A^H       0.5 ms
     the Jacobian this avoids holding: 1.7 MiB, against 0.6 MiB for a signal
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 376-385
+.. GENERATED FROM PYTHON SOURCE LINES 378-387
 
 The products avoid constructing a dense Jacobian of the full encoded
 problem. The memory savings depend on the implementation of the signal
@@ -422,7 +422,7 @@ Maps
 Compare the T2 map obtained from gridding with that from nonlinear inversion,
 using a common display scale [2]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 385-414
+.. GENERATED FROM PYTHON SOURCE LINES 387-416
 
 
 
@@ -436,7 +436,7 @@ using a common display scale [2]_.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 415-449
+.. GENERATED FROM PYTHON SOURCE LINES 417-451
 
 Alternative signal model
 ------------------------
@@ -476,7 +476,7 @@ What this Application did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 5.431 seconds)
+   **Total running time of the script:** (0 minutes 3.506 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_04-model-based-imaging_02-nonlinear-inversion.py:

@@ -12,7 +12,7 @@ Operator factories return a timed module of sequence events. Compose consecutive
 
 | Object | Description |
 | --- | --- |
-| {obj}`~blochsim.sequence.SequenceModule` | One module of a sequence: the events it plays and the time it spans. |
+| {obj}`~blochsim.sequence.SequenceModule` | Composable sequence module with timed events and duration. |
 | {obj}`~blochsim.sequence.Excitation` | Excitation pulse. |
 | {obj}`~blochsim.sequence.Refocusing` | Refocusing pulse, between crusher gradients by default. |
 | {obj}`~blochsim.sequence.Inversion` | Ideal inversion pulse. |
@@ -43,8 +43,8 @@ Operator factories return a timed module of sequence events. Compose consecutive
 A time-ordered representation of the events of one sequence repetition.
 {meth}`SequenceDescription.from_operators` builds one from operators,
 {meth}`SequenceDescription.from_pulseq` reads a Pulseq `.seq` file or an
-in-memory sequence, {func}`read_mrd_description` reads those an MRD stream
-carries ahead of its first acquisition, and
+in-memory sequence, {func}`read_mrd_description` reads the sequence description from an MRD stream
+before the first acquisition, and
 {meth}`~blochsim.Simulator.from_description` simulates any of them.
 
 | Object | Description |
@@ -55,17 +55,17 @@ carries ahead of its first acquisition, and
 | Object | Description |
 | --- | --- |
 | {obj}`~blochsim.sequence.SequenceEvent` | One WAIT, RF or ADC event of a description. |
-| {obj}`~blochsim.sequence.RfDefinition` | RF waveform and timing that RF events refer to. |
+| {obj}`~blochsim.sequence.RfDefinition` | Waveform and timing referenced by RF events. |
 | {obj}`~blochsim.sequence.RfShape` | One Pulseq shape, derivative and run-length encoded. |
 | {obj}`~blochsim.sequence.TissueProperties` | Tissue and transmit-field properties of a voxel. |
 | {obj}`~blochsim.sequence.EventType` | Kind of an event, in the numbering of Pulserver sequence-description streams. |
 | {obj}`~blochsim.sequence.RfUse` | Pulseq RF-use tag of a pulse. |
-| {obj}`~blochsim.sequence.RfMode` | How a pulse's rotation is reached. |
+| {obj}`~blochsim.sequence.RfMode` | RF rotation evaluation mode (instantaneous, profiled or dynamic). |
 | {obj}`~blochsim.sequence.AdcRole` | Role of an ADC event among those that make up one echo. |
-| {obj}`~blochsim.sequence.EventAction` | What the sequence does around an event, beyond the event itself. |
-| {obj}`~blochsim.sequence.ideal_rf_definition` | Return the definition of a pulse that turns instantly and selects nothing. |
-| {obj}`~blochsim.sequence.integrate_slice_profile` | Ask for a pulse to be integrated across the slice. |
-| {obj}`~blochsim.sequence.ExactSliceProfile` | Where across the slice a pulse is integrated. |
+| {obj}`~blochsim.sequence.EventAction` | EPG gradient and spoiling actions associated with an event. |
+| {obj}`~blochsim.sequence.ideal_rf_definition` | Definition of an instantaneous nonselective RF rotation. |
+| {obj}`~blochsim.sequence.integrate_slice_profile` | Configure shaped-pulse integration across the slice. |
+| {obj}`~blochsim.sequence.ExactSliceProfile` | Slice-profile sampling and flip-angle interpolation settings. |
 
 ## Presets and registry
 
@@ -77,8 +77,8 @@ The four operator presets specify the dephasing and refocusing conventions of st
 | `UNBALANCED_OPERATORS` | Operators of an unbalanced SSFP sequence. |
 | `BALANCED_OPERATORS` | Operators of a balanced SSFP sequence. |
 | `REFOCUSED_OPERATORS` | Operators of a refocused echo train. |
-| {obj}`~blochsim.sequence.arrange_operators` | Lay operators out in time and return their events and end time. |
-| {obj}`~blochsim.sequence.combine_operators` | Package operators as one operator. |
+| {obj}`~blochsim.sequence.arrange_operators` | Resolve modules into timed events and total duration. |
+| {obj}`~blochsim.sequence.combine_operators` | Compose modules into a single sequence module. |
 | {obj}`~blochsim.sequence.register_operator` | Register an operator factory under a name. |
 | {obj}`~blochsim.sequence.operator` | Return the registered operator factory for a name. |
 | {obj}`~blochsim.sequence.operator_names` | Return every registered operator name, in registration order. |
@@ -88,7 +88,7 @@ The four operator presets specify the dephasing and refocusing conventions of st
 | Object | Description |
 | --- | --- |
 | {obj}`~blochsim.sequence.EpgEngine` | Run a description on the fused EPG kernels. |
-| {obj}`~blochsim.sequence.SimulationResult` | What one run of an engine recorded. |
+| {obj}`~blochsim.sequence.SimulationResult` | Complex signal samples, timestamps and acquisition indices. |
 | {obj}`~blochsim.sequence.pack_description` | Pack a description's events into the buffers a kernel reads. |
 | {obj}`~blochsim.sequence.simulate_subspace` | Simulate a dictionary and return its leading temporal basis. |
-| {obj}`~blochsim.sequence.execution_device` | Set where per-voxel work runs inside the block. |
+| {obj}`~blochsim.sequence.execution_device` | Select the simulation device within a context. |

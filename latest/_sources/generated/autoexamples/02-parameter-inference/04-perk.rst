@@ -45,7 +45,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
    !pip install blochsim matplotlib brainweb-dl cmap
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-141
+.. GENERATED FROM PYTHON SOURCE LINES 28-143
 
 .. code-block:: Python
 
@@ -65,7 +65,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 142-151
+.. GENERATED FROM PYTHON SOURCE LINES 144-153
 
 Phantom
 -------
@@ -77,7 +77,7 @@ values with these fractions, and compute its proton density in the same way
 map, not a physical simulation of a mixture of signals from distinct tissues.
 The resulting maps are the reference for this experiment.
 
-.. GENERATED FROM PYTHON SOURCE LINES 151-191
+.. GENERATED FROM PYTHON SOURCE LINES 153-193
 
 
 
@@ -91,7 +91,7 @@ The resulting maps are the reference for this experiment.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 192-198
+.. GENERATED FROM PYTHON SOURCE LINES 194-200
 
 Sequence
 --------
@@ -100,7 +100,7 @@ The inversion-prepared unbalanced SSFP train contains 400 excitations at
 TR = 10 ms. A smoothly varying flip-angle schedule produces tissue-dependent
 signal evolutions.
 
-.. GENERATED FROM PYTHON SOURCE LINES 198-207
+.. GENERATED FROM PYTHON SOURCE LINES 200-209
 
 .. code-block:: Python
 
@@ -120,13 +120,13 @@ signal evolutions.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 208-211
+.. GENERATED FROM PYTHON SOURCE LINES 210-213
 
 At the specified phases and zero off-resonance, this model produces a real
 signal (up to numerical precision). We therefore use its real component in
 this experiment. This simplification is not valid for arbitrary MRF data.
 
-.. GENERATED FROM PYTHON SOURCE LINES 211-228
+.. GENERATED FROM PYTHON SOURCE LINES 213-230
 
 .. code-block:: Python
 
@@ -155,7 +155,7 @@ this experiment. This simplification is not valid for arbitrary MRF data.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 229-236
+.. GENERATED FROM PYTHON SOURCE LINES 231-238
 
 Measurement
 -----------
@@ -165,7 +165,7 @@ proton density, and add independent real Gaussian noise with standard deviation
 2% of the maximum reference fingerprint signal. The relative noise therefore
 varies with the signal amplitude.
 
-.. GENERATED FROM PYTHON SOURCE LINES 236-247
+.. GENERATED FROM PYTHON SOURCE LINES 238-249
 
 .. code-block:: Python
 
@@ -187,7 +187,7 @@ varies with the signal amplitude.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 248-254
+.. GENERATED FROM PYTHON SOURCE LINES 250-256
 
 Problem statement
 -----------------
@@ -196,7 +196,7 @@ Use a logarithmic grid or prior over T1 and T2. This distributes samples
 approximately uniformly in relative parameter changes instead of concentrating
 samples near the upper end of each linear interval.
 
-.. GENERATED FROM PYTHON SOURCE LINES 254-259
+.. GENERATED FROM PYTHON SOURCE LINES 256-261
 
 .. code-block:: Python
 
@@ -212,7 +212,7 @@ samples near the upper end of each linear interval.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 260-266
+.. GENERATED FROM PYTHON SOURCE LINES 262-268
 
 Subspace rank
 -------------
@@ -221,7 +221,7 @@ The simulated fingerprints lie close to a low-dimensional linear subspace.
 ``Subspace.fit`` estimates an orthonormal basis; one minus the retained energy
 is the relative squared projection error on the training signals.
 
-.. GENERATED FROM PYTHON SOURCE LINES 266-288
+.. GENERATED FROM PYTHON SOURCE LINES 268-290
 
 .. code-block:: Python
 
@@ -244,7 +244,7 @@ is the relative squared projection error on the training signals.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 289-299
+.. GENERATED FROM PYTHON SOURCE LINES 291-301
 
 The rank-4 basis retains the variation in these simulated fingerprints with
 small projection error relative to the added noise energy.
@@ -257,7 +257,7 @@ simulated Gaussian noise at the chosen amplitude. PERK fits a regularized
 linear system over 1,000 random Fourier features. The fitted model estimates
 parameters directly; the input normalization also permits estimation of M0.
 
-.. GENERATED FROM PYTHON SOURCE LINES 299-364
+.. GENERATED FROM PYTHON SOURCE LINES 301-366
 
 .. code-block:: Python
 
@@ -291,7 +291,7 @@ parameters directly; the input normalization also permits estimation of M0.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 365-372
+.. GENERATED FROM PYTHON SOURCE LINES 367-374
 
 Cost and accuracy
 -----------------
@@ -301,7 +301,7 @@ stored tensor memory and, when CUDA is available, peak allocated GPU memory.
 Errors are median relative errors over the brain mask. The results describe
 this particular simulated experiment, not universal performance rankings.
 
-.. GENERATED FROM PYTHON SOURCE LINES 372-400
+.. GENERATED FROM PYTHON SOURCE LINES 374-402
 
 
 
@@ -314,15 +314,15 @@ this particular simulated experiment, not universal performance rankings.
 
     method                       train     map     model      peak      T1      T2
     ------------------------------------------------------------------------------
-    match, rank 4                 1.2s   3.17s   1.4 MiB        --    0.6%    1.6%
-    PERK, 500 features            1.6s   0.04s   0.0 MiB        --    1.1%    3.7%
-    PERK, 1000 features           2.1s   0.06s   0.1 MiB        --    0.9%    5.8%
-    PERK, 4000 features          11.7s   0.13s   0.4 MiB        --    0.8%    6.6%
+    match, rank 4                 0.8s   2.20s   1.4 MiB        --    0.6%    1.6%
+    PERK, 500 features            1.0s   0.03s   0.0 MiB        --    1.1%    3.7%
+    PERK, 1000 features           1.4s   0.03s   0.1 MiB        --    0.9%    5.8%
+    PERK, 4000 features           8.0s   0.07s   0.4 MiB        --    0.8%    6.6%
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 401-406
+.. GENERATED FROM PYTHON SOURCE LINES 403-408
 
 Maps
 ----
@@ -330,7 +330,7 @@ Maps
 Compare the estimated parameter maps and their absolute errors using shared
 windows for each parameter.
 
-.. GENERATED FROM PYTHON SOURCE LINES 406-456
+.. GENERATED FROM PYTHON SOURCE LINES 408-458
 
 
 
@@ -356,7 +356,7 @@ windows for each parameter.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 457-464
+.. GENERATED FROM PYTHON SOURCE LINES 459-466
 
 Uncertainty
 -----------
@@ -366,7 +366,7 @@ absolute residuals of the training regression (rescaled as for Gaussian
 errors). It is not necessarily a calibrated standard deviation or prediction
 interval, and depends on the training prior and signal amplitude.
 
-.. GENERATED FROM PYTHON SOURCE LINES 464-466
+.. GENERATED FROM PYTHON SOURCE LINES 466-468
 
 .. code-block:: Python
 
@@ -379,7 +379,7 @@ interval, and depends on the training prior and signal amplitude.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 467-473
+.. GENERATED FROM PYTHON SOURCE LINES 469-475
 
 For comparison, compute the local Cramér-Rao lower bound from the Jacobian of
 the real signal at the reference parameters and known Gaussian noise variance.
@@ -388,7 +388,7 @@ The bound is on the variance of locally unbiased estimators under this
 measurement model; a biased regression's learned error is a different
 quantity.
 
-.. GENERATED FROM PYTHON SOURCE LINES 473-517
+.. GENERATED FROM PYTHON SOURCE LINES 475-519
 
 .. code-block:: Python
 
@@ -418,7 +418,7 @@ quantity.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 518-544
+.. GENERATED FROM PYTHON SOURCE LINES 520-546
 
 The two absolute columns share a scale in each row; the third column is the
 PERK spread as a percentage of the relaxation time, which shows whether a
@@ -450,7 +450,7 @@ A reproducible specification of this example:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 36.464 seconds)
+   **Total running time of the script:** (0 minutes 24.260 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_04-perk.py:

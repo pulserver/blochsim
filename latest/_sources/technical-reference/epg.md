@@ -1,12 +1,13 @@
 # Extended phase graphs: operators
 
-This page documents the configuration-state operators implemented by the simulation kernels and their tissue parameters. See {doc}`../../explanations/epg` for the formalism and {doc}`kernels` for the packed representation. The notation follows Weigel [^2].
+This page documents the configuration-state operators implemented by the simulation kernels and their tissue parameters. See {doc}`../explanations/epg` for the formalism and {doc}`kernels` for the packed representation. The notation follows Weigel [^2].
 
 ## RF pulses
 
-A hard pulse's flip angle is the prescribed one times the voxel's $B_1$
-(`b1`), and the phase is the event's plus the voxel's transmit phase
-(`b1_phase_rad`). An inversion is scaled by `inversion_efficiency`.
+For an instantaneous RF pulse, the nominal flip angle is multiplied by the
+voxel's relative transmit field $B_1$ (`b1`). The effective RF phase is the
+sum of the event phase and the voxel's transmit phase (`b1_phase_rad`).
+Inversion also incorporates `inversion_efficiency`.
 
 ### Transmit arrays
 
@@ -20,15 +21,15 @@ where $S_c$ and $w_c$ are the complex sensitivity and shim weight of channel $c$
 
 ### Integrated rotation
 
-A shaped pulse under a slice-select gradient acts on a spin off the slice
-centre about an axis that is neither transverse nor the same everywhere. Its
-rotation is the Cayley–Klein pair $(a, b)$, integrated from the waveform ahead
-of time and tabulated over slice position and effective flip angle:
+For a shaped RF pulse applied with a slice-select gradient, the rotation axis
+varies with position across the slice and need not lie in the transverse plane.
+The waveform is integrated to obtain its Cayley–Klein coefficients $(a,b)$,
+which are tabulated over slice position and effective flip angle:
 
 - Flip angle and $B_1$ enter only through their product, since only the
   transverse part of the effective field $(\omega_1(t)\, s, 0, \gamma G z)$
-  carries the scaling $s$. 180° at $B_1 = 0.7$ is the rotation of 126° at
-  $B_1 = 1$.
+  is scaled by $s$. A nominal 180° pulse at $B_1 = 0.7$ is equivalent to
+  a nominal 126° pulse at $B_1 = 1$ for the same waveform.
 - The RF phase factors out: turning the pulse by $\varphi$ is
   $b \rightarrow b\, e^{-i\varphi}$, so the table is built at zero phase.
 
@@ -58,7 +59,9 @@ The kernels express relaxation rates in s$^{-1}$ as $1000/T$ for $T$ in millisec
 
 ## Truncation
 
-The orders carried are `states` on a {class}`~blochsim.Simulator` and `nstates` on `EpgEngine.simulate`; a simulator refuses `nstates`. Left unset, the count is
+The number of configuration orders is specified by `states` on a
+{class}`~blochsim.Simulator` and by `nstates` on `EpgEngine.simulate`. The
+simulator does not accept `nstates`. If unspecified, the count is
 $\max(8, \min(64, 1 + n_\mathrm{rep} n_\mathrm{shift}))$ for $n_\mathrm{rep}$
 repetitions of $n_\mathrm{shift}$ shift actions each.
 
@@ -102,8 +105,8 @@ G(\Delta f) = \int_0^1 \sqrt{2/\pi}\, \frac{T_{2b}}{|3u^2 - 1|}
 $$
 
 with $T_{2b}$ the tissue's `t2_bound_ms` (12 µs unless given), tabulated over
-$|\Delta f|$ and read by cubic Hermite interpolation. The table is one per run,
-so $T_{2b}$ takes one value across the voxels and carries no derivative. Inside a cutoff near resonance, where the
+$|\Delta f|$ and read by cubic Hermite interpolation. One table is constructed per simulation, so $T_{2b}$ is a shared scalar
+and derivatives with respect to it are unsupported. Inside a cutoff near resonance, where the
 integral diverges, the table is filled by a spline mirrored about resonance,
 which keeps it even and its slope zero there. For a fixed normalized waveform shape, RF energy is proportional to the squared nominal flip angle; the semisolid attenuation exponent is proportional to $-\pi\gamma^2 B_{1,\mathrm{rms}}^2\tau G(\Delta f)$. Use consistent units (angular gyromagnetic ratio, magnetic field, seconds and lineshape).
 
@@ -126,14 +129,14 @@ with respect to the bound fraction.
 
 ### Chemically exchanging pools
 
-An exchanging pool (`pool_b_fraction`, `pool_b_exchange_hz`, `t1_pool_b_ms`,
-`t2_pool_b_ms`, `pool_b_shift_hz`) carries transverse states and sits at its
-own chemical shift from the free water, which sits at $B_0$. The transverse
-step for one such pool is the 2x2
+A secondary exchanging pool (`pool_b_fraction`, `pool_b_exchange_hz`,
+`t1_pool_b_ms`, `t2_pool_b_ms`, `pool_b_shift_hz`) has transverse states
+and a chemical shift relative to free water. The free-water frequency offset
+is $B_0$. Transverse evolution for two coupled pools is the 2×2 matrix exponential
 $\exp\{(\mathbf{K} - \operatorname{diag}(R_2) - 2\pi i \operatorname{diag}(\Delta f))\,\Delta t\}$,
 by the same closed form with complex entries; $\cosh d$ and $\sinh d / d$ are
-even in $d$, so the branch of the square root does not reach the result. A
-pulse rotates both pools alike, and the ADC reads the sum over pools.
+even in $d$, so the result is independent of the square-root branch. RF
+rotations apply equally to both pools, and the ADC records their summed signal.
 
 For one exchanging free pool and a semisolid pool, the longitudinal step couples all three pools. The kernels compute the 3×3 exponential in double precision to avoid loss of accuracy. With additional exchanging pools, the relaxation and exchange matrices are tabulated per voxel and interval length.
 
@@ -145,9 +148,10 @@ In the implemented regular-gradient EPG model, an interval contributes a diffusi
 :width: 100%
 :alt: The b-factor weight per configuration order, and the diffusion attenuation of an echo train.
 
-Left, the weight one interval gives each order. Right, a 120° train between
-crushers winding 20 turns across a 1 mm voxel at two diffusion coefficients,
-relative to the same train without diffusion.
+Left: diffusion weighting for each configuration order over one interval.
+Right: relative echo amplitudes for a 120° refocusing train with a reference
+crusher dephasing of 20 cycles across a 1 mm voxel, for two diffusion
+coefficients compared with no diffusion.
 ```
 
 ## Flow and washout

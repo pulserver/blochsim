@@ -55,7 +55,7 @@ BlochSim generates the reference contrast images and estimates the temporal
 basis. MRI-NUFFT provides radial trajectories and nonuniform Fourier encoding;
 DeepInverse provides the linear least-squares solver.
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-100
+.. GENERATED FROM PYTHON SOURCE LINES 37-102
 
 .. code-block:: Python
 
@@ -81,12 +81,12 @@ DeepInverse provides the linear least-squares solver.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 101-103
+.. GENERATED FROM PYTHON SOURCE LINES 103-105
 
 The experiment is a 96 x 96 matrix read as 16 radial spokes of 192 samples per
 echo, with 8 echoes. The temporal basis has rank 3.
 
-.. GENERATED FROM PYTHON SOURCE LINES 103-115
+.. GENERATED FROM PYTHON SOURCE LINES 105-117
 
 .. code-block:: Python
 
@@ -109,7 +109,7 @@ echo, with 8 echoes. The temporal basis has rank 3.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 116-125
+.. GENERATED FROM PYTHON SOURCE LINES 118-127
 
 Phantom
 -------
@@ -121,7 +121,7 @@ values with these fractions, and compute its proton density in the same way
 map, not a physical simulation of a mixture of signals from distinct tissues.
 The resulting maps are the reference for this experiment.
 
-.. GENERATED FROM PYTHON SOURCE LINES 125-158
+.. GENERATED FROM PYTHON SOURCE LINES 127-160
 
 
 
@@ -130,7 +130,7 @@ The resulting maps are the reference for this experiment.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 159-165
+.. GENERATED FROM PYTHON SOURCE LINES 161-167
 
 Sequence and sampling
 ---------------------
@@ -139,7 +139,7 @@ The sequence is a multi-echo spin echo with eight echoes from 10 to 150 ms.
 Simulating it over the T2 map gives one image per echo, scaled by the proton
 density:
 
-.. GENERATED FROM PYTHON SOURCE LINES 165-173
+.. GENERATED FROM PYTHON SOURCE LINES 167-175
 
 .. code-block:: Python
 
@@ -158,7 +158,7 @@ density:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 174-180
+.. GENERATED FROM PYTHON SOURCE LINES 176-182
 
 Sample each echo with 16 radial spokes of 192 points, with successive spoke
 angles following a golden-angle schedule across echoes. The angular density is
@@ -167,7 +167,7 @@ roughly ninefold below the conventional radial Nyquist estimate of about
 spoke does not remove angular undersampling. Each echo has its own single-coil
 Fourier encoding.
 
-.. GENERATED FROM PYTHON SOURCE LINES 180-210
+.. GENERATED FROM PYTHON SOURCE LINES 182-212
 
 .. code-block:: Python
 
@@ -208,13 +208,13 @@ Fourier encoding.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 211-214
+.. GENERATED FROM PYTHON SOURCE LINES 213-216
 
 Normalize the data using the maximum magnitude of the density-compensated
 adjoint image, so regularization parameters are interpreted on this signal
 scale.
 
-.. GENERATED FROM PYTHON SOURCE LINES 214-245
+.. GENERATED FROM PYTHON SOURCE LINES 216-247
 
 .. code-block:: Python
 
@@ -241,7 +241,7 @@ scale.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 246-252
+.. GENERATED FROM PYTHON SOURCE LINES 248-254
 
 Temporal basis
 --------------
@@ -250,7 +250,7 @@ Fit a rank-3 temporal basis to simulated exponential decays with
 :class:`~blochsim.estimators.DictionaryMatcher`. Use the same T2 estimator for
 each reconstruction so the comparison concerns the reconstruction stage.
 
-.. GENERATED FROM PYTHON SOURCE LINES 252-279
+.. GENERATED FROM PYTHON SOURCE LINES 254-281
 
 .. code-block:: Python
 
@@ -274,7 +274,7 @@ each reconstruction so the comparison concerns the reconstruction stage.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 280-292
+.. GENERATED FROM PYTHON SOURCE LINES 282-294
 
 The retained energy reports how accurately this basis represents the
 training signals; it does not establish the rank needed for parameter
@@ -289,7 +289,7 @@ the adjoint, these correspond to a weighted data residual. A smaller DeepInverse
 ``gamma`` gives stronger quadratic regularization in this formulation.
 Use the same parameter estimator after either reconstruction.
 
-.. GENERATED FROM PYTHON SOURCE LINES 292-316
+.. GENERATED FROM PYTHON SOURCE LINES 294-318
 
 .. code-block:: Python
 
@@ -316,7 +316,7 @@ Use the same parameter estimator after either reconstruction.
  .. code-block:: none
 
     adjoint per echo       0.0s   T2 error  30.6 ms (20.6%)
-    iterative per echo     0.1s   T2 error  30.7 ms (20.6%)
+    iterative per echo     0.0s   T2 error  30.7 ms (20.6%)
 
     tensor([[ 52.7455,  61.8838,  58.0762,  ...,  96.9138,  74.0681,  63.4068],
             [ 47.4148,  49.6994,  50.4609,  ...,  91.5832,  66.4529,  77.8758],
@@ -328,7 +328,7 @@ Use the same parameter estimator after either reconstruction.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 317-331
+.. GENERATED FROM PYTHON SOURCE LINES 319-333
 
 Each echo is angularly undersampled: 3,072 samples for 9,216 image unknowns.
 A density-compensated adjoint is not in general the solution of the normal
@@ -345,7 +345,7 @@ unknowns); the regularization stabilizes the linear solve. Use the transposed
 basis in MRI-NUFFT's convention, then map reconstructed coefficients directly
 with ``from_coefficients``.
 
-.. GENERATED FROM PYTHON SOURCE LINES 331-354
+.. GENERATED FROM PYTHON SOURCE LINES 333-356
 
 .. code-block:: Python
 
@@ -374,19 +374,19 @@ with ``from_coefficients``.
 
  .. code-block:: none
 
-    iterative subspace     0.3s   T2 error  16.9 ms (13.1%)
+    iterative subspace     0.2s   T2 error  16.9 ms (13.1%)
 
     tensor([[ 51.9840,  73.3066,  67.2144,  ...,  86.2525,  60.3607,  35.2305],
             [ 20.0000,  23.0461,  30.6613,  ..., 102.2445,  41.3226,  70.2605],
             [ 30.6613,  66.4529, 121.2826,  ...,  64.1683,  65.6914,  71.7836],
             ...,
             [ 33.7074,  20.0000, 105.2906,  ...,  76.3527,  50.4609,  81.6834],
-            [ 82.4449, 161.6433, 157.0742,  ..., 110.6212,  50.4609,  38.2766],
+            [ 82.4449, 160.8818, 157.0742,  ..., 110.6212,  50.4609,  38.2766],
             [ 93.1062,  84.7295, 110.6212,  ..., 115.9519, 205.0501, 119.7595]])
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 355-362
+.. GENERATED FROM PYTHON SOURCE LINES 357-364
 
 Maps
 ----
@@ -396,7 +396,7 @@ through the temporal basis reduces aliasing in this synthetic experiment.
 The printed errors and runtimes reflect the chosen rank, regularization,
 trajectory and hardware; they are not general performance guarantees [1]_.
 
-.. GENERATED FROM PYTHON SOURCE LINES 362-387
+.. GENERATED FROM PYTHON SOURCE LINES 364-389
 
 
 
@@ -410,7 +410,7 @@ trajectory and hardware; they are not general performance guarantees [1]_.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 388-423
+.. GENERATED FROM PYTHON SOURCE LINES 390-425
 
 Limits
 ------
@@ -451,7 +451,7 @@ What this Application did, stated the way you would ask an agent for it:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.146 seconds)
+   **Total running time of the script:** (0 minutes 1.431 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_04-model-based-imaging_01-linear-subspace.py:

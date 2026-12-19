@@ -38,7 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=b3217075" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=bab88528" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
@@ -67,8 +67,8 @@
     <link rel="icon" href="../_static/blochsim-mark.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Internals" href="internals/index.html" />
-    <link rel="prev" title="User guide" href="../user-guide/index.html" />
+    <link rel="next" title="Documentation" href="documentation.html" />
+    <link rel="prev" title="Kernels" href="../technical-reference/kernels.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="latest" />
@@ -199,27 +199,6 @@
         </ul>
         <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../user-guide/index.html">User guide</a></li>
-<li class="toctree-l1 current active has-children"><a class="current reference internal" href="#">Developer guide</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2 has-children"><a class="reference internal" href="internals/index.html">Internals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="internals/epg.html">Extended phase graphs: operators</a></li>
-<li class="toctree-l3"><a class="reference internal" href="internals/description.html">Sequence description: reading rules</a></li>
-<li class="toctree-l3"><a class="reference internal" href="internals/kernels.html">Kernels</a></li>
-<li class="toctree-l3"><a class="reference internal" href="internals/capabilities.html">Capabilities and limits</a></li>
-</ul>
-</details></li>
-</ul>
-</details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/signal-model.html">Signal model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/epg.html">Extended phase graphs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/description.html">Sequence description</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/derivatives.html">Derivatives</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/execution.html">Execution</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/parameter-estimation.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/model-based-reconstruction.html">Model-based reconstruction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-design.html">Sequence design</a></li>
-</ul>
-</details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
@@ -231,7 +210,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
 </ul>
 </details></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../examples/applications.html">Applications</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../examples/tours.html">Tours</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
@@ -250,6 +229,17 @@
 </details></li>
 </ul>
 </details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/signal-model.html">Signal model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/epg.html">Extended phase graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/description.html">Sequence description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/execution.html">Execution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/parameter-estimation.html">Parameter estimation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/model-based-reconstruction.html">Model-based reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-design.html">Sequence design</a></li>
+</ul>
+</details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Simulators</a></li>
@@ -257,6 +247,17 @@
 <li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/trains.html">Refocusing trains</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/epg.html">Extended phase graphs: operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/description.html">Sequence description: reading rules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/kernels.html">Kernels</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="current reference internal" href="#">Developer guide</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="documentation.html">Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="capabilities.html">Capabilities and limits</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../misc/index.html">Miscellaneous</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -505,6 +506,8 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="developer-guide">
 <h1>Developer guide<a class="headerlink" href="#developer-guide" title="Link to this heading">#</a></h1>
+<p>This guide describes development and contribution procedures. Internal algorithms
+and data representations are specified in the <a class="reference internal" href="../technical-reference/index.html"><span class="doc">Technical reference</span></a>.</p>
 <section id="development-install">
 <h2>Development install<a class="headerlink" href="#development-install" title="Link to this heading">#</a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/pulserver/blochsim
@@ -539,7 +542,6 @@ pre-commit<span class="w"> </span>install
 <dt><strong>docs</strong></dt><dd><p>Sphinx sources. <code class="docutils literal notranslate"><span class="pre">explanation_figures.py</span></code> draws the figures of the explanation pages at build time.</p>
 </dd>
 </dl>
-<p>Packing and kernel design are in <a class="reference internal" href="internals/index.html"><span class="doc">Internals</span></a>.</p>
 </section>
 <section id="linting">
 <h2>Linting<a class="headerlink" href="#linting" title="Link to this heading">#</a></h2>
@@ -554,7 +556,7 @@ branch.</p>
 <section id="docstrings">
 <h2>Docstrings<a class="headerlink" href="#docstrings" title="Link to this heading">#</a></h2>
 <p>Use NumPy-style docstrings: a concise summary, followed by Parameters, Returns, Raises and Examples as appropriate. Document types, units, array shapes and defaults in the relevant parameter descriptions; Sphinx suppresses annotations in API signatures. Automated documentation tests check the required sections and examples for public objects.</p>
-<p>Describe current behavior rather than implementation history. Comments should explain non-obvious algorithms or invariants; avoid repeating what the code itself communicates.</p>
+<p>Follow the <a class="reference internal" href="documentation.html"><span class="doc">Documentation</span></a> guide. Describe current behavior rather than implementation history. Comments should explain non-obvious algorithms or invariants; avoid repeating what the code itself communicates.</p>
 </section>
 <section id="naming-convention">
 <h2>Naming convention<a class="headerlink" href="#naming-convention" title="Link to this heading">#</a></h2>
@@ -563,7 +565,7 @@ branch.</p>
 <li><p>Use milliseconds, degrees and Hz at the user-facing protocol interface; sequence descriptions store timestamps in microseconds and phases in radians. Kernel operators use seconds and radians.</p></li>
 <li><p>The unit is part of the identifier (<code class="docutils literal notranslate"><span class="pre">duration_s</span></code>, <code class="docutils literal notranslate"><span class="pre">flip_rad</span></code>, <code class="docutils literal notranslate"><span class="pre">t1_ms</span></code>), not of a comment.</p></li>
 <li><p>An event-based signal model subclasses <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulator</span></code></a> and defines the protocol layout and operators. Analytical models can implement <code class="docutils literal notranslate"><span class="pre">evaluate</span></code> directly.</p></li>
-<li><p>A Course lesson is one of the numbered gallery pages read in order; an Application stands alone and names the lessons it assumes.</p></li>
+<li><p>A Course lesson is one of the numbered gallery pages read in order; a Tour stands alone and names the lessons it assumes.</p></li>
 </ul>
 </section>
 <section id="testing">
@@ -593,7 +595,7 @@ numeric prefix orders them and the module docstring becomes the page. Data must
 be hosted publicly. A script is executed when the interpreter can import what
 it imports, and its figures are drawn between <code class="docutils literal notranslate"><span class="pre">sphinx_gallery_start_ignore</span></code> and
 <code class="docutils literal notranslate"><span class="pre">sphinx_gallery_end_ignore</span></code>. Each example has one scope. Add a row to
-<code class="docutils literal notranslate"><span class="pre">docs/examples/index.md</span></code> and to the Course or Applications table.</p>
+<code class="docutils literal notranslate"><span class="pre">docs/examples/index.md</span></code> and to the Course or Tours table.</p>
 </section>
 <section id="pull-requests">
 <h2>Pull requests<a class="headerlink" href="#pull-requests" title="Link to this heading">#</a></h2>
@@ -634,20 +636,20 @@ which builds and tests the wheels and publishes to PyPI by trusted publishing.</
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="../user-guide/index.html"
+       href="../technical-reference/kernels.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">User guide</p>
+        <p class="prev-next-title">Kernels</p>
       </div>
     </a>
     <a class="right-next"
-       href="internals/index.html"
+       href="documentation.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Internals</p>
+        <p class="prev-next-title">Documentation</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

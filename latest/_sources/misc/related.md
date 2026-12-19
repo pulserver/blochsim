@@ -5,7 +5,7 @@ MR simulation packages differ in the physical models they implement and their in
 - **Image-formation simulation** propagates the magnetization of spatially distributed isochromats or phase distributions to generate spatially encoded MR data. Examples include JEMRIS [^1], MRiLab [^2], KomaMRI.jl [^3], CMRsim [^4] and MRzero-Core [^5].
 - **Voxel-wise signal simulation** predicts the magnetization evolution for a local tissue model under a sequence's RF and dephasing events. It is often used for dictionary generation, parameter fitting, Cramér–Rao analysis and model-based reconstruction. Examples include sycomore [^6], epgpy [^7], EpyG [^8], mri-sim-py [^9], snapMRF [^10] and BlochSim. BlochSimulators.jl [^11] supports isochromat and EPG simulation.
 
-BlochSim focuses on voxel-wise simulation and derivatives of the signal with respect to tissue and sequence parameters. It does not model arbitrary spatial gradient waveforms or scanner encoding directly (see {doc}`../developer-guide/internals/kernels`). Encoding libraries can be composed with BlochSim's signal-model operator.
+BlochSim focuses on voxel-wise simulation and derivatives of the signal with respect to tissue and sequence parameters. It does not model arbitrary spatial gradient waveforms or scanner encoding directly (see {doc}`../technical-reference/kernels`). Encoding libraries can be composed with BlochSim's signal-model operator.
 
 ## The landscape
 

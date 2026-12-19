@@ -44,7 +44,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
    !pip install blochsim matplotlib brainweb-dl cmap
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-132
+.. GENERATED FROM PYTHON SOURCE LINES 27-134
 
 .. code-block:: Python
 
@@ -62,7 +62,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 133-142
+.. GENERATED FROM PYTHON SOURCE LINES 135-144
 
 Phantom
 -------
@@ -74,7 +74,7 @@ values with these fractions, and compute its proton density in the same way
 map, not a physical simulation of a mixture of signals from distinct tissues.
 The resulting maps are the reference for this experiment.
 
-.. GENERATED FROM PYTHON SOURCE LINES 142-183
+.. GENERATED FROM PYTHON SOURCE LINES 144-185
 
 .. code-block:: Python
 
@@ -94,7 +94,7 @@ The resulting maps are the reference for this experiment.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 184-191
+.. GENERATED FROM PYTHON SOURCE LINES 186-193
 
 Protocol
 --------
@@ -104,7 +104,7 @@ block contributes the signal at the time its central k-space line is acquired.
 Under the ideal spoiling model, with the other protocol and tissue parameters
 fixed, T1 determines the pair's relative amplitudes.
 
-.. GENERATED FROM PYTHON SOURCE LINES 191-202
+.. GENERATED FROM PYTHON SOURCE LINES 193-204
 
 .. code-block:: Python
 
@@ -126,7 +126,7 @@ fixed, T1 determines the pair's relative amplitudes.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 203-210
+.. GENERATED FROM PYTHON SOURCE LINES 205-212
 
 Signal curve
 ------------
@@ -136,7 +136,7 @@ in the absence of noise. It is the real part of the product of one signal and
 the other's conjugate divided by their summed squared magnitudes. Its range
 is -0.5 to 0.5, and for this fixed model it is a function of T1.
 
-.. GENERATED FROM PYTHON SOURCE LINES 210-217
+.. GENERATED FROM PYTHON SOURCE LINES 212-219
 
 .. code-block:: Python
 
@@ -154,14 +154,14 @@ is -0.5 to 0.5, and for this fixed model it is a function of T1.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 218-222
+.. GENERATED FROM PYTHON SOURCE LINES 220-224
 
 A lookup table requires a one-to-one mapping. If the unified signal is not
 monotonic across the requested T1 range, the implementation retains a
 monotonic branch rather than resolving the ambiguity. The plotted turning
 point illustrates where uniqueness is lost.
 
-.. GENERATED FROM PYTHON SOURCE LINES 222-246
+.. GENERATED FROM PYTHON SOURCE LINES 224-248
 
 .. code-block:: Python
 
@@ -181,7 +181,7 @@ point illustrates where uniqueness is lost.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 247-252
+.. GENERATED FROM PYTHON SOURCE LINES 249-254
 
 Measurement
 -----------
@@ -189,7 +189,7 @@ Measurement
 Simulate both inversion contrasts at each voxel's reference T1 and proton
 density, then add independent Gaussian noise at 0.5% of the peak signal.
 
-.. GENERATED FROM PYTHON SOURCE LINES 252-273
+.. GENERATED FROM PYTHON SOURCE LINES 254-275
 
 .. code-block:: Python
 
@@ -208,7 +208,7 @@ density, then add independent Gaussian noise at 0.5% of the peak signal.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 274-281
+.. GENERATED FROM PYTHON SOURCE LINES 276-283
 
 Estimators
 ----------
@@ -218,7 +218,7 @@ matching compares the two-component signals; the lookup table interpolates
 T1 from the scalar unified value. The latter is defined only on the retained
 monotonic branch.
 
-.. GENERATED FROM PYTHON SOURCE LINES 281-288
+.. GENERATED FROM PYTHON SOURCE LINES 283-290
 
 .. code-block:: Python
 
@@ -236,7 +236,7 @@ monotonic branch.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 289-294
+.. GENERATED FROM PYTHON SOURCE LINES 291-296
 
 Table size
 ----------
@@ -244,7 +244,7 @@ Table size
 Sweeping the number of grid points separates the method from the sampling.
 Times are the best of three passes over the slice.
 
-.. GENERATED FROM PYTHON SOURCE LINES 294-355
+.. GENERATED FROM PYTHON SOURCE LINES 296-357
 
 
 
@@ -263,18 +263,18 @@ Times are the best of three passes over the slice.
      points     match     table     match     table
                 error     error      time      time
     -----------------------------------------------
-         30     7.93%     0.88%     1.7ms     0.5ms
-         60     3.29%     0.75%     2.1ms     0.6ms
-        120     0.78%     0.71%     2.8ms     0.6ms
-        250     0.80%     0.71%     5.0ms     0.6ms
-        500     0.62%     0.71%    11.0ms     0.7ms
-       1000     0.66%     0.71%    17.7ms     0.7ms
-       2000     0.71%     0.71%    75.3ms     0.8ms
+         30     7.93%     0.88%     0.8ms     0.3ms
+         60     3.29%     0.75%     1.1ms     0.3ms
+        120     0.78%     0.71%     1.6ms     0.3ms
+        250     0.80%     0.71%     2.7ms     0.3ms
+        500     0.62%     0.71%     5.4ms     0.4ms
+       1000     0.66%     0.71%    11.5ms     0.4ms
+       2000     0.71%     0.71%    37.0ms     0.5ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 356-367
+.. GENERATED FROM PYTHON SOURCE LINES 358-369
 
 A coarse dictionary introduces discretization error in addition to the noise.
 Lookup interpolation reduces this error when the signal curve is smooth and
@@ -288,7 +288,7 @@ Maps
 Use 60 samples for the table and 2,000 for the dictionary to illustrate the
 relative accuracy at different discretizations.
 
-.. GENERATED FROM PYTHON SOURCE LINES 367-385
+.. GENERATED FROM PYTHON SOURCE LINES 369-387
 
 
 
@@ -303,13 +303,13 @@ relative accuracy at different discretizations.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 386-389
+.. GENERATED FROM PYTHON SOURCE LINES 388-391
 
 The lookup estimates T1 from the scale-invariant combination. Given T1, fit
 the proton density by a least-squares scale factor between the predicted pair
 and the measured pair. Use the same calculation for the comparison.
 
-.. GENERATED FROM PYTHON SOURCE LINES 389-479
+.. GENERATED FROM PYTHON SOURCE LINES 391-481
 
 .. code-block:: Python
 
@@ -350,13 +350,13 @@ and the measured pair. Use the same calculation for the comparison.
 
     method                      train      map     model      peak      T1      M0
     ------------------------------------------------------------------------------
-    lookup, 60 points           0.00s    0.6ms  0.00 MiB        --   0.75%   0.46%
-    match, 2000 atoms           0.00s   75.9ms  0.05 MiB        --   0.71%   0.45%
+    lookup, 60 points           0.00s    0.3ms  0.00 MiB        --   0.75%   0.46%
+    match, 2000 atoms           0.00s   37.2ms  0.05 MiB        --   0.71%   0.45%
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 480-494
+.. GENERATED FROM PYTHON SOURCE LINES 482-496
 
 Specification
 -------------
@@ -376,7 +376,7 @@ A reproducible specification of this example:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.104 seconds)
+   **Total running time of the script:** (0 minutes 1.296 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_02-lookup-table.py:

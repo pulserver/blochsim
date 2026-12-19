@@ -47,7 +47,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
    !pip install blochsim bartorch matplotlib brainweb-dl cmap
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-138
+.. GENERATED FROM PYTHON SOURCE LINES 30-140
 
 .. code-block:: Python
 
@@ -68,7 +68,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 139-148
+.. GENERATED FROM PYTHON SOURCE LINES 141-150
 
 Phantom
 -------
@@ -80,7 +80,7 @@ values with these fractions, and compute its proton density in the same way
 map, not a physical simulation of a mixture of signals from distinct tissues.
 The resulting maps are the reference for this experiment.
 
-.. GENERATED FROM PYTHON SOURCE LINES 148-189
+.. GENERATED FROM PYTHON SOURCE LINES 150-191
 
 .. code-block:: Python
 
@@ -100,7 +100,7 @@ The resulting maps are the reference for this experiment.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 190-197
+.. GENERATED FROM PYTHON SOURCE LINES 192-199
 
 Measurement and noise floor
 ---------------------------
@@ -110,7 +110,7 @@ Simulate 16 echoes from 10 to 200 ms with a monoexponential signal
 added real Gaussian noise has standard deviation 0.005. This is an illustrative
 additive-offset model, not an exact magnitude-noise likelihood.
 
-.. GENERATED FROM PYTHON SOURCE LINES 197-208
+.. GENERATED FROM PYTHON SOURCE LINES 199-210
 
 .. code-block:: Python
 
@@ -132,13 +132,13 @@ additive-offset model, not an exact magnitude-noise likelihood.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 209-212
+.. GENERATED FROM PYTHON SOURCE LINES 211-214
 
 Late echoes of the shorter-T2 tissues approach the offset. A long-T2 decay
 remains above it throughout this echo train, making T2 and the baseline more
 difficult to separate.
 
-.. GENERATED FROM PYTHON SOURCE LINES 212-228
+.. GENERATED FROM PYTHON SOURCE LINES 214-230
 
 
 
@@ -152,7 +152,7 @@ difficult to separate.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 229-236
+.. GENERATED FROM PYTHON SOURCE LINES 231-238
 
 Nonlinear fit
 -------------
@@ -162,7 +162,7 @@ The bounds use a transformed variable rather than clipping the iterates. M0
 is an explicit real parameter in the decay, so disable the additional complex
 amplitude.
 
-.. GENERATED FROM PYTHON SOURCE LINES 236-241
+.. GENERATED FROM PYTHON SOURCE LINES 238-243
 
 .. code-block:: Python
 
@@ -178,14 +178,14 @@ amplitude.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 242-246
+.. GENERATED FROM PYTHON SOURCE LINES 244-248
 
 bartorch's :func:`~bartorch.apps.mobafit` uses a voxelwise Levenberg-Marquardt
 fit. Each voxel has its own damping and convergence decision.
 :class:`bartorch.nlop.SignalModel` adapts the BlochSim model to bartorch's
 contrast-first image layout.
 
-.. GENERATED FROM PYTHON SOURCE LINES 246-295
+.. GENERATED FROM PYTHON SOURCE LINES 248-297
 
 .. code-block:: Python
 
@@ -209,7 +209,7 @@ contrast-first image layout.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 296-302
+.. GENERATED FROM PYTHON SOURCE LINES 298-304
 
 Dictionary match
 ----------------
@@ -218,7 +218,7 @@ Normalize the atom and data signals before matching. The common positive scale
 is eliminated, but the ratio of the additive offset to M0 still affects the
 normalized shape. The first dictionary assumes zero offset.
 
-.. GENERATED FROM PYTHON SOURCE LINES 302-306
+.. GENERATED FROM PYTHON SOURCE LINES 304-308
 
 .. code-block:: Python
 
@@ -233,13 +233,13 @@ normalized shape. The first dictionary assumes zero offset.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 307-310
+.. GENERATED FROM PYTHON SOURCE LINES 309-312
 
 The second dictionary samples the offset relative to unit proton density,
 with 400 T2 values and 40 relative offset values. Scaling the selected atom
 then accounts for the amplitude.
 
-.. GENERATED FROM PYTHON SOURCE LINES 310-345
+.. GENERATED FROM PYTHON SOURCE LINES 312-347
 
 .. code-block:: Python
 
@@ -259,7 +259,7 @@ then accounts for the amplitude.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 346-353
+.. GENERATED FROM PYTHON SOURCE LINES 348-355
 
 Cost and accuracy
 -----------------
@@ -269,7 +269,7 @@ stored tensor memory and, when CUDA is available, peak allocated GPU memory.
 Errors are median relative errors over the brain mask. The results describe
 this particular simulated experiment, not universal performance rankings.
 
-.. GENERATED FROM PYTHON SOURCE LINES 353-391
+.. GENERATED FROM PYTHON SOURCE LINES 355-393
 
 
 
@@ -283,17 +283,17 @@ this particular simulated experiment, not universal performance rankings.
     method                           atoms   train     map     model      peak      T2
     ----------------------------------------------------------------------------------
     match, T2 only                     400    0.0s   0.01s   0.1 MiB        --   17.9%
-    match, T2 x 10 offsets            4000    0.0s   0.24s   0.5 MiB        --    1.8%
-    match, T2 x 20 offsets            8000    0.0s   0.48s   1.1 MiB        --    1.8%
-    match, T2 x 40 offsets           16000    0.0s   0.94s   2.1 MiB        --    1.8%
-    match, T2 x 80 offsets           32000    0.0s   1.88s   4.3 MiB        --    1.7%
-    fit, T2 + M0, floor known           --    0.0s   0.56s   0.0 MiB        --    0.6%
-    fit, T2 + M0 + offset               --    0.0s   0.90s   0.0 MiB        --    1.8%
+    match, T2 x 10 offsets            4000    0.0s   0.15s   0.5 MiB        --    1.8%
+    match, T2 x 20 offsets            8000    0.0s   0.32s   1.1 MiB        --    1.8%
+    match, T2 x 40 offsets           16000    0.0s   0.63s   2.1 MiB        --    1.8%
+    match, T2 x 80 offsets           32000    0.0s   1.29s   4.3 MiB        --    1.7%
+    fit, T2 + M0, floor known           --    0.0s   0.36s   0.0 MiB        --    0.6%
+    fit, T2 + M0 + offset               --    0.0s   0.59s   0.0 MiB        --    1.8%
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 392-402
+.. GENERATED FROM PYTHON SOURCE LINES 394-404
 
 Interpretation
 --------------
@@ -306,7 +306,7 @@ signal and derivatives. It avoids a stored dictionary but may take more time
 and depend on the starting point. The trade-off depends on the parameter
 ranges, grid resolution, and hardware.
 
-.. GENERATED FROM PYTHON SOURCE LINES 402-431
+.. GENERATED FROM PYTHON SOURCE LINES 404-433
 
 
 
@@ -320,7 +320,7 @@ ranges, grid resolution, and hardware.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 432-437
+.. GENERATED FROM PYTHON SOURCE LINES 434-439
 
 Maps
 ----
@@ -328,7 +328,7 @@ Maps
 Compare the estimated parameter maps and their absolute errors using shared
 windows for each parameter.
 
-.. GENERATED FROM PYTHON SOURCE LINES 437-460
+.. GENERATED FROM PYTHON SOURCE LINES 439-462
 
 
 
@@ -342,7 +342,7 @@ windows for each parameter.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 461-488
+.. GENERATED FROM PYTHON SOURCE LINES 463-490
 
 Limits
 ------
@@ -375,7 +375,7 @@ A reproducible specification of this example:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 18.977 seconds)
+   **Total running time of the script:** (0 minutes 12.604 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_03-nonlinear-least-squares.py:

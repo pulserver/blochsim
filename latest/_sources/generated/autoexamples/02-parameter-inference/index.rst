@@ -2,8 +2,8 @@
 
 .. _sphx_glr_generated_autoexamples_02-parameter-inference:
 
-Applications: parameter mapping
--------------------------------
+Tours: parameter mapping
+========================
 
 Estimate tissue parameters from simulated MRI signals using dictionary
 matching, lookup-table interpolation, nonlinear least squares and PERK.

@@ -164,8 +164,8 @@ models, inspect event descriptions, and extend the EPG operator library.
 
     </div>
 
-Applications: parameter mapping
--------------------------------
+Tours: parameter mapping
+========================
 
 Estimate tissue parameters from simulated MRI signals using dictionary
 matching, lookup-table interpolation, nonlinear least squares and PERK.
@@ -257,8 +257,8 @@ Compare the accuracy and cost of these methods under specified models.
 
     </div>
 
-Applications: sequence design
------------------------------
+Tours: sequence design
+======================
 
 Design refocusing trains, relaxometry flip angles and RF waveforms using
 differentiable simulation or prescribed echo amplitudes. The examples
@@ -350,8 +350,8 @@ illustrate numerical objectives rather than scanner-validated protocols.
 
     </div>
 
-Applications: model-based reconstruction
-----------------------------------------
+Tours: model-based reconstruction
+=================================
 
 Reconstruct undersampled radial multi-echo data using linear temporal
 subspaces and nonlinear signal models. Compare with conventional gridding
@@ -409,8 +409,8 @@ and post-reconstruction parameter fitting.
 
     </div>
 
-Applications: synthetic data
-----------------------------
+Tours: synthetic data
+=====================
 
 Construct a reference MR fingerprinting image series and undersampled
 encoding, with known tissue composition and assumed relaxation parameters.
@@ -450,8 +450,8 @@ encoding, with known tissue composition and assumed relaxation parameters.
 
     </div>
 
-Applications: shipped sequences
--------------------------------
+Tours: shipped sequences
+========================
 
 Explore signal models for relaxometry, steady-state and refocused sequences,
 water-fat imaging, diffusion, perfusion and chemical exchange.
