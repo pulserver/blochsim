@@ -13,7 +13,7 @@ model capacity. The reported uncertainty is compared with a Cramér-Rao bound.
 **Learning objectives**
 
 - Train PERK on signals drawn from a prior.
-- Set the size of the regression and read its effect on the maps.
+- Compare accuracy and cost at different random-feature dimensions.
 - Compare the reported uncertainty with the Cramér-Rao bound.
 
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
@@ -169,9 +169,9 @@ fractions = np.flipud(fractions).copy()
 occupancy = fractions.sum(-1)
 mask = occupancy > 0.5
 
-# A mixed voxel takes the average of its tissues' parameters, the value a fit
-# can return: no single T1 describes a voxel that is half one tissue and half
-# another.
+# For this synthetic experiment, assign mixed voxels fraction-weighted tissue
+# parameter values and simulate each voxel as a homogeneous tissue. This does
+# not model the multi-component signal of a physical partial-volume voxel.
 share = np.maximum(occupancy, 1e-6)
 T1_true = np.where(mask, fractions @ tissue_T1 / share, 0.0).astype(np.float32)
 T2_true = np.where(mask, fractions @ tissue_T2 / share, 0.0).astype(np.float32)
@@ -340,7 +340,7 @@ def regressed(features):
 regressions = {features: regressed(features) for features in (500, 1000, 4000)}
 perk_maps, perk_training, perk_mapping, perk_model, perk_peak = regressions[FEATURES]
 
-# A compressed dictionary match over a grid fine enough not to limit it, kept as
+# Use a compressed dictionary with a fine parameter grid as
 # the reference row of the table below.
 T1_GRID = torch.logspace(np.log10(T1_RANGE[0]), np.log10(T1_RANGE[1]), 200)
 T2_GRID = torch.logspace(np.log10(T2_RANGE[0]), np.log10(T2_RANGE[1]), 100)
@@ -525,21 +525,5 @@ plt.show()
 # representation error, bias or signal amplitude mismatch, rather than only
 # inefficiency relative to the bound.
 #
-# The spread is not the noise alone. A regression trained on a prior returns
-# the prior where the data are weak, and is wrong in the same way in every
-# realization, so repeating the scan would not reveal that part.
-#
-# Specification
-# -------------
-#
-# A reproducible specification of this example:
-#
-# .. code-block:: text
-#
-#    With blochsim, map T1, T2 and M0 in BrainWeb subject 0, slice 90, from an
-#    inversion-prepared MRF train of 400 repetitions at 2% noise. Fit a PERK
-#    regression (20 000 log-uniform training draws, subspace rank 4, 500, 1000
-#    and 4000 random Fourier features) and compare it with a rank-4
-#    DictionaryMatcher on the cost table and the maps. Return the PERK
-#    uncertainty and compare it with the Cramér-Rao bound computed from the
-#    simulator Jacobian, including M0 as a nuisance parameter.
+# PERK's prediction error includes both noise and bias under its training
+# distribution. Repeated acquisitions alone do not measure estimation bias.

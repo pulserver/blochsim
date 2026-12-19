@@ -1,22 +1,21 @@
 """
-================================
-1. Simulating a shipped sequence
-================================
+==============================
+1. Evaluating a signal model
+==============================
 
-blochsim computes the signal of an MR sequence for given tissue properties,
-together with its derivatives with respect to those properties and to the
-sequence parameters. This lesson uses the fast spin echo (FSE) simulator
-shipped with blochsim: you simulate three tissues, change the refocusing
-angle, and compute the derivative of the signal with respect to T2.
+BlochSim predicts MR signals from tissue properties and acquisition
+parameters. In this lesson, we use the built-in fast spin echo (FSE) model
+to compare echo trains across tissues, vary the refocusing angle and
+calculate the signal derivative with respect to T2.
 
 **Learning objectives**
 
-- Construct a shipped simulator and evaluate it for several tissues.
-- Take the derivative of the signal with respect to a tissue property.
-- Choose how many configuration states to keep, and where the simulation runs.
+- Evaluate a signal model for several tissues.
+- Calculate signal derivatives with respect to tissue properties.
+- Select an appropriate number of EPG orders and an execution device.
 
-Next: :doc:`02-sequence-operators`, where you build a sequence from the
-operators every shipped simulator is written with.
+Next: :doc:`02-sequence-operators`, where we construct a spin echo from
+individual sequence operators.
 """
 
 # %%
@@ -44,9 +43,9 @@ TISSUES = ("white matter", "grey matter", "CSF")
 # The sequence is a CPMG echo train: a 90-degree excitation followed by 48
 # refocusing pulses, echo spacing (ESP) 5 ms, repetition time 3 s.
 #
-# Create an FSE simulator from the echo spacing and repetition time. SignalModel
-# timings are in milliseconds and flip angles in degrees. The flip-angle array
-# specifies one refocusing pulse per echo; its length sets the echo train length.
+# Initialize ``FSEModel`` with the echo spacing and repetition time. Built-in
+# signal models take times in milliseconds and flip angles in degrees.
+# Each element of the flip-angle array corresponds to one refocusing pulse.
 import torch
 
 from blochsim.models import FSEModel
@@ -58,12 +57,10 @@ flip = torch.full((48,), 180.0)
 # Tissue
 # ------
 #
-# Pass tissue parameters when calling the simulator, in this case T1 and T2
-# in milliseconds. The simulator broadcasts scalar and tensor-valued parameters
-# and can evaluate the resulting tissue batch on CPU or GPU. The three T2
-# values illustrate the progressively longer transverse relaxation of white
-# matter, grey matter and CSF. We hold T1 fixed at 1 s to isolate the effect of
-# T2, rather than model realistic T1 values for all three tissues.
+# Evaluate the model with T1 and T2 in milliseconds. Broadcasting the tissue
+# parameters produces three signals from a single call. The T2 values are
+# representative of white matter, grey matter and CSF. To isolate the effect
+# of T2, we use the same T1 (1 s) for all three tissues.
 T2 = torch.tensor([80.0, 110.0, 2000.0])
 
 signal = fse(flip=flip, T1=1000.0, T2=T2)
@@ -177,23 +174,24 @@ for states in (10, 24, 48, 64, 96, 128):
 # precision. Convergence is sequence- and tissue-dependent; the error need not
 # decrease monotonically at each intermediate cutoff.
 #
-# ``execution=`` selects the device. By default (``"auto"``) a small problem
-# runs where its tensors are, and a large one is cut into chunks of voxels
-# spread over every GPU, each sized to the card's free memory; the signal comes
-# back where the tensors are. ``"cpu"`` or a named device overrides this:
+# The ``execution`` argument controls device selection. With the default
+# (``"auto"``), small inputs are evaluated on their existing device. For large
+# inputs, automatic GPU execution can distribute voxel batches across available
+# GPUs, according to their memory capacity, and return the result to the input
+# device. Select ``"cpu"`` or a specific device to override this behavior:
 on_cpu = fse(flip=flip, T1=1000.0, T2=T2, execution="cpu")
 
 # %%
-# On a machine with a card, ``fse.to("cuda")`` moves the simulator, and tensors
-# given on the same device are simulated there, with the signal returned on it.
-# The GPU kernels are an optional install, covered in the user guide.
+# To use a particular GPU, move the model and its tensor inputs to that device
+# (for example, ``fse.to("cuda")``). See the user guide for installation of the
+# optional GPU kernels.
 
 # %%
-# The simulator caches the resolved sequence structure when the layout permits
-# it. Reuse an instance when simulating the same protocol with different
-# tissue parameters.
+# Reuse the model when evaluating different tissues with the same protocol.
+# When possible, BlochSim caches the sequence structure rather than rebuilding
+# it for each evaluation.
 #
-# :func:`blochsim.simulate` runs any simulator in one call, with or without
+# :func:`blochsim.simulate` evaluates a model in one call, optionally returning
 # its Jacobian:
 from blochsim import simulate
 
@@ -202,14 +200,10 @@ signal, dT2 = simulate(
 )
 
 # %%
-# Specification
-# -------------
+# Exercise
+# --------
 #
-# .. code-block:: text
-#
-#    With blochsim, simulate a fast spin echo of 48 echoes, 5 ms apart, TR 3 s,
-#    in white matter, grey matter and CSF (T1 1 s; T2 80, 110 and 2000 ms).
-#    Compare 180 and 60 degree refocusing trains. Return the derivative of the
-#    signal with respect to T2, checked against a finite difference, and check
-#    that the number of configuration states kept is enough for the 60 degree
-#    train.
+# Simulate a 48-echo FSE train (ESP = 5 ms, TR = 3 s) for three tissues with
+# T1 = 1 s and T2 = 80, 110 and 2000 ms. Compare 180- and 60-degree
+# refocusing. Check the T2 derivative against a finite difference and verify
+# convergence with respect to the number of EPG orders.

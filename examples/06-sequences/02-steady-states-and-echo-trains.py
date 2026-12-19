@@ -3,18 +3,15 @@
 Steady states and echo trains
 =============================
 
-You simulate the gradient-echo and spin-echo trains beyond the course's fast
-spin echo: the spoiled and balanced steady states and the trains that approach
-them, the frequency-modulated and hybrid-state variants of balanced SSFP, the
-hyperecho and the stimulated echo. Each closed form is checked against the EPG
-train it describes.
+This example compares analytical spoiled and balanced steady states with
+transient gradient-echo trains. It also examines frequency-modulated SSFP,
+hybrid-state free precession, hyperechoes and stimulated echoes.
 
 **Learning objectives**
 
 - Relate a train from equilibrium to the steady state it approaches.
-- Read the off-resonance profile of balanced SSFP, and how a frequency sweep
-  removes its bands.
-- Use a hyperecho to undo the stimulated-echo pathways of low refocusing angles.
+- Compare the bSSFP off-resonance response with the frequency-modulated signal.
+- Simulate the recovery of echo amplitude with a symmetric hyperecho train.
 - Separate the spin echo and the stimulated echo of three pulses.
 
 Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
@@ -51,7 +48,7 @@ warnings.filterwarnings("ignore")
 #    \qquad E_1 = e^{-T_R/T_1}.
 #
 # :class:`~blochsim.models.SPGRModel` is that formula.
-# :class:`~blochsim.models.SPGRTrainModel` plays the train from
+# :class:`~blochsim.models.SPGRTrainModel` simulates the train from
 # equilibrium, shot by shot, with ideal spoiling:
 import torch
 
@@ -75,7 +72,7 @@ print(f"steady state {steady.abs():.4f}, last shot {approach[-1].abs():.4f}")
 # phase a voxel accrues over one TR, which makes the signal a periodic
 # function of the off-resonance, with dark bands every :math:`1/T_R`.
 # :class:`~blochsim.models.bSSFPModel` is the Freeman-Hill closed form;
-# :class:`~blochsim.models.bSSFPTrainModel` plays the train:
+# :class:`~blochsim.models.bSSFPTrainModel` simulates the train:
 from blochsim.models import bSSFPTrainModel, bSSFPModel
 
 offsets = torch.linspace(-200.0, 200.0, 161)  # Hz
@@ -177,16 +174,3 @@ spin_echo, stimulated = StimulatedEchoModel(flip=90.0, TE=20.0, TM=100.0)(
 )
 print(f"{spin_echo.abs():.4f} {0.5 * math.exp(-20.0 / 80.0):.4f}")
 print(f"{stimulated.abs():.4f} {0.5 * math.exp(-20.0 / 80.0 - 100.0 / 1000.0):.4f}")
-
-# %%
-# Specification
-# -------------
-#
-# .. code-block:: text
-#
-#    With blochsim's shipped simulators, compare the SPGR steady state with the
-#    last shot of a SPGR train; the bSSFP off-resonance profile with the last
-#    shot of a bSSFP train; the fmSSFP sweep mean with the bSSFP bands.
-#    Show a hybrid-state train for two T2 values, a hyperecho against a plain
-#    60-degree train without relaxation, and the spin and stimulated echoes of
-#    three 90-degree pulses against their closed forms.

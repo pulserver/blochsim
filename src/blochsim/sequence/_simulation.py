@@ -643,7 +643,7 @@ def simulate_subspace(
     tissue : TissueProperties
         One atom of the dictionary per voxel.
     rank : int
-        Basis vectors kept.
+        Number of retained temporal basis vectors.
     repetitions, record, nstates, across_slice, rf_raster_time_s, device, lineshape
         As for :meth:`EpgEngine.simulate`.
 

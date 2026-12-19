@@ -56,8 +56,8 @@ class SPGRTrainModel(SignalModel):
         RF-spoiling phase increment, in degrees: excitation ``n``, from zero, has
         phase ``rf_spoiling * n * (n + 1) / 2``. Ideal spoiling when not given.
     states : int, default=None
-        Configuration states kept. When not given, one under ideal spoiling and
-        up to one per repetition, to the engine's limit, under RF spoiling.
+        Number of retained EPG orders. The default is one for ideal spoiling,
+        or up to one order per repetition within the engine limit for RF spoiling.
 
     Other Parameters
     ----------------
@@ -74,9 +74,7 @@ class SPGRTrainModel(SignalModel):
 
     Notes
     -----
-    Corresponds to the sequences BART's ``sim`` plays as ``FLASH`` and
-    ``IR-FLASH``. With instantaneous pulses and sampling at the excitation, it
-    also corresponds to BART's ``epg`` FLASH model.
+    Corresponds to BART's transient spoiled GRE and inversion-prepared spoiled GRE models (``FLASH`` and ``IR-FLASH`` options of ``sim``). With instantaneous pulses and sampling at the excitation, the model also corresponds to BART's spoiled GRE ``epg`` model.
 
     References
     ----------

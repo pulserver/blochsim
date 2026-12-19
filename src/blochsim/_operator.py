@@ -61,7 +61,7 @@ class ModelOperator(torch.nn.Module):
         subspace coefficients instead of individual contrasts.
     execution : {"auto", "cpu"}, torch.device or sequence of device, default=None
         Where the per-voxel work runs. ``"auto"`` (``None``) splits large volumes over
-        every CUDA device; the answer comes back where the maps are.
+        available CUDA devices and returns the result to the device of the maps.
 
     Raises
     ------

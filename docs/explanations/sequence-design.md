@@ -30,7 +30,7 @@ $$
 s(\alpha) = M_0\, \frac{(1 - E_1)\sin\alpha}{1 - E_1\cos\alpha}, \qquad E_1 = e^{-T_R/T_1}.
 $$
 
-Differentiating with respect to the flip angle $\alpha$ gives the maximum at $\cos\alpha=E_1$, the Ernst angle. For $T_R=T_1\ln 2$, the optimal flip angle is 60°. The following optimization starts at 10° and uses the simulator's derivatives to recover that analytical result.
+Differentiating with respect to the flip angle $\alpha$ gives the maximum at $\cos\alpha=E_1$, the Ernst angle. For $T_R=T_1\ln 2$, the optimal flip angle is 60°. The following optimization starts at 10° and uses derivatives of the signal model to recover that analytical result.
 
 ## Design in code
 

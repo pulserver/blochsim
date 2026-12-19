@@ -3,22 +3,20 @@
 2. Sequence operators
 =====================
 
-Lesson 1 used a shipped simulator. Every shipped simulator is written from
-the same small set of building blocks, the *operators* of
-:doc:`blochsim.sequence </api/sequence>`. In this lesson you build a spin echo from them,
-lay it out in time, and simulate it.
+Lesson 1 introduced a built-in signal model. Here we construct a spin echo
+using the sequence operators in :doc:`blochsim.sequence </api/sequence>`,
+then evaluate it as a signal model.
 
 **Learning objectives**
 
-- Create the RF, wait, gradient and ADC operators, in SI units.
-- Place operators in time, by duration or at an offset, and package them as one
-  operator with ``@`` and :func:`~blochsim.sequence.combine_operators`.
-- Know what each shipped readout plays, and the four presets that group them.
-- Simulate a sequence of operators through a minimal
-  :class:`~blochsim.SignalModel`.
+- Create RF pulses, delays, gradient shifts and ADC samples in SI units.
+- Schedule events using durations or explicit time offsets.
+- Combine operators with ``@`` and :func:`~blochsim.sequence.combine_operators`.
+- Select event handlers for different readout and dephasing assumptions.
+- Evaluate a sequence of operators using :class:`~blochsim.SignalModel`.
 
 Previous: :doc:`01-first-simulation`. Next: :doc:`03-custom-signal-model`,
-where the minimal simulator becomes one in the shipped form.
+where we define reusable FSE and saturation recovery models.
 """
 
 # %%
@@ -42,11 +40,11 @@ warnings.filterwarnings("ignore")
 # Operators
 # ---------
 #
-# A sequence operator (:class:`~blochsim.sequence.SequenceModule`) contains
-# events and a duration. The low-level operators use seconds and radians;
-# simulator layouts convert the public timings and angles from milliseconds
-# and degrees. RF operators describe instantaneous rotations unless supplied
-# with a sampled RF definition (lesson 5):
+# A sequence operator returns a :class:`~blochsim.sequence.SequenceModule`
+# containing events and their duration. Operators use seconds and radians;
+# built-in signal models convert their public parameters from milliseconds
+# and degrees. RF pulses are instantaneous unless a sampled RF waveform is
+# supplied (Lesson 5):
 #
 # - :func:`~blochsim.sequence.Excitation` and
 #   :func:`~blochsim.sequence.Refocusing`: a pulse of a flip angle about a
@@ -63,11 +61,12 @@ warnings.filterwarnings("ignore")
 # - :func:`~blochsim.sequence.AdcSample`: one sample of the transverse
 #   magnetization, demodulated by a phase.
 #
-# :func:`~blochsim.sequence.arrange_operators` lays operators out and returns
-# their events and the end time. A bare operator starts where the previous one
-# ended; an ``(offset_s, operator)`` pair starts at that offset. A spin echo at
-# TE = 40 ms is a 90-degree excitation at 0, a refocusing pulse at TE/2 and a
-# sample at TE:
+# :func:`~blochsim.sequence.arrange_operators` converts the operators into a
+# timed list of events and returns the total duration. An operator without an
+# explicit offset begins at the end of the preceding operator. To place an
+# operator at a prescribed time, use an ``(offset_s, operator)`` pair.
+# For a spin echo at TE = 40 ms, place the 90-degree excitation at time zero,
+# the refocusing pulse at TE/2 and the signal sample at TE:
 import math
 
 from blochsim.sequence import AdcSample, Excitation, Refocusing, arrange_operators
@@ -85,18 +84,18 @@ for event in events:
     )
 
 # %%
-# The refocusing pulse carries its crushers as an action, ``CRUSH_BEFORE |
-# CRUSH_AFTER``: gradients are not separate events but attached to the event
-# they surround.
+# The flags ``CRUSH_BEFORE | CRUSH_AFTER`` associate EPG gradient shifts
+# with the refocusing pulse. They do not represent separately timed gradient
+# waveforms.
 #
 # Composition
 # -----------
 #
-# Two operators played back to back are one operator: ``a @ b`` adds their
-# durations. :func:`~blochsim.sequence.combine_operators` packages parts with
-# offsets into one operator of a stated duration. The shipped readouts are
-# built this way; :func:`~blochsim.sequence.SPGRSample`, for example, is a
-# sample, ideal spoiling and the rest of the repetition:
+# The expression ``a @ b`` combines two consecutive operators.
+# :func:`~blochsim.sequence.combine_operators` combines several operators
+# with optional time offsets into one module. For example,
+# :func:`~blochsim.sequence.SPGRSample` combines signal sampling, ideal spoiling
+# and recovery until the end of the repetition:
 from blochsim.sequence import Delay, Spoil, SPGRSample, combine_operators
 
 
@@ -125,14 +124,14 @@ print(ours == shipped)
 # :func:`~blochsim.sequence.SPGRSample`   ideal spoiling (spoiled gradient echo)
 # :func:`~blochsim.sequence.FISPSample`   one unbalanced gradient (FID of an SSFP train)
 # :func:`~blochsim.sequence.PSIFSample`   sampled after the unbalanced gradient (echo of an SSFP train)
-# :func:`~blochsim.sequence.bSSFPSample`  nothing: the repetition is balanced
-# :func:`~blochsim.sequence.FSESample`    nothing: the refocusing pulses carry the crushers
+# :func:`~blochsim.sequence.bSSFPSample`  no net gradient shift (balanced)
+# :func:`~blochsim.sequence.FSESample`    no readout shift; crushers are associated with refocusing
 # ======================================  ======================================
 #
-# A preset assigns one operator to each kind of event: ``excitation``,
-# ``refocusing``, ``inversion``, ``saturation``, ``preparation``, ``other``, ``readout`` and ``delay``. The
-# four shipped presets differ in the readout, and the balanced one also leaves
-# refocusing pulses uncrushed:
+# An operator preset supplies handlers for excitation, refocusing, inversion,
+# saturation, preparation, other events, readout and delay. The four built-in
+# presets specify different readout and dephasing assumptions. The balanced
+# preset also disables the crushers around refocusing pulses:
 from blochsim.sequence import (
     BALANCED_OPERATORS,
     REFOCUSED_OPERATORS,
@@ -149,10 +148,9 @@ for name, preset in (
     print(f"{name:21s} readout = {preset.readout.__name__}")
 
 # %%
-# A preset specifies how the simulator handles imported RF and ADC events,
-# including dephasing that is not represented by explicit gradient moments.
-# Select the preset appropriate to the acquired sequence (lesson 6); choosing
-# different handlers generally changes the predicted signal.
+# The handlers determine how imported RF and ADC events are represented in
+# the signal model, including idealized EPG shifts. Choose the preset according
+# to the acquisition and its dephasing assumptions (Lesson 6).
 #
 # Simulation
 # ----------
@@ -191,32 +189,27 @@ plt.show()
 # sphinx_gallery_end_ignore
 
 # %%
-# Each echo is exp(-TE/T2), the spin echo's closed form. At B1 = 0.7 the
-# pulses fall short, 63 and 126 degrees, and the echo is
-# sin(63°) sin²(63°) exp(-TE/T2): the excitation leaves part of the
-# magnetization along z, and the refocusing pulse brings back only part of the
-# rest.
+# With ideal pulses, the spin-echo amplitude is exp(-TE/T2). At B1 = 0.7,
+# nominal excitation and refocusing angles of 90 and 180 degrees become
+# 63 and 126 degrees. The spin-echo amplitude is then
+# sin(63°) sin²(63°) exp(-TE/T2) for the modeled single echo.
 low_b1 = SpinEcho(TE=40.0)(T1=1000.0, T2=T2, B1=0.7).abs()
 alpha = math.radians(0.7 * 90.0)
 print(low_b1, math.sin(alpha) * math.sin(alpha) ** 2 * math.exp(-40.0 / T2))
 
 # %%
-# This class specifies the spin echo explicitly in its layout and uses the
-# default simulation settings. It evaluates a single train from equilibrium;
-# it does not define a repeated acquisition or a custom preset for interpreting
-# imported events. Lesson 3 develops a reusable simulator with explicit tissue
-# parameters, handlers and repetition time. The
+# This model describes one echo starting from equilibrium. It does not include
+# a repetition duration or define new handlers for imported events. Lesson 3
+# introduces these features. For the physical assumptions, see the
 # :doc:`signal model </explanations/signal-model>` and
-# :doc:`EPG </explanations/epg>` explanations describe the underlying physics;
-# see the :doc:`sequence API </api/sequence>` for all operators.
+# :doc:`EPG </explanations/epg>` explanations; the
+# :doc:`sequence API </api/sequence>` lists the available operators.
 #
-# Specification
-# -------------
+# Exercise
+# --------
 #
-# .. code-block:: text
-#
-#    With blochsim operators, build a spin echo: a 90-degree excitation at 0,
-#    a crushed 180-degree refocusing pulse at TE/2 and a sample at TE. Print
-#    its events, check that a hand-built spoiled readout equals SPGRSample,
-#    list the readout of each preset, and simulate the spin echo at five echo
-#    times against exp(-TE/T2).
+# Construct a spin echo with a 90-degree excitation, a crushed 180-degree
+# refocusing pulse at TE/2 and a sample at TE. Inspect the event times and
+# compare the signal at five echo times with exp(-TE/T2). Compose a spoiled
+# readout and compare it with SPGRSample. Inspect the handlers used by each
+# preset.

@@ -136,7 +136,7 @@ class MultiGradientEchoModel(SignalModel):
     TE : float or array-like
         Echo times, in ms.
     TI : float or array-like, default=None
-        Inversion times, in ms; ``None`` plays no inversion, unlike ``0``.
+        Inversion times, in ms. ``None`` disables inversion preparation; ``0`` samples immediately after inversion.
     field_strength : float or array-like, default=3.0
         Main field, in T; sets the fat peak frequencies.
     fat_spectrum : str, default="hamilton2011"

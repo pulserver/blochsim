@@ -26,13 +26,12 @@ class Subspace:
         Orthonormal basis of shape ``(contrasts, rank)``; complex when the
         signals are.
     singular_values : torch.Tensor
-        All singular values of the fitted signals, including those not kept.
+        All singular values of the fitted signals, including those excluded from the basis.
     dictionary : torch.Tensor, default=None
         Signals the basis was fitted to, of shape ``(atoms, contrasts)``. Set
         by ``blochsim.sequence.simulate_subspace``, not by :meth:`fit`.
     simulation : SimulationResult, default=None
-        The recorded simulation the dictionary came from, with its sample
-        labels. Set by ``blochsim.sequence.simulate_subspace``.
+        Simulation result used to construct the dictionary, including sample labels. Set by ``blochsim.sequence.simulate_subspace``.
 
     Examples
     --------

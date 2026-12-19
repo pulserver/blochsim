@@ -113,8 +113,8 @@ class MP2RAGEModel(SignalModel):
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the two sampled shots of the steady state, in closed form.
 
-        Recording ``"all"``, or a fixed number of repetitions, plays
-        :meth:`layout` instead.
+        Recording ``"all"`` or specifying a fixed number of repetitions uses the
+        event-based model defined by :meth:`layout` instead.
         """
         steady = sequence.get("repetitions", self.repetitions) == "auto"
         if sequence.get("record", self.record) == "all" or not steady:

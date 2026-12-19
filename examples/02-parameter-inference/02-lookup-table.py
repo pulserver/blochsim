@@ -11,9 +11,9 @@ discrete grid. The comparison varies the number of grid points.
 
 **Learning objectives**
 
-- Map one unknown with `LookupTable` along its signal curve.
+- Estimate T1 by interpolating the MP2RAGE signal curve with `LookupTable`.
 - Map the same unknown by dictionary matching.
-- Tell which method depends on the number of grid points.
+- Assess the effect of grid resolution on accuracy and mapping time.
 
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 """
@@ -160,9 +160,9 @@ fractions = np.flipud(fractions).copy()
 occupancy = fractions.sum(-1)
 mask = occupancy > 0.5
 
-# A mixed voxel takes the average of its tissues' parameters, the value a fit
-# can return: no single T1 describes a voxel that is half one tissue and half
-# another.
+# For this synthetic experiment, assign mixed voxels fraction-weighted tissue
+# parameter values and simulate each voxel as a homogeneous tissue. This does
+# not model the multi-component signal of a physical partial-volume voxel.
 share = np.maximum(occupancy, 1e-6)
 T1_true = np.where(mask, fractions @ tissue_T1 / share, 0.0).astype(np.float32)
 T2_true = np.where(mask, fractions @ tissue_T2 / share, 0.0).astype(np.float32)
@@ -477,19 +477,3 @@ for row, (name, reference, found) in enumerate(panels):
     scalebar(handle, axes[row], f"|error|, {label}")
 plt.show()
 # sphinx_gallery_end_ignore
-
-# %%
-# Specification
-# -------------
-#
-# A reproducible specification of this example:
-#
-# .. code-block:: text
-#
-#    With blochsim, map T1 and M0 in BrainWeb subject 0, slice 90, from a
-#    two-block MP2RAGE (TI 800 and 2700 ms, flip angles 4 and 5 deg, TR 6.7 ms,
-#    128 shots, TR_MP2RAGE 6 s, inversion efficiency 0.96) at 0.5% noise.
-#    Fit a LookupTable on the unified image and a DictionaryMatcher over the
-#    same T1 grid. Sweep the grid from 30 to 2000 points and report the median
-#    relative T1 error and the mapping time of both; derive M0 from the
-#    predicted blocks.

@@ -5,14 +5,13 @@ Dictionary matching
 
 This example estimates T1, T2 and proton density from synthetic magnetic
 resonance fingerprinting (MRF) signals using dictionary matching. It compares
-a full dictionary with temporal compression and dictionary clustering, which
-reduce the number and length of inner products respectively.
+a full dictionary with temporal compression and dictionary clustering. Compression reduces the length of the inner products; clustering reduces the number of atoms compared.
 
 **Learning objectives**
 
 - Build and match an MRF dictionary with `DictionaryMatcher`.
 - Match in a low-rank temporal subspace.
-- Score only part of the dictionary by clustering it into groups.
+- Reduce the search using dictionary clustering.
 
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 """
@@ -166,9 +165,9 @@ fractions = np.flipud(fractions).copy()
 occupancy = fractions.sum(-1)
 mask = occupancy > 0.5
 
-# A mixed voxel takes the average of its tissues' parameters, the value a fit
-# can return: no single T1 describes a voxel that is half one tissue and half
-# another.
+# For this synthetic experiment, assign mixed voxels fraction-weighted tissue
+# parameter values and simulate each voxel as a homogeneous tissue. This does
+# not model the multi-component signal of a physical partial-volume voxel.
 share = np.maximum(occupancy, 1e-6)
 T1_true = np.where(mask, fractions @ tissue_T1 / share, 0.0).astype(np.float32)
 T2_true = np.where(mask, fractions @ tissue_T2 / share, 0.0).astype(np.float32)
@@ -491,19 +490,3 @@ for row, (name, reference, found) in enumerate(panels):
     scalebar(handle, axes[row], f"|error|{unit}")
 plt.show()
 # sphinx_gallery_end_ignore
-
-# %%
-# Specification
-# -------------
-#
-# A reproducible specification of this example:
-#
-# .. code-block:: text
-#
-#    With blochsim, map T1, T2 and M0 in BrainWeb subject 0, slice 90, from an
-#    inversion-prepared MRF train of 400 repetitions (TR 10 ms, TI 20 ms,
-#    flip angle 10 + 50 sin^2(pi n / 400) deg) at 2% noise. Use a
-#    DictionaryMatcher over 200 log-spaced T1 by 100 log-spaced T2 values.
-#    Compare the full match, the match at subspace rank 4 and the match at
-#    rank 4 with 32 groups, reporting training time, mapping time, estimator
-#    memory and the median relative error of each map.

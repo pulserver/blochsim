@@ -50,7 +50,7 @@ class PERK(Estimator):
         Simulate the training set in chunks without holding it; not with a
         ``rank`` passed to :meth:`fit`.
     uncertainty : bool, default=True
-        Learn the error model that ``map(uncertainty=True)`` reads, at the cost of a
+        Fit the prediction-error model used by ``map(uncertainty=True)``, at the cost of a
         second training pass.
 
     Notes

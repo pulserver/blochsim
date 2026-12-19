@@ -6,7 +6,7 @@
 
 {class}`SignalModel` is the signal-model interface shared by the estimators, reconstruction adapters and sequence optimizer.
 
-To implement an event-based model, declare `properties` (the tissue-property mapping), optionally `tissue_defaults` and an `operators` preset, and implement {meth}`~SignalModel.layout` to return the timed operators of one repetition. Use {meth}`~SignalModel.evaluate` instead for an analytical model. Imported sequence descriptions use the class's handlers without calling its layout. Construct or {meth}`~SignalModel.bind` a simulator with default parameters; individual calls to {meth}`~SignalModel.__call__` can override them.
+To implement an event-based model, declare `properties` (the tissue-property mapping), optionally `tissue_defaults` and an `operators` preset, and implement {meth}`~SignalModel.layout` to return the timed operators of one repetition. Use {meth}`~SignalModel.evaluate` instead for an analytical model. Imported sequence descriptions use the class's handlers without calling its layout. Construct the model with default acquisition parameters or change them with {meth}`~SignalModel.bind`. Calls to {meth}`~SignalModel.__call__` can override these defaults.
 
 This unbalanced inversion-prepared train illustrates the layout:
 
@@ -36,7 +36,7 @@ signal = mrf(T1=1000., T2=80.)
 
 This simplified example samples immediately after each excitation; the built-in MRF model additionally specifies the echo timing. An analytical model can instead compute the signal directly from the tissue properties (see the {doc}`../examples/course` for implementations).
 
-The custom model is usable by the same consumers as a built-in model. A simulator adds the forward-simulation interface; the other consumers receive the model itself or its signals and derivatives:
+The custom model is usable by the same consumers as a built-in model. `Simulator` wraps the model for forward simulation with optional tissue derivatives. Estimators and reconstruction operators take the same model, while sequence optimization uses a differentiable objective defined from the model:
 
 ```python
 from blochsim import ModelOperator, Simulator, Subspace
@@ -91,12 +91,11 @@ Use `dataclasses.replace(preset, readout=my_handler)` to override a handler slot
 
 | Object | Description |
 | --- | --- |
-| {obj}`~blochsim.ModelOperator` | A signal model over parameter maps, with its derivatives. |
+| {obj}`~blochsim.ModelOperator` | Evaluate a signal model over parameter maps and provide Jacobian products. |
 
 ## Temporal basis
 
-{attr}`Subspace.basis_transposed` gives the basis in the layout a subspace operator reads.
-The same basis serves the estimators on {doc}`estimators`.
+{attr}`Subspace.basis_transposed` provides the basis in `(rank, contrasts)` order for compatible subspace encoding operators. The {doc}`estimators` can use the same temporal basis.
 
 | Object | Description |
 | --- | --- |

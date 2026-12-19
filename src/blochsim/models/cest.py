@@ -137,8 +137,8 @@ class CESTModel(SignalModel):
     dwell : float, default=0.01
         Hold time of each pulse sample, in ms.
     states : int, default=1
-        Configuration states kept; the rotating-frame pulses and spoiled delay
-        leave nothing above order zero.
+        Number of retained EPG orders. Only order zero is required for the
+        rotating-frame pulses and ideally spoiled recovery delay.
 
     Other Parameters
     ----------------
@@ -156,7 +156,7 @@ class CESTModel(SignalModel):
 
     Notes
     -----
-    Corresponds to the sequence BART's ``sim`` plays as ``CEST``.
+    Corresponds to the CEST model in BART's ``sim`` command.
 
     References
     ----------

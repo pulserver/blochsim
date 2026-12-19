@@ -3,22 +3,21 @@
 4. Closed-form signal model
 ============================
 
-Many sequences have a signal equation: a spoiled gradient echo in steady
-state, a spin echo with partial recovery, an inversion recovery. For those a
-simulator returns the formula instead of playing events, and keeps everything
-else a simulator offers: batched tissue inputs, derivatives, estimators and
-model-based reconstruction. In this lesson you write the spin echo of
-:class:`~blochsim.models.SpinEchoModel` this way.
+Some MR signals can be calculated directly from an analytical expression,
+rather than by simulating individual sequence events. Such a signal model
+can still be evaluated, differentiated and used for parameter estimation
+or model-based reconstruction through the same interface. Here we implement
+the spin-echo equation used by :class:`~blochsim.models.SpinEchoModel`.
 
 **Learning objectives**
 
-- Write ``evaluate`` for a closed-form signal.
-- Read the protocol with ``played`` and ``tensors``.
-- Lay tissue and contrasts on separate axes with ``with_contrast_axis``.
-- Check the class against the shipped simulator and differentiate it.
+- Implement an analytical signal equation in ``evaluate``.
+- Use ``with_contrast_axis`` to broadcast tissue and acquisition parameters.
+- Compare the custom model with the built-in model.
+- Calculate derivatives for parameter estimation.
 
 Previous: :doc:`03-custom-signal-model`. Next: :doc:`05-advanced-physics`,
-where the tissue gains more properties than T1 and T2.
+where we examine additional tissue properties and physical effects.
 """
 
 # %%
@@ -42,8 +41,9 @@ warnings.filterwarnings("ignore")
 # Signal equation
 # ---------------
 #
-# A 90-180 spin echo repeated every TR refocuses at TE/2 the magnetization
-# recovered since the excitation, so the next excitation finds
+# For an ideal 90–180-degree spin echo repeated every TR, the refocusing
+# pulse also inverts longitudinal magnetization recovered during TE/2.
+# The resulting steady-state signal is
 #
 # .. math::
 #
@@ -61,18 +61,16 @@ warnings.filterwarnings("ignore")
 # ``evaluate``
 # ------------
 #
-# A closed-form simulator has no layout. It overrides ``evaluate``, which
-# receives the tissue properties as a mapping, keyed by the names declared in
-# ``properties`` (a closed form maps each name to ``None``: no kernel field
-# reads it), and the sequence parameters of the call as keywords. Three
-# helpers prepare them:
+# A closed-form signal model implements ``evaluate`` instead of
+# ``layout``. The method receives a mapping of tissue properties and the
+# sequence parameters as keyword arguments. In ``properties``, map each
+# public name to ``None``: analytical models do not require fields from
+# the event-based simulation kernels.
 #
-# - ``played`` merges the constructor's protocol with the call's.
-# - ``tensors`` turns every number into a torch tensor, so the arithmetic is
-#   torch's and differentiable.
-# - ``with_contrast_axis`` gives the tissue a trailing axis when a sequence
-#   parameter has several values, so voxels and echo times broadcast against
-#   each other.
+# The framework supplies the parameters as tensors.
+# ``with_contrast_axis`` appends an axis to the tissue tensors when the
+# protocol contains vector-valued parameters, allowing tissue and echo-time
+# dimensions to broadcast independently.
 import torch
 
 from blochsim import SignalModel
@@ -101,10 +99,9 @@ class SpinEcho(SignalModel):
 
 
 # %%
-# Use defaults for properties that the caller omits. Compare our
-# implementation with the shipped simulator over two tissues and four echo
-# times, with and without inversion. These checks test agreement with the
-# same assumed signal equation.
+# Compare the custom implementation with the built-in model for two tissues
+# and four echo times, with and without inversion preparation. Both use the
+# same signal equation.
 from blochsim.models import SpinEchoModel
 
 TE = torch.tensor([10.0, 30.0, 60.0, 100.0])
@@ -121,8 +118,8 @@ for extra in ({}, {"TI": 400.0}):
 # Derivatives
 # -----------
 #
-# The formula is written in torch, so ``jacobian`` differentiates it with no
-# further code, here with respect to T1 and T2 at TR = 2 s:
+# Since the expression uses differentiable PyTorch operations, use
+# ``jacobian`` to obtain the T1 and T2 derivatives at TR = 2 s:
 TE_dense = torch.linspace(5.0, 200.0, 80)
 model = SpinEcho(TE=TE_dense, TR=2000.0)
 signal, (dT1, dT2) = model.jacobian(("T1", "T2"), T1=1000.0, T2=80.0)
@@ -146,18 +143,14 @@ plt.show()
 # repetition history. Nonideal refocusing, as at B1 = 0.7 in lesson 3, can
 # produce additional pathways that require an event-based model. The
 # :doc:`derivatives explanation </explanations/derivatives>` covers how the
-# Jacobian is used; the :doc:`simulators API </api/simulators>` lists the
-# shipped closed forms.
+# Jacobian is used; the :doc:`signal models API </api/simulators>` lists
+# the built-in analytical models.
 #
-# Specification
-# -------------
+# Exercise
+# --------
 #
-# .. code-block:: text
-#
-#    Write a closed-form blochsim SignalModel for a spin echo with partial
-#    longitudinal recovery and an optional inversion: properties T1, T2, M0
-#    and inv_efficiency mapped to None; evaluate() reads the protocol with
-#    played() and tensors(), puts the echo times on a contrast axis with
-#    with_contrast_axis(), and returns the signal equation. Check it against
-#    SpinEchoModel with and without TI, then plot its T1 and T2
-#    derivatives against TE.
+# Implement a closed-form spin-echo signal model with partial longitudinal
+# recovery and optional inversion preparation. Declare T1, T2, M0 and
+# inv_efficiency as properties. Use ``with_contrast_axis`` to evaluate
+# multiple echo times and tissues independently. Compare with SpinEchoModel
+# with and without TI, then plot the T1 and T2 derivatives versus TE.

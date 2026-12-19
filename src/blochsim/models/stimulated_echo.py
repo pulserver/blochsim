@@ -54,7 +54,7 @@ class StimulatedEchoModel(SignalModel):
     ``i M0 sin(a1) sin^2(a2 / 2) exp(-TE / T2)`` and
     ``i M0 sin(a1) sin(a2) sin(a3) exp(-TE / T2) exp(-TM / T1) / 2``, independent
     of off-resonance. With one flip angle, ``TE`` twice and ``TM`` three times
-    BART's echo time, this is the sequence BART's ``epg`` plays as Spinecho.
+    BART's echo time, this corresponds to the Spinecho model in BART's ``epg`` command.
 
     References
     ----------

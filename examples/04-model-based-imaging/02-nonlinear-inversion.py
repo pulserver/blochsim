@@ -22,7 +22,7 @@ accuracy.
 
 **Learning objectives**
 
-- Wrap a simulator as a signal model with `ModelOperator`.
+- Use `ModelOperator` to evaluate a signal model over tissue maps.
 - Reconstruct T2 maps from k-space with bartorch's Gauss-Newton solver.
 - Compare the result with gridding followed by a fit.
 
@@ -42,7 +42,7 @@ Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
 # -----
 #
 # blochsim simulates the signal. bartorch provides the non-uniform Fourier
-# transform, the nonlinear operator that carries the signal model into BART, and
+# transform, the nonlinear BART adapter for the signal model, and
 # the iteratively regularized Gauss-Newton solver.
 import time
 
@@ -417,11 +417,11 @@ plt.show()
 # Alternative signal model
 # ------------------------
 #
-# The model is the only part that names a relaxation time, and it is an ordinary
-# :class:`~blochsim.SignalModel`, the object used in the fitting and design
-# Applications. Water-fat separation, T2* with a field map or a Look-Locker
-# inversion recovery each require a different simulator. The operator, the loop
-# and the encoding are unchanged.
+# Replace the :class:`~blochsim.SignalModel` to reconstruct other tissue
+# properties, for example water and fat fractions, T2* and B0, or T1 from
+# a Look-Locker acquisition. The ModelOperator interface and reconstruction
+# method are reusable, provided the encoding and parameterization are
+# adapted to the new acquisition.
 #
 # References
 # ----------
@@ -431,20 +431,3 @@ plt.show()
 #        A 379:20200196 (2021).
 # .. [2] Fuderer M, et al. Recommended colour maps for relaxation parameter
 #        maps. Magn Reson Med (2025).
-#
-# Specification
-# -------------
-#
-# What this Application did, stated the way you would ask an agent for it:
-#
-# .. code-block:: text
-#
-#    With blochsim and bartorch, simulate an 8-echo multi-echo spin echo (TE 10
-#    to 150 ms) on a BrainWeb T2 phantom of 96 x 96 voxels, sampled by 16
-#    golden-angle radial spokes per echo. Reconstruct T2 two ways: gridding
-#    followed by a dictionary match, and a blochsim ModelOperator over the
-#    simulator with T2 bounded to 20-400 ms, wrapped as bartorch's
-#    nlop.SignalModel under linop.NUFFT and solved by nlop.irgnm from a T2 of
-#    100 ms.
-#    Report time and mean T2 error over the brain, the time of each Jacobian
-#    product, and the size of the Jacobian that the operator avoids storing.

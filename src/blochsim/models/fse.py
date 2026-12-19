@@ -183,7 +183,7 @@ class HyperechoModel(FSEModel):
     phases : float or array-like, default=0.0
         Phases of the refocusing pulses before the central one, in degrees.
     refocusing : float, default=180.0
-        Flip angle of the central pulse, in degrees, played at zero phase.
+        Flip angle of the central pulse, in degrees, with zero RF phase.
     exc_flip : float, default=90.0
         Excitation flip angle, in degrees.
     exc_phase : float, default=90.0
@@ -191,9 +191,9 @@ class HyperechoModel(FSEModel):
     TR : float or array-like, default=1e6
         Repetition time, in ms.
     states : int, default=None
-        Configuration states kept; sized from the whole winding when not given.
+        Number of retained EPG orders. By default, determined from the gradient shifts over the complete train.
     repetitions : int or "auto", default=2
-        Playings of the train; the last is the signal.
+        Number of train repetitions. The signal is recorded during the final repetition.
 
     Other Parameters
     ----------------
@@ -206,8 +206,8 @@ class HyperechoModel(FSEModel):
 
     Notes
     -----
-    With one flip angle at zero phase throughout, this is the sequence BART's
-    ``epg`` plays as Hyperecho.
+    With a constant flip angle and zero phase in the first half of the train,
+    this corresponds to the Hyperecho model in BART's ``epg`` command.
 
     References
     ----------

@@ -40,7 +40,7 @@ torch.Size([100000, 8])
   stays last.
 - `execution="cpu"` selects host computation. The default `"auto"` offloads sufficiently large workloads when compatible GPU kernels are available (see {func}`~blochsim.cuda_available`).
 - The call is the same for one voxel and for a volume.
-- A closed-form simulator evaluates its analytical expression on the input tensor
+- A closed-form signal model evaluates its analytical expression on the input tensor
   device using PyTorch; the EPG execution policy does not move this calculation.
   Place the tensors on the desired device for the analytical calculation.
 
@@ -50,13 +50,12 @@ torch.Size([100000, 8])
 :width: 100%
 :alt: A decision fan from the problem to running in place or chunks over every card.
 
-Automatic execution policy. The estimated workload and reported free GPU
-memory determine whether and how the simulation is distributed.
+Automatic execution policy: the estimated workload determines device selection, and available GPU memory determines chunk size.
 ```
 
-### Route selection
+### Device selection
 
-The default policy, `"auto"`, is available through the simulator, estimator or {class}`~blochsim.ModelOperator`. BlochSim estimates the work from the number of voxels, trains and events. Below the crossover, or if compatible GPU kernels are unavailable, it evaluates on the device of the input tensors. Above the estimated crossover, the policy can distribute chunks across compatible CUDA devices. The default memory reserve is 512 MiB per device.
+The default policy, `"auto"`, is available through the signal model, estimator or {class}`~blochsim.ModelOperator`. BlochSim estimates the work from the number of voxels, trains and events. Below the crossover, or if compatible GPU kernels are unavailable, it evaluates on the device of the input tensors. Above the estimated crossover, the policy can distribute chunks across compatible CUDA devices. The default memory reserve is 512 MiB per device.
 
 ### Chunks
 
@@ -64,7 +63,7 @@ Each GPU processes chunks on its CUDA stream. Transfers from the CPU use pinned 
 
 ### Structure and values
 
-The first call evaluates the layout and packs the sequence structure. When the protocol-to-event mapping is affine and the structure is reusable, subsequent calls bind new flip angles, phases and durations without rebuilding the entire layout. A simulator with an unsupported mapping repacks the sequence on each call.
+The first call evaluates the layout and packs the sequence structure. When the protocol-to-event mapping is affine and the structure is reusable, subsequent calls bind new flip angles, phases and durations without rebuilding the entire layout. A model whose layout does not support rebinding is repacked on each call.
 
 
 
@@ -75,7 +74,7 @@ API: {func}`~blochsim.cuda_available`, the `execution=` argument of {meth}`~bloc
 ```{tip}
 Gallery:
 
-- {doc}`../generated/autoexamples/01-framework/01-first-simulation`: a simulation forced onto the host.
+- {doc}`../generated/autoexamples/01-framework/01-first-simulation`: selection of CPU execution.
 - {doc}`../generated/autoexamples/02-parameter-inference/01-dictionary-matching`: a dictionary match under `execution="auto"`.
-- {doc}`../generated/autoexamples/03-sequence-optimization/01-echo-train-design`: a design loop over a resolved structure.
+- {doc}`../generated/autoexamples/03-sequence-optimization/01-echo-train-design`: sequence optimization with repeated model evaluations.
 ```

@@ -69,12 +69,12 @@ class TransitionTable:
 
     @property
     def points(self) -> int:
-        """How many slice positions the table carries."""
+        """Number of sampled slice positions."""
         return int(self.a.shape[0])
 
     @property
     def bins(self) -> int:
-        """How many flip-angle knots each position carries."""
+        """Number of flip-angle interpolation knots per slice position."""
         return int(self.a.shape[1])
 
     @property
@@ -583,7 +583,7 @@ def dynamic_pair(
     Parameters
     ----------
     definition : RfDefinition
-        The pulse. Its complex envelope is played sample by sample at
+        RF pulse definition. Its complex envelope is sampled at
         ``rf_raster_time_s`` and normalized by its own integral, so a voxel the
         array puts unit field on turns through exactly ``flip``. A per-channel
         envelope is the drive itself; a single one is the waveform every
@@ -728,7 +728,7 @@ def transition_table(
     Parameters
     ----------
     definition : RfDefinition
-        The pulse. Its complex envelope is played sample by sample at
+        RF pulse definition. Its complex envelope is sampled at
         ``rf_raster_time_s``, and its ``bandwidth_hz`` sets how fast
         off-resonance grows away from the slice centre.
     positions : torch.Tensor
@@ -744,7 +744,7 @@ def transition_table(
     device : torch.device or str, default=None
         Device the table is built on. ``None`` is the CPU.
     carrier_hz : float, default=0.0
-        How far the pulse is played off the spins at the slice centre, in Hz.
+        RF frequency offset relative to the spins at the slice centre, in Hz.
         A slice-selective pulse played this far off selects a slice
         ``carrier_hz / bandwidth_hz`` thicknesses away; one that selects
         nothing turns the spins about a field tilted out of the transverse
@@ -904,7 +904,7 @@ def integrate_slice_profile(
     The magnetization response to a shaped RF pulse generally depends
     nonlinearly on the RF amplitude and local off-resonance. Instead of scaling
     a precomputed profile in flip angle, specify positions across the slice at
-    which the simulator computes the spin rotation over a range of effective
+    which the signal model computes the spin rotation over a range of effective
     flip angles. RF definitions requiring explicit integration are processed
     even when this option is not set; the integration settings control the
     sample positions and tabulation.
@@ -1033,7 +1033,7 @@ class SliceTables:
 
     @property
     def bins(self) -> int:
-        """How many flip-angle knots each position carries."""
+        """Number of flip-angle interpolation knots per slice position."""
         return self.tables[0].bins
 
     @property

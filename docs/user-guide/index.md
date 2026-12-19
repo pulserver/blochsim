@@ -38,7 +38,7 @@ Python 3.10 or later.
 | `cu11` | `pip install "blochsim[cu11]"` | GPU kernels for PyTorch built for CUDA 11.8 |
 | `cu12` | `pip install "blochsim[cu12]"` | GPU kernels for PyTorch built for CUDA 12 |
 | `cu13` | `pip install "blochsim[cu13]"` | GPU kernels for PyTorch built for CUDA 13 |
-| `examples` | `pip install "blochsim[examples]"` | Packages the gallery imports |
+| `examples` | `pip install "blochsim[examples]"` | Dependencies used by the examples |
 
 The prebuilt GPU kernels require an NVIDIA driver but not the CUDA toolkit. Install the extra matching the CUDA major version of PyTorch. `blochsim.cuda_available()` reports whether a CUDA device and compatible GPU kernels are available. With CPU-resident inputs, automatic execution uses the host kernels if the optional GPU kernels are missing; it warns when a workload would otherwise be offloaded.
 
@@ -63,9 +63,8 @@ The wheels use the CPython stable ABI and support Python 3.10 and later. Buildin
 ## Limits
 
 - GPU kernels exist for Linux x86-64 only; there is no Metal path.
-- A GPU launch holds at most 1024 state orders per block. A simulation with
-  more, or a pooled one whose orders times pools exceed 1024, is refused.
-- Several GPUs in one process are used; several processes or machines are not.
+- The GPU implementation supports up to 1024 configuration orders per block. For multipool simulations, the product of the number of orders and pools must not exceed 1024.
+- Automatic GPU execution can use multiple GPUs within one process. Distributed multi-process or multi-node simulation is not supported.
 
 ## Getting help
 
