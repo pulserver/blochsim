@@ -3,7 +3,7 @@
 Synthetic fingerprint
 =====================
 
-In this Application you build a training pair for MR fingerprinting: the
+This example generates synthetic training data for MR fingerprinting:
 undersampled image series from an idealized encoding model, a reference image
 series, and tissue fraction and parameter maps.
 
@@ -12,9 +12,7 @@ CSF, assigns each class an M0, T1 and T2, simulates one fingerprint per class
 with extended phase graphs, and mixes the fingerprints voxelwise by tissue
 fraction. The volume is then weighted by birdcage coil sensitivities and
 encoded with a frame-wise spiral NUFFT. The adjoint and a coil combination
-return the image series. Only the simulation is blochsim's. torchio,
-deepmriprep, SigPy and mri-nufft provide the subject, the segmentation, the
-coils and the encoding.
+return the image series. BlochSim simulates the tissue fingerprints. TorchIO supplies the subject data, deepmriprep performs segmentation, SigPy generates coil sensitivities and MRI-NUFFT provides spatial encoding.
 
 **Learning objectives**
 
@@ -143,7 +141,7 @@ backend = "cufinufft" if on_gpu else "finufft"
 # -------
 #
 # The only measurement the pipeline starts from is one IXI subject loaded by
-# torchio: a T1-weighted volume at 1.5 T. The segmentation reads it, and a table
+# torchio: a T1-weighted volume at 1.5 T. The segmentation uses the T1-weighted image, and a table
 # supplies the tissue properties that a single contrast cannot give.
 # ``download=True`` fetches the archive once, a few hundred MB, into a cache under
 # the home directory.
@@ -222,7 +220,7 @@ plt.show()
 # %%
 # The figure shows the T1-weighted contrast and the three probabilities.
 #
-# Each class takes an M0, a T1 and a T2 from a table, here values at 1.5 T. A
+# Assign each tissue class M0, T1 and T2 from a table, here values at 1.5 T. A
 # T1-weighted volume is a contrast and not a map, so the table cannot be read
 # from this subject: the segmentation provides estimates of tissue occupancy; the table supplies
 # assumed relaxation and magnetization values, not measurements from this subject.
@@ -331,7 +329,6 @@ kspace = torch.stack(
 # sphinx_gallery_start_ignore
 print(f"forward NUFFT {time.perf_counter() - started:.1f}s -> {tuple(kspace.shape)}")
 
-# The trajectory is a plot, not a map, so it takes a panel and a half.
 figure = plt.figure(figsize=(5.5 * PANEL + BAR_WIDTH, PANEL + 1.05))
 grid = figure.add_gridspec(1, 6, width_ratios=(1, 1, 1, 1, BAR_WIDTH / PANEL, 1.5))
 for index in range(4):
@@ -505,24 +502,10 @@ with tempfile.TemporaryDirectory() as folder:
 #   schedule read from a matfile;
 # - the temporary directory by an output path.
 #
-# The tissue table is the one input that is chosen and not read.
+# Select the tissue-parameter table for the relevant field strength.
 #
 # References
 # ----------
 #
 # .. [1] Fuderer M, et al. Color-map recommendation for MR relaxometry maps.
 #        Magn Reson Med 93(2):490-506 (2025).
-#
-# Specification
-# -------------
-#
-# .. code-block:: text
-#
-#    Build a synthetic MR fingerprinting training pair. Load an IXI subject with
-#    torchio and segment it into grey matter, white matter and CSF with
-#    deepmriprep. Give each class M0, T1 and T2 from a table at 1.5 T and
-#    simulate one inversion-prepared MRFModel train of 400 frames per class.
-#    Mix the fingerprints by tissue fraction, weight by 8 birdcage coils, encode
-#    with one golden-angle spiral arm per frame (mri-nufft), then reconstruct
-#    each frame by the adjoint and a coil combination. Report the per-frame error
-#    and the time-course agreement, and save the pair with the maps and schedule.

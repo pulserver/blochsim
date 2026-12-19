@@ -42,7 +42,7 @@ warnings.filterwarnings("ignore")
 # Design problem
 # --------------
 #
-# Fix the tissue properties in the simulator, define a differentiable cost from
+# Fix the tissue properties in the signal model and define a differentiable cost from
 # its signals and use :class:`~blochsim.optim.SequenceDesign` to adjust bounded
 # sequence parameters. Here we consider three representative knee tissues,
 # with relaxation times in milliseconds, to balance fluid-to-cartilage contrast
@@ -239,7 +239,7 @@ axes[0].plot(
 axes[0].set(xlabel="echo", ylabel="refocusing angle (deg)", title="train")
 
 # Dashed is prescribed and solid is designed, as in the panel beside it, so
-# the colour carries the tissue.
+# colour identifies the tissue.
 for tissue, name, colour in (
     (CARTILAGE, "cartilage", SERIES[1]),
     (FLUID, "synovial fluid", SERIES[2]),
@@ -313,7 +313,7 @@ for top, thickness in ((70, 5), (81, 3), (90, 2), (97, 1)):
 cartilage_map = band(26, 54) & ~fluid_map
 muscle_map = inside & ~cartilage_map & ~fluid_map
 
-# One mask per tissue, in the order the simulator returns them.
+# One mask per tissue, in the order used for the signal model's tissue inputs.
 PHANTOM = torch.stack([cartilage_map, muscle_map, fluid_map]).to(torch.complex64)
 
 
@@ -635,22 +635,6 @@ legend_outside(fig)
 plt.show()
 # sphinx_gallery_end_ignore
 
-# %%
-# Specification
-# -------------
-#
-# A reproducible specification of this example:
-#
-# .. code-block:: text
-#
-#    With blochsim, design the refocusing angles of a 120-echo fast spin echo
-#    for a knee (cartilage, muscle, synovial fluid; ESP 5 ms, TR 1800 ms).
-#    Parameterize the train by its early, central and endpoint angles, with
-#    illustrative bounds. Minimize a blur proxy minus the fluid-to-cartilage
-#    contrast, with a penalty on the RF-energy proxy. Show the point spread and a phantom image before and after.
-#    Then design a segmented 3D protocol whose repetition time, train length
-#    and angles transition cubically from the centre to the periphery of
-#    k-space, with a soft penalty above a scan-time budget of 300 s.
 #
 # References
 # ----------

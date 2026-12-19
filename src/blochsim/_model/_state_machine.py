@@ -234,7 +234,7 @@ def _carries_a_gradient(*values: Mapping[str, Any]) -> bool:
 
 
 def replace_pulse(simulator: SignalModel, pulse: RfDefinition) -> SignalModel:
-    """Return a simulator copy with the supplied RF waveform definition.
+    """Return a copy of the signal model with the supplied RF waveform definition.
 
     Built-in operators reference RF definition 0; replacing it changes the
     waveform used by those operators.
@@ -285,8 +285,8 @@ class SignalModel(_SignalModel):
     call take precedence. Subclasses document their protocol parameters and
     can override the common simulation defaults below. The tissue properties and
     run settings listed here mainly describe the EPG engine. For an analytic
-    model, consult the specific subclass: closed-form-only simulators reject
-    undeclared tissue properties. Hybrid models that can play an event layout
+    model, consult the specific subclass: closed-form-only models reject
+    undeclared tissue properties. Hybrid models that support evaluation from an event layout
     recognize EPG properties, but their analytical path may use only the
     properties listed by the subclass.
 
@@ -294,7 +294,7 @@ class SignalModel(_SignalModel):
     ----------
     **protocol : float or array-like
         Protocol parameters and tissue properties to fix. NumPy, CuPy or torch;
-        the signal comes back in the same library.
+        the returned signal uses the same array library.
     properties : sequence or mapping, default=None
         Override the class's property declaration.
     operators : EventOperators, default=None
@@ -310,14 +310,13 @@ class SignalModel(_SignalModel):
         Number of repetitions to simulate, recording the final one; ``None`` uses
         the subclass default and ``"auto"`` estimates the steady state.
     record : {"all", "acquired", "echo"}, default="all"
-        Which ADC events the signal holds: every one, those that acquire data,
-        or those flagged as echoes.
+        Select all ADC events, acquired events only, or events flagged as echoes.
     execution : str, torch.device or sequence of device, default=None
         ``"auto"`` (``None``), ``"cpu"`` or CUDA device(s). Automatic execution
         can distribute large batches over GPUs and returns to the input device.
     pulse : RfDefinition, default=None
-        RF waveform replacing the ideal hard pulse of definition 0, which the
-        shipped operators play.
+        RF waveform replacing the ideal hard pulse (definition 0) used by the
+        built-in operators.
     shims : mapping, default=None
         Transmit shims by ID (see :class:`~blochsim.sequence.ShimDefinition`).
         Without a shim, the default is a single transmit channel.
@@ -906,8 +905,8 @@ class SignalModel(_SignalModel):
         Returns
         -------
         SequenceDescription
-            The composed layout, or the stored description when the simulator
-            was built by :meth:`from_description` or :meth:`from_pulseq`.
+            The description generated from the layout, or the imported description
+            when the model was initialized by :meth:`from_description` or :meth:`from_pulseq`.
         """
         if self._described is not None:
             return self._described
@@ -932,9 +931,9 @@ class SignalModel(_SignalModel):
         tr_index: int | None = None,
         **settings: Any,
     ) -> SignalModel:
-        """Return a simulator over one repetition of a Pulseq sequence.
+        """Initialize a signal model from one repetition of a Pulseq sequence.
 
-        The events are re-emitted through this class's operators, as in
+        The model interprets the imported events using its handlers, as in
         :meth:`from_description`.
 
         Parameters
@@ -950,7 +949,7 @@ class SignalModel(_SignalModel):
         Returns
         -------
         SignalModel
-            SignalModel playing that repetition.
+            Signal model initialized from the specified repetition.
 
         Raises
         ------
@@ -975,10 +974,10 @@ class SignalModel(_SignalModel):
         rf_definitions: Mapping[int, RfDefinition] | None = None,
         **settings: Any,
     ) -> SignalModel:
-        """Construct a simulator for an existing sequence description.
+        """Initialize a signal model from an existing sequence description.
 
         When importing RF and ADC events from MRD or Pulseq, the description does not
-        contain the full gradient waveform history. The simulator therefore interprets
+        contain the full gradient waveform history. The signal model therefore interprets
         each event through the handlers appropriate to its sequence family. The
         handlers specify the EPG dephasing actions, such as crushers, order shifts and
         ideal spoiling. Standalone gradient actions are not reconstructed. Choose a
@@ -1004,13 +1003,13 @@ class SignalModel(_SignalModel):
         Returns
         -------
         SignalModel
-            SignalModel playing the re-emitted description.
+            Signal model initialized from the imported events and selected handlers.
 
         Raises
         ------
         ValueError
-            If called on :class:`~blochsim.SignalModel` itself, which names no handlers and
-            so says nothing about how the stream is to be read.
+            If called on :class:`~blochsim.SignalModel` itself rather than a subclass
+            with handlers appropriate to the imported sequence.
         """
         if cls is SignalModel and operators is None:
             raise ValueError(

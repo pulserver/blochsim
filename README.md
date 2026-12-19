@@ -33,7 +33,7 @@
 
 ## How it works
 
-Construct a simulator for the acquisition and specify the tissue properties. Scalars describe one voxel; arrays describe a batch of voxels or a spatial map. Event-based simulators evaluate the magnetization evolution with the extended phase graph formalism. Analytical signal models are also available. Use `jacobian` for derivatives with respect to the tissue parameters, or differentiate a scalar objective through PyTorch for sequence optimization.
+Construct a signal model for the acquisition, then evaluate it at the desired tissue properties. Scalar inputs describe one voxel; array inputs describe a batch of voxels or a spatial map. Event-based models use the extended phase graph (EPG) formalism; analytical models evaluate a signal equation directly. The same model can be passed to a `Simulator`, an estimator or a reconstruction operator. Calculate tissue derivatives with `jacobian`, or differentiate a scalar objective through PyTorch to optimize sequence parameters.
 
 BlochSim simulates voxel-wise signal evolution. It does not perform arbitrary gradient-waveform simulation, spatial encoding or scanner safety validation.
 

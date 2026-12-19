@@ -151,19 +151,3 @@ centre = inside.bool()
 for label, profile in (("starting sinc", before), ("optimized", after)):
     mean = profile[:, centre].mean(dim=1)
     print(f"{label:>14}: {[round(float(v), 3) for v in mean]}")
-
-# %%
-# Specification
-# -------------
-#
-# A reproducible specification of this example:
-#
-# .. code-block:: text
-#
-#    With blochsim, design a 128-sample slice-selective 90 degree excitation
-#    with time-bandwidth product 4, starting from a Hamming-windowed sinc.
-#    Simulate each spin at B1 scalings 0.8 to 1.2 with compose_spinor. Minimize
-#    the squared miss from |Mxy| = 1 inside the slice and 0 outside, plus a
-#    small energy penalty, with SequenceDesign over the real and imaginary
-#    parts of the samples. Report the mean |Mxy| in the slice at each B1,
-#    before and after.

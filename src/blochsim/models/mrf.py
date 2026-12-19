@@ -38,7 +38,7 @@ class MRFModel(SignalModel):
         Number of retained EPG orders, including order zero. Increase until
         the signal converges, particularly for long trains or long-T2 tissue.
     repetitions : int or "auto", default=1
-        Playings of the train; the last is the signal.
+        Number of train repetitions. The signal is recorded during the final repetition.
 
     Other Parameters
     ----------------
@@ -98,7 +98,7 @@ class MRFModel(SignalModel):
         return parts
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the signal of the recorded playing of the train."""
+        """Return the signal sampled during the final repetition of the train."""
         signal = super().evaluate(properties, **sequence)
         played = self.played(**sequence)
         echoes = torch.atleast_1d(played["flip"]).shape[-1]

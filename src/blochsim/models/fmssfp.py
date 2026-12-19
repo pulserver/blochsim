@@ -33,7 +33,7 @@ class fmSSFPModel(SignalModel):
     nshots : int
         Excitations in one sweep.
     sweeps : int, default=1
-        Sweeps played before the recorded one.
+        Number of preparation sweeps before the recorded sweep.
     TE : float, default=None
         Echo time, in ms, from the pulse centre; ``TR / 2`` when not given.
     pulse_duration : float, default=0.0
@@ -44,10 +44,9 @@ class fmSSFPModel(SignalModel):
     dwell : float, default=0.01
         Hold time of each pulse sample, in ms.
     states : int, default=1
-        Configuration states kept; a balanced train winds nothing on, so order
-        zero is the whole state.
+        Number of retained EPG orders. The balanced gradient schedule requires only order zero.
     repetitions : int or "auto", default=1
-        Playings of the whole train; the last is the signal.
+        Number of repetitions of the complete train; record the final one.
 
     Other Parameters
     ----------------
@@ -62,7 +61,7 @@ class fmSSFPModel(SignalModel):
 
     Notes
     -----
-    Corresponds to the sequence BART's ``epg`` plays as fmSSFP.
+    Corresponds to the fmSSFP model in BART's ``epg`` command.
 
     References
     ----------

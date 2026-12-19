@@ -208,7 +208,7 @@ class SequenceEvent:
             ID of the :class:`~blochsim.sequence.RfDefinition`; default resources
             use 0 for an ideal pulse.
         use : RfUse
-            Pulseq RF-use tag determining the simulator's RF event handler.
+            Pulseq RF-use tag selecting the model's RF event handler.
         amplitude_hz : float or torch.Tensor
             Amplitude in the definition's normalization: the flip angle in rad for
             definitions built here and for Pulseq files.
@@ -220,9 +220,9 @@ class SequenceEvent:
         shim_id : int, default=0
             Key of the :class:`ShimDefinition` driving the channels; 0 for none.
         slice_select_gradient_hz_per_m : float or torch.Tensor, default=0.0
-            Slice-select gradient played with the pulse, in Hz/m.
+            Slice-select gradient applied during the RF pulse, in Hz/m.
         action : EventAction, default=EventAction.NONE
-            Gradient action played around the event.
+            EPG gradient action associated with the event.
 
         Returns
         -------
@@ -267,7 +267,7 @@ class SequenceEvent:
         is_echo : bool, default=True
             Whether the sample is at the k-space origin.
         action : EventAction, default=EventAction.NONE
-            Gradient action played after the sample.
+            EPG gradient action applied after the sample.
 
         Returns
         -------
@@ -278,7 +278,7 @@ class SequenceEvent:
 
     @property
     def rf_definition_id(self) -> int:
-        """Key of the RF definition played (RF events)."""
+        """ID of the RF waveform definition (RF events)."""
         self._require(EventType.RF)
         return int(self.params[0])
 
@@ -318,7 +318,7 @@ class SequenceEvent:
 
     @property
     def slice_select_gradient_hz_per_m(self) -> Any:
-        """Slice-select gradient played with the pulse, in Hz/m (RF events)."""
+        """Slice-select gradient during the RF pulse, in Hz/m (RF events)."""
         self._require(EventType.RF)
         return self.params[6]
 
@@ -887,21 +887,19 @@ class SequenceDescription:
     subsequence_index : int
         Index of this subsequence within a multi-part acquisition.
     tr_duration_us : float or torch.Tensor
-        Duration of one playing of the stream, in microseconds.
+        Duration of one repetition, in microseconds.
     events : tuple of SequenceEvent
-        Events in play order.
+        Events in chronological order.
     rf_definitions : dict
         ``{id: RfDefinition}`` for the pulses the RF events name.
     shim_definitions : dict
         ``{id: ShimDefinition}`` for the shims the RF events name.
     crusher_dephasing_rad : float
-        Dephasing wound across one voxel by the unbalanced gradient, in
-        radians.
+        Phase difference across one voxel due to a unit EPG gradient shift, in radians.
     voxel_size_m : float, default=None
-        Voxel length the dephasing is wound across, in metres.
+        Voxel length along the reference gradient direction, in metres.
     rf_raster_time_s : float
-        Dwell the RF shapes are sampled on, in seconds. Pulses are integrated
-        against it.
+        RF waveform sampling interval, in seconds, used for numerical integration.
     slice_position_m : float, default=None
         Position of the simulated voxel along the slice-select axis, in
         metres.
@@ -952,7 +950,7 @@ class SequenceDescription:
             Transverse dephasing across a voxel per crusher, in rad; zero disables
             the order-dependent terms due to diffusion and flow.
         voxel_size_m : float, default=None
-            Voxel length the dephasing is wound across, in metres.
+            Voxel length along the reference gradient direction, in metres.
         start_s : float or torch.Tensor, default=0.0
             Start time of the first operator, in seconds.
         slice_position_m : float, default=None

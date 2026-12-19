@@ -51,8 +51,8 @@ The required `TRSize` definition gives the number of blocks in one repetition; t
 ```python
 from blochsim.models import FSEModel
 
-# The tissue is given; the echo spacing, the train length, the refocusing
-# angle and the pulse shapes are read.
+# Evaluate using the tissue parameters. The imported description supplies
+# the echo spacing, train length, refocusing angles and RF waveforms.
 train = FSEModel.from_pulseq("fse.seq", states=20)
 signal = train(T1=830.0, T2=80.0)
 ```
@@ -163,7 +163,7 @@ dephasing `crusher_dephasing_rad` across a voxel of width `voxel_size_m`.
 Their ratio sets the reference spatial phase gradient for diffusion and flow;
 zero dephasing disables both effects.
 
-The simulator's handlers determine gradient-induced shifts associated with RF
+The signal model's handlers determine gradient-induced shifts associated with RF
 pulses and samples (see {doc}`../explanations/signal-model`):
 
 ```python

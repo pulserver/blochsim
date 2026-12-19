@@ -4,7 +4,7 @@
 :class: tldr
 
 - The extended phase graph (EPG) represents spatial magnetization as a series of configuration states.
-- RF pulses mix transverse and longitudinal states; gradients shift transverse states between orders; relaxation attenuates them and restores equilibrium longitudinal magnetization.
+- RF pulses mix transverse and longitudinal states. Gradients shift transverse states between orders, while relaxation attenuates the states and restores equilibrium longitudinal magnetization.
 - EPG models both spin and stimulated echo pathways. Accuracy depends on the physical assumptions and on retaining enough configuration orders.
 ```
 
@@ -20,11 +20,7 @@ For many echo trains and steady-state sequences, tens of configuration orders su
 :width: 100%
 :alt: Echo amplitudes of a 120 degree train from isochromat summation and from the EPG, and the error of each against the number of isochromats or orders.
 
-The same 48-echo train summed over 8192 isochromats, over 16, and carried as
-32 configuration orders. Right, the error against the number of isochromats or
-orders; the isochromat sum converges once there are as many as the longest
-winding of the train, and the EPG once it carries every order the train
-populates.
+Left: signals from a 48-echo train calculated using 8192 and 16 isochromats, and using 32 EPG orders. Right: simulation error versus the number of isochromats or EPG orders. Isochromat sampling must resolve the spatial modulation of the magnetization, and EPG must retain the configuration orders that contribute to the signal.
 ```
 
 ```{attention}
@@ -87,17 +83,13 @@ Only the orders that are populated are listed.
    and the $\tilde F^{-}$ state at $k = 1$ moves to $k = 0$: $k = 0$ holds
    $(i, -i, 0)$.
 
-The signal $\tilde F^{+}(0) = i$ has magnitude one again: the echo. The
-pulse reversed the sign of the winding, so the second gradient unwound what the
-first wound. With relaxation, each interval in between multiplies the transverse
+The signal $\tilde F^{+}(0) = i$ has magnitude one again: the echo. The 180° pulse reverses the transverse phase pattern, so the second gradient rephases the magnetization dephased by the first. With relaxation, each interval in between multiplies the transverse
 states by $E_2$, and the echo has magnitude $e^{-\mathrm{TE}/T_2}$. The signs
 follow the rotation convention of $\mathbf{T}$; the magnitudes do not depend on it.
 
 ## Phase graph and echoes
 
-Plotting $k$ against time draws the pathways. Between pulses every
-transverse pathway moves at a rate set by the gradients; at each pulse it
-continues, reverses, or is stored along $z$. An echo forms when transverse pathways refocus at order zero. The measured sample is their coherent sum at the readout time.
+A phase graph represents the order $k$ of each coherence pathway over time. Gradients change the order of transverse pathways, and RF pulses mix transverse and longitudinal states. An echo forms when transverse pathways refocus at order zero. The measured sample is their coherent sum at the readout time.
 
 ```{figure} /generated/figures/phase_graph.png
 :width: 100%
@@ -128,7 +120,7 @@ After $n$ unit shifts, no configuration order beyond $n$ can have been generated
 :width: 100%
 :alt: An unbalanced train simulated with different numbers of configuration orders, and the error of each.
 
-Left, an unbalanced fingerprinting train carried with 2, 6 and 20 orders.
+Left: an unbalanced fingerprinting train simulated with 2, 6 and 20 orders.
 Right, the largest error against a 60-order reference, illustrating how the simulated error decreases as the retained order count increases for this particular train.
 ```
 
@@ -146,14 +138,11 @@ for states in (2, 4, 16):
 16: 0.608 0.673 0.522 0.500 0.441 0.391 0.346 0.321
 ```
 
-- `states` is the number of dephasing orders $k$ kept; higher orders are
+- `states` is the number of retained configuration orders; higher orders are
   dropped after every gradient.
 - With two states, the first two echoes agree closely with the larger-state reference, but subsequent echoes are affected by truncation.
-- Four states are close; sixteen reproduce the train of the previous page,
-  which the default of ten already does at this echo count.
-- The error of a truncated train grows with $T_2$ relative to the echo spacing
-  or TR and with the train length: ten states that suit white and grey matter
-  can miss a long-$T_2$ fluid by several percent of the train's peak. Raise
+- Four orders give smaller errors on this example. Ten (the default) and sixteen orders reproduce the reference echo train at the displayed precision.
+- Truncation errors can increase for long echo trains and tissues with long $T_2$: ten orders may be sufficient for white and grey matter but can produce several percent error for a fluid with long $T_2$. Raise
   `states` until the samples stop changing for all tissues of interest. The
   echo count alone is not an exact bound on EPG order: the gradient shifts
   and repetition history determine the largest possible order.
@@ -171,7 +160,7 @@ BlochSim evaluates the event sequence by applying RF rotations, dephasing, relax
 Above, the pathways of a refocused train: a pulse continues, reflects or
 stores each state, and an echo forms where a transverse pathway reaches
 $k = 0$. Below, the same train at 120° simulated with one tissue term at a
-time; the crushers wind 20 turns across a 1 mm voxel.
+time; the crushers produce 20 cycles of phase variation across a 1 mm voxel.
 ```
 
 ### Pulse rotation

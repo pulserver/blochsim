@@ -205,13 +205,13 @@ def Excitation(
     duration_s : float or torch.Tensor, default=0.0
         Time held on the timeline, in seconds.
     definition_id : int, default=0
-        RF definition played; 0 is the ideal pulse.
+        RF definition ID; 0 denotes the ideal pulse.
     frequency_hz : float or torch.Tensor, default=0.0
         Frequency offset, in Hz.
     shim_id : int, default=0
         Transmit shim definition; 0 for none.
     action : EventAction, default=EventAction.NONE
-        Gradient action played around the pulse.
+        EPG gradient action associated with the pulse.
 
     Returns
     -------
@@ -268,7 +268,7 @@ def Refocusing(
     duration_s : float or torch.Tensor, default=0.0
         Time held on the timeline, in seconds.
     definition_id : int, default=0
-        RF definition played; 0 is the ideal pulse.
+        RF definition ID; 0 denotes the ideal pulse.
     frequency_hz : float or torch.Tensor, default=0.0
         Frequency offset, in Hz.
     shim_id : int, default=0
@@ -334,7 +334,7 @@ def Inversion(
     phase_rad : float or torch.Tensor, default=0.0
         RF phase, in radians.
     definition_id : int, default=0
-        RF definition played; 0 is the ideal pulse.
+        RF definition ID; 0 denotes the ideal pulse.
 
     Returns
     -------
@@ -383,7 +383,7 @@ def Saturation(
     Parameters
     ----------
     definition_id : int
-        RF definition played.
+        RF definition ID.
     flip_rad : float or torch.Tensor
         Flip angle, in radians.
     offset_hz : float or torch.Tensor, default=0.0
@@ -398,7 +398,7 @@ def Saturation(
     Returns
     -------
     SequenceModule
-        One RF event at the start of the module, played at ``offset_hz``.
+        One RF event at the start of the module, at frequency offset ``offset_hz``.
 
     Examples
     --------
@@ -565,7 +565,7 @@ def AdcSample(
     duration_s : float or torch.Tensor, default=0.0
         Time held on the timeline, in seconds.
     action : EventAction, default=EventAction.NONE
-        Gradient action played after the sample, e.g. ``SPOIL_AFTER``.
+        EPG gradient action after sampling, e.g. ``SPOIL_AFTER``.
 
     Returns
     -------
@@ -604,7 +604,7 @@ def Delay(duration_s: Any, *, action: EventAction = EventAction.NONE) -> Sequenc
     duration_s : float or torch.Tensor
         Time held on the timeline, in seconds.
     action : EventAction, default=EventAction.NONE
-        Gradient action played at the start of the delay.
+        EPG gradient action at the start of the delay.
 
     Returns
     -------

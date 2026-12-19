@@ -166,9 +166,9 @@ fractions = np.flipud(fractions).copy()
 occupancy = fractions.sum(-1)
 mask = occupancy > 0.5
 
-# A mixed voxel takes the average of its tissues' parameters, the value a fit
-# can return: no single T1 describes a voxel that is half one tissue and half
-# another.
+# For this synthetic experiment, assign mixed voxels fraction-weighted tissue
+# parameter values and simulate each voxel as a homogeneous tissue. This does
+# not model the multi-component signal of a physical partial-volume voxel.
 share = np.maximum(occupancy, 1e-6)
 T1_true = np.where(mask, fractions @ tissue_T1 / share, 0.0).astype(np.float32)
 T2_true = np.where(mask, fractions @ tissue_T2 / share, 0.0).astype(np.float32)
@@ -471,19 +471,3 @@ plt.show()
 # Equality constraints belong in the model, not in the bounds. Two fractions
 # that sum to one are written with one as the unknown and the other as ``1 - f``
 # inside the model, so the constraint holds at every iterate.
-#
-# Specification
-# -------------
-#
-# A reproducible specification of this example:
-#
-# .. code-block:: text
-#
-#    With blochsim and bartorch, map T2 in BrainWeb subject 0, slice 90, from a
-#    16-echo multi-echo spin echo (TE 10 to 200 ms) with a constant noise-floor
-#    offset of 0.05 and Gaussian noise of 0.005. Fit T2, M0 and the offset with
-#    bartorch's apps.mobafit over a blochsim ModelOperator (bounds T2 10-500 ms,
-#    M0 0.1-2, offset 0-0.2).
-#    Compare with a DictionaryMatcher over 400 log-spaced T2 values, without
-#    the offset and with 10 to 80 offset values on the grid. Report mapping
-#    time, estimator memory and median relative T2 error, and plot the maps.

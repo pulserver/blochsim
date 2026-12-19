@@ -313,7 +313,7 @@ def read_pulseq_description(
     crusher_dephasing_rad: float = 0.0,
     voxel_size_m: float | None = None,
 ) -> SequenceDescription:
-    """Return the event stream one repetition of a Pulseq sequence plays.
+    """Return the sequence description for one repetition of a Pulseq sequence.
 
     The sequence says how many blocks a repetition holds -- the ``TRSize``
     definition a design writes -- so nothing here searches for the period.
@@ -325,7 +325,7 @@ def read_pulseq_description(
         interface -- pypulseq's own ``Sequence``, or pypulseqpp's.
     tr_index : int, default=None
         Which repetition to describe, counted in whole ``TRSize`` windows.
-        ``None`` is the ``TRRef`` definition when the file carries one, and
+        ``None`` uses the ``TRRef`` definition when present, and
         otherwise to the first repetition that acquires -- which is refused
         when the repetitions play different pulses, since a simulation then has
         to be told which one it stands for.

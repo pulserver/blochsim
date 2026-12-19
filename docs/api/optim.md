@@ -11,6 +11,6 @@ Optimize a differentiable objective with respect to sequence parameters; see
 
 | Object | Description |
 | --- | --- |
-| {obj}`~blochsim.optim.Bounded` | An initial value and the interval a designed parameter stays in. |
-| {obj}`~blochsim.optim.SequenceDesign` | A cost, the parameters it is minimized over, and their limits. |
-| {obj}`~blochsim.optim.crlb` | Cramer-Rao lower bound on the variance of each parameter. |
+| {obj}`~blochsim.optim.Bounded` | Initial value and lower and upper bounds of an optimization variable. |
+| {obj}`~blochsim.optim.SequenceDesign` | Minimize a differentiable objective over acquisition parameters. |
+| {obj}`~blochsim.optim.crlb` | Cramér–Rao lower bound on the variance of each parameter. |

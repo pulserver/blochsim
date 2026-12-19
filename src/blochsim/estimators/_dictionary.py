@@ -60,7 +60,7 @@ class DictionaryMatcher(Estimator):
     dictionary_chunk_size : int, default=16384
         Atoms compared at once.
     top_k : int, default=1
-        Candidates kept by :meth:`match`; the first is the estimate.
+        Number of candidates retained by :meth:`match`; the first is the best match.
     groups : int, default=None
         Cluster the dictionary into this many groups and score their
         representatives first [1]_. See :attr:`grouping`.

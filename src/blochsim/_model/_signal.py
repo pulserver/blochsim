@@ -199,7 +199,7 @@ class _SignalModel(ABC):
         ------
         ValueError
             If ``diff`` names something the model does not expose, or
-            something that carries no derivative.
+            an input that does not participate in differentiation.
         """
         names = (diff,) if isinstance(diff, str) else tuple(diff)
         backend = self._backend(values)

@@ -20,7 +20,7 @@ $$
 
 where $s_i$ is the $i$-th signal sample and $\theta_j$ a tissue property (for example $T_2$ in ms). The Jacobian describes the local signal sensitivity to the parameters and enters the normal equations of a nonlinear least-squares fit, as well as the Fisher information matrix.
 
-There are typically many readouts and relatively few tissue parameters. Forward mode efficiently evaluates a Jacobian column per direction. Conversely, an optimization may involve hundreds of protocol parameters and a scalar objective. Reverse mode efficiently computes all of the corresponding objective derivatives in one backward pass. In both cases the derivatives follow the operations of the simulator rather than approximating perturbations of its inputs by finite differences.
+There are typically many readouts and relatively few tissue parameters. Forward mode efficiently evaluates a Jacobian column per direction. Conversely, an optimization may involve hundreds of protocol parameters and a scalar objective. Reverse mode efficiently computes all of the corresponding objective derivatives in one backward pass. In both cases the derivatives follow the operations of the signal model rather than approximating perturbations of its inputs by finite differences.
 
 ## Forward and reverse mode
 
@@ -35,9 +35,7 @@ hardware.
 
 ### Derivative of one echo
 
-Take the $n$-th ideal echo, $s(T_2) = e^{-\mathrm{TE}/T_2}$ with $\mathrm{TE} = n\,\mathrm{ESP}$. Forward mode carries a dual number, a value
-and its derivative along one direction, through each operation. Seed $T_2$ with
-derivative one, $T_2 + \varepsilon$ with $\varepsilon^2 = 0$. Then
+Take the $n$-th ideal echo, $s(T_2) = e^{-\mathrm{TE}/T_2}$ with $\mathrm{TE} = n\,\mathrm{ESP}$. Forward-mode differentiation propagates both the value and its directional derivative through each operation. Represent the input by the dual number $T_2 + \varepsilon$, where $\varepsilon^2=0$ and the coefficient of $\varepsilon$ is initially one. Then
 
 $$
 -\frac{\mathrm{TE}}{T_2 + \varepsilon} = -\frac{\mathrm{TE}}{T_2} + \varepsilon\,\frac{\mathrm{TE}}{T_2^2},
@@ -94,9 +92,9 @@ API: {meth}`~blochsim.SignalModel.jacobian`, {func}`~blochsim.optim.crlb`.
 ```{tip}
 Gallery:
 
-- {doc}`../generated/autoexamples/01-framework/01-first-simulation`: a Jacobian from a functional form.
-- {doc}`../generated/autoexamples/02-parameter-inference/04-perk`: a reported uncertainty against the Cramer-Rao bound.
-- {doc}`../generated/autoexamples/03-sequence-optimization/01-echo-train-design`: reverse mode on a refocusing train.
+- {doc}`../generated/autoexamples/01-framework/01-first-simulation`: tissue derivatives of an FSE signal.
+- {doc}`../generated/autoexamples/02-parameter-inference/04-perk`: comparison of PERK prediction errors with the Cramér–Rao bound.
+- {doc}`../generated/autoexamples/03-sequence-optimization/01-echo-train-design`: optimization of FSE refocusing angles using reverse-mode derivatives.
 - {doc}`../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion`: the Jacobian inside a model-based reconstruction.
-- {doc}`../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry`: a schedule designed for Cramer-Rao precision.
+- {doc}`../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry`: protocol design using the Cramér–Rao bound.
 ```

@@ -4,7 +4,7 @@
 .. currentmodule:: blochsim.sequence
 ```
 
-This module defines the RF, ADC and free-evolution event description, the magnetization operators and the EPG simulation engine. For the user-facing simulator interface, see {doc}`model`; for description conventions, see {doc}`../explanations/description`.
+This module defines the RF, ADC and free-evolution event description, the magnetization operators and the EPG simulation engine. For the signal-model and simulator interfaces, see {doc}`model`; for description conventions, see {doc}`../explanations/description`.
 
 ## Operators
 
@@ -17,9 +17,9 @@ Operator factories return a timed module of sequence events. Compose consecutive
 | {obj}`~blochsim.sequence.Refocusing` | Refocusing pulse, between crusher gradients by default. |
 | {obj}`~blochsim.sequence.Inversion` | Ideal inversion pulse. |
 | {obj}`~blochsim.sequence.Saturation` | Off-resonance saturation pulse that deposits power in a semisolid pool. |
-| {obj}`~blochsim.sequence.SampledPulse` | Shaped pulse played as one hard pulse per sample, with free evolution between. |
+| {obj}`~blochsim.sequence.SampledPulse` | Shaped RF waveform approximated by a hard rotation and free-evolution interval per sample. |
 | {obj}`~blochsim.sequence.AdcSample` | One ADC sample of the transverse magnetization. |
-| {obj}`~blochsim.sequence.Delay` | Delay, optionally carrying a gradient action. |
+| {obj}`~blochsim.sequence.Delay` | Delay with an optional EPG gradient action. |
 | {obj}`~blochsim.sequence.DephasingGradient` | Unbalanced gradient of zero duration. |
 | {obj}`~blochsim.sequence.Spoil` | Ideal transverse spoiling of zero duration. |
 | {obj}`~blochsim.sequence.bSSFPSample` | Balanced SSFP readout: a sample, then the rest of the repetition time. |
@@ -30,7 +30,7 @@ Operator factories return a timed module of sequence events. Compose consecutive
 
 ## Pulses and shims
 
-{func}`rf_definition` constructs an RF definition from complex waveform samples. {class}`ShimDefinition` specifies static complex transmit weights. Pass these to a simulator using `pulse=` and `shims=`. {func}`compose_spinor` computes the net rotation of a shaped pulse and supports differentiation with respect to the waveform samples.
+{func}`rf_definition` constructs an RF definition from complex waveform samples. {class}`ShimDefinition` specifies static complex transmit weights. Supply these to a signal model using `pulse=` and `shims=`. {func}`compose_spinor` computes the net rotation of a shaped pulse and supports differentiation with respect to the waveform samples.
 
 | Object | Description |
 | --- | --- |
@@ -45,7 +45,7 @@ A time-ordered representation of the events of one sequence repetition.
 {meth}`SequenceDescription.from_pulseq` reads a Pulseq `.seq` file or an
 in-memory sequence, {func}`read_mrd_description` reads the sequence description from an MRD stream
 before the first acquisition, and
-{meth}`~blochsim.SignalModel.from_description` simulates any of them.
+{meth}`~blochsim.SignalModel.from_description` initializes a signal model from the resulting description.
 
 | Object | Description |
 | --- | --- |
@@ -69,7 +69,7 @@ before the first acquisition, and
 
 ## Presets and registry
 
-The four operator presets specify the dephasing and refocusing conventions of standard sequence families. Configure a simulator by setting its `operators` attribute. {func}`arrange_operators` schedules modules in time; {func}`combine_operators` composes modules into one. The registry associates names with operator factories.
+The four operator presets specify the dephasing and refocusing conventions of standard sequence families. Set the signal model's `operators` attribute to select a preset. {func}`arrange_operators` schedules modules in time; {func}`combine_operators` composes modules into one. The registry associates names with operator factories.
 
 | Object | Description |
 | --- | --- |
@@ -90,6 +90,6 @@ The four operator presets specify the dephasing and refocusing conventions of st
 | --- | --- |
 | {obj}`~blochsim.sequence.EpgEngine` | Run a description on the fused EPG kernels. |
 | {obj}`~blochsim.sequence.SimulationResult` | Complex signal samples, timestamps and acquisition indices. |
-| {obj}`~blochsim.sequence.pack_description` | Pack a description's events into the buffers a kernel reads. |
+| {obj}`~blochsim.sequence.pack_description` | Convert sequence events to the arrays required by the simulation kernels. |
 | {obj}`~blochsim.sequence.simulate_subspace` | Simulate a dictionary and return its leading temporal basis. |
 | {obj}`~blochsim.sequence.execution_device` | Select the simulation device within a context. |

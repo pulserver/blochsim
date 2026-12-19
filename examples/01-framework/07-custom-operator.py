@@ -3,18 +3,17 @@
 7. Custom operator
 ==================
 
-In lessons 2 and 3 you wrote sequences from the operators that ship with blochsim.
-In this lesson you write two operators of your own: a T2 preparation, and a
-readout that records two samples in one repetition. An operator is a Python
-function that returns events, and ``@`` composes operators into one. No kernel
-changes, and the new operators work in any simulator.
+In Lessons 2 and 3, we constructed sequences with built-in operators.
+Here we implement two operators by composing existing ones: a T2 preparation
+and an idealized double-echo steady-state readout. Both can be used in custom
+signal models without modifying the simulation kernels.
 
 **Learning objectives**
 
-- Write a preparation by composing the shipped operators with ``@``.
-- Play it from the layout of a simulator.
-- Write a readout that takes two samples per repetition.
-- Check an operator against a closed form or a shipped sequence.
+- Compose a T2 preparation using the ``@`` operator.
+- Include the preparation in the layout of a signal model.
+- Implement a readout that samples two coherence pathways per repetition.
+- Compare the resulting signals with analytical or built-in models.
 
 Previous: :doc:`06-description-based-simulation`.
 """
@@ -42,10 +41,11 @@ warnings.filterwarnings("ignore")
 # Preparation
 # -----------
 #
-# A T2 preparation weights the magnetization by its transverse decay before the
-# readout. It tips the magnetization into the transverse plane, lets it decay
-# for the echo time TE_prep around a refocusing pulse, tips what is left back
-# along z, and spoils whatever did not come back.
+# A T2 preparation introduces transverse-relaxation weighting before
+# excitation for imaging. It rotates longitudinal magnetization into the
+# transverse plane, refocuses it after TE_prep/2, and rotates the remaining
+# transverse magnetization back along the longitudinal axis at TE_prep.
+# Spoiling removes residual transverse coherence.
 #
 # Compose the preparation from existing operators using ``@``. This ideal
 # example uses an uncrushed refocusing pulse (``crushed=False``) and models
@@ -76,11 +76,10 @@ def t2_preparation(echo_time_s, *, spoil_s=2e-3):
 # Preparation in a sequence
 # -------------------------
 #
-# An operator goes into a layout like any other. The preparation leaves the
-# weighted magnetization along z, and the fast spin echo that follows excites
-# it as it would any other longitudinal magnetization. The class is the fast
-# spin echo of lesson 3, with the preparation played first and the train
-# placed after it:
+# Include the preparation in the layout before the FSE excitation.
+# The subsequent echo train starts from the prepared longitudinal
+# magnetization. We extend the FSE model from Lesson 3 with the additional
+# preparation parameters:
 from blochsim import SignalModel
 from blochsim.sequence import REFOCUSED_OPERATORS
 
@@ -113,8 +112,8 @@ class T2PreparedFSE(SignalModel):
 # Contrast weighting
 # ------------------
 #
-# Sweep TE_prep and compare the first echo with exp(-TE_prep / T2), which is
-# what a T2 preparation is for. Times are in milliseconds:
+# Vary the preparation duration TE_prep and compare attenuation of the first
+# echo with the ideal factor exp(-TE_prep/T2). Times are in milliseconds:
 T2 = torch.tensor([40.0, 80.0, 160.0])
 prep_times = torch.linspace(0.0, 120.0, 13)
 
@@ -181,10 +180,9 @@ def dess_readout(phase_rad=0.0, *, duration_s=0.0):
 
 
 # %%
-# A handler named as a class attribute replaces the preset's operator for that
-# kind of event, so the new readout is one line on top of
-# ``UNBALANCED_OPERATORS``. The sequence is one excitation and one readout per
-# repetition, with the repetition time as the readout's wait:
+# Replace the readout in the operator preset with the custom DESS readout.
+# Each repetition contains an excitation, the two samples and the remaining
+# recovery interval:
 from blochsim.sequence import UNBALANCED_OPERATORS
 
 FLIP, TR, REPETITIONS = 30.0, 20.0, 64
@@ -204,10 +202,9 @@ class DESS(SignalModel):
 
 
 # %%
-# Check it against the shipped readouts. The first sample has to be what an
-# FID train records and the second what an echo train records, since those are
-# the same two samples taken one at a time. The readout handler is all that
-# separates the three simulators:
+# Compare the two samples with the corresponding FISP and PSIF signals.
+# The three models use the same excitation and timing; they differ only
+# in their choice of readout handler:
 from blochsim.sequence import FISPSample, PSIFSample
 
 
@@ -278,15 +275,13 @@ print(f"at T2 = 40 ms the ratio moves {spread:.2f} over a 3.3x range in T1")
 # velocity-encoding or diffusion-gradient model with independent moments would
 # require extending the event representation and kernels.
 #
-# Specification
-# -------------
+# Exercise
+# --------
 #
-# .. code-block:: text
+# Compose a T2 preparation from excitation, two delays, uncrushed refocusing,
+# tip-up, a short delay and a spoiler. Insert it before an FSE train and
+# compare the first echo with the ideal T2 weighting.
 #
-#    Write two blochsim operators by composition with @. A T2 preparation:
-#    90 degree pulse, wait TE/2, uncrushed 180 degree refocusing, wait TE/2,
-#    -90 degree pulse, short wait, spoiler. Check the first echo of a spin echo
-#    train that follows it against exp(-TE/T2). A DESS readout: sample, dephase,
-#    sample, wait. Use it as the readout handler of a steady-state SignalModel
-#    (30 degrees, TR 20 ms) and check its two samples against the shipped
-#    FISPSample and PSIFSample.
+# Compose a DESS readout with two samples separated by an EPG shift, followed
+# by a delay. Use it in a steady-state signal model (30 degrees, TR = 20 ms)
+# and compare its samples with the built-in FISP and PSIF readouts.
