@@ -53,7 +53,7 @@ from deepmriprep import Preprocess
 from mrinufft.trajectories import initialize_2D_spiral
 from pathlib import Path
 
-from blochsim.simulators import MRFSimulator
+from blochsim.models import MRFModel
 
 # sphinx_gallery_start_ignore
 import warnings
@@ -245,16 +245,16 @@ for k, name in enumerate(NAMES):
 # --------------------
 #
 # The sequence is an inversion followed by 400 repetitions whose flip angle
-# follows a sinusoidal schedule. :class:`~blochsim.simulators.MRFSimulator`
+# follows a sinusoidal schedule. :class:`~blochsim.models.MRFModel`
 # accepts tensor-valued tissue properties, so the three classes are simulated in
 # one call, as three EPG runs instead of one per voxel.
 schedule = 5.0 + 55.0 * torch.sin(torch.linspace(0.0, 4 * torch.pi, FRAMES)).abs()
-simulator = MRFSimulator(TR=12.0, TI=20.0, T1=class_T1, T2=class_T2)
+simulator = MRFModel(TR=12.0, TI=20.0, T1=class_T1, T2=class_T2)
 
 # sphinx_gallery_start_ignore
 started = time.perf_counter()
 # sphinx_gallery_end_ignore
-per_class = torch.as_tensor(simulator.simulate(flip=schedule))
+per_class = torch.as_tensor(simulator(flip=schedule))
 
 # sphinx_gallery_start_ignore
 print(
@@ -521,7 +521,7 @@ with tempfile.TemporaryDirectory() as folder:
 #    Build a synthetic MR fingerprinting training pair. Load an IXI subject with
 #    torchio and segment it into grey matter, white matter and CSF with
 #    deepmriprep. Give each class M0, T1 and T2 from a table at 1.5 T and
-#    simulate one inversion-prepared MRFSimulator train of 400 frames per class.
+#    simulate one inversion-prepared MRFModel train of 400 frames per class.
 #    Mix the fingerprints by tissue fraction, weight by 8 birdcage coils, encode
 #    with one golden-angle spiral arm per frame (mri-nufft), then reconstruct
 #    each frame by the adjoint and a coil combination. Report the per-frame error

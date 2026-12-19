@@ -28,7 +28,7 @@ The policy divides the working set into chunks and dispatches them across device
 
 ```python
 T2 = torch.full((100_000,), 80.0)
-signal = fse.simulate(flip=flip, T1=830.0, T2=T2, B1=0.7, execution="cpu")
+signal = fse(flip=flip, T1=830.0, T2=T2, B1=0.7, execution="cpu")
 signal.shape
 ```
 
@@ -69,7 +69,7 @@ The first call evaluates the layout and packs the sequence structure. When the p
 
 
 ```{note}
-API: {func}`~blochsim.cuda_available`, the `execution=` argument of {meth}`~blochsim.Simulator.simulate`.
+API: {func}`~blochsim.cuda_available`, the `execution=` argument of {meth}`~blochsim.SignalModel.__call__`.
 ```
 
 ```{tip}

@@ -43,7 +43,7 @@ def main() -> None:
 
     import torch
 
-    from blochsim.simulators import MRFSimulator
+    from blochsim.models import MRFModel
 
     if args.threads:
         torch.set_num_threads(args.threads)
@@ -55,7 +55,7 @@ def main() -> None:
     T1 = torch.tensor(t1, dtype=torch.float32, device=device)
     T2 = torch.tensor(t2, dtype=torch.float32, device=device)
 
-    sequence = MRFSimulator(flip=flip, TR=10.0, states=args.states)
+    sequence = MRFModel(flip=flip, TR=10.0, states=args.states)
     if device.type != "cpu":
         sequence = sequence.to(device)
 
@@ -64,14 +64,14 @@ def main() -> None:
     if args.mode == "jacobian":
         sequence.jacobian(diff, T1=T1[:1], T2=T2[:1])
     else:
-        sequence.simulate(T1=T1[:1], T2=T2[:1])
+        sequence(T1=T1[:1], T2=T2[:1])
     setup = time.perf_counter() - start
 
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
 
     def forward() -> torch.Tensor:
-        return sequence.simulate(T1=T1, T2=T2)
+        return sequence(T1=T1, T2=T2)
 
     def jacobian() -> torch.Tensor:
         return sequence.jacobian(diff, T1=T1, T2=T2)[1]

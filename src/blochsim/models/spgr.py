@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["SPGRSimulator"]
+__all__ = ["SPGRModel"]
 
 from collections.abc import Mapping
 from typing import Any
@@ -10,11 +10,11 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator
+from .._model import SignalModel
 
 
-class SPGRSimulator(Simulator):
-    """Analytic steady-state signal of spoiled gradient echo (SPGR/FLASH).
+class SPGRModel(SignalModel):
+    """Analytic steady-state signal of spoiled gradient echo (SPGR).
 
     With ideal spoiling, only longitudinal magnetization persists between
     excitations. The transverse steady-state signal [1]_ at the echo time is
@@ -65,10 +65,10 @@ class SPGRSimulator(Simulator):
     --------
     .. exec::
 
-        from blochsim.simulators import SPGRSimulator
+        from blochsim.models import SPGRModel
 
-        sequence = SPGRSimulator(flip=13.0, TR=10.0, TE=5.0)
-        signal = sequence.simulate(T1=1000.0, T2star=30.0)
+        sequence = SPGRModel(flip=13.0, TR=10.0, TE=5.0)
+        signal = sequence(T1=1000.0, T2star=30.0)
 
     """
 
@@ -81,11 +81,7 @@ class SPGRSimulator(Simulator):
         "chemshift": None,
     }
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the closed-form signal."""
-        return self._signal(properties, **self.tensors(**self.played(**sequence)))
-
-    def _signal(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,

@@ -25,7 +25,7 @@ class PERK(Estimator):
 
     Parameters
     ----------
-    acquisition : Simulator, default=None
+    acquisition : SignalModel, default=None
         The sequence being inverted, with every non-estimated property fixed.
         Omit to fit from signals passed to :meth:`fit`.
     n_features : int, default=1000
@@ -77,10 +77,10 @@ class PERK(Estimator):
     --------
     >>> import torch
     >>> from blochsim.estimators import PERK
-    >>> from blochsim.simulators import FSESimulator
-    >>> sequence = FSESimulator(flip=[150.0] * 8, ESP=10.0)
+    >>> from blochsim.models import FSEModel
+    >>> sequence = FSEModel(flip=[150.0] * 8, ESP=10.0)
     >>> perk = PERK(sequence).fit(T2=(20.0, 200.0), T1=1000.0, M0=1.0, samples=2000, seed=0)
-    >>> measured = sequence.simulate(T1=1000.0, T2=torch.tensor([60.0, 120.0]), M0=1.0)
+    >>> measured = sequence(T1=1000.0, T2=torch.tensor([60.0, 120.0]), M0=1.0)
     >>> sorted(perk(measured))
     ['M0', 'T1', 'T2']
     """
@@ -230,7 +230,7 @@ class PERK(Estimator):
                 known_chunk = None if known_matrix is None else known_matrix[start:stop]
                 given = {name: value[start:stop] for name, value in drawn.items()}
                 signals = torch.as_tensor(
-                    self.acquisition.simulate(**given), device=parameters.device
+                    self.acquisition(**given), device=parameters.device
                 )
                 if self.subspace is not None:
                     signals = self.subspace.project(signals)

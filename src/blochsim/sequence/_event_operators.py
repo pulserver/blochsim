@@ -59,6 +59,12 @@ class EventOperators:
         (one configuration-order shift), or ideal transverse spoiling.
     delay : callable, default=Delay
         Free-evolution interval.
+
+    Examples
+    --------
+    >>> from dataclasses import replace
+    >>> from blochsim.sequence import REFOCUSED_OPERATORS, AdcSample
+    >>> operators = replace(REFOCUSED_OPERATORS, readout=AdcSample)
     """
 
     #: Excitation pulse factory.

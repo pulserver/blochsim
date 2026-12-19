@@ -13,13 +13,15 @@ import base64
 import io
 import math
 import struct
+from dataclasses import replace
 
 import numpy as np
 import pypulseq as pp
 import pytest
 import torch
 
-from blochsim import Simulator
+from blochsim import SignalModel
+from blochsim.models import SPGRModel
 from blochsim.sequence import (
     EventType,
     Excitation,
@@ -28,7 +30,6 @@ from blochsim.sequence import (
     read_mrd_description,
 )
 from blochsim.sequence._mrd import description_from_waveforms
-from blochsim.simulators import SPGRSimulator
 
 FLIP_DEG = 30.0
 TR_S = 20e-3
@@ -193,19 +194,20 @@ def test_the_pulse_reads_back_at_the_angle_it_was_designed_for(written):
 def test_a_described_sequence_drives_the_spoiled_gradient_echo_steady_state(written):
     """The model is chosen here, by hand: the stream says what played, not what it means."""
 
-    class Gre(Simulator):
-        excitation = Excitation
-        readout = SPGRSample
+    class Gre(SignalModel):
+        operators = replace(
+            SignalModel.operators, excitation=Excitation, readout=SPGRSample
+        )
         states = 1
 
     _, (described,) = read_mrd_description(_stream([written]))
     echo_time_ms = 1e-3 * (
         described.events[1].timestamp_us - described.events[0].timestamp_us
     )
-    played = Gre.from_description(described, states=1, repetitions=400).simulate(
+    played = Gre.from_description(described, states=1, repetitions=400)(
         T1=torch.tensor([830.0]), T2=torch.tensor([80.0]), M0=1.0
     )
-    closed = SPGRSimulator(flip=FLIP_DEG, TR=TR_S * 1e3, TE=echo_time_ms).simulate(
+    closed = SPGRModel(flip=FLIP_DEG, TR=TR_S * 1e3, TE=echo_time_ms)(
         T1=torch.tensor([830.0]), T2star=torch.tensor([80.0]), M0=1.0
     )
 

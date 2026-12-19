@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 __all__ = [
-    "DoubleAngleSimulator",
-    "InversionRecoverySimulator",
-    "MultiEchoSimulator",
+    "DoubleAngleModel",
+    "InversionRecoveryModel",
+    "MultiEchoModel",
 ]
 
 from collections.abc import Mapping
@@ -14,10 +14,10 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator
+from .._model import SignalModel
 
 
-class InversionRecoverySimulator(Simulator):
+class InversionRecoveryModel(SignalModel):
     """Analytic inversion-recovery signal for T1 relaxometry.
 
     An inversion is followed by a delay ``TI`` and a readout that eliminates
@@ -50,10 +50,10 @@ class InversionRecoverySimulator(Simulator):
     --------
     .. exec::
 
-        from blochsim.simulators import InversionRecoverySimulator
+        from blochsim.models import InversionRecoveryModel
 
-        sequence = InversionRecoverySimulator(TI=(50.0, 400.0, 1100.0, 2500.0))
-        signal = sequence.simulate(T1=(800.0, 1400.0))
+        sequence = InversionRecoveryModel(TI=(50.0, 400.0, 1100.0, 2500.0))
+        signal = sequence(T1=(800.0, 1400.0))
         print(signal.shape)
     """
 
@@ -64,11 +64,7 @@ class InversionRecoverySimulator(Simulator):
         "offset": None,
     }
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the closed-form signal."""
-        return self._signal(properties, **self.tensors(**self.played(**sequence)))
-
-    def _signal(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -87,7 +83,7 @@ class InversionRecoverySimulator(Simulator):
         return held.get("M0", 1.0) * recovered + held.get("offset", 0.0)
 
 
-class MultiEchoSimulator(Simulator):
+class MultiEchoModel(SignalModel):
     """Multi-echo T2 relaxometry, in closed form.
 
     Monoexponential transverse decay ``M0 exp(-TE / T2) + offset``, one real
@@ -112,10 +108,10 @@ class MultiEchoSimulator(Simulator):
     --------
     .. exec::
 
-        from blochsim.simulators import MultiEchoSimulator
+        from blochsim.models import MultiEchoModel
 
-        sequence = MultiEchoSimulator(TE=(10.0, 20.0, 40.0, 80.0))
-        signal = sequence.simulate(T2=(40.0, 90.0))
+        sequence = MultiEchoModel(TE=(10.0, 20.0, 40.0, 80.0))
+        signal = sequence(T2=(40.0, 90.0))
         print(signal.shape)
 
     """
@@ -126,11 +122,7 @@ class MultiEchoSimulator(Simulator):
         "offset": None,
     }
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the closed-form signal."""
-        return self._signal(properties, **self.tensors(**self.played(**sequence)))
-
-    def _signal(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -142,7 +134,7 @@ class MultiEchoSimulator(Simulator):
         return held.get("M0", 1.0) * decay + held.get("offset", 0.0)
 
 
-class DoubleAngleSimulator(Simulator):
+class DoubleAngleModel(SignalModel):
     """Analytic signal model for double-angle transmit-field mapping.
 
     For a fully relaxed spin system the real signal at nominal flip angle a is
@@ -166,10 +158,10 @@ class DoubleAngleSimulator(Simulator):
     --------
     .. exec::
 
-        from blochsim.simulators import DoubleAngleSimulator
+        from blochsim.models import DoubleAngleModel
 
-        sequence = DoubleAngleSimulator(flip=(60.0, 120.0))
-        signal = sequence.simulate(B1=(0.8, 1.0, 1.2))
+        sequence = DoubleAngleModel(flip=(60.0, 120.0))
+        signal = sequence(B1=(0.8, 1.0, 1.2))
         print(signal.shape)
     """
 
@@ -178,11 +170,7 @@ class DoubleAngleSimulator(Simulator):
         "M0": None,
     }
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the closed-form signal."""
-        return self._signal(properties, **self.tensors(**self.played(**sequence)))
-
-    def _signal(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,

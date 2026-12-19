@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["DiffusionSimulator"]
+__all__ = ["DiffusionModel"]
 
 from collections.abc import Mapping
 from typing import Any
@@ -10,14 +10,14 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator
+from .._model import SignalModel
 
 #: The six unique entries of a diffusion tensor, in the order the b-matrix
 #: weights them.
 TENSOR = ("Dxx", "Dyy", "Dzz", "Dxy", "Dxz", "Dyz")
 
 
-class DiffusionSimulator(Simulator):
+class DiffusionModel(SignalModel):
     """Analytic Gaussian-diffusion signal attenuation.
 
     For isotropic diffusion, the model is ``M0 exp(-b D)`` [1]_. With
@@ -57,10 +57,10 @@ class DiffusionSimulator(Simulator):
     --------
     .. exec::
 
-        from blochsim.simulators import DiffusionSimulator
+        from blochsim.models import DiffusionModel
 
-        sequence = DiffusionSimulator(b=(0.0, 500.0, 1000.0, 2000.0))
-        signal = sequence.simulate(D=(0.8, 3.0))
+        sequence = DiffusionModel(b=(0.0, 500.0, 1000.0, 2000.0))
+        signal = sequence(D=(0.8, 3.0))
         print(signal.shape)
     """
 
@@ -70,11 +70,7 @@ class DiffusionSimulator(Simulator):
         **dict.fromkeys(TENSOR),
     }
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the closed-form signal."""
-        return self._signal(properties, **self.tensors(**self.played(**sequence)))
-
-    def _signal(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,

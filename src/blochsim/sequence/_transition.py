@@ -841,7 +841,7 @@ def transition_table(
 class ExactSliceProfile:
     """Slice-profile integration settings for shaped RF pulses.
 
-    Pass as ``across_slice=`` to a :class:`~blochsim.Simulator`.
+    Pass as ``across_slice=`` to a :class:`~blochsim.SignalModel`.
     The rotation response is computed from the RF definition and its raster
     at simulation time. Positions are normalized by the slice thickness, with
     passband ``[-0.5, 0.5]``. Specify a tensor of positions, or an integer
@@ -931,9 +931,9 @@ def integrate_slice_profile(
     --------
     >>> import numpy as np
     >>> from blochsim.sequence import integrate_slice_profile, rf_definition
-    >>> from blochsim.simulators import FSESimulator
+    >>> from blochsim.models import FSEModel
     >>> pulse = rf_definition(np.hanning(200), dwell_s=1e-5, bandwidth_hz=2000.0)
-    >>> sequence = FSESimulator(
+    >>> sequence = FSEModel(
     ...     flip=[150.0] * 4, ESP=5.0, pulse=pulse, across_slice=integrate_slice_profile(11)
     ... )
     """

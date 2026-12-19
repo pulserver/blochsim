@@ -12,16 +12,16 @@ import torch
 
 from blochsim.estimators import PERK, DictionaryMatcher
 from blochsim.estimators._mapping import Estimator
-from blochsim.simulators import FSESimulator, MRFSimulator
+from blochsim.models import FSEModel, MRFModel
 
 ECHOES = 32
 
 
-def _acquisition() -> MRFSimulator:
+def _acquisition() -> MRFModel:
     """An MRF train, which separates T1 from T2 well enough to be mapped."""
     generator = torch.Generator().manual_seed(7)
     flip = 5.0 + 55.0 * torch.rand(ECHOES, generator=generator)
-    return MRFSimulator(TR=10.0, TI=20.0, states=10, flip=flip)
+    return MRFModel(TR=10.0, TI=20.0, states=10, flip=flip)
 
 
 UNKNOWN = {"T1": (300.0, 2000.0), "T2": (20.0, 200.0)}
@@ -72,7 +72,7 @@ def test_a_matcher_returns_the_tissue_its_own_atom_came_from() -> None:
 def test_the_maps_come_back_named_and_shaped_like_the_volume(make) -> None:
     """A caller reads ``maps["T1"]``, not column zero of a matrix."""
     mapping = _fitted(make, samples=512)
-    volume = mapping.acquisition.simulate(
+    volume = mapping.acquisition(
         T1=torch.full((24,), 900.0), T2=torch.full((24,), 70.0)
     ).reshape(2, 3, 4, ECHOES)
 
@@ -89,7 +89,7 @@ def test_a_mapping_recovers_a_tissue_it_was_trained_over(make) -> None:
     mapping = _fitted(make, samples=4096)
     truth = {"T1": torch.tensor([700.0, 1300.0]), "T2": torch.tensor([45.0, 110.0])}
 
-    maps = mapping(mapping.acquisition.simulate(**truth))
+    maps = mapping(mapping.acquisition(**truth))
 
     for name, value in truth.items():
         assert torch.allclose(maps[name], value, rtol=0.15)
@@ -101,7 +101,7 @@ def test_a_subspace_maps_as_well_as_the_contrasts_it_replaces() -> None:
     truth = {"T1": torch.tensor([700.0, 1300.0]), "T2": torch.tensor([45.0, 110.0])}
     full = _fitted(DictionaryMatcher, samples=1024)
     compressed = _fitted(DictionaryMatcher, rank=6, samples=1024)
-    volume = full.acquisition.simulate(**truth)
+    volume = full.acquisition(**truth)
 
     assert compressed.subspace.retained_energy > 0.999
     assert full.subspace is None
@@ -113,7 +113,7 @@ def test_a_known_property_reaches_the_simulator_and_is_asked_for_again() -> None
     """A transmit map changes the signals trained on, so it has to be given
     again when a volume is mapped."""
     mapping = PERK(
-        FSESimulator(
+        FSEModel(
             ESP=5.0,
             TR=3000.0,
             states=10,
@@ -133,7 +133,7 @@ def test_a_known_property_reaches_the_simulator_and_is_asked_for_again() -> None
 def test_a_matcher_refuses_a_separately_measured_property() -> None:
     """One dictionary spans one grid, so a per-voxel property would need a
     dictionary per voxel. Saying so beats quietly ignoring it."""
-    acquisition = MRFSimulator(
+    acquisition = MRFModel(
         TR=10.0,
         TI=20.0,
         states=10,

@@ -136,8 +136,8 @@ Right, the largest error against a 60-order reference, illustrating how the simu
 
 ```python
 for states in (2, 4, 16):
-    fse = FSESimulator(ESP=10.0, TR=3000.0, states=states)
-    print(states, fse.simulate(flip=flip, T1=830.0, T2=80.0, B1=0.7).abs())
+    fse = FSEModel(ESP=10.0, TR=3000.0, states=states)
+    print(states, fse(flip=flip, T1=830.0, T2=80.0, B1=0.7).abs())
 ```
 
 ```text
@@ -187,7 +187,7 @@ The EPG formalism follows Hennig [^1] and Weigel [^2]; multipool extensions foll
 
 
 ```{note}
-API: {class}`~blochsim.Simulator` (`states`), {class}`~blochsim.sequence.TissueProperties`.
+API: {class}`~blochsim.SignalModel` (`states`), {class}`~blochsim.sequence.TissueProperties`.
 ```
 
 ```{tip}

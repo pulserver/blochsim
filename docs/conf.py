@@ -271,7 +271,7 @@ nitpick_ignore_regex = [
     # Types a caller receives or passes through and never constructs.
     (
         r"py:class",
-        r"(SpinPhysics|Estimator|MatchResult|SequenceOptimization|file object|blochsim\..*\._[A-Za-z_.]+)",
+        r"(Estimator|MatchResult|SequenceOptimization|file object|blochsim\..*\._[A-Za-z_.]+)",
     ),
     # bartorch builds on this package; its pages are not an inventory this
     # build can read.

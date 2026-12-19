@@ -56,14 +56,14 @@ class _SignalModel(ABC):
     """Interface of a signal model: declared properties and a signal.
 
     A subclass supplies :attr:`properties` and :meth:`evaluate`.
-    :meth:`simulate` returns the signal and :meth:`jacobian` its derivative
+    :meth:`__call__` returns the signal and :meth:`jacobian` its derivative
     with respect to tissue properties.
 
     Parameters
     ----------
     **values : float or array-like
         Tissue properties or sequence arguments to fix, under the names
-        :meth:`simulate` takes. A call overrides them.
+        :meth:`__call__` takes. A call overrides them.
 
     Attributes
     ----------
@@ -118,11 +118,11 @@ class _SignalModel(ABC):
         ----------
         **values : float or array-like
             Tissue properties or sequence arguments, under the names
-            :meth:`simulate` takes. They replace earlier fixed values.
+            :meth:`__call__` takes. They replace earlier fixed values.
 
         Returns
         -------
-        Simulator
+        SignalModel
             The copy; ``self`` is unchanged.
         """
         held = shallow_copy(self)
@@ -139,7 +139,7 @@ class _SignalModel(ABC):
 
         Returns
         -------
-        Simulator
+        SignalModel
             The copy; ``self`` is unchanged.
         """
         moved = shallow_copy(self)
@@ -148,7 +148,7 @@ class _SignalModel(ABC):
 
     # -- the two derivative modes -------------------------------------------
 
-    def simulate(self, **values: Any) -> torch.Tensor:
+    def __call__(self, **values: Any) -> torch.Tensor:
         """Evaluate the MRI signal for the specified tissue and sequence parameters.
 
         For differentiable PyTorch sequence parameters, backpropagate a scalar cost
@@ -169,7 +169,7 @@ class _SignalModel(ABC):
         """
         backend = self._backend(values)
         held, sequence = self._split({**self.bound, **values})
-        signal = self._shaped(self.evaluate(held, **sequence), self._batch(held))
+        signal = self._shaped(self._invoke(held, **sequence), self._batch(held))
         return like(signal, backend)
 
     def jacobian(
@@ -186,13 +186,14 @@ class _SignalModel(ABC):
             Property name(s). A single name gives no parameter axis; a
             sequence stacks one before the samples.
         **values : float or array-like
-            Tissue properties and sequence arguments, as for :meth:`simulate`.
+            Tissue properties and sequence arguments, as for :meth:`__call__`.
 
         Returns
         -------
         signal, jacobian : array-like
             Signal and derivative in the input array library. For contrast series,
             the Jacobian has shape ``(*voxel_shape, [parameters,] samples)``.
+            For a scalar signal per voxel, a parameter sequence adds the last axis.
 
         Raises
         ------
@@ -228,7 +229,7 @@ class _SignalModel(ABC):
 
         def along(*inputs: torch.Tensor) -> torch.Tensor:
             declared = {**rest, **dict(zip(names, inputs, strict=True))}
-            return self._shaped(self.evaluate(declared, **sequence), batch)
+            return self._shaped(self._invoke(declared, **sequence), batch)
 
         forward_mode()
         # One direction per property, batched: the signal is simulated once and
@@ -247,8 +248,13 @@ class _SignalModel(ABC):
             return torch.func.jvp(along, primals, tangents)
 
         signal, columns = torch.func.vmap(column, out_dims=(None, 0))(*directions)
-        jacobian = columns[0] if isinstance(diff, str) else columns.movedim(0, -2)
+        # Scalar-per-voxel models have no trailing contrast axis.
+        axis = -1 if signal.ndim == len(batch) else -2
+        jacobian = columns[0] if isinstance(diff, str) else columns.movedim(0, axis)
         return like(signal, backend), like(jacobian, backend)
+
+    def _invoke(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
+        return self.evaluate(properties, **sequence)
 
     # -- what a subclass does not have to write -----------------------------
 

@@ -7,7 +7,7 @@ import torch
 
 from blochsim import ModelOperator
 from blochsim._execution import execution_device
-from blochsim.simulators import MultiEchoSimulator
+from blochsim.models import MultiEchoModel
 
 deepinv = pytest.importorskip("deepinv")
 
@@ -17,7 +17,7 @@ TE_MS = torch.tensor([10.0, 20.0, 40.0, 80.0, 160.0])
 @pytest.fixture
 def operator():
     return ModelOperator(
-        MultiEchoSimulator(TE=TE_MS),
+        MultiEchoModel(TE=TE_MS),
         "T2",
         bounds={"T2": (10.0, 300.0)},
     )

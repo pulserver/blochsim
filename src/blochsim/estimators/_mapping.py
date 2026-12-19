@@ -22,7 +22,7 @@ from typing import Any
 import torch
 
 from .. import _execution
-from .._model import Simulator
+from .._model import SignalModel
 from .._subspace import Subspace
 
 #: How many samples are simulated at once while a training set is drawn.
@@ -41,13 +41,13 @@ class Estimator(torch.nn.Module):
 
     Parameters
     ----------
-    acquisition : Simulator, default=None
+    acquisition : SignalModel, default=None
         The sequence being inverted, with every property that is neither
         unknown nor measured separately already fixed. Omit to fit from signals.
 
     Attributes
     ----------
-    acquisition : Simulator or None
+    acquisition : SignalModel or None
         The sequence being inverted.
     noise_std : float or torch.Tensor
         Training noise standard deviation passed to :meth:`fit`.
@@ -57,7 +57,7 @@ class Estimator(torch.nn.Module):
         Training-draw seed passed to :meth:`fit`.
     """
 
-    def __init__(self, acquisition: Simulator | None = None) -> None:
+    def __init__(self, acquisition: SignalModel | None = None) -> None:
         super().__init__()
         self.acquisition = acquisition
         self.noise_std: float | torch.Tensor = 0.0
@@ -288,7 +288,7 @@ class Estimator(torch.nn.Module):
         for start in range(0, samples, chunk):
             stop = min(start + chunk, samples)
             given = {name: value[start:stop] for name, value in drawn.items()}
-            pieces.append(torch.as_tensor(self.acquisition.simulate(**given)))
+            pieces.append(torch.as_tensor(self.acquisition(**given)))
         signals = torch.cat(pieces, dim=0) if len(pieces) > 1 else pieces[0]
         return signals, parameters, known
 

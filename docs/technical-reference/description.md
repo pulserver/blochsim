@@ -23,7 +23,7 @@ assigned by the simulator when it converts the description into its event operat
 
 RF use follows the Pulseq classification: `EXCITATION`, `REFOCUSING`,
 `INVERSION`, `SATURATION`, `PREPARATION`, `OTHER` or `UNKNOWN` when no use is specified.
-{meth}`~blochsim.Simulator.from_description` dispatches the tags `REFOCUSING`, `INVERSION`, `SATURATION`, `PREPARATION` and `OTHER` to the respective handlers. `EXCITATION` and unknown use tags default to `excitation`. The RF use, rather than flip angle, determines the handler.
+{meth}`~blochsim.SignalModel.from_description` dispatches the tags `REFOCUSING`, `INVERSION`, `SATURATION`, `PREPARATION` and `OTHER` to the respective handlers. `EXCITATION` and unknown use tags default to `excitation`. The RF use, rather than flip angle, determines the handler.
 
 ### ADC role and echo flag
 
@@ -49,12 +49,12 @@ gradient at the RF pulse centre.
 The required `TRSize` definition gives the number of blocks in one repetition; the reader does not infer a repetition period. The repetition is selected by `tr_index` (in units of repetitions), then by the file's `TRRef`, and otherwise by the first acquiring repetition. The reader rejects this last implicit selection if acquiring repetitions contain different RF shapes or flip angles. An RF-spoiling phase increment does not, by itself, distinguish these repetitions.
 
 ```python
-from blochsim.simulators import FSESimulator
+from blochsim.models import FSEModel
 
 # The tissue is given; the echo spacing, the train length, the refocusing
 # angle and the pulse shapes are read.
-train = FSESimulator.from_pulseq("fse.seq", states=20)
-signal = train.simulate(T1=830.0, T2=80.0)
+train = FSEModel.from_pulseq("fse.seq", states=20)
+signal = train(T1=830.0, T2=80.0)
 ```
 
 ## RF definitions
@@ -167,11 +167,11 @@ The simulator's handlers determine gradient-induced shifts associated with RF
 pulses and samples (see {doc}`../explanations/signal-model`):
 
 ```python
-from blochsim.simulators import FSESimulator, MRFSimulator
+from blochsim.models import FSEModel, MRFModel
 
 # The same file, read as a refocused train and as an unbalanced one.
-refocused = FSESimulator.from_pulseq("scan.seq")
-unbalanced = MRFSimulator.from_pulseq("scan.seq")
+refocused = FSEModel.from_pulseq("scan.seq")
+unbalanced = MRFModel.from_pulseq("scan.seq")
 ```
 
 Arbitrary gradient moments are not represented in an imported description.

@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-__all__ = ["StimulatedEchoSimulator"]
+__all__ = ["StimulatedEchoModel"]
 
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator
+from .._model import SignalModel
 from ..sequence import REFOCUSED_OPERATORS, AdcSample, DephasingGradient, EventAction
 
 
-class StimulatedEchoSimulator(Simulator):
+class StimulatedEchoModel(SignalModel):
     """Three-pulse sequence with spin-echo and stimulated-echo readouts.
 
     The second pulse, at TE/2 after the first, produces a spin echo at TE
@@ -65,10 +65,10 @@ class StimulatedEchoSimulator(Simulator):
     --------
     .. exec::
 
-        from blochsim.simulators import StimulatedEchoSimulator
+        from blochsim.models import StimulatedEchoModel
 
-        sequence = StimulatedEchoSimulator(flip=90.0, TE=20.0, TM=100.0)
-        spin_echo, stimulated_echo = sequence.simulate(T1=1000.0, T2=80.0)
+        sequence = StimulatedEchoModel(flip=90.0, TE=20.0, TM=100.0)
+        spin_echo, stimulated_echo = sequence(T1=1000.0, T2=80.0)
     """
 
     properties = {

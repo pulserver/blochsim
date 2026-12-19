@@ -334,7 +334,7 @@ def test_by_default_a_host_problem_stays_on_a_machine_without_a_card(monkeypatch
 def test_a_gradient_through_a_simulator_runs_where_its_tensors_are(monkeypatch):
     """A design loop differentiates a small problem many times; it is never
     moved between devices on each step, whatever the default would do."""
-    from blochsim.simulators import FSESimulator
+    from blochsim.models import FSEModel
 
     seen = []
     monkeypatch.setattr(
@@ -343,7 +343,7 @@ def test_a_gradient_through_a_simulator_runs_where_its_tensors_are(monkeypatch):
         lambda *arguments, **options: seen.append(_policy.policy()),
     )
     flip = torch.full((8,), 150.0, dtype=torch.float64, requires_grad=True)
-    FSESimulator(ESP=5.0, T1=1000.0, T2=80.0).simulate(flip=flip).abs().sum().backward()
+    FSEModel(ESP=5.0, T1=1000.0, T2=80.0)(flip=flip).abs().sum().backward()
 
     assert seen and all(policy is None for policy in seen)
     assert flip.grad is not None

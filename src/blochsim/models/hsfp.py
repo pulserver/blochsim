@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["HSFPSimulator"]
+__all__ = ["HSFPModel"]
 
 from collections.abc import Mapping
 from typing import Any
@@ -10,10 +10,10 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator
+from .._model import SignalModel
 
 
-class HSFPSimulator(Simulator):
+class HSFPModel(SignalModel):
     """Analytic hybrid-state free precession (HSFP) model for a balanced train.
 
     The hybrid-state approximation assumes that the direction of magnetization
@@ -54,11 +54,11 @@ class HSFPSimulator(Simulator):
     .. exec::
 
         import torch
-        from blochsim.simulators import HSFPSimulator
+        from blochsim.models import HSFPModel
 
         train = 60.0 * torch.sin(torch.linspace(0.0, torch.pi, 400)) ** 2
-        sequence = HSFPSimulator(flip=train, TR=4.5)
-        signal = sequence.simulate(T1=1000.0, T2=(50.0, 100.0))
+        sequence = HSFPModel(flip=train, TR=4.5)
+        signal = sequence(T1=1000.0, T2=(50.0, 100.0))
         print(signal.shape)
     """
 
@@ -68,11 +68,7 @@ class HSFPSimulator(Simulator):
         "M0": None,
     }
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the closed-form signal."""
-        return self._signal(properties, **self.tensors(**self.played(**sequence)))
-
-    def _signal(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,

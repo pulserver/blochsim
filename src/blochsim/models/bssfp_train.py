@@ -2,18 +2,18 @@
 
 from __future__ import annotations
 
-__all__ = ["TrueFISPSimulator"]
+__all__ = ["bSSFPTrainModel"]
 
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator
+from .._model import SignalModel
 from ..sequence import AdcSample, combine_operators
 from ._pulses import excitation, half_alpha_parts, inversion_parts, per_shot
 
 
-class TrueFISPSimulator(Simulator):
-    """Transient balanced SSFP (TrueFISP/FIESTA) signal train.
+class bSSFPTrainModel(SignalModel):
+    """Transient balanced SSFP (bSSFP) signal train.
 
     Excitation alternates between RF phases 0 and 180 degrees, and each
     sample is demodulated by the corresponding RF phase. An optional alpha/2
@@ -91,12 +91,12 @@ class TrueFISPSimulator(Simulator):
     --------
     .. exec::
 
-        from blochsim.simulators import TrueFISPSimulator
+        from blochsim.models import bSSFPTrainModel
 
-        sequence = TrueFISPSimulator(
+        sequence = bSSFPTrainModel(
             flip=45.0, TR=4.5, nshots=200, inversion="adiabatic"
         )
-        signal = sequence.simulate(T1=1000.0, T2=100.0)
+        signal = sequence(T1=1000.0, T2=100.0)
         print(signal.shape)
     """
 

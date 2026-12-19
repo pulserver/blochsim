@@ -135,7 +135,7 @@ from bartorch import apps, nlop
 
 from blochsim import ModelOperator
 from blochsim.estimators import DictionaryMatcher
-from blochsim.simulators import MultiEchoSimulator
+from blochsim.models import MultiEchoModel
 
 # %%
 # Phantom
@@ -201,9 +201,9 @@ TE = torch.linspace(10.0, 200.0, ECHOES)
 NOISE_STD = 0.005
 FLOOR = 0.05
 
-simulator = MultiEchoSimulator(TE=TE)
+simulator = MultiEchoModel(TE=TE)
 
-clean = simulator.simulate(T2=truth, M0=density, offset=FLOOR)
+clean = simulator(T2=truth, M0=density, offset=FLOOR)
 generator = torch.Generator().manual_seed(42)
 measured = clean + NOISE_STD * torch.randn(clean.shape, generator=generator)
 
@@ -217,7 +217,7 @@ fig, ax = plt.subplots(figsize=(0.8 * PAGE_WIDTH, 0.45 * PAGE_WIDTH))
 for i, (value, name) in enumerate(
     ((70.0, "white matter"), (110.0, "grey matter"), (300.0, "CSF"))
 ):
-    decay = simulator.simulate(T2=value, M0=1.0, offset=FLOOR)
+    decay = simulator(T2=value, M0=1.0, offset=FLOOR)
     ax.semilogy(
         TE, decay, "-o", ms=3, color=SERIES[i], label=f"{name}, T2 {value:.0f} ms"
     )

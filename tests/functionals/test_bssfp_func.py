@@ -4,7 +4,7 @@ import numpy as np
 from pytest import fixture
 
 from blochsim import simulate
-from blochsim.simulators import bSSFPSimulator
+from blochsim.models import bSSFPModel
 
 
 @fixture
@@ -13,32 +13,32 @@ def flip():
 
 
 def test_single_forward():
-    sig = simulate(bSSFPSimulator(), flip=5.0, TE=2.0, TR=10.0, T1=1000.0, T2=100.0)
+    sig = simulate(bSSFPModel(), flip=5.0, TE=2.0, TR=10.0, T1=1000.0, T2=100.0)
     assert sig.shape == ()
 
 
 def test_scalar_forward(flip):
-    sig = simulate(bSSFPSimulator(), flip=flip, TE=2.0, TR=10.0, T1=1000.0, T2=100.0)
+    sig = simulate(bSSFPModel(), flip=flip, TE=2.0, TR=10.0, T1=1000.0, T2=100.0)
     assert sig.shape == (100,)
 
 
 def test_multiple_forward(flip):
     sig = simulate(
-        bSSFPSimulator(), flip=flip, TE=2.0, TR=10.0, T1=(200, 500, 1000.0), T2=100.0
+        bSSFPModel(), flip=flip, TE=2.0, TR=10.0, T1=(200, 500, 1000.0), T2=100.0
     )
     assert sig.shape == (3, 100)
 
 
 def test_scalar_derivative(flip):
     _, dsig = simulate(
-        bSSFPSimulator(), flip=flip, TE=2.0, TR=10.0, T1=1000.0, T2=100.0, diff="T1"
+        bSSFPModel(), flip=flip, TE=2.0, TR=10.0, T1=1000.0, T2=100.0, diff="T1"
     )
     assert dsig.shape == (100,)
 
 
 def test_multiple_derivative(flip):
     _, dsig = simulate(
-        bSSFPSimulator(),
+        bSSFPModel(),
         flip=flip,
         TE=2.0,
         TR=10.0,
@@ -51,7 +51,7 @@ def test_multiple_derivative(flip):
 
 def test_scalar_gradient(flip):
     _, grad = simulate(
-        bSSFPSimulator(),
+        bSSFPModel(),
         flip=flip,
         TE=2.0,
         TR=10.0,
@@ -64,7 +64,7 @@ def test_scalar_gradient(flip):
 
 def test_multiple_gradient(flip):
     _, grad = simulate(
-        bSSFPSimulator(),
+        bSSFPModel(),
         flip=flip,
         TE=2.0,
         TR=10.0,

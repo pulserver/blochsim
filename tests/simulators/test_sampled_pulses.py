@@ -18,8 +18,8 @@ import pytest
 import torch
 from scipy.linalg import expm
 
+from blochsim.models import CESTModel, SPGRTrainModel, bSSFPTrainModel
 from blochsim.sequence import SampledPulse
-from blochsim.simulators import CESTSimulator, FLASHSimulator, TrueFISPSimulator
 
 GAMMA_BAR = 42.57747892e6
 DWELL = 1e-5
@@ -137,10 +137,10 @@ def _close(signal, expected, tolerance):
 def test_a_rectangular_pulse_nutates_about_the_effective_field():
     ppm = np.array([0.0, 0.03, 0.06, -0.1, 0.2])
     b1_ut, duration_ms = 0.5, 10.0
-    sequence = CESTSimulator(
+    sequence = CESTModel(
         offsets=ppm, B1sat=b1_ut, pulse_duration=duration_ms, recovery=0.0
     )
-    z = sequence.simulate(T1=1e9, T2=1e9)
+    z = sequence(T1=1e9, T2=1e9)
 
     w1 = 2 * np.pi * GAMMA_BAR * 1e-6 * b1_ut
     dw = 2 * np.pi * GAMMA_BAR * 1e-6 * 3.0 * ppm
@@ -154,10 +154,10 @@ def test_a_rectangular_pulse_nutates_about_the_effective_field():
 def test_continuous_saturation_reaches_the_torrey_steady_state():
     ppm = np.array([0.0, 0.1, -0.3, 1.0])
     t1, t2, b1_ut = 60.0, 25.0, 0.3
-    sequence = CESTSimulator(
+    sequence = CESTModel(
         offsets=ppm, B1sat=b1_ut, pulse_duration=800.0, recovery=0.0, dwell=0.05
     )
-    z = sequence.simulate(T1=t1, T2=t2)
+    z = sequence(T1=t1, T2=t2)
 
     w1 = 2 * np.pi * GAMMA_BAR * 1e-6 * b1_ut
     dw_t2 = 2 * np.pi * GAMMA_BAR * 1e-6 * 3.0 * ppm * 1e-3 * t2
@@ -167,10 +167,8 @@ def test_continuous_saturation_reaches_the_torrey_steady_state():
 
 def test_the_saturation_amplitude_derivative_is_the_nutation_derivative():
     b1_ut = torch.tensor(0.5, dtype=torch.float64, requires_grad=True)
-    sequence = CESTSimulator(
-        offsets=[0.0], B1sat=b1_ut, pulse_duration=10.0, recovery=0.0
-    )
-    z = sequence.simulate(T1=1e9, T2=1e9)
+    sequence = CESTModel(offsets=[0.0], B1sat=b1_ut, pulse_duration=10.0, recovery=0.0)
+    z = sequence(T1=1e9, T2=1e9)
     (derivative,) = torch.autograd.grad(z.sum(), b1_ut)
 
     per_ut = 2 * np.pi * GAMMA_BAR * 1e-6 * 10e-3
@@ -182,8 +180,8 @@ def test_the_saturation_amplitude_derivative_is_the_nutation_derivative():
 def test_the_z_spectrum_reads_mz_whatever_the_transmit_field_scales_the_read_by():
     b1 = torch.tensor([0.7, 1.0, 1.3])
     phase = torch.tensor([0.0, 0.8, -2.0])
-    sequence = CESTSimulator(offsets=[0.0, 0.05], B1sat=0.5, pulse_duration=10.0)
-    z = sequence.simulate(T1=1e9, T2=1e9, B1=b1, B1phase=phase)
+    sequence = CESTModel(offsets=[0.0, 0.05], B1sat=0.5, pulse_duration=10.0)
+    z = sequence(T1=1e9, T2=1e9, B1=b1, B1phase=phase)
 
     w1 = 2 * np.pi * GAMMA_BAR * 1e-6 * 0.5 * b1.numpy()
     dw = 2 * np.pi * GAMMA_BAR * 1e-6 * 3.0 * np.array([0.0, 0.05])[:, None]
@@ -197,14 +195,12 @@ def test_a_train_off_resonance_on_a_voxel_at_that_offset_plays_as_one_on_resonan
     offset_ppm = 0.4
     offset_hz = GAMMA_BAR * 1e-6 * 3.0 * offset_ppm
     pools = _pool_properties(POOLS)
-    split = CESTSimulator(
-        offsets=[offset_ppm], B1sat=1.0, npulses=3, pulse_duration=10.0
-    )
-    whole = CESTSimulator(offsets=[0.0], B1sat=1.0, npulses=1, pulse_duration=30.0)
+    split = CESTModel(offsets=[offset_ppm], B1sat=1.0, npulses=3, pulse_duration=10.0)
+    whole = CESTModel(offsets=[0.0], B1sat=1.0, npulses=1, pulse_duration=30.0)
 
     np.testing.assert_allclose(
-        split.simulate(T1=900.0, T2=70.0, B0=offset_hz, **pools),
-        whole.simulate(T1=900.0, T2=70.0, B0=0.0, **pools),
+        split(T1=900.0, T2=70.0, B0=offset_hz, **pools),
+        whole(T1=900.0, T2=70.0, B0=0.0, **pools),
         atol=1e-5,
     )
 
@@ -215,11 +211,11 @@ def test_a_train_off_resonance_on_a_voxel_at_that_offset_plays_as_one_on_resonan
 @pytest.mark.parametrize("pools", [(), POOLS], ids=["water", "three-pools"])
 def test_the_z_spectrum_matches_the_bloch_mcconnell_equations(pools):
     ppm = np.array([-3.0, -0.75, 0.0, 2.0])
-    sequence = CESTSimulator(
+    sequence = CESTModel(
         offsets=ppm, B1sat=1.5, npulses=3, pulse_duration=20.0,
         interpulse_delay=5.0, recovery=2.0,
     )  # fmt: skip
-    z = sequence.simulate(**TISSUE, **_pool_properties(pools))
+    z = sequence(**TISSUE, **_pool_properties(pools))
 
     expected = []
     for offset_hz in GAMMA_BAR * 1e-6 * 3.0 * ppm:
@@ -242,11 +238,11 @@ def test_the_z_spectrum_matches_the_bloch_mcconnell_equations(pools):
 def test_flash_matches_the_bloch_mcconnell_equations(inversion, pools):
     flip, tr, te, shots, spoiler = 25.0, 5e-3, 2e-3, 10, 1e-3
     phase = math.degrees(4.9 * math.log(14e-6))
-    sequence = FLASHSimulator(
+    sequence = SPGRTrainModel(
         flip=flip, TR=1e3 * tr, TE=1e3 * te, nshots=shots, inversion=inversion,
         inversion_phase=phase, spoiler=1e3 * spoiler,
     )  # fmt: skip
-    signal = sequence.simulate(**TISSUE, **_pool_properties(pools))
+    signal = sequence(**TISSUE, **_pool_properties(pools))
 
     bloch = _BlochMcConnell(**TISSUE, pools=pools)
     _inverted(bloch, inversion, phase, spoiler)
@@ -269,11 +265,11 @@ def test_truefisp_matches_the_bloch_mcconnell_equations(inversion, preparation, 
     flip, tr, shots = 50.0, 5e-3, 10
     te = 1e-3 * preparation.get("TE", 2.5)
     phase = math.degrees(4.9 * math.log(14e-6))
-    sequence = TrueFISPSimulator(
+    sequence = bSSFPTrainModel(
         flip=flip, TR=1e3 * tr, nshots=shots, inversion=inversion,
         inversion_phase=phase, **preparation,
     )  # fmt: skip
-    signal = sequence.simulate(**TISSUE, **_pool_properties(pools))
+    signal = sequence(**TISSUE, **_pool_properties(pools))
 
     bloch = _BlochMcConnell(**TISSUE, pools=pools)
     _inverted(bloch, inversion, phase, 0.0)
@@ -290,8 +286,8 @@ def test_truefisp_matches_the_bloch_mcconnell_equations(inversion, preparation, 
 
 def test_an_instantaneous_preparation_is_an_alpha_half_rotation_at_the_train():
     flip = 40.0
-    sequence = TrueFISPSimulator(flip=flip, TR=5.0, nshots=6, preparation=0.0)
-    signal = sequence.simulate(T1=900.0, T2=70.0)
+    sequence = bSSFPTrainModel(flip=flip, TR=5.0, nshots=6, preparation=0.0)
+    signal = sequence(T1=900.0, T2=70.0)
 
     bloch = _BlochMcConnell(900.0, 70.0)
     bloch.play(1e-9, np.deg2rad(flip / 2) * 1e9, np.pi)
@@ -308,9 +304,7 @@ def test_an_instantaneous_preparation_is_an_alpha_half_rotation_at_the_train():
 
 
 def test_a_single_shot_of_a_single_voxel_is_one_sample():
-    signal = FLASHSimulator(flip=10.0, TR=5.0, TE=2.0, nshots=1).simulate(
-        T1=900.0, T2=70.0
-    )
+    signal = SPGRTrainModel(flip=10.0, TR=5.0, TE=2.0, nshots=1)(T1=900.0, T2=70.0)
     assert signal.shape == (1,)
 
 
@@ -349,11 +343,9 @@ def test_a_sampled_pulse_refuses_what_it_cannot_play(waveform, dwell, extra):
 def test_flash_refuses_a_train_it_cannot_play(arguments):
     arguments = {"flip": 10.0, "TR": 5.0, "TE": 2.0, "nshots": 3, **arguments}
     with pytest.raises(ValueError):
-        FLASHSimulator(**arguments).simulate(T1=900.0, T2=70.0)
+        SPGRTrainModel(**arguments)(T1=900.0, T2=70.0)
 
 
 def test_truefisp_refuses_a_preparation_shorter_than_its_pulse():
     with pytest.raises(ValueError):
-        TrueFISPSimulator(flip=40.0, TR=5.0, nshots=3, preparation=0.5).simulate(
-            T1=900.0, T2=70.0
-        )
+        bSSFPTrainModel(flip=40.0, TR=5.0, nshots=3, preparation=0.5)(T1=900.0, T2=70.0)

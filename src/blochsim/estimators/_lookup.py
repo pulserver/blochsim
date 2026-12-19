@@ -22,7 +22,7 @@ class LookupTable(Estimator):
 
     Parameters
     ----------
-    acquisition : Simulator, default=None
+    acquisition : SignalModel, default=None
         The sequence being inverted, with every non-estimated property fixed.
         Omit to give signals to :meth:`fit`.
     combine : callable, default=None
@@ -50,14 +50,14 @@ class LookupTable(Estimator):
 
         import torch
         from blochsim.estimators import LookupTable
-        from blochsim.simulators import MP2RAGESimulator
+        from blochsim.models import MP2RAGEModel
 
         protocol = dict(
             TI=(800.0, 2700.0), flip=(4.0, 5.0),
             TR=6.7, TRinv=6000.0, nshots=128,
         )
         T1 = torch.arange(50.0, 5000.0, 50.0)
-        blocks = MP2RAGESimulator(**protocol).simulate(
+        blocks = MP2RAGEModel(**protocol)(
             T1=T1, inv_efficiency=0.96
         )
         unified = (blocks[:, 0] * blocks[:, 1]) / blocks.square().sum(-1)

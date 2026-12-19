@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["IRbSSFPSimulator", "LookLockerSimulator", "MOLLISimulator"]
+__all__ = ["IRbSSFPModel", "LookLockerModel", "MOLLIModel"]
 
 from collections.abc import Mapping, Sequence
 from typing import Any
@@ -10,7 +10,7 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator
+from .._model import SignalModel
 
 
 def _apparent(
@@ -43,7 +43,7 @@ def _apparent(
     return angle, apparent, steady
 
 
-class LookLockerSimulator(Simulator):
+class LookLockerModel(SignalModel):
     """Analytic Look-Locker inversion-recovery signal with spoiled readouts.
 
     Repeated excitation accelerates longitudinal recovery toward a steady state
@@ -88,10 +88,10 @@ class LookLockerSimulator(Simulator):
     .. exec::
 
         import torch
-        from blochsim.simulators import LookLockerSimulator
+        from blochsim.models import LookLockerModel
 
-        sequence = LookLockerSimulator(flip=6.0, TR=4.0, TI=4.0 * torch.arange(500))
-        signal = sequence.simulate(T1=(800.0, 1400.0))
+        sequence = LookLockerModel(flip=6.0, TR=4.0, TI=4.0 * torch.arange(500))
+        signal = sequence(T1=(800.0, 1400.0))
         print(signal.shape)
     """
 
@@ -102,11 +102,7 @@ class LookLockerSimulator(Simulator):
         "inv_efficiency": None,
     }
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the closed-form signal."""
-        return self._signal(properties, **self.tensors(**self.played(**sequence)))
-
-    def _signal(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -128,7 +124,7 @@ class LookLockerSimulator(Simulator):
         return longitudinal * torch.sin(angle)
 
 
-class MOLLISimulator(Simulator):
+class MOLLIModel(SignalModel):
     """Modified Look-Locker inversion-recovery (MOLLI) signal approximation.
 
     The model applies spoiled Look-Locker readouts [1]_ in blocks following one
@@ -173,10 +169,10 @@ class MOLLISimulator(Simulator):
     --------
     .. exec::
 
-        from blochsim.simulators import MOLLISimulator
+        from blochsim.models import MOLLIModel
 
-        sequence = MOLLISimulator(flip=35.0, TR=2.5, readouts=(40, 40, 40), recovery=800.0)
-        signal = sequence.simulate(T1=(800.0, 1400.0))
+        sequence = MOLLIModel(flip=35.0, TR=2.5, readouts=(40, 40, 40), recovery=800.0)
+        signal = sequence(T1=(800.0, 1400.0))
         print(signal.shape)
     """
 
@@ -187,11 +183,7 @@ class MOLLISimulator(Simulator):
         "inv_efficiency": None,
     }
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the closed-form signal."""
-        return self._signal(properties, **self.played(**sequence))
-
-    def _signal(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -224,8 +216,8 @@ class MOLLISimulator(Simulator):
         return torch.cat(blocks, dim=-1) * torch.sin(angle)
 
 
-class IRbSSFPSimulator(Simulator):
-    """Analytic on-resonance inversion-recovery bSSFP (IR-TrueFISP) signal.
+class IRbSSFPModel(SignalModel):
+    """Analytic on-resonance inversion-recovery bSSFP (IR-bSSFP) signal.
 
     Following an alpha/2 preparation, approximate recovery toward the bSSFP
     steady state by a single exponential with a relaxation rate combining R1 and
@@ -263,10 +255,10 @@ class IRbSSFPSimulator(Simulator):
     .. exec::
 
         import torch
-        from blochsim.simulators import IRbSSFPSimulator
+        from blochsim.models import IRbSSFPModel
 
-        sequence = IRbSSFPSimulator(flip=45.0, TI=4.5 * torch.arange(1000))
-        signal = sequence.simulate(T1=1000.0, T2=(50.0, 100.0))
+        sequence = IRbSSFPModel(flip=45.0, TI=4.5 * torch.arange(1000))
+        signal = sequence(T1=1000.0, T2=(50.0, 100.0))
         print(signal.shape)
     """
 
@@ -278,11 +270,7 @@ class IRbSSFPSimulator(Simulator):
         "inv_efficiency": None,
     }
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the closed-form signal."""
-        return self._signal(properties, **self.tensors(**self.played(**sequence)))
-
-    def _signal(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,

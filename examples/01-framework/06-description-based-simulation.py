@@ -59,9 +59,9 @@ SEQ_FILE = next(
 # lesson 1:
 import torch
 
-from blochsim.simulators import FSESimulator
+from blochsim.models import FSEModel
 
-fse = FSESimulator(ESP=5.0, TR=3000.0)
+fse = FSEModel(ESP=5.0, TR=3000.0)
 flip = torch.full((48,), 60.0)
 
 description = fse.describe(flip=flip, ESP=5.0, TR=3000.0)
@@ -87,27 +87,27 @@ plt.show()
 #
 # ``from_description`` constructs a simulator from a description, bypassing
 # the layout. Only tissue properties and simulation settings are passed:
-from_events = FSESimulator.from_description(description, states=193, T1=1000.0, T2=80.0)
-signal = from_events.simulate()
+from_events = FSEModel.from_description(description, states=193, T1=1000.0, T2=80.0)
+signal = from_events()
 
 # %%
 # The handlers of the class are still used: they play each event and define
 # the dephasing between events, which the description does not specify.
-# ``FSESimulator`` places crushers around each refocusing pulse. The same
-# events played with :class:`~blochsim.simulators.MRFSimulator`, whose readout
+# ``FSEModel`` places crushers around each refocusing pulse. The same
+# events played with :class:`~blochsim.models.MRFModel`, whose readout
 # applies one unit of dephasing after each sample, describe a different
 # sequence:
-from blochsim.simulators import MRFSimulator
+from blochsim.models import MRFModel
 
-as_mrf = MRFSimulator.from_description(description, states=193, T1=1000.0, T2=80.0)
-wrong = as_mrf.simulate()
+as_mrf = MRFModel.from_description(description, states=193, T1=1000.0, T2=80.0)
+wrong = as_mrf()
 
 # sphinx_gallery_start_ignore
-reference = fse.simulate(flip=flip, T1=1000.0, T2=80.0, states=193)
+reference = fse(flip=flip, T1=1000.0, T2=80.0, states=193)
 fig, ax = plt.subplots(figsize=(0.8 * PAGE_WIDTH, 0.4 * PAGE_WIDTH))
 echoes = range(1, 49)
 ax.plot(
-    echoes, reference.abs().reshape(-1), color=MUTED, lw=3, label="FSESimulator, layout"
+    echoes, reference.abs().reshape(-1), color=MUTED, lw=3, label="FSEModel, layout"
 )
 ax.plot(
     echoes, signal.abs().reshape(-1), color=SERIES[0], label="FSE handlers, description"
@@ -142,8 +142,8 @@ plt.show()
 #
 # ``from_pulseq`` reads the description from a ``.seq`` file, parsed by
 # pypulseq. The file below is a short FSE:
-from_file = FSESimulator.from_pulseq(SEQ_FILE, states=20)
-file_signal = from_file.simulate(T1=1000.0, T2=torch.tensor([80.0, 110.0]))
+from_file = FSEModel.from_pulseq(SEQ_FILE, states=20)
+file_signal = from_file(T1=1000.0, T2=torch.tensor([80.0, 110.0]))
 
 # sphinx_gallery_start_ignore
 read = from_file.describe()
@@ -181,7 +181,7 @@ plt.show()
 #
 # .. code-block:: text
 #
-#    With blochsim, read the sequence in fse.seq with FSESimulator.from_pulseq
+#    With blochsim, read the sequence in fse.seq with FSEModel.from_pulseq
 #    and simulate it in white matter and grey matter (T1 1 s; T2 80 and
 #    110 ms). Plot the events of one repetition and the signal at each echo
 #    time. Separately, take the description of a 48-echo, 60-degree FSE and

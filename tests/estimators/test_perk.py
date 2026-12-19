@@ -7,9 +7,9 @@ import math
 import pytest
 import torch
 
-from blochsim import Simulator
+from blochsim import SignalModel
 from blochsim.estimators import PERK, DictionaryMatcher
-from blochsim.simulators import MultiEchoSimulator
+from blochsim.models import MultiEchoModel
 
 
 @pytest.mark.parametrize(
@@ -76,7 +76,7 @@ def test_perk_estimation_is_differentiable() -> None:
     assert torch.isfinite(measured.grad).all()
 
 
-class _Counted(Simulator):
+class _Counted(SignalModel):
     """A model whose signal is its property and its square, and that counts."""
 
     properties = ("x",)
@@ -179,11 +179,9 @@ def _reference_features(estimator, signals):
 
 def test_streaming_reaches_what_holding_the_dictionary_reaches() -> None:
     """The flag says where the training set lives, not what is learnt from it."""
-    acquisition = MultiEchoSimulator(TE=torch.linspace(10.0, 200.0, 12))
+    acquisition = MultiEchoModel(TE=torch.linspace(10.0, 200.0, 12))
     unknown = {"T2": (10.0, 300.0), "M0": (0.5, 1.5)}
-    measured = acquisition.simulate(
-        T2=torch.tensor([40.0, 90.0]), M0=torch.tensor([1.0, 1.2])
-    )
+    measured = acquisition(T2=torch.tensor([40.0, 90.0]), M0=torch.tensor([1.0, 1.2]))
 
     held = PERK(acquisition, n_features=256, feature_seed=3).fit(
         unknown, seed=0, samples=2048
@@ -198,7 +196,7 @@ def test_streaming_reaches_what_holding_the_dictionary_reaches() -> None:
 
 def test_a_streaming_fit_cannot_be_asked_for_a_basis() -> None:
     """A basis is read off the whole dictionary, which streaming never holds."""
-    acquisition = MultiEchoSimulator(TE=torch.linspace(10.0, 200.0, 12))
+    acquisition = MultiEchoModel(TE=torch.linspace(10.0, 200.0, 12))
 
     with pytest.raises(ValueError, match="streaming fit never holds"):
         PERK(acquisition, n_features=32, stream=True).fit(
@@ -209,10 +207,10 @@ def test_a_streaming_fit_cannot_be_asked_for_a_basis() -> None:
 def test_the_basis_is_on_the_estimator_whichever_method_fitted_it() -> None:
     """A subspace reconstruction is handed the basis and gives back the
     coefficients, so both ends have to agree on which basis that is."""
-    acquisition = MultiEchoSimulator(TE=torch.linspace(10.0, 200.0, 12))
+    acquisition = MultiEchoModel(TE=torch.linspace(10.0, 200.0, 12))
     unknown = {"T2": (10.0, 300.0), "M0": (0.5, 1.5)}
     truth = {"T2": torch.tensor([40.0, 90.0]), "M0": torch.tensor([1.0, 1.2])}
-    measured = acquisition.simulate(**truth)
+    measured = acquisition(**truth)
 
     regression = PERK(acquisition, n_features=256, feature_seed=3).fit(
         unknown, seed=0, rank=4, samples=2048
@@ -234,10 +232,10 @@ def test_the_basis_is_on_the_estimator_whichever_method_fitted_it() -> None:
 def test_a_basis_fitted_elsewhere_can_be_worked_in() -> None:
     """The reconstruction and the estimator reading its coefficients have to
     agree on the basis, and the way to be sure is to hand over the same one."""
-    acquisition = MultiEchoSimulator(TE=torch.linspace(10.0, 200.0, 12))
+    acquisition = MultiEchoModel(TE=torch.linspace(10.0, 200.0, 12))
     unknown = dict(T2=(10.0, 300.0), M0=(0.5, 1.5))
     truth = {"T2": torch.tensor([40.0, 90.0]), "M0": torch.tensor([1.0, 1.2])}
-    measured = acquisition.simulate(**truth)
+    measured = acquisition(**truth)
 
     fitted_here = DictionaryMatcher(acquisition).fit(
         **unknown, seed=0, rank=4, samples=2048
@@ -255,11 +253,9 @@ def test_a_basis_fitted_elsewhere_can_be_worked_in() -> None:
 def test_a_borrowed_basis_streams() -> None:
     """Streaming cannot fit a basis, but it can be given one: each chunk is
     projected as it is simulated, so no dictionary is held either way."""
-    acquisition = MultiEchoSimulator(TE=torch.linspace(10.0, 200.0, 12))
+    acquisition = MultiEchoModel(TE=torch.linspace(10.0, 200.0, 12))
     unknown = dict(T2=(10.0, 300.0), M0=(0.5, 1.5))
-    measured = acquisition.simulate(
-        T2=torch.tensor([40.0, 90.0]), M0=torch.tensor([1.0, 1.2])
-    )
+    measured = acquisition(T2=torch.tensor([40.0, 90.0]), M0=torch.tensor([1.0, 1.2]))
     basis = (
         DictionaryMatcher(acquisition)
         .fit(**unknown, seed=0, rank=4, samples=2048)
@@ -281,7 +277,7 @@ def test_a_borrowed_basis_streams() -> None:
 
 def test_a_rank_and_a_basis_are_alternatives() -> None:
     """One asks for a basis to be fitted, the other supplies one."""
-    acquisition = MultiEchoSimulator(TE=torch.linspace(10.0, 200.0, 12))
+    acquisition = MultiEchoModel(TE=torch.linspace(10.0, 200.0, 12))
     basis = (
         DictionaryMatcher(acquisition)
         .fit(T2=(10.0, 300.0), seed=0, rank=3, samples=256)

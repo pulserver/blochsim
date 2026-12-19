@@ -46,7 +46,7 @@ from mrinufft.operators.subspace import MRISubspace
 from mrinufft.trajectories import initialize_2D_radial
 
 from blochsim.estimators import DictionaryMatcher
-from blochsim.simulators import MultiEchoSimulator
+from blochsim.models import MultiEchoModel
 
 # sphinx_gallery_start_ignore
 import csv
@@ -165,10 +165,10 @@ T2_true = torch.where(
 # Simulating it over the T2 map gives one image per echo, scaled by the proton
 # density:
 TE = torch.linspace(10.0, 150.0, ECHOES)
-simulator = MultiEchoSimulator(TE=TE)
+simulator = MultiEchoModel(TE=TE)
 
 images = (
-    torch.as_tensor(simulator.to(device).simulate(T2=T2_true)).to(torch.complex64)
+    torch.as_tensor(simulator.to(device)(T2=T2_true)).to(torch.complex64)
     * M0_true.to(torch.complex64)[..., None]
 )
 

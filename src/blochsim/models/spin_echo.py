@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["SpinEchoSimulator"]
+__all__ = ["SpinEchoModel"]
 
 from collections.abc import Mapping
 from typing import Any
@@ -10,10 +10,10 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator
+from .._model import SignalModel
 
 
-class SpinEchoSimulator(Simulator):
+class SpinEchoModel(SignalModel):
     """Analytic spin-echo signal with partial longitudinal recovery.
 
     For a repeated ideal 90–180-degree spin echo, the refocusing pulse at
@@ -53,10 +53,10 @@ class SpinEchoSimulator(Simulator):
     --------
     .. exec::
 
-        from blochsim.simulators import SpinEchoSimulator
+        from blochsim.models import SpinEchoModel
 
-        sequence = SpinEchoSimulator(TE=(10.0, 30.0, 60.0, 100.0), TR=2000.0)
-        signal = sequence.simulate(T1=1000.0, T2=(50.0, 100.0))
+        sequence = SpinEchoModel(TE=(10.0, 30.0, 60.0, 100.0), TR=2000.0)
+        signal = sequence(T1=1000.0, T2=(50.0, 100.0))
         print(signal.shape)
     """
 
@@ -67,11 +67,7 @@ class SpinEchoSimulator(Simulator):
         "inv_efficiency": None,
     }
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the closed-form signal."""
-        return self._signal(properties, **self.tensors(**self.played(**sequence)))
-
-    def _signal(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,

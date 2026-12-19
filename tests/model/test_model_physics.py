@@ -12,7 +12,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim._model import UNBALANCED_OPERATORS, Simulator, SpinPhysics
+from blochsim._model import UNBALANCED_OPERATORS, SignalModel
 from blochsim.sequence import EpgEngine, TissueProperties, _accelerators
 from blochsim.sequence._builders import mrf_description
 from blochsim.sequence._parameters import FLOAT_NAMES, TISSUE_NAMES
@@ -23,19 +23,17 @@ T2 = torch.tensor([40.0, 80.0, 120.0])
 BOUND = torch.tensor([0.05, 0.10, 0.15])
 
 
-class Anything(Simulator):
+class Anything(SignalModel):
     """A model over the whole tissue: whatever is named is what is carried."""
 
-    model = SpinPhysics(
-        properties={
-            "T1": "t1_ms",
-            "T2": "t2_ms",
-            "bound_fraction": "bound_fraction",
-            "bound_exchange": "bound_exchange_hz",
-            "T1_bound": "t1_bound_ms",
-        },
-        operators=UNBALANCED_OPERATORS,
-    )
+    properties = {
+        "T1": "t1_ms",
+        "T2": "t2_ms",
+        "bound_fraction": "bound_fraction",
+        "bound_exchange": "bound_exchange_hz",
+        "T1_bound": "t1_bound_ms",
+    }
+    operators = UNBALANCED_OPERATORS
     states = 8
 
     def describe(self, *, flip, TR):
@@ -56,7 +54,7 @@ def _by_hand(**pool) -> torch.Tensor:
 
 def test_a_model_reaches_the_semisolid_pool() -> None:
     """The generic model is the whole tissue, not a chosen corner of it."""
-    through_the_model = Anything(**SEQUENCE).simulate(T1=T1, T2=T2, **POOLED)
+    through_the_model = Anything(**SEQUENCE)(T1=T1, T2=T2, **POOLED)
     assert torch.allclose(
         through_the_model,
         _by_hand(bound_fraction=BOUND, bound_exchange_hz=30.0, t1_bound_ms=1000.0),
@@ -66,8 +64,8 @@ def test_a_model_reaches_the_semisolid_pool() -> None:
 
 def test_the_pool_genuinely_moves_the_answer() -> None:
     """Otherwise the agreement above is two ways of carrying nothing."""
-    pooled = Anything(**SEQUENCE).simulate(T1=T1, T2=T2, **POOLED)
-    free = Anything(**SEQUENCE).simulate(T1=T1, T2=T2)
+    pooled = Anything(**SEQUENCE)(T1=T1, T2=T2, **POOLED)
+    free = Anything(**SEQUENCE)(T1=T1, T2=T2)
     assert float((pooled - free).abs().max()) > 1e-3
 
 
@@ -100,12 +98,11 @@ def asked(monkeypatch):
     return seen
 
 
-class Relaxation(Simulator):
+class Relaxation(SignalModel):
     """T1 and T2 over an unbalanced train."""
 
-    model = SpinPhysics(
-        properties={"T1": "t1_ms", "T2": "t2_ms"}, operators=UNBALANCED_OPERATORS
-    )
+    properties = {"T1": "t1_ms", "T2": "t2_ms"}
+    operators = UNBALANCED_OPERATORS
     states = 8
 
     def describe(self, *, flip, TR):
@@ -123,7 +120,7 @@ def test_a_cost_on_the_sequence_alone_leaves_the_tissue_unwanted(asked) -> None:
     than answering it.
     """
     flip = FLIP.clone().requires_grad_(True)
-    signal = Relaxation(flip=flip, TR=10.0).simulate(T1=T1, T2=T2)
+    signal = Relaxation(flip=flip, TR=10.0)(T1=T1, T2=T2)
     signal.abs().square().sum().backward()
 
     assert asked, "the adjoint never ran"
@@ -135,7 +132,7 @@ def test_differentiating_the_tissue_asks_for_it(asked) -> None:
     """And the answer changes with the question, so it is read rather than fixed."""
     t1 = T1.clone().requires_grad_(True)
     flip = FLIP.clone().requires_grad_(True)
-    signal = Relaxation(flip=flip, TR=10.0).simulate(T1=t1, T2=T2)
+    signal = Relaxation(flip=flip, TR=10.0)(T1=t1, T2=T2)
     signal.abs().square().sum().backward()
 
     assert asked[-1] == {"t1_ms"}, "the question was not read from the graph"

@@ -109,14 +109,14 @@ Keep the public sidebar shallow and in this order:
 The first four Framework examples are the Course. They teach the public
 abstraction in order; the remaining example sections are standalone Tours.
 
-For a new sequence, teach {class}`blochsim.Simulator` as the extension
-point. A state-machine simulator has two complementary inputs: its class-level
-handlers interpret commands from an incoming Pulseq/MRD description, and
-`layout()` constructs the same sequence offline. Lower-level
-`SequenceDescription`, the private `SpinPhysics` and operator machinery are
-reference/developer concepts, not competing user-facing sequence APIs.
+For a new sequence, teach {class}`blochsim.SignalModel` as the extension
+point. An event-based model declares its tissue properties and operator policy;
+its handlers interpret an incoming Pulseq/MRD description, and `layout()`
+constructs the sequence offline. Analytical models implement `evaluate()`.
+Teach the low-level `SequenceDescription` and operators as expert tools,
+not competing high-level model APIs.
 
-Functional `*_sim` calls are conveniences around shipped simulators. Do not
+Functional `*_sim` calls wrap shipped signal models with the SIM consumer. Do not
 present them as the abstraction a user implements.
 
 Figures must remain readable at final documentation width in both light and

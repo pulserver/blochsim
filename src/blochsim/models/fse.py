@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["FSESimulator", "HyperechoSimulator"]
+__all__ = ["FSEModel", "HyperechoModel"]
 
 from collections.abc import Mapping
 from typing import Any
@@ -10,11 +10,11 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator
+from .._model import SignalModel
 from ..sequence import REFOCUSED_OPERATORS
 
 
-class FSESimulator(Simulator):
+class FSEModel(SignalModel):
     """Extended phase graph simulation of a fast spin-echo (FSE/TSE/RARE) train.
 
     One excitation is followed by a series of refocusing pulses separated by
@@ -62,10 +62,10 @@ class FSESimulator(Simulator):
     .. exec::
 
         import torch
-        from blochsim.simulators import FSESimulator
+        from blochsim.models import FSEModel
 
-        sequence = FSESimulator(flip=180.0 * torch.ones(128), ESP=2.0, TR=5000.0)
-        signal = sequence.simulate(T1=1000.0, T2=80.0)
+        sequence = FSEModel(flip=180.0 * torch.ones(128), ESP=2.0, TR=5000.0)
+        signal = sequence(T1=1000.0, T2=80.0)
 
     """
 
@@ -150,7 +150,7 @@ class FSESimulator(Simulator):
         }
         return torch.stack(
             [
-                super(FSESimulator, self).evaluate(
+                super(FSEModel, self).evaluate(
                     properties,
                     **{
                         **sequence,
@@ -163,7 +163,7 @@ class FSESimulator(Simulator):
         )
 
 
-class HyperechoSimulator(FSESimulator):
+class HyperechoModel(FSEModel):
     """Hyperecho refocusing train with a symmetric pulse schedule.
 
     After the central pulse, the first half of the schedule is applied in reverse
@@ -219,10 +219,10 @@ class HyperechoSimulator(FSESimulator):
     .. exec::
 
         import torch
-        from blochsim.simulators import HyperechoSimulator
+        from blochsim.models import HyperechoModel
 
-        sequence = HyperechoSimulator(flip=60.0 * torch.ones(5), ESP=10.0)
-        signal = sequence.simulate(T1=1000.0, T2=80.0)
+        sequence = HyperechoModel(flip=60.0 * torch.ones(5), ESP=10.0)
+        signal = sequence(T1=1000.0, T2=80.0)
         print(signal.shape)
     """
 

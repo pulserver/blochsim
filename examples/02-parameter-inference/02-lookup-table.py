@@ -129,7 +129,7 @@ import numpy as np
 import torch
 
 from blochsim.estimators import DictionaryMatcher, LookupTable
-from blochsim.simulators import MP2RAGESimulator
+from blochsim.models import MP2RAGEModel
 
 # %%
 # Phantom
@@ -199,7 +199,7 @@ PROTOCOL = dict(
 )
 INVERSION_EFFICIENCY = 0.96
 
-simulator = MP2RAGESimulator(**PROTOCOL, inv_efficiency=INVERSION_EFFICIENCY)
+simulator = MP2RAGEModel(**PROTOCOL, inv_efficiency=INVERSION_EFFICIENCY)
 
 # %%
 # Signal curve
@@ -222,11 +222,11 @@ def unified(blocks):
 # monotonic branch rather than resolving the ambiguity. The plotted turning
 # point illustrates where uniqueness is lost.
 sweep = torch.arange(50.0, 6000.0, 10.0)
-curve = unified(simulator.simulate(T1=sweep, M0=1.0))
+curve = unified(simulator(T1=sweep, M0=1.0))
 
 # sphinx_gallery_start_ignore
 turning = int(curve.argmin()) if curve[0] > curve[-1] else int(curve.argmax())
-blocks = simulator.simulate(T1=sweep, M0=1.0)
+blocks = simulator(T1=sweep, M0=1.0)
 
 fig, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 0.4 * PAGE_WIDTH))
 for column in range(2):
@@ -251,7 +251,7 @@ plt.show()
 #
 # Simulate both inversion contrasts at each voxel's reference T1 and proton
 # density, then add independent Gaussian noise at 0.5% of the peak signal.
-clean = simulator.simulate(T1=truth, M0=density)
+clean = simulator(T1=truth, M0=density)
 NOISE_STD = float(0.005 * clean.abs().max())
 
 generator = torch.Generator().manual_seed(42)
@@ -392,7 +392,7 @@ print(
 
 def proton_density(maps):
     """The scale of the measurement relative to the blocks the answer predicts."""
-    predicted = simulator.simulate(T1=maps["T1"], M0=1.0)
+    predicted = simulator(T1=maps["T1"], M0=1.0)
     return (predicted * measured).sum(-1) / predicted.square().sum(-1).clamp_min(1e-12)
 
 

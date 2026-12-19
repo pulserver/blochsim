@@ -21,9 +21,9 @@ from blochsim._model import (
     SPOILED_OPERATORS,
     UNBALANCED_OPERATORS,
     EventOperators,
-    Simulator,
-    SpinPhysics,
+    SignalModel,
 )
+from blochsim.models import MRFModel
 from blochsim.sequence import (
     EpgEngine,
     EventAction,
@@ -32,7 +32,6 @@ from blochsim.sequence import (
     RfUse,
     ideal_rf_definition,
 )
-from blochsim.simulators import MRFSimulator
 
 FLIP = torch.linspace(5.0, 60.0, 12)
 T1 = torch.tensor([600.0, 1000.0, 1400.0])
@@ -40,10 +39,10 @@ T2 = torch.tensor([40.0, 80.0, 120.0])
 TISSUE = {"T1": T1, "T2": T2}
 
 
-class Train(Simulator):
+class Train(SignalModel):
     """One Excitation and one sample per repetition, however it is realized."""
 
-    model = SpinPhysics(properties={"T1": "t1_ms", "T2": "t2_ms"})
+    properties = {"T1": "t1_ms", "T2": "t2_ms"}
     states = 8
 
     def layout(self, *, flip, TR):
@@ -59,7 +58,7 @@ class Train(Simulator):
 def _with(operators):
     """Return the same protocol, realized by a different trigger table."""
     return Train(
-        model=replace(Train.model, operators=operators),
+        operators=operators,
         flip=FLIP,
         TR=10.0,
         crusher_dephasing_rad=torch.pi,
@@ -74,7 +73,7 @@ def test_a_trigger_is_a_choice() -> None:
     sequence without deciding anything about it.
     """
     answers = [
-        _with(table).simulate(**TISSUE)
+        _with(table)(**TISSUE)
         for table in (BALANCED_OPERATORS, UNBALANCED_OPERATORS, SPOILED_OPERATORS)
     ]
     scale = max(float(answer.abs().max()) for answer in answers)
@@ -86,9 +85,9 @@ def test_a_trigger_is_a_choice() -> None:
 
 def test_swapping_a_trigger_back_restores_the_answer_to_the_bit() -> None:
     """The binding is the whole of the difference; nothing else is carried."""
-    first = _with(UNBALANCED_OPERATORS).simulate(**TISSUE)
-    _ = _with(SPOILED_OPERATORS).simulate(**TISSUE)
-    again = _with(UNBALANCED_OPERATORS).simulate(**TISSUE)
+    first = _with(UNBALANCED_OPERATORS)(**TISSUE)
+    _ = _with(SPOILED_OPERATORS)(**TISSUE)
+    again = _with(UNBALANCED_OPERATORS)(**TISSUE)
     assert torch.equal(first, again)
 
 
@@ -120,18 +119,18 @@ def test_a_shipped_simulator_reaches_the_fused_kernels(monkeypatch) -> None:
         return original(*args, **kwargs)
 
     monkeypatch.setattr(_accelerators, "_run_packed", watched)
-    MRFSimulator(flip=FLIP, TR=10.0).simulate(**TISSUE)
+    MRFModel(flip=FLIP, TR=10.0)(**TISSUE)
     assert seen, "the protocol did not reach the packed launcher"
 
 
 def test_a_protocol_with_no_layout_says_so() -> None:
     """The message names both ways of saying what a sequence plays."""
 
-    class Empty(Simulator):
-        model = SpinPhysics(properties={"T1": "t1_ms", "T2": "t2_ms"})
+    class Empty(SignalModel):
+        properties = {"T1": "t1_ms", "T2": "t2_ms"}
 
     with pytest.raises(NotImplementedError, match="layout|describe"):
-        Empty().simulate(**TISSUE)
+        Empty()(**TISSUE)
 
 
 def test_a_description_handed_over_whole_skips_the_layout() -> None:
@@ -144,8 +143,13 @@ def test_a_description_handed_over_whole_skips_the_layout() -> None:
     protocol = _with(UNBALANCED_OPERATORS)
     described = protocol.describe(flip=FLIP, TR=10.0)
 
-    handed = Simulator.from_description(described, protocol.model, states=8)
-    assert torch.equal(handed.simulate(**TISSUE), protocol.simulate(**TISSUE))
+    handed = SignalModel.from_description(
+        described,
+        operators=protocol.operators,
+        properties=protocol.properties,
+        states=8,
+    )
+    assert torch.equal(handed(**TISSUE), protocol(**TISSUE))
 
     # Re-emitted through the model's own operators, and the same stream comes
     # back: every event of the same kind, at the same instant, dephasing alike.
@@ -169,13 +173,18 @@ def test_which_simulator_reads_a_stream_is_what_decides_the_dephasing() -> None:
     refocused = _with(REFOCUSED_OPERATORS)
     described = refocused.describe(flip=FLIP, TR=10.0)
 
-    as_refocused = Simulator.from_description(described, refocused.model, states=8)
-    as_unbalanced = Simulator.from_description(
-        described, _with(UNBALANCED_OPERATORS).model, states=8
+    as_refocused = SignalModel.from_description(
+        described,
+        operators=refocused.operators,
+        properties=refocused.properties,
+        states=8,
+    )
+    as_unbalanced = SignalModel.from_description(
+        described, operators=UNBALANCED_OPERATORS, properties=Train.properties, states=8
     )
 
-    one = as_refocused.simulate(**TISSUE)
-    other = as_unbalanced.simulate(**TISSUE)
+    one = as_refocused(**TISSUE)
+    other = as_unbalanced(**TISSUE)
     assert float((one - other).abs().max() / one.abs().max()) > 0.1
 
 
@@ -183,7 +192,12 @@ def test_a_handed_over_description_agrees_with_the_engine_directly() -> None:
     """Nothing is added between a stream and the kernels."""
     protocol = _with(SPOILED_OPERATORS)
     described = protocol.describe(flip=FLIP, TR=10.0)
-    handed = Simulator.from_description(described, protocol.model, states=8)
+    handed = SignalModel.from_description(
+        described,
+        operators=protocol.operators,
+        properties=protocol.properties,
+        states=8,
+    )
 
     from blochsim.sequence import TissueProperties
 
@@ -192,16 +206,16 @@ def test_a_handed_over_description_agrees_with_the_engine_directly() -> None:
         .simulate(described, TissueProperties(t1_ms=T1, t2_ms=T2), nstates=8)
         .signal
     )
-    assert torch.equal(handed.simulate(**TISSUE), direct)
+    assert torch.equal(handed(**TISSUE), direct)
 
 
 def test_the_protocol_may_be_overridden_per_call() -> None:
     """A sequence optimizer changes the schedule without rebuilding the object."""
-    protocol = MRFSimulator(flip=FLIP, TR=10.0)
-    first = protocol.simulate(**TISSUE)
-    other = protocol.simulate(flip=0.5 * FLIP, **TISSUE)
+    protocol = MRFModel(flip=FLIP, TR=10.0)
+    first = protocol(**TISSUE)
+    other = protocol(flip=0.5 * FLIP, **TISSUE)
     assert not torch.equal(first, other)
-    assert torch.equal(protocol.simulate(**TISSUE), first)
+    assert torch.equal(protocol(**TISSUE), first)
 
 
 def test_a_trigger_table_defaults_to_the_bare_operators() -> None:
@@ -249,8 +263,9 @@ def test_a_gradient_standing_on_its_own_does_not_survive_the_round_trip() -> Non
     from blochsim._model._state_machine import realised
     from blochsim.sequence import Delay, EventAction, Excitation, Spoil
 
-    class Prepared(Simulator):
-        model = _with(SPOILED_OPERATORS).model
+    class Prepared(SignalModel):
+        properties = Train.properties
+        operators = SPOILED_OPERATORS
         states = 1
 
         def layout(self, *, TS, flip):
@@ -273,7 +288,7 @@ def test_a_gradient_standing_on_its_own_does_not_survive_the_round_trip() -> Non
     # Two per block: the preparation's own, and the one the spoiled readout
     # brings with it. Only the readout's is reinstated.
     assert len(spoilers(described)) == 4
-    assert len(spoilers(realised(described, protocol.model))) == 2
+    assert len(spoilers(realised(described, protocol.operators))) == 2
 
 
 def test_shim_definition_reaches_the_pulses():
@@ -284,8 +299,8 @@ def test_shim_definition_reaches_the_pulses():
     array whose sensitivities are alike cancels exactly when the drive is a
     half turn apart, and does not when it is not.
     """
+    from blochsim.models import FSEModel
     from blochsim.sequence import ShimDefinition
-    from blochsim.simulators import FSESimulator
 
     array = dict(
         T1=torch.tensor([1000.0]),
@@ -295,13 +310,13 @@ def test_shim_definition_reaches_the_pulses():
     )
 
     def played(phase_rad):
-        train = FSESimulator(
+        train = FSEModel(
             ESP=5.0,
             flip=torch.full((4,), 150.0),
             states=12,
             shims={0: ShimDefinition(0, (0.5, 0.5), (0.0, phase_rad))},
         )
-        return train.simulate(**array).abs()
+        return train(**array).abs()
 
     assert torch.allclose(played(math.pi), torch.zeros(1, 4), atol=1e-6)
     assert played(0.0).max() > 0.5
@@ -331,11 +346,15 @@ def test_a_pulse_is_played_by_the_handler_its_rf_use_names(use, slot) -> None:
     def unrotated(flip_rad, phase_rad=0.0):
         return Excitation(0.0 * flip_rad, phase_rad)
 
-    silenced_class = type("Silenced", (Train,), {slot: staticmethod(unrotated)})
+    silenced_class = type(
+        "Silenced",
+        (Train,),
+        {"operators": replace(Train.operators, **{slot: unrotated})},
+    )
 
-    played = Train.from_description(tagged, states=8).simulate(**TISSUE)
-    expected = Train.from_description(described, states=8).simulate(**TISSUE)
-    silenced = silenced_class.from_description(tagged, states=8).simulate(**TISSUE)
+    played = Train.from_description(tagged, states=8)(**TISSUE)
+    expected = Train.from_description(described, states=8)(**TISSUE)
+    silenced = silenced_class.from_description(tagged, states=8)(**TISSUE)
 
     torch.testing.assert_close(played, expected)
     assert float(silenced.abs().max()) < 1e-6

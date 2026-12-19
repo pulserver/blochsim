@@ -78,17 +78,17 @@ def blochsim_signal(
     """The same train on the fused state machine, at a given order count."""
     import torch
 
-    from blochsim.simulators import MRFSimulator
+    from blochsim.models import MRFModel
 
     where = torch.device(device)
-    sequence = MRFSimulator(
+    sequence = MRFModel(
         flip=torch.tensor(flip, dtype=torch.float32, device=where),
         TR=TR,
         states=states,
     )
     if where.type != "cpu":
         sequence = sequence.to(where)
-    signal = sequence.simulate(
+    signal = sequence(
         T1=torch.tensor(T1, dtype=torch.float32, device=where),
         T2=torch.tensor(T2, dtype=torch.float32, device=where),
         inv_efficiency=1.0,

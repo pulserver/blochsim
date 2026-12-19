@@ -8,15 +8,15 @@ from typing import Any
 import pytest
 import torch
 
-from blochsim import ModelOperator, Simulator
-from blochsim.simulators import MultiEchoSimulator
+from blochsim import ModelOperator, SignalModel
+from blochsim.models import MultiEchoModel
 
 TE_MS = torch.linspace(1.2, 12.0, 10)
 #: Where the main fat peak sits at 3 T, in hertz.
 FAT_HZ = -434.0
 
 
-class FatWater(Simulator):
+class FatWater(SignalModel):
     """A gradient echo whose water and fat fractions must sum to one.
 
     Written on the fat fraction alone: water is ``1 - f`` inside the model, so
@@ -103,7 +103,7 @@ def test_initial_takes_a_map_per_voxel() -> None:
     is -- and one starting scalar cannot express it.
     """
     operator = ModelOperator(
-        MultiEchoSimulator(TE=TE_MS), "T2", bounds={"T2": (10.0, 500.0)}
+        MultiEchoModel(TE=TE_MS), "T2", bounds={"T2": (10.0, 500.0)}
     )
     values = torch.tensor([20.0, 60.0, 180.0])
 
@@ -114,7 +114,7 @@ def test_initial_takes_a_map_per_voxel() -> None:
 
 def test_initial_rejects_a_map_that_leaves_the_bound() -> None:
     operator = ModelOperator(
-        MultiEchoSimulator(TE=TE_MS), "T2", bounds={"T2": (10.0, 500.0)}
+        MultiEchoModel(TE=TE_MS), "T2", bounds={"T2": (10.0, 500.0)}
     )
     with pytest.raises(ValueError, match="not strictly inside its bound"):
         operator.initial((2,), T2=torch.tensor([50.0, 900.0]))

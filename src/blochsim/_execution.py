@@ -240,9 +240,9 @@ def execution_device(
     Examples
     --------
     >>> from blochsim.sequence import execution_device
-    >>> from blochsim.simulators import FSESimulator
+    >>> from blochsim.models import FSEModel
     >>> with execution_device("cpu"):
-    ...     signal = FSESimulator(flip=[150.0] * 4, ESP=5.0).simulate(T1=1000.0, T2=80.0)
+    ...     signal = FSEModel(flip=[150.0] * 4, ESP=5.0)(T1=1000.0, T2=80.0)
     """
     global _EXECUTION
     if lanes <= 0:

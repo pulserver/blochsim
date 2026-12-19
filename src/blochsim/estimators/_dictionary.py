@@ -47,7 +47,7 @@ class DictionaryMatcher(Estimator):
 
     Parameters
     ----------
-    acquisition : Simulator, default=None
+    acquisition : SignalModel, default=None
         The sequence being inverted, with every non-estimated property fixed.
         Omit to give ``dictionary`` or signals to :meth:`fit`.
     dictionary : torch.Tensor, default=None
@@ -98,12 +98,12 @@ class DictionaryMatcher(Estimator):
     --------
     >>> import torch
     >>> from blochsim.estimators import DictionaryMatcher
-    >>> from blochsim.simulators import FSESimulator
-    >>> sequence = FSESimulator(flip=[150.0] * 8, ESP=10.0)
+    >>> from blochsim.models import FSEModel
+    >>> sequence = FSEModel(flip=[150.0] * 8, ESP=10.0)
     >>> matcher = DictionaryMatcher(sequence).fit(
     ...     T2=torch.linspace(20.0, 200.0, 91), T1=1000.0, M0=1.0
     ... )
-    >>> measured = sequence.simulate(T1=1000.0, T2=torch.tensor([60.0, 120.0]), M0=1.0)
+    >>> measured = sequence(T1=1000.0, T2=torch.tensor([60.0, 120.0]), M0=1.0)
     >>> matcher(measured)["T2"]
     tensor([ 60., 120.])
     """

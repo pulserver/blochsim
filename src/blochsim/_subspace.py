@@ -38,8 +38,8 @@ class Subspace:
     --------
     >>> import torch
     >>> from blochsim import Subspace
-    >>> from blochsim.simulators import FSESimulator
-    >>> signals = FSESimulator(flip=[150.0] * 8, ESP=10.0).simulate(
+    >>> from blochsim.models import FSEModel
+    >>> signals = FSEModel(flip=[150.0] * 8, ESP=10.0)(
     ...     T1=1000.0, T2=torch.linspace(20.0, 200.0, 50)
     ... )
     >>> subspace = Subspace.fit(signals, rank=3)

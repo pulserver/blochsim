@@ -284,8 +284,8 @@ def pack_description(
     --------
     >>> import torch
     >>> from blochsim.sequence import EpgEngine, TissueProperties, pack_description
-    >>> from blochsim.simulators import FSESimulator
-    >>> description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)
+    >>> from blochsim.models import FSEModel
+    >>> description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)
     >>> events = pack_description(
     ...     description, repetitions=1, record="all", device=torch.device("cpu")
     ... )

@@ -1,12 +1,12 @@
 """MP2RAGE tests."""
 
 from blochsim import simulate
-from blochsim.simulators import MP2RAGESimulator
+from blochsim.models import MP2RAGEModel
 
 
 def test_scalar_forward():
     sig = simulate(
-        MP2RAGESimulator(),
+        MP2RAGEModel(),
         nshots=100,
         TI=(200.0, 1500.0),
         flip=5.0,
@@ -19,7 +19,7 @@ def test_scalar_forward():
 
 def test_multiple_forward():
     sig = simulate(
-        MP2RAGESimulator(),
+        MP2RAGEModel(),
         nshots=100,
         TI=(200.0, 1500.0),
         flip=5.0,
@@ -32,7 +32,7 @@ def test_multiple_forward():
 
 def test_scalar_derivative():
     _, dsig = simulate(
-        MP2RAGESimulator(),
+        MP2RAGEModel(),
         nshots=100,
         TI=(200.0, 1500.0),
         flip=5.0,
@@ -46,7 +46,7 @@ def test_scalar_derivative():
 
 def test_multiple_derivative():
     _, dsig = simulate(
-        MP2RAGESimulator(),
+        MP2RAGEModel(),
         nshots=100,
         TI=(200.0, 1500.0),
         flip=5.0,

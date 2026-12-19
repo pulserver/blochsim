@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["CESTSimulator", "LorentzianSimulator"]
+__all__ = ["CESTModel", "LorentzianModel"]
 
 from collections.abc import Mapping
 from typing import Any
@@ -10,13 +10,13 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator
+from .._model import SignalModel
 from ..sequence import AdcSample, Delay, Excitation, SampledPulse, Spoil
 from ._pulses import sample_count
 from .gradient_echo import GAMMA_BAR_HZ_PER_T
 
 
-class LorentzianSimulator(Simulator):
+class LorentzianModel(SignalModel):
     """Lorentzian model of a chemical exchange saturation transfer (CEST) Z-spectrum.
 
     The model represents the water signal as the superposition of Lorentzian
@@ -26,7 +26,7 @@ class LorentzianSimulator(Simulator):
 
     The result is a real water signal with one value per saturation frequency.
     This empirical model does not simulate exchange dynamics; see
-    :class:`~blochsim.simulators.CESTSimulator` for a Bloch–McConnell model.
+    :class:`~blochsim.models.CESTModel` for a Bloch–McConnell model.
 
     Parameters
     ----------
@@ -63,10 +63,10 @@ class LorentzianSimulator(Simulator):
     .. exec::
 
         import torch
-        from blochsim.simulators import LorentzianSimulator
+        from blochsim.models import LorentzianModel
 
-        sequence = LorentzianSimulator(2, offsets=torch.linspace(-5.0, 5.0, 41))
-        signal = sequence.simulate(
+        sequence = LorentzianModel(2, offsets=torch.linspace(-5.0, 5.0, 41))
+        signal = sequence(
             pool1_amplitude=0.9, pool1_width=1.5, pool1_shift=0.0,
             pool2_amplitude=0.1, pool2_width=2.0, pool2_shift=3.5,
         )
@@ -90,11 +90,7 @@ class LorentzianSimulator(Simulator):
         )
         super().__init__(**values)
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the closed-form signal."""
-        return self._signal(properties, **self.tensors(**self.played(**sequence)))
-
-    def _signal(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -111,7 +107,7 @@ class LorentzianSimulator(Simulator):
         return held.get("M0", 1.0) * remaining
 
 
-class CESTSimulator(Simulator):
+class CESTModel(SignalModel):
     """Simulate a CEST Z-spectrum using the Bloch–McConnell equations.
 
     Each saturation frequency is simulated from equilibrium with a train of
@@ -174,10 +170,10 @@ class CESTSimulator(Simulator):
     .. exec::
 
         import torch
-        from blochsim.simulators import CESTSimulator
+        from blochsim.models import CESTModel
 
-        sequence = CESTSimulator(offsets=torch.linspace(-5.0, 5.0, 21))
-        spectrum = sequence.simulate(
+        sequence = CESTModel(offsets=torch.linspace(-5.0, 5.0, 21))
+        spectrum = sequence(
             T1=1300.0, T2=75.0,
             poolB_fraction=0.001, poolB_exchange=1000.0, poolB_T1=1300.0,
             poolB_T2=10.0, poolB_shift=3.5 * 127.7,
@@ -250,7 +246,7 @@ class CESTSimulator(Simulator):
         signal = super().evaluate(properties, **sequence)[..., 0].movedim(0, -1)
         # The read is a pi/2 pulse, which the transmit field scales and turns
         # like every other, so it lays Mz along -i exp(i phase) sin(b1 pi/2).
-        tissue = self.model.tissue(properties)
+        tissue = self._tissue(properties)
         b1 = torch.as_tensor(tissue.b1, device=signal.device)
         phase = torch.as_tensor(tissue.b1_phase_rad, device=signal.device)
         read = -1j * torch.sin(b1 * torch.pi / 2) * torch.exp(1j * phase)

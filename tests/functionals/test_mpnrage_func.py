@@ -1,9 +1,9 @@
 """MPnRAGE tests: MPRAGE with every shot sampled from the first."""
 
 from blochsim import simulate
-from blochsim.simulators import MPRAGESimulator
+from blochsim.models import MPRAGEModel
 
-MPnRAGE = MPRAGESimulator(TI=0.0, reference=0, sampled="all")
+MPnRAGE = MPRAGEModel(TI=0.0, reference=0, sampled="all")
 
 
 def test_scalar_forward():

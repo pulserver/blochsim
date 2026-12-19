@@ -13,7 +13,7 @@ import pytest
 import blochsim
 import blochsim.sequence
 
-SIMULATORS = Path(blochsim.__file__).parent / "simulators"
+SIMULATORS = Path(blochsim.__file__).parent / "models"
 PUBLIC = {*blochsim.__all__, *blochsim.sequence.__all__}
 
 

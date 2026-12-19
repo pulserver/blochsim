@@ -6,7 +6,7 @@ import pytest
 import torch
 
 from blochsim.estimators import DictionaryMatcher
-from blochsim.simulators import MultiEchoSimulator
+from blochsim.models import MultiEchoModel
 
 
 @pytest.mark.parametrize(
@@ -66,13 +66,13 @@ def test_a_complex_measurement_of_a_real_model_keeps_both_its_parts() -> None:
     whose phase approaches a quarter turn is then matching noise.
     """
     grid = torch.linspace(20.0, 300.0, 128)
-    acquisition = MultiEchoSimulator(TE=torch.linspace(10.0, 200.0, 16))
-    atoms = torch.as_tensor(acquisition.simulate(T2=grid))
+    acquisition = MultiEchoModel(TE=torch.linspace(10.0, 200.0, 16))
+    atoms = torch.as_tensor(acquisition(T2=grid))
     assert not torch.is_complex(atoms)
     matcher = DictionaryMatcher(dictionary=atoms, parameters=grid[:, None])
     truth = grid[::7]
     generator = torch.Generator().manual_seed(0)
-    clean = torch.as_tensor(acquisition.simulate(T2=truth)).to(torch.complex64)
+    clean = torch.as_tensor(acquisition(T2=truth)).to(torch.complex64)
     noise = 0.01 * torch.complex(
         torch.randn(clean.shape, generator=generator),
         torch.randn(clean.shape, generator=generator),

@@ -1,12 +1,9 @@
 """What the spins are, and what each kind of event does to them.
 
-A signal model made of a state machine splits in two. A
-``SpinPhysics`` says what a voxel holds -- which tissue properties
-are exposed, and so which physics the kernels carry -- and what each kind of
-event is realized as: whether an excitation is ideal or integrated from a
-waveform, whether a readout is followed by an unbalanced gradient, by ideal
-spoiling, or by nothing. A :class:`~blochsim.Simulator` says what order the
-events are played in.
+A :class:`~blochsim.SignalModel` declares tissue properties, event handlers
+and the order of its events. A handler decides whether an excitation is ideal
+or integrated from a waveform, or whether a readout is followed by an
+unbalanced gradient, ideal spoiling, or nothing.
 
 Splitting them is what lets one be changed without the other. The MRF timing
 with a selective excitation, or a refocused train whose readout spoils rather
@@ -35,11 +32,10 @@ role the sequence gives it are separate questions.
 from __future__ import annotations
 
 __all__ = [
-    "Simulator",
+    "SignalModel",
     "BALANCED_OPERATORS",
     "REFOCUSED_OPERATORS",
     "SPOILED_OPERATORS",
-    "SpinPhysics",
     "EventOperators",
     "UNBALANCED_OPERATORS",
 ]
@@ -47,7 +43,7 @@ __all__ = [
 from collections.abc import Mapping, Sequence
 from contextlib import nullcontext
 from copy import copy as shallow_copy
-from dataclasses import dataclass, field, replace
+from dataclasses import replace
 from types import MappingProxyType
 from typing import Any
 
@@ -114,7 +110,7 @@ _RF_RASTER_TIME_S = 1e-6
 
 
 def realised(
-    description: SequenceDescription, physics: SpinPhysics
+    description: SequenceDescription, operators: EventOperators
 ) -> SequenceDescription:
     """An arriving event stream, re-emitted through a model's own handlers.
 
@@ -140,9 +136,9 @@ def realised(
     for event, offset in zip(description.events, offsets, strict=True):
         when = float(event.timestamp_us) * 1e-6
         if event.type is EventType.RF:
-            parts.append((when, _rf_operator(event, physics.operators, offset)))
+            parts.append((when, _rf_operator(event, operators, offset)))
         elif event.type is EventType.ADC:
-            parts.append((when, _adc_operator(event, physics.operators)))
+            parts.append((when, _adc_operator(event, operators)))
     if not parts:
         return description
     events, _played_s = arrange_operators(*parts)
@@ -237,146 +233,52 @@ def _carries_a_gradient(*values: Mapping[str, Any]) -> bool:
     )
 
 
-def replace_pulse(simulator: Simulator, pulse: RfDefinition) -> Simulator:
+def replace_pulse(simulator: SignalModel, pulse: RfDefinition) -> SignalModel:
     """Return a simulator copy with the supplied RF waveform definition.
 
     Built-in operators reference RF definition 0; replacing it changes the
     waveform used by those operators.
     """
     held = shallow_copy(simulator)
-    held.model = replace(simulator.model, definitions={0: replace(pulse, id=0)})
+    held.rf_definitions = {**simulator.rf_definitions, 0: replace(pulse, id=0)}
     held._packing = None
-    held._described = None
+    held._refused = ()
+    if simulator._described is not None:
+        held._described = replace(
+            simulator._described, rf_definitions=held.rf_definitions
+        )
     return held
 
 
-#: The kinds of event a model says what to do with.
-_HANDLER_SLOTS = (
-    "excitation",
-    "refocusing",
-    "inversion",
-    "saturation",
-    "preparation",
-    "other",
-    "readout",
-    "delay",
-)
-
-
-@dataclass(frozen=True)
-class SpinPhysics:
-    """The tissue properties a model exposes and the operators that realize its events.
-
-    A :class:`~blochsim.Simulator` subclass assigns one as its ``model``. The properties
-    are the keys a caller may pass to :meth:`Simulator.simulate`; the
-    operators decide what each kind of event does to the spins (ideal or
-    shaped excitation, balanced, unbalanced or spoiled readout).
-
-    Parameters
-    ----------
-    properties : mapping, default={}
-        ``{public name: tissue field}``. A name mapped to ``None`` reaches the
-        signal without reaching the tissue, as for a closed form. Tissue
-        fields not named here are still accepted under their public names.
-    operators : EventOperators, default=EventOperators()
-        SequenceModule factory for each kind of event: one of ``BALANCED_OPERATORS``,
-        ``UNBALANCED_OPERATORS``, ``SPOILED_OPERATORS``, ``REFOCUSED_OPERATORS``, or a custom
-        ``EventOperators``.
-    fixed : mapping, default={}
-        ``{tissue field: value}`` pinned rather than exposed, such as the
-        ``t2_ms`` a spoiled sequence does not depend on.
-    definitions : mapping, default={0: ideal hard pulse}
-        RF definitions by id, in :class:`~blochsim.sequence.RfDefinition`
-        form. The shipped operators play definition 0.
-    """
-
-    properties: Mapping[str, str | None] = field(default_factory=lambda: _EMPTY)
-    operators: EventOperators = field(default_factory=EventOperators)
-    fixed: Mapping[str, Any] = field(default_factory=lambda: _EMPTY)
-    definitions: Mapping[int, RfDefinition] = field(
-        default_factory=lambda: {0: ideal_rf_definition()}
+def _fields(
+    properties: Mapping[str, str | None] | Sequence[str],
+) -> dict[str, str | None]:
+    """Map public tissue names onto the native fields."""
+    declared = (
+        dict(properties)
+        if isinstance(properties, Mapping)
+        else {name: PUBLIC_PROPERTIES.get(name) for name in properties}
     )
-
-    def tissue(self, properties: Mapping[str, Any]) -> TissueProperties:
-        """Return the :class:`~blochsim.sequence.TissueProperties` for ``properties``.
-
-        Fields without a value stay at their scalar defaults, so the kernels
-        omit their terms. Values in :attr:`fixed` are applied first and are
-        overridden by a given property.
-
-        Parameters
-        ----------
-        properties : mapping
-            ``{public name: value}``, in public units (ms, degrees, Hz).
-
-        Returns
-        -------
-        TissueProperties
-            The values under the tissue's field names.
-
-        Raises
-        ------
-        ValueError
-            If a name is mapped to a field the tissue does not have.
-        """
-        values = dict(self.fixed)
-        values.update(
-            {
-                self.fields[name]: value
-                for name, value in properties.items()
-                if self.fields.get(name) is not None
-            }
-        )
-        return TissueProperties(**values)
-
-    @property
-    def fields(self) -> dict[str, str | None]:
-        """The ``{public name: tissue field}`` map, validated against the tissue.
-
-        Every tissue field is nameable; ``properties`` adds model-specific
-        names.
-
-        Raises
-        ------
-        ValueError
-            If a name maps to a field the tissue does not have.
-        """
-        pairs = {**PUBLIC_PROPERTIES, **self.properties}
-        unknown = {field for field in pairs.values() if field is not None}
-        unknown |= set(self.fixed)
-        unknown -= set(PROPERTY_NAMES)
-        if unknown:
-            raise ValueError(f"unknown tissue: {sorted(unknown)}")
-        return pairs
+    return {**PUBLIC_PROPERTIES, **declared}
 
 
-class Simulator(_SignalModel):
+class SignalModel(_SignalModel):
     """Base class for MRI signal models.
 
     A subclass defines the tissue properties and either implements
-    :meth:`~blochsim.Simulator.layout` to construct a repetition of the sequence
+    :meth:`~blochsim.SignalModel.layout` to construct a repetition of the sequence
     using EPG operators, or implements :meth:`evaluate` for an analytic signal
-    model. :meth:`simulate` evaluates the signal and :meth:`jacobian` also returns
+    model. :meth:`__call__` evaluates the signal and :meth:`jacobian` also returns
     its derivatives with respect to specified tissue properties.
 
     Class attributes:
 
-    - ``properties``: public tissue parameter names. For an EPG model, provide a
-      mapping to :class:`~blochsim.sequence.TissueProperties` fields; an analytic
-      model can instead declare a sequence of names.
-    - ``fixed``: a mapping of tissue fields to default values.
-    - ``operators``: a preset of event operators,
-      ``SPOILED_OPERATORS``, ``UNBALANCED_OPERATORS``,
-      ``BALANCED_OPERATORS`` or ``REFOCUSED_OPERATORS``.
-    - ``excitation``, ``refocusing``, ``inversion``, ``saturation``,
-      ``preparation``, ``other``, ``readout``, ``delay``: one operator per
-      event type, overriding the corresponding preset operator. Each handler is a
-      factory for a :class:`~blochsim.sequence.SequenceModule`. Access these via
-      ``self.operators.<name>`` in :meth:`layout`. They also interpret events in
-      descriptions or Pulseq files supplied to :meth:`from_description` or
-      :meth:`from_pulseq`. RF-use tags select the RF handlers (untagged RF uses
-      ``excitation``), and the readout handler controls ADC and subsequent
-      dephasing or spoiling.
+    - ``properties``: public tissue parameter names, as strings or an explicit
+      name-to-native-field mapping. Analytic models may use arbitrary names.
+    - ``tissue_defaults``: optional defaults keyed by public tissue names.
+    - ``operators``: an :class:`~blochsim.sequence.EventOperators` policy.
+      Replace a preset's factory to customize a particular kind of event.
+    - ``rf_definitions``: RF waveforms by ID. The default is an ideal hard pulse.
 
     Pass protocol parameters, tissue properties and simulation settings to the
     constructor to reuse them across simulations. Values passed to a simulation
@@ -393,6 +295,14 @@ class Simulator(_SignalModel):
     **protocol : float or array-like
         Protocol parameters and tissue properties to fix. NumPy, CuPy or torch;
         the signal comes back in the same library.
+    properties : sequence or mapping, default=None
+        Override the class's property declaration.
+    operators : EventOperators, default=None
+        Override the class's handler policy.
+    tissue_defaults : mapping, default=None
+        Override the class's tissue defaults by public name.
+    rf_definitions : mapping, default=None
+        Override RF definitions by ID.
     states : int, default=None
         Number of EPG configuration orders retained. ``None`` uses the subclass
         default, or determines the count from the dephasing actions.
@@ -468,9 +378,9 @@ class Simulator(_SignalModel):
     A spoiled gradient echo, one excitation and one readout per repetition:
 
     >>> import math
-    >>> from blochsim import Simulator
+    >>> from blochsim import SignalModel
     >>> from blochsim.sequence import SPOILED_OPERATORS, combine_operators
-    >>> class Flash(Simulator):
+    >>> class SpoiledGRE(SignalModel):
     ...     properties = {"T1": "t1_ms", "T2": "t2_ms"}
     ...     operators = SPOILED_OPERATORS
     ...
@@ -478,12 +388,16 @@ class Simulator(_SignalModel):
     ...         pulse = self.operators.excitation(math.radians(flip))
     ...         sample = self.operators.readout(duration_s=(TR - TE) * 1e-3)
     ...         return [combine_operators(pulse, (1e-3 * TE, sample), duration_s=1e-3 * TR)]
-    >>> sequence = Flash(flip=10.0, TR=10.0, TE=4.0, repetitions=200)
-    >>> sequence.simulate(T1=1000.0, T2=80.0).shape
+    >>> sequence = SpoiledGRE(flip=10.0, TR=10.0, TE=4.0, repetitions=200)
+    >>> sequence(T1=1000.0, T2=80.0).shape
     torch.Size([1])
     """
 
-    model: SpinPhysics = SpinPhysics()
+    operators: EventOperators = EventOperators()
+    tissue_defaults: Mapping[str, Any] = _EMPTY
+    rf_definitions: Mapping[int, RfDefinition] = MappingProxyType(
+        {0: ideal_rf_definition()}
+    )
     states: int | None = None
     # How many playings a sequence needs to reach the state a scanner plays it
     # in. One is the transient from equilibrium, which is what a scanner plays
@@ -503,7 +417,7 @@ class Simulator(_SignalModel):
 
     # Every attribute the constructor sets has a value here as well, so a
     # closed form that writes an __init__ of its own -- taking the two blocks
-    # it concatenates, say -- still answers simulate() without chaining to
+    # it concatenates, say -- still can be called without chaining to
     # this one. What such a subclass declares in its class body is then the
     # whole of what it is.
     protocol: Mapping[str, Any] = _EMPTY
@@ -514,56 +428,23 @@ class Simulator(_SignalModel):
     _refused: Sequence[Any] = ()
     _resolving: bool = True
 
-    def __new__(cls, *args: Any, **kwargs: Any) -> Simulator:
-        """Refuse to instantiate :class:`~blochsim.Simulator` itself."""
-        if cls is Simulator:
+    def __new__(cls, *args: Any, **kwargs: Any) -> SignalModel:
+        """Refuse to instantiate :class:`~blochsim.SignalModel` itself."""
+        if cls is SignalModel:
             raise TypeError(
-                "Simulator is what a sequence is written against, not a "
+                "SignalModel is what a sequence is written against, not a "
                 "sequence: subclass it and implement layout() for a train of "
                 "events, or evaluate() for a closed form"
             )
         return super().__new__(cls)
 
-    def __init_subclass__(cls, **kwargs: Any) -> None:
-        """Gather the physics declared in the class body into ``model``.
-
-        ``properties`` (a mapping), ``operators`` (a preset such as
-        ``SPOILED_OPERATORS``), ``fixed``, ``definitions`` and the
-        handler slots named in the class body replace the base class's; what
-        is not named is inherited. A ``model`` defined in the class body takes
-        precedence over all of them.
-        """
-        super().__init_subclass__(**kwargs)
-        body = cls.__dict__
-        if "model" not in body:
-            physics = {
-                key: body[key] for key in ("fixed", "definitions") if key in body
-            }
-            if isinstance(body.get("operators"), EventOperators):
-                physics["operators"] = body["operators"]
-            if isinstance(body.get("properties"), Mapping):
-                physics["properties"] = body["properties"]
-            named = {slot: body[slot] for slot in _HANDLER_SLOTS if slot in body}
-            if named:
-                base = physics.get("operators", cls.model.operators)
-                physics["operators"] = replace(base, **named)
-            if physics:
-                cls.model = replace(cls.model, **physics)
-            for key in ("fixed", "definitions", *named):
-                if key in body:
-                    delattr(cls, key)
-            if "operators" in physics and "operators" in body:
-                delattr(cls, "operators")
-        # The physics names what the model exposes, unless the class body did
-        # -- which is what a model composing others, with no physics of its
-        # own, does.
-        if "properties" not in cls.__dict__:
-            cls.properties = cls.model.properties
-
     def __init__(
         self,
         *,
-        model: SpinPhysics | None = None,
+        properties: Mapping[str, str | None] | Sequence[str] | None = None,
+        operators: EventOperators | None = None,
+        tissue_defaults: Mapping[str, Any] | None = None,
+        rf_definitions: Mapping[int, RfDefinition] | None = None,
         states: int | None = None,
         repetitions: int | str | None = None,
         record: RecordMode = _UNSET,
@@ -580,13 +461,19 @@ class Simulator(_SignalModel):
     ) -> None:
         """Fix the protocol, tissue properties and run settings; see the class."""
         _no_renamed(protocol)
-        self.model = model if model is not None else type(self).model
+        declared = self.properties if properties is None else properties
+        self.properties = (
+            dict(declared) if isinstance(declared, Mapping) else tuple(declared)
+        )
+        self.operators = self.operators if operators is None else operators
+        self.tissue_defaults = dict(
+            self.tissue_defaults if tissue_defaults is None else tissue_defaults
+        )
+        self.rf_definitions = dict(
+            self.rf_definitions if rf_definitions is None else rf_definitions
+        )
         if pulse is not None:
-            self.model = replace(self.model, definitions={0: replace(pulse, id=0)})
-        if model is not None:
-            # A physics given here names the properties; otherwise the class
-            # body already said them, outright or through its own physics.
-            self.properties = self.model.properties
+            self.rf_definitions[0] = replace(pulse, id=0)
         self.states = states if states is not None else type(self).states
         self.repetitions = (
             repetitions if repetitions is not None else type(self).repetitions
@@ -613,7 +500,7 @@ class Simulator(_SignalModel):
         # brought, and so the answer knows where to go back to.
         self._brought = brought(protocol.values())
         # Split the way a call is split, so the constructor takes exactly what
-        # simulate() takes and fixes it.
+        # the model call takes and fixes it.
         self._no_undeclared(protocol)
         declared = set(self.accepts)
         self.bound = self._fix(
@@ -628,18 +515,18 @@ class Simulator(_SignalModel):
         )
         self._described = None
 
-    def bind(self, **values: Any) -> Simulator:
+    def bind(self, **values: Any) -> SignalModel:
         """Return a copy with updated bound arguments.
 
         Parameters
         ----------
         **values
             Tissue properties, protocol parameters and simulation settings. New values
-            override those already bound, using the same names as :meth:`simulate`.
+            override those already bound, using the same names as :meth:`__call__`.
 
         Returns
         -------
-        Simulator
+        SignalModel
             The copy; ``self`` is unchanged.
         """
         _no_renamed(values)
@@ -656,10 +543,39 @@ class Simulator(_SignalModel):
             setattr(held, name, value)
         return held
 
-    @property
-    def operators(self) -> EventOperators:
-        """The event operator set available to :meth:`~blochsim.Simulator.layout`."""
-        return self.model.operators
+    def _tissue(self, properties: Mapping[str, Any]) -> TissueProperties:
+        """Resolve public tissue values to their engine fields."""
+        fields = _fields(self.properties)
+        unknown = set(fields.values()) - set(PROPERTY_NAMES) - {None}
+        if unknown:
+            raise ValueError(f"unknown tissue: {sorted(unknown)}")
+        if type(self).evaluate is SignalModel.evaluate:
+            unhandled = [name for name in self.properties if fields[name] is None]
+            if unhandled:
+                raise ValueError(
+                    f"unknown tissue: {unhandled}; map them to engine fields or implement evaluate()"
+                )
+        values = {}
+        for name, value in self.tissue_defaults.items():
+            target = fields.get(name)
+            if target is None:
+                raise ValueError(f"unknown tissue default: {name!r}")
+            values[target] = value
+        supplied = {}
+        for name, value in properties.items():
+            target = fields.get(name)
+            if target is not None:
+                if target in supplied:
+                    raise ValueError(
+                        f"multiple aliases supplied for tissue field {target!r}"
+                    )
+                supplied[target] = value
+        return TissueProperties(**{**values, **supplied})
+
+    def _invoke(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
+        if self._plays_events:
+            return self.evaluate(properties, **sequence)
+        return self.evaluate(properties, **self.tensors(**self.played(**sequence)))
 
     @staticmethod
     def tensors(**values: Any) -> dict[str, Any]:
@@ -681,8 +597,8 @@ class Simulator(_SignalModel):
 
         Examples
         --------
-        >>> from blochsim import Simulator
-        >>> Simulator.tensors(flip=10.0, TR=5.0, label="a")["flip"]
+        >>> from blochsim import SignalModel
+        >>> SignalModel.tensors(flip=10.0, TR=5.0, label="a")["flip"]
         tensor(10.)
         """
         return arrays(values)
@@ -713,8 +629,8 @@ class Simulator(_SignalModel):
         Examples
         --------
         >>> import torch
-        >>> from blochsim import Simulator
-        >>> held = Simulator.with_contrast_axis(
+        >>> from blochsim import SignalModel
+        >>> held = SignalModel.with_contrast_axis(
         ...     {"T1": torch.tensor([800.0, 1200.0])}, torch.tensor([5.0, 10.0, 15.0])
         ... )
         >>> held["T1"].shape
@@ -753,8 +669,8 @@ class Simulator(_SignalModel):
         Examples
         --------
         >>> import torch
-        >>> from blochsim import Simulator
-        >>> Simulator.per_event(180.0, torch.zeros(3))
+        >>> from blochsim import SignalModel
+        >>> SignalModel.per_event(180.0, torch.zeros(3))
         tensor([180., 180., 180.])
         """
         return matched(value, reference)
@@ -763,12 +679,17 @@ class Simulator(_SignalModel):
     def variables(self) -> tuple[str, ...]:
         """Names of the accepted sequence parameters.
 
-        Derived from :meth:`~blochsim.Simulator.layout` for event-based models,
+        Derived from :meth:`~blochsim.SignalModel.layout` for event-based models,
         or from the analytical signal function’s signature.
         """
         from inspect import Parameter, signature
 
-        written = self.layout if self._plays_events else self._signal
+        written = self.layout if self._plays_events else self.evaluate
+        if (
+            type(self).layout is SignalModel.layout
+            and type(self).describe is not SignalModel.describe
+        ):
+            written = self.describe
         return tuple(
             name
             for name, parameter in signature(written).parameters.items()
@@ -788,11 +709,12 @@ class Simulator(_SignalModel):
     @property
     def _plays_events(self) -> bool:
         return (
-            type(self).layout is not Simulator.layout
+            type(self).layout is not SignalModel.layout
+            or type(self).describe is not SignalModel.describe
             or getattr(self, "_described", None) is not None
         )
 
-    def to(self, device: torch.device | str) -> Simulator:
+    def to(self, device: torch.device | str) -> SignalModel:
         """Return a copy with its protocol and fixed properties on ``device``.
 
         Parameters
@@ -802,7 +724,7 @@ class Simulator(_SignalModel):
 
         Returns
         -------
-        Simulator
+        SignalModel
             The copy; ``self`` is unchanged.
         """
         moved = super().to(device)
@@ -862,6 +784,8 @@ class Simulator(_SignalModel):
         """
         _no_renamed(values)
         self._no_undeclared(values)
+        if not self._plays_events:
+            values = {**self.tissue_defaults, **values}
         held, sequence = super()._split(values)
         return held, {**self.protocol, **sequence}
 
@@ -932,7 +856,7 @@ class Simulator(_SignalModel):
         played_s : float or torch.Tensor
             Span covered by the layout, in seconds.
         **protocol
-            The arguments of :meth:`~blochsim.Simulator.layout`.
+            The arguments of :meth:`~blochsim.SignalModel.layout`.
 
         Returns
         -------
@@ -943,7 +867,7 @@ class Simulator(_SignalModel):
         return played_s
 
     def played(self, **sequence: Any) -> dict[str, Any]:
-        """Resolve the protocol parameters for :meth:`~blochsim.Simulator.layout`.
+        """Resolve the protocol parameters for :meth:`~blochsim.SignalModel.layout`.
 
         Merge parameters supplied at construction with the call-specific overrides,
         converting arrays to PyTorch tensors and excluding simulation settings.
@@ -956,7 +880,7 @@ class Simulator(_SignalModel):
         Returns
         -------
         dict
-            ``{name: value}`` for every protocol argument :meth:`~blochsim.Simulator.layout` receives.
+            ``{name: value}`` for every protocol argument :meth:`~blochsim.SignalModel.layout` receives.
         """
         given = {
             name: value for name, value in sequence.items() if name not in RUN_SETTINGS
@@ -976,7 +900,7 @@ class Simulator(_SignalModel):
         Parameters
         ----------
         **protocol
-            Arguments of :meth:`~blochsim.Simulator.layout`, overriding those
+            Arguments of :meth:`~blochsim.SignalModel.layout`, overriding those
             fixed at construction.
 
         Returns
@@ -993,7 +917,7 @@ class Simulator(_SignalModel):
             subsequence_index=0,
             tr_duration_us=1e6 * self.repetition_s(played_s, **protocol),
             events=events,
-            rf_definitions=dict(self.model.definitions),
+            rf_definitions=dict(self.rf_definitions),
             shim_definitions=dict(self.shims),
             crusher_dephasing_rad=self.crusher_dephasing_rad,
             voxel_size_m=self.voxel_size_m,
@@ -1007,7 +931,7 @@ class Simulator(_SignalModel):
         *,
         tr_index: int | None = None,
         **settings: Any,
-    ) -> Simulator:
+    ) -> SignalModel:
         """Return a simulator over one repetition of a Pulseq sequence.
 
         The events are re-emitted through this class's operators, as in
@@ -1025,8 +949,8 @@ class Simulator(_SignalModel):
 
         Returns
         -------
-        Simulator
-            Simulator playing that repetition.
+        SignalModel
+            SignalModel playing that repetition.
 
         Raises
         ------
@@ -1044,9 +968,13 @@ class Simulator(_SignalModel):
     def from_description(
         cls,
         description: SequenceDescription,
-        model: SpinPhysics | None = None,
+        *,
+        operators: EventOperators | None = None,
+        properties: Mapping[str, str | None] | Sequence[str] | None = None,
+        tissue_defaults: Mapping[str, Any] | None = None,
+        rf_definitions: Mapping[int, RfDefinition] | None = None,
         **settings: Any,
-    ) -> Simulator:
+    ) -> SignalModel:
         """Construct a simulator for an existing sequence description.
 
         When importing RF and ADC events from MRD or Pulseq, the description does not
@@ -1061,38 +989,53 @@ class Simulator(_SignalModel):
         description : SequenceDescription
             Description decoded from an MRD stream or exported from a Pulseq
             design.
-        model : SpinPhysics, default=None
-            Physics to read it with. Defaults to the class's own.
+        operators : EventOperators, default=None
+            Handler policy; defaults to the class declaration.
+        properties : sequence or mapping, default=None
+            Tissue property names and optional native aliases.
+        tissue_defaults : mapping, default=None
+            Default tissue values keyed by public names.
+        rf_definitions : mapping, default=None
+            RF resources overriding the imported definitions by ID.
         **settings
             Run settings and tissue properties, as for the constructor.
             ``repetitions`` defaults to the class's own.
 
         Returns
         -------
-        Simulator
-            Simulator playing the re-emitted description.
+        SignalModel
+            SignalModel playing the re-emitted description.
 
         Raises
         ------
         ValueError
-            If called on :class:`~blochsim.Simulator` itself, which names no handlers and
+            If called on :class:`~blochsim.SignalModel` itself, which names no handlers and
             so says nothing about how the stream is to be read.
         """
-        if cls is Simulator and model is None:
+        if cls is SignalModel and operators is None:
             raise ValueError(
                 "from_description reads a stream through a simulator's own "
                 "handlers, so call it on the simulator whose sequence it is -- "
-                "FSESimulator.from_description(...) for a refocused train"
+                "FSEModel.from_description(...) for a refocused train"
             )
-        physics = model if model is not None else cls.model
         settings.setdefault("repetitions", cls.repetitions)
         if settings.get("slice_position_m") is not None:
             description = replace(
                 description, slice_position_m=settings["slice_position_m"]
             )
-        simulator = _Described(model=physics, **settings)
-        simulator._described = realised(description, physics)
-        return simulator
+        model = _Described(
+            operators=cls.operators if operators is None else operators,
+            properties=cls.properties if properties is None else properties,
+            tissue_defaults=cls.tissue_defaults
+            if tissue_defaults is None
+            else tissue_defaults,
+            rf_definitions={**description.rf_definitions, **(rf_definitions or {})},
+            **settings,
+        )
+        model._described = realised(
+            replace(description, rf_definitions=model.rf_definitions), model.operators
+        )
+        return model
 
     # -- what a signal model owes -------------------------------------------
 
@@ -1129,7 +1072,7 @@ class Simulator(_SignalModel):
         target = given.pop("execution", self.execution)
         profile = across_the_slice(given.pop("across_slice", None)) or self.across_slice
         played = self.played(**given)
-        tissue = self.model.tissue(properties)
+        tissue = self._tissue(properties)
         described, events = self._structure(
             played,
             tissue,
@@ -1165,5 +1108,9 @@ class Simulator(_SignalModel):
         return super()._shaped(signal, batch) if batch else signal
 
 
-class _Described(Simulator):
-    """A simulator whose description was handed to it whole."""
+class _Described(SignalModel):
+    """A model whose description was handed to it whole."""
+
+    @property
+    def _plays_events(self) -> bool:
+        return True

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["MRFSimulator"]
+__all__ = ["MRFModel"]
 
 from collections.abc import Mapping
 from typing import Any
@@ -10,11 +10,11 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator
+from .._model import SignalModel
 from ..sequence import UNBALANCED_OPERATORS
 
 
-class MRFSimulator(Simulator):
+class MRFModel(SignalModel):
     """MR fingerprinting with an unbalanced SSFP (FISP) train.
 
     An inversion prepares a train of excitations and ADC samples with variable
@@ -56,12 +56,12 @@ class MRFSimulator(Simulator):
     .. exec::
 
         import torch
-        from blochsim.simulators import MRFSimulator
+        from blochsim.models import MRFModel
 
-        sequence = MRFSimulator(
+        sequence = MRFModel(
             flip=torch.linspace(5.0, 60.0, 1000), TR=10.0, states=20
         )
-        signal = sequence.simulate(T1=1000.0, T2=80.0, inv_efficiency=0.95)
+        signal = sequence(T1=1000.0, T2=80.0, inv_efficiency=0.95)
 
     """
 

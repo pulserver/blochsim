@@ -40,7 +40,7 @@ from typing import Any
 
 import torch
 
-from blochsim.simulators import FSESimulator, MRFSimulator
+from blochsim.models import FSEModel, MRFModel
 
 WARMUP_SECONDS = 2.0
 
@@ -161,12 +161,12 @@ def _structure(
     sequences = (
         (
             f"{args.echoes}-repetition fingerprinting",
-            lambda: place(MRFSimulator(flip=flip, TR=10.0, states=32)),
+            lambda: place(MRFModel(flip=flip, TR=10.0, states=32)),
             {},
         ),
         (
             f"{args.echoes}-echo refocused",
-            lambda: place(FSESimulator(ESP=5.0, TR=3000.0, states=32)),
+            lambda: place(FSEModel(ESP=5.0, TR=3000.0, states=32)),
             {"flip": train},
         ),
     )
@@ -179,16 +179,16 @@ def _structure(
     for label, build, extra in sequences:
         start = time.perf_counter()
         held_simulator = build()
-        held_simulator.simulate(T1=T1, T2=T2, **extra)
+        held_simulator(T1=T1, T2=T2, **extra)
         synchronize()
         cost = time.perf_counter() - start
         bound = best(
-            lambda s=held_simulator, e=extra: s.simulate(T1=T1, T2=T2, **e),
+            lambda s=held_simulator, e=extra: s(T1=T1, T2=T2, **e),
             args.repeats,
             synchronize,
         )
         loose = best(
-            lambda b=build, e=extra: b().simulate(T1=T1, T2=T2, **e),
+            lambda b=build, e=extra: b()(T1=T1, T2=T2, **e),
             args.repeats,
             synchronize,
         )
@@ -227,12 +227,10 @@ def main() -> None:
     flip = torch.linspace(5.0, 60.0, args.echoes, device=device)
     points = []
     for orders in (8, 16, 32, 64):
-        sequence = MRFSimulator(flip=flip, TR=10.0, states=orders)
+        sequence = MRFModel(flip=flip, TR=10.0, states=orders)
         if device.type != "cpu":
             sequence = sequence.to(device)
-        seconds = best(
-            lambda s=sequence: s.simulate(T1=T1, T2=T2), args.repeats, synchronize
-        )
+        seconds = best(lambda s=sequence: s(T1=T1, T2=T2), args.repeats, synchronize)
         points.append((orders, seconds))
         print(f"{orders:7d}  {seconds * 1e3:10.1f}  {seconds * 1e3 / orders:13.2f}")
 
@@ -262,11 +260,11 @@ def main() -> None:
     echo_train = torch.full((args.echoes,), 120.0, device=device)
     timings = {}
     for label, exc_phase in (("in phase, real", 0.0), ("quarter turn, complex", 90.0)):
-        sequence = FSESimulator(ESP=5.0, TR=3000.0, states=32, exc_phase=exc_phase)
+        sequence = FSEModel(ESP=5.0, TR=3000.0, states=32, exc_phase=exc_phase)
         if device.type != "cpu":
             sequence = sequence.to(device)
         timings[label] = best(
-            lambda s=sequence: s.simulate(flip=echo_train, T1=T1, T2=T2),
+            lambda s=sequence: s(flip=echo_train, T1=T1, T2=T2),
             args.repeats,
             synchronize,
         )
@@ -278,11 +276,11 @@ def main() -> None:
 
     print("What the Jacobian costs on each path, same event stream")
     for label, exc_phase in (("in phase, real", 0.0), ("quarter turn, complex", 90.0)):
-        sequence = FSESimulator(ESP=5.0, TR=3000.0, states=32, exc_phase=exc_phase)
+        sequence = FSEModel(ESP=5.0, TR=3000.0, states=32, exc_phase=exc_phase)
         if device.type != "cpu":
             sequence = sequence.to(device)
         forward = best(
-            lambda s=sequence: s.simulate(flip=echo_train, T1=T1, T2=T2),
+            lambda s=sequence: s(flip=echo_train, T1=T1, T2=T2),
             args.repeats,
             synchronize,
         )
@@ -295,7 +293,7 @@ def main() -> None:
         def gradient(s: Any = sequence) -> None:
             t1 = T1.clone().requires_grad_(True)
             t2 = T2.clone().requires_grad_(True)
-            s.simulate(flip=echo_train, T1=t1, T2=t2).abs().sum().backward()
+            s(flip=echo_train, T1=t1, T2=t2).abs().sum().backward()
 
         adjoint = best(gradient, args.repeats, synchronize)
         print(

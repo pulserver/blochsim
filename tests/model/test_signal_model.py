@@ -13,16 +13,15 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim._model import REFOCUSED_OPERATORS, Simulator, SpinPhysics
+from blochsim._model import REFOCUSED_OPERATORS, SignalModel
 from blochsim.sequence import _simulation
 
 
-class Relaxation(Simulator):
+class Relaxation(SignalModel):
     """T1 and T2 alone -- the narrowest a model can be."""
 
-    model = SpinPhysics(
-        properties={"T1": "t1_ms", "T2": "t2_ms"}, operators=REFOCUSED_OPERATORS
-    )
+    properties = {"T1": "t1_ms", "T2": "t2_ms"}
+    operators = REFOCUSED_OPERATORS
 
     def layout(self, *, flip, ESP, phases=0.0):
         """Return a refocused train at the flip angles given."""
@@ -46,10 +45,8 @@ class Relaxation(Simulator):
 class Transmit(Relaxation):
     """The same sequence, with a transmit map declared."""
 
-    model = SpinPhysics(
-        properties={"T1": "t1_ms", "T2": "t2_ms", "B1": "b1"},
-        operators=REFOCUSED_OPERATORS,
-    )
+    properties = {"T1": "t1_ms", "T2": "t2_ms", "B1": "b1"}
+    operators = REFOCUSED_OPERATORS
 
 
 SEQUENCE = {"flip": torch.full((8,), 120.0), "ESP": 5.0}
@@ -82,7 +79,7 @@ def test_a_property_the_model_does_not_declare_stays_out_of_the_kernel(
     a live map, and the run pays for a term it does not have. Asserting the
     signal would not show it: the answer is right either way.
     """
-    Relaxation(**SEQUENCE).simulate(T1=T1, T2=T2)
+    Relaxation(**SEQUENCE)(T1=T1, T2=T2)
     assert sorted(declared[-1]) == ["T1", "T2"]
 
 
@@ -90,20 +87,20 @@ def test_a_declared_property_left_at_its_default_still_stays_out(
     declared,
 ) -> None:
     """Declaring a property is not using it; a scalar default is still absent."""
-    Transmit(**SEQUENCE).simulate(T1=T1, T2=T2, B1=1.0)
+    Transmit(**SEQUENCE)(T1=T1, T2=T2, B1=1.0)
     assert sorted(declared[-1]) == ["T1", "T2"]
 
 
 def test_a_declared_property_given_a_map_reaches_the_kernel(declared) -> None:
     """And the gate is a choice rather than a coincidence."""
-    Transmit(**SEQUENCE).simulate(T1=T1, T2=T2, B1=[0.9, 1.0, 1.1])
+    Transmit(**SEQUENCE)(T1=T1, T2=T2, B1=[0.9, 1.0, 1.1])
     assert sorted(declared[-1]) == ["B1", "T1", "T2"]
 
 
 def test_an_undeclared_property_cannot_change_the_answer() -> None:
     """A model that does not expose a property is not quietly given one."""
-    narrow = Relaxation(**SEQUENCE).simulate(T1=T1, T2=T2)
-    wide = Transmit(**SEQUENCE).simulate(T1=T1, T2=T2, B1=1.0)
+    narrow = Relaxation(**SEQUENCE)(T1=T1, T2=T2)
+    wide = Transmit(**SEQUENCE)(T1=T1, T2=T2, B1=1.0)
     assert torch.allclose(narrow, wide, atol=1e-6)
 
 
@@ -111,10 +108,10 @@ def test_a_model_declaring_unknown_tissue_says_so() -> None:
     """A typo in a tissue field is caught where it is written, not in a kernel."""
 
     class Wrong(Relaxation):
-        model = SpinPhysics(properties={"T1": "t1_ms", "T2": "not_a_tissue_field"})
+        properties = {"T1": "t1_ms", "T2": "not_a_tissue_field"}
 
     with pytest.raises(ValueError, match="unknown tissue"):
-        Wrong(**SEQUENCE).simulate(T1=T1, T2=T2)
+        Wrong(**SEQUENCE)(T1=T1, T2=T2)
 
 
 def test_differentiating_a_property_the_call_did_not_give_says_so() -> None:
@@ -141,8 +138,8 @@ def test_a_property_the_model_never_declared_is_still_given_and_differentiated()
     assert "B1" not in model.exposes
     assert "B1" in model.accepts
 
-    full = model.simulate(T1=T1, T2=T2)
-    scaled = model.simulate(T1=T1, T2=T2, B1=0.6)
+    full = model(T1=T1, T2=T2)
+    scaled = model(T1=T1, T2=T2, B1=0.6)
     assert float((scaled - full).abs().max()) > 1e-3
 
     _signal, slope = model.jacobian("B1", T1=T1, T2=T2, B1=0.9)
@@ -172,8 +169,8 @@ def test_the_jacobian_matches_finite_differences() -> None:
     """Forward mode is exact where differencing is only close."""
     model = Relaxation(**SEQUENCE)
     step = 1e-2
-    up = model.simulate(T1=T1, T2=[value + step for value in T2])
-    down = model.simulate(T1=T1, T2=[value - step for value in T2])
+    up = model(T1=T1, T2=[value + step for value in T2])
+    down = model(T1=T1, T2=[value - step for value in T2])
     _, analytic = model.jacobian("T2", T1=T1, T2=T2)
     assert torch.allclose(analytic, (up - down) / (2 * step), atol=1e-4)
 
@@ -182,7 +179,7 @@ def test_the_primal_beside_the_jacobian_is_the_ordinary_signal() -> None:
     """One pass gives both, so they cannot be allowed to disagree."""
     model = Relaxation(**SEQUENCE)
     signal, _ = model.jacobian("T2", T1=T1, T2=T2)
-    assert torch.allclose(signal, model.simulate(T1=T1, T2=T2), atol=0.0)
+    assert torch.allclose(signal, model(T1=T1, T2=T2), atol=0.0)
 
 
 def test_a_cost_differentiates_back_to_the_sequence() -> None:
@@ -193,7 +190,7 @@ def test_a_cost_differentiates_back_to_the_sequence() -> None:
     the way.
     """
     flip = torch.full((8,), 120.0, requires_grad=True)
-    signal = Relaxation(flip=flip, ESP=5.0).simulate(T1=T1, T2=T2)
+    signal = Relaxation(flip=flip, ESP=5.0)(T1=T1, T2=T2)
     signal.abs().square().sum().backward()
     assert flip.grad is not None
     assert float(flip.grad.abs().max()) > 0.0
@@ -219,13 +216,13 @@ def test_a_simulator_says_what_it_is_written_in() -> None:
 def test_the_base_class_is_not_a_sequence() -> None:
     """Nothing about a sequence is settled until a subclass settles it.
 
-    ``Simulator`` names no physics, no handlers, and neither a layout nor a
+    ``SignalModel`` names no physics, no handlers, and neither a layout nor a
     closed form, so an instance of it could only fail at the first call.
     """
     with pytest.raises(TypeError, match="subclass it"):
-        Simulator(**SEQUENCE)
+        SignalModel(**SEQUENCE)
 
-    assert Relaxation(**SEQUENCE).simulate(T1=T1, T2=T2).numel()
+    assert Relaxation(**SEQUENCE)(T1=T1, T2=T2).numel()
 
 
 def test_the_orders_to_carry_are_one_name_at_every_surface() -> None:
@@ -237,12 +234,12 @@ def test_the_orders_to_carry_are_one_name_at_every_surface() -> None:
     """
     assert Relaxation(**SEQUENCE, states=6).states == 6
     assert Relaxation(**SEQUENCE).bind(states=6).states == 6
-    assert Relaxation(**SEQUENCE, states=6).simulate(T1=T1, T2=T2, states=4).numel()
+    assert Relaxation(**SEQUENCE, states=6)(T1=T1, T2=T2, states=4).numel()
 
     for asked in (
         lambda: Relaxation(**SEQUENCE, nstates=6),
         lambda: Relaxation(**SEQUENCE).bind(nstates=6),
-        lambda: Relaxation(**SEQUENCE).simulate(T1=T1, T2=T2, nstates=6),
+        lambda: Relaxation(**SEQUENCE)(T1=T1, T2=T2, nstates=6),
     ):
         with pytest.raises(TypeError, match="takes it as 'states'"):
             asked()
