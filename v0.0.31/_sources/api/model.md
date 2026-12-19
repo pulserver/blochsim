@@ -1,0 +1,82 @@
+# Signal models
+
+```{eval-rst}
+.. currentmodule:: blochsim
+```
+
+{class}`Simulator` is the signal-model interface shared by the estimators, reconstruction adapters and sequence optimizer.
+
+To implement an event-based model, declare `properties` (the tissue-property mapping), optionally `fixed` values and an `operators` preset, and implement {meth}`~Simulator.layout` to return the timed operators of one repetition. Use {meth}`~Simulator.evaluate` instead for an analytical model. Imported sequence descriptions use the class's handlers without calling its layout. Construct or {meth}`~Simulator.bind` a simulator with default parameters; individual calls to {meth}`~Simulator.simulate` can override them.
+
+This unbalanced inversion-prepared train illustrates the layout:
+
+```python
+import torch
+
+from blochsim import Simulator
+from blochsim.sequence import UNBALANCED_OPERATORS
+
+class SSFPMRF(Simulator):
+    properties = {"T1": "t1_ms", "T2": "t2_ms"}
+    operators = UNBALANCED_OPERATORS
+    states = 10
+
+    def layout(self, *, flip, TR, TI=0.0):
+        parts = [self.operators.inversion(duration_s=TI * 1e-3)]
+        for angle in torch.deg2rad(torch.as_tensor(flip)):
+            parts += [
+                self.operators.excitation(angle),
+                self.operators.readout(duration_s=TR * 1e-3),
+            ]
+        return parts
+
+mrf = SSFPMRF(flip=[5., 10., 20.], TR=12., TI=100.)
+signal = mrf.simulate(T1=1000., T2=80.)
+```
+
+This simplified example samples immediately after each excitation; the built-in MRF simulator additionally specifies the echo timing. An analytical model can instead compute the signal directly from the tissue properties (see the {doc}`../examples/course` for implementations).
+
+| Object | Description |
+| --- | --- |
+| {obj}`~blochsim.Simulator` | Base class for a signal model. |
+| {obj}`~blochsim.simulate` | Evaluate a simulator, with its tissue Jacobian when `diff` is given. |
+
+## Handlers
+
+A class-level handler overrides the corresponding operator of the selected preset. Each handler is a callable that returns a {doc}`sequence` operator; operators can be composed using `@`.
+
+| Attribute | Event | Default |
+| --- | --- | --- |
+| `excitation` | RF, use *excitation* or none | `Excitation` |
+| `refocusing` | RF, use *refocusing* | `Refocusing` |
+| `inversion` | RF, use *inversion* | `Inversion` |
+| `saturation` | RF, use *saturation* | `Saturation` |
+| `preparation` | RF, use *preparation* | `Excitation` |
+| `other` | RF, use *other* | `Excitation` |
+| `readout` | ADC, with the gradients after it | `AdcSample` |
+| `delay` | wait, with or without a gradient | `Delay` |
+
+## Model operator
+
+{class}`ModelOperator` maps parameter arrays `(..., channels)` to contrast images `(..., contrasts)` and supplies Jacobian-vector and adjoint products. It supports a complex amplitude and box bounds on the physical parameters. bartorch's `nlop.SignalModel` adapts an existing BlochSim model operator to a nonlinear BART operator; `nlop.BlochSignalModel` provides a convenience constructor. {meth}`ModelOperator.physics` wraps the model for deepinv. See {doc}`../explanations/model-based-reconstruction`.
+
+| Object | Description |
+| --- | --- |
+| {obj}`~blochsim.ModelOperator` | A signal model over parameter maps, with its derivatives. |
+
+## Temporal basis
+
+{attr}`Subspace.basis_transposed` gives the basis in the layout a subspace operator reads.
+The same basis serves the estimators on {doc}`estimators`.
+
+| Object | Description |
+| --- | --- |
+| {obj}`~blochsim.Subspace` | Orthonormal temporal basis of a set of signals, for subspace reconstruction. |
+
+## GPU kernels
+
+{func}`cuda_available` reports whether a CUDA device and compatible BlochSim GPU kernels are available. The optional GPU kernel packages must match PyTorch's CUDA major version (`blochsim[cu11]`, `blochsim[cu12]` or `blochsim[cu13]`). The execution policy determines when the GPU is used; see {doc}`../explanations/execution`.
+
+| Object | Description |
+| --- | --- |
+| {obj}`~blochsim.cuda_available` | Whether compatible BlochSim GPU kernels and a CUDA device are available. |
