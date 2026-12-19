@@ -31,55 +31,51 @@ from ._operators import (
 
 @dataclass(frozen=True)
 class EventOperators:
-    """SequenceModule factories, one per kind of event.
+    """Factories for sequence modules associated with each event type.
 
-    Each field is called with the protocol's parameters for that event and
-    decides which :class:`~blochsim.sequence.RfUse` and
-    :class:`~blochsim.sequence.EventAction` its events carry. Assigning one
-    selects, for example, a readout followed by an unbalanced gradient or a
-    shaped excitation. The presets ``BALANCED_OPERATORS``, ``UNBALANCED_OPERATORS``,
+    Each factory receives the protocol parameters for an event and determines
+    its :class:`~blochsim.sequence.RfUse` and
+    :class:`~blochsim.sequence.EventAction`. A custom factory can specify,
+    for example, a shaped excitation or an ADC followed by an EPG shift. The presets ``BALANCED_OPERATORS``, ``UNBALANCED_OPERATORS``,
     ``SPOILED_OPERATORS`` and ``REFOCUSED_OPERATORS`` cover the standard sequence
     families.
 
     Parameters
     ----------
     excitation : callable, default=Excitation
-        Plays a pulse that tips magnetization into the transverse plane.
+        Excitation pulse that tips magnetization into the transverse plane.
     refocusing : callable, default=Refocusing
-        Plays a refocusing pulse, with the crusher gradients it sits between.
+        Refocusing pulse, including the crusher gradients.
     inversion : callable, default=Inversion
-        Plays an inversion and holds the timeline for the recovery after it.
+        Inversion pulse and subsequent recovery interval.
     saturation : callable, default=Saturation
-        Plays a saturation pulse.
+        Saturation pulse.
     preparation : callable, default=Excitation
-        Plays a pulse tagged as a preparation.
+        RF preparation pulse.
     other : callable, default=Excitation
-        Plays a pulse tagged as other.
+        RF pulse tagged as other.
     readout : callable, default=AdcSample
-        Plays an ADC sample and the rest of its repetition: whether the
-        gradient after it is balanced, unbalanced (shifting every state by one
-        order) or followed by spoiling.
+        ADC sample and subsequent gradient action: balanced, unbalanced
+        (one configuration-order shift), or ideal transverse spoiling.
     delay : callable, default=Delay
-        Plays a wait.
+        Free-evolution interval.
     """
 
-    #: What a pulse that tips magnetization into the transverse plane plays.
+    #: Excitation pulse factory.
     excitation: Callable[..., SequenceModule] = Excitation
-    #: What a refocusing pulse plays, including the gradients it sits between.
+    #: Refocusing pulse factory, including crusher gradients.
     refocusing: Callable[..., SequenceModule] = Refocusing
-    #: What an inversion plays, and the recovery it holds the timeline for.
+    #: Inversion pulse and recovery factory.
     inversion: Callable[..., SequenceModule] = Inversion
-    #: What a saturation pulse plays.
+    #: Saturation pulse factory.
     saturation: Callable[..., SequenceModule] = Saturation
-    #: What a pulse tagged as a preparation plays.
+    #: RF preparation pulse factory.
     preparation: Callable[..., SequenceModule] = Excitation
-    #: What a pulse tagged as other plays.
+    #: Factory for other RF pulses.
     other: Callable[..., SequenceModule] = Excitation
-    #: What a sample and the rest of its repetition play -- which is where a
-    #: sequence says whether it winds the states on, spoils them, or rewinds
-    #: them.
+    #: ADC and gradient-action factory.
     readout: Callable[..., SequenceModule] = AdcSample
-    #: What a wait plays, which is nothing but time.
+    #: Free-evolution interval factory.
     delay: Callable[..., SequenceModule] = Delay
 
 

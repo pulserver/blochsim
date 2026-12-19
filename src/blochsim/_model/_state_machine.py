@@ -238,10 +238,10 @@ def _carries_a_gradient(*values: Mapping[str, Any]) -> bool:
 
 
 def replace_pulse(simulator: Simulator, pulse: RfDefinition) -> Simulator:
-    """A copy of ``simulator`` whose events drive ``pulse``.
+    """Return a simulator copy with the supplied RF waveform definition.
 
-    The shipped operators name definition zero, so substituting there is what
-    makes a shaped pulse the one they play.
+    Built-in operators reference RF definition 0; replacing it changes the
+    waveform used by those operators.
     """
     held = shallow_copy(simulator)
     held.model = replace(simulator.model, definitions={0: replace(pulse, id=0)})

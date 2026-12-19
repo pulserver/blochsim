@@ -147,13 +147,13 @@ class SequenceEvent:
     type : EventType
         Whether this is a wait, an RF pulse or an ADC.
     timestamp_us : float or torch.Tensor
-        When it happens, in microseconds from the start of the stream.
+        Event timestamp in microseconds, relative to the start of the sequence description.
     params : tuple
-        The payload its type defines, read through the named properties rather
-        than by position.
+        Event-type-specific payload. Access individual fields using the named
+        properties.
     action : EventAction
-        What the sequence does around it -- the crushers a refocusing pulse
-        sits between, the gradient or the ideal spoiling after a readout.
+        Gradient-induced EPG shifts before or after refocusing, or shifts and
+        ideal spoiling after an ADC event.
 
     Examples
     --------
@@ -208,7 +208,7 @@ class SequenceEvent:
             ID of the :class:`~blochsim.sequence.RfDefinition`; default resources
             use 0 for an ideal pulse.
         use : RfUse
-            Pulseq RF-use tag; selects the operator a model plays it with.
+            Pulseq RF-use tag determining the simulator's RF event handler.
         amplitude_hz : float or torch.Tensor
             Amplitude in the definition's normalization: the flip angle in rad for
             definitions built here and for Pulseq files.

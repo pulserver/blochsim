@@ -50,13 +50,13 @@ torch.Size([100000, 8])
 :width: 100%
 :alt: A decision fan from the problem to running in place or chunks over every card.
 
-The two routes `execution="auto"` chooses between, per call, from the work
-in the problem and the free memory each card reports.
+Automatic execution policy. The estimated workload and reported free GPU
+memory determine whether and how the simulation is distributed.
 ```
 
 ### Route selection
 
-The default policy, `"auto"`, is available through the simulator, estimator or {class}`~blochsim.ModelOperator`. BlochSim estimates the work from the number of voxels, trains and events. Below the crossover, or if compatible GPU kernels are unavailable, it evaluates on the device of the input tensors. Above the crossover, it can distribute chunks across CUDA devices. The default memory reserve is 512 MiB per device.
+The default policy, `"auto"`, is available through the simulator, estimator or {class}`~blochsim.ModelOperator`. BlochSim estimates the work from the number of voxels, trains and events. Below the crossover, or if compatible GPU kernels are unavailable, it evaluates on the device of the input tensors. Above the estimated crossover, the policy can distribute chunks across compatible CUDA devices. The default memory reserve is 512 MiB per device.
 
 ### Chunks
 

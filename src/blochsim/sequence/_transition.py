@@ -943,16 +943,13 @@ def integrate_slice_profile(
 
 
 def across_the_slice(asked: Any) -> ExactSliceProfile | None:
-    """Where across the slice to work a shaped pulse out, from what was asked.
+    """Resolve the slice integration specification for a shaped RF pulse.
 
-    How many positions to sample is the common way to ask and is spelled as
-    one; :func:`integrate_slice_profile` is there for the rest -- which positions,
-    how wide, how finely to tabulate -- and passes through.
-
-    Nothing else is taken. A response is not proportional to the pulse driving
-    it, so an array of flip-angle scalings is not a slice profile, and it is
-    close enough to a list of positions that guessing between them would
-    sometimes be wrong in silence.
+    An integer specifies the number of sample positions. An existing
+    :class:`ExactSliceProfile` specifies the positions, slice extent and
+    interpolation resolution; use :func:`integrate_slice_profile` to construct
+    one. Arrays of flip-angle scale factors are not accepted: a shaped-pulse
+    Bloch response is not generally proportional to the applied RF amplitude.
 
     Parameters
     ----------

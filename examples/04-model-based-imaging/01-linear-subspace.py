@@ -70,7 +70,9 @@ PANEL = (PAGE_WIDTH - BAR_WIDTH) / 4
 
 
 def panel(axis, values, cmap, limits, title=None):
-    handle = axis.imshow(values, cmap=cmap, vmin=limits[0], vmax=limits[1])
+    handle = axis.imshow(
+        values, cmap=cmap, vmin=limits[0], vmax=limits[1], origin="upper"
+    )
     axis.set_xticks([])
     axis.set_yticks([])
     if title is not None:

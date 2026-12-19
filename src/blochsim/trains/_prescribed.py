@@ -280,7 +280,7 @@ def prescribed_flips(
         Echoes each train plays, when the trains of a batch differ in length;
         what follows a train's last echo is returned as zero.
     threads : int, default=0
-        Threads to spread the trains over; 0 sizes the pool to the batch.
+        Number of CPU worker threads; 0 selects a worker count from the batch size.
     signal_tangents : array-like, default=None
         Directions to differentiate along, shape ``(directions, ..., echoes)``:
         each a change of ``signal``. Asks for the derivatives as well.
@@ -434,7 +434,7 @@ def effective_te(
     -------
     TE : numpy.ndarray
         Contrast-equivalent echo times, in ms, shaped like ``flip``. An echo
-        with no signal has none, and is ``nan``.
+        with zero signal has undefined equivalent TE (``nan``).
     TE_tangents : numpy.ndarray
         Only with ``flip_tangents``: the derivative of ``TE`` along each
         direction, in ms per degree, shaped like ``flip_tangents``.
@@ -448,9 +448,9 @@ def effective_te(
 
     Notes
     -----
-    The train is the one :func:`prescribed_flips` designs: an ideal 90 degree
-    excitation of fully relaxed magnetization and instantaneous CPMG
-    refocusing, with no slice profile, off-resonance or transmit variation.
+    The signal model is the same as in :func:`prescribed_flips`: an ideal
+    90-degree excitation of fully relaxed magnetization and instantaneous CPMG
+    refocusing, without slice-profile, off-resonance or transmit variation.
     The value depends on the reference tissue; at 180 degrees it is the echo
     time itself.
 

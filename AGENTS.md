@@ -184,8 +184,8 @@ opening that tells you what you will do, a **Learning objectives** list and a
 Previous/Next line; then sections each named by the concept it covers, giving
 the physics or the mental model first and the code after it, written to
 "you". The last section, *Specification*, is a `text` code block stating what the
-page did the way you would ask an agent for it. An Application opens with its
-objective and a *Prerequisites* line naming the lessons it assumes, and has no
+page did the way you would ask an agent for it. A Tour opens with its objective, explicit **Learning objectives**
+and a *Prerequisites* line naming the lessons it assumes, and has no
 Previous/Next.
 
 **Every notebook has one scope and stays inside it.** A dictionary match is the

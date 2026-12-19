@@ -51,7 +51,7 @@ tensor([0.839, 0.776, 0.717, 0.663, 0.613, 0.567, 0.524, 0.484])
 - {meth}`~blochsim.Simulator.from_pulseq` builds the same simulator from a
   Pulseq file; flip angles, spacing and repetition time come from the file, so
   only the tissue is passed.
-- The file of the gallery plays its own refocusing train, so its echoes differ
+- The gallery's Pulseq file specifies a different refocusing train, so its echoes differ
   from the 180° train above.
 
 ## Pulseq blocks and events

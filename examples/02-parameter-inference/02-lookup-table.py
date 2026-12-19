@@ -55,7 +55,9 @@ PANEL = (PAGE_WIDTH - BAR_WIDTH) / 4  # side of one image panel, inches
 
 def panel(axis, values, cmap, limits, title=None, ylabel=None):
     """One map without ticks; the handle is what a row shares a colorbar from."""
-    handle = axis.imshow(values, cmap=cmap, vmin=limits[0], vmax=limits[1])
+    handle = axis.imshow(
+        values, cmap=cmap, vmin=limits[0], vmax=limits[1], origin="upper"
+    )
     axis.set_xticks([])
     axis.set_yticks([])
     if title is not None:

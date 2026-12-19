@@ -75,8 +75,8 @@ class FLASHSimulator(Simulator):
     Notes
     -----
     Corresponds to the sequences BART's ``sim`` plays as ``FLASH`` and
-    ``IR-FLASH``, and with instantaneous pulses and the sample at the pulse to
-    the one its ``epg`` plays as FLASH.
+    ``IR-FLASH``. With instantaneous pulses and sampling at the excitation, it
+    also corresponds to BART's ``epg`` FLASH model.
 
     References
     ----------
