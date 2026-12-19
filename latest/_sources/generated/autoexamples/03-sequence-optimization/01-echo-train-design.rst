@@ -277,7 +277,7 @@ to the illustrative intervals below; it does not enforce hardware safety.
 
  .. code-block:: none
 
-    one train of 120 echoes designed in 0.06 s, 2.2 ms per iteration
+    one train of 120 echoes designed in 0.07 s, 2.7 ms per iteration
 
 
 
@@ -543,7 +543,7 @@ Start from the prescription of the abstract in [2]_: a 45-echo train at
 
  .. code-block:: none
 
-    a whole protocol designed in 0.78 s, 19.5 ms per iteration
+    a whole protocol designed in 1.00 s, 25.1 ms per iteration
 
 
 
@@ -637,7 +637,7 @@ References
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.493 seconds)
+   **Total running time of the script:** (0 minutes 1.828 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_01-echo-train-design.py:

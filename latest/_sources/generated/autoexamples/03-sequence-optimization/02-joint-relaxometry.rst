@@ -206,7 +206,7 @@ value itself:
 
     start              sigma(T1)/T1 = 11.9%, 13.8%   sigma(T2)/T2 = 10.5%, 12.4%
     designed           sigma(T1)/T1 = 8.5%, 9.9%   sigma(T2)/T2 = 7.5%, 9.3%
-    designed in 0.8 s
+    designed in 0.9 s
 
 
 
@@ -377,7 +377,7 @@ designed protocol, add the noise and fit every voxel:
 
  .. code-block:: none
 
-    38980 joint fits in 1.6 s
+    38980 joint fits in 1.8 s
 
 
 
@@ -515,7 +515,7 @@ References
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.229 seconds)
+   **Total running time of the script:** (0 minutes 4.876 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_02-joint-relaxometry.py:

@@ -263,13 +263,13 @@ Times are the best of three passes over the slice.
      points     match     table     match     table
                 error     error      time      time
     -----------------------------------------------
-         30     7.93%     0.88%     0.8ms     0.3ms
-         60     3.29%     0.75%     1.1ms     0.3ms
-        120     0.78%     0.71%     1.6ms     0.3ms
-        250     0.80%     0.71%     2.7ms     0.3ms
-        500     0.62%     0.71%     5.4ms     0.4ms
-       1000     0.66%     0.71%    11.5ms     0.4ms
-       2000     0.71%     0.71%    37.0ms     0.5ms
+         30     7.93%     0.88%     1.2ms     0.4ms
+         60     3.29%     0.75%     1.6ms     0.4ms
+        120     0.78%     0.71%     2.2ms     0.4ms
+        250     0.80%     0.71%     3.7ms     0.4ms
+        500     0.62%     0.71%     7.1ms     0.5ms
+       1000     0.66%     0.71%    12.2ms     0.5ms
+       2000     0.71%     0.71%    48.9ms     0.6ms
 
 
 
@@ -350,8 +350,8 @@ and the measured pair. Use the same calculation for the comparison.
 
     method                      train      map     model      peak      T1      M0
     ------------------------------------------------------------------------------
-    lookup, 60 points           0.00s    0.3ms  0.00 MiB        --   0.75%   0.46%
-    match, 2000 atoms           0.00s   37.2ms  0.05 MiB        --   0.71%   0.45%
+    lookup, 60 points           0.00s    0.4ms  0.00 MiB        --   0.75%   0.46%
+    match, 2000 atoms           0.00s   49.4ms  0.05 MiB        --   0.71%   0.45%
 
 
 
@@ -376,7 +376,7 @@ A reproducible specification of this example:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.296 seconds)
+   **Total running time of the script:** (0 minutes 1.588 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_02-lookup-table.py:
