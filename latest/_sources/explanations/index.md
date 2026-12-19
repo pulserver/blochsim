@@ -4,7 +4,7 @@ BlochSim simulates MR signal evolution and its derivatives. The explanations int
 
 | Page | Topic |
 | --- | --- |
-| {doc}`signal-model` | Sequence parameters, tissue properties and the simulator interface. |
+| {doc}`signal-model` | Sequence parameters, tissue properties and the signal-model interface. |
 | {doc}`epg` | Magnetization pathways, RF pulses, dephasing, relaxation and stimulated echoes. |
 | {doc}`description` | Sequence descriptions from Python, Pulseq or an MRD stream. |
 | {doc}`derivatives` | Derivatives of the signal with respect to tissue and sequence parameters. |

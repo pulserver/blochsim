@@ -193,14 +193,13 @@ replacement for nominal TE.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 124-128
+.. GENERATED FROM PYTHON SOURCE LINES 124-127
 
-A protocol asks for a contrast-equivalent TE, and the centre echo is chosen
-to give it. :func:`~blochsim.trains.busse_centre_echo` designs the train for
-every centre the length allows and returns the nearest, with its
-equivalent TE:
+To target a given contrast-equivalent TE, use
+:func:`~blochsim.trains.busse_centre_echo` to evaluate candidate centre echoes
+and select the echo whose equivalent TE is closest to the target:
 
-.. GENERATED FROM PYTHON SOURCE LINES 128-135
+.. GENERATED FROM PYTHON SOURCE LINES 127-134
 
 .. code-block:: Python
 
@@ -224,28 +223,16 @@ equivalent TE:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 136-151
+.. GENERATED FROM PYTHON SOURCE LINES 135-138
 
-The echo read at about 250 ms of a train is as T2-weighted as a 100 ms spin
-echo, which is how a long 3D train still gives a T2-weighted image.
-
-Specification
--------------
-
-A reproducible specification of this example:
-
-.. code-block:: text
-
-   With blochsim.trains, invert a 40-echo CPMG train prescribed at half the
-   excited magnetization and check the angles with FSEModel. Design a
-   120-echo Busse train, simulate it for white matter, grey matter and CSF,
-   plot its contrast-equivalent echo times, and pick the centre echo for a
-   contrast-equivalent TE of 100 ms.
+In this example, the contrast-equivalent TE of an echo near 250 ms is
+approximately 100 ms. Equivalent TE characterizes the T2 weighting under
+the specified tissue and signal-model assumptions.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.197 seconds)
+   **Total running time of the script:** (0 minutes 0.281 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_04-prescribed-trains.py:

@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>T1 mapping sequences &#8212; BlochSim Documentation</title>
+    <title>T1 and B1 mapping sequences &#8212; BlochSim Documentation</title>
   
   
   
@@ -203,7 +203,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
@@ -213,7 +213,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="../../../examples/tours.html">Tours</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l3 current active"><a class="current reference internal" href="#">T1 mapping sequences</a></li>
+<li class="toctree-l3 current active"><a class="current reference internal" href="#">T1 and B1 mapping sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
@@ -475,7 +475,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>T1 mapping sequences</h1>
+    <h1>T1 and B1 mapping sequences</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -490,8 +490,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#molli">MOLLI</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mprage-and-mpnrage">MPRAGE and MPnRAGE</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ir-bssfp">IR-bSSFP</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#b1-for-variable-flip-angles">B1 for variable flip angles</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#b1-mapping-double-angle-method">B1 mapping: double-angle method</a></li>
 </ul>
             </nav>
         </div>
@@ -508,21 +507,21 @@
 <p><a class="reference internal" href="#sphx-glr-download-generated-autoexamples-06-sequences-01-t1-mapping-py"><span class="std std-ref">Go to the end</span></a>
 to download the full example code or to run this example in your browser via Binder.</p>
 </div>
-<section class="sphx-glr-example-title" id="t1-mapping-sequences">
-<span id="sphx-glr-generated-autoexamples-06-sequences-01-t1-mapping-py"></span><h1>T1 mapping sequences<a class="headerlink" href="#t1-mapping-sequences" title="Link to this heading">#</a></h1>
-<p>You simulate the inversion-recovery family that T1 is measured with:
-inversion recovery, Look-Locker, MOLLI, MPRAGE, MPnRAGE and IR-bSSFP, and
-the double-angle B1 map a variable flip angle method needs. Two closed forms
-are checked against the EPG trains they describe: Look-Locker against a
-spoiled gradient echo train, and IR-bSSFP against a balanced one.</p>
+<section class="sphx-glr-example-title" id="t1-and-b1-mapping-sequences">
+<span id="sphx-glr-generated-autoexamples-06-sequences-01-t1-mapping-py"></span><h1>T1 and B1 mapping sequences<a class="headerlink" href="#t1-and-b1-mapping-sequences" title="Link to this heading">#</a></h1>
+<p>This example covers inversion recovery, Look-Locker, MOLLI, MPRAGE,
+MPnRAGE and IR-bSSFP for T1 mapping, followed by double-angle B1 mapping.
+We compare the analytical Look-Locker and IR-bSSFP expressions with spoiled
+and balanced event-based signal models, respectively.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
-<li><p>Choose the shipped simulator for an inversion-recovery T1 measurement.</p></li>
+<li><p>Select a signal model for an inversion-recovery acquisition.</p></li>
 <li><p>Relate the apparent recovery of a Look-Locker train to T1.</p></li>
 <li><p>Check a closed form against an event-by-event EPG simulation.</p></li>
-<li><p>Read the WM-GM contrast of an MPRAGE against its inversion time.</p></li>
+<li><p>Evaluate MPRAGE white- and grey-matter contrast as a function of inversion time.</p></li>
+<li><p>Estimate B1 using the double-angle method.</p></li>
 </ul>
-<p>Prerequisites: Course lessons <a class="reference internal" href="../01-framework/01-first-simulation.html"><span class="doc">1. Simulating a shipped sequence</span></a> and
+<p>Prerequisites: Course lessons <a class="reference internal" href="../01-framework/01-first-simulation.html"><span class="doc">1. Evaluating a signal model</span></a> and
 <a class="reference internal" href="../01-framework/04-closed-form-signal-model.html"><span class="doc">4. Closed-form signal model</span></a>.</p>
 <div class="colab-button">
             <a href="https://colab.research.google.com/github/pulserver/blochsim/blob/gh-pages/latest/notebooks/generated/autoexamples/06-sequences/01-t1-mapping.ipynb" target="_blank">
@@ -532,7 +531,7 @@ spoiled gradient echo train, and IR-bSSFP against a balanced one.</p>
         </div>
         <section id="inversion-recovery">
 <h2>Inversion recovery<a class="headerlink" href="#inversion-recovery" title="Link to this heading">#</a></h2>
-<p>The reference method inverts the magnetization and reads it once per
+<p>In conventional inversion recovery, invert the magnetization and sample it once per
 inversion time, with a long TR so that every inversion starts from
 equilibrium. The signal is <span class="math notranslate nohighlight">\(M_0 (1 - 2 e^{-T_I/T_1})\)</span>.
 <a class="reference internal" href="../../blochsim.models.InversionRecoveryModel.html#blochsim.models.InversionRecoveryModel" title="blochsim.models.InversionRecoveryModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">InversionRecoveryModel</span></code></a> is that closed form.
@@ -558,7 +557,7 @@ faster than T1 and settles below <span class="math notranslate nohighlight">\(M_
 <div class="math notranslate nohighlight">
 \[\frac{1}{T_1^*} = \frac{1}{T_1} - \frac{\ln\cos\alpha}{T_R}.\]</div>
 <p><a class="reference internal" href="../../blochsim.models.LookLockerModel.html#blochsim.models.LookLockerModel" title="blochsim.models.LookLockerModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">LookLockerModel</span></code></a> is that closed form.
-<a class="reference internal" href="../../blochsim.models.SPGRTrainModel.html#blochsim.models.SPGRTrainModel" title="blochsim.models.SPGRTrainModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SPGRTrainModel</span></code></a> plays the same train event by
+<a class="reference internal" href="../../blochsim.models.SPGRTrainModel.html#blochsim.models.SPGRTrainModel" title="blochsim.models.SPGRTrainModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SPGRTrainModel</span></code></a> models the same train event by
 event with the extended phase graph, here with instantaneous pulses so that
 the two describe the same sequence:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="w">
@@ -634,7 +633,7 @@ negative signal before CSF crosses zero. A magnitude image would discard
 this sign. Use the same class for MPnRAGE, with <code class="docutils literal notranslate"><span class="pre">sampled=&quot;all&quot;`</span>
 <span class="pre">to</span> <span class="pre">acquire</span> <span class="pre">every</span> <span class="pre">shot</span> <span class="pre">and</span> <span class="pre">``reference=0</span></code> to measure TI to the first
 excitation. The resulting Look-Locker-like recovery series can be used
-for mapping. The simulator does not include image encoding.</p>
+for mapping. The signal model does not include image encoding.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">mpnrage</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-models sphx-glr-backref-type-py-class reference internal" href="../../blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel" title="blochsim.models.MPRAGEModel"><span class="n">MPRAGEModel</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TI</span></a><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">flip</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">TR</span></a><span class="o">=</span><span class="mf">7.0</span><span class="p">,</span> <span class="n">nshots</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">reference</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">sampled</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">all</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">(</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a><span class="w">
 </span><span class="p">)</span><span class="w">
@@ -651,7 +650,7 @@ towards the bSSFP steady state along close to one exponential whose rate
 mixes R1 and R2 by the flip angle (Schmitt et al.); T1, T2 and M0 follow
 from its three parameters. <a class="reference internal" href="../../blochsim.models.IRbSSFPModel.html#blochsim.models.IRbSSFPModel" title="blochsim.models.IRbSSFPModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">IRbSSFPModel</span></code></a> is
 that single exponential; <a class="reference internal" href="../../blochsim.models.bSSFPTrainModel.html#blochsim.models.bSSFPTrainModel" title="blochsim.models.bSSFPTrainModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">bSSFPTrainModel</span></code></a>
-plays the train:</p>
+evaluates the sequence event by event:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">models</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim-models sphx-glr-backref-type-py-class reference internal" href="../../blochsim.models.IRbSSFPModel.html#blochsim.models.IRbSSFPModel" title="blochsim.models.IRbSSFPModel"><span class="n">IRbSSFPModel</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-models sphx-glr-backref-type-py-class reference internal" href="../../blochsim.models.bSSFPTrainModel.html#blochsim.models.bSSFPTrainModel" title="blochsim.models.bSSFPTrainModel"><span class="n">bSSFPTrainModel</span></a><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">readouts</span></a> <span class="o">=</span> <span class="mf">4.5</span> <span class="o">*</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.arange.html#torch.arange" title="torch.arange"><span class="n">torch</span><span class="o">.</span><span class="n">arange</span></a><span class="p">(</span><span class="mi">600</span><span class="p">)</span><span class="w">
@@ -670,10 +669,11 @@ plays the train:</p>
 its suitability for fitting depends on the acquisition and the tolerated
 parameter bias.</p>
 </section>
-<section id="b1-for-variable-flip-angles">
-<h2>B1 for variable flip angles<a class="headerlink" href="#b1-for-variable-flip-angles" title="Link to this heading">#</a></h2>
-<p>Methods that fit T1 from several flip angles need the actual flip, so they
-come with a B1 map. The double-angle method takes two images at
+<section id="b1-mapping-double-angle-method">
+<h2>B1 mapping: double-angle method<a class="headerlink" href="#b1-mapping-double-angle-method" title="Link to this heading">#</a></h2>
+<p>Variable-flip-angle T1 mapping requires the actual flip angle; it can be
+estimated independently using a B1 map. The double-angle method acquires
+two images at
 <span class="math notranslate nohighlight">\(\alpha\)</span> and <span class="math notranslate nohighlight">\(2\alpha\)</span> with full recovery; the ratio of the signed second to first signal is
 <span class="math notranslate nohighlight">\(2\cos\alpha\)</span>. <a class="reference internal" href="../../blochsim.models.DoubleAngleModel.html#blochsim.models.DoubleAngleModel" title="blochsim.models.DoubleAngleModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">DoubleAngleModel</span></code></a>
 returns the two signals, and the ratio recovers B1:</p>
@@ -687,19 +687,7 @@ returns the two signals, and the ratio recovers B1:</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>tensor([0.8000, 1.0000, 1.2000])
 </pre></div>
 </div>
-</section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>With blochsim's shipped simulators, simulate inversion recovery,
-Look-Locker (6 degrees, TR 4 ms) and an EPG SPGR train behind an ideal
-inversion for white matter, grey matter and CSF; check the Look-Locker
-closed form against the SPGR train and print T1*. Then simulate MOLLI
-(3 blocks of 40), MPRAGE over TI 700-2000 ms, MPnRAGE, IR-bSSFP against
-a bSSFP train behind an ideal inversion, and recover B1 from a
-double-angle pair.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 3.037 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 3.819 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-06-sequences-01-t1-mapping-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/06-sequences/01-t1-mapping.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo5.svg" style="width: 150px;" />
@@ -771,8 +759,7 @@ double-angle pair.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#molli">MOLLI</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mprage-and-mpnrage">MPRAGE and MPnRAGE</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ir-bssfp">IR-bSSFP</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#b1-for-variable-flip-angles">B1 for variable flip angles</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#b1-mapping-double-angle-method">B1 mapping: double-angle method</a></li>
 </ul>
   </nav></div>
 

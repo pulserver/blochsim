@@ -59,7 +59,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 Design problem
 --------------
 
-Fix the tissue properties in the simulator, define a differentiable cost from
+Fix the tissue properties in the signal model and define a differentiable cost from
 its signals and use :class:`~blochsim.optim.SequenceDesign` to adjust bounded
 sequence parameters. Here we consider three representative knee tissues,
 with relaxation times in milliseconds, to balance fluid-to-cartilage contrast
@@ -277,7 +277,7 @@ to the illustrative intervals below; it does not enforce hardware safety.
 
  .. code-block:: none
 
-    one train of 120 echoes designed in 0.05 s, 2.2 ms per iteration
+    one train of 120 echoes designed in 0.07 s, 2.9 ms per iteration
 
 
 
@@ -543,7 +543,7 @@ Start from the prescription of the abstract in [2]_: a 45-echo train at
 
  .. code-block:: none
 
-    a whole protocol designed in 0.74 s, 18.5 ms per iteration
+    a whole protocol designed in 1.09 s, 27.2 ms per iteration
 
 
 
@@ -588,8 +588,26 @@ The traces show sampled shot radii with interpolated design parameters. This
 continuous representation does not construct an ordered k-space acquisition;
 rounding and assigning lines to shots may change the result.
 
-.. GENERATED FROM PYTHON SOURCE LINES 572-638
+.. GENERATED FROM PYTHON SOURCE LINES 572-652
 
+.. code-block:: Python
+
+
+
+    #
+    # References
+    # ----------
+    #
+    # .. [1] Busse, R. F., Brau, A. C. S., Vu, A., et al., "Effects of
+    #    refocusing flip angle modulation and view ordering in 3D fast spin
+    #    echo", Magnetic Resonance in Medicine 60.3 (2008), pp. 640-649.
+    #    https://doi.org/10.1002/mrm.21680
+    #
+    # .. [2] Buonincontri, G., Paul, D., Liu, W., Forman, C., Kluge, T.,
+    #    "Doubling the repetition time without paying the price: 3D turbo spin
+    #    echo with individually parameterized echo trains", Proceedings of the
+    #    International Society for Magnetic Resonance in Medicine (2025),
+    #    abstract 566-05-007.
 
 
 
@@ -602,42 +620,10 @@ rounding and assigning lines to shots may change the result.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 639-668
-
-Specification
--------------
-
-A reproducible specification of this example:
-
-.. code-block:: text
-
-   With blochsim, design the refocusing angles of a 120-echo fast spin echo
-   for a knee (cartilage, muscle, synovial fluid; ESP 5 ms, TR 1800 ms).
-   Parameterize the train by its early, central and endpoint angles, with
-   illustrative bounds. Minimize a blur proxy minus the fluid-to-cartilage
-   contrast, with a penalty on the RF-energy proxy. Show the point spread and a phantom image before and after.
-   Then design a segmented 3D protocol whose repetition time, train length
-   and angles transition cubically from the centre to the periphery of
-   k-space, with a soft penalty above a scan-time budget of 300 s.
-
-References
-----------
-
-.. [1] Busse, R. F., Brau, A. C. S., Vu, A., et al., "Effects of
-   refocusing flip angle modulation and view ordering in 3D fast spin
-   echo", Magnetic Resonance in Medicine 60.3 (2008), pp. 640-649.
-   https://doi.org/10.1002/mrm.21680
-
-.. [2] Buonincontri, G., Paul, D., Liu, W., Forman, C., Kluge, T.,
-   "Doubling the repetition time without paying the price: 3D turbo spin
-   echo with individually parameterized echo trains", Proceedings of the
-   International Society for Magnetic Resonance in Medicine (2025),
-   abstract 566-05-007.
-
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.415 seconds)
+   **Total running time of the script:** (0 minutes 2.050 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_01-echo-train-design.py:

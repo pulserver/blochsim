@@ -5,7 +5,7 @@ Browse the public API by subpackage. For the physics and numerical methods, see 
 | Page | Module | Contents |
 | --- | --- | --- |
 | {doc}`model` | `blochsim` | SignalModel, Simulator, handlers, model operator, temporal basis |
-| {doc}`simulators` | `blochsim.models` | Shipped signal models |
+| {doc}`simulators` | `blochsim.models` | Built-in signal models |
 | {doc}`sim` | `blochsim.simulators` | One-shot simulation functions |
 | {doc}`sequence` | `blochsim.sequence` | Operators, sequence descriptions, RF definitions |
 | {doc}`estimators` | `blochsim.estimators` | Dictionary matching, lookup tables, PERK |

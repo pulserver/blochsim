@@ -70,7 +70,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="Water-fat, diffusion, perfusion and exchange" href="03-water-fat-diffusion-perfusion-exchange.html" />
-    <link rel="prev" title="T1 mapping sequences" href="01-t1-mapping.html" />
+    <link rel="prev" title="T1 and B1 mapping sequences" href="01-t1-mapping.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="latest" />
@@ -203,7 +203,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
@@ -213,7 +213,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="../../../examples/tours.html">Tours</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">Steady states and echo trains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
@@ -491,7 +491,6 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hybrid-state">Hybrid state</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hyperecho">Hyperecho</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stimulated-echo">Stimulated echo</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
             </nav>
         </div>
@@ -510,20 +509,17 @@ to download the full example code or to run this example in your browser via Bin
 </div>
 <section class="sphx-glr-example-title" id="steady-states-and-echo-trains">
 <span id="sphx-glr-generated-autoexamples-06-sequences-02-steady-states-and-echo-trains-py"></span><h1>Steady states and echo trains<a class="headerlink" href="#steady-states-and-echo-trains" title="Link to this heading">#</a></h1>
-<p>You simulate the gradient-echo and spin-echo trains beyond the course’s fast
-spin echo: the spoiled and balanced steady states and the trains that approach
-them, the frequency-modulated and hybrid-state variants of balanced SSFP, the
-hyperecho and the stimulated echo. Each closed form is checked against the EPG
-train it describes.</p>
+<p>This example compares analytical spoiled and balanced steady states with
+transient gradient-echo trains. It also examines frequency-modulated SSFP,
+hybrid-state free precession, hyperechoes and stimulated echoes.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
 <li><p>Relate a train from equilibrium to the steady state it approaches.</p></li>
-<li><p>Read the off-resonance profile of balanced SSFP, and how a frequency sweep
-removes its bands.</p></li>
-<li><p>Use a hyperecho to undo the stimulated-echo pathways of low refocusing angles.</p></li>
+<li><p>Compare the bSSFP off-resonance response with the frequency-modulated signal.</p></li>
+<li><p>Simulate the recovery of echo amplitude with a symmetric hyperecho train.</p></li>
 <li><p>Separate the spin echo and the stimulated echo of three pulses.</p></li>
 </ul>
-<p>Prerequisites: Course lessons <a class="reference internal" href="../01-framework/01-first-simulation.html"><span class="doc">1. Simulating a shipped sequence</span></a> and
+<p>Prerequisites: Course lessons <a class="reference internal" href="../01-framework/01-first-simulation.html"><span class="doc">1. Evaluating a signal model</span></a> and
 <a class="reference internal" href="../01-framework/02-sequence-operators.html"><span class="doc">2. Sequence operators</span></a>.</p>
 <div class="colab-button">
             <a href="https://colab.research.google.com/github/pulserver/blochsim/blob/gh-pages/latest/notebooks/generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.ipynb" target="_blank">
@@ -539,7 +535,7 @@ readout, so its steady state is</p>
 \[S = M_0 \sin\alpha \, \frac{1 - E_1}{1 - E_1 \cos\alpha}\, e^{-T_E/T_2^*},
 \qquad E_1 = e^{-T_R/T_1}.\]</div>
 <p><a class="reference internal" href="../../blochsim.models.SPGRModel.html#blochsim.models.SPGRModel" title="blochsim.models.SPGRModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SPGRModel</span></code></a> is that formula.
-<a class="reference internal" href="../../blochsim.models.SPGRTrainModel.html#blochsim.models.SPGRTrainModel" title="blochsim.models.SPGRTrainModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SPGRTrainModel</span></code></a> plays the train from
+<a class="reference internal" href="../../blochsim.models.SPGRTrainModel.html#blochsim.models.SPGRTrainModel" title="blochsim.models.SPGRTrainModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SPGRTrainModel</span></code></a> simulates the train from
 equilibrium, shot by shot, with ideal spoiling:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="w">
 </span><span class="w">
@@ -564,7 +560,7 @@ kept and refocused each TR. Its steady state depends on T2/T1 and on the
 phase a voxel accrues over one TR, which makes the signal a periodic
 function of the off-resonance, with dark bands every <span class="math notranslate nohighlight">\(1/T_R\)</span>.
 <a class="reference internal" href="../../blochsim.models.bSSFPModel.html#blochsim.models.bSSFPModel" title="blochsim.models.bSSFPModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">bSSFPModel</span></code></a> is the Freeman-Hill closed form;
-<a class="reference internal" href="../../blochsim.models.bSSFPTrainModel.html#blochsim.models.bSSFPTrainModel" title="blochsim.models.bSSFPTrainModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">bSSFPTrainModel</span></code></a> plays the train:</p>
+<a class="reference internal" href="../../blochsim.models.bSSFPTrainModel.html#blochsim.models.bSSFPTrainModel" title="blochsim.models.bSSFPTrainModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">bSSFPTrainModel</span></code></a> simulates the train:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">models</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim-models sphx-glr-backref-type-py-class reference internal" href="../../blochsim.models.bSSFPTrainModel.html#blochsim.models.bSSFPTrainModel" title="blochsim.models.bSSFPTrainModel"><span class="n">bSSFPTrainModel</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-models sphx-glr-backref-type-py-class reference internal" href="../../blochsim.models.bSSFPModel.html#blochsim.models.bSSFPModel" title="blochsim.models.bSSFPModel"><span class="n">bSSFPModel</span></a><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">offsets</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.linspace.html#torch.linspace" title="torch.linspace"><span class="n">torch</span><span class="o">.</span><span class="n">linspace</span></a><span class="p">(</span><span class="o">-</span><span class="mf">200.0</span><span class="p">,</span> <span class="mf">200.0</span><span class="p">,</span> <span class="mi">161</span><span class="p">)</span>  <span class="c1"># Hz</span><span class="w">
@@ -646,18 +642,7 @@ the longitudinal axis during TM, where it is attenuated by T1 rather than T2.</p
 0.3523 0.3523
 </pre></div>
 </div>
-</section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>With blochsim's shipped simulators, compare the SPGR steady state with the
-last shot of a SPGR train; the bSSFP off-resonance profile with the last
-shot of a bSSFP train; the fmSSFP sweep mean with the bSSFP bands.
-Show a hybrid-state train for two T2 values, a hyperecho against a plain
-60-degree train without relaxation, and the spin and stimulated echoes of
-three 90-degree pulses against their closed forms.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.201 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.288 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-06-sequences-02-steady-states-and-echo-trains-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo5.svg" style="width: 150px;" />
@@ -694,7 +679,7 @@ three 90-degree pulses against their closed forms.
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">T1 mapping sequences</p>
+        <p class="prev-next-title">T1 and B1 mapping sequences</p>
       </div>
     </a>
     <a class="right-next"
@@ -730,7 +715,6 @@ three 90-degree pulses against their closed forms.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hybrid-state">Hybrid state</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hyperecho">Hyperecho</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stimulated-echo">Stimulated echo</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
   </nav></div>
 

@@ -8,7 +8,7 @@
 - The model defines the sequence timing and the magnetization operators associated with its events.
 ```
 
-BlochSim computes voxel-wise MR signals and their derivatives. Its event-based simulators use the extended phase graph (EPG), while some sequence families also have analytical signal models. The same model can be used for parameter estimation, model-based reconstruction and sequence optimization.
+BlochSim computes voxel-wise MR signals and their derivatives. Event-based models use the extended phase graph (EPG) formalism, while analytical models evaluate a signal equation directly. The same model can be used for parameter estimation, model-based reconstruction and sequence optimization.
 
 ## A non-ideal fast spin echo
 
@@ -39,7 +39,7 @@ real = fse(flip=flip, T1=830.0, T2=80.0, B1=0.7)
 
 The ideal train follows the expected exponential decay, with its amplitude reduced by incomplete $T_1$ recovery. At $B_1 = 0.7$, the second echo is brighter than the first: imperfect refocusing generates coherence pathways that contribute stimulated echoes at later echo times. A mono-exponential fit cannot account for this signal evolution and can yield a biased $T_2$ estimate.
 
-These results represent the simulator's default two repetitions; use `repetitions="auto"` when a non-90° effective excitation requires convergence to a periodic steady state.
+These results are for the second repetition, starting the first from equilibrium. Use `repetitions="auto"` when a periodic steady state is required and two repetitions are insufficient, for instance with imperfect excitation.
 
 ## Sequences, tissues and signals
 
@@ -51,7 +51,7 @@ $$
 
 For event-based simulation, a sequence is represented by RF pulses, readouts and free-evolution intervals. Each operates on the voxel's magnetization state ({doc}`epg`). Tissue properties include $T_1$, $T_2$ and, where supported, transmit and off-resonance fields, diffusion or exchange rates. The sequence parameters specify its timing and pulse characteristics.
 
-A signal model defines two complementary parts of the sequence model:
+An event-based signal model specifies two things:
 
 - The *layout* specifies the events and their timing for a protocol constructed in Python.
 - The *handlers* specify how each event affects the magnetization, including the integer EPG shifts or spoiling associated with the gradients.
@@ -60,7 +60,7 @@ For example, a saturation-recovery experiment consists of a saturation pulse, a 
 
 ## Evaluate a model
 
-The model is callable and owns its acquisition settings. The simulation consumer adds a convenient way to request a signal or its tissue Jacobian:
+A model is callable and stores default acquisition parameters. `Simulator` wraps a model to evaluate the signal and optionally its tissue Jacobian. The functions in `blochsim.simulators` construct the corresponding model and evaluate it in one call:
 
 ```python
 from blochsim import Simulator
@@ -77,7 +77,7 @@ Estimators, sequence-design objectives and reconstruction operators consume the 
 - Sequence parameters are expressed in milliseconds and degrees at the public API; event operators use seconds and radians.
 - The signal uses the units of the equilibrium magnetization ($M_0$). Its shape for one train is `(*voxel_shape, samples)`.
 - Tissue properties may be scalar or array-valued and are broadcast to a common voxel shape.
-- Available physics depends on both the simulator's declared properties and the supplied inputs.
+- Available physics depends on the selected model and the supplied tissue properties.
 
 ## Handlers and layout
 
@@ -90,7 +90,7 @@ A description comes from the layout, a Pulseq file or an MRD stream. The model a
 
 ### Properties and operators
 
-The `properties` mapping declares the tissue inputs accepted by a model; `tissue_defaults` specifies default property values. The `operators` attribute selects a preset: `SPOILED_OPERATORS`, `UNBALANCED_OPERATORS`, `BALANCED_OPERATORS` or `REFOCUSED_OPERATORS`. Use `dataclasses.replace` on a preset to override individual handlers, either on a class or a model instance.
+The `properties` mapping declares the model's tissue parameters; `tissue_defaults` specifies default property values. The `operators` attribute selects a preset: `SPOILED_OPERATORS`, `UNBALANCED_OPERATORS`, `BALANCED_OPERATORS` or `REFOCUSED_OPERATORS`. Use `dataclasses.replace` on a preset to override individual handlers, either on a class or a model instance.
 
 RF events are dispatched according to their use tags (`excitation`, `refocusing`, `inversion`, `saturation`, `preparation` or `other`); an untagged pulse uses the excitation handler. ADC events use `readout`, and intervals between events use `delay`. The built-in readout operators `SPGRSample`, `FISPSample`, `bSSFPSample` and `FSESample` implement the corresponding spoiling and refocusing conventions.
 
@@ -111,8 +111,8 @@ Gallery:
 
 - {doc}`../generated/autoexamples/01-framework/01-first-simulation`: simulation of three tissues using a built-in model.
 - {doc}`../generated/autoexamples/01-framework/02-sequence-operators`: operators, presets and a spin echo built from them.
-- {doc}`../generated/autoexamples/01-framework/03-custom-signal-model`: implementation of an FSE simulator and validation of a saturation-recovery model.
-- {doc}`../generated/autoexamples/01-framework/04-closed-form-signal-model`: comparison of a custom analytical spin-echo model with the built-in simulator.
+- {doc}`../generated/autoexamples/01-framework/03-custom-signal-model`: implementation of an FSE signal model and validation of a saturation-recovery model.
+- {doc}`../generated/autoexamples/01-framework/04-closed-form-signal-model`: comparison of custom and built-in analytical spin-echo models.
 - {doc}`../generated/autoexamples/01-framework/06-description-based-simulation`: one description, two sets of handlers.
 - {doc}`../generated/autoexamples/01-framework/07-custom-operator`: new operators composed with `@`.
 ```

@@ -200,7 +200,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
@@ -210,7 +210,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/tours.html">Tours</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
@@ -652,7 +652,7 @@
 <span class="sd">            ID of the :class:`~blochsim.sequence.RfDefinition`; default resources</span>
 <span class="sd">            use 0 for an ideal pulse.</span>
 <span class="sd">        use : RfUse</span>
-<span class="sd">            Pulseq RF-use tag determining the simulator's RF event handler.</span>
+<span class="sd">            Pulseq RF-use tag selecting the model's RF event handler.</span>
 <span class="sd">        amplitude_hz : float or torch.Tensor</span>
 <span class="sd">            Amplitude in the definition's normalization: the flip angle in rad for</span>
 <span class="sd">            definitions built here and for Pulseq files.</span>
@@ -664,9 +664,9 @@
 <span class="sd">        shim_id : int, default=0</span>
 <span class="sd">            Key of the :class:`ShimDefinition` driving the channels; 0 for none.</span>
 <span class="sd">        slice_select_gradient_hz_per_m : float or torch.Tensor, default=0.0</span>
-<span class="sd">            Slice-select gradient played with the pulse, in Hz/m.</span>
+<span class="sd">            Slice-select gradient applied during the RF pulse, in Hz/m.</span>
 <span class="sd">        action : EventAction, default=EventAction.NONE</span>
-<span class="sd">            Gradient action played around the event.</span>
+<span class="sd">            EPG gradient action associated with the event.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -714,7 +714,7 @@
 <span class="sd">        is_echo : bool, default=True</span>
 <span class="sd">            Whether the sample is at the k-space origin.</span>
 <span class="sd">        action : EventAction, default=EventAction.NONE</span>
-<span class="sd">            Gradient action played after the sample.</span>
+<span class="sd">            EPG gradient action applied after the sample.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -726,7 +726,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">rf_definition_id</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Key of the RF definition played (RF events)."""</span>
+<span class="w">        </span><span class="sd">"""ID of the RF waveform definition (RF events)."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_require</span><span class="p">(</span><span class="n">EventType</span><span class="o">.</span><span class="n">RF</span><span class="p">)</span>
         <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 
@@ -766,7 +766,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">slice_select_gradient_hz_per_m</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Slice-select gradient played with the pulse, in Hz/m (RF events)."""</span>
+<span class="w">        </span><span class="sd">"""Slice-select gradient during the RF pulse, in Hz/m (RF events)."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_require</span><span class="p">(</span><span class="n">EventType</span><span class="o">.</span><span class="n">RF</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span>
 
@@ -1380,21 +1380,19 @@
 <span class="sd">    subsequence_index : int</span>
 <span class="sd">        Index of this subsequence within a multi-part acquisition.</span>
 <span class="sd">    tr_duration_us : float or torch.Tensor</span>
-<span class="sd">        Duration of one playing of the stream, in microseconds.</span>
+<span class="sd">        Duration of one repetition, in microseconds.</span>
 <span class="sd">    events : tuple of SequenceEvent</span>
-<span class="sd">        Events in play order.</span>
+<span class="sd">        Events in chronological order.</span>
 <span class="sd">    rf_definitions : dict</span>
 <span class="sd">        ``{id: RfDefinition}`` for the pulses the RF events name.</span>
 <span class="sd">    shim_definitions : dict</span>
 <span class="sd">        ``{id: ShimDefinition}`` for the shims the RF events name.</span>
 <span class="sd">    crusher_dephasing_rad : float</span>
-<span class="sd">        Dephasing wound across one voxel by the unbalanced gradient, in</span>
-<span class="sd">        radians.</span>
+<span class="sd">        Phase difference across one voxel due to a unit EPG gradient shift, in radians.</span>
 <span class="sd">    voxel_size_m : float, default=None</span>
-<span class="sd">        Voxel length the dephasing is wound across, in metres.</span>
+<span class="sd">        Voxel length along the reference gradient direction, in metres.</span>
 <span class="sd">    rf_raster_time_s : float</span>
-<span class="sd">        Dwell the RF shapes are sampled on, in seconds. Pulses are integrated</span>
-<span class="sd">        against it.</span>
+<span class="sd">        RF waveform sampling interval, in seconds, used for numerical integration.</span>
 <span class="sd">    slice_position_m : float, default=None</span>
 <span class="sd">        Position of the simulated voxel along the slice-select axis, in</span>
 <span class="sd">        metres.</span>
@@ -1447,7 +1445,7 @@
 <span class="sd">            Transverse dephasing across a voxel per crusher, in rad; zero disables</span>
 <span class="sd">            the order-dependent terms due to diffusion and flow.</span>
 <span class="sd">        voxel_size_m : float, default=None</span>
-<span class="sd">            Voxel length the dephasing is wound across, in metres.</span>
+<span class="sd">            Voxel length along the reference gradient direction, in metres.</span>
 <span class="sd">        start_s : float or torch.Tensor, default=0.0</span>
 <span class="sd">            Start time of the first operator, in seconds.</span>
 <span class="sd">        slice_position_m : float, default=None</span>

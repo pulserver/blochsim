@@ -203,7 +203,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="01-first-simulation.html">1. Evaluating a signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
@@ -213,7 +213,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/tours.html">Tours</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
@@ -492,7 +492,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-description">Sequence description</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#derivatives">Derivatives</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#additional-physics">Additional physics</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
             </nav>
         </div>
@@ -511,24 +511,20 @@ to download the full example code or to run this example in your browser via Bin
 </div>
 <section class="sphx-glr-example-title" id="custom-signal-model">
 <span id="sphx-glr-generated-autoexamples-01-framework-03-custom-signal-model-py"></span><h1>3. Custom signal model<a class="headerlink" href="#custom-signal-model" title="Link to this heading">#</a></h1>
-<p>Lesson 2 simulated a spin echo from operators through a minimal
-<a class="reference internal" href="../../blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalModel</span></code></a>. A shipped simulator is the same kind of class,
-with a few class attributes that state its tissue, its sequence family and
-how it repeats. In this lesson you write two in that form: the fast spin echo
-of lesson 1, checked against <a class="reference internal" href="../../blochsim.models.FSEModel.html#blochsim.models.FSEModel" title="blochsim.models.FSEModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">FSEModel</span></code></a>, and
-a saturation recovery, checked against its closed form.</p>
+<p>In Lesson 2, we built a minimal signal model using sequence operators.
+Built-in models use the same interface. Here we implement two models:
+a fast spin echo, compared with <a class="reference internal" href="../../blochsim.models.FSEModel.html#blochsim.models.FSEModel" title="blochsim.models.FSEModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">FSEModel</span></code></a>, and
+a saturation recovery experiment, compared with its analytical signal equation.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
-<li><p>Declare the tissue properties, the operator preset, the configuration states
-and the playings of a simulator as class attributes.</p></li>
-<li><p>Write a layout of timed events from the sequence parameters, in ms and
-degrees, converted to SI units.</p></li>
-<li><p>Set the repetition time with <code class="docutils literal notranslate"><span class="pre">repetition_s</span></code>, and hold a property fixed.</p></li>
-<li><p>Inspect the generated description, and differentiate with respect to tissue
-and sequence parameters.</p></li>
+<li><p>Declare tissue properties, event handlers and simulation settings.</p></li>
+<li><p>Construct a sequence layout from acquisition parameters.</p></li>
+<li><p>Set the repetition duration and specify default tissue properties.</p></li>
+<li><p>Inspect the sequence description and calculate derivatives with respect to
+tissue and acquisition parameters.</p></li>
 </ul>
 <p>Previous: <a class="reference internal" href="02-sequence-operators.html"><span class="doc">2. Sequence operators</span></a>. Next: <a class="reference internal" href="04-closed-form-signal-model.html"><span class="doc">4. Closed-form signal model</span></a>,
-where the signal comes from a formula instead of a layout.</p>
+where we define a signal model directly from an analytical expression.</p>
 <div class="colab-button">
             <a href="https://colab.research.google.com/github/pulserver/blochsim/blob/gh-pages/latest/notebooks/generated/autoexamples/01-framework/03-custom-signal-model.ipynb" target="_blank">
                 <img src="https://colab.research.google.com/assets/colab-badge.svg"
@@ -537,20 +533,19 @@ where the signal comes from a formula instead of a layout.</p>
         </div>
         <section id="class-attributes">
 <h2>Class attributes<a class="headerlink" href="#class-attributes" title="Link to this heading">#</a></h2>
-<p>A simulator subclass declares its tissue parameters, event handlers and
-simulation defaults as class attributes:</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">SignalModel</span></code> subclass specifies its tissue parameters, event handlers
+and numerical defaults through class attributes:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">properties</span></code>: the tissue properties a call takes, each mapped to its
-field of <a class="reference internal" href="../../blochsim.sequence.TissueProperties.html#blochsim.sequence.TissueProperties" title="blochsim.sequence.TissueProperties"><code class="xref py py-class docutils literal notranslate"><span class="pre">TissueProperties</span></code></a> (<code class="docutils literal notranslate"><span class="pre">&quot;T1&quot;:</span> <span class="pre">&quot;t1_ms&quot;</span></code>).
-The event-based framework also recognizes additional standard tissue
-parameters, such as <code class="docutils literal notranslate"><span class="pre">B0</span></code> (lesson 5), provided the modeled physics uses them.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">tissue_defaults</span></code>: default public tissue values, for a property the sequence is not
-sensitive to.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">operators</span></code>: the preset of lesson 2 that plays each kind of event.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">states</span></code>: the configuration states kept; <code class="docutils literal notranslate"><span class="pre">None</span></code> sizes them from the
-sequence.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">repetitions</span></code>: how many times the layout is played before the signal is
-recorded from the last playing.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">properties</span></code>: the public tissue parameters, mapped to fields of
+<a class="reference internal" href="../../blochsim.sequence.TissueProperties.html#blochsim.sequence.TissueProperties" title="blochsim.sequence.TissueProperties"><code class="xref py py-class docutils literal notranslate"><span class="pre">TissueProperties</span></code></a> (for example,
+<code class="docutils literal notranslate"><span class="pre">&quot;T1&quot;:</span> <span class="pre">&quot;t1_ms&quot;</span></code>). Event-based models can also accept additional
+supported properties, such as B0, when relevant to the physics.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tissue_defaults</span></code>: default values for tissue properties.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">operators</span></code>: handlers for the different event types (Lesson 2).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">states</span></code>: number of retained EPG orders. Set to <code class="docutils literal notranslate"><span class="pre">None</span></code> to select
+the number from the sequence.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">repetitions</span></code>: number of times to simulate the layout. The signal is
+recorded from the final repetition.</p></li>
 </ul>
 <p>The keyword arguments of <code class="docutils literal notranslate"><span class="pre">layout</span></code> define the sequence parameters. Convert
 public values in milliseconds and degrees to seconds and radians when
@@ -558,12 +553,15 @@ constructing the operators.</p>
 </section>
 <section id="fast-spin-echo">
 <h2>Fast spin echo<a class="headerlink" href="#fast-spin-echo" title="Link to this heading">#</a></h2>
-<p>A fast spin echo (FSE) is a 90-degree excitation, then one refocusing pulse
-per echo, spaced ESP, with each echo midway between two pulses. Its readouts
-sample at the echo and play no gradient, and its refocusing pulses are
-crushed: the <code class="docutils literal notranslate"><span class="pre">REFOCUSED_OPERATORS</span></code> preset. The pulses are placed at the
-times they are timed from, <code class="docutils literal notranslate"><span class="pre">(offset_s,</span> <span class="pre">operator)</span></code>, so the echoes fall at
-multiples of ESP whatever each operator’s duration.</p>
+<p>A fast spin echo (FSE) train begins with an excitation pulse followed by
+a series of refocusing pulses. For constant echo spacing ESP, echo number
+n occurs at n × ESP, and the corresponding refocusing pulse is centered
+at (n − 1/2) × ESP (n starts at 1).</p>
+<p>Here we model the echo amplitudes, not the imaging gradients or spatial
+encoding. <code class="docutils literal notranslate"><span class="pre">REFOCUSED_OPERATORS</span></code> includes EPG shifts representing the
+crushers around each refocusing pulse. The readout samples the echo without
+introducing a gradient shift. The layout uses <code class="docutils literal notranslate"><span class="pre">(offset_s,</span> <span class="pre">operator)</span></code>
+pairs to specify the pulse and readout times explicitly.</p>
 <p>The first repetition starts in equilibrium; the second begins with the
 magnetization remaining after the first train and the subsequent recovery.
 <code class="docutils literal notranslate"><span class="pre">repetitions</span> <span class="pre">=</span> <span class="pre">2</span></code> records the second train, while <code class="docutils literal notranslate"><span class="pre">repetition_s</span></code> sets
@@ -610,9 +608,9 @@ Use <code class="docutils literal notranslate"><span class="pre">repetitions=&qu
 </span>    <span class="k">def</span><span class="w"> </span><span class="nf">repetition_s</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">played_s</span><span class="p">,</span> <span class="o">*</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">protocol</span></a><span class="p">)</span><span class="p">:</span><span class="w">
 </span>        <span class="k">return</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">protocol</span></a><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">TR</span><span class="s2">&quot;</span><span class="p">,</span> <span class="mf">1e6</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1e-3</span><span class="w">
 </span></pre></div></div>
-<p>This is the layout of <a class="reference internal" href="../../blochsim.models.FSEModel.html#blochsim.models.FSEModel" title="blochsim.models.FSEModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">FSEModel</span></code></a>, which also
-stacks trains of several TRs. Compare the two at B1 = 0.7, where the
-refocusing pulses are 126 degrees:</p>
+<p>The built-in <a class="reference internal" href="../../blochsim.models.FSEModel.html#blochsim.models.FSEModel" title="blochsim.models.FSEModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">FSEModel</span></code></a> also supports echo trains
+with different repetition times. Compare the two models at B1 = 0.7, with
+nominal 180-degree refocusing pulses reduced to 126 degrees:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">models</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim-models sphx-glr-backref-type-py-class reference internal" href="../../blochsim.models.FSEModel.html#blochsim.models.FSEModel" title="blochsim.models.FSEModel"><span class="n">FSEModel</span></a><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">protocol</span></a> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.full.html#torch.full" title="torch.full"><span class="n">torch</span><span class="o">.</span><span class="n">full</span></a><span class="p">(</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="p">)</span><span class="p">,</span> <span class="mf">180.0</span><span class="p">)</span><span class="p">,</span> <span class="n">ESP</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">3000.0</span><span class="p">)</span><span class="w">
@@ -642,11 +640,11 @@ and an instantaneous readout, the signal is</p>
 <div class="math notranslate nohighlight">
 \[S(T_S) = M_0 \sin\alpha \, \left(1 - e^{-T_S/T_1}\right),\]</div>
 <p>which serves as the reference for the simulation.</p>
-<p>The readout spoils, so the preset is <code class="docutils literal notranslate"><span class="pre">SPOILED_OPERATORS</span></code>. The saturation
-pulse is played by the <code class="docutils literal notranslate"><span class="pre">preparation</span></code> handler, an excitation tagged as a
-preparation, then <a class="reference internal" href="../../blochsim.sequence.Spoil.html#blochsim.sequence.Spoil" title="blochsim.sequence.Spoil"><code class="xref py py-func docutils literal notranslate"><span class="pre">Spoil()</span></code></a>. Spoiling after both the preparation and readout removes transverse
-coherence. One configuration order therefore suffices, and the instantaneous
-readout does not depend on T2, which we fix rather than expose.</p>
+<p>Select <code class="docutils literal notranslate"><span class="pre">SPOILED_OPERATORS</span></code> for the spoiled readout. Build the saturation
+preparation with a 90-degree RF pulse and <a class="reference internal" href="../../blochsim.sequence.Spoil.html#blochsim.sequence.Spoil" title="blochsim.sequence.Spoil"><code class="xref py py-func docutils literal notranslate"><span class="pre">Spoil()</span></code></a>.
+Ideal spoiling after preparation and readout removes transverse coherence.
+One EPG order is therefore sufficient. In this instantaneous-readout model,
+the signal is independent of T2, so T2 need not be an estimation parameter.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">SPOILED_OPERATORS</span><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.Delay.html#blochsim.sequence.Delay" title="blochsim.sequence.Delay"><span class="n">Delay</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.Spoil.html#blochsim.sequence.Spoil" title="blochsim.sequence.Spoil"><span class="n">Spoil</span></a><span class="w">
 </span><span class="w">
 </span><span class="w">
@@ -664,13 +662,13 @@ readout does not depend on T2, which we fix rather than expose.</p>
 </span>            <span class="n">parts</span> <span class="o">+</span><span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">operators</span><span class="o">.</span><span class="n">excitation</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">operators</span><span class="o">.</span><span class="n">readout</span><span class="p">(</span><span class="p">)</span><span class="p">]</span><span class="w">
 </span>        <span class="k">return</span> <span class="n">parts</span><span class="w">
 </span></pre></div></div>
-<p>The bare operators play back to back, each starting where the previous
-ended, so the saturation time is the delay between the spoiler and the
-readout pulse.</p>
+<p>Operators without explicit offsets are scheduled consecutively.
+The saturation time TS is the delay from the end of the preparation to
+the excitation pulse used to measure the recovered magnetization.</p>
 </section>
 <section id="simulation">
 <h2>Simulation<a class="headerlink" href="#simulation" title="Link to this heading">#</a></h2>
-<p>The class is used like a shipped simulator, here at three T1 values:</p>
+<p>Evaluate the custom signal model for three T1 values:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TS</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.logspace.html#torch.logspace" title="torch.logspace"><span class="n">torch</span><span class="o">.</span><span class="n">logspace</span></a><span class="p">(</span><span class="mf">1.3</span><span class="p">,</span> <span class="mf">3.7</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>  <span class="c1"># 20 ms to 5 s</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.tensor.html#torch.tensor" title="torch.tensor"><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span></a><span class="p">(</span><span class="p">[</span><span class="mf">830.0</span><span class="p">,</span> <span class="mf">1330.0</span><span class="p">,</span> <span class="mf">4000.0</span><span class="p">]</span><span class="p">)</span><span class="w">
 </span><span class="w">
@@ -685,14 +683,14 @@ readout pulse.</p>
 <img src="../../../_images/sphx_glr_03-custom-signal-model_002.png" srcset="../../../_images/sphx_glr_03-custom-signal-model_002.png" alt="03 custom signal model" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>largest difference: 3.0e-08
 </pre></div>
 </div>
-<p>The simulation matches the closed form to single precision. Since blochsim
-evaluates the events individually, the agreement validates the layout.</p>
+<p>The agreement with the analytical signal equation is within single-precision
+numerical accuracy for these inputs.</p>
 </section>
 <section id="sequence-description">
 <h2>Sequence description<a class="headerlink" href="#sequence-description" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">describe</span></code> returns the events the layout produced, with their
-timestamps, as a <a class="reference internal" href="../../blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceDescription</span></code></a>; <code class="docutils literal notranslate"><span class="pre">plot</span></code> displays
-them. This is the first thing to inspect when a result is unexpected:</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">describe</span></code> to inspect the events and timestamps generated by the
+layout. It returns a <a class="reference internal" href="../../blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceDescription</span></code></a>.
+Plot the description to check the event timing:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><span class="n">description</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-method reference internal" href="../../blochsim.SignalModel.html#blochsim.SignalModel.describe" title="blochsim.SignalModel.describe"><span class="n">recovery</span><span class="o">.</span><span class="n">describe</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TS</span></a><span class="o">=</span><span class="p">[</span><span class="mf">50.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="mf">200.0</span><span class="p">]</span><span class="p">,</span> <span class="n">flip</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <img src="../../../_images/sphx_glr_03-custom-signal-model_003.png" srcset="../../../_images/sphx_glr_03-custom-signal-model_003.png" alt="03 custom signal model" class = "sphx-glr-single-img"/><p>Three blocks, each with a saturation pulse, a wait of increasing length, a
@@ -712,8 +710,8 @@ the summed signal with respect to each saturation time:</p>
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">total</span></a> <span class="o">=</span> <span class="n">recovery</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TS</span></a><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TS_designed</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a><span class="o">=</span><span class="mf">830.0</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-method reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.Tensor.backward.html#torch.Tensor.backward" title="torch.Tensor.backward"><span class="n">total</span><span class="o">.</span><span class="n">backward</span></a><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_03-custom-signal-model_004.png" srcset="../../../_images/sphx_glr_03-custom-signal-model_004.png" alt="03 custom signal model" class = "sphx-glr-single-img"/><p>This gradient is the basis of sequence optimization; the sequence design
-Applications use it on complete protocols.</p>
+<img src="../../../_images/sphx_glr_03-custom-signal-model_004.png" srcset="../../../_images/sphx_glr_03-custom-signal-model_004.png" alt="03 custom signal model" class = "sphx-glr-single-img"/><p>Sequence optimization uses derivatives like these to optimize acquisition
+parameters, as shown in the sequence optimization lessons.</p>
 </section>
 <section id="additional-physics">
 <h2>Additional physics<a class="headerlink" href="#additional-physics" title="Link to this heading">#</a></h2>
@@ -728,20 +726,18 @@ the signal relative to perfect saturation. At long times, the reduced
 8-degree readout angle lowers the signal. Fitting the ideal saturation
 recovery model to this imperfect experiment can bias T1.</p>
 </section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Write two blochsim Simulators in the shipped form. A fast spin echo:
-T1, T2, M0 and B1 as properties, REFOCUSED_OPERATORS, 10 states, two
-playings, refocusing pulses at (n - 1/2) ESP and echoes at n ESP,
-repetition time TR; check it against FSEModel at B1 = 0.7. A
-saturation recovery: T1, M0 and B1 as properties, T2 fixed,
-SPOILED_OPERATORS, one state; per saturation time, a 90-degree
-preparation, a spoiler, a wait TS, an excitation and a spoiled readout;
-check it against M0 sin(flip) (1 - exp(-TS/T1)), then take its T1
-derivative and its gradient with respect to TS.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.402 seconds)</p>
+<section id="exercise">
+<h2>Exercise<a class="headerlink" href="#exercise" title="Link to this heading">#</a></h2>
+<p>Define an FSE signal model with T1, T2, M0 and B1 as properties,
+<code class="docutils literal notranslate"><span class="pre">REFOCUSED_OPERATORS</span></code>, 10 EPG orders and two repetitions. Schedule
+the refocusing pulses and echo samples from ESP, set the repetition
+duration from TR, and compare with FSEModel at B1 = 0.7.</p>
+<p>Define a saturation recovery model with T1, M0 and B1 as properties.
+Use <code class="docutils literal notranslate"><span class="pre">SPOILED_OPERATORS</span></code> and one EPG order. For each saturation time,
+combine a 90-degree preparation, a spoiler, recovery, excitation and
+spoiled readout. Compare with the analytical signal equation and
+calculate the derivatives with respect to T1 and TS.</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.545 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-01-framework-03-custom-signal-model-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/01-framework/03-custom-signal-model.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo.svg" style="width: 150px;" />
@@ -815,7 +811,7 @@ derivative and its gradient with respect to TS.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-description">Sequence description</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#derivatives">Derivatives</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#additional-physics">Additional physics</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
 </ul>
   </nav></div>
 

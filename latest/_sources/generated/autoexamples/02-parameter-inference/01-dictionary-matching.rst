@@ -24,18 +24,17 @@ Dictionary matching
 
 This example estimates T1, T2 and proton density from synthetic magnetic
 resonance fingerprinting (MRF) signals using dictionary matching. It compares
-a full dictionary with temporal compression and dictionary clustering, which
-reduce the number and length of inner products respectively.
+a full dictionary with temporal compression and dictionary clustering. Compression reduces the length of the inner products; clustering reduces the number of atoms compared.
 
 **Learning objectives**
 
 - Build and match an MRF dictionary with `DictionaryMatcher`.
 - Match in a low-rank temporal subspace.
-- Score only part of the dictionary by clustering it into groups.
+- Reduce the search using dictionary clustering.
 
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-26
+.. GENERATED FROM PYTHON SOURCE LINES 20-25
 
 .. colab-link::
    :needs_gpu: 0
@@ -43,7 +42,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
    !pip install blochsim matplotlib brainweb-dl cmap
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-140
+.. GENERATED FROM PYTHON SOURCE LINES 25-139
 
 .. code-block:: Python
 
@@ -62,7 +61,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 141-150
+.. GENERATED FROM PYTHON SOURCE LINES 140-149
 
 Phantom
 -------
@@ -74,7 +73,7 @@ values with these fractions, and compute its proton density in the same way
 map, not a physical simulation of a mixture of signals from distinct tissues.
 The resulting maps are the reference for this experiment.
 
-.. GENERATED FROM PYTHON SOURCE LINES 150-190
+.. GENERATED FROM PYTHON SOURCE LINES 149-189
 
 
 
@@ -94,134 +93,154 @@ The resulting maps are the reference for this experiment.
 
     Downloading phantom_1.0mm_normal_bck: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_bck: 1.00kB [00:00, 4.31kB/s]
+    Downloading phantom_1.0mm_normal_bck: 1.00kB [00:00, 4.80kB/s]
 
-    Downloading phantom_1.0mm_normal_bck: 204kB [00:00, 707kB/s]  
+    Downloading phantom_1.0mm_normal_bck: 40.1kB [00:00, 140kB/s] 
 
-    Downloading phantom_1.0mm_normal_bck: 746kB [00:00, 2.29MB/s]
+    Downloading phantom_1.0mm_normal_bck: 204kB [00:00, 571kB/s] 
 
-    Downloading phantom_1.0mm_normal_bck: 1.02MB [00:00, 1.79MB/s]
+    Downloading phantom_1.0mm_normal_bck: 769kB [00:00, 1.85MB/s]
 
-    Downloading phantom_1.0mm_normal_bck: 1.50MB [00:00, 1.90MB/s]
+    Downloading phantom_1.0mm_normal_bck: 1.00MB [00:00, 1.98MB/s]
 
-    Downloading phantom_1.0mm_normal_bck: 1.75MB [00:01, 2.01MB/s]
+    Downloading phantom_1.0mm_normal_bck: 1.25MB [00:00, 2.05MB/s]
 
-    Downloading phantom_1.0mm_normal_bck: 2.00MB [00:01, 2.08MB/s]
+    Downloading phantom_1.0mm_normal_bck: 1.50MB [00:01, 2.06MB/s]
+
+    Downloading phantom_1.0mm_normal_bck: 1.75MB [00:01, 2.10MB/s]
+
+    Downloading phantom_1.0mm_normal_bck: 2.00MB [00:01, 2.17MB/s]
 
                                                                   
-    Downloading tissues:  10%|█         | 1/10 [00:01<00:16,  1.85s/it]
+    Downloading tissues:  10%|█         | 1/10 [00:02<00:20,  2.31s/it]
 
     Downloading phantom_1.0mm_normal_csf: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_csf: 1.00kB [00:00, 7.04kB/s]
+    Downloading phantom_1.0mm_normal_csf: 1.00kB [00:00, 8.40kB/s]
 
-    Downloading phantom_1.0mm_normal_csf: 142kB [00:00, 653kB/s]  
+    Downloading phantom_1.0mm_normal_csf: 40.1kB [00:00, 186kB/s] 
+
+    Downloading phantom_1.0mm_normal_csf: 204kB [00:00, 684kB/s] 
 
                                                                 
-    Downloading tissues:  20%|██        | 2/10 [00:02<00:09,  1.21s/it]
+    Downloading tissues:  20%|██        | 2/10 [00:03<00:13,  1.63s/it]
 
     Downloading phantom_1.0mm_normal_gry: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_gry: 1.00kB [00:00, 5.70kB/s]
+    Downloading phantom_1.0mm_normal_gry: 1.00kB [00:00, 6.83kB/s]
 
-    Downloading phantom_1.0mm_normal_gry: 173kB [00:00, 696kB/s]  
+    Downloading phantom_1.0mm_normal_gry: 40.1kB [00:00, 170kB/s] 
 
-    Downloading phantom_1.0mm_normal_gry: 1.00MB [00:00, 3.46MB/s]
+    Downloading phantom_1.0mm_normal_gry: 204kB [00:00, 651kB/s] 
 
-                                                                  
-    Downloading tissues:  30%|███       | 3/10 [00:03<00:07,  1.05s/it]
+    Downloading phantom_1.0mm_normal_gry: 874kB [00:00, 2.38MB/s]
+
+                                                                 
+    Downloading tissues:  30%|███       | 3/10 [00:04<00:10,  1.47s/it]
 
     Downloading phantom_1.0mm_normal_wht: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_wht: 1.00kB [00:00, 6.92kB/s]
+    Downloading phantom_1.0mm_normal_wht: 1.00kB [00:00, 5.59kB/s]
 
-    Downloading phantom_1.0mm_normal_wht: 173kB [00:00, 838kB/s]  
+    Downloading phantom_1.0mm_normal_wht: 40.1kB [00:00, 156kB/s] 
+
+    Downloading phantom_1.0mm_normal_wht: 207kB [00:00, 632kB/s] 
 
                                                                 
-    Downloading tissues:  40%|████      | 4/10 [00:04<00:05,  1.08it/s]
+    Downloading tissues:  40%|████      | 4/10 [00:05<00:08,  1.36s/it]
 
     Downloading phantom_1.0mm_normal_fat: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_fat: 1.00kB [00:00, 9.02kB/s]
+    Downloading phantom_1.0mm_normal_fat: 1.00kB [00:00, 8.98kB/s]
 
-    Downloading phantom_1.0mm_normal_fat: 165kB [00:00, 900kB/s]  
+    Downloading phantom_1.0mm_normal_fat: 40.1kB [00:00, 191kB/s] 
+
+    Downloading phantom_1.0mm_normal_fat: 204kB [00:00, 695kB/s] 
 
                                                                 
-    Downloading tissues:  50%|█████     | 5/10 [00:04<00:04,  1.20it/s]
+    Downloading tissues:  50%|█████     | 5/10 [00:07<00:06,  1.31s/it]
 
     Downloading phantom_1.0mm_normal_m-s: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_m-s: 1.00kB [00:00, 4.77kB/s]
+    Downloading phantom_1.0mm_normal_m-s: 1.00kB [00:00, 5.76kB/s]
 
-    Downloading phantom_1.0mm_normal_m-s: 173kB [00:00, 656kB/s]  
+    Downloading phantom_1.0mm_normal_m-s: 40.1kB [00:00, 158kB/s] 
 
-    Downloading phantom_1.0mm_normal_m-s: 769kB [00:00, 2.26MB/s]
+    Downloading phantom_1.0mm_normal_m-s: 204kB [00:00, 629kB/s] 
 
-    Downloading phantom_1.0mm_normal_m-s: 1.25MB [00:00, 3.00MB/s]
+    Downloading phantom_1.0mm_normal_m-s: 769kB [00:00, 2.21MB/s]
 
-    Downloading phantom_1.0mm_normal_m-s: 1.75MB [00:00, 3.37MB/s]
+    Downloading phantom_1.0mm_normal_m-s: 1.25MB [00:00, 2.95MB/s]
 
-    Downloading phantom_1.0mm_normal_m-s: 2.25MB [00:00, 3.47MB/s]
+    Downloading phantom_1.0mm_normal_m-s: 1.75MB [00:00, 3.30MB/s]
+
+    Downloading phantom_1.0mm_normal_m-s: 2.25MB [00:00, 3.31MB/s]
 
                                                                   
-    Downloading tissues:  60%|██████    | 6/10 [00:06<00:04,  1.05s/it]
+    Downloading tissues:  60%|██████    | 6/10 [00:08<00:05,  1.46s/it]
 
     Downloading phantom_1.0mm_normal_skn: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_skn: 1.00kB [00:00, 5.75kB/s]
+    Downloading phantom_1.0mm_normal_skn: 1.00kB [00:00, 5.32kB/s]
 
-    Downloading phantom_1.0mm_normal_skn: 157kB [00:00, 630kB/s]  
+    Downloading phantom_1.0mm_normal_skn: 40.1kB [00:00, 148kB/s] 
 
-    Downloading phantom_1.0mm_normal_skn: 513kB [00:00, 1.63MB/s]
+    Downloading phantom_1.0mm_normal_skn: 204kB [00:00, 588kB/s] 
 
-    Downloading phantom_1.0mm_normal_skn: 1.00MB [00:00, 2.42MB/s]
+    Downloading phantom_1.0mm_normal_skn: 769kB [00:00, 2.09MB/s]
 
-    Downloading phantom_1.0mm_normal_skn: 1.50MB [00:00, 2.86MB/s]
+    Downloading phantom_1.0mm_normal_skn: 1.25MB [00:00, 2.73MB/s]
 
-    Downloading phantom_1.0mm_normal_skn: 2.00MB [00:00, 3.14MB/s]
+    Downloading phantom_1.0mm_normal_skn: 1.75MB [00:00, 3.01MB/s]
 
-    Downloading phantom_1.0mm_normal_skn: 2.50MB [00:01, 3.01MB/s]
+    Downloading phantom_1.0mm_normal_skn: 2.25MB [00:01, 3.19MB/s]
 
-    Downloading phantom_1.0mm_normal_skn: 2.79MB [00:01, 2.91MB/s]
+    Downloading phantom_1.0mm_normal_skn: 2.75MB [00:01, 2.76MB/s]
 
                                                                   
-    Downloading tissues:  70%|███████   | 7/10 [00:07<00:03,  1.23s/it]
+    Downloading tissues:  70%|███████   | 7/10 [00:10<00:04,  1.63s/it]
 
     Downloading phantom_1.0mm_normal_skl: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_skl: 1.00kB [00:00, 6.74kB/s]
+    Downloading phantom_1.0mm_normal_skl: 1.00kB [00:00, 8.50kB/s]
 
-    Downloading phantom_1.0mm_normal_skl: 196kB [00:00, 932kB/s]  
+    Downloading phantom_1.0mm_normal_skl: 40.1kB [00:00, 187kB/s] 
+
+    Downloading phantom_1.0mm_normal_skl: 188kB [00:00, 629kB/s] 
 
                                                                 
-    Downloading tissues:  80%|████████  | 8/10 [00:08<00:02,  1.03s/it]
+    Downloading tissues:  80%|████████  | 8/10 [00:12<00:02,  1.50s/it]
 
     Downloading phantom_1.0mm_normal_gli: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_gli: 1.00kB [00:00, 5.69kB/s]
+    Downloading phantom_1.0mm_normal_gli: 1.00kB [00:00, 6.50kB/s]
 
                                                                   
-    Downloading tissues:  90%|█████████ | 9/10 [00:09<00:00,  1.15it/s]
+    Downloading tissues:  90%|█████████ | 9/10 [00:13<00:01,  1.35s/it]
 
     Downloading phantom_1.0mm_normal_mit: 0.00B [00:00, ?B/s]
 
-    Downloading phantom_1.0mm_normal_mit: 1.00kB [00:00, 4.75kB/s]
+    Downloading phantom_1.0mm_normal_mit: 1.00kB [00:00, 5.77kB/s]
 
-    Downloading phantom_1.0mm_normal_mit: 204kB [00:00, 771kB/s]  
+    Downloading phantom_1.0mm_normal_mit: 40.1kB [00:00, 158kB/s] 
 
-    Downloading phantom_1.0mm_normal_mit: 769kB [00:00, 1.96MB/s]
+    Downloading phantom_1.0mm_normal_mit: 204kB [00:00, 628kB/s] 
 
-    Downloading phantom_1.0mm_normal_mit: 1.25MB [00:00, 2.49MB/s]
+    Downloading phantom_1.0mm_normal_mit: 769kB [00:00, 2.15MB/s]
 
-    Downloading phantom_1.0mm_normal_mit: 1.75MB [00:00, 2.69MB/s]
+    Downloading phantom_1.0mm_normal_mit: 1.25MB [00:00, 2.60MB/s]
+
+    Downloading phantom_1.0mm_normal_mit: 1.51MB [00:00, 2.63MB/s]
+
+    Downloading phantom_1.0mm_normal_mit: 2.00MB [00:00, 2.88MB/s]
 
                                                                   
-    Downloading tissues: 100%|██████████| 10/10 [00:10<00:00,  1.01s/it]
+    Downloading tissues: 100%|██████████| 10/10 [00:14<00:00,  1.45s/it]
                                                                         
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 191-197
+.. GENERATED FROM PYTHON SOURCE LINES 190-196
 
 Sequence
 --------
@@ -230,7 +249,7 @@ The inversion-prepared unbalanced SSFP train contains 400 excitations at
 TR = 10 ms. A smoothly varying flip-angle schedule produces tissue-dependent
 signal evolutions.
 
-.. GENERATED FROM PYTHON SOURCE LINES 197-206
+.. GENERATED FROM PYTHON SOURCE LINES 196-205
 
 .. code-block:: Python
 
@@ -250,13 +269,13 @@ signal evolutions.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 207-210
+.. GENERATED FROM PYTHON SOURCE LINES 206-209
 
 At the specified phases and zero off-resonance, this model produces a real
 signal (up to numerical precision). We therefore use its real component in
 this experiment. This simplification is not valid for arbitrary MRF data.
 
-.. GENERATED FROM PYTHON SOURCE LINES 210-227
+.. GENERATED FROM PYTHON SOURCE LINES 209-226
 
 .. code-block:: Python
 
@@ -285,7 +304,7 @@ this experiment. This simplification is not valid for arbitrary MRF data.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 228-235
+.. GENERATED FROM PYTHON SOURCE LINES 227-234
 
 Measurement
 -----------
@@ -295,7 +314,7 @@ proton density, and add independent real Gaussian noise with standard deviation
 2% of the maximum reference fingerprint signal. The relative noise therefore
 varies with the signal amplitude.
 
-.. GENERATED FROM PYTHON SOURCE LINES 235-246
+.. GENERATED FROM PYTHON SOURCE LINES 234-245
 
 .. code-block:: Python
 
@@ -317,7 +336,7 @@ varies with the signal amplitude.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 247-253
+.. GENERATED FROM PYTHON SOURCE LINES 246-252
 
 Problem statement
 -----------------
@@ -326,7 +345,7 @@ Use a logarithmic grid or prior over T1 and T2. This distributes samples
 approximately uniformly in relative parameter changes instead of concentrating
 samples near the upper end of each linear interval.
 
-.. GENERATED FROM PYTHON SOURCE LINES 253-258
+.. GENERATED FROM PYTHON SOURCE LINES 252-257
 
 .. code-block:: Python
 
@@ -342,7 +361,7 @@ samples near the upper end of each linear interval.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 259-265
+.. GENERATED FROM PYTHON SOURCE LINES 258-264
 
 Subspace rank
 -------------
@@ -351,7 +370,7 @@ The simulated fingerprints lie close to a low-dimensional linear subspace.
 ``Subspace.fit`` estimates an orthonormal basis; one minus the retained energy
 is the relative squared projection error on the training signals.
 
-.. GENERATED FROM PYTHON SOURCE LINES 265-295
+.. GENERATED FROM PYTHON SOURCE LINES 264-294
 
 .. code-block:: Python
 
@@ -382,7 +401,7 @@ is the relative squared projection error on the training signals.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 296-307
+.. GENERATED FROM PYTHON SOURCE LINES 295-306
 
 In this training set, the relative energy outside a rank-4 basis is below
 the plotted noise energy. This is a useful compression criterion, although
@@ -396,7 +415,7 @@ Its size grows multiplicatively when another parameter is discretized.
 ``fit`` simulates and stores the atoms; ``map`` estimates the parameters of
 the selected atom and fits the signal scale M0.
 
-.. GENERATED FROM PYTHON SOURCE LINES 307-326
+.. GENERATED FROM PYTHON SOURCE LINES 306-325
 
 .. code-block:: Python
 
@@ -418,7 +437,7 @@ the selected atom and fits the signal scale M0.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 327-333
+.. GENERATED FROM PYTHON SOURCE LINES 326-332
 
 Matching in the subspace
 ------------------------
@@ -427,7 +446,7 @@ Passing ``rank`` fits the basis, projects the dictionary onto it and stores
 it at that rank. The measurement is projected onto the same basis before the
 atoms are scored.
 
-.. GENERATED FROM PYTHON SOURCE LINES 333-347
+.. GENERATED FROM PYTHON SOURCE LINES 332-346
 
 .. code-block:: Python
 
@@ -444,7 +463,7 @@ atoms are scored.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 348-355
+.. GENERATED FROM PYTHON SOURCE LINES 347-354
 
 Clustered dictionary
 --------------------
@@ -454,7 +473,7 @@ reduces the number of atoms scored by grouping similar normalized fingerprints
 and selecting candidate groups for further matching. Compare the resulting
 parameter errors with exhaustive matching on the same compressed dictionary.
 
-.. GENERATED FROM PYTHON SOURCE LINES 355-387
+.. GENERATED FROM PYTHON SOURCE LINES 354-386
 
 .. code-block:: Python
 
@@ -481,7 +500,7 @@ parameter errors with exhaustive matching on the same compressed dictionary.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 388-395
+.. GENERATED FROM PYTHON SOURCE LINES 387-394
 
 Cost and accuracy
 -----------------
@@ -491,7 +510,7 @@ stored tensor memory and, when CUDA is available, peak allocated GPU memory.
 Errors are median relative errors over the brain mask. The results describe
 this particular simulated experiment, not universal performance rankings.
 
-.. GENERATED FROM PYTHON SOURCE LINES 395-439
+.. GENERATED FROM PYTHON SOURCE LINES 394-438
 
 
 
@@ -504,14 +523,14 @@ this particular simulated experiment, not universal performance rankings.
 
     method                         train     map     model      peak      T1      T2      M0
     ----------------------------------------------------------------------------------------
-    match, 400 contrasts            8.4s   7.99s 122.3 MiB        --    0.6%    1.6%    0.4%
-    match, rank 4                   0.8s   2.51s   1.4 MiB        --    0.6%    1.6%    0.4%
-    match, rank 4 + groups          0.8s   0.09s   1.4 MiB        --    0.6%    1.6%    0.4%
+    match, 400 contrasts            9.4s   8.85s 122.3 MiB        --    0.6%    1.6%    0.4%
+    match, rank 4                   1.1s   2.94s   1.4 MiB        --    0.6%    1.6%    0.4%
+    match, rank 4 + groups          1.1s   0.13s   1.4 MiB        --    0.6%    1.6%    0.4%
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 440-445
+.. GENERATED FROM PYTHON SOURCE LINES 439-444
 
 Maps
 ----
@@ -519,7 +538,7 @@ Maps
 Compare the estimated parameter maps and their absolute errors using shared
 windows for each parameter.
 
-.. GENERATED FROM PYTHON SOURCE LINES 445-495
+.. GENERATED FROM PYTHON SOURCE LINES 444-493
 
 
 
@@ -545,27 +564,10 @@ windows for each parameter.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 496-510
-
-Specification
--------------
-
-A reproducible specification of this example:
-
-.. code-block:: text
-
-   With blochsim, map T1, T2 and M0 in BrainWeb subject 0, slice 90, from an
-   inversion-prepared MRF train of 400 repetitions (TR 10 ms, TI 20 ms,
-   flip angle 10 + 50 sin^2(pi n / 400) deg) at 2% noise. Use a
-   DictionaryMatcher over 200 log-spaced T1 by 100 log-spaced T2 values.
-   Compare the full match, the match at subspace rank 4 and the match at
-   rank 4 with 32 groups, reporting training time, mapping time, estimator
-   memory and the median relative error of each map.
-
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 57.133 seconds)
+   **Total running time of the script:** (1 minutes 8.628 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_01-dictionary-matching.py:

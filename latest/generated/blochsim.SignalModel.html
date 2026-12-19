@@ -199,7 +199,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
@@ -209,7 +209,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/tours.html">Tours</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
@@ -540,15 +540,15 @@ constructor to reuse them across simulations. Values passed to a simulation
 call take precedence. Subclasses document their protocol parameters and
 can override the common simulation defaults below. The tissue properties and
 run settings listed here mainly describe the EPG engine. For an analytic
-model, consult the specific subclass: closed-form-only simulators reject
-undeclared tissue properties. Hybrid models that can play an event layout
+model, consult the specific subclass: closed-form-only models reject
+undeclared tissue properties. Hybrid models that support evaluation from an event layout
 recognize EPG properties, but their analytical path may use only the
 properties listed by the subclass.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>**protocol</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Protocol parameters and tissue properties to fix. NumPy, CuPy or torch;
-the signal comes back in the same library.</p></li>
+the returned signal uses the same array library.</p></li>
 <li><p><strong>properties</strong> (<em>sequence</em><em> or </em><em>mapping</em><em>, </em><em>default=None</em>) – Override the class’s property declaration.</p></li>
 <li><p><strong>operators</strong> (<em>EventOperators</em><em>, </em><em>default=None</em>) – Override the class’s handler policy.</p></li>
 <li><p><strong>tissue_defaults</strong> (<em>mapping</em><em>, </em><em>default=None</em>) – Override the class’s tissue defaults by public name.</p></li>
@@ -557,12 +557,11 @@ the signal comes back in the same library.</p></li>
 default, or determines the count from the dephasing actions.</p></li>
 <li><p><strong>repetitions</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>&quot;auto&quot;</em><em>, </em><em>default=None</em>) – Number of repetitions to simulate, recording the final one; <code class="docutils literal notranslate"><span class="pre">None</span></code> uses
 the subclass default and <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> estimates the steady state.</p></li>
-<li><p><strong>record</strong> (<em>{&quot;all&quot;</em><em>, </em><em>&quot;acquired&quot;</em><em>, </em><em>&quot;echo&quot;}</em><em>, </em><em>default=&quot;all&quot;</em>) – Which ADC events the signal holds: every one, those that acquire data,
-or those flagged as echoes.</p></li>
+<li><p><strong>record</strong> (<em>{&quot;all&quot;</em><em>, </em><em>&quot;acquired&quot;</em><em>, </em><em>&quot;echo&quot;}</em><em>, </em><em>default=&quot;all&quot;</em>) – Select all ADC events, acquired events only, or events flagged as echoes.</p></li>
 <li><p><strong>execution</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.16)"><em>torch.device</em></a><em> or </em><em>sequence</em><em> of </em><em>device</em><em>, </em><em>default=None</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code>), <code class="docutils literal notranslate"><span class="pre">&quot;cpu&quot;</span></code> or CUDA device(s). Automatic execution
 can distribute large batches over GPUs and returns to the input device.</p></li>
-<li><p><strong>pulse</strong> (<a class="reference internal" href="blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition" title="blochsim.sequence.RfDefinition"><em>RfDefinition</em></a><em>, </em><em>default=None</em>) – RF waveform replacing the ideal hard pulse of definition 0, which the
-shipped operators play.</p></li>
+<li><p><strong>pulse</strong> (<a class="reference internal" href="blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition" title="blochsim.sequence.RfDefinition"><em>RfDefinition</em></a><em>, </em><em>default=None</em>) – RF waveform replacing the ideal hard pulse (definition 0) used by the
+built-in operators.</p></li>
 <li><p><strong>shims</strong> (<em>mapping</em><em>, </em><em>default=None</em>) – Transmit shims by ID (see <a class="reference internal" href="blochsim.sequence.ShimDefinition.html#blochsim.sequence.ShimDefinition" title="blochsim.sequence.ShimDefinition"><code class="xref py py-class docutils literal notranslate"><span class="pre">ShimDefinition</span></code></a>).
 Without a shim, the default is a single transmit channel.</p></li>
 <li><p><strong>across_slice</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><a class="reference internal" href="blochsim.sequence.ExactSliceProfile.html#blochsim.sequence.ExactSliceProfile" title="blochsim.sequence.ExactSliceProfile"><em>ExactSliceProfile</em></a><em>, </em><em>default=None</em>) – Number of positions, or an <a class="reference internal" href="blochsim.sequence.ExactSliceProfile.html#blochsim.sequence.ExactSliceProfile" title="blochsim.sequence.ExactSliceProfile"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExactSliceProfile</span></code></a>.
@@ -648,10 +647,10 @@ T2 in ms, chemical shift in Hz. Pools C to E take <code class="docutils literal 
 <td><p>Return the signal of one simulation of the protocol.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#blochsim.SignalModel.from_description" title="blochsim.SignalModel.from_description"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_description</span></code></a></p></td>
-<td><p>Construct a simulator for an existing sequence description.</p></td>
+<td><p>Initialize a signal model from an existing sequence description.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.SignalModel.from_pulseq" title="blochsim.SignalModel.from_pulseq"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_pulseq</span></code></a></p></td>
-<td><p>Return a simulator over one repetition of a Pulseq sequence.</p></td>
+<td><p>Initialize a signal model from one repetition of a Pulseq sequence.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#blochsim.SignalModel.jacobian" title="blochsim.SignalModel.jacobian"><code class="xref py py-obj docutils literal notranslate"><span class="pre">jacobian</span></code></a></p></td>
 <td><p>Return the signal and its derivative with respect to tissue properties.</p></td>
@@ -840,7 +839,7 @@ For a scalar signal per voxel, a parameter sequence adds the last axis.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">diff</span></code> names something the model does not expose, or
-    something that carries no derivative.</p>
+    an input that does not participate in differentiation.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -960,8 +959,8 @@ converting arrays to PyTorch tensors and excluding simulation settings.</p>
 fixed at construction.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The composed layout, or the stored description when the simulator
-was built by <a class="reference internal" href="#blochsim.SignalModel.from_description" title="blochsim.SignalModel.from_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_description()</span></code></a> or <a class="reference internal" href="#blochsim.SignalModel.from_pulseq" title="blochsim.SignalModel.from_pulseq"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pulseq()</span></code></a>.</p>
+<dd class="field-even"><p>The description generated from the layout, or the imported description
+when the model was initialized by <a class="reference internal" href="#blochsim.SignalModel.from_description" title="blochsim.SignalModel.from_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_description()</span></code></a> or <a class="reference internal" href="#blochsim.SignalModel.from_pulseq" title="blochsim.SignalModel.from_pulseq"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pulseq()</span></code></a>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription">SequenceDescription</a></p>
@@ -972,8 +971,8 @@ was built by <a class="reference internal" href="#blochsim.SignalModel.from_desc
 <dl class="py method">
 <dt class="sig sig-object py" id="blochsim.SignalModel.from_pulseq">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_pulseq</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_model/_state_machine.html#SignalModel.from_pulseq"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.SignalModel.from_pulseq" title="Link to this definition">#</a></dt>
-<dd><p>Return a simulator over one repetition of a Pulseq sequence.</p>
-<p>The events are re-emitted through this class’s operators, as in
+<dd><p>Initialize a signal model from one repetition of a Pulseq sequence.</p>
+<p>The model interprets the imported events using its handlers, as in
 <a class="reference internal" href="#blochsim.SignalModel.from_description" title="blochsim.SignalModel.from_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_description()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -985,7 +984,7 @@ definition, else the first repetition that acquires.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>SignalModel playing that repetition.</p>
+<dd class="field-even"><p>Signal model initialized from the specified repetition.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#blochsim.SignalModel" title="blochsim.SignalModel">SignalModel</a></p>
@@ -1000,9 +999,9 @@ definition, else the first repetition that acquires.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="blochsim.SignalModel.from_description">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_description</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_model/_state_machine.html#SignalModel.from_description"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.SignalModel.from_description" title="Link to this definition">#</a></dt>
-<dd><p>Construct a simulator for an existing sequence description.</p>
+<dd><p>Initialize a signal model from an existing sequence description.</p>
 <p>When importing RF and ADC events from MRD or Pulseq, the description does not
-contain the full gradient waveform history. The simulator therefore interprets
+contain the full gradient waveform history. The signal model therefore interprets
 each event through the handlers appropriate to its sequence family. The
 handlers specify the EPG dephasing actions, such as crushers, order shifts and
 ideal spoiling. Standalone gradient actions are not reconstructed. Choose a
@@ -1021,14 +1020,14 @@ design.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>SignalModel playing the re-emitted description.</p>
+<dd class="field-even"><p>Signal model initialized from the imported events and selected handlers.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#blochsim.SignalModel" title="blochsim.SignalModel">SignalModel</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If called on <a class="reference internal" href="#blochsim.SignalModel" title="blochsim.SignalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalModel</span></code></a> itself, which names no handlers and
-    so says nothing about how the stream is to be read.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If called on <a class="reference internal" href="#blochsim.SignalModel" title="blochsim.SignalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalModel</span></code></a> itself rather than a subclass
+    with handlers appropriate to the imported sequence.</p>
 </dd>
 </dl>
 </dd></dl>

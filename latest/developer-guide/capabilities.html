@@ -203,7 +203,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
@@ -213,7 +213,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/tours.html">Tours</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
@@ -545,7 +545,7 @@
 <h3>Capabilities<a class="headerlink" href="#capabilities" title="Link to this heading">#</a></h3>
 <div class="capabilities docutils container">
 <ul>
-<li><p><strong>Constructs a sequence from the tissue-property declaration, operator handlers and <code class="docutils literal notranslate"><span class="pre">layout</span></code> method of a simulator subclass.</strong></p>
+<li><p><strong>Constructs a sequence from the tissue-property declaration, operator handlers and <code class="docutils literal notranslate"><span class="pre">layout</span></code> method of a signal model subclass.</strong></p>
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
@@ -580,11 +580,11 @@
 <p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.from_pulseq" title="blochsim.SignalModel.from_pulseq"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pulseq()</span></code></a>, <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.from_description" title="blochsim.SignalModel.from_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_description()</span></code></a>. Tests: <em>a description handed over whole skips the layout</em> (<code class="docutils literal notranslate"><span class="pre">test_state_machine.py</span></code>); <em>the steady state is the spoiled gradient echo closed form</em> (<code class="docutils literal notranslate"><span class="pre">test_pulseq_reader.py</span></code>).</p>
 </div>
 </details></li>
-<li><p><strong>Simulates an imported description using the selected simulator’s operators, which specify gradient dephasing and spoiling.</strong></p>
+<li><p><strong>Simulates an imported description using the selected signal model’s event handlers, which specify gradient dephasing and spoiling.</strong></p>
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.from_description" title="blochsim.SignalModel.from_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_description()</span></code></a>. Test: <em>which simulator reads a stream is what decides the dephasing</em> (<code class="docutils literal notranslate"><span class="pre">test_state_machine.py</span></code>).</p>
+<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.from_description" title="blochsim.SignalModel.from_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_description()</span></code></a>. Test: handler-dependent dephasing on imported descriptions (<code class="docutils literal notranslate"><span class="pre">test_state_machine.py</span></code>).</p>
 </div>
 </details></li>
 <li><p><strong>Accepts array-valued tissue properties and specializes the calculation for the declared physics.</strong></p>
@@ -654,7 +654,7 @@
 <p class="sd-card-text">Code: <code class="docutils literal notranslate"><span class="pre">integrate_slice_profile</span></code>, <code class="docutils literal notranslate"><span class="pre">transition_table</span></code>, <code class="docutils literal notranslate"><span class="pre">dynamic_pair</span></code>. Tests: <em>the slice shows up when the pulse selects one</em>; <em>a slab thicker than the threshold is profiled as its centre</em> (<code class="docutils literal notranslate"><span class="pre">test_exact_profile.py</span></code>); <em>the pair is what exponentiating each sample gives</em> (<code class="docutils literal notranslate"><span class="pre">test_dynamic_transmit.py</span></code>).</p>
 </div>
 </details></li>
-<li><p><strong>Plays a waveform sample by sample, with relaxation, precession and exchange between samples.</strong></p>
+<li><p><strong>Simulates sampled RF waveforms with relaxation, precession and exchange between rotations.</strong></p>
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
@@ -754,7 +754,7 @@
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.sequence.read_mrd_description.html#blochsim.sequence.read_mrd_description" title="blochsim.sequence.read_mrd_description"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_mrd_description()</span></code></a>. Tests: <em>a written stream reads back into the rows it was built from</em>; <em>every file of a chain is read in play order</em>; <em>a stream whose data arrives first is refused</em>; <em>the physiological waveforms ahead of the description are passed over</em>; <em>a kept series reads its description from its waveforms</em>; <em>a pulse is integrated on the raster its description states</em> (<code class="docutils literal notranslate"><span class="pre">test_mrd_reader.py</span></code>).</p>
+<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.sequence.read_mrd_description.html#blochsim.sequence.read_mrd_description" title="blochsim.sequence.read_mrd_description"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_mrd_description()</span></code></a>. Tests: stream round-trip, chronological sequence-chain import, rejection of acquisitions preceding the description, skipping unrelated physiological waveforms, reading descriptions from stored waveform records, and RF integration using the declared raster (<code class="docutils literal notranslate"><span class="pre">test_mrd_reader.py</span></code>).</p>
 </div>
 </details></li>
 <li><p><strong>Reproduces the spoiled gradient-echo steady state from a description read either way.</strong></p>
@@ -861,7 +861,7 @@
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <code class="docutils literal notranslate"><span class="pre">blochsim/_execution.py</span></code>. Tests: <em>work too small to repay a launch runs where its tensors are</em> (<code class="docutils literal notranslate"><span class="pre">test_execution.py</span></code>); <em>a gradient through a simulator runs where its tensors are</em> (<code class="docutils literal notranslate"><span class="pre">test_chunks.py</span></code>).</p>
+<p class="sd-card-text">Code: <code class="docutils literal notranslate"><span class="pre">blochsim/_execution.py</span></code>. Tests: device selection for small workloads (<code class="docutils literal notranslate"><span class="pre">test_execution.py</span></code>); gradient calculation on the input tensor device (<code class="docutils literal notranslate"><span class="pre">test_chunks.py</span></code>).</p>
 </div>
 </details></li>
 <li><p><strong>Runs the host kernels over a pool of <code class="docutils literal notranslate"><span class="pre">torch.get_num_threads()</span></code> threads, or <code class="docutils literal notranslate"><span class="pre">BLOCHSIM_NUM_THREADS</span></code>, with the same answer at any count.</strong></p>
@@ -924,7 +924,7 @@
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalModel</span></code></a>. Tests: <em>a resolved simulator stops packing</em>; <em>a resolved simulator answers what the plain one does</em>; <em>a layout the map cannot follow is refused</em> (<code class="docutils literal notranslate"><span class="pre">test_binding.py</span></code>).</p>
+<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalModel</span></code></a>. Tests: reuse of packed structures, agreement with repacked simulations, and fallback for unsupported layout mappings (<code class="docutils literal notranslate"><span class="pre">test_binding.py</span></code>).</p>
 </div>
 </details></li>
 </ul>
@@ -946,7 +946,7 @@
 <h3>Capabilities<a class="headerlink" href="#id9" title="Link to this heading">#</a></h3>
 <div class="capabilities docutils container">
 <ul>
-<li><p><strong>Generates training signals from the specified simulator and returns a named map for each estimated property.</strong></p>
+<li><p><strong>Generates training signals from the specified signal model and returns a named map for each estimated property.</strong></p>
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
@@ -992,7 +992,7 @@
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <code class="docutils literal notranslate"><span class="pre">fit(known=...)</span></code>. Tests: <em>a known property reaches the simulator and is asked for again</em> (<code class="docutils literal notranslate"><span class="pre">test_mapping.py</span></code>).</p>
+<p class="sd-card-text">Code: <code class="docutils literal notranslate"><span class="pre">fit(known=...)</span></code>. Tests: propagation of known tissue properties into model evaluation (<code class="docutils literal notranslate"><span class="pre">test_mapping.py</span></code>).</p>
 </div>
 </details></li>
 <li><p><strong>Returns an uncertainty map where the method defines one.</strong></p>
@@ -1010,7 +1010,7 @@
 <ul class="simple">
 <li><p><strong>Spatial regularization.</strong> Every estimator is voxel-wise; a spatial prior belongs to <a class="reference internal" href="../explanations/model-based-reconstruction.html"><span class="doc">Model-based reconstruction</span></a>.</p></li>
 <li><p><strong>Neural-network estimators.</strong> PERK’s estimate is differentiable with respect to the signal, so it can sit inside one.</p></li>
-<li><p><strong>Nonlinear least squares.</strong> A per-voxel Levenberg-Marquardt fit of the same simulator is bartorch’s <code class="docutils literal notranslate"><span class="pre">apps.mobafit</span></code>, over a <a class="reference internal" href="../generated/blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a>; its answer depends on its starting point.</p></li>
+<li><p><strong>Nonlinear least squares.</strong> BARTorch’s <code class="docutils literal notranslate"><span class="pre">apps.mobafit</span></code> performs voxel-wise Levenberg–Marquardt fitting using <a class="reference internal" href="../generated/blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a>. Convergence depends on initialization.</p></li>
 <li><p><strong>Declared equality constraints.</strong> Two fractions summing to one are written into the model, with one of them as the unknown.</p></li>
 </ul>
 </section>
@@ -1021,7 +1021,7 @@
 <h3>Capabilities<a class="headerlink" href="#id11" title="Link to this heading">#</a></h3>
 <div class="capabilities docutils container">
 <ul>
-<li><p><strong>Wraps any simulator as an operator from parameter maps to contrast images, with a complex amplitude for proton density and receive phase.</strong></p>
+<li><p><strong>Wraps a signal model as an operator from parameter maps to contrast images, with a complex amplitude for proton density and receive phase.</strong></p>
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
@@ -1106,7 +1106,7 @@
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.__call__" title="blochsim.SignalModel.__call__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__call__()</span></code></a>. Tests: <em>a resolved simulator answers what the plain one does</em> (<code class="docutils literal notranslate"><span class="pre">test_binding.py</span></code>); <em>an image quality design fits in its budget</em> (<code class="docutils literal notranslate"><span class="pre">test_design.py</span></code>).</p>
+<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.__call__" title="blochsim.SignalModel.__call__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__call__()</span></code></a>. Tests: agreement between reused and repacked event structures (<code class="docutils literal notranslate"><span class="pre">test_binding.py</span></code>); <em>an image quality design fits in its budget</em> (<code class="docutils literal notranslate"><span class="pre">test_design.py</span></code>).</p>
 </div>
 </details></li>
 <li><p><strong>Returns the cost at every step, and stops early when a callback returns <code class="docutils literal notranslate"><span class="pre">True</span></code>.</strong></p>

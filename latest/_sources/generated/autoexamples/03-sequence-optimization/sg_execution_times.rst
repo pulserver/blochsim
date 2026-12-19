@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:09.491** total execution time for 4 files **from generated/autoexamples/03-sequence-optimization**:
+**00:13.960** total execution time for 4 files **from generated/autoexamples/03-sequence-optimization**:
 
 .. container::
 
@@ -32,15 +32,15 @@ Computation times
    * - Example
      - Time
      - Mem (MB)
-   * - :ref:`sphx_glr_generated_autoexamples_03-sequence-optimization_02-joint-relaxometry.py` (``02-joint-relaxometry.py``)
-     - 00:04.035
-     - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_03-sequence-optimization_03-rf-pulse-design.py` (``03-rf-pulse-design.py``)
-     - 00:03.844
+     - 00:06.066
+     - 0.0
+   * - :ref:`sphx_glr_generated_autoexamples_03-sequence-optimization_02-joint-relaxometry.py` (``02-joint-relaxometry.py``)
+     - 00:05.564
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_03-sequence-optimization_01-echo-train-design.py` (``01-echo-train-design.py``)
-     - 00:01.415
+     - 00:02.050
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_03-sequence-optimization_04-prescribed-trains.py` (``04-prescribed-trains.py``)
-     - 00:00.197
+     - 00:00.281
      - 0.0

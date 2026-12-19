@@ -283,12 +283,12 @@ this particular simulated experiment, not universal performance rankings.
     method                           atoms   train     map     model      peak      T2
     ----------------------------------------------------------------------------------
     match, T2 only                     400    0.0s   0.01s   0.1 MiB        --   17.9%
-    match, T2 x 10 offsets            4000    0.0s   0.16s   0.5 MiB        --    1.8%
-    match, T2 x 20 offsets            8000    0.0s   0.32s   1.1 MiB        --    1.8%
-    match, T2 x 40 offsets           16000    0.0s   0.62s   2.1 MiB        --    1.8%
-    match, T2 x 80 offsets           32000    0.0s   1.32s   4.3 MiB        --    1.7%
-    fit, T2 + M0, floor known           --    0.0s   0.35s   0.0 MiB        --    0.6%
-    fit, T2 + M0 + offset               --    0.0s   0.59s   0.0 MiB        --    1.8%
+    match, T2 x 10 offsets            4000    0.0s   0.13s   0.5 MiB        --    1.8%
+    match, T2 x 20 offsets            8000    0.0s   0.39s   1.1 MiB        --    1.8%
+    match, T2 x 40 offsets           16000    0.0s   0.76s   2.1 MiB        --    1.8%
+    match, T2 x 80 offsets           32000    0.0s   1.54s   4.3 MiB        --    1.7%
+    fit, T2 + M0, floor known           --    0.0s   0.46s   0.0 MiB        --    0.6%
+    fit, T2 + M0 + offset               --    0.0s   0.75s   0.0 MiB        --    1.8%
 
 
 
@@ -342,7 +342,7 @@ windows for each parameter.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 463-490
+.. GENERATED FROM PYTHON SOURCE LINES 463-474
 
 Limits
 ------
@@ -356,26 +356,10 @@ Equality constraints belong in the model, not in the bounds. Two fractions
 that sum to one are written with one as the unknown and the other as ``1 - f``
 inside the model, so the constraint holds at every iterate.
 
-Specification
--------------
-
-A reproducible specification of this example:
-
-.. code-block:: text
-
-   With blochsim and bartorch, map T2 in BrainWeb subject 0, slice 90, from a
-   16-echo multi-echo spin echo (TE 10 to 200 ms) with a constant noise-floor
-   offset of 0.05 and Gaussian noise of 0.005. Fit T2, M0 and the offset with
-   bartorch's apps.mobafit over a blochsim ModelOperator (bounds T2 10-500 ms,
-   M0 0.1-2, offset 0-0.2).
-   Compare with a DictionaryMatcher over 400 log-spaced T2 values, without
-   the offset and with 10 to 80 offset values on the grid. Report mapping
-   time, estimator memory and median relative T2 error, and plot the maps.
-
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 12.654 seconds)
+   **Total running time of the script:** (0 minutes 15.373 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_03-nonlinear-least-squares.py:

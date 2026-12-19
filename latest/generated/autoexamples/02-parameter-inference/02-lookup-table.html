@@ -201,7 +201,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
@@ -211,7 +211,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="../../../examples/tours.html">Tours</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="../06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="01-dictionary-matching.html">Dictionary matching</a></li>
@@ -490,7 +490,6 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#estimators">Estimators</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-size">Table size</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#maps">Maps</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
             </nav>
         </div>
@@ -516,11 +515,11 @@ interpolates its monotonic branch, whereas dictionary matching searches a
 discrete grid. The comparison varies the number of grid points.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
-<li><p>Map one unknown with <cite>LookupTable</cite> along its signal curve.</p></li>
+<li><p>Estimate T1 by interpolating the MP2RAGE signal curve with <cite>LookupTable</cite>.</p></li>
 <li><p>Map the same unknown by dictionary matching.</p></li>
-<li><p>Tell which method depends on the number of grid points.</p></li>
+<li><p>Assess the effect of grid resolution on accuracy and mapping time.</p></li>
 </ul>
-<p>Prerequisites: Course lesson <a class="reference internal" href="../01-framework/01-first-simulation.html"><span class="doc">1. Simulating a shipped sequence</span></a>.</p>
+<p>Prerequisites: Course lesson <a class="reference internal" href="../01-framework/01-first-simulation.html"><span class="doc">1. Evaluating a signal model</span></a>.</p>
 <div class="colab-button">
             <a href="https://colab.research.google.com/github/pulserver/blochsim/blob/gh-pages/latest/notebooks/generated/autoexamples/02-parameter-inference/02-lookup-table.ipynb" target="_blank">
                 <img src="https://colab.research.google.com/assets/colab-badge.svg"
@@ -613,13 +612,13 @@ Times are the best of three passes over the slice.</p>
 <img src="../../../_images/sphx_glr_02-lookup-table_003.png" srcset="../../../_images/sphx_glr_02-lookup-table_003.png" alt="error, time" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span> points     match     table     match     table
             error     error      time      time
 -----------------------------------------------
-     30     7.93%     0.88%     0.8ms     0.3ms
-     60     3.29%     0.75%     1.0ms     0.3ms
-    120     0.78%     0.71%     1.5ms     0.3ms
-    250     0.80%     0.71%     2.5ms     0.3ms
-    500     0.62%     0.71%     5.8ms     0.4ms
-   1000     0.66%     0.71%     9.1ms     0.4ms
-   2000     0.71%     0.71%    57.4ms     0.5ms
+     30     7.93%     0.88%     1.3ms     0.4ms
+     60     3.29%     0.75%     1.6ms     0.5ms
+    120     0.78%     0.71%     2.3ms     0.5ms
+    250     0.80%     0.71%     4.0ms     0.5ms
+    500     0.62%     0.71%     8.6ms     0.6ms
+   1000     0.66%     0.71%    17.8ms     0.6ms
+   2000     0.71%     0.71%    51.1ms     0.7ms
 </pre></div>
 </div>
 <p>A coarse dictionary introduces discretization error in addition to the noise.
@@ -649,24 +648,11 @@ and the measured pair. Use the same calculation for the comparison.</p>
 </ul>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>method                      train      map     model      peak      T1      M0
 ------------------------------------------------------------------------------
-lookup, 60 points           0.00s    0.3ms  0.00 MiB        --   0.75%   0.46%
-match, 2000 atoms           0.00s   60.4ms  0.05 MiB        --   0.71%   0.45%
+lookup, 60 points           0.00s    0.4ms  0.00 MiB        --   0.75%   0.46%
+match, 2000 atoms           0.00s   51.5ms  0.05 MiB        --   0.71%   0.45%
 </pre></div>
 </div>
-</section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>A reproducible specification of this example:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>With blochsim, map T1 and M0 in BrainWeb subject 0, slice 90, from a
-two-block MP2RAGE (TI 800 and 2700 ms, flip angles 4 and 5 deg, TR 6.7 ms,
-128 shots, TR_MP2RAGE 6 s, inversion efficiency 0.96) at 0.5% noise.
-Fit a LookupTable on the unified image and a DictionaryMatcher over the
-same T1 grid. Sweep the grid from 30 to 2000 points and report the median
-relative T1 error and the mapping time of both; derive M0 from the
-predicted blocks.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.377 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.684 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-02-parameter-inference-02-lookup-table-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/02-parameter-inference/02-lookup-table.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo1.svg" style="width: 150px;" />
@@ -740,7 +726,6 @@ predicted blocks.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#estimators">Estimators</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-size">Table size</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#maps">Maps</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
   </nav></div>
 

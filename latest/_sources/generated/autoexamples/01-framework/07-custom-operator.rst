@@ -22,22 +22,21 @@
 7. Custom operator
 ==================
 
-In lessons 2 and 3 you wrote sequences from the operators that ship with blochsim.
-In this lesson you write two operators of your own: a T2 preparation, and a
-readout that records two samples in one repetition. An operator is a Python
-function that returns events, and ``@`` composes operators into one. No kernel
-changes, and the new operators work in any simulator.
+In Lessons 2 and 3, we constructed sequences with built-in operators.
+Here we implement two operators by composing existing ones: a T2 preparation
+and an idealized double-echo steady-state readout. Both can be used in custom
+signal models without modifying the simulation kernels.
 
 **Learning objectives**
 
-- Write a preparation by composing the shipped operators with ``@``.
-- Play it from the layout of a simulator.
-- Write a readout that takes two samples per repetition.
-- Check an operator against a closed form or a shipped sequence.
+- Compose a T2 preparation using the ``@`` operator.
+- Include the preparation in the layout of a signal model.
+- Implement a readout that samples two coherence pathways per repetition.
+- Compare the resulting signals with analytical or built-in models.
 
 Previous: :doc:`06-description-based-simulation`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-24
+.. GENERATED FROM PYTHON SOURCE LINES 20-23
 
 .. code-block:: Python
 
@@ -51,7 +50,7 @@ Previous: :doc:`06-description-based-simulation`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-30
+.. GENERATED FROM PYTHON SOURCE LINES 24-29
 
 .. colab-link::
    :needs_gpu: 0
@@ -59,7 +58,7 @@ Previous: :doc:`06-description-based-simulation`.
    !pip install blochsim matplotlib
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-41
+.. GENERATED FROM PYTHON SOURCE LINES 29-40
 
 
 
@@ -68,15 +67,16 @@ Previous: :doc:`06-description-based-simulation`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 42-56
+.. GENERATED FROM PYTHON SOURCE LINES 41-56
 
 Preparation
 -----------
 
-A T2 preparation weights the magnetization by its transverse decay before the
-readout. It tips the magnetization into the transverse plane, lets it decay
-for the echo time TE_prep around a refocusing pulse, tips what is left back
-along z, and spoils whatever did not come back.
+A T2 preparation introduces transverse-relaxation weighting before
+excitation for imaging. It rotates longitudinal magnetization into the
+transverse plane, refocuses it after TE_prep/2, and rotates the remaining
+transverse magnetization back along the longitudinal axis at TE_prep.
+Spoiling removes residual transverse coherence.
 
 Compose the preparation from existing operators using ``@``. This ideal
 example uses an uncrushed refocusing pulse (``crushed=False``) and models
@@ -115,18 +115,17 @@ are not inherently spoiling the desired echo.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 76-84
+.. GENERATED FROM PYTHON SOURCE LINES 76-83
 
 Preparation in a sequence
 -------------------------
 
-An operator goes into a layout like any other. The preparation leaves the
-weighted magnetization along z, and the fast spin echo that follows excites
-it as it would any other longitudinal magnetization. The class is the fast
-spin echo of lesson 3, with the preparation played first and the train
-placed after it:
+Include the preparation in the layout before the FSE excitation.
+The subsequent echo train starts from the prepared longitudinal
+magnetization. We extend the FSE model from Lesson 3 with the additional
+preparation parameters:
 
-.. GENERATED FROM PYTHON SOURCE LINES 84-112
+.. GENERATED FROM PYTHON SOURCE LINES 83-111
 
 .. code-block:: Python
 
@@ -165,15 +164,15 @@ placed after it:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 113-118
+.. GENERATED FROM PYTHON SOURCE LINES 112-117
 
 Contrast weighting
 ------------------
 
-Sweep TE_prep and compare the first echo with exp(-TE_prep / T2), which is
-what a T2 preparation is for. Times are in milliseconds:
+Vary the preparation duration TE_prep and compare attenuation of the first
+echo with the ideal factor exp(-TE_prep/T2). Times are in milliseconds:
 
-.. GENERATED FROM PYTHON SOURCE LINES 118-150
+.. GENERATED FROM PYTHON SOURCE LINES 117-149
 
 .. code-block:: Python
 
@@ -210,7 +209,7 @@ what a T2 preparation is for. Times are in milliseconds:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 151-170
+.. GENERATED FROM PYTHON SOURCE LINES 150-169
 
 The result differs slightly from the ideal exponential because the
 operator includes a finite delay after the tip-up pulse. During that delay,
@@ -232,7 +231,7 @@ blochsim ships these as :func:`~blochsim.sequence.FISPSample` and
 with one instantaneous EPG shift between the samples. This does not model
 the finite echo times and gradient durations of a scanner acquisition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 170-183
+.. GENERATED FROM PYTHON SOURCE LINES 169-182
 
 .. code-block:: Python
 
@@ -256,14 +255,13 @@ the finite echo times and gradient durations of a scanner acquisition.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 184-188
+.. GENERATED FROM PYTHON SOURCE LINES 183-186
 
-A handler named as a class attribute replaces the preset's operator for that
-kind of event, so the new readout is one line on top of
-``UNBALANCED_OPERATORS``. The sequence is one excitation and one readout per
-repetition, with the repetition time as the readout's wait:
+Replace the readout in the operator preset with the custom DESS readout.
+Each repetition contains an excitation, the two samples and the remaining
+recovery interval:
 
-.. GENERATED FROM PYTHON SOURCE LINES 188-206
+.. GENERATED FROM PYTHON SOURCE LINES 186-204
 
 .. code-block:: Python
 
@@ -292,14 +290,13 @@ repetition, with the repetition time as the readout's wait:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 207-211
+.. GENERATED FROM PYTHON SOURCE LINES 205-208
 
-Check it against the shipped readouts. The first sample has to be what an
-FID train records and the second what an echo train records, since those are
-the same two samples taken one at a time. The readout handler is all that
-separates the three simulators:
+Compare the two samples with the corresponding FISP and PSIF signals.
+The three models use the same excitation and timing; they differ only
+in their choice of readout handler:
 
-.. GENERATED FROM PYTHON SOURCE LINES 211-232
+.. GENERATED FROM PYTHON SOURCE LINES 208-229
 
 .. code-block:: Python
 
@@ -338,7 +335,7 @@ separates the three simulators:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 233-239
+.. GENERATED FROM PYTHON SOURCE LINES 230-236
 
 Both samples agree exactly with the corresponding single-sample sequences.
 
@@ -347,7 +344,7 @@ with extended transverse evolution. Its magnitude relative to the FID-like
 signal provides T2-sensitive contrast, but depends on T1, flip angle, TR
 and other modeled physics. Compute the ratio over T2 for three T1 values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 239-263
+.. GENERATED FROM PYTHON SOURCE LINES 236-260
 
 .. code-block:: Python
 
@@ -375,7 +372,7 @@ and other modeled physics. Compute the ratio over T2 for three T1 values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 264-293
+.. GENERATED FROM PYTHON SOURCE LINES 261-288
 
 In this sweep the ratio increases with T2, with a weaker but nonzero T1
 dependence. Quantitative DESS fitting must account for the actual sequence
@@ -394,23 +391,21 @@ gradient moments or full gradient waveforms per event. A general
 velocity-encoding or diffusion-gradient model with independent moments would
 require extending the event representation and kernels.
 
-Specification
--------------
+Exercise
+--------
 
-.. code-block:: text
+Compose a T2 preparation from excitation, two delays, uncrushed refocusing,
+tip-up, a short delay and a spoiler. Insert it before an FSE train and
+compare the first echo with the ideal T2 weighting.
 
-   Write two blochsim operators by composition with @. A T2 preparation:
-   90 degree pulse, wait TE/2, uncrushed 180 degree refocusing, wait TE/2,
-   -90 degree pulse, short wait, spoiler. Check the first echo of a spin echo
-   train that follows it against exp(-TE/T2). A DESS readout: sample, dephase,
-   sample, wait. Use it as the readout handler of a steady-state SignalModel
-   (30 degrees, TR 20 ms) and check its two samples against the shipped
-   FISPSample and PSIFSample.
+Compose a DESS readout with two samples separated by an EPG shift, followed
+by a delay. Use it in a steady-state signal model (30 degrees, TR = 20 ms)
+and compare its samples with the built-in FISP and PSIF readouts.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.210 seconds)
+   **Total running time of the script:** (0 minutes 0.292 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_07-custom-operator.py:

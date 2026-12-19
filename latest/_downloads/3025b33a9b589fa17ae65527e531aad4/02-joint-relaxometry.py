@@ -11,7 +11,7 @@ in a synthetic BrainWeb mapping experiment.
 
 **Learning objectives**
 
-- Compute a Cramér-Rao bound with `crlb` from a simulator's Jacobian.
+- Compute a Cramér-Rao bound with `crlb` from the Jacobian of a signal model.
 - Minimize it over the flip angles of a DESPOT protocol.
 - Check the bound against the error of maps fitted on a BrainWeb slice.
 
@@ -87,7 +87,7 @@ def canvas(rows, columns, shape, *, bars=1, extra=0.6):
 # Sequences
 # ---------
 #
-# The analytical SPGR and bSSFP simulators use fixed representative white- and
+# The analytical SPGR and bSSFP models use fixed representative white- and
 # grey-matter properties. The design variables are the scan flip angles. Define
 # the Gaussian noise standard deviation relative to the fully relaxed
 # magnetization.
@@ -490,22 +490,6 @@ for name in ("T1", "T2"):
     plt.show()
 # sphinx_gallery_end_ignore
 
-# %%
-# Specification
-# -------------
-#
-# A reproducible specification of this example:
-#
-# .. code-block:: text
-#
-#    With blochsim, design the flip angles of a joint DESPOT protocol: four
-#    SPGR scans (TE 2 ms, TR 6 ms, up to 40 degrees) and four bSSFP scans (TE
-#    2.5 ms, TR 5 ms, up to 70 degrees), for white and grey matter at 3 T.
-#    Estimate T1, T2, M0 and B0 jointly. Minimize the log of the summed
-#    relative Cramer-Rao bounds of T1 and T2 with SequenceDesign. Play the
-#    start and designed protocols on BrainWeb slice 90 with noise of 0.5 %,
-#    fit every voxel with bartorch's apps.mobafit, and compare the RMS error of
-#    the T1 and T2 maps with the bound.
 #
 # References
 # ----------

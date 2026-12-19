@@ -203,7 +203,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
@@ -213,7 +213,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="../../../examples/tours.html">Tours</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="../06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
@@ -495,7 +495,6 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#maps">Maps</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#alternative-signal-model">Alternative signal model</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
             </nav>
         </div>
@@ -528,11 +527,11 @@ iterations. The nonlinear inversion depends on initialization and model
 accuracy.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
-<li><p>Wrap a simulator as a signal model with <cite>ModelOperator</cite>.</p></li>
+<li><p>Use <cite>ModelOperator</cite> to evaluate a signal model over tissue maps.</p></li>
 <li><p>Reconstruct T2 maps from k-space with bartorch’s Gauss-Newton solver.</p></li>
 <li><p>Compare the result with gridding followed by a fit.</p></li>
 </ul>
-<p>Prerequisites: Course lessons <a class="reference internal" href="../01-framework/01-first-simulation.html"><span class="doc">1. Simulating a shipped sequence</span></a> and
+<p>Prerequisites: Course lessons <a class="reference internal" href="../01-framework/01-first-simulation.html"><span class="doc">1. Evaluating a signal model</span></a> and
 <a class="reference internal" href="../01-framework/03-custom-signal-model.html"><span class="doc">3. Custom signal model</span></a>.</p>
 <div class="colab-button">
             <a href="https://colab.research.google.com/github/pulserver/blochsim/blob/gh-pages/latest/notebooks/generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.ipynb" target="_blank">
@@ -543,7 +542,7 @@ accuracy.</p>
         <section id="setup">
 <h2>Setup<a class="headerlink" href="#setup" title="Link to this heading">#</a></h2>
 <p>blochsim simulates the signal. bartorch provides the non-uniform Fourier
-transform, the nonlinear operator that carries the signal model into BART, and
+transform, the nonlinear BART adapter for the signal model, and
 the iteratively regularized Gauss-Newton solver.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">time</span><span class="w">
 </span><span class="w">
@@ -687,7 +686,7 @@ encoding Jacobian.</p>
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">modelled</span></a> <span class="o">=</span> <span class="n">M</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">found</span></a><span class="p">)</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">T2</span><span class="s2">&quot;</span><span class="p">]</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>model-based            2.6s   T2 error  11.6 ms ( 9.4%)
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>model-based            3.8s   T2 error  11.6 ms ( 9.4%)
 
 tensor([[100.6485, 100.7202, 101.6285,  ..., 101.3273, 102.0833,  98.8517],
         [100.9671,  98.9119,  97.5817,  ..., 101.4050,  98.1353,  95.5978],
@@ -711,10 +710,10 @@ on problem size and hardware.</p>
 </span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">adjoint_image</span></a> <span class="o">=</span> <span class="n">encoding</span><span class="o">.</span><span class="n">H</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">kspace</span></a><span class="p">)</span><span class="o">.</span><span class="n">movedim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>per conjugate-gradient step, 3 channels solved for:
-  model    J  v      2.0 ms
-  model    J^H v     0.7 ms
-  encoding A         0.6 ms
-  encoding A^H       0.5 ms
+  model    J  v      2.9 ms
+  model    J^H v     1.1 ms
+  encoding A         0.9 ms
+  encoding A^H       0.8 ms
 the Jacobian this avoids holding: 1.7 MiB, against 0.6 MiB for a signal
 </pre></div>
 </div>
@@ -729,11 +728,11 @@ using a common display scale <a class="footnote-reference brackets" href="#id4" 
 <img src="../../../_images/sphx_glr_02-nonlinear-inversion_002.png" srcset="../../../_images/sphx_glr_02-nonlinear-inversion_002.png" alt="truth, adjoint, model-based" class = "sphx-glr-single-img"/></section>
 <section id="alternative-signal-model">
 <h2>Alternative signal model<a class="headerlink" href="#alternative-signal-model" title="Link to this heading">#</a></h2>
-<p>The model is the only part that names a relaxation time, and it is an ordinary
-<a class="reference internal" href="../../blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalModel</span></code></a>, the object used in the fitting and design
-Applications. Water-fat separation, T2* with a field map or a Look-Locker
-inversion recovery each require a different simulator. The operator, the loop
-and the encoding are unchanged.</p>
+<p>Replace the <a class="reference internal" href="../../blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalModel</span></code></a> to reconstruct other tissue
+properties, for example water and fat fractions, T2* and B0, or T1 from
+a Look-Locker acquisition. The ModelOperator interface and reconstruction
+method are reusable, provided the encoding and parameterization are
+adapted to the new acquisition.</p>
 </section>
 <section id="references">
 <h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
@@ -750,22 +749,7 @@ A 379:20200196 (2021).</p>
 maps. Magn Reson Med (2025).</p>
 </aside>
 </aside>
-</section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>What this Application did, stated the way you would ask an agent for it:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>With blochsim and bartorch, simulate an 8-echo multi-echo spin echo (TE 10
-to 150 ms) on a BrainWeb T2 phantom of 96 x 96 voxels, sampled by 16
-golden-angle radial spokes per echo. Reconstruct T2 two ways: gridding
-followed by a dictionary match, and a blochsim ModelOperator over the
-simulator with T2 bounded to 20-400 ms, wrapped as bartorch's
-nlop.SignalModel under linop.NUFFT and solved by nlop.irgnm from a T2 of
-100 ms.
-Report time and mean T2 error over the brain, the time of each Jacobian
-product, and the size of the Jacobian that the operator avoids storing.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 3.203 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 4.569 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-04-model-based-imaging-02-nonlinear-inversion-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo3.svg" style="width: 150px;" />
@@ -842,7 +826,6 @@ product, and the size of the Jacobian that the operator avoids storing.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#maps">Maps</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#alternative-signal-model">Alternative signal model</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
   </nav></div>
 

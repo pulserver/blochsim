@@ -22,7 +22,7 @@
 Synthetic fingerprint
 =====================
 
-In this Application you build a training pair for MR fingerprinting: the
+This example generates synthetic training data for MR fingerprinting:
 undersampled image series from an idealized encoding model, a reference image
 series, and tissue fraction and parameter maps.
 
@@ -31,9 +31,7 @@ CSF, assigns each class an M0, T1 and T2, simulates one fingerprint per class
 with extended phase graphs, and mixes the fingerprints voxelwise by tissue
 fraction. The volume is then weighted by birdcage coil sensitivities and
 encoded with a frame-wise spiral NUFFT. The adjoint and a coil combination
-return the image series. Only the simulation is blochsim's. torchio,
-deepmriprep, SigPy and mri-nufft provide the subject, the segmentation, the
-coils and the encoding.
+return the image series. BlochSim simulates the tissue fingerprints. TorchIO supplies the subject data, deepmriprep performs segmentation, SigPy generates coil sensitivities and MRI-NUFFT provides spatial encoding.
 
 **Learning objectives**
 
@@ -43,7 +41,7 @@ coils and the encoding.
 
 Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-34
+.. GENERATED FROM PYTHON SOURCE LINES 27-32
 
 .. colab-link::
    :needs_gpu: 1
@@ -51,7 +49,7 @@ Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation`.
    !pip install blochsim matplotlib torchio deepmriprep sigpy cmap mri-nufft[finufft,cufinufft]
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-43
+.. GENERATED FROM PYTHON SOURCE LINES 34-41
 
 Setup
 -----
@@ -61,7 +59,7 @@ deepmriprep segments it with a U-Net and returns tissue probabilities,
 ``sigpy.mri`` generates birdcage coil sensitivities, and mri-nufft provides the
 spiral trajectory and the non-uniform Fourier transform.
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-126
+.. GENERATED FROM PYTHON SOURCE LINES 41-124
 
 .. code-block:: Python
 
@@ -88,12 +86,12 @@ spiral trajectory and the non-uniform Fourier transform.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 127-129
+.. GENERATED FROM PYTHON SOURCE LINES 125-127
 
 The pair has a 128 x 128 matrix, 400 frames with one spiral arm of 768 samples
 each, and 8 receive channels.
 
-.. GENERATED FROM PYTHON SOURCE LINES 129-141
+.. GENERATED FROM PYTHON SOURCE LINES 127-139
 
 .. code-block:: Python
 
@@ -116,18 +114,18 @@ each, and 8 receive channels.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 142-150
+.. GENERATED FROM PYTHON SOURCE LINES 140-148
 
 Subject
 -------
 
 The only measurement the pipeline starts from is one IXI subject loaded by
-torchio: a T1-weighted volume at 1.5 T. The segmentation reads it, and a table
+torchio: a T1-weighted volume at 1.5 T. The segmentation uses the T1-weighted image, and a table
 supplies the tissue properties that a single contrast cannot give.
 ``download=True`` fetches the archive once, a few hundred MB, into a cache under
 the home directory.
 
-.. GENERATED FROM PYTHON SOURCE LINES 150-166
+.. GENERATED FROM PYTHON SOURCE LINES 148-164
 
 .. code-block:: Python
 
@@ -144,13 +142,13 @@ the home directory.
 
  .. code-block:: none
 
-    Downloading https://www.dropbox.com/s/ogxjwjxdv5mieah/ixi_tiny.zip?dl=1 to /tmp/tmph4v3nb17.zip
-    0it [00:00, ?it/s]      0%|          | 0/233926107 [00:01<?, ?it/s]      0%|          | 450560/233926107 [00:01<00:51, 4492526.13it/s]      3%|▎         | 7135232/233926107 [00:01<00:05, 40439217.46it/s]      7%|▋         | 16809984/233926107 [00:01<00:03, 63731076.67it/s]     11%|█         | 25444352/233926107 [00:01<00:02, 72416603.50it/s]     15%|█▌        | 35749888/233926107 [00:01<00:02, 79921966.50it/s]     20%|█▉        | 46284800/233926107 [00:01<00:02, 84878999.27it/s]     23%|██▎       | 54665216/233926107 [00:02<00:02, 79446369.85it/s]     27%|██▋       | 62406656/233926107 [00:02<00:03, 53642220.56it/s]     29%|██▉       | 68657152/233926107 [00:02<00:03, 41995034.54it/s]     34%|███▍      | 80011264/233926107 [00:02<00:02, 55827591.33it/s]     38%|███▊      | 88506368/233926107 [00:02<00:02, 60006778.34it/s]     42%|████▏     | 98451456/233926107 [00:02<00:01, 69068738.95it/s]     46%|████▌     | 107462656/233926107 [00:02<00:01, 74046063.23it/s]     50%|█████     | 117981184/233926107 [00:03<00:01, 80191285.58it/s]     54%|█████▍    | 126640128/233926107 [00:03<00:01, 68734743.29it/s]     58%|█████▊    | 135897088/233926107 [00:03<00:01, 74500445.84it/s]     64%|██████▍   | 149504000/233926107 [00:03<00:00, 89613479.95it/s]     69%|██████▊   | 160251904/233926107 [00:03<00:00, 91769071.34it/s]     73%|███████▎  | 169902080/233926107 [00:03<00:00, 82282336.99it/s]     77%|███████▋  | 180371456/233926107 [00:03<00:00, 84918543.72it/s]     82%|████████▏ | 191430656/233926107 [00:03<00:00, 91586591.45it/s]     86%|████████▌ | 200941568/233926107 [00:04<00:00, 90618552.34it/s]     90%|█████████ | 211402752/233926107 [00:04<00:00, 92482432.45it/s]     95%|█████████▍| 221921280/233926107 [00:04<00:00, 93401898.45it/s]     99%|█████████▉| 232456192/233926107 [00:04<00:00, 93654377.21it/s]    233930752it [00:05, 43747604.07it/s]                               
+    Downloading https://www.dropbox.com/s/ogxjwjxdv5mieah/ixi_tiny.zip?dl=1 to /tmp/tmpkz8zcejx.zip
+    0it [00:00, ?it/s]      0%|          | 0/233926107 [00:01<?, ?it/s]      4%|▎         | 8765440/233926107 [00:01<00:02, 87629621.46it/s]      8%|▊         | 18743296/233926107 [00:02<00:02, 94199471.07it/s]     12%|█▏        | 28590080/233926107 [00:02<00:02, 96130074.56it/s]     16%|█▌        | 36904960/233926107 [00:02<00:02, 86942437.76it/s]     19%|█▉        | 44900352/233926107 [00:02<00:02, 81368733.72it/s]     22%|██▏       | 52625408/233926107 [00:02<00:02, 78918109.49it/s]     26%|██▌       | 60850176/233926107 [00:02<00:02, 76632847.07it/s]     31%|███       | 71368704/233926107 [00:02<00:01, 81728979.15it/s]     34%|███▍      | 79790080/233926107 [00:02<00:01, 80584751.94it/s]     38%|███▊      | 88211456/233926107 [00:02<00:01, 81106617.56it/s]     41%|████▏     | 96632832/233926107 [00:03<00:01, 80682907.85it/s]     46%|████▌     | 106725376/233926107 [00:03<00:01, 86560724.49it/s]     49%|████▉     | 115589120/233926107 [00:03<00:01, 83777376.43it/s]     53%|█████▎    | 124010496/233926107 [00:03<00:01, 83881697.67it/s]     57%|█████▋    | 132759552/233926107 [00:03<00:01, 84930552.44it/s]     60%|██████    | 141262848/233926107 [00:03<00:01, 81899303.50it/s]     64%|██████▍   | 149995520/233926107 [00:03<00:01, 83234927.28it/s]     68%|██████▊   | 159793152/233926107 [00:03<00:00, 83821828.73it/s]     72%|███████▏  | 168361984/233926107 [00:03<00:00, 84212863.15it/s]     76%|███████▌  | 177651712/233926107 [00:03<00:00, 86095824.06it/s]     80%|████████  | 187170816/233926107 [00:04<00:00, 86260884.68it/s]     84%|████████▍ | 196968448/233926107 [00:04<00:00, 89628269.39it/s]     88%|████████▊ | 205955072/233926107 [00:04<00:00, 89010697.03it/s]     92%|█████████▏| 214876160/233926107 [00:04<00:00, 77402144.39it/s]     96%|█████████▌| 225026048/233926107 [00:04<00:00, 83814937.04it/s]    100%|█████████▉| 233676800/233926107 [00:04<00:00, 83192685.09it/s]    233930752it [00:05, 40685940.49it/s]                               
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 167-173
+.. GENERATED FROM PYTHON SOURCE LINES 165-171
 
 Tissue classes
 --------------
@@ -159,7 +157,7 @@ deepmriprep segments the head into grey matter, white matter and CSF with a
 U-Net. It returns three probability maps, not one label per voxel, so the
 phantom contains partial volume.
 
-.. GENERATED FROM PYTHON SOURCE LINES 173-222
+.. GENERATED FROM PYTHON SOURCE LINES 171-220
 
 .. code-block:: Python
 
@@ -215,16 +213,16 @@ phantom contains partial volume.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 223-229
+.. GENERATED FROM PYTHON SOURCE LINES 221-227
 
 The figure shows the T1-weighted contrast and the three probabilities.
 
-Each class takes an M0, a T1 and a T2 from a table, here values at 1.5 T. A
+Assign each tissue class M0, T1 and T2 from a table, here values at 1.5 T. A
 T1-weighted volume is a contrast and not a map, so the table cannot be read
 from this subject: the segmentation provides estimates of tissue occupancy; the table supplies
 assumed relaxation and magnetization values, not measurements from this subject.
 
-.. GENERATED FROM PYTHON SOURCE LINES 229-243
+.. GENERATED FROM PYTHON SOURCE LINES 227-241
 
 .. code-block:: Python
 
@@ -250,7 +248,7 @@ assumed relaxation and magnetization values, not measurements from this subject.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 244-251
+.. GENERATED FROM PYTHON SOURCE LINES 242-249
 
 Simulation per class
 --------------------
@@ -260,7 +258,7 @@ follows a sinusoidal schedule. :class:`~blochsim.models.MRFModel`
 accepts tensor-valued tissue properties, so the three classes are simulated in
 one call, as three EPG runs instead of one per voxel.
 
-.. GENERATED FROM PYTHON SOURCE LINES 251-266
+.. GENERATED FROM PYTHON SOURCE LINES 249-264
 
 .. code-block:: Python
 
@@ -283,7 +281,7 @@ one call, as three EPG runs instead of one per voxel.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 267-275
+.. GENERATED FROM PYTHON SOURCE LINES 265-273
 
 Whole-brain volume
 ------------------
@@ -294,7 +292,7 @@ averaged relaxation times. An inversion-prepared train is strongly nonlinear in
 T1, so averaging the parameters before simulating is wrong in every voxel that
 is not pure. The mixing is a matrix product over the class fingerprints:
 
-.. GENERATED FROM PYTHON SOURCE LINES 275-278
+.. GENERATED FROM PYTHON SOURCE LINES 273-276
 
 .. code-block:: Python
 
@@ -308,7 +306,7 @@ is not pure. The mixing is a matrix product over the class fingerprints:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 279-285
+.. GENERATED FROM PYTHON SOURCE LINES 277-283
 
 For reporting tissue composition, we store the volume-weighted mean T1 and
 T2 within the tissue occupancy, and the effective M0. These are known
@@ -317,7 +315,7 @@ signal model. A single-compartment fit to a partial-volume voxel generally
 returns protocol-dependent effective relaxation times, which need not equal
 these arithmetic averages.
 
-.. GENERATED FROM PYTHON SOURCE LINES 285-290
+.. GENERATED FROM PYTHON SOURCE LINES 283-288
 
 .. code-block:: Python
 
@@ -333,7 +331,7 @@ these arithmetic averages.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 291-300
+.. GENERATED FROM PYTHON SOURCE LINES 289-298
 
 Coils and encoding
 ------------------
@@ -345,7 +343,7 @@ different k-space locations over time. One arm contains 768 samples, versus
 count ratio of about 21). The trajectory uses normalized NUFFT coordinates;
 it is not a scanner gradient waveform or a validated hardware acceleration.
 
-.. GENERATED FROM PYTHON SOURCE LINES 300-321
+.. GENERATED FROM PYTHON SOURCE LINES 298-319
 
 .. code-block:: Python
 
@@ -372,16 +370,16 @@ it is not a scanner gradient waveform or a validated hardware acceleration.
 
  .. code-block:: none
 
-    400 arms built in 14.7s
+    400 arms built in 20.8s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 322-323
+.. GENERATED FROM PYTHON SOURCE LINES 320-321
 
 The forward transform takes the coil-weighted image of each frame to k-space:
 
-.. GENERATED FROM PYTHON SOURCE LINES 323-361
+.. GENERATED FROM PYTHON SOURCE LINES 321-358
 
 .. code-block:: Python
 
@@ -404,12 +402,12 @@ The forward transform takes the coil-weighted image of each frame to k-space:
 
  .. code-block:: none
 
-    forward NUFFT 1.5s -> (400, 8, 768)
+    forward NUFFT 2.1s -> (400, 8, 768)
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 362-371
+.. GENERATED FROM PYTHON SOURCE LINES 359-368
 
 The figure shows four of the eight coil sensitivities and three of the arms.
 
@@ -421,7 +419,7 @@ the known sensitivities. This is a simple gridding-style reconstruction,
 not an inverse solution; undersampling artifacts remain. In measured data,
 the receive sensitivities would ordinarily be estimated.
 
-.. GENERATED FROM PYTHON SOURCE LINES 371-386
+.. GENERATED FROM PYTHON SOURCE LINES 368-383
 
 .. code-block:: Python
 
@@ -442,12 +440,12 @@ the receive sensitivities would ordinarily be estimated.
 
  .. code-block:: none
 
-    adjoint and combine 1.5s
+    adjoint and combine 2.3s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 387-397
+.. GENERATED FROM PYTHON SOURCE LINES 384-394
 
 Data pair
 ---------
@@ -460,7 +458,7 @@ courses. The changing trajectory supplies complementary encoding across
 frames. The two series are normalized independently to their respective
 peak magnitudes, so their absolute intensity scales are not preserved.
 
-.. GENERATED FROM PYTHON SOURCE LINES 397-444
+.. GENERATED FROM PYTHON SOURCE LINES 394-441
 
 
 
@@ -481,7 +479,7 @@ peak magnitudes, so their absolute intensity scales are not preserved.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 445-451
+.. GENERATED FROM PYTHON SOURCE LINES 442-448
 
 The printed error is the mean per-frame error in the brain. The time-course
 agreement is the normalised inner product between the undersampled and the
@@ -490,7 +488,7 @@ fully sampled time course of each voxel.
 Tissue-composition maps
 -----------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 451-464
+.. GENERATED FROM PYTHON SOURCE LINES 448-461
 
 
 
@@ -504,7 +502,7 @@ Tissue-composition maps
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 465-474
+.. GENERATED FROM PYTHON SOURCE LINES 462-471
 
 The T1 and T2 maps use perceptually uniform colormaps, one per relaxation
 parameter, so that a T1 map is never read as a T2 map [1]_.
@@ -516,7 +514,7 @@ The archive holds the pair, the tissue-composition maps, the segmentation, and t
 schedule and trajectory that produced them. It is written to a temporary
 directory so that a documentation build leaves no file behind.
 
-.. GENERATED FROM PYTHON SOURCE LINES 474-496
+.. GENERATED FROM PYTHON SOURCE LINES 471-493
 
 .. code-block:: Python
 
@@ -553,7 +551,7 @@ directory so that a documentation build leaves no file behind.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 497-529
+.. GENERATED FROM PYTHON SOURCE LINES 494-512
 
 Command-line interface
 ----------------------
@@ -566,7 +564,7 @@ To turn the script into a tool, replace three inputs and keep the rest:
   schedule read from a matfile;
 - the temporary directory by an output path.
 
-The tissue table is the one input that is chosen and not read.
+Select the tissue-parameter table for the relevant field strength.
 
 References
 ----------
@@ -574,24 +572,10 @@ References
 .. [1] Fuderer M, et al. Color-map recommendation for MR relaxometry maps.
        Magn Reson Med 93(2):490-506 (2025).
 
-Specification
--------------
-
-.. code-block:: text
-
-   Build a synthetic MR fingerprinting training pair. Load an IXI subject with
-   torchio and segment it into grey matter, white matter and CSF with
-   deepmriprep. Give each class M0, T1 and T2 from a table at 1.5 T and
-   simulate one inversion-prepared MRFModel train of 400 frames per class.
-   Mix the fingerprints by tissue fraction, weight by 8 birdcage coils, encode
-   with one golden-angle spiral arm per frame (mri-nufft), then reconstruct
-   each frame by the adjoint and a coil combination. Report the per-frame error
-   and the time-course agreement, and save the pair with the maps and schedule.
-
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (2 minutes 19.300 seconds)
+   **Total running time of the script:** (3 minutes 6.228 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_05-misc_01-synthetic-data.py:

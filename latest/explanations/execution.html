@@ -203,7 +203,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
@@ -213,7 +213,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/tours.html">Tours</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
@@ -489,7 +489,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chunk-size">Chunk size</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#execution-in-code">Execution in code</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#execution-routes">Execution routes</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#route-selection">Route selection</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#device-selection">Device selection</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#chunks">Chunks</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#structure-and-values">Structure and values</a></li>
 </ul>
@@ -542,7 +542,7 @@
 stays last.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">execution=&quot;cpu&quot;</span></code> selects host computation. The default <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> offloads sufficiently large workloads when compatible GPU kernels are available (see <a class="reference internal" href="../generated/blochsim.cuda_available.html#blochsim.cuda_available" title="blochsim.cuda_available"><code class="xref py py-func docutils literal notranslate"><span class="pre">cuda_available()</span></code></a>).</p></li>
 <li><p>The call is the same for one voxel and for a volume.</p></li>
-<li><p>A closed-form simulator evaluates its analytical expression on the input tensor
+<li><p>A closed-form signal model evaluates its analytical expression on the input tensor
 device using PyTorch; the EPG execution policy does not move this calculation.
 Place the tensors on the desired device for the analytical calculation.</p></li>
 </ul>
@@ -553,13 +553,12 @@ Place the tensors on the desired device for the analytical calculation.</p></li>
 <a class="reference internal image-reference" href="../_images/execution_policy.png"><img alt="A decision fan from the problem to running in place or chunks over every card." src="../_images/execution_policy.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Automatic execution policy. The estimated workload and reported free GPU
-memory determine whether and how the simulation is distributed.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+<p><span class="caption-text">Automatic execution policy: the estimated workload determines device selection, and available GPU memory determines chunk size.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<section id="route-selection">
-<h3>Route selection<a class="headerlink" href="#route-selection" title="Link to this heading">#</a></h3>
-<p>The default policy, <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>, is available through the simulator, estimator or <a class="reference internal" href="../generated/blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a>. BlochSim estimates the work from the number of voxels, trains and events. Below the crossover, or if compatible GPU kernels are unavailable, it evaluates on the device of the input tensors. Above the estimated crossover, the policy can distribute chunks across compatible CUDA devices. The default memory reserve is 512 MiB per device.</p>
+<section id="device-selection">
+<h3>Device selection<a class="headerlink" href="#device-selection" title="Link to this heading">#</a></h3>
+<p>The default policy, <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>, is available through the signal model, estimator or <a class="reference internal" href="../generated/blochsim.ModelOperator.html#blochsim.ModelOperator" title="blochsim.ModelOperator"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelOperator</span></code></a>. BlochSim estimates the work from the number of voxels, trains and events. Below the crossover, or if compatible GPU kernels are unavailable, it evaluates on the device of the input tensors. Above the estimated crossover, the policy can distribute chunks across compatible CUDA devices. The default memory reserve is 512 MiB per device.</p>
 </section>
 <section id="chunks">
 <h3>Chunks<a class="headerlink" href="#chunks" title="Link to this heading">#</a></h3>
@@ -567,7 +566,7 @@ memory determine whether and how the simulation is distributed.</span><a class="
 </section>
 <section id="structure-and-values">
 <h3>Structure and values<a class="headerlink" href="#structure-and-values" title="Link to this heading">#</a></h3>
-<p>The first call evaluates the layout and packs the sequence structure. When the protocol-to-event mapping is affine and the structure is reusable, subsequent calls bind new flip angles, phases and durations without rebuilding the entire layout. A simulator with an unsupported mapping repacks the sequence on each call.</p>
+<p>The first call evaluates the layout and packs the sequence structure. When the protocol-to-event mapping is affine and the structure is reusable, subsequent calls bind new flip angles, phases and durations without rebuilding the entire layout. A model whose layout does not support rebinding is repacked on each call.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>API: <a class="reference internal" href="../generated/blochsim.cuda_available.html#blochsim.cuda_available" title="blochsim.cuda_available"><code class="xref py py-func docutils literal notranslate"><span class="pre">cuda_available()</span></code></a>, the <code class="docutils literal notranslate"><span class="pre">execution=</span></code> argument of <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.__call__" title="blochsim.SignalModel.__call__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__call__()</span></code></a>.</p>
@@ -576,9 +575,9 @@ memory determine whether and how the simulation is distributed.</span><a class="
 <p class="admonition-title">Tip</p>
 <p>Gallery:</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html"><span class="doc">1. Simulating a shipped sequence</span></a>: a simulation forced onto the host.</p></li>
+<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html"><span class="doc">1. Evaluating a signal model</span></a>: selection of CPU execution.</p></li>
 <li><p><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html"><span class="doc">Dictionary matching</span></a>: a dictionary match under <code class="docutils literal notranslate"><span class="pre">execution=&quot;auto&quot;</span></code>.</p></li>
-<li><p><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html"><span class="doc">Echo train design for sharpness</span></a>: a design loop over a resolved structure.</p></li>
+<li><p><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html"><span class="doc">Echo train design for sharpness</span></a>: sequence optimization with repeated model evaluations.</p></li>
 </ul>
 </div>
 </section>
@@ -636,7 +635,7 @@ memory determine whether and how the simulation is distributed.</span><a class="
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chunk-size">Chunk size</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#execution-in-code">Execution in code</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#execution-routes">Execution routes</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#route-selection">Route selection</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#device-selection">Device selection</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#chunks">Chunks</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#structure-and-values">Structure and values</a></li>
 </ul>

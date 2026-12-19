@@ -390,17 +390,12 @@ plt.show()
 # Limits
 # ------
 #
-# Eight echoes of one exponential is the case a subspace handles best: three
-# directions hold essentially all of the signal. Two things break that.
-#
-# - A phase-modulated signal, such as a balanced steady state through a field
-#   map or a fingerprinting train with varying RF phase, needs tens of
-#   components. The coefficient problem then is no smaller than the image
-#   problem.
-# - A model with several parameters has no small basis, because the basis must
-#   span the product of their ranges.
-#
-# Both cases require the model inside the operator. That is the nonlinear route of
+# The eight-echo monoexponential signal in this example is well approximated
+# by a rank-three temporal basis. More complex signal evolution, for example
+# with phase modulation or a wider range of unknown tissue properties, may
+# require a higher rank. Determine the rank from the singular spectrum and
+# approximation error over the relevant parameter range. If a low-rank basis
+# is inadequate, nonlinear model-based reconstruction is an alternative; see
 # :doc:`02-nonlinear-inversion`.
 #
 # References
@@ -408,17 +403,3 @@ plt.show()
 #
 # .. [1] Fuderer M, et al. Color-map recommendation for MR relaxometry maps.
 #        Magn Reson Med 93(2):490-506 (2025).
-#
-# Specification
-# -------------
-#
-# What this Application did, stated the way you would ask an agent for it:
-#
-# .. code-block:: text
-#
-#    With blochsim, mri-nufft and deepinv, simulate an 8-echo multi-echo spin
-#    echo (TE 10 to 150 ms) on a BrainWeb T2 phantom of 96 x 96 voxels. Sample
-#    each echo with 16 golden-angle radial spokes of 192 samples. Fit a rank-3
-#    temporal basis with a DictionaryMatcher and check how much signal it keeps.
-#    Reconstruct T2 by gridding, by CG per echo, and by CG on the subspace
-#    coefficients. Report the time and the mean T2 error over the brain of each.

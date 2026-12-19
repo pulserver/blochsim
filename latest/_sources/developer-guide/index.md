@@ -14,7 +14,7 @@ pre-commit install
 
 The editable installation builds the C++ kernels using a C++17 compiler and CMake. The CUDA toolkit is needed for a source build of the GPU kernels; on Linux, host versions of these kernels also permit testing without a GPU. Reinstall after modifying native kernel source and check the installation exit status to avoid testing a stale extension.
 
-## Repo structure
+## Repository structure
 
 **src/blochsim/sequence**
 : Events, operators and builders, and the dispatch to the kernels. `_parameters.py` is the parameter ABI that the Python dispatch, the C++ extension and the GPU kernels share.
@@ -22,8 +22,8 @@ The editable installation builds the C++ kernels using a C++17 compiler and CMak
 **src/blochsim/_model**
 : Signal-model classes, sequence event interpretation and reusable protocol bindings.
 
-**src/blochsim/simulators, estimators, optim**
-: Built-in simulators, tissue-parameter estimators and sequence optimization methods. Sequence-specific implementations belong in `simulators`.
+**src/blochsim/models, simulators, estimators, optim**
+: Built-in signal models, one-shot simulation functions, tissue-parameter estimators and sequence optimization methods. Sequence-specific models belong in `models`; functional simulation wrappers belong in `simulators`.
 
 **src/blochsim/trains**
 : Double-precision CPU refocusing-train design with NumPy; independent of PyTorch.
@@ -38,7 +38,7 @@ The editable installation builds the C++ kernels using a C++17 compiler and CMak
 : The per-CUDA-major packages `blochsim-cuda11`, `blochsim-cuda12` and `blochsim-cuda13`.
 
 **tests**
-: pytest suite; the subdirectories mirror the subpackages. `tests/epg` pins each operator against a closed form.
+: pytest suite; the subdirectories mirror the subpackages. `tests/epg` checks the operators against analytical results.
 
 **examples**
 : Gallery scripts, executed when the documentation is built.
@@ -114,9 +114,7 @@ it imports, and its figures are drawn between `sphinx_gallery_start_ignore` and
 
 ## Release strategy
 
-The version comes from the git tag through setuptools-scm. The `Tag`
-workflow tags a commit of `main` as `vX.Y.Z` and starts the `Wheels` workflow,
-which builds and tests the wheels and publishes to PyPI by trusted publishing.
+The package version is derived from the Git tag by setuptools-scm. Create a GitHub Release with a new `vX.Y.Z` tag targeting the intended commit on `main`. The tag starts the Wheels and Docs workflows for package publication and versioned documentation. Verify that both workflows complete and that the package is available on PyPI. The manual Tag workflow is an alternative, not a required step.
 
 ## Compatibility
 

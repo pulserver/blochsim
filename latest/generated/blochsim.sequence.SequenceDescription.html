@@ -199,7 +199,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
@@ -209,7 +209,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/tours.html">Tours</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
@@ -541,7 +541,7 @@ slice-select gradient, or at isocentre when no such excitation is present.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="blochsim.sequence.SequenceDescription.tr_duration_us">
 <span class="sig-name descname"><span class="pre">tr_duration_us</span></span><a class="headerlink" href="#blochsim.sequence.SequenceDescription.tr_duration_us" title="Link to this definition">#</a></dt>
-<dd><p>Duration of one playing of the stream, in microseconds.</p>
+<dd><p>Duration of one repetition, in microseconds.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> or <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
@@ -552,7 +552,7 @@ slice-select gradient, or at isocentre when no such excitation is present.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="blochsim.sequence.SequenceDescription.events">
 <span class="sig-name descname"><span class="pre">events</span></span><a class="headerlink" href="#blochsim.sequence.SequenceDescription.events" title="Link to this definition">#</a></dt>
-<dd><p>Events in play order.</p>
+<dd><p>Events in chronological order.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> of <a class="reference internal" href="blochsim.sequence.SequenceEvent.html#blochsim.sequence.SequenceEvent" title="blochsim.sequence.SequenceEvent">SequenceEvent</a></p>
@@ -585,8 +585,7 @@ slice-select gradient, or at isocentre when no such excitation is present.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="blochsim.sequence.SequenceDescription.crusher_dephasing_rad">
 <span class="sig-name descname"><span class="pre">crusher_dephasing_rad</span></span><a class="headerlink" href="#blochsim.sequence.SequenceDescription.crusher_dephasing_rad" title="Link to this definition">#</a></dt>
-<dd><p>Dephasing wound across one voxel by the unbalanced gradient, in
-radians.</p>
+<dd><p>Phase difference across one voxel due to a unit EPG gradient shift, in radians.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
@@ -597,7 +596,7 @@ radians.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="blochsim.sequence.SequenceDescription.voxel_size_m">
 <span class="sig-name descname"><span class="pre">voxel_size_m</span></span><a class="headerlink" href="#blochsim.sequence.SequenceDescription.voxel_size_m" title="Link to this definition">#</a></dt>
-<dd><p>Voxel length the dephasing is wound across, in metres.</p>
+<dd><p>Voxel length along the reference gradient direction, in metres.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, default=None</p>
@@ -608,8 +607,7 @@ radians.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="blochsim.sequence.SequenceDescription.rf_raster_time_s">
 <span class="sig-name descname"><span class="pre">rf_raster_time_s</span></span><a class="headerlink" href="#blochsim.sequence.SequenceDescription.rf_raster_time_s" title="Link to this definition">#</a></dt>
-<dd><p>Dwell the RF shapes are sampled on, in seconds. Pulses are integrated
-against it.</p>
+<dd><p>RF waveform sampling interval, in seconds, used for numerical integration.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
@@ -664,7 +662,7 @@ metres.</p>
 <li><p><strong>subsequence_index</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=0</em>) – Index of the subsequence within a scan.</p></li>
 <li><p><strong>crusher_dephasing_rad</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Transverse dephasing across a voxel per crusher, in rad; zero disables
 the order-dependent terms due to diffusion and flow.</p></li>
-<li><p><strong>voxel_size_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Voxel length the dephasing is wound across, in metres.</p></li>
+<li><p><strong>voxel_size_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Voxel length along the reference gradient direction, in metres.</p></li>
 <li><p><strong>start_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=0.0</em>) – Start time of the first operator, in seconds.</p></li>
 <li><p><strong>slice_position_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Position of the simulated voxel along the slice-select axis, in
 metres. <code class="docutils literal notranslate"><span class="pre">None</span></code> places it in the first excited slice.</p></li>
@@ -739,10 +737,10 @@ repetition.</p>
 
 <section id="examples-using-blochsim-sequence-sequencedescription">
 <span id="sphx-glr-backref-blochsim-sequence-sequencedescription"></span><h2>Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.SequenceDescription</span></code><a class="headerlink" href="#examples-using-blochsim-sequence-sequencedescription" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Lesson 2 simulated a spin echo from operators through a minimal SignalModel. A shipped simulator is the same kind of class, with a few class attributes that state its tissue, its sequence family and how it repeats. In this lesson you write two in that form: the fast spin echo of lesson 1, checked against FSEModel, and a saturation recovery, checked against its closed form."><img alt="" src="../_images/sphx_glr_03-custom-signal-model_thumb.png" />
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="In Lesson 2, we built a minimal signal model using sequence operators. Built-in models use the same interface. Here we implement two models: a fast spin echo, compared with FSEModel, and a saturation recovery experiment, compared with its analytical signal equation."><img alt="" src="../_images/sphx_glr_03-custom-signal-model_thumb.png" />
 <p><a class="reference internal" href="autoexamples/01-framework/03-custom-signal-model.html"><span class="doc">3. Custom signal model</span></a></p>
   <div class="sphx-glr-thumbnail-title">3. Custom signal model</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="In lesson 3 the events were generated by the layout. They can also come from an existing sequence: a Pulseq file written with another tool, or the sequence description a scanner streams during acquisition. This lesson simulates such descriptions directly, without restating the sequence parameters."><img alt="" src="../_images/sphx_glr_06-description-based-simulation_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="In Lesson 3, we generated sequence events from the acquisition parameters of a signal model. The same events can be imported from a Pulseq file or a sequence description exported by the scanner. This lesson demonstrates how to evaluate a signal model using imported event timings."><img alt="" src="../_images/sphx_glr_06-description-based-simulation_thumb.png" />
 <p><a class="reference internal" href="autoexamples/01-framework/06-description-based-simulation.html"><span class="doc">6. Description-based simulation</span></a></p>
   <div class="sphx-glr-thumbnail-title">6. Description-based simulation</div>
 </div></div></section>

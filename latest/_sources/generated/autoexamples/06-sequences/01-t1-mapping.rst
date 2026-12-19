@@ -18,22 +18,22 @@
 .. _sphx_glr_generated_autoexamples_06-sequences_01-t1-mapping.py:
 
 
-====================
-T1 mapping sequences
-====================
+===========================
+T1 and B1 mapping sequences
+===========================
 
-You simulate the inversion-recovery family that T1 is measured with:
-inversion recovery, Look-Locker, MOLLI, MPRAGE, MPnRAGE and IR-bSSFP, and
-the double-angle B1 map a variable flip angle method needs. Two closed forms
-are checked against the EPG trains they describe: Look-Locker against a
-spoiled gradient echo train, and IR-bSSFP against a balanced one.
+This example covers inversion recovery, Look-Locker, MOLLI, MPRAGE,
+MPnRAGE and IR-bSSFP for T1 mapping, followed by double-angle B1 mapping.
+We compare the analytical Look-Locker and IR-bSSFP expressions with spoiled
+and balanced event-based signal models, respectively.
 
 **Learning objectives**
 
-- Choose the shipped simulator for an inversion-recovery T1 measurement.
+- Select a signal model for an inversion-recovery acquisition.
 - Relate the apparent recovery of a Look-Locker train to T1.
 - Check a closed form against an event-by-event EPG simulation.
-- Read the WM-GM contrast of an MPRAGE against its inversion time.
+- Evaluate MPRAGE white- and grey-matter contrast as a function of inversion time.
+- Estimate B1 using the double-angle method.
 
 Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
 :doc:`../01-framework/04-closed-form-signal-model`.
@@ -60,7 +60,7 @@ Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
 Inversion recovery
 ------------------
 
-The reference method inverts the magnetization and reads it once per
+In conventional inversion recovery, invert the magnetization and sample it once per
 inversion time, with a long TR so that every inversion starts from
 equilibrium. The signal is :math:`M_0 (1 - 2 e^{-T_I/T_1})`.
 :class:`~blochsim.models.InversionRecoveryModel` is that closed form.
@@ -110,7 +110,7 @@ faster than T1 and settles below :math:`M_0`, at the apparent rate
    \frac{1}{T_1^*} = \frac{1}{T_1} - \frac{\ln\cos\alpha}{T_R}.
 
 :class:`~blochsim.models.LookLockerModel` is that closed form.
-:class:`~blochsim.models.SPGRTrainModel` plays the same train event by
+:class:`~blochsim.models.SPGRTrainModel` models the same train event by
 event with the extended phase graph, here with instantaneous pulses so that
 the two describe the same sequence:
 
@@ -260,7 +260,7 @@ negative signal before CSF crosses zero. A magnitude image would discard
 this sign. Use the same class for MPnRAGE, with ``sampled="all"`
 to acquire every shot and ``reference=0`` to measure TI to the first
 excitation. The resulting Look-Locker-like recovery series can be used
-for mapping. The simulator does not include image encoding.
+for mapping. The signal model does not include image encoding.
 
 .. GENERATED FROM PYTHON SOURCE LINES 187-192
 
@@ -294,7 +294,7 @@ towards the bSSFP steady state along close to one exponential whose rate
 mixes R1 and R2 by the flip angle (Schmitt et al.); T1, T2 and M0 follow
 from its three parameters. :class:`~blochsim.models.IRbSSFPModel` is
 that single exponential; :class:`~blochsim.models.bSSFPTrainModel`
-plays the train:
+evaluates the sequence event by event:
 
 .. GENERATED FROM PYTHON SOURCE LINES 202-212
 
@@ -323,23 +323,24 @@ plays the train:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 213-226
+.. GENERATED FROM PYTHON SOURCE LINES 213-227
 
 For this on-resonance example the largest magnitude difference is about
 1.5% of the peak analytical signal. The exponential is an approximation;
 its suitability for fitting depends on the acquisition and the tolerated
 parameter bias.
 
-B1 for variable flip angles
----------------------------
+B1 mapping: double-angle method
+-------------------------------
 
-Methods that fit T1 from several flip angles need the actual flip, so they
-come with a B1 map. The double-angle method takes two images at
+Variable-flip-angle T1 mapping requires the actual flip angle; it can be
+estimated independently using a B1 map. The double-angle method acquires
+two images at
 :math:`\alpha` and :math:`2\alpha` with full recovery; the ratio of the signed second to first signal is
 :math:`2\cos\alpha`. :class:`~blochsim.models.DoubleAngleModel`
 returns the two signals, and the ratio recovers B1:
 
-.. GENERATED FROM PYTHON SOURCE LINES 226-233
+.. GENERATED FROM PYTHON SOURCE LINES 227-233
 
 .. code-block:: Python
 
@@ -353,7 +354,6 @@ returns the two signals, and the ratio recovers B1:
 
 
 
-
 .. rst-class:: sphx-glr-script-out
 
  .. code-block:: none
@@ -363,25 +363,10 @@ returns the two signals, and the ratio recovers B1:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 234-246
-
-Specification
--------------
-
-.. code-block:: text
-
-   With blochsim's shipped simulators, simulate inversion recovery,
-   Look-Locker (6 degrees, TR 4 ms) and an EPG SPGR train behind an ideal
-   inversion for white matter, grey matter and CSF; check the Look-Locker
-   closed form against the SPGR train and print T1*. Then simulate MOLLI
-   (3 blocks of 40), MPRAGE over TI 700-2000 ms, MPnRAGE, IR-bSSFP against
-   a bSSFP train behind an ideal inversion, and recover B1 from a
-   double-angle pair.
-
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.037 seconds)
+   **Total running time of the script:** (0 minutes 3.819 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_06-sequences_01-t1-mapping.py:

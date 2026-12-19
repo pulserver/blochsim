@@ -71,17 +71,14 @@ matcher(fse(T1=830.0, T2=80.0, B1=0.7))
 :width: 100%
 :alt: Relative T2 error across the T2 range for five estimators, and median error against mapping time per voxel.
 
-T2 and M0 from a 16-echo spin echo at 1 % noise. The lookup table reads the
-ratio of late to early echoes. On the same 24-point grid the dictionary is
-limited by the spacing and the table is not. PERK is least
-accurate at the short-T2 end of its prior. Times are measured at build time.
+T2 and M0 from a 16-echo spin echo at 1 % noise. The lookup table uses the ratio of late to early echoes. With a 24-point grid, dictionary matching is limited to discrete grid values, whereas the lookup table interpolates between them. PERK shows the largest error near the lower end of its $T_2$ prior in this example. Mapping times are measured during the documentation build.
 ```
 
 ### Data requirements
 
-- **Dictionary matching:** a grid. A subspace shortens each inner product to the rank; grouping reduces how many are taken. A `prune` set too small can exclude the group holding the match.
-- **Lookup table:** one unknown, and a `combine` that is monotonic in it, such as the MP2RAGE unified image.
-- **PERK:** a prior and the noise level of the scan. Mapping costs one feature projection per voxel, whatever the number of unknowns.
+- **Dictionary matching:** a grid. A temporal subspace reduces the length of each inner product to the basis rank. Grouping reduces the number of dictionary entries searched; too small a `prune` value can exclude the best match.
+- **Lookup table:** one unknown, and a scalar feature (`combine`) that is monotonic in that parameter, such as the MP2RAGE unified image.
+- **PERK:** a prior and the noise level of the scan. Mapping evaluates the feature projection once per voxel and applies a trained regression for each unknown.
 
 ### Nuisance parameters
 

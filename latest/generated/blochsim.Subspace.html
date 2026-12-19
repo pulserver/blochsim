@@ -201,7 +201,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
@@ -211,7 +211,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/tours.html">Tours</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
@@ -521,11 +521,10 @@ from those coefficients. Instances are immutable.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>basis</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Orthonormal basis of shape <code class="docutils literal notranslate"><span class="pre">(contrasts,</span> <span class="pre">rank)</span></code>; complex when the
 signals are.</p></li>
-<li><p><strong>singular_values</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – All singular values of the fitted signals, including those not kept.</p></li>
+<li><p><strong>singular_values</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – All singular values of the fitted signals, including those excluded from the basis.</p></li>
 <li><p><strong>dictionary</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=None</em>) – Signals the basis was fitted to, of shape <code class="docutils literal notranslate"><span class="pre">(atoms,</span> <span class="pre">contrasts)</span></code>. Set
 by <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.simulate_subspace</span></code>, not by <a class="reference internal" href="#blochsim.Subspace.fit" title="blochsim.Subspace.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fit()</span></code></a>.</p></li>
-<li><p><strong>simulation</strong> (<a class="reference internal" href="blochsim.sequence.SimulationResult.html#blochsim.sequence.SimulationResult" title="blochsim.sequence.SimulationResult"><em>SimulationResult</em></a><em>, </em><em>default=None</em>) – The recorded simulation the dictionary came from, with its sample
-labels. Set by <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.simulate_subspace</span></code>.</p></li>
+<li><p><strong>simulation</strong> (<a class="reference internal" href="blochsim.sequence.SimulationResult.html#blochsim.sequence.SimulationResult" title="blochsim.sequence.SimulationResult"><em>SimulationResult</em></a><em>, </em><em>default=None</em>) – Simulation result used to construct the dictionary, including sample labels. Set by <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.simulate_subspace</span></code>.</p></li>
 </ul>
 </dd>
 </dl>

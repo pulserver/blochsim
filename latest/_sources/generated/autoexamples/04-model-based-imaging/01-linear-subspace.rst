@@ -316,7 +316,7 @@ Use the same parameter estimator after either reconstruction.
  .. code-block:: none
 
     adjoint per echo       0.0s   T2 error  30.6 ms (20.6%)
-    iterative per echo     0.0s   T2 error  30.7 ms (20.6%)
+    iterative per echo     0.1s   T2 error  30.7 ms (20.6%)
 
     tensor([[ 52.7455,  61.8838,  58.0762,  ...,  96.9138,  74.0681,  63.4068],
             [ 47.4148,  49.6994,  50.4609,  ...,  91.5832,  66.4529,  77.8758],
@@ -374,7 +374,7 @@ with ``from_coefficients``.
 
  .. code-block:: none
 
-    iterative subspace     0.2s   T2 error  16.9 ms (13.1%)
+    iterative subspace     0.3s   T2 error  16.9 ms (13.1%)
 
     tensor([[ 51.9840,  73.3066,  67.2144,  ...,  86.2525,  60.3607,  35.2305],
             [ 20.0000,  23.0461,  30.6613,  ..., 102.2445,  41.3226,  70.2605],
@@ -410,22 +410,17 @@ trajectory and hardware; they are not general performance guarantees [1]_.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 390-425
+.. GENERATED FROM PYTHON SOURCE LINES 390-406
 
 Limits
 ------
 
-Eight echoes of one exponential is the case a subspace handles best: three
-directions hold essentially all of the signal. Two things break that.
-
-- A phase-modulated signal, such as a balanced steady state through a field
-  map or a fingerprinting train with varying RF phase, needs tens of
-  components. The coefficient problem then is no smaller than the image
-  problem.
-- A model with several parameters has no small basis, because the basis must
-  span the product of their ranges.
-
-Both cases require the model inside the operator. That is the nonlinear route of
+The eight-echo monoexponential signal in this example is well approximated
+by a rank-three temporal basis. More complex signal evolution, for example
+with phase modulation or a wider range of unknown tissue properties, may
+require a higher rank. Determine the rank from the singular spectrum and
+approximation error over the relevant parameter range. If a low-rank basis
+is inadequate, nonlinear model-based reconstruction is an alternative; see
 :doc:`02-nonlinear-inversion`.
 
 References
@@ -434,24 +429,10 @@ References
 .. [1] Fuderer M, et al. Color-map recommendation for MR relaxometry maps.
        Magn Reson Med 93(2):490-506 (2025).
 
-Specification
--------------
-
-What this Application did, stated the way you would ask an agent for it:
-
-.. code-block:: text
-
-   With blochsim, mri-nufft and deepinv, simulate an 8-echo multi-echo spin
-   echo (TE 10 to 150 ms) on a BrainWeb T2 phantom of 96 x 96 voxels. Sample
-   each echo with 16 golden-angle radial spokes of 192 samples. Fit a rank-3
-   temporal basis with a DictionaryMatcher and check how much signal it keeps.
-   Reconstruct T2 by gridding, by CG per echo, and by CG on the subspace
-   coefficients. Report the time and the mean T2 error over the brain of each.
-
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.338 seconds)
+   **Total running time of the script:** (0 minutes 1.752 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_04-model-based-imaging_01-linear-subspace.py:

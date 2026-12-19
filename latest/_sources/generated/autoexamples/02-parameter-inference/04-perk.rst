@@ -32,7 +32,7 @@ model capacity. The reported uncertainty is compared with a Cramér-Rao bound.
 **Learning objectives**
 
 - Train PERK on signals drawn from a prior.
-- Set the size of the regression and read its effect on the maps.
+- Compare accuracy and cost at different random-feature dimensions.
 - Compare the reported uncertainty with the Cramér-Rao bound.
 
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
@@ -314,10 +314,10 @@ this particular simulated experiment, not universal performance rankings.
 
     method                       train     map     model      peak      T1      T2
     ------------------------------------------------------------------------------
-    match, rank 4                 0.7s   2.18s   1.4 MiB        --    0.6%    1.6%
-    PERK, 500 features            1.0s   0.03s   0.0 MiB        --    1.1%    3.7%
-    PERK, 1000 features           1.4s   0.03s   0.1 MiB        --    0.9%    5.8%
-    PERK, 4000 features           7.8s   0.07s   0.4 MiB        --    0.8%    6.6%
+    match, rank 4                 1.0s   2.59s   1.4 MiB        --    0.6%    1.6%
+    PERK, 500 features            1.3s   0.04s   0.0 MiB        --    1.1%    3.7%
+    PERK, 1000 features           1.8s   0.05s   0.1 MiB        --    0.9%    5.8%
+    PERK, 4000 features           9.6s   0.11s   0.4 MiB        --    0.8%    6.6%
 
 
 
@@ -418,7 +418,7 @@ quantity.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 520-546
+.. GENERATED FROM PYTHON SOURCE LINES 520-530
 
 The two absolute columns share a scale in each row; the third column is the
 PERK spread as a percentage of the relaxation time, which shows whether a
@@ -428,29 +428,13 @@ Differences between the two quantities can reflect training prior,
 representation error, bias or signal amplitude mismatch, rather than only
 inefficiency relative to the bound.
 
-The spread is not the noise alone. A regression trained on a prior returns
-the prior where the data are weak, and is wrong in the same way in every
-realization, so repeating the scan would not reveal that part.
-
-Specification
--------------
-
-A reproducible specification of this example:
-
-.. code-block:: text
-
-   With blochsim, map T1, T2 and M0 in BrainWeb subject 0, slice 90, from an
-   inversion-prepared MRF train of 400 repetitions at 2% noise. Fit a PERK
-   regression (20 000 log-uniform training draws, subspace rank 4, 500, 1000
-   and 4000 random Fourier features) and compare it with a rank-4
-   DictionaryMatcher on the cost table and the maps. Return the PERK
-   uncertainty and compare it with the Cramér-Rao bound computed from the
-   simulator Jacobian, including M0 as a nuisance parameter.
+PERK's prediction error includes both noise and bias under its training
+distribution. Repeated acquisitions alone do not measure estimation bias.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 23.930 seconds)
+   **Total running time of the script:** (0 minutes 30.302 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_04-perk.py:

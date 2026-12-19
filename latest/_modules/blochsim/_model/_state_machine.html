@@ -200,7 +200,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
@@ -210,7 +210,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/tours.html">Tours</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
@@ -656,7 +656,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">replace_pulse</span><span class="p">(</span><span class="n">simulator</span><span class="p">:</span> <span class="n">SignalModel</span><span class="p">,</span> <span class="n">pulse</span><span class="p">:</span> <span class="n">RfDefinition</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SignalModel</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return a simulator copy with the supplied RF waveform definition.</span>
+<span class="w">    </span><span class="sd">"""Return a copy of the signal model with the supplied RF waveform definition.</span>
 
 <span class="sd">    Built-in operators reference RF definition 0; replacing it changes the</span>
 <span class="sd">    waveform used by those operators.</span>
@@ -709,8 +709,8 @@
 <span class="sd">    call take precedence. Subclasses document their protocol parameters and</span>
 <span class="sd">    can override the common simulation defaults below. The tissue properties and</span>
 <span class="sd">    run settings listed here mainly describe the EPG engine. For an analytic</span>
-<span class="sd">    model, consult the specific subclass: closed-form-only simulators reject</span>
-<span class="sd">    undeclared tissue properties. Hybrid models that can play an event layout</span>
+<span class="sd">    model, consult the specific subclass: closed-form-only models reject</span>
+<span class="sd">    undeclared tissue properties. Hybrid models that support evaluation from an event layout</span>
 <span class="sd">    recognize EPG properties, but their analytical path may use only the</span>
 <span class="sd">    properties listed by the subclass.</span>
 
@@ -718,7 +718,7 @@
 <span class="sd">    ----------</span>
 <span class="sd">    **protocol : float or array-like</span>
 <span class="sd">        Protocol parameters and tissue properties to fix. NumPy, CuPy or torch;</span>
-<span class="sd">        the signal comes back in the same library.</span>
+<span class="sd">        the returned signal uses the same array library.</span>
 <span class="sd">    properties : sequence or mapping, default=None</span>
 <span class="sd">        Override the class's property declaration.</span>
 <span class="sd">    operators : EventOperators, default=None</span>
@@ -734,14 +734,13 @@
 <span class="sd">        Number of repetitions to simulate, recording the final one; ``None`` uses</span>
 <span class="sd">        the subclass default and ``"auto"`` estimates the steady state.</span>
 <span class="sd">    record : {"all", "acquired", "echo"}, default="all"</span>
-<span class="sd">        Which ADC events the signal holds: every one, those that acquire data,</span>
-<span class="sd">        or those flagged as echoes.</span>
+<span class="sd">        Select all ADC events, acquired events only, or events flagged as echoes.</span>
 <span class="sd">    execution : str, torch.device or sequence of device, default=None</span>
 <span class="sd">        ``"auto"`` (``None``), ``"cpu"`` or CUDA device(s). Automatic execution</span>
 <span class="sd">        can distribute large batches over GPUs and returns to the input device.</span>
 <span class="sd">    pulse : RfDefinition, default=None</span>
-<span class="sd">        RF waveform replacing the ideal hard pulse of definition 0, which the</span>
-<span class="sd">        shipped operators play.</span>
+<span class="sd">        RF waveform replacing the ideal hard pulse (definition 0) used by the</span>
+<span class="sd">        built-in operators.</span>
 <span class="sd">    shims : mapping, default=None</span>
 <span class="sd">        Transmit shims by ID (see :class:`~blochsim.sequence.ShimDefinition`).</span>
 <span class="sd">        Without a shim, the default is a single transmit channel.</span>
@@ -1356,8 +1355,8 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        SequenceDescription</span>
-<span class="sd">            The composed layout, or the stored description when the simulator</span>
-<span class="sd">            was built by :meth:`from_description` or :meth:`from_pulseq`.</span>
+<span class="sd">            The description generated from the layout, or the imported description</span>
+<span class="sd">            when the model was initialized by :meth:`from_description` or :meth:`from_pulseq`.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_described</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_described</span>
@@ -1385,9 +1384,9 @@
         <span class="n">tr_index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">**</span><span class="n">settings</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SignalModel</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return a simulator over one repetition of a Pulseq sequence.</span>
+<span class="w">        </span><span class="sd">"""Initialize a signal model from one repetition of a Pulseq sequence.</span>
 
-<span class="sd">        The events are re-emitted through this class's operators, as in</span>
+<span class="sd">        The model interprets the imported events using its handlers, as in</span>
 <span class="sd">        :meth:`from_description`.</span>
 
 <span class="sd">        Parameters</span>
@@ -1403,7 +1402,7 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        SignalModel</span>
-<span class="sd">            SignalModel playing that repetition.</span>
+<span class="sd">            Signal model initialized from the specified repetition.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -1431,10 +1430,10 @@
         <span class="n">rf_definitions</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">RfDefinition</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">**</span><span class="n">settings</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SignalModel</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Construct a simulator for an existing sequence description.</span>
+<span class="w">        </span><span class="sd">"""Initialize a signal model from an existing sequence description.</span>
 
 <span class="sd">        When importing RF and ADC events from MRD or Pulseq, the description does not</span>
-<span class="sd">        contain the full gradient waveform history. The simulator therefore interprets</span>
+<span class="sd">        contain the full gradient waveform history. The signal model therefore interprets</span>
 <span class="sd">        each event through the handlers appropriate to its sequence family. The</span>
 <span class="sd">        handlers specify the EPG dephasing actions, such as crushers, order shifts and</span>
 <span class="sd">        ideal spoiling. Standalone gradient actions are not reconstructed. Choose a</span>
@@ -1460,13 +1459,13 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        SignalModel</span>
-<span class="sd">            SignalModel playing the re-emitted description.</span>
+<span class="sd">            Signal model initialized from the imported events and selected handlers.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If called on :class:`~blochsim.SignalModel` itself, which names no handlers and</span>
-<span class="sd">            so says nothing about how the stream is to be read.</span>
+<span class="sd">            If called on :class:`~blochsim.SignalModel` itself rather than a subclass</span>
+<span class="sd">            with handlers appropriate to the imported sequence.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">cls</span> <span class="ow">is</span> <span class="n">SignalModel</span> <span class="ow">and</span> <span class="n">operators</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>

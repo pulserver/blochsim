@@ -202,7 +202,7 @@
 <li class="toctree-l1"><a class="reference internal" href="user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
@@ -212,7 +212,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="examples/tours.html">Tours</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
@@ -528,7 +528,7 @@
 </section>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading">#</a></h2>
-<p>Construct a simulator for the acquisition and specify the tissue properties. Scalars describe one voxel; arrays describe a batch of voxels or a spatial map. Event-based simulators evaluate the magnetization evolution with the extended phase graph formalism. Analytical signal models are also available. Use <code class="docutils literal notranslate"><span class="pre">jacobian</span></code> for derivatives with respect to the tissue parameters, or differentiate a scalar objective through PyTorch for sequence optimization.</p>
+<p>Construct a signal model for the acquisition, then evaluate it at the desired tissue properties. Scalar inputs describe one voxel; array inputs describe a batch of voxels or a spatial map. Event-based models use the extended phase graph (EPG) formalism; analytical models evaluate a signal equation directly. The same model can be passed to a <code class="docutils literal notranslate"><span class="pre">Simulator</span></code>, an estimator or a reconstruction operator. Calculate tissue derivatives with <code class="docutils literal notranslate"><span class="pre">jacobian</span></code>, or differentiate a scalar objective through PyTorch to optimize sequence parameters.</p>
 <p>BlochSim simulates voxel-wise signal evolution. It does not perform arbitrary gradient-waveform simulation, spatial encoding or scanner safety validation.</p>
 </section>
 <section id="installation">

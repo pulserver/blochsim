@@ -203,7 +203,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
@@ -213,7 +213,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/tours.html">Tours</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
@@ -515,7 +515,7 @@
 <li><p>The model defines the sequence timing and the magnetization operators associated with its events.</p></li>
 </ul>
 </div>
-<p>BlochSim computes voxel-wise MR signals and their derivatives. Its event-based simulators use the extended phase graph (EPG), while some sequence families also have analytical signal models. The same model can be used for parameter estimation, model-based reconstruction and sequence optimization.</p>
+<p>BlochSim computes voxel-wise MR signals and their derivatives. Event-based models use the extended phase graph (EPG) formalism, while analytical models evaluate a signal equation directly. The same model can be used for parameter estimation, model-based reconstruction and sequence optimization.</p>
 <section id="a-non-ideal-fast-spin-echo">
 <h2>A non-ideal fast spin echo<a class="headerlink" href="#a-non-ideal-fast-spin-echo" title="Link to this heading">#</a></h2>
 <p>Consider an illustrative fast spin echo (FSE) sequence at 7 T, with <span class="math notranslate nohighlight">\(T_1 = 830\)</span> ms, <span class="math notranslate nohighlight">\(T_2 = 80\)</span> ms, eight nominal 180° refocusing pulses, echo spacing (ESP) of 10 ms and repetition time of 3 s. In a region where the transmit field is 70% of its nominal value (<span class="math notranslate nohighlight">\(B_1 = 0.7\)</span>), the effective excitation and refocusing angles are 63° and 126°, respectively.</p>
@@ -537,7 +537,7 @@
 </pre></div>
 </div>
 <p>The ideal train follows the expected exponential decay, with its amplitude reduced by incomplete <span class="math notranslate nohighlight">\(T_1\)</span> recovery. At <span class="math notranslate nohighlight">\(B_1 = 0.7\)</span>, the second echo is brighter than the first: imperfect refocusing generates coherence pathways that contribute stimulated echoes at later echo times. A mono-exponential fit cannot account for this signal evolution and can yield a biased <span class="math notranslate nohighlight">\(T_2\)</span> estimate.</p>
-<p>These results represent the simulator’s default two repetitions; use <code class="docutils literal notranslate"><span class="pre">repetitions=&quot;auto&quot;</span></code> when a non-90° effective excitation requires convergence to a periodic steady state.</p>
+<p>These results are for the second repetition, starting the first from equilibrium. Use <code class="docutils literal notranslate"><span class="pre">repetitions=&quot;auto&quot;</span></code> when a periodic steady state is required and two repetitions are insufficient, for instance with imperfect excitation.</p>
 </section>
 <section id="sequences-tissues-and-signals">
 <h2>Sequences, tissues and signals<a class="headerlink" href="#sequences-tissues-and-signals" title="Link to this heading">#</a></h2>
@@ -545,7 +545,7 @@
 <div class="math notranslate nohighlight">
 \[s = M(\text{sequence parameters},\ \text{tissue properties}).\]</div>
 <p>For event-based simulation, a sequence is represented by RF pulses, readouts and free-evolution intervals. Each operates on the voxel’s magnetization state (<a class="reference internal" href="epg.html"><span class="doc">Extended phase graphs</span></a>). Tissue properties include <span class="math notranslate nohighlight">\(T_1\)</span>, <span class="math notranslate nohighlight">\(T_2\)</span> and, where supported, transmit and off-resonance fields, diffusion or exchange rates. The sequence parameters specify its timing and pulse characteristics.</p>
-<p>A signal model defines two complementary parts of the sequence model:</p>
+<p>An event-based signal model specifies two things:</p>
 <ul class="simple">
 <li><p>The <em>layout</em> specifies the events and their timing for a protocol constructed in Python.</p></li>
 <li><p>The <em>handlers</em> specify how each event affects the magnetization, including the integer EPG shifts or spoiling associated with the gradients.</p></li>
@@ -554,7 +554,7 @@
 </section>
 <section id="evaluate-a-model">
 <h2>Evaluate a model<a class="headerlink" href="#evaluate-a-model" title="Link to this heading">#</a></h2>
-<p>The model is callable and owns its acquisition settings. The simulation consumer adds a convenient way to request a signal or its tissue Jacobian:</p>
+<p>A model is callable and stores default acquisition parameters. <code class="docutils literal notranslate"><span class="pre">Simulator</span></code> wraps a model to evaluate the signal and optionally its tissue Jacobian. The functions in <code class="docutils literal notranslate"><span class="pre">blochsim.simulators</span></code> construct the corresponding model and evaluate it in one call:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <span class="n">Simulator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">fse_sim</span>
 
@@ -570,7 +570,7 @@
 <li><p>Sequence parameters are expressed in milliseconds and degrees at the public API; event operators use seconds and radians.</p></li>
 <li><p>The signal uses the units of the equilibrium magnetization (<span class="math notranslate nohighlight">\(M_0\)</span>). Its shape for one train is <code class="docutils literal notranslate"><span class="pre">(*voxel_shape,</span> <span class="pre">samples)</span></code>.</p></li>
 <li><p>Tissue properties may be scalar or array-valued and are broadcast to a common voxel shape.</p></li>
-<li><p>Available physics depends on both the simulator’s declared properties and the supplied inputs.</p></li>
+<li><p>Available physics depends on the selected model and the supplied tissue properties.</p></li>
 </ul>
 </section>
 <section id="handlers-and-layout">
@@ -584,7 +584,7 @@
 </figure>
 <section id="properties-and-operators">
 <h3>Properties and operators<a class="headerlink" href="#properties-and-operators" title="Link to this heading">#</a></h3>
-<p>The <code class="docutils literal notranslate"><span class="pre">properties</span></code> mapping declares the tissue inputs accepted by a model; <code class="docutils literal notranslate"><span class="pre">tissue_defaults</span></code> specifies default property values. The <code class="docutils literal notranslate"><span class="pre">operators</span></code> attribute selects a preset: <code class="docutils literal notranslate"><span class="pre">SPOILED_OPERATORS</span></code>, <code class="docutils literal notranslate"><span class="pre">UNBALANCED_OPERATORS</span></code>, <code class="docutils literal notranslate"><span class="pre">BALANCED_OPERATORS</span></code> or <code class="docutils literal notranslate"><span class="pre">REFOCUSED_OPERATORS</span></code>. Use <code class="docutils literal notranslate"><span class="pre">dataclasses.replace</span></code> on a preset to override individual handlers, either on a class or a model instance.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">properties</span></code> mapping declares the model’s tissue parameters; <code class="docutils literal notranslate"><span class="pre">tissue_defaults</span></code> specifies default property values. The <code class="docutils literal notranslate"><span class="pre">operators</span></code> attribute selects a preset: <code class="docutils literal notranslate"><span class="pre">SPOILED_OPERATORS</span></code>, <code class="docutils literal notranslate"><span class="pre">UNBALANCED_OPERATORS</span></code>, <code class="docutils literal notranslate"><span class="pre">BALANCED_OPERATORS</span></code> or <code class="docutils literal notranslate"><span class="pre">REFOCUSED_OPERATORS</span></code>. Use <code class="docutils literal notranslate"><span class="pre">dataclasses.replace</span></code> on a preset to override individual handlers, either on a class or a model instance.</p>
 <p>RF events are dispatched according to their use tags (<code class="docutils literal notranslate"><span class="pre">excitation</span></code>, <code class="docutils literal notranslate"><span class="pre">refocusing</span></code>, <code class="docutils literal notranslate"><span class="pre">inversion</span></code>, <code class="docutils literal notranslate"><span class="pre">saturation</span></code>, <code class="docutils literal notranslate"><span class="pre">preparation</span></code> or <code class="docutils literal notranslate"><span class="pre">other</span></code>); an untagged pulse uses the excitation handler. ADC events use <code class="docutils literal notranslate"><span class="pre">readout</span></code>, and intervals between events use <code class="docutils literal notranslate"><span class="pre">delay</span></code>. The built-in readout operators <code class="docutils literal notranslate"><span class="pre">SPGRSample</span></code>, <code class="docutils literal notranslate"><span class="pre">FISPSample</span></code>, <code class="docutils literal notranslate"><span class="pre">bSSFPSample</span></code> and <code class="docutils literal notranslate"><span class="pre">FSESample</span></code> implement the corresponding spoiling and refocusing conventions.</p>
 </section>
 <section id="layout">
@@ -599,10 +599,10 @@
 <p class="admonition-title">Tip</p>
 <p>Gallery:</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html"><span class="doc">1. Simulating a shipped sequence</span></a>: simulation of three tissues using a built-in model.</p></li>
+<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html"><span class="doc">1. Evaluating a signal model</span></a>: simulation of three tissues using a built-in model.</p></li>
 <li><p><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html"><span class="doc">2. Sequence operators</span></a>: operators, presets and a spin echo built from them.</p></li>
-<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/03-custom-signal-model.html"><span class="doc">3. Custom signal model</span></a>: implementation of an FSE simulator and validation of a saturation-recovery model.</p></li>
-<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/04-closed-form-signal-model.html"><span class="doc">4. Closed-form signal model</span></a>: comparison of a custom analytical spin-echo model with the built-in simulator.</p></li>
+<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/03-custom-signal-model.html"><span class="doc">3. Custom signal model</span></a>: implementation of an FSE signal model and validation of a saturation-recovery model.</p></li>
+<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/04-closed-form-signal-model.html"><span class="doc">4. Closed-form signal model</span></a>: comparison of custom and built-in analytical spin-echo models.</p></li>
 <li><p><a class="reference internal" href="../generated/autoexamples/01-framework/06-description-based-simulation.html"><span class="doc">6. Description-based simulation</span></a>: one description, two sets of handlers.</p></li>
 <li><p><a class="reference internal" href="../generated/autoexamples/01-framework/07-custom-operator.html"><span class="doc">7. Custom operator</span></a>: new operators composed with <code class="docutils literal notranslate"><span class="pre">&#64;</span></code>.</p></li>
 </ul>

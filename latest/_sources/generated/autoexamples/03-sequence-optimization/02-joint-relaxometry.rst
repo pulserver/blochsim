@@ -30,7 +30,7 @@ in a synthetic BrainWeb mapping experiment.
 
 **Learning objectives**
 
-- Compute a Cramér-Rao bound with `crlb` from a simulator's Jacobian.
+- Compute a Cramér-Rao bound with `crlb` from the Jacobian of a signal model.
 - Minimize it over the flip angles of a DESPOT protocol.
 - Check the bound against the error of maps fitted on a BrainWeb slice.
 
@@ -58,7 +58,7 @@ Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 Sequences
 ---------
 
-The analytical SPGR and bSSFP simulators use fixed representative white- and
+The analytical SPGR and bSSFP models use fixed representative white- and
 grey-matter properties. The design variables are the scan flip angles. Define
 the Gaussian noise standard deviation relative to the fully relaxed
 magnetization.
@@ -206,7 +206,7 @@ value itself:
 
     start              sigma(T1)/T1 = 11.9%, 13.8%   sigma(T2)/T2 = 10.5%, 12.4%
     designed           sigma(T1)/T1 = 8.5%, 9.9%   sigma(T2)/T2 = 7.5%, 9.3%
-    designed in 0.7 s
+    designed in 1.1 s
 
 
 
@@ -377,7 +377,7 @@ designed protocol, add the noise and fit every voxel:
 
  .. code-block:: none
 
-    38980 joint fits in 1.6 s
+    38980 joint fits in 2.1 s
 
 
 
@@ -459,8 +459,22 @@ Maps
 Compare the estimated parameter maps and their absolute errors using shared
 windows for each parameter.
 
-.. GENERATED FROM PYTHON SOURCE LINES 461-493
+.. GENERATED FROM PYTHON SOURCE LINES 461-502
 
+.. code-block:: Python
+
+
+
+
+    #
+    # References
+    # ----------
+    #
+    # .. [1] Teixeira, R. P. A. G., Malik, S. J., Hajnal, J. V., "Joint system
+    #    relaxometry (JSR) and Cramer-Rao lower bound optimization of sequence
+    #    parameters: a framework for enhanced precision of DESPOT T1 and T2
+    #    estimation", Magnetic Resonance in Medicine 79.1 (2018), pp. 234-245.
+    #    https://doi.org/10.1002/mrm.26670
 
 
 
@@ -485,37 +499,10 @@ windows for each parameter.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 494-518
-
-Specification
--------------
-
-A reproducible specification of this example:
-
-.. code-block:: text
-
-   With blochsim, design the flip angles of a joint DESPOT protocol: four
-   SPGR scans (TE 2 ms, TR 6 ms, up to 40 degrees) and four bSSFP scans (TE
-   2.5 ms, TR 5 ms, up to 70 degrees), for white and grey matter at 3 T.
-   Estimate T1, T2, M0 and B0 jointly. Minimize the log of the summed
-   relative Cramer-Rao bounds of T1 and T2 with SequenceDesign. Play the
-   start and designed protocols on BrainWeb slice 90 with noise of 0.5 %,
-   fit every voxel with bartorch's apps.mobafit, and compare the RMS error of
-   the T1 and T2 maps with the bound.
-
-References
-----------
-
-.. [1] Teixeira, R. P. A. G., Malik, S. J., Hajnal, J. V., "Joint system
-   relaxometry (JSR) and Cramer-Rao lower bound optimization of sequence
-   parameters: a framework for enhanced precision of DESPOT T1 and T2
-   estimation", Magnetic Resonance in Medicine 79.1 (2018), pp. 234-245.
-   https://doi.org/10.1002/mrm.26670
-
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.035 seconds)
+   **Total running time of the script:** (0 minutes 5.564 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_02-joint-relaxometry.py:

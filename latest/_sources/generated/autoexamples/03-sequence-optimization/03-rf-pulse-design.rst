@@ -207,7 +207,7 @@ The profiles compare transverse magnetization magnitude for each transmit
 scaling. The passband mean below summarizes magnitude robustness, not phase
 uniformity or a scanner-ready waveform.
 
-.. GENERATED FROM PYTHON SOURCE LINES 150-155
+.. GENERATED FROM PYTHON SOURCE LINES 150-154
 
 .. code-block:: Python
 
@@ -215,7 +215,6 @@ uniformity or a scanner-ready waveform.
     for label, profile in (("starting sinc", before), ("optimized", after)):
         mean = profile[:, centre].mean(dim=1)
         print(f"{label:>14}: {[round(float(v), 3) for v in mean]}")
-
 
 
 
@@ -230,27 +229,10 @@ uniformity or a scanner-ready waveform.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 156-170
-
-Specification
--------------
-
-A reproducible specification of this example:
-
-.. code-block:: text
-
-   With blochsim, design a 128-sample slice-selective 90 degree excitation
-   with time-bandwidth product 4, starting from a Hamming-windowed sinc.
-   Simulate each spin at B1 scalings 0.8 to 1.2 with compose_spinor. Minimize
-   the squared miss from |Mxy| = 1 inside the slice and 0 outside, plus a
-   small energy penalty, with SequenceDesign over the real and imaginary
-   parts of the samples. Report the mean |Mxy| in the slice at each B1,
-   before and after.
-
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.844 seconds)
+   **Total running time of the script:** (0 minutes 6.066 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_03-rf-pulse-design.py:

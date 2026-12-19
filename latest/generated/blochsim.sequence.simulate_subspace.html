@@ -199,7 +199,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
@@ -209,7 +209,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/tours.html">Tours</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
@@ -504,7 +504,7 @@
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>description</strong> (<a class="reference internal" href="blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><em>SequenceDescription</em></a>) – The sequence.</p></li>
 <li><p><strong>tissue</strong> (<a class="reference internal" href="blochsim.sequence.TissueProperties.html#blochsim.sequence.TissueProperties" title="blochsim.sequence.TissueProperties"><em>TissueProperties</em></a>) – One atom of the dictionary per voxel.</p></li>
-<li><p><strong>rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Basis vectors kept.</p></li>
+<li><p><strong>rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of retained temporal basis vectors.</p></li>
 <li><p><strong>repetitions</strong> – As for <a class="reference internal" href="blochsim.sequence.EpgEngine.html#blochsim.sequence.EpgEngine.simulate" title="blochsim.sequence.EpgEngine.simulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">EpgEngine.simulate()</span></code></a>.</p></li>
 <li><p><strong>record</strong> – As for <a class="reference internal" href="blochsim.sequence.EpgEngine.html#blochsim.sequence.EpgEngine.simulate" title="blochsim.sequence.EpgEngine.simulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">EpgEngine.simulate()</span></code></a>.</p></li>
 <li><p><strong>nstates</strong> – As for <a class="reference internal" href="blochsim.sequence.EpgEngine.html#blochsim.sequence.EpgEngine.simulate" title="blochsim.sequence.EpgEngine.simulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">EpgEngine.simulate()</span></code></a>.</p></li>

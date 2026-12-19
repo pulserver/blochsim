@@ -200,7 +200,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
@@ -210,7 +210,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/tours.html">Tours</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
@@ -457,7 +457,7 @@
 <span class="sd">    nshots : int</span>
 <span class="sd">        Excitations in one sweep.</span>
 <span class="sd">    sweeps : int, default=1</span>
-<span class="sd">        Sweeps played before the recorded one.</span>
+<span class="sd">        Number of preparation sweeps before the recorded sweep.</span>
 <span class="sd">    TE : float, default=None</span>
 <span class="sd">        Echo time, in ms, from the pulse centre; ``TR / 2`` when not given.</span>
 <span class="sd">    pulse_duration : float, default=0.0</span>
@@ -468,10 +468,9 @@
 <span class="sd">    dwell : float, default=0.01</span>
 <span class="sd">        Hold time of each pulse sample, in ms.</span>
 <span class="sd">    states : int, default=1</span>
-<span class="sd">        Configuration states kept; a balanced train winds nothing on, so order</span>
-<span class="sd">        zero is the whole state.</span>
+<span class="sd">        Number of retained EPG orders. The balanced gradient schedule requires only order zero.</span>
 <span class="sd">    repetitions : int or "auto", default=1</span>
-<span class="sd">        Playings of the whole train; the last is the signal.</span>
+<span class="sd">        Number of repetitions of the complete train; record the final one.</span>
 
 <span class="sd">    Other Parameters</span>
 <span class="sd">    ----------------</span>
@@ -486,7 +485,7 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Corresponds to the sequence BART's ``epg`` plays as fmSSFP.</span>
+<span class="sd">    Corresponds to the fmSSFP model in BART's ``epg`` command.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>

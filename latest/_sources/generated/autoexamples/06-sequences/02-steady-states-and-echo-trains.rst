@@ -22,24 +22,21 @@
 Steady states and echo trains
 =============================
 
-You simulate the gradient-echo and spin-echo trains beyond the course's fast
-spin echo: the spoiled and balanced steady states and the trains that approach
-them, the frequency-modulated and hybrid-state variants of balanced SSFP, the
-hyperecho and the stimulated echo. Each closed form is checked against the EPG
-train it describes.
+This example compares analytical spoiled and balanced steady states with
+transient gradient-echo trains. It also examines frequency-modulated SSFP,
+hybrid-state free precession, hyperechoes and stimulated echoes.
 
 **Learning objectives**
 
 - Relate a train from equilibrium to the steady state it approaches.
-- Read the off-resonance profile of balanced SSFP, and how a frequency sweep
-  removes its bands.
-- Use a hyperecho to undo the stimulated-echo pathways of low refocusing angles.
+- Compare the bSSFP off-resonance response with the frequency-modulated signal.
+- Simulate the recovery of echo amplitude with a symmetric hyperecho train.
 - Separate the spin echo and the stimulated echo of three pulses.
 
 Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
 :doc:`../01-framework/02-sequence-operators`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-30
+.. GENERATED FROM PYTHON SOURCE LINES 22-27
 
 .. colab-link::
    :needs_gpu: 0
@@ -47,7 +44,7 @@ Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
    !pip install blochsim matplotlib
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-41
+.. GENERATED FROM PYTHON SOURCE LINES 27-38
 
 
 
@@ -56,7 +53,7 @@ Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 42-56
+.. GENERATED FROM PYTHON SOURCE LINES 39-53
 
 Spoiled steady state
 --------------------
@@ -70,10 +67,10 @@ readout, so its steady state is
    \qquad E_1 = e^{-T_R/T_1}.
 
 :class:`~blochsim.models.SPGRModel` is that formula.
-:class:`~blochsim.models.SPGRTrainModel` plays the train from
+:class:`~blochsim.models.SPGRTrainModel` simulates the train from
 equilibrium, shot by shot, with ideal spoiling:
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-65
+.. GENERATED FROM PYTHON SOURCE LINES 53-62
 
 .. code-block:: Python
 
@@ -99,7 +96,7 @@ equilibrium, shot by shot, with ideal spoiling:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 66-79
+.. GENERATED FROM PYTHON SOURCE LINES 63-76
 
 Starting from equilibrium, the initial shots are brighter than the steady
 state in this example. The settling rate depends on T1, TR and the flip
@@ -113,9 +110,9 @@ kept and refocused each TR. Its steady state depends on T2/T1 and on the
 phase a voxel accrues over one TR, which makes the signal a periodic
 function of the off-resonance, with dark bands every :math:`1/T_R`.
 :class:`~blochsim.models.bSSFPModel` is the Freeman-Hill closed form;
-:class:`~blochsim.models.bSSFPTrainModel` plays the train:
+:class:`~blochsim.models.bSSFPTrainModel` simulates the train:
 
-.. GENERATED FROM PYTHON SOURCE LINES 79-88
+.. GENERATED FROM PYTHON SOURCE LINES 76-85
 
 .. code-block:: Python
 
@@ -141,7 +138,7 @@ function of the off-resonance, with dark bands every :math:`1/T_R`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 89-97
+.. GENERATED FROM PYTHON SOURCE LINES 86-94
 
 Frequency modulation
 --------------------
@@ -152,7 +149,7 @@ sufficiently slow and the transient response small, averaging the magnitude
 over a full sweep can reduce banding. A finite sweep need not be perfectly
 independent of off-resonance.
 
-.. GENERATED FROM PYTHON SOURCE LINES 97-120
+.. GENERATED FROM PYTHON SOURCE LINES 94-117
 
 .. code-block:: Python
 
@@ -174,7 +171,7 @@ independent of off-resonance.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 121-130
+.. GENERATED FROM PYTHON SOURCE LINES 118-127
 
 Hybrid state
 ------------
@@ -186,7 +183,7 @@ transiently. This hybrid response encodes both T1 and T2.
 :class:`~blochsim.models.HSFPModel` is its closed form for a train
 that repeats:
 
-.. GENERATED FROM PYTHON SOURCE LINES 130-144
+.. GENERATED FROM PYTHON SOURCE LINES 127-141
 
 .. code-block:: Python
 
@@ -208,7 +205,7 @@ that repeats:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 145-155
+.. GENERATED FROM PYTHON SOURCE LINES 142-152
 
 Hyperecho
 ---------
@@ -221,7 +218,7 @@ example restores the full excitation amplitude; the plain 60-degree train
 retains a much smaller observable echo, with magnetization remaining in
 other orders.
 
-.. GENERATED FROM PYTHON SOURCE LINES 155-162
+.. GENERATED FROM PYTHON SOURCE LINES 152-159
 
 .. code-block:: Python
 
@@ -245,7 +242,7 @@ other orders.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 163-171
+.. GENERATED FROM PYTHON SOURCE LINES 160-168
 
 Stimulated echo
 ---------------
@@ -256,7 +253,7 @@ stimulated echo at TE + TM. Both have half the initial transverse amplitude
 before relaxation. The stimulated-echo pathway stores magnetization along
 the longitudinal axis during TM, where it is attenuated by T1 rather than T2.
 
-.. GENERATED FROM PYTHON SOURCE LINES 171-181
+.. GENERATED FROM PYTHON SOURCE LINES 168-177
 
 .. code-block:: Python
 
@@ -273,7 +270,6 @@ the longitudinal axis during TM, where it is attenuated by T1 rather than T2.
 
 
 
-
 .. rst-class:: sphx-glr-script-out
 
  .. code-block:: none
@@ -284,24 +280,10 @@ the longitudinal axis during TM, where it is attenuated by T1 rather than T2.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 182-193
-
-Specification
--------------
-
-.. code-block:: text
-
-   With blochsim's shipped simulators, compare the SPGR steady state with the
-   last shot of a SPGR train; the bSSFP off-resonance profile with the last
-   shot of a bSSFP train; the fmSSFP sweep mean with the bSSFP bands.
-   Show a hybrid-state train for two T2 values, a hyperecho against a plain
-   60-degree train without relaxation, and the spin and stimulated echoes of
-   three 90-degree pulses against their closed forms.
-
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.201 seconds)
+   **Total running time of the script:** (0 minutes 0.288 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_06-sequences_02-steady-states-and-echo-trains.py:

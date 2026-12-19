@@ -4,8 +4,8 @@
 :class: tldr
 
 - A sequence description records the RF events, ADC windows and timing of a repetition.
-- A simulator can use a description generated from a Python layout or imported from a Pulseq file or MRD stream.
-- Gradients in a Pulseq file help establish RF slice selection and ADC timing; gradient-induced EPG shifts are determined by the simulator's handlers.
+- An event-based signal model can use a description generated from a Python layout or imported from Pulseq or MRD.
+- Gradients in a Pulseq file help establish RF slice selection and ADC timing; gradient-induced EPG shifts are determined by the model's handlers.
 ```
 
 A sequence description provides the event timing required for simulation without manually restating the pulse angles and echo times used during an acquisition. It is not a full waveform-based Bloch simulation of the scanner sequence.
@@ -18,7 +18,7 @@ A description contains an ordered list of events:
 - ADC events specify a readout time, receiver phase, role and echo flag.
 - WAIT events identify gradient-only or empty sequence blocks and other intervals.
 
-The simulator maps these events to magnetization operators. In a Pulseq import the gradient waveforms are used to find the RF slice-selection gradient and the readout sample nearest the centre of k-space along the traversed axes. Arbitrary gradient waveforms are not propagated as independent EPG operators. The simulator must therefore provide the sequence-specific dephasing, and the caller must supply the crusher moment if the selected physics requires it ({doc}`signal-model`).
+The signal model's handlers map these events to magnetization operators. In a Pulseq import the gradient waveforms are used to find the RF slice-selection gradient and the readout sample nearest the centre of k-space along the traversed axes. Arbitrary gradient waveforms are not propagated as independent EPG operators. The model must therefore specify sequence-specific dephasing, and the caller must supply the crusher moment if the selected physics requires it ({doc}`signal-model`).
 
 ## Excitation of a fast spin echo
 
@@ -45,12 +45,8 @@ scanned(T1=830.0, T2=80.0)
 tensor([0.839, 0.776, 0.717, 0.663, 0.613, 0.567, 0.524, 0.484])
 ```
 
-- {meth}`~blochsim.SignalModel.describe` returns the timeline the simulator
-  plays: every RF pulse, wait and ADC window with its timestamp, and the eight
-  ADC windows that become the eight echoes.
-- {meth}`~blochsim.SignalModel.from_pulseq` builds the same simulator from a
-  Pulseq file; flip angles, spacing and repetition time come from the file, so
-  only the tissue is passed.
+- {meth}`~blochsim.SignalModel.describe` returns the RF pulses, waits and ADC windows with their timestamps. The eight ADC windows correspond to the eight echoes.
+- {meth}`~blochsim.SignalModel.from_pulseq` initializes the model from a Pulseq file, which supplies the flip angles and timing. Evaluate the signal by passing the tissue parameters.
 - The gallery's Pulseq file specifies a different refocusing train, so its echoes differ
   from the 180° train above.
 
@@ -60,8 +56,7 @@ tensor([0.839, 0.776, 0.717, 0.663, 0.613, 0.567, 0.524, 0.484])
 :width: 100%
 :alt: Thirteen Pulseq blocks above the events they are read as, and the readout k-space coordinate crossing zero at each ADC timestamp.
 
-Above, the first thirteen blocks of a spin-echo train and the events they are
-read as; blocks holding only gradients become WAITs. Below, the readout
+Above: the first thirteen blocks of a spin-echo train and their corresponding events. Gradient-only blocks become WAIT events. Below, the readout
 coordinate $k_x$ at every ADC sample: each ADC event is stamped at the acquired sample nearest the centre of k-space along the sampled direction.
 ```
 

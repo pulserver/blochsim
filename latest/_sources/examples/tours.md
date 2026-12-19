@@ -2,13 +2,13 @@
 
 Independent examples applying the methods introduced in the {doc}`course`. Each lists its prerequisites.
 
-## Shipped sequences
+## Built-in signal models
 
 Built-in signal models grouped by imaging application, with comparisons against analytical results or other models.
 
 | Example | Contents |
 | --- | --- |
-| {doc}`/generated/autoexamples/06-sequences/01-t1-mapping` | Inversion recovery, Look-Locker, MOLLI, MPRAGE, MPnRAGE, IR-bSSFP and double-angle B1 |
+| {doc}`T1 and B1 mapping sequences </generated/autoexamples/06-sequences/01-t1-mapping>` | T1 mapping: inversion recovery, Look-Locker, MOLLI, MPRAGE, MPnRAGE, IR-bSSFP; B1 mapping: double-angle method |
 | {doc}`/generated/autoexamples/06-sequences/02-steady-states-and-echo-trains` | Spoiled and balanced steady states, fmSSFP, HSFP, hyperecho and stimulated echo |
 | {doc}`/generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange` | Water-fat gradient echoes, diffusion, ASL and CEST |
 
@@ -46,7 +46,7 @@ Optimization of sequence parameters using differentiable signal models.
 
 | Example | Contents |
 | --- | --- |
-| {doc}`/generated/autoexamples/03-sequence-optimization/01-echo-train-design` | Fast spin echo refocusing flip angles for sharpness |
+| {doc}`/generated/autoexamples/03-sequence-optimization/01-echo-train-design` | FSE refocusing flip-angle optimization for image sharpness |
 | {doc}`/generated/autoexamples/03-sequence-optimization/02-joint-relaxometry` | DESPOT flip angles by Cramér-Rao bound |
 | {doc}`/generated/autoexamples/03-sequence-optimization/03-rf-pulse-design` | B1-robust slice-selective RF pulse by optimal control |
 | {doc}`/generated/autoexamples/03-sequence-optimization/04-prescribed-trains` | 3D FSE refocusing trains by prescribed echo amplitudes, Busse trains and equivalent TE |

@@ -30,9 +30,9 @@ discrete grid. The comparison varies the number of grid points.
 
 **Learning objectives**
 
-- Map one unknown with `LookupTable` along its signal curve.
+- Estimate T1 by interpolating the MP2RAGE signal curve with `LookupTable`.
 - Map the same unknown by dictionary matching.
-- Tell which method depends on the number of grid points.
+- Assess the effect of grid resolution on accuracy and mapping time.
 
 Prerequisites: Course lesson :doc:`../01-framework/01-first-simulation`.
 
@@ -263,13 +263,13 @@ Times are the best of three passes over the slice.
      points     match     table     match     table
                 error     error      time      time
     -----------------------------------------------
-         30     7.93%     0.88%     0.8ms     0.3ms
-         60     3.29%     0.75%     1.0ms     0.3ms
-        120     0.78%     0.71%     1.5ms     0.3ms
-        250     0.80%     0.71%     2.5ms     0.3ms
-        500     0.62%     0.71%     5.8ms     0.4ms
-       1000     0.66%     0.71%     9.1ms     0.4ms
-       2000     0.71%     0.71%    57.4ms     0.5ms
+         30     7.93%     0.88%     1.3ms     0.4ms
+         60     3.29%     0.75%     1.6ms     0.5ms
+        120     0.78%     0.71%     2.3ms     0.5ms
+        250     0.80%     0.71%     4.0ms     0.5ms
+        500     0.62%     0.71%     8.6ms     0.6ms
+       1000     0.66%     0.71%    17.8ms     0.6ms
+       2000     0.71%     0.71%    51.1ms     0.7ms
 
 
 
@@ -309,7 +309,7 @@ The lookup estimates T1 from the scale-invariant combination. Given T1, fit
 the proton density by a least-squares scale factor between the predicted pair
 and the measured pair. Use the same calculation for the comparison.
 
-.. GENERATED FROM PYTHON SOURCE LINES 391-481
+.. GENERATED FROM PYTHON SOURCE LINES 391-480
 
 .. code-block:: Python
 
@@ -319,7 +319,6 @@ and the measured pair. Use the same calculation for the comparison.
         """The scale of the measurement relative to the blocks the answer predicts."""
         predicted = simulator(T1=maps["T1"], M0=1.0)
         return (predicted * measured).sum(-1) / predicted.square().sum(-1).clamp_min(1e-12)
-
 
 
 
@@ -350,33 +349,16 @@ and the measured pair. Use the same calculation for the comparison.
 
     method                      train      map     model      peak      T1      M0
     ------------------------------------------------------------------------------
-    lookup, 60 points           0.00s    0.3ms  0.00 MiB        --   0.75%   0.46%
-    match, 2000 atoms           0.00s   60.4ms  0.05 MiB        --   0.71%   0.45%
+    lookup, 60 points           0.00s    0.4ms  0.00 MiB        --   0.75%   0.46%
+    match, 2000 atoms           0.00s   51.5ms  0.05 MiB        --   0.71%   0.45%
 
 
 
-
-.. GENERATED FROM PYTHON SOURCE LINES 482-496
-
-Specification
--------------
-
-A reproducible specification of this example:
-
-.. code-block:: text
-
-   With blochsim, map T1 and M0 in BrainWeb subject 0, slice 90, from a
-   two-block MP2RAGE (TI 800 and 2700 ms, flip angles 4 and 5 deg, TR 6.7 ms,
-   128 shots, TR_MP2RAGE 6 s, inversion efficiency 0.96) at 0.5% noise.
-   Fit a LookupTable on the unified image and a DictionaryMatcher over the
-   same T1 grid. Sweep the grid from 30 to 2000 points and report the median
-   relative T1 error and the mapping time of both; derive M0 from the
-   predicted blocks.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.377 seconds)
+   **Total running time of the script:** (0 minutes 1.684 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_02-lookup-table.py:

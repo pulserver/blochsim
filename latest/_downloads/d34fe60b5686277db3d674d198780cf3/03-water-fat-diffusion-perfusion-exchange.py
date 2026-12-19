@@ -3,18 +3,17 @@
 Water-fat, diffusion, perfusion and exchange
 ============================================
 
-You simulate the shipped contrasts that are not relaxation: the chemical
-shift of fat in a multi-echo gradient echo, with and without an inversion
-that nulls it; Gaussian diffusion; the arterial spin labelling difference
-signal; and a CEST Z-spectrum, by Bloch-McConnell simulation and by its
-Lorentzian approximation.
+This example covers water–fat interference in multi-echo gradient echoes,
+Gaussian diffusion, the arterial spin labelling difference signal, and CEST.
+We also examine fat suppression by inversion recovery and compare a
+Bloch–McConnell Z-spectrum with a Lorentzian approximation.
 
 **Learning objectives**
 
-- Read the in-phase and opposed-phase echoes of water and fat at 3 T.
+- Identify in-phase and opposed-phase water–fat echoes at 3 T.
 - Null fat with an inversion time from its T1.
 - Simulate diffusion weighting, perfusion kinetics and a Z-spectrum with the
-  shipped closed forms and the Bloch-McConnell simulator.
+  analytical models and Bloch–McConnell simulation.
 
 Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
 :doc:`../01-framework/04-closed-form-signal-model`.
@@ -41,7 +40,7 @@ warnings.filterwarnings("ignore")
 # Water and fat
 # -------------
 #
-# The main fat peak sits about 3.4 ppm below water, 434 Hz at 3 T, so water
+# The main fat peak lies approximately 3.4 ppm below water, 434 Hz at 3 T, so water
 # and fat dephase and rephase with a period of about 2.3 ms. Fat has several
 # peaks; :class:`~blochsim.models.MultiGradientEchoModel` uses a
 # six-peak spectrum, so the opposed-phase dips are not perfectly sharp. At
@@ -95,7 +94,7 @@ print(
 #
 # Gaussian diffusion attenuates a diffusion-weighted echo by
 # :math:`e^{-bD}` (Stejskal-Tanner).
-# :class:`~blochsim.models.DiffusionModel` takes the b-values in
+# :class:`~blochsim.models.DiffusionModel` accepts b-values in
 # s/mm² and D in µm²/ms, here for white matter and CSF:
 from blochsim.models import DiffusionModel
 
@@ -141,7 +140,7 @@ plt.show()
 # -----------------
 #
 # A saturation pulse at the resonance of an exchanging pool, such as amide
-# protons at +3.5 ppm, saturates that pool, and exchange carries the
+# protons at +3.5 ppm, saturates that pool, and exchange transfers the
 # saturation to water. Sweeping the saturation frequency gives the
 # Z-spectrum. :class:`~blochsim.models.CESTModel` solves the
 # Bloch-McConnell equations for it; the shifts of its pools are in Hz:
@@ -188,15 +187,3 @@ plt.show()
 # Near water resonance, the finite 100 ms block pulse produces direct water
 # saturation and coherent rotations, which the smooth Lorentzian line cannot
 # reproduce in this example.
-#
-# Specification
-# -------------
-#
-# .. code-block:: text
-#
-#    With blochsim's shipped simulators, plot multi-echo gradient-echo
-#    magnitudes at 3 T for fat fractions 0, 0.2 and 0.5; null fat with an
-#    inversion at fat T1 ln 2; check diffusion attenuation against exp(-bD);
-#    plot pCASL difference curves for three CBF values; and compare a
-#    Bloch-McConnell Z-spectrum with an amide pool at +3.5 ppm to a
-#    two-Lorentzian spectrum.

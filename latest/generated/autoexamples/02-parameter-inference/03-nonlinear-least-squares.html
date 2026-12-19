@@ -203,7 +203,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
@@ -213,7 +213,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="../../../examples/tours.html">Tours</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="../06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="01-dictionary-matching.html">Dictionary matching</a></li>
@@ -493,7 +493,6 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interpretation">Interpretation</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#maps">Maps</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limits">Limits</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
             </nav>
         </div>
@@ -526,7 +525,7 @@ fit. BlochSim provides the model and its derivatives, while bartorch’s
 <li><p>Add a noise-floor offset as an extra unknown.</p></li>
 <li><p>Compare the fit with dictionary matching on the same data.</p></li>
 </ul>
-<p>Prerequisites: Course lesson <a class="reference internal" href="../01-framework/01-first-simulation.html"><span class="doc">1. Simulating a shipped sequence</span></a>.</p>
+<p>Prerequisites: Course lesson <a class="reference internal" href="../01-framework/01-first-simulation.html"><span class="doc">1. Evaluating a signal model</span></a>.</p>
 <div class="colab-button">
             <a href="https://colab.research.google.com/github/pulserver/blochsim/blob/gh-pages/latest/notebooks/generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.ipynb" target="_blank">
                 <img src="https://colab.research.google.com/assets/colab-badge.svg"
@@ -628,12 +627,12 @@ this particular simulated experiment, not universal performance rankings.</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>method                           atoms   train     map     model      peak      T2
 ----------------------------------------------------------------------------------
 match, T2 only                     400    0.0s   0.01s   0.1 MiB        --   17.9%
-match, T2 x 10 offsets            4000    0.0s   0.16s   0.5 MiB        --    1.8%
-match, T2 x 20 offsets            8000    0.0s   0.32s   1.1 MiB        --    1.8%
-match, T2 x 40 offsets           16000    0.0s   0.62s   2.1 MiB        --    1.8%
-match, T2 x 80 offsets           32000    0.0s   1.32s   4.3 MiB        --    1.7%
-fit, T2 + M0, floor known           --    0.0s   0.35s   0.0 MiB        --    0.6%
-fit, T2 + M0 + offset               --    0.0s   0.59s   0.0 MiB        --    1.8%
+match, T2 x 10 offsets            4000    0.0s   0.13s   0.5 MiB        --    1.8%
+match, T2 x 20 offsets            8000    0.0s   0.39s   1.1 MiB        --    1.8%
+match, T2 x 40 offsets           16000    0.0s   0.76s   2.1 MiB        --    1.8%
+match, T2 x 80 offsets           32000    0.0s   1.54s   4.3 MiB        --    1.7%
+fit, T2 + M0, floor known           --    0.0s   0.46s   0.0 MiB        --    0.6%
+fit, T2 + M0 + offset               --    0.0s   0.75s   0.0 MiB        --    1.8%
 </pre></div>
 </div>
 </section>
@@ -661,21 +660,7 @@ the best continuous parameter value.</p>
 <p>Equality constraints belong in the model, not in the bounds. Two fractions
 that sum to one are written with one as the unknown and the other as <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">-</span> <span class="pre">f</span></code>
 inside the model, so the constraint holds at every iterate.</p>
-</section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>A reproducible specification of this example:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>With blochsim and bartorch, map T2 in BrainWeb subject 0, slice 90, from a
-16-echo multi-echo spin echo (TE 10 to 200 ms) with a constant noise-floor
-offset of 0.05 and Gaussian noise of 0.005. Fit T2, M0 and the offset with
-bartorch's apps.mobafit over a blochsim ModelOperator (bounds T2 10-500 ms,
-M0 0.1-2, offset 0-0.2).
-Compare with a DictionaryMatcher over 400 log-spaced T2 values, without
-the offset and with 10 to 80 offset values on the grid. Report mapping
-time, estimator memory and median relative T2 error, and plot the maps.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 12.654 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 15.373 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-02-parameter-inference-03-nonlinear-least-squares-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo1.svg" style="width: 150px;" />
@@ -750,7 +735,6 @@ time, estimator memory and median relative T2 error, and plot the maps.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interpretation">Interpretation</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#maps">Maps</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limits">Limits</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
   </nav></div>
 

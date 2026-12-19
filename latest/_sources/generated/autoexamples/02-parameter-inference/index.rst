@@ -23,7 +23,7 @@ Compare the accuracy and cost of these methods under specified models.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This example estimates T1, T2 and proton density from synthetic magnetic resonance fingerprinting (MRF) signals using dictionary matching. It compares a full dictionary with temporal compression and dictionary clustering, which reduce the number and length of inner products respectively.">
+    <div class="sphx-glr-thumbcontainer" tooltip="This example estimates T1, T2 and proton density from synthetic magnetic resonance fingerprinting (MRF) signals using dictionary matching. It compares a full dictionary with temporal compression and dictionary clustering. Compression reduces the length of the inner products; clustering reduces the number of atoms compared.">
 
 .. only:: html
 

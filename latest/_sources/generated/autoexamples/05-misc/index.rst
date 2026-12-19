@@ -22,7 +22,7 @@ encoding, with known tissue composition and assumed relaxation parameters.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="In this Application you build a training pair for MR fingerprinting: the undersampled image series from an idealized encoding model, a reference image series, and tissue fraction and parameter maps.">
+    <div class="sphx-glr-thumbcontainer" tooltip="This example generates synthetic training data for MR fingerprinting: undersampled image series from an idealized encoding model, a reference image series, and tissue fraction and parameter maps.">
 
 .. only:: html
 

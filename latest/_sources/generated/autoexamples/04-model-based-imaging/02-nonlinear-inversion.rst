@@ -41,7 +41,7 @@ accuracy.
 
 **Learning objectives**
 
-- Wrap a simulator as a signal model with `ModelOperator`.
+- Use `ModelOperator` to evaluate a signal model over tissue maps.
 - Reconstruct T2 maps from k-space with bartorch's Gauss-Newton solver.
 - Compare the result with gridding followed by a fit.
 
@@ -62,7 +62,7 @@ Setup
 -----
 
 blochsim simulates the signal. bartorch provides the non-uniform Fourier
-transform, the nonlinear operator that carries the signal model into BART, and
+transform, the nonlinear BART adapter for the signal model, and
 the iteratively regularized Gauss-Newton solver.
 
 .. GENERATED FROM PYTHON SOURCE LINES 47-109
@@ -359,7 +359,7 @@ encoding Jacobian.
 
  .. code-block:: none
 
-    model-based            2.6s   T2 error  11.6 ms ( 9.4%)
+    model-based            3.8s   T2 error  11.6 ms ( 9.4%)
 
     tensor([[100.6485, 100.7202, 101.6285,  ..., 101.3273, 102.0833,  98.8517],
             [100.9671,  98.9119,  97.5817,  ..., 101.4050,  98.1353,  95.5978],
@@ -401,10 +401,10 @@ on problem size and hardware.
  .. code-block:: none
 
     per conjugate-gradient step, 3 channels solved for:
-      model    J  v      2.0 ms
-      model    J^H v     0.7 ms
-      encoding A         0.6 ms
-      encoding A^H       0.5 ms
+      model    J  v      2.9 ms
+      model    J^H v     1.1 ms
+      encoding A         0.9 ms
+      encoding A^H       0.8 ms
     the Jacobian this avoids holding: 1.7 MiB, against 0.6 MiB for a signal
 
 
@@ -436,16 +436,16 @@ using a common display scale [2]_.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 417-451
+.. GENERATED FROM PYTHON SOURCE LINES 417-434
 
 Alternative signal model
 ------------------------
 
-The model is the only part that names a relaxation time, and it is an ordinary
-:class:`~blochsim.SignalModel`, the object used in the fitting and design
-Applications. Water-fat separation, T2* with a field map or a Look-Locker
-inversion recovery each require a different simulator. The operator, the loop
-and the encoding are unchanged.
+Replace the :class:`~blochsim.SignalModel` to reconstruct other tissue
+properties, for example water and fat fractions, T2* and B0, or T1 from
+a Look-Locker acquisition. The ModelOperator interface and reconstruction
+method are reusable, provided the encoding and parameterization are
+adapted to the new acquisition.
 
 References
 ----------
@@ -456,27 +456,10 @@ References
 .. [2] Fuderer M, et al. Recommended colour maps for relaxation parameter
        maps. Magn Reson Med (2025).
 
-Specification
--------------
-
-What this Application did, stated the way you would ask an agent for it:
-
-.. code-block:: text
-
-   With blochsim and bartorch, simulate an 8-echo multi-echo spin echo (TE 10
-   to 150 ms) on a BrainWeb T2 phantom of 96 x 96 voxels, sampled by 16
-   golden-angle radial spokes per echo. Reconstruct T2 two ways: gridding
-   followed by a dictionary match, and a blochsim ModelOperator over the
-   simulator with T2 bounded to 20-400 ms, wrapped as bartorch's
-   nlop.SignalModel under linop.NUFFT and solved by nlop.irgnm from a T2 of
-   100 ms.
-   Report time and mean T2 error over the brain, the time of each Jacobian
-   product, and the size of the Jacobian that the operator avoids storing.
-
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.203 seconds)
+   **Total running time of the script:** (0 minutes 4.569 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_04-model-based-imaging_02-nonlinear-inversion.py:

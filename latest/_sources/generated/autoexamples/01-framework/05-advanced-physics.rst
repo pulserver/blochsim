@@ -22,26 +22,24 @@
 5. Advanced physics
 ===================
 
-In lessons 1 to 4 a tissue was T1 and T2. A voxel has more properties than that, and
-each one adds a term to the physics. In this lesson you add them to a
-fingerprinting train one at a time: the transmit field and the array that
-produces it, the shaped pulse of a real slice selection, a second exchanging
-pool and a bound pool, off resonance, an imperfect inversion, and diffusion and
-flow.
+MR contrast depends on more than T1 and T2. In this lesson, we use an
+inversion-prepared fingerprinting acquisition to examine transmit-field
+variation, slice profiles, exchange, magnetization transfer, off-resonance,
+inversion efficiency, diffusion and flow.
 
 **Learning objectives**
 
-- Turn a physics term on by naming the tissue property in the call.
-- Describe a transmit array with per-channel sensitivities and an RF shim.
-- Simulate a shaped RF pulse across the slice.
-- Add an exchanging pool and a bound pool to a voxel.
-- Know that a property held at its neutral value costs nothing.
+- Include supported physical effects by supplying the corresponding tissue parameters.
+- Model a transmit array and RF shim.
+- Evaluate a sampled RF pulse at multiple positions through a slice.
+- Include exchanging free-water and semisolid pools.
+- Identify when a tissue parameter leaves the signal unchanged.
 
 Previous: :doc:`04-closed-form-signal-model`. Next:
-:doc:`06-description-based-simulation`, where the events come from a Pulseq
-file or a scanner.
+:doc:`06-description-based-simulation`, where events are imported from
+a Pulseq file or a scanner sequence description.
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-32
+.. GENERATED FROM PYTHON SOURCE LINES 25-30
 
 .. colab-link::
    :needs_gpu: 0
@@ -49,7 +47,7 @@ file or a scanner.
    !pip install blochsim matplotlib
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-46
+.. GENERATED FROM PYTHON SOURCE LINES 30-44
 
 
 
@@ -58,7 +56,7 @@ file or a scanner.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-55
+.. GENERATED FROM PYTHON SOURCE LINES 45-53
 
 Sequence
 --------
@@ -69,7 +67,7 @@ and falls back. The changing flip angles reveal several physical effects on the 
 For mechanisms that depend on the steady-state family, we change the
 readout preset.
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-65
+.. GENERATED FROM PYTHON SOURCE LINES 53-63
 
 .. code-block:: Python
 
@@ -90,11 +88,11 @@ readout preset.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 66-67
+.. GENERATED FROM PYTHON SOURCE LINES 64-65
 
-A simulator declares the tissue properties its sequence is written in:
+Inspect the tissue properties explicitly declared by the signal model:
 
-.. GENERATED FROM PYTHON SOURCE LINES 67-69
+.. GENERATED FROM PYTHON SOURCE LINES 65-67
 
 .. code-block:: Python
 
@@ -113,7 +111,7 @@ A simulator declares the tissue properties its sequence is written in:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 70-76
+.. GENERATED FROM PYTHON SOURCE LINES 68-74
 
 Event-based simulators recognize additional standard tissue properties
 beyond those they explicitly expose. The list below contains the names the
@@ -122,7 +120,7 @@ of every sequence. Closed-form-only simulators reject undeclared tissue
 properties. Hybrid models may support additional properties only when
 their event-based layout is evaluated.
 
-.. GENERATED FROM PYTHON SOURCE LINES 76-78
+.. GENERATED FROM PYTHON SOURCE LINES 74-76
 
 .. code-block:: Python
 
@@ -141,7 +139,7 @@ their event-based layout is evaluated.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 79-86
+.. GENERATED FROM PYTHON SOURCE LINES 77-84
 
 Transmit field
 --------------
@@ -151,7 +149,7 @@ variable-flip-angle train, a transmit error changes the signal evolution,
 not merely its scale. A sufficiently informative acquisition may estimate B1
 alongside T1 and T2; ignoring transmit variation can bias their estimates.
 
-.. GENERATED FROM PYTHON SOURCE LINES 86-98
+.. GENERATED FROM PYTHON SOURCE LINES 84-96
 
 .. code-block:: Python
 
@@ -171,22 +169,23 @@ alongside T1 and T2; ignoring transmit variation can bias their estimates.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 99-111
+.. GENERATED FROM PYTHON SOURCE LINES 97-110
 
 Transmit array and RF shim
 --------------------------
 
-On a parallel-transmit system the field in a voxel is the complex sum of what
-the channels put there. ``B1`` and ``B1phase`` then have one row per channel,
-and a :class:`~blochsim.sequence.ShimDefinition` gives the amplitude and phase each
-channel is driven at.
+With parallel transmission, the effective RF field in a voxel is the
+complex sum of the individual transmit fields. Supply the channel-wise
+magnitude and phase as ``B1`` and ``B1phase``. A
+:class:`~blochsim.sequence.ShimDefinition` specifies the complex drive
+weights of the transmit channels.
 
 Take four channels whose sensitivities are a quarter turn apart in phase.
 Equal complex drive weights cancel these four fields. Applying an opposite
 phase offset to each channel makes the fields add coherently. The tissue
 property ``B1phase`` and shim phases are in radians.
 
-.. GENERATED FROM PYTHON SOURCE LINES 111-175
+.. GENERATED FROM PYTHON SOURCE LINES 110-174
 
 .. code-block:: Python
 
@@ -246,25 +245,23 @@ property ``B1phase`` and shim phases are in radians.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 176-191
+.. GENERATED FROM PYTHON SOURCE LINES 175-188
 
-A shim belongs to the pulse, not to the sequence: each RF event names the shim
-it is driven on, so an excitation and a refocusing pulse can use different
-ones.
+Each RF event can specify its own shim, so excitation and refocusing
+pulses need not use the same transmit weights.
 
 Shaped RF pulse and slice profile
 ---------------------------------
 
-The pulses so far are instantaneous. A slice-selective pulse turns a different
-angle at each position across the slice. That is a Bloch response, not a
-scaling, so it cannot be folded into the flip angle: the pulse has to be
-integrated.
+The RF pulses used so far are instantaneous. For a finite slice-selective
+pulse, numerical integration of the Bloch equations accounts for the
+spatially varying RF response and off-resonance during excitation.
 
-blochsim takes the complex RF envelope as it comes off a Pulseq block or an
-MRD sequence description. The one used here is an SLR 90-degree pulse, 2 ms
-long, for a 5 mm slice, saved beside this file:
+BlochSim accepts sampled complex RF waveforms, including RF definitions
+imported from Pulseq or MRD descriptions. This example uses a 2 ms
+slice-selective 90-degree SLR pulse designed for a 5 mm slice:
 
-.. GENERATED FROM PYTHON SOURCE LINES 191-198
+.. GENERATED FROM PYTHON SOURCE LINES 188-195
 
 .. code-block:: Python
 
@@ -282,14 +279,14 @@ long, for a 5 mm slice, saved beside this file:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 199-203
+.. GENERATED FROM PYTHON SOURCE LINES 196-200
 
 Provide the sampled pulse with ``pulse``; it supplies the RF definition for
 the otherwise ideal RF events in this train. ``across_slice`` sets the
 number of positions through the slice used for signal integration. Without
 it, the simulator evaluates only the centre of the slice.
 
-.. GENERATED FROM PYTHON SOURCE LINES 203-245
+.. GENERATED FROM PYTHON SOURCE LINES 200-242
 
 .. code-block:: Python
 
@@ -322,7 +319,7 @@ it, the simulator evaluates only the centre of the slice.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 246-265
+.. GENERATED FROM PYTHON SOURCE LINES 243-262
 
 The RF pulse produces a nearly uniform flip across its passband and a
 smaller flip outside. For this waveform, the centre-of-slice signal is
@@ -344,7 +341,7 @@ values below are the white matter model of Malik et al. (Magn. Reson. Med.
 2018), on a spoiled gradient echo train driven to steady state. Changing the
 preset of a simulator (lesson 2) is a one-line subclass:
 
-.. GENERATED FROM PYTHON SOURCE LINES 265-289
+.. GENERATED FROM PYTHON SOURCE LINES 262-286
 
 .. code-block:: Python
 
@@ -379,12 +376,12 @@ preset of a simulator (lesson 2) is a one-line subclass:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 290-292
+.. GENERATED FROM PYTHON SOURCE LINES 287-289
 
 A pool fraction is a tissue property, so sweeping it is one call over many
 voxels. At a fraction of zero both must return the one-pool signal:
 
-.. GENERATED FROM PYTHON SOURCE LINES 292-330
+.. GENERATED FROM PYTHON SOURCE LINES 289-327
 
 .. code-block:: Python
 
@@ -414,7 +411,7 @@ voxels. At a fraction of zero both must return the one-pool signal:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 331-339
+.. GENERATED FROM PYTHON SOURCE LINES 328-336
 
 With these chosen parameters, the secondary free pool increases the
 measured signal and the semisolid pool decreases it. Both changes depend
@@ -422,10 +419,10 @@ on the pool fractions, relaxation rates, exchange rates and RF irradiation.
 The free pools contribute directly to the signal; the semisolid pool affects
 observable magnetization through exchange and saturation.
 
-The properties are independent, so one voxel can carry both, eight names in
-one call:
+Both free-pool exchange and semisolid magnetization transfer can be
+included in the same model evaluation:
 
-.. GENERATED FROM PYTHON SOURCE LINES 339-347
+.. GENERATED FROM PYTHON SOURCE LINES 336-344
 
 .. code-block:: Python
 
@@ -447,7 +444,7 @@ one call:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 348-357
+.. GENERATED FROM PYTHON SOURCE LINES 345-354
 
 Off resonance
 -------------
@@ -459,7 +456,7 @@ train develops a periodic frequency response. This difference is specific
 to the readout and timing assumptions, not a general absence of B0 effects
 in unbalanced acquisitions.
 
-.. GENERATED FROM PYTHON SOURCE LINES 357-378
+.. GENERATED FROM PYTHON SOURCE LINES 354-375
 
 .. code-block:: Python
 
@@ -488,7 +485,7 @@ in unbalanced acquisitions.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 379-389
+.. GENERATED FROM PYTHON SOURCE LINES 376-386
 
 The signal repeats every 1 / TR = 100 Hz, with the dotted lines at the band
 centres.
@@ -501,7 +498,7 @@ magnetization (unity is perfect inversion). The effect on contrast is
 strongest near the beginning of this inversion-prepared train and diminishes
 as the preceding inversion becomes less influential.
 
-.. GENERATED FROM PYTHON SOURCE LINES 389-409
+.. GENERATED FROM PYTHON SOURCE LINES 386-406
 
 .. code-block:: Python
 
@@ -528,7 +525,7 @@ as the preceding inversion becomes less influential.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 410-420
+.. GENERATED FROM PYTHON SOURCE LINES 407-417
 
 Diffusion and flow
 ------------------
@@ -541,7 +538,7 @@ scale, the diffusion and gradient-induced flow phase terms are inactive;
 flow washout can still occur if a voxel length is specified. Specify ``D``
 in µm²/ms and velocity ``v`` in m/s.
 
-.. GENERATED FROM PYTHON SOURCE LINES 420-433
+.. GENERATED FROM PYTHON SOURCE LINES 417-430
 
 .. code-block:: Python
 
@@ -565,13 +562,13 @@ in µm²/ms and velocity ``v`` in m/s.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 434-437
+.. GENERATED FROM PYTHON SOURCE LINES 431-434
 
-The train is only mildly diffusion-weighted, so the figure shows diffusion as
-the change from a voxel that does not diffuse, relative to its peak signal.
-Flow is large enough to read directly.
+Diffusion causes relatively small changes for this gradient schedule.
+The plot shows the difference from the zero-diffusion signal, normalized
+by its peak amplitude. Flow produces a larger change for these parameters.
 
-.. GENERATED FROM PYTHON SOURCE LINES 437-468
+.. GENERATED FROM PYTHON SOURCE LINES 434-465
 
 
 
@@ -592,11 +589,11 @@ Flow is large enough to read directly.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 469-481
+.. GENERATED FROM PYTHON SOURCE LINES 466-478
 
-Diffusion damps the higher orders, so it costs signal where the train is built
-from them. Flow carries winding out of the voxel and brings unsaturated
-magnetization in, so it reshapes the train.
+Diffusion attenuates coherence pathways with nonzero spatial wavenumber.
+Flow changes the phase of those pathways and replaces some of the
+magnetization in the voxel with inflowing spins.
 
 Unused properties
 -----------------
@@ -607,7 +604,7 @@ these parameters explicitly produces the same result as leaving them out.
 The dispatcher can avoid unnecessary computation for inactive physics when
 the path permits it.
 
-.. GENERATED FROM PYTHON SOURCE LINES 481-494
+.. GENERATED FROM PYTHON SOURCE LINES 478-491
 
 .. code-block:: Python
 
@@ -637,30 +634,27 @@ the path permits it.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 495-512
+.. GENERATED FROM PYTHON SOURCE LINES 492-506
 
 The kernels already support up to four additional exchanging free pools and
 one semisolid pool. Physics beyond the implemented model, such as arbitrary
 per-event gradient moments instead of integer EPG shifts, requires changes
 to the event representation and kernels rather than an extra tissue keyword.
 
-Specification
--------------
+Exercise
+--------
 
-.. code-block:: text
-
-   With blochsim, simulate an inversion-prepared MRF train of 400 repetitions
-   (TR 10 ms, flip 5 to 55 to 5 degrees) in a voxel with T1 1 s and T2 80 ms.
-   Add, one at a time and by naming the tissue property: B1 scaling, a
-   four-channel transmit array with an RF shim, an SLR pulse integrated across
-   the slice, a second free pool and a bound pool (white matter, Malik 2018),
-   B0 on a balanced readout, inversion efficiency, and diffusion and flow.
-   Check that each property at its neutral value reproduces the baseline.
+Use the fingerprinting train above to explore the effect of each tissue
+property individually. Compare B1 scaling and transmit shimming, finite
+RF waveforms and slice integration, free-water exchange and magnetization
+transfer, off-resonance, inversion efficiency, diffusion and flow.
+When appropriate, check that the neutral parameter value recovers the
+baseline signal.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.637 seconds)
+   **Total running time of the script:** (0 minutes 1.940 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_05-advanced-physics.py:

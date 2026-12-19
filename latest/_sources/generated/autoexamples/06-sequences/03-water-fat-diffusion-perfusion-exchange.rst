@@ -22,23 +22,22 @@
 Water-fat, diffusion, perfusion and exchange
 ============================================
 
-You simulate the shipped contrasts that are not relaxation: the chemical
-shift of fat in a multi-echo gradient echo, with and without an inversion
-that nulls it; Gaussian diffusion; the arterial spin labelling difference
-signal; and a CEST Z-spectrum, by Bloch-McConnell simulation and by its
-Lorentzian approximation.
+This example covers water–fat interference in multi-echo gradient echoes,
+Gaussian diffusion, the arterial spin labelling difference signal, and CEST.
+We also examine fat suppression by inversion recovery and compare a
+Bloch–McConnell Z-spectrum with a Lorentzian approximation.
 
 **Learning objectives**
 
-- Read the in-phase and opposed-phase echoes of water and fat at 3 T.
+- Identify in-phase and opposed-phase water–fat echoes at 3 T.
 - Null fat with an inversion time from its T1.
 - Simulate diffusion weighting, perfusion kinetics and a Z-spectrum with the
-  shipped closed forms and the Bloch-McConnell simulator.
+  analytical models and Bloch–McConnell simulation.
 
 Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
 :doc:`../01-framework/04-closed-form-signal-model`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-29
+.. GENERATED FROM PYTHON SOURCE LINES 23-28
 
 .. colab-link::
    :needs_gpu: 0
@@ -46,7 +45,7 @@ Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
    !pip install blochsim matplotlib
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-40
+.. GENERATED FROM PYTHON SOURCE LINES 28-39
 
 
 
@@ -55,18 +54,18 @@ Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-49
+.. GENERATED FROM PYTHON SOURCE LINES 40-48
 
 Water and fat
 -------------
 
-The main fat peak sits about 3.4 ppm below water, 434 Hz at 3 T, so water
+The main fat peak lies approximately 3.4 ppm below water, 434 Hz at 3 T, so water
 and fat dephase and rephase with a period of about 2.3 ms. Fat has several
 peaks; :class:`~blochsim.models.MultiGradientEchoModel` uses a
 six-peak spectrum, so the opposed-phase dips are not perfectly sharp. At
 three fat fractions:
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-70
+.. GENERATED FROM PYTHON SOURCE LINES 48-69
 
 .. code-block:: Python
 
@@ -93,7 +92,7 @@ three fat fractions:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-78
+.. GENERATED FROM PYTHON SOURCE LINES 70-77
 
 When inversion is ideal and magnetization starts in equilibrium, a tissue
 crosses zero at :math:`T_I = T_1 \ln 2`. Using the relatively short T1
@@ -103,7 +102,7 @@ signal, the principle behind STIR. Supply ``TI`` to the same
 inversion recovery. Use flattened ``TI`` and ``TE`` grids for multiple
 echo times per inversion time:
 
-.. GENERATED FROM PYTHON SOURCE LINES 78-92
+.. GENERATED FROM PYTHON SOURCE LINES 77-91
 
 .. code-block:: Python
 
@@ -134,17 +133,17 @@ echo times per inversion time:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 93-100
+.. GENERATED FROM PYTHON SOURCE LINES 92-99
 
 Diffusion
 ---------
 
 Gaussian diffusion attenuates a diffusion-weighted echo by
 :math:`e^{-bD}` (Stejskal-Tanner).
-:class:`~blochsim.models.DiffusionModel` takes the b-values in
+:class:`~blochsim.models.DiffusionModel` accepts b-values in
 s/mm² and D in µm²/ms, here for white matter and CSF:
 
-.. GENERATED FROM PYTHON SOURCE LINES 100-107
+.. GENERATED FROM PYTHON SOURCE LINES 99-106
 
 .. code-block:: Python
 
@@ -168,7 +167,7 @@ s/mm² and D in µm²/ms, here for white matter and CSF:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 108-118
+.. GENERATED FROM PYTHON SOURCE LINES 107-117
 
 Perfusion
 ---------
@@ -181,7 +180,7 @@ reduce the difference. Here time is measured from the beginning of labelling.
 :class:`~blochsim.models.ASLModel` is the general kinetic model, here
 pseudo-continuous labelling of 1.8 s at three flows:
 
-.. GENERATED FROM PYTHON SOURCE LINES 118-135
+.. GENERATED FROM PYTHON SOURCE LINES 117-134
 
 .. code-block:: Python
 
@@ -204,7 +203,7 @@ pseudo-continuous labelling of 1.8 s at three flows:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 136-148
+.. GENERATED FROM PYTHON SOURCE LINES 135-147
 
 The dashed lines are the arrival of the first and of the last labelled
 blood. The difference is about a percent of M0 or less, which is why ASL is
@@ -214,12 +213,12 @@ Chemical exchange
 -----------------
 
 A saturation pulse at the resonance of an exchanging pool, such as amide
-protons at +3.5 ppm, saturates that pool, and exchange carries the
+protons at +3.5 ppm, saturates that pool, and exchange transfers the
 saturation to water. Sweeping the saturation frequency gives the
 Z-spectrum. :class:`~blochsim.models.CESTModel` solves the
 Bloch-McConnell equations for it; the shifts of its pools are in Hz:
 
-.. GENERATED FROM PYTHON SOURCE LINES 148-162
+.. GENERATED FROM PYTHON SOURCE LINES 147-161
 
 .. code-block:: Python
 
@@ -244,14 +243,14 @@ Bloch-McConnell equations for it; the shifts of its pools are in Hz:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 163-167
+.. GENERATED FROM PYTHON SOURCE LINES 162-166
 
 :class:`~blochsim.models.LorentzianModel` describes a spectrum as
 equilibrium minus a sum of Lorentzian lines, one empirical line per pool.
 This illustrates a common approximate Z-spectrum model, not an exact
 solution of Bloch-McConnell exchange. Use two lines for water and amide.
 
-.. GENERATED FROM PYTHON SOURCE LINES 167-186
+.. GENERATED FROM PYTHON SOURCE LINES 166-185
 
 .. code-block:: Python
 
@@ -277,29 +276,17 @@ solution of Bloch-McConnell exchange. Use two lines for water and amide.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 187-203
+.. GENERATED FROM PYTHON SOURCE LINES 186-190
 
 The amplitudes and widths are chosen by inspection rather than fitted.
 Near water resonance, the finite 100 ms block pulse produces direct water
 saturation and coherent rotations, which the smooth Lorentzian line cannot
 reproduce in this example.
 
-Specification
--------------
-
-.. code-block:: text
-
-   With blochsim's shipped simulators, plot multi-echo gradient-echo
-   magnitudes at 3 T for fat fractions 0, 0.2 and 0.5; null fat with an
-   inversion at fat T1 ln 2; check diffusion attenuation against exp(-bD);
-   plot pCASL difference curves for three CBF values; and compare a
-   Bloch-McConnell Z-spectrum with an amide pool at +3.5 ppm to a
-   two-Lorentzian spectrum.
-
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.339 seconds)
+   **Total running time of the script:** (0 minutes 4.379 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_06-sequences_03-water-fat-diffusion-perfusion-exchange.py:

@@ -203,7 +203,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
@@ -213,7 +213,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="../../../examples/tours.html">Tours</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
@@ -489,7 +489,6 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#diffusion">Diffusion</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#perfusion">Perfusion</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chemical-exchange">Chemical exchange</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
             </nav>
         </div>
@@ -508,19 +507,18 @@ to download the full example code or to run this example in your browser via Bin
 </div>
 <section class="sphx-glr-example-title" id="water-fat-diffusion-perfusion-and-exchange">
 <span id="sphx-glr-generated-autoexamples-06-sequences-03-water-fat-diffusion-perfusion-exchange-py"></span><h1>Water-fat, diffusion, perfusion and exchange<a class="headerlink" href="#water-fat-diffusion-perfusion-and-exchange" title="Link to this heading">#</a></h1>
-<p>You simulate the shipped contrasts that are not relaxation: the chemical
-shift of fat in a multi-echo gradient echo, with and without an inversion
-that nulls it; Gaussian diffusion; the arterial spin labelling difference
-signal; and a CEST Z-spectrum, by Bloch-McConnell simulation and by its
-Lorentzian approximation.</p>
+<p>This example covers water–fat interference in multi-echo gradient echoes,
+Gaussian diffusion, the arterial spin labelling difference signal, and CEST.
+We also examine fat suppression by inversion recovery and compare a
+Bloch–McConnell Z-spectrum with a Lorentzian approximation.</p>
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
-<li><p>Read the in-phase and opposed-phase echoes of water and fat at 3 T.</p></li>
+<li><p>Identify in-phase and opposed-phase water–fat echoes at 3 T.</p></li>
 <li><p>Null fat with an inversion time from its T1.</p></li>
 <li><p>Simulate diffusion weighting, perfusion kinetics and a Z-spectrum with the
-shipped closed forms and the Bloch-McConnell simulator.</p></li>
+analytical models and Bloch–McConnell simulation.</p></li>
 </ul>
-<p>Prerequisites: Course lessons <a class="reference internal" href="../01-framework/01-first-simulation.html"><span class="doc">1. Simulating a shipped sequence</span></a> and
+<p>Prerequisites: Course lessons <a class="reference internal" href="../01-framework/01-first-simulation.html"><span class="doc">1. Evaluating a signal model</span></a> and
 <a class="reference internal" href="../01-framework/04-closed-form-signal-model.html"><span class="doc">4. Closed-form signal model</span></a>.</p>
 <div class="colab-button">
             <a href="https://colab.research.google.com/github/pulserver/blochsim/blob/gh-pages/latest/notebooks/generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.ipynb" target="_blank">
@@ -530,7 +528,7 @@ shipped closed forms and the Bloch-McConnell simulator.</p></li>
         </div>
         <section id="water-and-fat">
 <h2>Water and fat<a class="headerlink" href="#water-and-fat" title="Link to this heading">#</a></h2>
-<p>The main fat peak sits about 3.4 ppm below water, 434 Hz at 3 T, so water
+<p>The main fat peak lies approximately 3.4 ppm below water, 434 Hz at 3 T, so water
 and fat dephase and rephase with a period of about 2.3 ms. Fat has several
 peaks; <a class="reference internal" href="../../blochsim.models.MultiGradientEchoModel.html#blochsim.models.MultiGradientEchoModel" title="blochsim.models.MultiGradientEchoModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiGradientEchoModel</span></code></a> uses a
 six-peak spectrum, so the opposed-phase dips are not perfectly sharp. At
@@ -574,7 +572,7 @@ echo times per inversion time:</p>
 <h2>Diffusion<a class="headerlink" href="#diffusion" title="Link to this heading">#</a></h2>
 <p>Gaussian diffusion attenuates a diffusion-weighted echo by
 <span class="math notranslate nohighlight">\(e^{-bD}\)</span> (Stejskal-Tanner).
-<a class="reference internal" href="../../blochsim.models.DiffusionModel.html#blochsim.models.DiffusionModel" title="blochsim.models.DiffusionModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">DiffusionModel</span></code></a> takes the b-values in
+<a class="reference internal" href="../../blochsim.models.DiffusionModel.html#blochsim.models.DiffusionModel" title="blochsim.models.DiffusionModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">DiffusionModel</span></code></a> accepts b-values in
 s/mm² and D in µm²/ms, here for white matter and CSF:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">models</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim-models sphx-glr-backref-type-py-class reference internal" href="../../blochsim.models.DiffusionModel.html#blochsim.models.DiffusionModel" title="blochsim.models.DiffusionModel"><span class="n">DiffusionModel</span></a><span class="w">
 </span><span class="w">
@@ -609,7 +607,7 @@ averaged over many pairs.</p>
 <section id="chemical-exchange">
 <h2>Chemical exchange<a class="headerlink" href="#chemical-exchange" title="Link to this heading">#</a></h2>
 <p>A saturation pulse at the resonance of an exchanging pool, such as amide
-protons at +3.5 ppm, saturates that pool, and exchange carries the
+protons at +3.5 ppm, saturates that pool, and exchange transfers the
 saturation to water. Sweeping the saturation frequency gives the
 Z-spectrum. <a class="reference internal" href="../../blochsim.models.CESTModel.html#blochsim.models.CESTModel" title="blochsim.models.CESTModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">CESTModel</span></code></a> solves the
 Bloch-McConnell equations for it; the shifts of its pools are in Hz:</p>
@@ -644,18 +642,7 @@ solution of Bloch-McConnell exchange. Use two lines for water and amide.</p>
 Near water resonance, the finite 100 ms block pulse produces direct water
 saturation and coherent rotations, which the smooth Lorentzian line cannot
 reproduce in this example.</p>
-</section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>With blochsim's shipped simulators, plot multi-echo gradient-echo
-magnitudes at 3 T for fat fractions 0, 0.2 and 0.5; null fat with an
-inversion at fat T1 ln 2; check diffusion attenuation against exp(-bD);
-plot pCASL difference curves for three CBF values; and compare a
-Bloch-McConnell Z-spectrum with an amide pool at +3.5 ppm to a
-two-Lorentzian spectrum.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 3.339 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 4.379 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-06-sequences-03-water-fat-diffusion-perfusion-exchange-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo5.svg" style="width: 150px;" />
@@ -726,7 +713,6 @@ two-Lorentzian spectrum.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#diffusion">Diffusion</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#perfusion">Perfusion</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chemical-exchange">Chemical exchange</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
   </nav></div>
 

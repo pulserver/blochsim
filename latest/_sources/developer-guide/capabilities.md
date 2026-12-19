@@ -8,7 +8,7 @@ Implemented capabilities, reference tests and model limitations.
 
 ::::{container} capabilities
 
-- **Constructs a sequence from the tissue-property declaration, operator handlers and `layout` method of a simulator subclass.**
+- **Constructs a sequence from the tissue-property declaration, operator handlers and `layout` method of a signal model subclass.**
 
   :::{dropdown} Show code and tests
   Code: {class}`~blochsim.SignalModel`. Tests: *a protocol with no layout says so*; *a trigger table defaults to the bare operators* (`test_state_machine.py`).
@@ -33,10 +33,10 @@ Implemented capabilities, reference tests and model limitations.
   :::{dropdown} Show code and tests
   Code: {meth}`~blochsim.SignalModel.from_pulseq`, {meth}`~blochsim.SignalModel.from_description`. Tests: *a description handed over whole skips the layout* (`test_state_machine.py`); *the steady state is the spoiled gradient echo closed form* (`test_pulseq_reader.py`).
   :::
-- **Simulates an imported description using the selected simulator's operators, which specify gradient dephasing and spoiling.**
+- **Simulates an imported description using the selected signal model's event handlers, which specify gradient dephasing and spoiling.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SignalModel.from_description`. Test: *which simulator reads a stream is what decides the dephasing* (`test_state_machine.py`).
+  Code: {meth}`~blochsim.SignalModel.from_description`. Test: handler-dependent dephasing on imported descriptions (`test_state_machine.py`).
   :::
 - **Accepts array-valued tissue properties and specializes the calculation for the declared physics.**
 
@@ -88,7 +88,7 @@ Implemented capabilities, reference tests and model limitations.
   :::{dropdown} Show code and tests
   Code: `integrate_slice_profile`, `transition_table`, `dynamic_pair`. Tests: *the slice shows up when the pulse selects one*; *a slab thicker than the threshold is profiled as its centre* (`test_exact_profile.py`); *the pair is what exponentiating each sample gives* (`test_dynamic_transmit.py`).
   :::
-- **Plays a waveform sample by sample, with relaxation, precession and exchange between samples.**
+- **Simulates sampled RF waveforms with relaxation, precession and exchange between rotations.**
 
   :::{dropdown} Show code and tests
   Code: {func}`~blochsim.sequence.SampledPulse`. Test: *truefisp matches the bloch mcconnell equations* (`test_sampled_pulses.py`).
@@ -162,7 +162,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Decodes the description pulserver sends on an MRD stream, one per file of the sequence chain, in play order.**
 
   :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.sequence.read_mrd_description`. Tests: *a written stream reads back into the rows it was built from*; *every file of a chain is read in play order*; *a stream whose data arrives first is refused*; *the physiological waveforms ahead of the description are passed over*; *a kept series reads its description from its waveforms*; *a pulse is integrated on the raster its description states* (`test_mrd_reader.py`).
+  Code: {func}`~blochsim.sequence.read_mrd_description`. Tests: stream round-trip, chronological sequence-chain import, rejection of acquisitions preceding the description, skipping unrelated physiological waveforms, reading descriptions from stored waveform records, and RF integration using the declared raster (`test_mrd_reader.py`).
   :::
 - **Reproduces the spoiled gradient-echo steady state from a description read either way.**
 
@@ -243,7 +243,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Keeps sufficiently small automatic workloads and supported differentiable calls on the input device.**
 
   :::{dropdown} Show code and tests
-  Code: `blochsim/_execution.py`. Tests: *work too small to repay a launch runs where its tensors are* (`test_execution.py`); *a gradient through a simulator runs where its tensors are* (`test_chunks.py`).
+  Code: `blochsim/_execution.py`. Tests: device selection for small workloads (`test_execution.py`); gradient calculation on the input tensor device (`test_chunks.py`).
   :::
 - **Runs the host kernels over a pool of `torch.get_num_threads()` threads, or `BLOCHSIM_NUM_THREADS`, with the same answer at any count.**
 
@@ -288,7 +288,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Reuses the sequence structure across calls when the protocol mapping supports rebinding (`resolve=True` by default).**
 
   :::{dropdown} Show code and tests
-  Code: {class}`~blochsim.SignalModel`. Tests: *a resolved simulator stops packing*; *a resolved simulator answers what the plain one does*; *a layout the map cannot follow is refused* (`test_binding.py`).
+  Code: {class}`~blochsim.SignalModel`. Tests: reuse of packed structures, agreement with repacked simulations, and fallback for unsupported layout mappings (`test_binding.py`).
   :::
 
 ::::
@@ -306,7 +306,7 @@ Implemented capabilities, reference tests and model limitations.
 
 ::::{container} capabilities
 
-- **Generates training signals from the specified simulator and returns a named map for each estimated property.**
+- **Generates training signals from the specified signal model and returns a named map for each estimated property.**
 
   :::{dropdown} Show code and tests
   Code: {meth}`~blochsim.estimators.PERK.fit`, {meth}`~blochsim.estimators.PERK.map`. Tests: *a mapping recovers a tissue it was trained over*; *the maps come back named and shaped like the volume* (`test_mapping.py`).
@@ -339,7 +339,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Takes separately measured maps, such as B1, in PERK.**
 
   :::{dropdown} Show code and tests
-  Code: `fit(known=...)`. Tests: *a known property reaches the simulator and is asked for again* (`test_mapping.py`).
+  Code: `fit(known=...)`. Tests: propagation of known tissue properties into model evaluation (`test_mapping.py`).
   :::
 - **Returns an uncertainty map where the method defines one.**
 
@@ -353,7 +353,7 @@ Implemented capabilities, reference tests and model limitations.
 
 - **Spatial regularization.** Every estimator is voxel-wise; a spatial prior belongs to {doc}`../explanations/model-based-reconstruction`.
 - **Neural-network estimators.** PERK's estimate is differentiable with respect to the signal, so it can sit inside one.
-- **Nonlinear least squares.** A per-voxel Levenberg-Marquardt fit of the same simulator is bartorch's `apps.mobafit`, over a {class}`~blochsim.ModelOperator`; its answer depends on its starting point.
+- **Nonlinear least squares.** BARTorch's `apps.mobafit` performs voxel-wise Levenberg–Marquardt fitting using {class}`~blochsim.ModelOperator`. Convergence depends on initialization.
 - **Declared equality constraints.** Two fractions summing to one are written into the model, with one of them as the unknown.
 
 ## Model-based reconstruction
@@ -362,7 +362,7 @@ Implemented capabilities, reference tests and model limitations.
 
 ::::{container} capabilities
 
-- **Wraps any simulator as an operator from parameter maps to contrast images, with a complex amplitude for proton density and receive phase.**
+- **Wraps a signal model as an operator from parameter maps to contrast images, with a complex amplitude for proton density and receive phase.**
 
   :::{dropdown} Show code and tests
   Code: {class}`~blochsim.ModelOperator`. Tests: *the operator is the model*; *the amplitude costs no pass* (`test_operator.py`).
@@ -425,7 +425,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Reuses the event structure across the calls of a design loop, rebuilding only the values that change.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SignalModel.__call__`. Tests: *a resolved simulator answers what the plain one does* (`test_binding.py`); *an image quality design fits in its budget* (`test_design.py`).
+  Code: {meth}`~blochsim.SignalModel.__call__`. Tests: agreement between reused and repacked event structures (`test_binding.py`); *an image quality design fits in its budget* (`test_design.py`).
   :::
 - **Returns the cost at every step, and stops early when a callback returns `True`.**
 

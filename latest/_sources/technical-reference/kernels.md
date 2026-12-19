@@ -68,7 +68,7 @@ for one million voxels. The simulation also needs buffers for tissue, events, sa
 ```
 
 Each voxel contains the three state families $F^+_k$, $F^-_k$ and $Z_k$.
-The simulator's `states=` or the engine's `nstates=` specifies the number of
+The signal model's `states=` or the engine's `nstates=` specifies the number of
 orders. The default is one plus the total number of `CRUSH_BEFORE`,
 `CRUSH_AFTER` and `SHIFT_AFTER` actions across all repetitions, limited to
 the range 8–64.
@@ -129,7 +129,7 @@ Optional tissue terms can be excluded or simplified when they are absent or have
 :width: 100%
 :alt: Run time of the same schedule with off-resonance and with diffusion declared.
 
-The same fingerprinting schedule over the same voxels, with more physics
+The same fingerprinting sequence and voxels, with additional physical effects
 declared each time, measured on the machine that built this page. Adding a second pool selects a different kernel with a coupled
 relaxation-exchange operator [^1] instead of scalar relaxation factors.
 ```

@@ -201,7 +201,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="../01-framework/01-first-simulation.html">1. Simulating a shipped sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
@@ -211,7 +211,7 @@
 </ul>
 </details></li>
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="../../../examples/tours.html">Tours</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="../06-sequences/01-t1-mapping.html">T1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
@@ -486,7 +486,6 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-prescribed-train">A prescribed train</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#busse-trains">Busse trains</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#contrast-equivalent-echo-time">Contrast-equivalent echo time</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
             </nav>
         </div>
@@ -521,7 +520,7 @@ echo time.</p>
 <a class="reference internal" href="../../blochsim.trains.effective_te.html#blochsim.trains.effective_te" title="blochsim.trains.effective_te"><code class="xref py py-func docutils literal notranslate"><span class="pre">effective_te()</span></code></a>, and choose a centre echo with
 <a class="reference internal" href="../../blochsim.trains.busse_centre_echo.html#blochsim.trains.busse_centre_echo" title="blochsim.trains.busse_centre_echo"><code class="xref py py-func docutils literal notranslate"><span class="pre">busse_centre_echo()</span></code></a>.</p></li>
 </ul>
-<p>Prerequisites: Course lessons <a class="reference internal" href="../01-framework/01-first-simulation.html"><span class="doc">1. Simulating a shipped sequence</span></a> and
+<p>Prerequisites: Course lessons <a class="reference internal" href="../01-framework/01-first-simulation.html"><span class="doc">1. Evaluating a signal model</span></a> and
 <a class="reference internal" href="../01-framework/03-custom-signal-model.html"><span class="doc">3. Custom signal model</span></a>.</p>
 <div class="colab-button">
             <a href="https://colab.research.google.com/github/pulserver/blochsim/blob/gh-pages/latest/notebooks/generated/autoexamples/03-sequence-optimization/04-prescribed-trains.ipynb" target="_blank">
@@ -588,10 +587,9 @@ replacement for nominal TE.</p>
 </span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">equivalent</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-trains sphx-glr-backref-type-py-function reference internal" href="../../blochsim.trains.effective_te.html#blochsim.trains.effective_te" title="blochsim.trains.effective_te"><span class="n">effective_te</span></a><span class="p">(</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">train</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">ESP</span></a><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">ESP</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T1</span></a><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">T2</span></a><span class="o">=</span><span class="mf">100.0</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">actual</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">ESP</span></a> <span class="o">*</span> <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-function reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange" title="numpy.arange"><span class="n">np</span><span class="o">.</span><span class="n">arange</span></a><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">121</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_04-prescribed-trains_002.png" srcset="../../../_images/sphx_glr_04-prescribed-trains_002.png" alt="04 prescribed trains" class = "sphx-glr-single-img"/><p>A protocol asks for a contrast-equivalent TE, and the centre echo is chosen
-to give it. <a class="reference internal" href="../../blochsim.trains.busse_centre_echo.html#blochsim.trains.busse_centre_echo" title="blochsim.trains.busse_centre_echo"><code class="xref py py-func docutils literal notranslate"><span class="pre">busse_centre_echo()</span></code></a> designs the train for
-every centre the length allows and returns the nearest, with its
-equivalent TE:</p>
+<img src="../../../_images/sphx_glr_04-prescribed-trains_002.png" srcset="../../../_images/sphx_glr_04-prescribed-trains_002.png" alt="04 prescribed trains" class = "sphx-glr-single-img"/><p>To target a given contrast-equivalent TE, use
+<a class="reference internal" href="../../blochsim.trains.busse_centre_echo.html#blochsim.trains.busse_centre_echo" title="blochsim.trains.busse_centre_echo"><code class="xref py py-func docutils literal notranslate"><span class="pre">busse_centre_echo()</span></code></a> to evaluate candidate centre echoes
+and select the echo whose equivalent TE is closest to the target:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">trains</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim-trains sphx-glr-backref-type-py-function reference internal" href="../../blochsim.trains.busse_centre_echo.html#blochsim.trains.busse_centre_echo" title="blochsim.trains.busse_centre_echo"><span class="n">busse_centre_echo</span></a><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">centre</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">achieved</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-trains sphx-glr-backref-type-py-function reference internal" href="../../blochsim.trains.busse_centre_echo.html#blochsim.trains.busse_centre_echo" title="blochsim.trains.busse_centre_echo"><span class="n">busse_centre_echo</span></a><span class="p">(</span><span class="mf">100.0</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">ESP</span></a><span class="p">)</span><span class="w">
@@ -602,20 +600,10 @@ equivalent TE:</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>centre echo 62, equivalent TE 99.5 ms, echo time 252 ms
 </pre></div>
 </div>
-<p>The echo read at about 250 ms of a train is as T2-weighted as a 100 ms spin
-echo, which is how a long 3D train still gives a T2-weighted image.</p>
-</section>
-<section id="specification">
-<h2>Specification<a class="headerlink" href="#specification" title="Link to this heading">#</a></h2>
-<p>A reproducible specification of this example:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>With blochsim.trains, invert a 40-echo CPMG train prescribed at half the
-excited magnetization and check the angles with FSEModel. Design a
-120-echo Busse train, simulate it for white matter, grey matter and CSF,
-plot its contrast-equivalent echo times, and pick the centre echo for a
-contrast-equivalent TE of 100 ms.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.197 seconds)</p>
+<p>In this example, the contrast-equivalent TE of an echo near 250 ms is
+approximately 100 ms. Equivalent TE characterizes the T2 weighting under
+the specified tissue and signal-model assumptions.</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.281 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-03-sequence-optimization-04-prescribed-trains-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/03-sequence-optimization/04-prescribed-trains.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo2.svg" style="width: 150px;" />
@@ -685,7 +673,6 @@ contrast-equivalent TE of 100 ms.
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-prescribed-train">A prescribed train</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#busse-trains">Busse trains</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#contrast-equivalent-echo-time">Contrast-equivalent echo time</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#specification">Specification</a></li>
 </ul>
   </nav></div>
 
