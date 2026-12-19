@@ -7,7 +7,7 @@ import torch
 
 from blochsim.estimators import DictionaryMatcher
 from blochsim.estimators._grouped import Grouping, best_of
-from blochsim.simulators import MRFSimulator
+from blochsim.models import MRFModel
 
 
 @pytest.fixture(scope="module")
@@ -18,9 +18,7 @@ def fingerprints():
     grid = torch.cartesian_prod(
         torch.linspace(200.0, 3000.0, 60), torch.linspace(20.0, 300.0, 30)
     )
-    atoms = MRFSimulator(TR=10.0, TI=20.0, T1=grid[:, 0], T2=grid[:, 1]).simulate(
-        flip=flip
-    )
+    atoms = MRFModel(TR=10.0, TI=20.0, T1=grid[:, 0], T2=grid[:, 1])(flip=flip)
     return atoms.reshape(grid.shape[0], -1), grid
 
 
@@ -270,15 +268,13 @@ def test_a_mapping_with_a_rank_reaches_a_grouped_matcher(fingerprints) -> None:
     atoms, grid = fingerprints
     generator = torch.Generator().manual_seed(1)
     flip = 10.0 + 50.0 * torch.rand(200, generator=generator)
-    acquisition = MRFSimulator(TR=10.0, TI=20.0, flip=flip)
+    acquisition = MRFModel(TR=10.0, TI=20.0, flip=flip)
     mapping = DictionaryMatcher(acquisition, groups=24).fit(
         T1=grid[:, 0], T2=grid[:, 1], rank=8, seed=0
     )
 
     truth = grid[::53]
-    volume = MRFSimulator(TR=10.0, TI=20.0, T1=truth[:, 0], T2=truth[:, 1]).simulate(
-        flip=flip
-    )
+    volume = MRFModel(TR=10.0, TI=20.0, T1=truth[:, 0], T2=truth[:, 1])(flip=flip)
     maps = mapping(volume.reshape(truth.shape[0], -1))
 
     assert mapping.subspace.rank == 8
@@ -306,12 +302,10 @@ def test_a_tighter_threshold_can_prune_away_the_right_group() -> None:
     )
     generator = torch.Generator().manual_seed(1)
     flip = 10.0 + 50.0 * torch.rand(200, generator=generator)
-    simulator = MRFSimulator(TR=10.0, TI=20.0)
+    simulator = MRFModel(TR=10.0, TI=20.0)
     truth = grid[::53]
-    volume = (
-        simulator.bind(T1=truth[:, 0], T2=truth[:, 1])
-        .simulate(flip=flip)
-        .reshape(truth.shape[0], -1)
+    volume = simulator.bind(T1=truth[:, 0], T2=truth[:, 1])(flip=flip).reshape(
+        truth.shape[0], -1
     )
 
     def misses(prune):

@@ -33,6 +33,7 @@ __all__ = [
     "PSIFSample",
     "FISPSample",
     "bSSFPSample",
+    "EventOperators",
     "BALANCED_OPERATORS",
     "REFOCUSED_OPERATORS",
     "SPOILED_OPERATORS",
@@ -71,6 +72,7 @@ from ._event_operators import (
     REFOCUSED_OPERATORS,
     SPOILED_OPERATORS,
     UNBALANCED_OPERATORS,
+    EventOperators,
 )
 from ._mrd import read_mrd_description
 from ._operators import (

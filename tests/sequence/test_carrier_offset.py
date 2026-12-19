@@ -23,7 +23,7 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim import Simulator
+from blochsim import SignalModel
 from blochsim.sequence import (
     AdcSample,
     Delay,
@@ -70,9 +70,9 @@ def _sinc(bandwidth_hz: float, definition_id: int = 1):
 def _playing(definition):
     """A protocol whose definition 1 is ``definition`` beside the ideal pulse."""
 
-    class Playing(Simulator):
+    class Playing(SignalModel):
         model = replace(
-            Simulator.model,
+            SignalModel.model,
             definitions={0: ideal_rf_definition(), 1: definition},
         )
         states = 1
@@ -96,8 +96,8 @@ def _longitudinal_after(definition, flip_rad, offset_hz):
                 AdcSample(),
             ]
 
-    after = Probe(flip=flip_rad, offset=offset_hz).simulate(**FROZEN)
-    untouched = Probe(flip=0.0, offset=offset_hz).simulate(**FROZEN)
+    after = Probe(flip=flip_rad, offset=offset_hz)(**FROZEN)
+    untouched = Probe(flip=0.0, offset=offset_hz)(**FROZEN)
     return float((after / untouched).real.reshape(-1)[0])
 
 
@@ -144,11 +144,9 @@ def test_a_far_off_resonant_pulse_leaves_the_bloch_siegert_phase(offset_hz):
                 AdcSample(),
             ]
 
-    before, after = (
-        Probe(flip=nutation * duration_s, offset=offset_hz)
-        .simulate(**FROZEN)
-        .reshape(-1)
-    )
+    before, after = Probe(flip=nutation * duration_s, offset=offset_hz)(
+        **FROZEN
+    ).reshape(-1)
     expected = nutation**2 * duration_s / (4.0 * math.pi * offset_hz)
 
     assert float(torch.angle(after / before)) == pytest.approx(expected, rel=5e-3)
@@ -173,7 +171,7 @@ def test_a_small_tip_off_resonance_is_the_fourier_transform_of_the_envelope(
         def layout(self, *, flip, offset):
             return [Saturation(1, flip, offset_hz=offset), AdcSample()]
 
-    signal = Probe(flip=flip, offset=offset_hz).simulate(**FROZEN)
+    signal = Probe(flip=flip, offset=offset_hz)(**FROZEN)
     envelope = definition.combined_envelope()
     times_s = (np.arange(envelope.size) + 0.5) * DWELL_S
     spectrum = abs(np.sum(envelope * np.exp(-2j * np.pi * offset_hz * times_s)))
@@ -265,8 +263,8 @@ def test_an_off_centre_slice_replayed_through_the_handlers_is_still_excited():
             events.append(event)
         return replace(description, events=tuple(events))
 
-    centred = Single.from_description(at(0.0)).simulate(**FROZEN)
-    shifted = Single.from_description(at(10e-3)).simulate(**FROZEN)
+    centred = Single.from_description(at(0.0))(**FROZEN)
+    shifted = Single.from_description(at(10e-3))(**FROZEN)
 
     assert float(centred.abs().reshape(-1)[0]) == pytest.approx(0.5, abs=1e-4)
     assert torch.allclose(shifted, centred, atol=1e-6)
@@ -279,8 +277,8 @@ def test_the_pulse_of_no_duration_ignores_its_frequency():
         def layout(self, *, offset):
             return [Saturation(0, torch.pi / 3, offset_hz=offset), AdcSample()]
 
-    on = Instant(offset=0.0).simulate(**FROZEN)
-    off = Instant(offset=5e3).simulate(**FROZEN)
+    on = Instant(offset=0.0)(**FROZEN)
+    off = Instant(offset=5e3)(**FROZEN)
 
     assert torch.allclose(on, off)
     assert not _wants_a_table(Instant(offset=5e3).describe(offset=5e3), None)
@@ -323,9 +321,9 @@ def test_the_card_reads_each_offset_the_host_reads():
     every flip.
     """
 
-    class Mixed(Simulator):
+    class Mixed(SignalModel):
         model = replace(
-            Simulator.model,
+            SignalModel.model,
             definitions={0: ideal_rf_definition(), 1: _rectangle(), 2: _sinc(2e3, 2)},
         )
         states = 4
@@ -413,5 +411,5 @@ def test_a_stated_slice_position_simulates_that_slice():
     second = replace(played, slice_position_m=20e-3)
     assert readouts(second) == pytest.approx([0.0, 0.5], abs=1e-4)
 
-    replayed = Two.from_description(played, slice_position_m=20e-3).simulate(**FROZEN)
+    replayed = Two.from_description(played, slice_position_m=20e-3)(**FROZEN)
     assert replayed.abs().reshape(-1).tolist() == pytest.approx([0.0, 0.5], abs=1e-4)

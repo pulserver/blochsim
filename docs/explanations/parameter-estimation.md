@@ -47,12 +47,12 @@ To model imperfect refocusing, generate the FSE dictionary jointly over $T_2$ an
 ```python
 from blochsim.estimators import DictionaryMatcher
 
-fse = FSESimulator(flip=[180.0] * 8, ESP=10.0, TR=3000.0)
+fse = FSEModel(flip=[180.0] * 8, ESP=10.0, TR=3000.0)
 T2, B1 = torch.meshgrid(
     torch.linspace(20.0, 200.0, 91), torch.linspace(0.5, 1.2, 15), indexing="ij"
 )
 matcher = DictionaryMatcher(fse).fit(T2=T2.flatten(), B1=B1.flatten(), T1=830.0, M0=1.0)
-matcher(fse.simulate(T1=830.0, T2=80.0, B1=0.7))
+matcher(fse(T1=830.0, T2=80.0, B1=0.7))
 ```
 
 ```text

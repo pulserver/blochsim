@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
-__all__ = ["fmSSFPSimulator"]
+__all__ = ["fmSSFPModel"]
 
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator
+from .._model import SignalModel
 from ..sequence import AdcSample, combine_operators
 from ._pulses import excitation, per_shot
 
 
-class fmSSFPSimulator(Simulator):
+class fmSSFPModel(SignalModel):
     """Frequency-modulated balanced SSFP (fmSSFP) signal train.
 
     The phase increment between RF pulses varies linearly over a sweep:
@@ -80,10 +80,10 @@ class fmSSFPSimulator(Simulator):
     --------
     .. exec::
 
-        from blochsim.simulators import fmSSFPSimulator
+        from blochsim.models import fmSSFPModel
 
-        sequence = fmSSFPSimulator(flip=30.0, TR=5.0, nshots=100)
-        signal = sequence.simulate(T1=1000.0, T2=100.0, B0=20.0)
+        sequence = fmSSFPModel(flip=30.0, TR=5.0, nshots=100)
+        signal = sequence(T1=1000.0, T2=100.0, B0=20.0)
         print(signal.shape)
     """
 

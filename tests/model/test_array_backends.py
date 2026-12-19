@@ -13,8 +13,8 @@ import pytest
 import torch
 
 import blochsim
+from blochsim.models import FSEModel, MRFModel, SPGRModel
 from blochsim.sequence._array import as_torch, backend_of, brought, like, matched
-from blochsim.simulators import FSESimulator, MRFSimulator, SPGRSimulator
 
 cupy = pytest.importorskip("cupy", reason="no second device backend installed")
 
@@ -58,8 +58,8 @@ def test_a_torch_tensor_is_left_alone() -> None:
 @pytest.mark.parametrize("namespace", [np, cupy], ids=["numpy", "cupy"])
 def test_the_signal_comes_back_in_the_library_it_was_asked_in(namespace) -> None:
     """The whole point, on a run that reaches the fused kernels."""
-    sequence = MRFSimulator(flip=namespace.asarray(FLIP), TR=10.0)
-    signal = sequence.simulate(T1=namespace.asarray(T1), T2=namespace.asarray(T2))
+    sequence = MRFModel(flip=namespace.asarray(FLIP), TR=10.0)
+    signal = sequence(T1=namespace.asarray(T1), T2=namespace.asarray(T2))
     assert isinstance(signal, namespace.ndarray)
     assert signal.shape == (3, 12)
 
@@ -72,11 +72,11 @@ def test_the_round_trip_changes_no_number(namespace) -> None:
     array is device memory, so its run is a CUDA run, and holding it against a
     host run would be comparing two kernels rather than two spellings.
     """
-    through = MRFSimulator(flip=namespace.asarray(FLIP), TR=10.0).simulate(
+    through = MRFModel(flip=namespace.asarray(FLIP), TR=10.0)(
         T1=namespace.asarray(T1), T2=namespace.asarray(T2)
     )
     where = as_torch(through).device
-    direct = MRFSimulator(flip=torch.from_numpy(FLIP).to(where), TR=10.0).simulate(
+    direct = MRFModel(flip=torch.from_numpy(FLIP).to(where), TR=10.0)(
         T1=torch.from_numpy(T1).to(where), T2=torch.from_numpy(T2).to(where)
     )
     assert torch.equal(as_torch(through), direct)
@@ -84,16 +84,14 @@ def test_the_round_trip_changes_no_number(namespace) -> None:
 
 def test_a_closed_form_travels_the_same_way() -> None:
     """Not only the state machine: the analytic sequences take arrays too."""
-    signal = SPGRSimulator(flip=FLIP, TR=10.0, TE=2.0).simulate(
-        T1=T1, T2star=np.float32(100.0)
-    )
+    signal = SPGRModel(flip=FLIP, TR=10.0, TE=2.0)(T1=T1, T2star=np.float32(100.0))
     assert isinstance(signal, np.ndarray)
     assert signal.shape == (3, 12)
 
 
 def test_the_jacobian_comes_back_too() -> None:
     """Forward mode is taken in torch and handed back in the caller's own."""
-    signal, jacobian = FSESimulator(
+    signal, jacobian = FSEModel(
         flip=np.full(8, 180.0, dtype=np.float32), ESP=5.0, TR=3000.0
     ).jacobian(("T1", "T2"), T1=T1, T2=T2)
     assert isinstance(signal, np.ndarray)
@@ -111,7 +109,7 @@ def test_the_first_array_decides_and_torch_stops_the_search() -> None:
     assert brought([FLIP, torch.zeros(3)]) is np
     assert brought([1.0, "all", None]) is None
 
-    signal = MRFSimulator(flip=FLIP, TR=10.0).simulate(
+    signal = MRFModel(flip=FLIP, TR=10.0)(
         T1=torch.from_numpy(T1), T2=torch.from_numpy(T2)
     )
     assert isinstance(signal, torch.Tensor)
@@ -130,7 +128,7 @@ def test_a_shared_parameter_is_spread_over_the_events() -> None:
     "call",
     [
         lambda d: blochsim.simulate(
-            blochsim.simulators.SPGRSimulator(),
+            blochsim.models.SPGRModel(),
             flip=5.0,
             TE=2.0,
             TR=10.0,
@@ -139,7 +137,7 @@ def test_a_shared_parameter_is_spread_over_the_events() -> None:
             device=d,
         ),
         lambda d: blochsim.simulate(
-            blochsim.simulators.bSSFPSimulator(),
+            blochsim.models.bSSFPModel(),
             flip=5.0,
             TE=2.0,
             TR=10.0,
@@ -148,7 +146,7 @@ def test_a_shared_parameter_is_spread_over_the_events() -> None:
             device=d,
         ),
         lambda d: blochsim.simulate(
-            blochsim.simulators.MP2RAGESimulator(),
+            blochsim.models.MP2RAGEModel(),
             TI=(500.0, 1500.0),
             flip=5.0,
             TR=5.0,
@@ -158,7 +156,7 @@ def test_a_shared_parameter_is_spread_over_the_events() -> None:
             device=d,
         ),
         lambda d: blochsim.simulate(
-            blochsim.simulators.MRFSimulator(),
+            blochsim.models.MRFModel(),
             flip=FLIP,
             TR=10.0,
             T1=1000.0,
@@ -166,7 +164,7 @@ def test_a_shared_parameter_is_spread_over_the_events() -> None:
             device=d,
         ),
         lambda d: blochsim.simulate(
-            blochsim.simulators.MPRAGESimulator(),
+            blochsim.models.MPRAGEModel(),
             TI=500.0,
             flip=5.0,
             TR=5.0,
@@ -175,7 +173,7 @@ def test_a_shared_parameter_is_spread_over_the_events() -> None:
             device=d,
         ),
         lambda d: blochsim.simulate(
-            blochsim.simulators.MPRAGESimulator(),
+            blochsim.models.MPRAGEModel(),
             TI=0.0,
             reference=0,
             sampled="all",
@@ -186,7 +184,7 @@ def test_a_shared_parameter_is_spread_over_the_events() -> None:
             device=d,
         ),
         lambda d: blochsim.simulate(
-            blochsim.simulators.FSESimulator(),
+            blochsim.models.FSEModel(),
             flip=np.full(4, 120.0, dtype=np.float32),
             ESP=5.0,
             T1=1000.0,
@@ -213,7 +211,7 @@ def test_reverse_mode_still_needs_torch() -> None:
     is unaffected, which the Jacobian case above shows.
     """
     flip = torch.full((8,), 120.0, requires_grad=True)
-    signal = FSESimulator(flip=flip, ESP=5.0, TR=3000.0).simulate(
+    signal = FSEModel(flip=flip, ESP=5.0, TR=3000.0)(
         T1=torch.from_numpy(T1), T2=torch.from_numpy(T2)
     )
     assert isinstance(signal, torch.Tensor)

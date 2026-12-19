@@ -37,13 +37,13 @@ Differentiating with respect to the flip angle $\alpha$ gives the maximum at $\c
 ```python
 import math
 from blochsim.optim import Bounded, SequenceDesign
-from blochsim.simulators import SPGRSimulator
+from blochsim.models import SPGRModel
 
-spgr = SPGRSimulator(TR=830.0 * math.log(2), TE=2.0)  # TR = T1 ln 2
+spgr = SPGRModel(TR=830.0 * math.log(2), TE=2.0)  # TR = T1 ln 2
 
 
 def cost(flip):
-    return -spgr.simulate(flip=flip, T1=830.0, T2star=40.0).abs().sum()
+    return -spgr(flip=flip, T1=830.0, T2star=40.0).abs().sum()
 
 
 result = SequenceDesign(cost, flip=Bounded(torch.tensor([10.0]), 1.0, 90.0)).minimize(
@@ -76,7 +76,7 @@ values; one bSSFP angle ends at its 70° limit.
 
 ### Cost function
 
-The objective receives the optimized parameters as keyword arguments and returns a scalar. For a precision objective, compute the tissue Jacobian with {meth}`~blochsim.Simulator.jacobian` and pass it to {func}`~blochsim.optim.crlb`. For real unknowns and independent complex data, the Fisher matrix includes the contributions of real and imaginary channels. The diagonal of its inverse gives the individual variance bounds when the Fisher matrix is nonsingular. Dividing by the squared tissue parameter expresses a bound on relative variance. Independent acquisitions contribute additive Fisher information.
+The objective receives the optimized parameters as keyword arguments and returns a scalar. For a precision objective, compute the tissue Jacobian with {meth}`~blochsim.SignalModel.jacobian` and pass it to {func}`~blochsim.optim.crlb`. For real unknowns and independent complex data, the Fisher matrix includes the contributions of real and imaginary channels. The diagonal of its inverse gives the individual variance bounds when the Fisher matrix is nonsingular. Dividing by the squared tissue parameter expresses a bound on relative variance. Independent acquisitions contribute additive Fisher information.
 
 For image-quality objectives, the signal itself may suffice, for example when evaluating a point-spread function from an echo train and a prescribed view order.
 

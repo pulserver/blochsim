@@ -56,14 +56,14 @@ class _SignalModel(ABC):
     """Interface of a signal model: declared properties and a signal.
 
     A subclass supplies :attr:`properties` and :meth:`evaluate`.
-    :meth:`simulate` returns the signal and :meth:`jacobian` its derivative
+    :meth:`__call__` returns the signal and :meth:`jacobian` its derivative
     with respect to tissue properties.
 
     Parameters
     ----------
     **values : float or array-like
         Tissue properties or sequence arguments to fix, under the names
-        :meth:`simulate` takes. A call overrides them.
+        :meth:`__call__` takes. A call overrides them.
 
     Attributes
     ----------
@@ -118,11 +118,11 @@ class _SignalModel(ABC):
         ----------
         **values : float or array-like
             Tissue properties or sequence arguments, under the names
-            :meth:`simulate` takes. They replace earlier fixed values.
+            :meth:`__call__` takes. They replace earlier fixed values.
 
         Returns
         -------
-        Simulator
+        SignalModel
             The copy; ``self`` is unchanged.
         """
         held = shallow_copy(self)
@@ -139,7 +139,7 @@ class _SignalModel(ABC):
 
         Returns
         -------
-        Simulator
+        SignalModel
             The copy; ``self`` is unchanged.
         """
         moved = shallow_copy(self)
@@ -148,7 +148,7 @@ class _SignalModel(ABC):
 
     # -- the two derivative modes -------------------------------------------
 
-    def simulate(self, **values: Any) -> torch.Tensor:
+    def __call__(self, **values: Any) -> torch.Tensor:
         """Evaluate the MRI signal for the specified tissue and sequence parameters.
 
         For differentiable PyTorch sequence parameters, backpropagate a scalar cost
@@ -186,7 +186,7 @@ class _SignalModel(ABC):
             Property name(s). A single name gives no parameter axis; a
             sequence stacks one before the samples.
         **values : float or array-like
-            Tissue properties and sequence arguments, as for :meth:`simulate`.
+            Tissue properties and sequence arguments, as for :meth:`__call__`.
 
         Returns
         -------

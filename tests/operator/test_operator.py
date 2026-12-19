@@ -7,7 +7,7 @@ import torch
 
 from blochsim import ModelOperator, Subspace
 from blochsim._execution import execution_device
-from blochsim.simulators import FSESimulator, MultiEchoSimulator
+from blochsim.models import FSEModel, MultiEchoModel
 
 TE_MS = torch.tensor([10.0, 20.0, 40.0, 80.0, 160.0])
 BOUND = {"T2": (10.0, 300.0)}
@@ -16,7 +16,7 @@ BOUND = {"T2": (10.0, 300.0)}
 @pytest.fixture
 def operator():
     """A multi-echo decay over one bounded unknown, with an amplitude."""
-    return ModelOperator(MultiEchoSimulator(TE=TE_MS), "T2", bounds=BOUND)
+    return ModelOperator(MultiEchoModel(TE=TE_MS), "T2", bounds=BOUND)
 
 
 @pytest.fixture
@@ -37,7 +37,7 @@ def test_the_operator_is_the_model(operator, point) -> None:
     recorded = operator.A(point)
 
     expected = (
-        torch.as_tensor(operator.acquisition.simulate(T2=maps["T2"])).to(recorded.dtype)
+        torch.as_tensor(operator.acquisition(T2=maps["T2"])).to(recorded.dtype)
         * maps["amplitude"][:, None]
     )
     torch.testing.assert_close(recorded, expected)
@@ -89,7 +89,7 @@ def test_an_unknown_without_a_value_starts_at_the_middle_of_its_bound(operator) 
 def test_a_starting_point_with_no_middle_must_be_given() -> None:
     """Half a bound has no midpoint to fall back to, so it says so."""
     operator = ModelOperator(
-        MultiEchoSimulator(TE=TE_MS),
+        MultiEchoModel(TE=TE_MS),
         "T2",
         bounds={"T2": (0.0, None)},
     )
@@ -166,9 +166,7 @@ def test_the_amplitude_costs_no_pass(operator, point) -> None:
     blocks = operator.jacobian(point)
     maps = operator.split(point)
 
-    signal = torch.as_tensor(operator.acquisition.simulate(T2=maps["T2"])).to(
-        blocks.dtype
-    )
+    signal = torch.as_tensor(operator.acquisition(T2=maps["T2"])).to(blocks.dtype)
 
     assert bool((blocks[:, -2] == signal).all())
     assert bool((blocks[:, -1] == 1j * signal).all())
@@ -176,7 +174,7 @@ def test_the_amplitude_costs_no_pass(operator, point) -> None:
 
 def test_a_state_machine_model_differentiates_both_ways() -> None:
     """Forward and reverse both reach the fused engine, not only forward."""
-    acquisition = FSESimulator(
+    acquisition = FSEModel(
         ESP=5.0,
         TR=1800.0,
         T1=1000.0,
@@ -216,7 +214,7 @@ def test_a_bound_holds_however_far_the_variable_goes(operator) -> None:
 def test_a_scale_sets_the_size_of_a_step_in_an_unbounded_parameter() -> None:
     """Without a bound to normalize it, the caller says what a step is worth."""
     operator = ModelOperator(
-        MultiEchoSimulator(TE=TE_MS),
+        MultiEchoModel(TE=TE_MS),
         "T2",
         scale={"T2": 100.0},
         amplitude=False,
@@ -239,13 +237,13 @@ def test_a_scale_sets_the_size_of_a_step_in_an_unbounded_parameter() -> None:
 def test_settings_that_make_no_sense(settings, complaint) -> None:
     """Caught where they are written, not at the first iterate."""
     with pytest.raises(ValueError, match=complaint):
-        ModelOperator(MultiEchoSimulator(TE=TE_MS), "T2", **settings)
+        ModelOperator(MultiEchoModel(TE=TE_MS), "T2", **settings)
 
 
 def test_an_operator_needs_something_to_solve_for() -> None:
     """An operator over no unknowns is a simulator, and there is one already."""
     with pytest.raises(ValueError, match="at least one"):
-        ModelOperator(MultiEchoSimulator(TE=TE_MS))
+        ModelOperator(MultiEchoModel(TE=TE_MS))
 
 
 # %% a subspace, and where the work runs
@@ -253,9 +251,9 @@ def test_an_operator_needs_something_to_solve_for() -> None:
 
 def test_a_subspace_shortens_what_comes_out() -> None:
     """A reconstruction that solves in the basis gets its prediction there."""
-    acquisition = MultiEchoSimulator(TE=torch.linspace(10.0, 200.0, 32))
+    acquisition = MultiEchoModel(TE=torch.linspace(10.0, 200.0, 32))
     grid = torch.linspace(20.0, 300.0, 64)
-    subspace = Subspace.fit(torch.as_tensor(acquisition.simulate(T2=grid)), 4)
+    subspace = Subspace.fit(torch.as_tensor(acquisition(T2=grid)), 4)
     operator = ModelOperator(acquisition, "T2", bounds=BOUND, subspace=subspace)
     x = operator.initial((6,), T2=80.0)
 
@@ -307,7 +305,7 @@ def test_maps_on_a_card_meet_echo_times_written_as_numbers_there(echo_times) -> 
     """A protocol given as plain numbers travels to the card with the maps."""
     if not torch.cuda.is_available():
         pytest.skip("CUDA is unavailable")
-    operator = ModelOperator(MultiEchoSimulator(TE=echo_times), "T2", bounds=BOUND)
+    operator = ModelOperator(MultiEchoModel(TE=echo_times), "T2", bounds=BOUND)
     x = operator.initial((7,), T2=80.0)
 
     there = operator.A(x.cuda())

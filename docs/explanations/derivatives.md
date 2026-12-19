@@ -88,7 +88,7 @@ signal. {func}`~blochsim.optim.crlb` returns the diagonal of $F^{-1}$. A design 
 
 
 ```{note}
-API: {meth}`~blochsim.Simulator.jacobian`, {func}`~blochsim.optim.crlb`.
+API: {meth}`~blochsim.SignalModel.jacobian`, {func}`~blochsim.optim.crlb`.
 ```
 
 ```{tip}

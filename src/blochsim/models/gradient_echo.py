@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["MultiGradientEchoSimulator"]
+__all__ = ["MultiGradientEchoModel"]
 
 from collections.abc import Mapping
 from typing import Any
@@ -10,7 +10,7 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator
+from .._model import SignalModel
 
 #: The proton gyromagnetic ratio over 2 pi, in Hz/T.
 GAMMA_BAR_HZ_PER_T = 42.57747892e6
@@ -112,7 +112,7 @@ def _water_and_fat(
     return held.get("M0", 1.0) * signal * turn
 
 
-class MultiGradientEchoSimulator(Simulator):
+class MultiGradientEchoModel(SignalModel):
     """Analytic water–fat signal model with optional inversion recovery.
 
     The fat signal is a weighted sum of spectral peaks at fixed chemical shifts
@@ -182,10 +182,10 @@ class MultiGradientEchoSimulator(Simulator):
     .. exec::
 
         import torch
-        from blochsim.simulators import MultiGradientEchoSimulator
+        from blochsim.models import MultiGradientEchoModel
 
-        sequence = MultiGradientEchoSimulator(TE=(1.2, 2.4, 3.6, 4.8, 6.0, 7.2))
-        signal = sequence.simulate(fat_fraction=(0.0, 0.2), T2star=30.0, B0=15.0)
+        sequence = MultiGradientEchoModel(TE=(1.2, 2.4, 3.6, 4.8, 6.0, 7.2))
+        signal = sequence(fat_fraction=(0.0, 0.2), T2star=30.0, B0=15.0)
         print(signal.shape)
 
         TI, TE = torch.meshgrid(
@@ -193,8 +193,8 @@ class MultiGradientEchoSimulator(Simulator):
             torch.tensor([1.2, 2.4, 3.6]),
             indexing="ij",
         )
-        recovered = MultiGradientEchoSimulator(TI=TI.flatten(), TE=TE.flatten())
-        signal = recovered.simulate(T1=900.0, fat_T1=300.0, fat_fraction=0.2)
+        recovered = MultiGradientEchoModel(TI=TI.flatten(), TE=TE.flatten())
+        signal = recovered(T1=900.0, fat_T1=300.0, fat_fraction=0.2)
         print(signal.shape)
 
     """

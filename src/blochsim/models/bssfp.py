@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["bSSFPSimulator"]
+__all__ = ["bSSFPModel"]
 
 from collections.abc import Mapping
 from typing import Any
@@ -10,10 +10,10 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator
+from .._model import SignalModel
 
 
-class bSSFPSimulator(Simulator):
+class bSSFPModel(SignalModel):
     """Analytic complex steady-state signal of balanced SSFP (bSSFP).
 
     The steady-state transverse magnetization depends on the phase accrued
@@ -21,7 +21,7 @@ class bSSFPSimulator(Simulator):
     The model evaluates the complex transverse signal at the echo time, including
     the additional precession and T2 decay between excitation and readout.
     DESPOT2 estimates T2 from a set of such contrasts, given T1 (for example
-    from :class:`~blochsim.simulators.SPGRSimulator`) [1]_. The actual excitation flip
+    from :class:`~blochsim.models.SPGRModel`) [1]_. The actual excitation flip
     angle is the nominal angle multiplied by ``B1``.
 
     Parameters
@@ -61,10 +61,10 @@ class bSSFPSimulator(Simulator):
     --------
     .. exec::
 
-        from blochsim.simulators import bSSFPSimulator
+        from blochsim.models import bSSFPModel
 
-        sequence = bSSFPSimulator(flip=60.0, TR=10.0, TE=5.0)
-        signal = sequence.simulate(T1=1000.0, T2=100.0)
+        sequence = bSSFPModel(flip=60.0, TR=10.0, TE=5.0)
+        signal = sequence(T1=1000.0, T2=100.0)
 
     """
 

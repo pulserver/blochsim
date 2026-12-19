@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["MPRAGESimulator"]
+__all__ = ["MPRAGEModel"]
 
 from collections.abc import Mapping
 from typing import Any
@@ -10,11 +10,11 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator
+from .._model import SignalModel
 from ..sequence import SPOILED_OPERATORS, AdcRole
 
 
-class MPRAGESimulator(Simulator):
+class MPRAGEModel(SignalModel):
     """MPRAGE and MPnRAGE: an inversion followed by a spoiled gradient-echo train.
 
     The EPG model simulates one inversion followed by a train of spoiled
@@ -63,15 +63,15 @@ class MPRAGESimulator(Simulator):
     --------
     .. exec::
 
-        from blochsim.simulators import MPRAGESimulator
+        from blochsim.models import MPRAGEModel
 
-        sequence = MPRAGESimulator(TI=500.0, flip=5.0, TR=5.0, nshots=128)
-        signal = sequence.simulate(T1=(200.0, 1000.0), inv_efficiency=0.95)
+        sequence = MPRAGEModel(TI=500.0, flip=5.0, TR=5.0, nshots=128)
+        signal = sequence(T1=(200.0, 1000.0), inv_efficiency=0.95)
 
-        curve = MPRAGESimulator(
+        curve = MPRAGEModel(
             TI=20.0, flip=5.0, TR=5.0, nshots=128, reference=0, sampled="all"
         )
-        print(curve.simulate(T1=1000.0).shape)
+        print(curve(T1=1000.0).shape)
 
     """
 

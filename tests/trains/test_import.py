@@ -34,11 +34,13 @@ def test_a_train_is_designed_without_pytorch():
     "use",
     [
         "blochsim.simulate",
+        "blochsim.SignalModel",
         "blochsim.Simulator",
-        "blochsim.simulators.FSESimulator",
+        "blochsim.models.FSEModel",
+        "blochsim.simulators.fse_sim",
         "blochsim.optim.Bounded",
         "blochsim._execution",
-        "getattr(__import__('blochsim.simulators').simulators, 'FSESimulator')",
+        "getattr(__import__('blochsim.models').models, 'FSEModel')",
         "dir(blochsim)",
         "blochsim.__all__",
     ],
@@ -53,7 +55,14 @@ def test_a_star_import_names_what_the_package_exports():
     names = run(
         "from blochsim import *\nprint(*sorted(k for k in dir() if k[0] != '_'))"
     )
-    exported = {"ModelOperator", "Simulator", "Subspace", "cuda_available", "simulate"}
+    exported = {
+        "ModelOperator",
+        "SignalModel",
+        "Simulator",
+        "Subspace",
+        "cuda_available",
+        "simulate",
+    }
     assert set(names) == exported
     for name in exported:
         assert getattr(blochsim, name) is not None
@@ -62,8 +71,8 @@ def test_a_star_import_names_what_the_package_exports():
 @pytest.mark.parametrize(
     ("first_use", "meanwhile"),
     [
-        ("blochsim.Simulator", "blochsim.estimators"),
-        ("blochsim.simulate", "blochsim.simulators"),
+        ("blochsim.SignalModel", "blochsim.estimators"),
+        ("blochsim.simulate", "blochsim.models"),
         ("blochsim.__all__", "blochsim.optim"),
     ],
 )
@@ -83,13 +92,13 @@ for thread in threads:
     thread.start()
 for thread in threads:
     thread.join()
-print(blochsim.Simulator.__name__, blochsim.estimators.__name__)
+print(blochsim.SignalModel.__name__, blochsim.estimators.__name__)
 """
     done = subprocess.run(
         [sys.executable, "-c", code], capture_output=True, text=True, timeout=120
     )
     assert done.returncode == 0, done.stderr
-    assert done.stdout.split() == ["Simulator", "blochsim.estimators"]
+    assert done.stdout.split() == ["SignalModel", "blochsim.estimators"]
 
 
 def test_an_optional_module_that_was_not_built_does_not_load_the_package():

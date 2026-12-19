@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["FLASHSimulator"]
+__all__ = ["SPGRTrainModel"]
 
 from collections.abc import Mapping
 from typing import Any
@@ -10,19 +10,19 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator
+from .._model import SignalModel
 from ..sequence import AdcSample, EventAction, combine_operators
 from ._pulses import excitation, inversion_parts, per_shot
 
 
-class FLASHSimulator(Simulator):
-    """Transient spoiled gradient-echo (FLASH/SPGR) signal train.
+class SPGRTrainModel(SignalModel):
+    """Transient spoiled gradient-echo (SPGR) signal train.
 
     Excitations are sampled windowed sinc pulses, or instantaneous rotations
     when ``pulse_duration`` is zero. Choose ideal transverse spoiling or RF
     spoiling with an unbalanced gradient that shifts EPG configurations by one
     order per repetition [2]_. An optional inversion prepares the train, as in
-    inversion-recovery FLASH for Look-Locker T1 mapping [1]_. The output contains
+    inversion-recovery SPGR for Look-Locker T1 mapping [1]_. The output contains
     one complex sample per shot at ``TE`` after excitation centre.
 
     Parameters
@@ -93,12 +93,12 @@ class FLASHSimulator(Simulator):
     --------
     .. exec::
 
-        from blochsim.simulators import FLASHSimulator
+        from blochsim.models import SPGRTrainModel
 
-        sequence = FLASHSimulator(
+        sequence = SPGRTrainModel(
             flip=8.0, TR=5.0, TE=2.0, nshots=100, inversion="adiabatic"
         )
-        signal = sequence.simulate(T1=1000.0, T2=100.0)
+        signal = sequence(T1=1000.0, T2=100.0)
         print(signal.shape)
     """
 

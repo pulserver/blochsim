@@ -6,7 +6,7 @@ import pytest
 import torch
 
 from blochsim.estimators import LookupTable
-from blochsim.simulators import MP2RAGESimulator
+from blochsim.models import MP2RAGEModel
 
 PROTOCOL = dict(
     TI=(800.0, 2700.0),
@@ -20,7 +20,7 @@ SPACING_MS = 50.0
 
 def unified(T1_ms):
     """The MP2RAGE ratio, which is what a T1 map is read from."""
-    blocks = MP2RAGESimulator(**PROTOCOL).simulate(T1=T1_ms, inv_efficiency=0.96)
+    blocks = MP2RAGEModel(**PROTOCOL)(T1=T1_ms, inv_efficiency=0.96)
     return (blocks[:, 0] * blocks[:, 1]) / blocks.square().sum(-1)
 
 
@@ -187,7 +187,7 @@ def test_a_t1_map_is_read_from_the_two_blocks() -> None:
     states the sequence and what is unknown.
     """
     protocol = dict(PROTOCOL, nshots=128, reference=26)
-    acquisition = MP2RAGESimulator(**protocol, inv_efficiency=0.96)
+    acquisition = MP2RAGEModel(**protocol, inv_efficiency=0.96)
     grid = torch.arange(50.0, 5000.0, 25.0)
     table = LookupTable(acquisition, combine=_unified_of)
 
@@ -195,7 +195,7 @@ def test_a_t1_map_is_read_from_the_two_blocks() -> None:
     table.fit(T1=grid, seed=0)
 
     truth = torch.tensor([350.0, 812.0, 1337.0, 2100.0, 3010.0])
-    got = table.map(acquisition.simulate(T1=truth))["T1"]
+    got = table.map(acquisition(T1=truth))["T1"]
 
     assert float((got.flatten() - truth).abs().max()) < 1.0
 
@@ -203,10 +203,10 @@ def test_a_t1_map_is_read_from_the_two_blocks() -> None:
 def test_the_map_is_shaped_like_the_volume() -> None:
     """A volume in, a map out, and nothing flattened on the way."""
     protocol = dict(PROTOCOL, nshots=128)
-    acquisition = MP2RAGESimulator(**protocol, inv_efficiency=0.96)
+    acquisition = MP2RAGEModel(**protocol, inv_efficiency=0.96)
     grid = torch.arange(50.0, 5000.0, 25.0)
     table = LookupTable(acquisition, combine=_unified_of).fit(T1=grid, seed=0)
-    volume = acquisition.simulate(T1=torch.full((24,), 900.0)).reshape(4, 6, 2)
+    volume = acquisition(T1=torch.full((24,), 900.0)).reshape(4, 6, 2)
 
     got = table.map(volume)["T1"]
 
@@ -217,7 +217,7 @@ def test_the_map_is_shaped_like_the_volume() -> None:
 def test_several_contrasts_without_a_combination_say_so() -> None:
     """The reduction is the sequence's business, so it has to be stated."""
     T1 = torch.arange(50.0, 5000.0, SPACING_MS)
-    blocks = MP2RAGESimulator(**PROTOCOL).simulate(T1=T1, inv_efficiency=0.96)
+    blocks = MP2RAGEModel(**PROTOCOL)(T1=T1, inv_efficiency=0.96)
 
     with pytest.raises(ValueError, match="single column"):
         LookupTable().fit(signals=blocks, parameters=T1[:, None])

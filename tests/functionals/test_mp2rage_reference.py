@@ -12,8 +12,8 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim import Simulator
-from blochsim.simulators import MP2RAGESimulator
+from blochsim import SignalModel
+from blochsim.models import MP2RAGEModel
 
 # The protocol of Marques et al., Neuroimage 49(2):1271, Table 1 at 7 T.
 TI_MS = (800.0, 2700.0)
@@ -113,7 +113,7 @@ def test_the_closed_form_is_the_signal_equation(before: int, after: int) -> None
         TI_MS, FLIP_DEG, TRSPGR_MS, TRMP2RAGE_MS, before, after, T1_s, EFFICIENCY
     )
 
-    simulator = MP2RAGESimulator(
+    simulator = MP2RAGEModel(
         TI=TI_MS,
         flip=FLIP_DEG,
         TR=TRSPGR_MS,
@@ -121,9 +121,7 @@ def test_the_closed_form_is_the_signal_equation(before: int, after: int) -> None
         nshots=before + after,
         reference=before,
     )
-    got = simulator.simulate(
-        T1=tuple((T1_s * 1e3).tolist()), inv_efficiency=EFFICIENCY
-    ).numpy()
+    got = simulator(T1=tuple((T1_s * 1e3).tolist()), inv_efficiency=EFFICIENCY).numpy()
 
     assert got.shape == want.shape
     for index in (0, 1):
@@ -144,7 +142,7 @@ def test_the_unified_image_is_the_reference_curve() -> None:
         reference(TI_MS, FLIP_DEG, TRSPGR_MS, TRMP2RAGE_MS, 64, 64, T1_s, EFFICIENCY)
     )
 
-    simulator = MP2RAGESimulator(
+    simulator = MP2RAGEModel(
         TI=TI_MS,
         flip=FLIP_DEG,
         TR=TRSPGR_MS,
@@ -152,9 +150,7 @@ def test_the_unified_image_is_the_reference_curve() -> None:
         nshots=128,
     )
     got = unified(
-        simulator.simulate(
-            T1=tuple((T1_s * 1e3).tolist()), inv_efficiency=EFFICIENCY
-        ).numpy()
+        simulator(T1=tuple((T1_s * 1e3).tolist()), inv_efficiency=EFFICIENCY).numpy()
     )
 
     assert np.abs(got - want).max() < 1e-5
@@ -167,17 +163,13 @@ def test_a_shared_flip_angle_is_used_for_both_blocks() -> None:
         TI_MS, (5.0, 5.0), TRSPGR_MS, TRMP2RAGE_MS, 64, 64, T1_s, EFFICIENCY
     )
 
-    got = (
-        MP2RAGESimulator(
-            TI=TI_MS,
-            flip=5.0,
-            TR=TRSPGR_MS,
-            TRinv=TRMP2RAGE_MS,
-            nshots=128,
-        )
-        .simulate(T1=tuple((T1_s * 1e3).tolist()), inv_efficiency=EFFICIENCY)
-        .numpy()
-    )
+    got = MP2RAGEModel(
+        TI=TI_MS,
+        flip=5.0,
+        TR=TRSPGR_MS,
+        TRinv=TRMP2RAGE_MS,
+        nshots=128,
+    )(T1=tuple((T1_s * 1e3).tolist()), inv_efficiency=EFFICIENCY).numpy()
 
     assert np.abs(got - want).max() / np.abs(want).max() < 1e-5
 
@@ -187,17 +179,13 @@ def test_a_perfect_inversion_is_carried() -> None:
     T1_s = np.array([0.8, 1.2, 2.5])
     want = reference(TI_MS, FLIP_DEG, TRSPGR_MS, TRMP2RAGE_MS, 64, 64, T1_s, 1.0)
 
-    got = (
-        MP2RAGESimulator(
-            TI=TI_MS,
-            flip=FLIP_DEG,
-            TR=TRSPGR_MS,
-            TRinv=TRMP2RAGE_MS,
-            nshots=128,
-        )
-        .simulate(T1=tuple((T1_s * 1e3).tolist()), inv_efficiency=1.0)
-        .numpy()
-    )
+    got = MP2RAGEModel(
+        TI=TI_MS,
+        flip=FLIP_DEG,
+        TR=TRSPGR_MS,
+        TRinv=TRMP2RAGE_MS,
+        nshots=128,
+    )(T1=tuple((T1_s * 1e3).tolist()), inv_efficiency=1.0).numpy()
 
     assert np.abs(got - want).max() / np.abs(want).max() < 1e-5
 
@@ -205,7 +193,7 @@ def test_a_perfect_inversion_is_carried() -> None:
 def test_the_density_scales_both_blocks() -> None:
     """M0 is a scaling, so it cancels out of the unified image."""
     T1_s = np.array([0.8, 1.2, 2.5])
-    simulator = MP2RAGESimulator(
+    simulator = MP2RAGEModel(
         TI=TI_MS,
         flip=FLIP_DEG,
         TR=TRSPGR_MS,
@@ -214,8 +202,8 @@ def test_the_density_scales_both_blocks() -> None:
     )
     T1_ms = tuple((T1_s * 1e3).tolist())
 
-    plain = simulator.simulate(T1=T1_ms, inv_efficiency=EFFICIENCY)
-    scaled = simulator.simulate(T1=T1_ms, M0=(2.0, 2.0, 2.0), inv_efficiency=EFFICIENCY)
+    plain = simulator(T1=T1_ms, inv_efficiency=EFFICIENCY)
+    scaled = simulator(T1=T1_ms, M0=(2.0, 2.0, 2.0), inv_efficiency=EFFICIENCY)
 
     torch.testing.assert_close(scaled, 2.0 * plain)
     torch.testing.assert_close(unified(scaled), unified(plain))
@@ -244,10 +232,10 @@ def played(description, **properties):
     origin. The kernels return transverse magnetization, whose phase carries
     the sign the closed form writes directly.
     """
-    replayed = Simulator.from_description(
-        description, MP2RAGESimulator.model, record="echo", states=1
+    replayed = SignalModel.from_description(
+        description, MP2RAGEModel.model, record="echo", states=1
     )
-    signal = replayed.simulate(**properties, repetitions=REPETITIONS)
+    signal = replayed(**properties, repetitions=REPETITIONS)
     return (1j * signal.reshape(-1, 2)).real
 
 
@@ -261,9 +249,9 @@ def test_a_description_played_back_is_the_closed_form(before, after) -> None:
     k-space centre rather than only at the middle of the train.
     """
     protocol = dict(PROTOCOL, nshots=before + after, reference=before)
-    simulator = MP2RAGESimulator(**protocol)
+    simulator = MP2RAGEModel(**protocol)
 
-    closed = simulator.simulate(T1=T1_MS, inv_efficiency=EFFICIENCY)
+    closed = simulator(T1=T1_MS, inv_efficiency=EFFICIENCY)
     got = played(simulator.describe(**protocol), T1=T1_MS, inv_efficiency=EFFICIENCY)
 
     error = (got - closed).abs().max() / closed.abs().max()
@@ -279,7 +267,7 @@ def test_only_the_k_space_centre_of_each_block_is_flagged() -> None:
     before, after = 26, 102
     protocol = dict(PROTOCOL, nshots=before + after, reference=before)
 
-    readouts = MP2RAGESimulator(**protocol).describe(**protocol).adc_events
+    readouts = MP2RAGEModel(**protocol).describe(**protocol).adc_events
     flagged = [index for index, event in enumerate(readouts) if event.is_echo]
 
     assert len(readouts) == 2 * (before + after)
@@ -301,4 +289,4 @@ def test_a_train_that_does_not_fit_says_which_wait_is_negative(
     protocol = dict(PROTOCOL, nshots=128, **overrides)
 
     with pytest.raises(ValueError, match=complaint):
-        MP2RAGESimulator(**protocol).describe(**protocol)
+        MP2RAGEModel(**protocol).describe(**protocol)

@@ -249,8 +249,8 @@ def crlb(
     Examples
     --------
     >>> from blochsim.optim import crlb
-    >>> from blochsim.simulators import FSESimulator
-    >>> sequence = FSESimulator(flip=[150.0] * 8, ESP=10.0)
+    >>> from blochsim.models import FSEModel
+    >>> sequence = FSEModel(flip=[150.0] * 8, ESP=10.0)
     >>> _, jacobian = sequence.jacobian(("T2", "M0"), T1=1000.0, T2=80.0, M0=1.0)
     >>> crlb(jacobian, noise_variance=1e-4).shape
     torch.Size([2])

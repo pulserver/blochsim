@@ -308,8 +308,8 @@ class SimulationResult:
     Examples
     --------
     >>> from blochsim.sequence import EpgEngine, TissueProperties
-    >>> from blochsim.simulators import FSESimulator
-    >>> description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)
+    >>> from blochsim.models import FSEModel
+    >>> description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)
     >>> tissue = TissueProperties(t1_ms=1000.0, t2_ms=80.0)
     >>> result = EpgEngine().simulate(description, tissue)
     >>> result.signal.shape
@@ -328,15 +328,15 @@ class EpgEngine:
 
     This is the low-level interface for an existing event stream, whether
     constructed from operators or imported from a scanner sequence.
-    :class:`~blochsim.Simulator` provides the higher-level signal model interface,
+    :class:`~blochsim.SignalModel` provides the higher-level signal model interface,
     including protocol and tissue parameter binding, automatic differentiation
     with respect to tissue parameters, and execution policy.
 
     Examples
     --------
     >>> from blochsim.sequence import EpgEngine, TissueProperties
-    >>> from blochsim.simulators import FSESimulator
-    >>> description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)
+    >>> from blochsim.models import FSEModel
+    >>> description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)
     >>> tissue = TissueProperties(t1_ms=1000.0, t2_ms=80.0)
     >>> EpgEngine().simulate(description, tissue).signal.shape
     torch.Size([4])
@@ -361,8 +361,8 @@ class EpgEngine:
         Examples
         --------
         >>> from blochsim.sequence import EpgEngine, TissueProperties
-        >>> from blochsim.simulators import FSESimulator
-        >>> description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)
+        >>> from blochsim.models import FSEModel
+        >>> description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)
         >>> EpgEngine().shifts_per_repetition(description)
         8
         """
@@ -498,8 +498,8 @@ class EpgEngine:
         Examples
         --------
         >>> from blochsim.sequence import EpgEngine, TissueProperties
-        >>> from blochsim.simulators import FSESimulator
-        >>> description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)
+        >>> from blochsim.models import FSEModel
+        >>> description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)
         >>> tissue = TissueProperties(t1_ms=1000.0, t2_ms=80.0)
         >>> EpgEngine().simulate(description, tissue, repetitions=3).signal.shape
         torch.Size([4])
@@ -656,8 +656,8 @@ def simulate_subspace(
     --------
     >>> import torch
     >>> from blochsim.sequence import TissueProperties, simulate_subspace
-    >>> from blochsim.simulators import FSESimulator
-    >>> description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)
+    >>> from blochsim.models import FSEModel
+    >>> description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)
     >>> tissue = TissueProperties(t1_ms=1000.0, t2_ms=torch.linspace(20.0, 200.0, 50))
     >>> simulate_subspace(description, tissue, rank=2).basis.shape
     torch.Size([4, 2])

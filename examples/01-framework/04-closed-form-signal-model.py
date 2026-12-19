@@ -8,7 +8,7 @@ state, a spin echo with partial recovery, an inversion recovery. For those a
 simulator returns the formula instead of playing events, and keeps everything
 else a simulator offers: batched tissue inputs, derivatives, estimators and
 model-based reconstruction. In this lesson you write the spin echo of
-:class:`~blochsim.simulators.SpinEchoSimulator` this way.
+:class:`~blochsim.models.SpinEchoModel` this way.
 
 **Learning objectives**
 
@@ -75,10 +75,10 @@ warnings.filterwarnings("ignore")
 #   each other.
 import torch
 
-from blochsim import Simulator
+from blochsim import SignalModel
 
 
-class SpinEcho(Simulator):
+class SpinEcho(SignalModel):
     properties = {"T1": None, "T2": None, "M0": None, "inv_efficiency": None}
 
     def evaluate(self, properties, **sequence):
@@ -108,13 +108,13 @@ class SpinEcho(Simulator):
 # implementation with the shipped simulator over two tissues and four echo
 # times, with and without inversion. These checks test agreement with the
 # same assumed signal equation.
-from blochsim.simulators import SpinEchoSimulator
+from blochsim.models import SpinEchoModel
 
 TE = torch.tensor([10.0, 30.0, 60.0, 100.0])
 T2 = torch.tensor([50.0, 100.0])
 for extra in ({}, {"TI": 400.0}):
-    ours = SpinEcho(TE=TE, TR=2000.0, **extra).simulate(T1=1000.0, T2=T2)
-    shipped = SpinEchoSimulator(TE=TE, TR=2000.0, **extra).simulate(T1=1000.0, T2=T2)
+    ours = SpinEcho(TE=TE, TR=2000.0, **extra)(T1=1000.0, T2=T2)
+    shipped = SpinEchoModel(TE=TE, TR=2000.0, **extra)(T1=1000.0, T2=T2)
     print(ours.shape, f"largest difference: {(ours - shipped).abs().max():.1e}")
 
 # %%
@@ -157,10 +157,10 @@ plt.show()
 #
 # .. code-block:: text
 #
-#    Write a closed-form blochsim Simulator for a spin echo with partial
+#    Write a closed-form blochsim SignalModel for a spin echo with partial
 #    longitudinal recovery and an optional inversion: properties T1, T2, M0
 #    and inv_efficiency mapped to None; evaluate() reads the protocol with
 #    played() and tensors(), puts the echo times on a contrast axis with
 #    with_contrast_axis(), and returns the signal equation. Check it against
-#    SpinEchoSimulator with and without TI, then plot its T1 and T2
+#    SpinEchoModel with and without TI, then plot its T1 and T2
 #    derivatives against TE.

@@ -1,20 +1,18 @@
 """MPRAGE tests."""
 
 from blochsim import simulate
-from blochsim.simulators import MPRAGESimulator
+from blochsim.models import MPRAGEModel
 
 
 def test_scalar_forward():
-    sig = simulate(
-        MPRAGESimulator(), nshots=100, TI=600.0, flip=5.0, TR=10.0, T1=1000.0
-    )
+    sig = simulate(MPRAGEModel(), nshots=100, TI=600.0, flip=5.0, TR=10.0, T1=1000.0)
     assert sig.shape == ()
     assert sig.abs() > 0
 
 
 def test_multiple_forward():
     sig = simulate(
-        MPRAGESimulator(),
+        MPRAGEModel(),
         nshots=100,
         TI=600.0,
         flip=5.0,
@@ -27,7 +25,7 @@ def test_multiple_forward():
 
 def test_multiple_derivative():
     _, derivative = simulate(
-        MPRAGESimulator(),
+        MPRAGEModel(),
         nshots=100,
         TI=600.0,
         flip=5.0,

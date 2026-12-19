@@ -30,7 +30,7 @@ import pytest
 import torch
 from scipy.integrate import quad
 
-from blochsim import Simulator
+from blochsim import SignalModel
 from blochsim.sequence import (
     AdcSample,
     Delay,
@@ -122,9 +122,9 @@ def _spectral_read(time_s, envelope, offset_hz, bands_hz, bound_t2_s=12e-6):
 
 
 def _playing(definition, **settings):
-    class Playing(Simulator):
+    class Playing(SignalModel):
         model = replace(
-            Simulator.model,
+            SignalModel.model,
             definitions={0: ideal_rf_definition(), 1: definition},
         )
         states = 1
@@ -150,7 +150,7 @@ def _recovered(definition, flip_rad, offset_hz, *, lineshape, **tissue):
                 AdcSample(),
             ]
 
-    signal = Probe(lineshape=lineshape).simulate(**{**TWO_POOLS, **tissue})
+    signal = Probe(lineshape=lineshape)(**{**TWO_POOLS, **tissue})
     return float(signal.abs().reshape(-1)[0])
 
 
@@ -281,12 +281,12 @@ def test_a_spectral_run_is_differentiable_in_the_off_resonance():
 
     probe = Probe(lineshape="spectral")
     b0 = torch.tensor(40.0, dtype=torch.float32, requires_grad=True)
-    signal = probe.simulate(**TWO_POOLS, B0=b0).abs().sum()
+    signal = probe(**TWO_POOLS, B0=b0).abs().sum()
     (gradient,) = torch.autograd.grad(signal, b0)
 
     step = 20.0
-    above = probe.simulate(**TWO_POOLS, B0=40.0 + step).abs().sum()
-    below = probe.simulate(**TWO_POOLS, B0=40.0 - step).abs().sum()
+    above = probe(**TWO_POOLS, B0=40.0 + step).abs().sum()
+    below = probe(**TWO_POOLS, B0=40.0 - step).abs().sum()
     difference = float((above - below) / (2.0 * step))
 
     assert abs(difference) > 1e-6
@@ -376,9 +376,9 @@ def test_the_card_reads_the_stretches_the_host_reads(exchanging):
     wide, _, _ = _bands((0.0, 7e3))
     narrow = replace(_bands(duration_s=10e-3)[0], id=2)
 
-    class Mixed(Simulator):
+    class Mixed(SignalModel):
         model = replace(
-            Simulator.model,
+            SignalModel.model,
             definitions={0: ideal_rf_definition(), 1: wide, 2: narrow},
         )
         states = 4
@@ -451,8 +451,8 @@ def test_a_single_pool_is_untouched_by_every_semisolid_setting():
             ]
 
     free = {"T1": 1000.0, "T2": 50.0, "B0": torch.tensor([0.0, 50.0])}
-    carrier = Probe(lineshape="carrier").simulate(**free)
-    spectral = Probe(lineshape="spectral").simulate(
+    carrier = Probe(lineshape="carrier")(**free)
+    spectral = Probe(lineshape="spectral")(
         **free, bound_T2=torch.tensor([0.010, 0.020])
     )
 

@@ -43,16 +43,16 @@ warnings.filterwarnings("ignore")
 #
 # The main fat peak sits about 3.4 ppm below water, 434 Hz at 3 T, so water
 # and fat dephase and rephase with a period of about 2.3 ms. Fat has several
-# peaks; :class:`~blochsim.simulators.MultiGradientEchoSimulator` uses a
+# peaks; :class:`~blochsim.models.MultiGradientEchoModel` uses a
 # six-peak spectrum, so the opposed-phase dips are not perfectly sharp. At
 # three fat fractions:
 import torch
 
-from blochsim.simulators import MultiGradientEchoSimulator
+from blochsim.models import MultiGradientEchoModel
 
 TE = torch.linspace(0.0, 8.0, 161)  # ms
 fat_fraction = torch.tensor([0.0, 0.2, 0.5])
-echoes = MultiGradientEchoSimulator(TE=TE, field_strength=3.0).simulate(
+echoes = MultiGradientEchoModel(TE=TE, field_strength=3.0)(
     fat_fraction=fat_fraction, T2star=30.0
 )
 
@@ -72,17 +72,17 @@ plt.show()
 # crosses zero at :math:`T_I = T_1 \ln 2`. Using the relatively short T1
 # of fat (300 ms in this example) for the inversion timing suppresses its
 # signal, the principle behind STIR. Supply ``TI`` to the same
-# :class:`~blochsim.simulators.MultiGradientEchoSimulator` to model the
+# :class:`~blochsim.models.MultiGradientEchoModel` to model the
 # inversion recovery. Use flattened ``TI`` and ``TE`` grids for multiple
 # echo times per inversion time:
 import math
 
 FAT_T1 = 300.0
 null = FAT_T1 * math.log(2)
-fat_only = MultiGradientEchoSimulator(TI=[null], TE=[1.15]).simulate(
+fat_only = MultiGradientEchoModel(TI=[null], TE=[1.15])(
     T1=900.0, fat_T1=FAT_T1, fat_fraction=1.0
 )
-water_only = MultiGradientEchoSimulator(TI=[null], TE=[1.15]).simulate(
+water_only = MultiGradientEchoModel(TI=[null], TE=[1.15])(
     T1=900.0, fat_T1=FAT_T1, fat_fraction=0.0
 )
 print(
@@ -95,13 +95,13 @@ print(
 #
 # Gaussian diffusion attenuates a diffusion-weighted echo by
 # :math:`e^{-bD}` (Stejskal-Tanner).
-# :class:`~blochsim.simulators.DiffusionSimulator` takes the b-values in
+# :class:`~blochsim.models.DiffusionModel` takes the b-values in
 # s/mm² and D in µm²/ms, here for white matter and CSF:
-from blochsim.simulators import DiffusionSimulator
+from blochsim.models import DiffusionModel
 
 b = torch.linspace(0.0, 3000.0, 31)
 D = torch.tensor([0.7, 3.0])
-attenuation = DiffusionSimulator(b=b).simulate(D=D)
+attenuation = DiffusionModel(b=b)(D=D)
 print(attenuation[:, -1], torch.exp(-b[-1] * D * 1e-3))
 
 # %%
@@ -113,13 +113,13 @@ print(attenuation[:, -1], torch.exp(-b[-1] * D * 1e-3))
 # transit time. It continues to receive labelled blood until the end of the
 # labelling bolus reaches the tissue; after that, relaxation and clearance
 # reduce the difference. Here time is measured from the beginning of labelling.
-# :class:`~blochsim.simulators.ASLSimulator` is the general kinetic model, here
+# :class:`~blochsim.models.ASLModel` is the general kinetic model, here
 # pseudo-continuous labelling of 1.8 s at three flows:
-from blochsim.simulators import ASLSimulator
+from blochsim.models import ASLModel
 
 t = torch.linspace(0.0, 5000.0, 251)  # ms from the start of labelling
 CBF = torch.tensor([20.0, 40.0, 60.0])  # ml/100 g/min
-difference = ASLSimulator(t=t, tau=1800.0).simulate(CBF=CBF, ATT=1200.0, T1=1400.0)
+difference = ASLModel(t=t, tau=1800.0)(CBF=CBF, ATT=1200.0, T1=1400.0)
 
 # sphinx_gallery_start_ignore
 fig, ax = plt.subplots(figsize=(0.8 * PAGE_WIDTH, 0.4 * PAGE_WIDTH))
@@ -143,13 +143,13 @@ plt.show()
 # A saturation pulse at the resonance of an exchanging pool, such as amide
 # protons at +3.5 ppm, saturates that pool, and exchange carries the
 # saturation to water. Sweeping the saturation frequency gives the
-# Z-spectrum. :class:`~blochsim.simulators.CESTSimulator` solves the
+# Z-spectrum. :class:`~blochsim.models.CESTModel` solves the
 # Bloch-McConnell equations for it; the shifts of its pools are in Hz:
-from blochsim.simulators import CESTSimulator, LorentzianSimulator
+from blochsim.models import CESTModel, LorentzianModel
 
 offsets = torch.linspace(-6.0, 6.0, 121)  # ppm
 HZ_PER_PPM = 127.7  # at 3 T
-spectrum = CESTSimulator(offsets=offsets, B1sat=1.0, pulse_duration=100.0).simulate(
+spectrum = CESTModel(offsets=offsets, B1sat=1.0, pulse_duration=100.0)(
     T1=1300.0,
     T2=75.0,
     poolB_fraction=0.003,
@@ -160,11 +160,11 @@ spectrum = CESTSimulator(offsets=offsets, B1sat=1.0, pulse_duration=100.0).simul
 )
 
 # %%
-# :class:`~blochsim.simulators.LorentzianSimulator` describes a spectrum as
+# :class:`~blochsim.models.LorentzianModel` describes a spectrum as
 # equilibrium minus a sum of Lorentzian lines, one empirical line per pool.
 # This illustrates a common approximate Z-spectrum model, not an exact
 # solution of Bloch-McConnell exchange. Use two lines for water and amide.
-lines = LorentzianSimulator(2, offsets=offsets).simulate(
+lines = LorentzianModel(2, offsets=offsets)(
     pool1_amplitude=1.0,
     pool1_width=1.1,
     pool1_shift=0.0,

@@ -12,8 +12,8 @@ import pytest
 import torch
 
 from blochsim.estimators import PERK, DictionaryMatcher, _perk
+from blochsim.models import MRFModel
 from blochsim.sequence import execution_device
-from blochsim.simulators import MRFSimulator
 
 CUDA = pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA is unavailable")
 TWO_CARDS = pytest.mark.skipif(
@@ -186,12 +186,12 @@ def test_a_whole_mapping_runs_under_a_policy() -> None:
     generator = torch.Generator().manual_seed(5)
     flip = 5.0 + 55.0 * torch.rand(CONTRASTS, generator=generator)
     mapping = PERK(
-        MRFSimulator(TR=10.0, TI=20.0, states=10, flip=flip),
+        MRFModel(TR=10.0, TI=20.0, states=10, flip=flip),
         n_features=256,
         feature_seed=0,
     ).fit(T1=(300.0, 2000.0), T2=(20.0, 200.0), seed=0, samples=2048)
     truth = {"T1": torch.full((500,), 900.0), "T2": torch.full((500,), 70.0)}
-    measured = mapping.acquisition.simulate(**truth)
+    measured = mapping.acquisition(**truth)
     expected = mapping(measured)
 
     with execution_device(target="cuda", stream=True, budget_bytes=1 << 16):

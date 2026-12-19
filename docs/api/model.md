@@ -4,19 +4,19 @@
 .. currentmodule:: blochsim
 ```
 
-{class}`Simulator` is the signal-model interface shared by the estimators, reconstruction adapters and sequence optimizer.
+{class}`SignalModel` is the signal-model interface shared by the estimators, reconstruction adapters and sequence optimizer.
 
-To implement an event-based model, declare `properties` (the tissue-property mapping), optionally `fixed` values and an `operators` preset, and implement {meth}`~Simulator.layout` to return the timed operators of one repetition. Use {meth}`~Simulator.evaluate` instead for an analytical model. Imported sequence descriptions use the class's handlers without calling its layout. Construct or {meth}`~Simulator.bind` a simulator with default parameters; individual calls to {meth}`~Simulator.simulate` can override them.
+To implement an event-based model, declare `properties` (the tissue-property mapping), optionally `fixed` values and an `operators` preset, and implement {meth}`~SignalModel.layout` to return the timed operators of one repetition. Use {meth}`~SignalModel.evaluate` instead for an analytical model. Imported sequence descriptions use the class's handlers without calling its layout. Construct or {meth}`~SignalModel.bind` a simulator with default parameters; individual calls to {meth}`~SignalModel.__call__` can override them.
 
 This unbalanced inversion-prepared train illustrates the layout:
 
 ```python
 import torch
 
-from blochsim import Simulator
+from blochsim import SignalModel
 from blochsim.sequence import UNBALANCED_OPERATORS
 
-class SSFPMRF(Simulator):
+class SSFPMRF(SignalModel):
     properties = {"T1": "t1_ms", "T2": "t2_ms"}
     operators = UNBALANCED_OPERATORS
     states = 10
@@ -31,15 +31,16 @@ class SSFPMRF(Simulator):
         return parts
 
 mrf = SSFPMRF(flip=[5., 10., 20.], TR=12., TI=100.)
-signal = mrf.simulate(T1=1000., T2=80.)
+signal = mrf(T1=1000., T2=80.)
 ```
 
 This simplified example samples immediately after each excitation; the built-in MRF simulator additionally specifies the echo timing. An analytical model can instead compute the signal directly from the tissue properties (see the {doc}`../examples/course` for implementations).
 
 | Object | Description |
 | --- | --- |
-| {obj}`~blochsim.Simulator` | Base class for a signal model. |
-| {obj}`~blochsim.simulate` | Evaluate a simulator, with its tissue Jacobian when `diff` is given. |
+| {obj}`~blochsim.SignalModel` | Base class for a signal model. |
+| {obj}`~blochsim.Simulator` | Forward-simulation consumer of a signal model. |
+| {obj}`~blochsim.simulate` | Simulate an existing model, optionally returning its tissue Jacobian. |
 
 ## Handlers
 

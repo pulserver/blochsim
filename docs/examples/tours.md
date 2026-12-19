@@ -8,7 +8,7 @@ Built-in signal models grouped by imaging application, with comparisons against 
 
 | Example | Contents |
 | --- | --- |
-| {doc}`/generated/autoexamples/06-sequences/01-t1-mapping` | Inversion recovery, Look-Locker, MOLLI, MPRAGE, MPnRAGE, IR-TrueFISP and double-angle B1 |
+| {doc}`/generated/autoexamples/06-sequences/01-t1-mapping` | Inversion recovery, Look-Locker, MOLLI, MPRAGE, MPnRAGE, IR-bSSFP and double-angle B1 |
 | {doc}`/generated/autoexamples/06-sequences/02-steady-states-and-echo-trains` | Spoiled and balanced steady states, fmSSFP, HSFP, hyperecho and stimulated echo |
 | {doc}`/generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange` | Water-fat gradient echoes, diffusion, ASL and CEST |
 

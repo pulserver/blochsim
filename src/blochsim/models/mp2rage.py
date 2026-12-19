@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["MP2RAGESimulator"]
+__all__ = ["MP2RAGEModel"]
 
 from collections.abc import Mapping
 from typing import Any
@@ -10,12 +10,12 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator
+from .._model import SignalModel
 from ..sequence import SPOILED_OPERATORS, AdcRole
 from .mprage import reference_shot, shot_count
 
 
-class MP2RAGESimulator(Simulator):
+class MP2RAGEModel(SignalModel):
     """MP2RAGE: an inversion followed by two spoiled gradient-echo blocks.
 
     An inversion is followed by two spoiled gradient-echo blocks, with an
@@ -82,16 +82,16 @@ class MP2RAGESimulator(Simulator):
     --------
     .. exec::
 
-        from blochsim.simulators import MP2RAGESimulator
+        from blochsim.models import MP2RAGEModel
 
-        sequence = MP2RAGESimulator(
+        sequence = MP2RAGEModel(
             TI=(500.0, 1500.0),
             flip=5.0,
             TR=5.0,
             TRinv=3000.0,
             nshots=128,
         )
-        signal = sequence.simulate(T1=(200.0, 1000.0), inv_efficiency=0.95)
+        signal = sequence(T1=(200.0, 1000.0), inv_efficiency=0.95)
 
     """
 

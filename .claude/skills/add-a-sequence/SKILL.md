@@ -5,7 +5,7 @@ description: Write a new simulator, signal model, or sequence operator in BlochS
 
 # Add a sequence to BlochSim
 
-**There is one base class, `Simulator`, written in one of two ways.** Nothing
+**There is one base class, `SignalModel`, written in one of two ways.** Nothing
 downstream ever asks which way.
 
 ## A signal that has to be played
@@ -35,7 +35,7 @@ and gradient-echo trains, `BALANCED_OPERATORS` for a fully refocused steady stat
 Implement `evaluate()` instead — a mono-exponential decay, an
 inversion-recovery curve, an Ernst steady state. There is nothing to play and
 no state to carry, so there is no `layout` and the `SpinPhysics` carries only
-the property declaration. `SPGRSimulator` is written this way; `MP2RAGESimulator`
+the property declaration. `SPGRModel` is written this way; `MP2RAGEModel`
 carries both, the closed form a lookup table is built from and the layout a
 description arriving from a scanner is compared against.
 

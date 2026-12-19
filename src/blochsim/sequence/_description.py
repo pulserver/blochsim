@@ -157,8 +157,8 @@ class SequenceEvent:
 
     Examples
     --------
-    >>> from blochsim.simulators import FSESimulator
-    >>> description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)
+    >>> from blochsim.models import FSEModel
+    >>> description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)
     >>> event = description.events[0]
     >>> event.type.name, event.timestamp_us
     ('RF', 0.0)
@@ -908,8 +908,8 @@ class SequenceDescription:
 
     Examples
     --------
-    >>> from blochsim.simulators import FSESimulator
-    >>> description = FSESimulator().describe(flip=[150.0] * 4, ESP=5.0)
+    >>> from blochsim.models import FSEModel
+    >>> description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)
     >>> len(description.events)
     13
     """

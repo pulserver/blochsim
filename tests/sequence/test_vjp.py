@@ -238,10 +238,10 @@ def test_fused_vjp_is_bitwise_deterministic(monkeypatch) -> None:
 
 def _objective_gradient():
     """A precision cost, which is a directional derivative differentiated back."""
+    from blochsim.models import FSEModel
     from blochsim.optim import crlb
-    from blochsim.simulators import FSESimulator
 
-    sequence = FSESimulator(ESP=5.0, TR=3000.0, states=10)
+    sequence = FSEModel(ESP=5.0, TR=3000.0, states=10)
     flip = torch.linspace(150.0, 90.0, 12).requires_grad_(True)
     _, derivative = sequence.jacobian(
         "T2", flip=flip, T1=[800.0, 1400.0], T2=[45.0, 120.0]

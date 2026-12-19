@@ -15,13 +15,13 @@ import math
 import numpy as np
 import pytest
 
-from blochsim.simulators import (
-    FLASHSimulator,
-    FSESimulator,
-    HyperechoSimulator,
-    StimulatedEchoSimulator,
-    TrueFISPSimulator,
-    fmSSFPSimulator,
+from blochsim.models import (
+    FSEModel,
+    HyperechoModel,
+    SPGRTrainModel,
+    StimulatedEchoModel,
+    bSSFPTrainModel,
+    fmSSFPModel,
 )
 
 TISSUE = {"T1": 900.0, "T2": 70.0, "M0": 1.3, "B0": 23.0, "B1": 0.9}
@@ -82,8 +82,8 @@ def test_fmssfp_sweeps_the_pulse_phase_through_one_passband_per_sweep():
         if shot >= sweeps * shots:
             expected.append(voxel.signal(phase))
         voxel.wait(tr_s / 2)
-    sequence = fmSSFPSimulator(flip=flip, TR=1e3 * tr_s, nshots=shots, sweeps=sweeps)
-    _close(sequence.simulate(**TISSUE), expected)
+    sequence = fmSSFPModel(flip=flip, TR=1e3 * tr_s, nshots=shots, sweeps=sweeps)
+    _close(sequence(**TISSUE), expected)
 
 
 def _hyperecho_train(flips_deg, phases_deg):
@@ -108,22 +108,22 @@ def test_the_hyperecho_train_matches_crushed_isochromats(tissue):
         voxel.crush()
         voxel.wait(spacing_s / 2)
         expected.append(voxel.signal())
-    sequence = HyperechoSimulator(
+    sequence = HyperechoModel(
         flip=flips_deg, phases=phases_deg, ESP=1e3 * spacing_s, repetitions=1
     )
-    _close(sequence.simulate(**tissue), expected)
+    _close(sequence(**tissue), expected)
 
 
 def test_the_hyperecho_recovers_the_whole_excited_magnetization():
     """Whatever the train before the central pulse, and off resonance too."""
     generator = np.random.default_rng(7)
-    sequence = HyperechoSimulator(
+    sequence = HyperechoModel(
         flip=generator.uniform(20.0, 160.0, 6),
         phases=generator.uniform(-180.0, 180.0, 6),
         ESP=6.0,
         repetitions=1,
     )
-    signal = np.asarray(sequence.simulate(**UNRELAXED, B0=-41.0))
+    signal = np.asarray(sequence(**UNRELAXED, B0=-41.0))
     assert abs(abs(signal[-1]) - 1.0) < 1e-5
     assert np.abs(signal[:-1]).max() < 0.99
 
@@ -135,9 +135,7 @@ def test_the_spin_and_stimulated_echoes_are_their_closed_forms_at_any_off_resona
     echo_s, mixing_s = 20e-3, 70e-3
     flips_deg = np.array([60.0, 100.0, 75.0])
     tissue = {**TISSUE, "B0": off_resonance_hz}
-    sequence = StimulatedEchoSimulator(
-        flip=flips_deg, TE=1e3 * echo_s, TM=1e3 * mixing_s
-    )
+    sequence = StimulatedEchoModel(flip=flips_deg, TE=1e3 * echo_s, TM=1e3 * mixing_s)
     a1, a2, a3 = tissue["B1"] * np.radians(flips_deg)
     transverse = tissue["M0"] * math.exp(-echo_s / (1e-3 * tissue["T2"]))
     stored = math.exp(-mixing_s / (1e-3 * tissue["T1"]))
@@ -145,7 +143,7 @@ def test_the_spin_and_stimulated_echoes_are_their_closed_forms_at_any_off_resona
         1j * transverse * math.sin(a1) * math.sin(a2 / 2) ** 2,
         1j * transverse * math.sin(a1) * math.sin(a2) * math.sin(a3) * stored / 2,
     ]
-    _close(sequence.simulate(**tissue), expected)
+    _close(sequence(**tissue), expected)
 
 
 def test_the_stimulated_echo_matches_crushed_isochromats():
@@ -165,10 +163,10 @@ def test_the_stimulated_echo_matches_crushed_isochromats():
     voxel.wait(echo_s / 4)
     voxel.crush()
     voxel.wait(echo_s / 4)
-    sequence = StimulatedEchoSimulator(
+    sequence = StimulatedEchoModel(
         flip=np.degrees(flips), TE=1e3 * echo_s, TM=1e3 * mixing_s
     )
-    _close(sequence.simulate(**TISSUE), [spin_echo, voxel.signal()])
+    _close(sequence(**TISSUE), [spin_echo, voxel.signal()])
 
 
 def test_rf_spoiled_flash_matches_crushed_isochromats():
@@ -182,7 +180,7 @@ def test_rf_spoiled_flash_matches_crushed_isochromats():
         expected.append(voxel.signal(phase))
         voxel.crush()
         voxel.wait(tr_s - te_s)
-    sequence = FLASHSimulator(
+    sequence = SPGRTrainModel(
         flip=flip,
         TR=1e3 * tr_s,
         TE=1e3 * te_s,
@@ -190,7 +188,7 @@ def test_rf_spoiled_flash_matches_crushed_isochromats():
         pulse_duration=0.0,
         rf_spoiling=increment,
     )
-    _close(sequence.simulate(**TISSUE), expected)
+    _close(sequence(**TISSUE), expected)
 
 
 def test_instantaneous_flash_is_a_train_of_hard_pulses_spoiled_ideally():
@@ -203,10 +201,10 @@ def test_instantaneous_flash_is_a_train_of_hard_pulses_spoiled_ideally():
         expected.append(voxel.signal())
         voxel.spoil()
         voxel.wait(tr_s - te_s)
-    sequence = FLASHSimulator(
+    sequence = SPGRTrainModel(
         flip=flip, TR=1e3 * tr_s, TE=1e3 * te_s, nshots=shots, pulse_duration=0.0
     )
-    _close(sequence.simulate(**TISSUE), expected)
+    _close(sequence(**TISSUE), expected)
 
 
 def test_instantaneous_truefisp_is_a_train_of_hard_pulses_after_an_alpha_half():
@@ -221,10 +219,10 @@ def test_instantaneous_truefisp_is_a_train_of_hard_pulses_after_an_alpha_half():
         voxel.wait(tr_s / 2)
         expected.append(voxel.signal(phase))
         voxel.wait(tr_s / 2)
-    sequence = TrueFISPSimulator(
+    sequence = bSSFPTrainModel(
         flip=flip, TR=1e3 * tr_s, nshots=shots, pulse_duration=0.0
     )
-    _close(sequence.simulate(**TISSUE), expected)
+    _close(sequence(**TISSUE), expected)
 
 
 @pytest.mark.parametrize(
@@ -237,7 +235,7 @@ def test_instantaneous_truefisp_is_a_train_of_hard_pulses_after_an_alpha_half():
 )
 def test_fmssfp_refuses_a_train_it_cannot_play(arguments):
     with pytest.raises(ValueError):
-        fmSSFPSimulator(**arguments).simulate(T1=900.0, T2=70.0)
+        fmSSFPModel(**arguments)(T1=900.0, T2=70.0)
 
 
 @pytest.mark.parametrize(
@@ -249,7 +247,7 @@ def test_fmssfp_refuses_a_train_it_cannot_play(arguments):
 )
 def test_the_stimulated_echo_refuses_what_it_cannot_play(arguments):
     with pytest.raises(ValueError):
-        StimulatedEchoSimulator(**arguments).simulate(T1=900.0, T2=70.0)
+        StimulatedEchoModel(**arguments)(T1=900.0, T2=70.0)
 
 
 @pytest.mark.parametrize("repetitions", [2, 6])
@@ -268,20 +266,20 @@ def test_a_refocused_train_waits_out_its_tr_once_between_trains(repetitions):
             voxel.wait(spacing_s / 2)
             expected.append(voxel.signal())
         voxel.wait(tr_s - spacing_s * len(flips_deg))
-    sequence = FSESimulator(
+    sequence = FSEModel(
         flip=flips_deg, ESP=1e3 * spacing_s, TR=1e3 * tr_s, repetitions=repetitions
     )
-    _close(sequence.simulate(**TISSUE), expected)
+    _close(sequence(**TISSUE), expected)
 
 
 def test_trains_with_their_own_tr_each_settle_as_if_played_alone():
     flips_deg = np.array([[150.0, 120.0, 160.0], [100.0, 170.0, 130.0]])
     tr_ms = np.array([[300.0], [900.0]])
-    batched = FSESimulator(flip=flips_deg, ESP=10.0, TR=tr_ms).simulate(**TISSUE)
+    batched = FSEModel(flip=flips_deg, ESP=10.0, TR=tr_ms)(**TISSUE)
     for train in range(2):
-        alone = FSESimulator(
-            flip=flips_deg[train], ESP=10.0, TR=float(tr_ms[train, 0])
-        ).simulate(**TISSUE)
+        alone = FSEModel(flip=flips_deg[train], ESP=10.0, TR=float(tr_ms[train, 0]))(
+            **TISSUE
+        )
         _close(np.asarray(batched)[train], alone)
 
 
@@ -292,15 +290,13 @@ def test_a_fingerprinting_sample_after_an_inversion_is_real_and_turned_by_the_fl
 ):
     import torch
 
-    from blochsim.simulators import MRFSimulator
+    from blochsim.models import MRFModel
 
     if device == "cuda" and not torch.cuda.is_available():
         pytest.skip("no CUDA device")
     tissue = torch.ones(64, device=device)
     flips = torch.tensor([flip, flip])
-    signal = MRFSimulator(flip=flips, TR=1e-6).simulate(
-        T1=1e12 * tissue, T2=1e12 * tissue
-    )
+    signal = MRFModel(flip=flips, TR=1e-6)(T1=1e12 * tissue, T2=1e12 * tissue)
     first = math.sin(math.radians(flip))
     # The first pulse turns the inverted magnetization into the transverse
     # plane; the second reads what the first left along z, and the spoiler has

@@ -21,7 +21,7 @@
    {% endif %}
    {% endblock %}
 
-{% if fullname not in ("blochsim.Simulator",) %}
+{% if fullname not in ("blochsim.SignalModel",) %}
 ..  _sphx_glr_backref_{{fullname}}:
 
 .. minigallery:: {{fullname}}

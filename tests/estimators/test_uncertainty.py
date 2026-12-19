@@ -21,7 +21,7 @@ import torch
 
 import blochsim
 from blochsim.estimators import PERK, DictionaryMatcher
-from blochsim.simulators import MRFSimulator
+from blochsim.models import MRFModel
 
 CONTRASTS, VOXELS, DRAWS = 400, 40, 300
 
@@ -29,7 +29,7 @@ CONTRASTS, VOXELS, DRAWS = 400, 40, 300
 @pytest.fixture(scope="module")
 def acquisition():
     repetition = torch.arange(CONTRASTS, dtype=torch.float32)
-    return MRFSimulator(
+    return MRFModel(
         flip=10.0 + 50.0 * torch.sin(torch.pi * repetition / CONTRASTS) ** 2,
         TR=10.0,
         TI=20.0,
@@ -51,7 +51,7 @@ def truth():
 def measurement(acquisition, truth):
     """At the amplitude the training set is simulated at."""
     t1, t2, _density = truth
-    clean = acquisition.simulate(T1=t1, T2=t2)
+    clean = acquisition(T1=t1, T2=t2)
     return clean, float(0.02 * clean.abs().max())
 
 
@@ -275,7 +275,7 @@ def test_a_method_that_answers_with_a_grid_point_says_it_has_none(
     matcher = DictionaryMatcher(acquisition).fit(
         T1=grid_t1.reshape(-1), T2=grid_t2.reshape(-1), noise_std=0.01
     )
-    signal = acquisition.simulate(
+    signal = acquisition(
         T1=torch.tensor([800.0, 1200.0]), T2=torch.tensor([80.0, 100.0])
     )
 
@@ -306,7 +306,7 @@ def test_a_match_answers_with_the_density_without_touching_an_atom(
     matcher = DictionaryMatcher(acquisition).fit(
         T1=grid_t1.reshape(-1), T2=grid_t2.reshape(-1), noise_std=0.0
     )
-    signal = acquisition.simulate(T1=t1, T2=t2) * density[:, None]
+    signal = acquisition(T1=t1, T2=t2) * density[:, None]
 
     maps = matcher(signal)
     assert set(maps) == {"T1", "T2", "M0"}
@@ -323,7 +323,7 @@ def test_a_match_fitted_from_bare_arrays_answers_in_the_caller_s_columns(
     grid = torch.stack(
         (torch.linspace(400.0, 2000.0, 32), torch.linspace(40.0, 200.0, 32)), dim=-1
     )
-    signals = acquisition.simulate(T1=grid[:, 0], T2=grid[:, 1])
+    signals = acquisition(T1=grid[:, 0], T2=grid[:, 1])
     matcher = DictionaryMatcher().fit(signals=signals, parameters=grid)
 
     assert matcher(signals[:4]).shape == (4, 2)

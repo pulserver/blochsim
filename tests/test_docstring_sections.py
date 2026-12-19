@@ -13,7 +13,7 @@ import pytest
 
 import blochsim
 
-PACKAGES = ("", "sequence", "simulators", "estimators", "optim", "trains")
+PACKAGES = ("", "sequence", "models", "simulators", "estimators", "optim", "trains")
 HOOKS = {"layout", "evaluate", "repetition_s"}
 
 
@@ -39,7 +39,7 @@ def _public():
 
 
 def _methods(cls):
-    simulator = cls.__name__.endswith("Simulator")
+    simulator = issubclass(cls, blochsim.SignalModel)
     for name, member in vars(cls).items():
         if name.startswith("_") or (simulator and name in HOOKS):
             continue

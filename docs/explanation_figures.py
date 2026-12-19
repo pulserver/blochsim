@@ -26,9 +26,9 @@ import numpy as np
 import torch
 from figure_style import FOREGROUND, STYLE, legend_outside
 
-from blochsim import Simulator
+from blochsim import SignalModel
+from blochsim.models import FSEModel, MRFModel, SPGRModel
 from blochsim.sequence import Delay, EventAction, Excitation, SPGRSample
-from blochsim.simulators import FSESimulator, MRFSimulator, SPGRSimulator
 
 #: The example sequence the description figures are read from.
 SEQ_FILE = Path(__file__).resolve().parent.parent / "examples/01-framework/fse.seq"
@@ -375,8 +375,8 @@ def phase_graph():
         borderaxespad=0.0,
     )
 
-    acquisition = FSESimulator(ESP=esp_ms, TR=3000.0, T1=T1_MS, T2=T2_MS)
-    signal = acquisition.simulate(flip=torch.full((echoes,), flip)).abs().numpy()
+    acquisition = FSEModel(ESP=esp_ms, TR=3000.0, T1=T1_MS, T2=T2_MS)
+    signal = acquisition(flip=torch.full((echoes,), flip)).abs().numpy()
     times = esp_ms * np.arange(1, echoes + 1)
     axes[1].stem(times, signal, basefmt=" ", linefmt=ACCENT, markerfmt="o")
     axes[1].set(
@@ -394,10 +394,10 @@ def mono_exponential():
     times = esp_ms * np.arange(1, echoes + 1)
     figure, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 3.0))
 
-    acquisition = FSESimulator(ESP=esp_ms, TR=3000.0, T1=T1_MS, T2=T2_MS)
+    acquisition = FSEModel(ESP=esp_ms, TR=3000.0, T1=T1_MS, T2=T2_MS)
     trains = {}
     for degrees, color in ((180.0, MUTED), (120.0, TRANSVERSE), (60.0, LONGITUDINAL)):
-        signal = acquisition.simulate(flip=torch.full((echoes,), degrees)).abs()
+        signal = acquisition(flip=torch.full((echoes,), degrees)).abs()
         trains[degrees] = signal.numpy()
         axes[0].plot(times, trains[degrees], color=color, label=f"{degrees:g}$^\\circ$")
     axes[0].plot(
@@ -444,16 +444,12 @@ def truncation():
     flip = 10.0 + 50.0 * torch.sin(torch.pi * repetition / contrasts) ** 2
 
     counts = [2, 4, 6, 8, 10, 14, 20, 30]
-    reference = MRFSimulator(flip=flip, TR=10.0, TI=20.0, states=60).simulate(
-        T1=T1_MS, T2=T2_MS
-    )
+    reference = MRFModel(flip=flip, TR=10.0, TI=20.0, states=60)(T1=T1_MS, T2=T2_MS)
     figure, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 3.0))
     errors = []
     shown = {2: LONGITUDINAL, 6: ACCENT, 20: TRANSVERSE}
     for count in counts:
-        signal = MRFSimulator(flip=flip, TR=10.0, TI=20.0, states=count).simulate(
-            T1=T1_MS, T2=T2_MS
-        )
+        signal = MRFModel(flip=flip, TR=10.0, TI=20.0, states=count)(T1=T1_MS, T2=T2_MS)
         errors.append(float((signal - reference).abs().max() / reference.abs().max()))
         if count in shown:
             axes[0].plot(
@@ -490,10 +486,8 @@ def bloch_versus_epg():
     reference = np.abs(cpmg_echoes(angles, ESP=10.0, count=8192, **tissue))
 
     def epg(orders):
-        simulator = FSESimulator(ESP=10.0, TR=1e5, states=orders)
-        return simulator.simulate(
-            flip=torch.as_tensor(angles, dtype=torch.float32), **tissue
-        )
+        simulator = FSEModel(ESP=10.0, TR=1e5, states=orders)
+        return simulator(flip=torch.as_tensor(angles, dtype=torch.float32), **tissue)
 
     def error(signal):
         return float(np.abs(np.abs(signal) - reference).max() / reference.max())
@@ -544,13 +538,13 @@ def bloch_versus_epg():
     return figure
 
 
-class _DiffusiveFSE(FSESimulator):
+class _DiffusiveFSE(FSEModel):
     """The shipped refocused train, on a tissue that diffuses."""
 
     model = replace(
-        FSESimulator.model,
+        FSEModel.model,
         properties={
-            **FSESimulator.model.properties,
+            **FSEModel.model.properties,
             "D": "diffusion_um2_per_ms",
         },
     )
@@ -597,9 +591,9 @@ def diffusion():
         states=20,
     )
     flip = torch.full((echoes,), 120.0)
-    still = acquisition.simulate(flip=flip, D=0.0).abs().numpy()
+    still = acquisition(flip=flip, D=0.0).abs().numpy()
     for coefficient, color in ((1.0, ACCENT), (3.0, LONGITUDINAL)):
-        moving = acquisition.simulate(flip=flip, D=coefficient).abs().numpy()
+        moving = acquisition(flip=flip, D=coefficient).abs().numpy()
         axes[1].plot(
             times,
             moving / still,
@@ -615,13 +609,13 @@ def diffusion():
     return figure
 
 
-class _MTFingerprinting(MRFSimulator):
+class _MTFingerprinting(MRFModel):
     """The shipped fingerprinting train, on a tissue with a bound pool."""
 
     model = replace(
-        MRFSimulator.model,
+        MRFModel.model,
         properties={
-            **MRFSimulator.model.properties,
+            **MRFModel.model.properties,
             "bound_fraction": "bound_fraction",
             "bound_exchange": "bound_exchange_hz",
             "T1_bound": "t1_bound_ms",
@@ -637,10 +631,10 @@ def two_pool():
     tissue = {"T1": T1_MS, "T2": T2_MS}
     pool = {"bound_fraction": 0.12, "bound_exchange": 30.0, "T1_bound": 1000.0}
 
-    single = MRFSimulator(flip=flip, TR=10.0, TI=20.0, states=20)
+    single = MRFModel(flip=flip, TR=10.0, TI=20.0, states=20)
     coupled = _MTFingerprinting(flip=flip, TR=10.0, TI=20.0, states=20)
-    free = single.simulate(**tissue).abs().numpy()
-    bound = coupled.simulate(**tissue, **pool).abs().numpy()
+    free = single(**tissue).abs().numpy()
+    bound = coupled(**tissue, **pool).abs().numpy()
     _, sensitivity = coupled.jacobian("bound_fraction", **tissue, **pool)
 
     figure, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 3.0))
@@ -802,7 +796,7 @@ def pipeline():
 def event_stream():
     """One repetition of a real description, as the kernels receive it."""
     echoes, esp_ms = 4, 5.0
-    acquisition = FSESimulator(ESP=esp_ms, TR=60.0, T1=T1_MS, T2=T2_MS)
+    acquisition = FSEModel(ESP=esp_ms, TR=60.0, T1=T1_MS, T2=T2_MS)
     description = acquisition.describe(
         **acquisition.played(flip=torch.full((echoes,), 120.0))
     )
@@ -1010,18 +1004,18 @@ def derivative_cost():
         "M0": torch.ones(voxels),
         "B1": torch.ones(voxels),
     }
-    acquisition = MRFSimulator(flip=flip, TR=10.0, TI=20.0, states=20)
+    acquisition = MRFModel(flip=flip, TR=10.0, TI=20.0, states=20)
     names = tuple(tissue)
     design = flip.clone().requires_grad_(True)
 
     def adjoint():
-        signal = acquisition.simulate(flip=design, **tissue)
+        signal = acquisition(flip=design, **tissue)
         signal.abs().square().sum().backward()
         design.grad = None
 
     times = _interleaved(
         {
-            "simulation": lambda: acquisition.simulate(**tissue),
+            "simulation": lambda: acquisition(**tissue),
             **{
                 count: lambda count=count: acquisition.jacobian(names[:count], **tissue)
                 for count in range(1, len(names) + 1)
@@ -1109,14 +1103,14 @@ def real_subspace():
     flip = torch.full((echoes,), 120.0)
     t1, t2 = T1_MS * torch.ones(voxels), T2_MS * torch.ones(voxels)
 
-    class _OffResonant(FSESimulator):
+    class _OffResonant(FSEModel):
         model = replace(
-            FSESimulator.model,
-            properties={**FSESimulator.model.properties, "B0": "b0_hz"},
+            FSEModel.model,
+            properties={**FSEModel.model.properties, "B0": "b0_hz"},
         )
 
-    aligned = FSESimulator(ESP=5.0, TR=3000.0, T1=t1, T2=t2, exc_phase=0.0)
-    quadrature = FSESimulator(ESP=5.0, TR=3000.0, T1=t1, T2=t2, exc_phase=90.0)
+    aligned = FSEModel(ESP=5.0, TR=3000.0, T1=t1, T2=t2, exc_phase=0.0)
+    quadrature = FSEModel(ESP=5.0, TR=3000.0, T1=t1, T2=t2, exc_phase=90.0)
     off_resonant = _OffResonant(
         ESP=5.0,
         TR=3000.0,
@@ -1127,9 +1121,9 @@ def real_subspace():
     )
     times = _interleaved(
         {
-            "excitation in\nphase": lambda: aligned.simulate(flip=flip),
-            "excitation a\nquarter turn away": lambda: quadrature.simulate(flip=flip),
-            "off-resonance\ndeclared": lambda: off_resonant.simulate(flip=flip),
+            "excitation in\nphase": lambda: aligned(flip=flip),
+            "excitation a\nquarter turn away": lambda: quadrature(flip=flip),
+            "off-resonance\ndeclared": lambda: off_resonant(flip=flip),
         }
     )
     reference = max(times.values())
@@ -1156,17 +1150,17 @@ def declared_physics():
 
     def _extended(**fields):
         return replace(
-            MRFSimulator.model,
-            properties={**MRFSimulator.model.properties, **fields},
+            MRFModel.model,
+            properties={**MRFModel.model.properties, **fields},
         )
 
-    class _WithB0(MRFSimulator):
+    class _WithB0(MRFModel):
         model = _extended(B0="b0_hz")
 
-    class _WithDiffusion(MRFSimulator):
+    class _WithDiffusion(MRFModel):
         model = _extended(D="diffusion_um2_per_ms")
 
-    plain = MRFSimulator(flip=flip, TR=10.0, TI=20.0, states=20)
+    plain = MRFModel(flip=flip, TR=10.0, TI=20.0, states=20)
     off_resonant = _WithB0(flip=flip, TR=10.0, TI=20.0, states=20)
     diffusive = _WithDiffusion(
         flip=flip,
@@ -1178,11 +1172,11 @@ def declared_physics():
     )
     times = _interleaved(
         {
-            "T1, T2": lambda: plain.simulate(**base),
-            "+ off-resonance": lambda: off_resonant.simulate(
+            "T1, T2": lambda: plain(**base),
+            "+ off-resonance": lambda: off_resonant(
                 **base, B0=torch.full((voxels,), 20.0)
             ),
-            "+ diffusion": lambda: diffusive.simulate(**base, D=3.0 * ones),
+            "+ diffusion": lambda: diffusive(**base, D=3.0 * ones),
         }
     )
     reference = times["T1, T2"]
@@ -1293,7 +1287,7 @@ def binding():
     return figure
 
 
-class _SpoiledTrain(Simulator):
+class _SpoiledTrain(SignalModel):
     """A spoiled gradient echo played out, rather than solved."""
 
     excitation = Excitation
@@ -1318,10 +1312,10 @@ def closed_form_agreement():
     played, exact = [], []
     for degrees in angles:
         train = _SpoiledTrain(flip=float(degrees), TR=tr_ms, repeats=repeats)
-        signal = train.simulate(T1=T1_MS, T2=T2_MS, M0=1.0)
+        signal = train(T1=T1_MS, T2=T2_MS, M0=1.0)
         played.append(float(signal[..., -1].abs()))
-        closed = SPGRSimulator(flip=float(degrees), TR=tr_ms, TE=0.0)
-        exact.append(float(closed.simulate(T1=T1_MS, T2star=T2_MS, M0=1.0).abs()))
+        closed = SPGRModel(flip=float(degrees), TR=tr_ms, TE=0.0)
+        exact.append(float(closed(T1=T1_MS, T2star=T2_MS, M0=1.0).abs()))
 
     played, exact = np.array(played), np.array(exact)
     figure, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 3.0))
@@ -1559,7 +1553,7 @@ def epg_mechanism():
     # The same train simulated, with one tissue term switched on at a time.
     echoes = 32
     times = esp_ms * np.arange(1, echoes + 1)
-    train = FSESimulator(
+    train = FSEModel(
         ESP=esp_ms,
         TR=3000.0,
         crusher_dephasing_rad=20 * 2 * np.pi,
@@ -1579,7 +1573,7 @@ def epg_mechanism():
     )
     axis = axes[1]
     for (label, extra), colour in zip(terms, SERIES[:4], strict=True):
-        signal = train.simulate(flip=angles, **tissue, **extra).abs().numpy()
+        signal = train(flip=angles, **tissue, **extra).abs().numpy()
         axis.plot(times, signal, color=colour, lw=1.4, label=label)
     axis.plot(
         times, np.exp(-times / T2_MS), color=MUTED, ls="--", label=r"$e^{-t/T_2}$"
@@ -1702,15 +1696,15 @@ def parameter_estimation():
     from figure_style import SERIES, legend_outside
 
     from blochsim.estimators import PERK, DictionaryMatcher, LookupTable
-    from blochsim.simulators import MultiEchoSimulator
+    from blochsim.models import MultiEchoModel
 
     generator = torch.Generator().manual_seed(3)
-    acquisition = MultiEchoSimulator(TE=torch.linspace(10.0, 160.0, 16))
+    acquisition = MultiEchoModel(TE=torch.linspace(10.0, 160.0, 16))
     unit = acquisition.bind(M0=1.0)
     voxels, noise = 2000, 0.01
     t2 = 20.0 + 280.0 * torch.rand(voxels, generator=generator)
     m0 = 0.5 + torch.rand(voxels, generator=generator)
-    clean = torch.as_tensor(acquisition.simulate(T2=t2, M0=m0))
+    clean = torch.as_tensor(acquisition(T2=t2, M0=m0))
     measured = clean + noise * torch.randn(clean.shape, generator=generator)
 
     fine = torch.logspace(1.0, np.log10(500.0), 300)
@@ -1774,7 +1768,7 @@ def model_based_reconstruction():
 
     from blochsim import ModelOperator
     from blochsim.estimators import DictionaryMatcher
-    from blochsim.simulators import MultiEchoSimulator
+    from blochsim.models import MultiEchoModel
 
     size, echoes, step = 48, 8, 3
     yy, xx = torch.meshgrid(
@@ -1791,8 +1785,8 @@ def model_based_reconstruction():
         disc = (xx - x0).square() + (yy - y0).square() < radius**2
         t2, m0 = torch.where(disc, value, t2), torch.where(disc, density, m0)
 
-    acquisition = MultiEchoSimulator(TE=torch.linspace(10.0, 150.0, echoes))
-    images = torch.as_tensor(acquisition.simulate(T2=t2.clamp_min(10.0)))
+    acquisition = MultiEchoModel(TE=torch.linspace(10.0, 150.0, echoes))
+    images = torch.as_tensor(acquisition(T2=t2.clamp_min(10.0)))
     images = images.to(torch.complex64) * m0[..., None]
 
     # One phase-encode line in three per echo, shifted from echo to echo, and
@@ -1870,12 +1864,12 @@ def sequence_design():
     """A DESPOT protocol's flip angles, designed against a Cramér-Rao bound."""
     from figure_style import SERIES, legend_outside
 
+    from blochsim.models import SPGRModel, bSSFPModel
     from blochsim.optim import Bounded, SequenceDesign, crlb
-    from blochsim.simulators import SPGRSimulator, bSSFPSimulator
 
     t1, t2, noise = torch.tensor([830.0, 1330.0]), torch.tensor([80.0, 110.0]), 0.005
-    spgr = SPGRSimulator(TE=2.0, TR=6.0, T1=t1, T2star=t2, M0=1.0, B0=0.0)
-    ssfp = bSSFPSimulator(TE=2.5, TR=5.0, T1=t1, T2=t2, M0=1.0, B0=0.0)
+    spgr = SPGRModel(TE=2.0, TR=6.0, T1=t1, T2star=t2, M0=1.0, B0=0.0)
+    ssfp = bSSFPModel(TE=2.5, TR=5.0, T1=t1, T2=t2, M0=1.0, B0=0.0)
     joint = ("T1", "T2", "M0", "B0")
 
     def rows(acquisition, **design):

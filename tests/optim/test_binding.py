@@ -14,15 +14,15 @@ from copy import copy
 import pytest
 import torch
 
-from blochsim._model import Simulator, SpinPhysics
+from blochsim._model import SignalModel, SpinPhysics
 from blochsim._model._binding import bind
+from blochsim.models import (
+    FSEModel,
+    MPRAGEModel,
+    MRFModel,
+)
 from blochsim.sequence import _accelerators
 from blochsim.sequence._accelerators import pack_description
-from blochsim.simulators import (
-    FSESimulator,
-    MPRAGESimulator,
-    MRFSimulator,
-)
 
 TISSUE = {"T1": [800.0, 1400.0], "T2": [45.0, 120.0]}
 #: What an inversion-prepared spoiled train exposes, which is no T2 at all.
@@ -33,33 +33,31 @@ LONGITUDINAL = {"T1": [800.0, 1400.0]}
 #: read off one of them is not what is being tested.
 PROTOCOLS = [
     pytest.param(
-        FSESimulator(ESP=5.0, TR=3000.0, states=10),
+        FSEModel(ESP=5.0, TR=3000.0, states=10),
         {"flip": torch.full((4, 24), 120.0)},
         TISSUE,
         id="fse-batched",
     ),
     pytest.param(
-        FSESimulator(ESP=5.0, TR=3000.0, states=10),
+        FSEModel(ESP=5.0, TR=3000.0, states=10),
         {"flip": torch.full((24,), 120.0), "phases": torch.zeros(24)},
         TISSUE,
         id="fse-phases",
     ),
     pytest.param(
-        MRFSimulator(TR=10.0, TI=20.0, states=10),
+        MRFModel(TR=10.0, TI=20.0, states=10),
         {"flip": torch.linspace(5.0, 60.0, 32)},
         TISSUE,
         id="mrf",
     ),
     pytest.param(
-        MPRAGESimulator(TI=1000.0, TR=8.0, nshots=16, states=10),
+        MPRAGEModel(TI=1000.0, TR=8.0, nshots=16, states=10),
         {"flip": torch.full((16,), 8.0)},
         LONGITUDINAL,
         id="mprage",
     ),
     pytest.param(
-        MPRAGESimulator(
-            nshots=8, TR=10.0, TI=500.0, reference=0, sampled="all", states=10
-        ),
+        MPRAGEModel(nshots=8, TR=10.0, TI=500.0, reference=0, sampled="all", states=10),
         {"flip": torch.full((8,), 6.0)},
         LONGITUDINAL,
         id="mpnrage",
@@ -139,7 +137,7 @@ def test_a_resolved_simulator_answers_what_the_plain_one_does(
     """Forward and backward, at values neither one was built at."""
     moved = {name: value * 0.9 for name, value in design.items()}
     resolved = copy(simulator)
-    resolved.simulate(**design, **tissue)
+    resolved(**design, **tissue)
 
     plain_design = {
         name: value.clone().requires_grad_(True) for name, value in moved.items()
@@ -147,8 +145,8 @@ def test_a_resolved_simulator_answers_what_the_plain_one_does(
     bound_design = {
         name: value.clone().requires_grad_(True) for name, value in moved.items()
     }
-    plain = simulator.simulate(**plain_design, **tissue)
-    bound = resolved.simulate(**bound_design, **tissue)
+    plain = simulator(**plain_design, **tissue)
+    bound = resolved(**bound_design, **tissue)
     plain.abs().square().sum().backward()
     bound.abs().square().sum().backward()
 
@@ -166,24 +164,24 @@ def test_a_resolved_simulator_stops_packing(packings) -> None:
     and one that was never built is exactly what a regression here looks
     like.
     """
-    resolved = FSESimulator(ESP=5.0, TR=3000.0, states=10)
+    resolved = FSEModel(ESP=5.0, TR=3000.0, states=10)
     flip = torch.full((16,), 120.0)
-    resolved.simulate(flip=flip, **TISSUE)
+    resolved(flip=flip, **TISSUE)
     packings.clear()
 
-    resolved.simulate(flip=flip * 0.8, **TISSUE)
+    resolved(flip=flip * 0.8, **TISSUE)
 
     assert packings == []
 
 
 def test_a_simulator_that_refuses_to_resolve_keeps_packing(packings) -> None:
     """The companion: turning resolution off really turns it off."""
-    simulator = FSESimulator(ESP=5.0, TR=3000.0, states=10, resolve=False)
+    simulator = FSEModel(ESP=5.0, TR=3000.0, states=10, resolve=False)
     flip = torch.full((16,), 120.0)
-    simulator.simulate(flip=flip, **TISSUE)
+    simulator(flip=flip, **TISSUE)
     packings.clear()
 
-    simulator.simulate(flip=flip * 0.8, **TISSUE)
+    simulator(flip=flip * 0.8, **TISSUE)
 
     assert packings != []
 
@@ -194,31 +192,29 @@ def test_a_protocol_value_that_is_not_an_array_rebuilds(packings) -> None:
     Keyed by shape alone it would be reused, and the answer would be the old
     echo spacing's.
     """
-    resolved = FSESimulator(ESP=5.0, TR=3000.0, states=10)
+    resolved = FSEModel(ESP=5.0, TR=3000.0, states=10)
     flip = torch.full((16,), 120.0)
-    resolved.simulate(flip=flip, **TISSUE)
+    resolved(flip=flip, **TISSUE)
     packings.clear()
 
-    stretched = resolved.simulate(flip=flip, ESP=12.0, **TISSUE)
+    stretched = resolved(flip=flip, ESP=12.0, **TISSUE)
 
     assert packings != []
-    reference = FSESimulator(ESP=12.0, TR=3000.0, states=10).simulate(
-        flip=flip, **TISSUE
-    )
+    reference = FSEModel(ESP=12.0, TR=3000.0, states=10)(flip=flip, **TISSUE)
     torch.testing.assert_close(stretched, reference, rtol=1e-6, atol=1e-7)
 
 
 def test_a_train_of_a_different_length_rebuilds() -> None:
     """A shape is part of the key, so a new one is a new structure."""
-    resolved = FSESimulator(ESP=5.0, TR=3000.0, states=10)
-    plain = FSESimulator(ESP=5.0, TR=3000.0, states=10)
-    resolved.simulate(flip=torch.full((16,), 120.0), **TISSUE)
+    resolved = FSEModel(ESP=5.0, TR=3000.0, states=10)
+    plain = FSEModel(ESP=5.0, TR=3000.0, states=10)
+    resolved(flip=torch.full((16,), 120.0), **TISSUE)
 
     for echoes in (8, 24, 16):
         flip = torch.full((echoes,), 110.0)
         torch.testing.assert_close(
-            resolved.simulate(flip=flip, **TISSUE),
-            plain.simulate(flip=flip, **TISSUE),
+            resolved(flip=flip, **TISSUE),
+            plain(flip=flip, **TISSUE),
             rtol=1e-6,
             atol=1e-7,
         )
@@ -227,14 +223,14 @@ def test_a_train_of_a_different_length_rebuilds() -> None:
 # --- what cannot be followed ------------------------------------------------
 
 
-class _Squared(FSESimulator):
+class _Squared(FSEModel):
     """A layout whose flip angles are not affine in what it is given."""
 
     def layout(self, *, flip, **protocol):
         return super().layout(flip=torch.as_tensor(flip) ** 2 / 180.0, **protocol)
 
 
-class _Shared(FSESimulator):
+class _Shared(FSEModel):
     """A layout where one event's angle draws on two of the given values."""
 
     def layout(self, *, flip, **protocol):
@@ -252,15 +248,15 @@ def test_a_layout_the_map_cannot_follow_is_refused(protocol, packings) -> None:
     resolved = protocol(ESP=5.0, TR=3000.0, states=10)
     plain = protocol(ESP=5.0, TR=3000.0, states=10)
     flip = torch.linspace(90.0, 150.0, 16)
-    resolved.simulate(flip=flip, **TISSUE)
+    resolved(flip=flip, **TISSUE)
     assert resolved._packing is None
     packings.clear()
 
-    answer = resolved.simulate(flip=flip * 0.8, **TISSUE)
+    answer = resolved(flip=flip * 0.8, **TISSUE)
 
     assert packings != []
     torch.testing.assert_close(
-        answer, plain.simulate(flip=flip * 0.8, **TISSUE), rtol=1e-6, atol=1e-7
+        answer, plain(flip=flip * 0.8, **TISSUE), rtol=1e-6, atol=1e-7
     )
 
 
@@ -268,10 +264,10 @@ def test_a_refusal_is_not_retried_every_call(packings) -> None:
     """Discovery costs three packings, so a layout it cannot follow pays once."""
     resolved = _Squared(ESP=5.0, TR=3000.0, states=10)
     flip = torch.full((16,), 120.0)
-    resolved.simulate(flip=flip, **TISSUE)
+    resolved(flip=flip, **TISSUE)
     packings.clear()
 
-    resolved.simulate(flip=flip * 0.8, **TISSUE)
+    resolved(flip=flip * 0.8, **TISSUE)
 
     assert len(packings) == 1
 
@@ -283,19 +279,19 @@ def test_a_simulator_holding_a_description_is_left_alone(packings) -> None:
     for a binding must change neither the answer nor the route.
     """
 
-    class Bare(Simulator):
+    class Bare(SignalModel):
         model = SpinPhysics(properties={"T1": "t1_ms", "T2": "t2_ms"})
 
-    builder = FSESimulator(ESP=5.0, TR=3000.0, states=10)
+    builder = FSEModel(ESP=5.0, TR=3000.0, states=10)
     description = builder.describe(**builder.played(flip=torch.full((8,), 120.0)))
     settings = {"model": builder.model, "states": 10}
     plain = Bare.from_description(description, **settings)
     handed = Bare.from_description(description, **settings)
 
-    answer = handed.simulate(**TISSUE)
+    answer = handed(**TISSUE)
 
     assert handed._packing is None
-    assert torch.equal(answer, plain.simulate(**TISSUE))
+    assert torch.equal(answer, plain(**TISSUE))
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA is unavailable")
@@ -307,18 +303,18 @@ def test_a_design_on_the_host_runs_against_a_card() -> None:
     multiplies in the other, and the gradient comes back to the host.
     """
     tissue = {name: torch.tensor(value).cuda() for name, value in TISSUE.items()}
-    simulator = FSESimulator(ESP=5.0, TR=3000.0, states=10, device="cuda")
+    simulator = FSEModel(ESP=5.0, TR=3000.0, states=10, device="cuda")
     flip = torch.full((4, 24), 120.0, requires_grad=True)
 
     resolved = copy(simulator)
-    signal = resolved.simulate(flip=flip, **tissue)
+    signal = resolved(flip=flip, **tissue)
     signal.abs().sum().backward()
 
     assert signal.device.type == "cuda"
     assert flip.grad is not None and flip.grad.device.type == "cpu"
     assert torch.isfinite(flip.grad).all()
     assert resolved._packing is not None
-    plain = simulator.simulate(flip=flip.detach(), **tissue)
+    plain = simulator(flip=flip.detach(), **tissue)
     assert torch.allclose(signal.detach(), plain, rtol=1e-5, atol=1e-7)
 
 
@@ -334,21 +330,19 @@ def test_a_train_masked_to_zero_is_refused(packings) -> None:
     ends = torch.tensor([[8.0], [16.0], [24.0]])
     acquired = (grid <= ends).to(torch.float32)
 
-    zeroed = FSESimulator(ESP=5.0, TR=3000.0, states=10)
-    zeroed.simulate(flip=torch.full((3, 24), 120.0) * acquired, **TISSUE)
+    zeroed = FSEModel(ESP=5.0, TR=3000.0, states=10)
+    zeroed(flip=torch.full((3, 24), 120.0) * acquired, **TISSUE)
     assert zeroed._packing is None
     assert len(zeroed._refused) == 1
 
-    floored = FSESimulator(ESP=5.0, TR=3000.0, states=10)
-    answer = floored.simulate(
+    floored = FSEModel(ESP=5.0, TR=3000.0, states=10)
+    answer = floored(
         flip=torch.full((3, 24), 120.0) * acquired.clamp_min(1e-6), **TISSUE
     )
     assert floored._packing is not None
     packed = len(packings)
 
-    floored.simulate(
-        flip=torch.full((3, 24), 110.0) * acquired.clamp_min(1e-6), **TISSUE
-    )
+    floored(flip=torch.full((3, 24), 110.0) * acquired.clamp_min(1e-6), **TISSUE)
     assert len(packings) == packed, "a bound rerun must not reach the packer"
     assert torch.isfinite(answer).all()
 
@@ -361,7 +355,7 @@ def test_a_repetition_time_that_varies_is_bound() -> None:
     each entry one source element could not describe it. The sample times come
     off the intervals instead, which have one source element each.
     """
-    simulator = MRFSimulator(TI=20.0, states=10)
+    simulator = MRFModel(TI=20.0, states=10)
     design = {
         "flip": torch.linspace(5.0, 60.0, 24),
         "TR": torch.linspace(9.0, 14.0, 24),
@@ -403,13 +397,13 @@ def test_a_schedule_that_moves_its_timing_answers_what_the_plain_one_does() -> N
         "flip": torch.linspace(5.0, 60.0, 24),
         "TR": torch.linspace(9.0, 14.0, 24),
     }
-    simulator = MRFSimulator(TI=20.0, states=10)
+    simulator = MRFModel(TI=20.0, states=10)
     resolved = copy(simulator)
-    resolved.simulate(**design, **TISSUE)
+    resolved(**design, **TISSUE)
 
     moved = {name: value * 0.9 + 0.5 for name, value in design.items()}
-    plain = simulator.simulate(**moved, **TISSUE)
-    bound = resolved.simulate(**moved, **TISSUE)
+    plain = simulator(**moved, **TISSUE)
+    bound = resolved(**moved, **TISSUE)
     torch.testing.assert_close(bound, plain, rtol=1e-6, atol=1e-7)
 
 
@@ -434,7 +428,7 @@ def test_resolving_walks_the_stream_once_per_argument(design, packings) -> None:
     the map against a packing it never saw. A walk is per-event Python, so an
     extra one is not a rounding error in what resolving costs.
     """
-    simulator = MRFSimulator(TR=10.0, TI=20.0, states=10)
+    simulator = MRFModel(TR=10.0, TI=20.0, states=10)
     played = simulator.played(**design)
     packings.clear()
 
@@ -454,7 +448,7 @@ def test_the_sample_times_are_the_clock_the_intervals_make() -> None:
     narrowed once. Read the other way round -- an interval per event, narrowed
     each time -- the echo spacing here would come back wrong by percents.
     """
-    simulator = FSESimulator(ESP=5.0, TR=1e6, states=10)
+    simulator = FSEModel(ESP=5.0, TR=1e6, states=10)
     played = simulator.played(flip=torch.full((64,), 120.0))
     packed = pack_description(
         simulator.describe(**played),

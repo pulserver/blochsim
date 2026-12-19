@@ -42,7 +42,7 @@ class ModelOperator(torch.nn.Module):
 
     Parameters
     ----------
-    acquisition : Simulator
+    acquisition : SignalModel
         Signal model with all non-estimated tissue properties bound. A bound
         map provides one value per voxel.
     *unknown : str
@@ -84,7 +84,7 @@ class ModelOperator(torch.nn.Module):
     .. code-block:: python
 
         operator = ModelOperator(
-            MultiEchoSimulator(TE=echo_times, T1=1000.0),
+            MultiEchoModel(TE=echo_times, T1=1000.0),
             "T2",
             bounds={"T2": (10.0, 300.0)},
         )
@@ -416,7 +416,7 @@ class ModelOperator(torch.nn.Module):
     def _predict(self, x: torch.Tensor) -> torch.Tensor:
         """``(voxels, channels)`` to ``(voxels, contrasts)``."""
         given, rho = self._named(x)
-        signal = torch.as_tensor(self._on(x.device).simulate(**given))
+        signal = torch.as_tensor(self._on(x.device)(**given))
         if self.subspace is not None:
             signal = self.subspace.project(signal)
         if rho is None:

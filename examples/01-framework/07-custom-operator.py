@@ -79,13 +79,13 @@ def t2_preparation(echo_time_s, *, spoil_s=2e-3):
 # it as it would any other longitudinal magnetization. The class is the fast
 # spin echo of lesson 3, with the preparation played first and the train
 # placed after it:
-from blochsim import Simulator
+from blochsim import SignalModel
 from blochsim.sequence import REFOCUSED_OPERATORS
 
 SPOIL_S = 2e-3
 
 
-class T2PreparedFSE(Simulator):
+class T2PreparedFSE(SignalModel):
     properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
     operators = REFOCUSED_OPERATORS
     states = 8
@@ -118,9 +118,7 @@ prep_times = torch.linspace(0.0, 120.0, 13)
 
 prepared = torch.stack(
     [
-        T2PreparedFSE(TE_prep=float(te), ESP=5.0, ETL=1)
-        .simulate(T1=1000.0, T2=T2)[..., 0]
-        .abs()
+        T2PreparedFSE(TE_prep=float(te), ESP=5.0, ETL=1)(T1=1000.0, T2=T2)[..., 0].abs()
         for te in prep_times
     ],
     dim=-1,
@@ -190,7 +188,7 @@ from blochsim.sequence import UNBALANCED_OPERATORS
 FLIP, TR, REPETITIONS = 30.0, 20.0, 64
 
 
-class DESS(Simulator):
+class DESS(SignalModel):
     properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
     operators = UNBALANCED_OPERATORS
     readout = dess_readout
@@ -221,7 +219,7 @@ class SSFPEcho(DESS):
 
 def played(sequence, T1=1000.0):
     train = sequence(flip=FLIP, TR=TR, repetitions=REPETITIONS)
-    return train.simulate(T1=T1, T2=T2)
+    return train(T1=T1, T2=T2)
 
 
 both = played(DESS)
@@ -287,6 +285,6 @@ print(f"at T2 = 40 ms the ratio moves {spread:.2f} over a 3.3x range in T1")
 #    90 degree pulse, wait TE/2, uncrushed 180 degree refocusing, wait TE/2,
 #    -90 degree pulse, short wait, spoiler. Check the first echo of a spin echo
 #    train that follows it against exp(-TE/T2). A DESS readout: sample, dephase,
-#    sample, wait. Use it as the readout handler of a steady-state Simulator
+#    sample, wait. Use it as the readout handler of a steady-state SignalModel
 #    (30 degrees, TR 20 ms) and check its two samples against the shipped
 #    FISPSample and PSIFSample.

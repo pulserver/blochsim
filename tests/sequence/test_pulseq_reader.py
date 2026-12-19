@@ -15,7 +15,8 @@ import pypulseq as pp
 import pytest
 import torch
 
-from blochsim import Simulator
+from blochsim import SignalModel
+from blochsim.models import SPGRModel
 from blochsim.sequence import (
     AdcRole,
     EventType,
@@ -24,7 +25,6 @@ from blochsim.sequence import (
     SequenceDescription,
     SPGRSample,
 )
-from blochsim.simulators import SPGRSimulator
 
 FLIP_DEG = 30.0
 TR_S = 20e-3
@@ -169,7 +169,7 @@ def test_the_echo_sits_where_the_trajectory_crosses_zero(gradient_echo):
 def test_the_steady_state_is_the_spoiled_gradient_echo_closed_form(gradient_echo):
     """What the file plays, against a formula that has never seen a file."""
 
-    class Gre(Simulator):
+    class Gre(SignalModel):
         excitation = Excitation
         readout = SPGRSample
         states = 1
@@ -178,10 +178,10 @@ def test_the_steady_state_is_the_spoiled_gradient_echo_closed_form(gradient_echo
     echo_time_ms = 1e-3 * (
         described.events[2].timestamp_us - described.events[0].timestamp_us
     )
-    played = Gre.from_description(described, states=1, repetitions=400).simulate(
+    played = Gre.from_description(described, states=1, repetitions=400)(
         T1=torch.tensor([830.0]), T2=torch.tensor([80.0]), M0=1.0
     )
-    closed = SPGRSimulator(flip=FLIP_DEG, TR=TR_S * 1e3, TE=echo_time_ms).simulate(
+    closed = SPGRModel(flip=FLIP_DEG, TR=TR_S * 1e3, TE=echo_time_ms)(
         T1=torch.tensor([830.0]), T2star=torch.tensor([80.0]), M0=1.0
     )
 
@@ -209,15 +209,15 @@ def test_recording_echoes_keeps_the_central_readout_alone(tmp_path):
     path = tmp_path / "two.seq"
     _gradient_echo(path, readouts=2)
 
-    class Gre(Simulator):
+    class Gre(SignalModel):
         excitation = Excitation
         readout = SPGRSample
         states = 1
 
     played = Gre.from_pulseq(path, states=1)
     tissue = dict(T1=torch.tensor([830.0]), T2=torch.tensor([80.0]), M0=1.0)
-    assert played.simulate(**tissue, record="all").shape[-1] == 2
-    assert played.simulate(**tissue, record="echo").shape[-1] == 1
+    assert played(**tissue, record="all").shape[-1] == 2
+    assert played(**tissue, record="echo").shape[-1] == 1
 
 
 def test_a_file_without_a_declared_repetition_is_refused(tmp_path):
@@ -310,15 +310,15 @@ def test_a_slice_selective_pulse_from_a_file_excites_only_its_slice(tmp_path):
     path = tmp_path / "selective.seq"
     _slice_selective(path)
 
-    class Gre(Simulator):
+    class Gre(SignalModel):
         excitation = Excitation
         readout = SPGRSample
         states = 1
 
     tissue = dict(T1=torch.tensor([830.0]), T2=torch.tensor([80.0]), M0=1.0)
     played = Gre.from_pulseq(path, states=1)
-    centre = played.simulate(**tissue).abs()
-    across = played.simulate(**tissue, across_slice=41).abs()
+    centre = played(**tissue).abs()
+    across = played(**tissue, across_slice=41).abs()
     assert float(across / centre) == pytest.approx(0.5, abs=0.03)
 
 

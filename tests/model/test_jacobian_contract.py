@@ -12,7 +12,7 @@ import pytest
 import torch
 
 import blochsim
-from blochsim import Simulator
+from blochsim import SignalModel
 
 FLIP = np.ones(7) * 120.0
 ECHOES = 7
@@ -20,7 +20,7 @@ ECHOES = 7
 
 def _fse(t1, t2, diff):
     return blochsim.simulate(
-        blochsim.simulators.FSESimulator(),
+        blochsim.models.FSEModel(),
         flip=FLIP,
         ESP=5.0,
         T1=t1,
@@ -56,14 +56,14 @@ def test_jacobian_matches_finite_differences() -> None:
     step = 1e-2
     _, jacobian = _fse(VECTOR_T1, VECTOR_T2, "T2")
     forward = blochsim.simulate(
-        blochsim.simulators.FSESimulator(),
+        blochsim.models.FSEModel(),
         flip=FLIP,
         ESP=5.0,
         T1=VECTOR_T1,
         T2=VECTOR_T2 + step,
     )
     backward = blochsim.simulate(
-        blochsim.simulators.FSESimulator(),
+        blochsim.models.FSEModel(),
         flip=FLIP,
         ESP=5.0,
         T1=VECTOR_T1,
@@ -77,7 +77,7 @@ def test_signal_matches_undifferentiated_call() -> None:
     """The primal returned alongside the Jacobian is the ordinary signal."""
     signal, _ = _fse(VECTOR_T1, VECTOR_T2, "T2")
     plain = blochsim.simulate(
-        blochsim.simulators.FSESimulator(),
+        blochsim.models.FSEModel(),
         flip=FLIP,
         ESP=5.0,
         T1=VECTOR_T1,
@@ -95,7 +95,7 @@ def test_the_answer_comes_back_in_the_array_library_it_was_asked_in() -> None:
     numpy_t1 = VECTOR_T1.numpy()
     numpy_t2 = VECTOR_T2.numpy()
     signal, jacobian = blochsim.simulate(
-        blochsim.simulators.FSESimulator(),
+        blochsim.models.FSEModel(),
         flip=FLIP,
         ESP=5.0,
         T1=numpy_t1,
@@ -109,7 +109,7 @@ def test_the_answer_comes_back_in_the_array_library_it_was_asked_in() -> None:
     assert np.array_equal(signal, same.numpy())
 
 
-class _DecayModel(Simulator):
+class _DecayModel(SignalModel):
     """The smallest model there is: one property, one closed form."""
 
     properties = ("decay",)

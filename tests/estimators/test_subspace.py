@@ -13,7 +13,7 @@ import torch
 from blochsim import (
     Subspace,
 )
-from blochsim.simulators import FSESimulator
+from blochsim.models import FSEModel
 
 RANKS = (1, 2, 4, 8)
 
@@ -23,8 +23,8 @@ def _dictionary(count: int = 240, echoes: int = 64) -> torch.Tensor:
     generator = torch.Generator().manual_seed(0)
     t1 = 200.0 + 2800.0 * torch.rand(count, generator=generator)
     t2 = 20.0 + 250.0 * torch.rand(count, generator=generator)
-    simulator = FSESimulator(ESP=5.0, TR=3000.0, states=10)
-    return simulator.simulate(flip=torch.full((echoes,), 150.0), T1=t1, T2=t2)
+    simulator = FSEModel(ESP=5.0, TR=3000.0, states=10)
+    return simulator(flip=torch.full((echoes,), 150.0), T1=t1, T2=t2)
 
 
 @pytest.mark.parametrize("rank", RANKS)

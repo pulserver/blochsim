@@ -50,7 +50,7 @@ warnings.filterwarnings("ignore")
 import torch
 
 from blochsim.optim import Bounded, SequenceDesign
-from blochsim.simulators import FSESimulator
+from blochsim.models import FSEModel
 
 TISSUES = {
     #            cartilage  muscle  synovial fluid
@@ -95,7 +95,7 @@ ESP_MS = 5.0
 ECHOES = 120
 CENTRE_ECHO = 24
 
-one_train = FSESimulator(ESP=ESP_MS, states=12, **TISSUES)
+one_train = FSEModel(ESP=ESP_MS, states=12, **TISSUES)
 echo = torch.arange(1, ECHOES + 1, dtype=torch.float32)
 
 
@@ -159,7 +159,7 @@ POWER_BUDGET = power(
 
 def single_train(control):
     flip = shape(echo, control, torch.full_like(control[:, :1], ECHOES), CENTRE_ECHO)
-    signal = one_train.simulate(flip=flip, TR=1800.0).abs()
+    signal = one_train(flip=flip, TR=1800.0).abs()
     at_centre = signal[:, :, CENTRE_ECHO - 1]
     contrast = at_centre[:, FLUID] - at_centre[:, CARTILAGE]
     deposited = power(flip, ALWAYS, torch.full_like(control[:, :1], 1800.0))
@@ -201,8 +201,8 @@ print(
 LENGTH = torch.full((1, 1), float(ECHOES))
 prescribed_flip = shape(echo, PRESCRIBED, LENGTH, CENTRE_ECHO)
 designed_flip = shape(echo, one.parameters["control"], LENGTH, CENTRE_ECHO)
-prescribed_signal = one_train.simulate(flip=prescribed_flip, TR=1800.0).abs()
-designed_signal = one_train.simulate(flip=designed_flip, TR=1800.0).abs()
+prescribed_signal = one_train(flip=prescribed_flip, TR=1800.0).abs()
+designed_signal = one_train(flip=designed_flip, TR=1800.0).abs()
 
 # sphinx_gallery_start_ignore
 for label, angles, signal in (
@@ -390,7 +390,7 @@ LINES = round(320 * 240 / 4 * torch.pi / 4)
 BUDGET_S = 300.0
 
 SAMPLES = 16
-protocol_shots = FSESimulator(ESP=ESP_SPACE_MS, states=12, **TISSUES)
+protocol_shots = FSEModel(ESP=ESP_SPACE_MS, states=12, **TISSUES)
 grid_echo = torch.arange(1, GRID + 1, dtype=torch.float32)
 
 # Each sampled radius stands for the shots at that distance from the centre of
@@ -434,7 +434,7 @@ def protocol(
 def measure(**design):
     """Everything the cost reads, from one batched simulation of all shots."""
     flip, TR, length, acquired = protocol(**design)
-    signal = protocol_shots.simulate(flip=flip, TR=TR).abs()
+    signal = protocol_shots(flip=flip, TR=TR).abs()
     shots = LINES / (density * acquired.sum(-1)).sum()
     scan_s = shots * (density * TR.squeeze(-1)).sum() * 1e-3
     return signal, flip, TR, length, acquired, shots, scan_s

@@ -55,12 +55,12 @@ DATA = Path("data") if Path("data").is_dir() else Path(__file__).parent / "data"
 import numpy as np
 import torch
 
-from blochsim.simulators import MRFSimulator
+from blochsim.models import MRFModel
 
 FLIP_DEG = np.concatenate((np.linspace(5.0, 55.0, 200), np.linspace(55.0, 5.0, 200)))
-fingerprinting = MRFSimulator(flip=FLIP_DEG, TR=10.0, TI=20.0, states=20)
+fingerprinting = MRFModel(flip=FLIP_DEG, TR=10.0, TI=20.0, states=20)
 WATER = dict(T1=1000.0, T2=80.0)
-baseline = fingerprinting.simulate(**WATER)
+baseline = fingerprinting(**WATER)
 
 # %%
 # A simulator declares the tissue properties its sequence is written in:
@@ -84,7 +84,7 @@ print(f"accepted: {', '.join(fingerprinting.accepts)}")
 # not merely its scale. A sufficiently informative acquisition may estimate B1
 # alongside T1 and T2; ignoring transmit variation can bias their estimates.
 transmit = torch.tensor([0.7, 0.85, 1.0, 1.15])
-scaled = fingerprinting.simulate(**WATER, B1=transmit)
+scaled = fingerprinting(**WATER, B1=transmit)
 
 # sphinx_gallery_start_ignore
 fig, ax = plt.subplots(figsize=(0.8 * PAGE_WIDTH, 0.42 * PAGE_WIDTH))
@@ -112,7 +112,7 @@ import math
 
 import blochsim
 from blochsim.sequence import ShimDefinition
-from blochsim.simulators import FSESimulator
+from blochsim.models import FSEModel
 
 CHANNELS, VOXELS = 4, 3
 sensitivity = torch.full((CHANNELS, VOXELS), 1.0 / CHANNELS)
@@ -137,10 +137,8 @@ def first_echo(step_rad):
         (1.0,) * CHANNELS,
         tuple(float(-channel * step_rad) for channel in range(CHANNELS)),
     )
-    train = FSESimulator(
-        ESP=5.0, flip=torch.full((8,), 150.0), states=12, shims={0: shim}
-    )
-    return train.simulate(**ARRAY)[..., 0].abs()
+    train = FSEModel(ESP=5.0, flip=torch.full((8,), 150.0), states=12, shims={0: shim})
+    return train(**ARRAY)[..., 0].abs()
 
 
 steps_rad = torch.linspace(0.0, 2.0 * math.pi, 61)
@@ -205,11 +203,9 @@ excitation = blochsim.sequence.rf_definition(
 PROTOCOL = dict(ESP=5.0, TR=3000.0, T1=830.0, T2=80.0, states=48)
 angles = torch.full((48,), 150.0)
 
-hard = FSESimulator(**PROTOCOL).simulate(flip=angles)
-centre = FSESimulator(**PROTOCOL, pulse=excitation).simulate(flip=angles)
-across = FSESimulator(**PROTOCOL, pulse=excitation, across_slice=21).simulate(
-    flip=angles
-)
+hard = FSEModel(**PROTOCOL)(flip=angles)
+centre = FSEModel(**PROTOCOL, pulse=excitation)(flip=angles)
+across = FSEModel(**PROTOCOL, pulse=excitation, across_slice=21)(flip=angles)
 
 # sphinx_gallery_start_ignore
 positions = torch.linspace(-1.0, 1.0, 121, dtype=torch.float64)
@@ -275,7 +271,7 @@ FREE = dict(poolB_exchange=2.0, poolB_T1=500.0, poolB_T2=20.0)
 BOUND = dict(bound_exchange=4.3, bound_T1=779.0)
 
 
-class SpoiledMRF(MRFSimulator):
+class SpoiledMRF(MRFModel):
     operators = SPOILED_OPERATORS
 
 
@@ -286,16 +282,16 @@ spoiled = SpoiledMRF(
     TI=0.0,
     states=40,
 )
-one_pool = spoiled.simulate(**WHITE_MATTER)
-with_free = spoiled.simulate(**WHITE_MATTER, poolB_fraction=0.2, **FREE)
-with_bound = spoiled.simulate(**WHITE_MATTER, bound_fraction=0.117, **BOUND)
+one_pool = spoiled(**WHITE_MATTER)
+with_free = spoiled(**WHITE_MATTER, poolB_fraction=0.2, **FREE)
+with_bound = spoiled(**WHITE_MATTER, bound_fraction=0.117, **BOUND)
 
 # %%
 # A pool fraction is a tissue property, so sweeping it is one call over many
 # voxels. At a fraction of zero both must return the one-pool signal:
 fractions = torch.linspace(0.0, 0.3, 31)
-free_sweep = spoiled.simulate(**WHITE_MATTER, poolB_fraction=fractions, **FREE)
-bound_sweep = spoiled.simulate(**WHITE_MATTER, bound_fraction=fractions, **BOUND)
+free_sweep = spoiled(**WHITE_MATTER, poolB_fraction=fractions, **FREE)
+bound_sweep = spoiled(**WHITE_MATTER, bound_fraction=fractions, **BOUND)
 
 # sphinx_gallery_start_ignore
 fig, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 0.4 * PAGE_WIDTH))
@@ -340,7 +336,7 @@ print(
 #
 # The properties are independent, so one voxel can carry both, eight names in
 # one call:
-three_pool = spoiled.simulate(
+three_pool = spoiled(
     **WHITE_MATTER, poolB_fraction=0.2, **FREE, bound_fraction=0.117, **BOUND
 )
 
@@ -361,12 +357,12 @@ print(f"both pools together   {float(abs(np.asarray(three_pool).reshape(-1)[-1])
 from blochsim.sequence import BALANCED_OPERATORS
 
 
-class BalancedMRF(MRFSimulator):
+class BalancedMRF(MRFModel):
     operators = BALANCED_OPERATORS
 
 
 offsets_hz = torch.linspace(-150.0, 150.0, 121)
-banded = BalancedMRF(flip=np.full(64, 20.0), TR=10.0, TI=0.0, states=20).simulate(
+banded = BalancedMRF(flip=np.full(64, 20.0), TR=10.0, TI=0.0, states=20)(
     T1=1000.0, T2=80.0, B0=offsets_hz, repetitions="auto"
 )
 
@@ -391,7 +387,7 @@ plt.show()
 # strongest near the beginning of this inversion-prepared train and diminishes
 # as the preceding inversion becomes less influential.
 efficiencies = torch.tensor([1.0, 0.9, 0.8])
-inverted = fingerprinting.simulate(**WATER, inv_efficiency=efficiencies)
+inverted = fingerprinting(**WATER, inv_efficiency=efficiencies)
 
 # sphinx_gallery_start_ignore
 fig, ax = plt.subplots(figsize=(0.8 * PAGE_WIDTH, 0.4 * PAGE_WIDTH))
@@ -421,7 +417,7 @@ print(f"by the four-hundredth the three agree to {last:.1e}")
 # scale, the diffusion and gradient-induced flow phase terms are inactive;
 # flow washout can still occur if a voxel length is specified. Specify ``D``
 # in µm²/ms and velocity ``v`` in m/s.
-moving = MRFSimulator(
+moving = MRFModel(
     flip=FLIP_DEG,
     TR=10.0,
     TI=20.0,
@@ -431,8 +427,8 @@ moving = MRFSimulator(
 )
 diffusivities = torch.tensor([0.0, 1.0, 2.0, 3.0])
 velocities = torch.tensor([0.0, 0.01, 0.03, 0.05])
-diffusing = moving.simulate(**WATER, D=diffusivities)
-flowing = moving.simulate(**WATER, v=velocities)
+diffusing = moving(**WATER, D=diffusivities)
+flowing = moving(**WATER, v=velocities)
 
 # %%
 # The train is only mildly diffusion-weighted, so the figure shows diffusion as
@@ -482,7 +478,7 @@ print(f"5 cm/s departs by {flow_change:.1f}x the unflowed signal")
 # these parameters explicitly produces the same result as leaving them out.
 # The dispatcher can avoid unnecessary computation for inactive physics when
 # the path permits it.
-idle = fingerprinting.simulate(
+idle = fingerprinting(
     **WATER,
     B0=0.0,
     D=0.0,

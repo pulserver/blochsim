@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["ASLSimulator"]
+__all__ = ["ASLModel"]
 
 from collections.abc import Mapping
 from typing import Any
@@ -10,10 +10,10 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import Simulator
+from .._model import SignalModel
 
 
-class ASLSimulator(Simulator):
+class ASLModel(SignalModel):
     """Arterial spin labelling (ASL) control-label difference signal.
 
     Evaluates the general kinetic model [1]_ for continuous (including
@@ -69,10 +69,10 @@ class ASLSimulator(Simulator):
     .. exec::
 
         import torch
-        from blochsim.simulators import ASLSimulator
+        from blochsim.models import ASLModel
 
-        sequence = ASLSimulator(t=torch.linspace(0.0, 5000.0, 51), tau=1800.0)
-        signal = sequence.simulate(CBF=(20.0, 60.0), ATT=1200.0, T1=1400.0)
+        sequence = ASLModel(t=torch.linspace(0.0, 5000.0, 51), tau=1800.0)
+        signal = sequence(CBF=(20.0, 60.0), ATT=1200.0, T1=1400.0)
         print(signal.shape)
     """
 

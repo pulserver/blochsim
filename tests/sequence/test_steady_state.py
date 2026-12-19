@@ -131,16 +131,16 @@ def test_settling_is_refused_where_it_makes_no_sense():
 
 def test_a_sequence_may_declare_how_far_it_has_to_settle():
     """A simulator knows its own physics; a caller may still overrule it."""
-    from blochsim.simulators import MRFSimulator
+    from blochsim.models import MRFModel
 
     flip = torch.linspace(5.0, 60.0, 20)
-    assert MRFSimulator(flip=flip, TR=10.0, states=16).repetitions == 1
+    assert MRFModel(flip=flip, TR=10.0, states=16).repetitions == 1
 
-    declared = MRFSimulator(flip=flip, TR=10.0, states=16, repetitions=3)
+    declared = MRFModel(flip=flip, TR=10.0, states=16, repetitions=3)
     assert declared.repetitions == 3
-    fixed = declared.simulate(T1=1000.0, T2=80.0)
-    per_call = MRFSimulator(flip=flip, TR=10.0, states=16).simulate(
+    fixed = declared(T1=1000.0, T2=80.0)
+    per_call = MRFModel(flip=flip, TR=10.0, states=16)(
         T1=1000.0, T2=80.0, repetitions=3
     )
     assert torch.equal(fixed, per_call)
-    assert not torch.equal(fixed, declared.simulate(T1=1000.0, T2=80.0, repetitions=1))
+    assert not torch.equal(fixed, declared(T1=1000.0, T2=80.0, repetitions=1))

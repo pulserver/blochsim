@@ -10,7 +10,7 @@ from blochsim import (
     Subspace,
 )
 from blochsim.estimators import DictionaryMatcher
-from blochsim.simulators import MultiEchoSimulator
+from blochsim.models import MultiEchoModel
 
 mrinufft = pytest.importorskip("mrinufft")
 
@@ -26,10 +26,10 @@ def basis(request):
     Off resonance turns each atom's phase along the echoes at a rate of its
     own, so the basis is complex and a conjugate in the wrong place shows.
     """
-    acquisition = MultiEchoSimulator(TE=TE_MS)
-    signals = torch.as_tensor(
-        acquisition.simulate(T2=torch.linspace(20.0, 300.0, 64))
-    ).to(torch.complex64)
+    acquisition = MultiEchoModel(TE=TE_MS)
+    signals = torch.as_tensor(acquisition(T2=torch.linspace(20.0, 300.0, 64))).to(
+        torch.complex64
+    )
     if request.param == "off-resonant":
         hertz = torch.linspace(-8.0, 8.0, 64)[:, None]
         signals = signals * torch.exp(2j * torch.pi * hertz * TE_MS[None] / 1000)
@@ -113,11 +113,11 @@ def test_one_mapping_supplies_the_basis_and_reads_what_comes_back() -> None:
     coefficients it returns go straight back to the mapping -- which must not
     project them a second time.
     """
-    acquisition = MultiEchoSimulator(TE=TE_MS)
+    acquisition = MultiEchoModel(TE=TE_MS)
     grid = torch.linspace(20.0, 300.0, 128)
     mapping = DictionaryMatcher(acquisition).fit(T2=grid, M0=1.0, rank=RANK, seed=0)
     truth = torch.tensor([[40.0, 95.0], [180.0, 260.0]])
-    images = torch.as_tensor(acquisition.simulate(T2=truth)).to(torch.complex64)
+    images = torch.as_tensor(acquisition(T2=truth)).to(torch.complex64)
 
     coefficients = mapping.subspace.project(images)
     maps = mapping.from_coefficients(coefficients)
@@ -129,7 +129,7 @@ def test_one_mapping_supplies_the_basis_and_reads_what_comes_back() -> None:
 
 def test_coefficients_of_the_wrong_rank_are_refused() -> None:
     """A silent mismatch would reconstruct the wrong tissue, not fail."""
-    acquisition = MultiEchoSimulator(TE=TE_MS)
+    acquisition = MultiEchoModel(TE=TE_MS)
     mapping = DictionaryMatcher(acquisition).fit(
         T2=torch.linspace(20.0, 300.0, 64), rank=RANK, seed=0
     )
@@ -140,7 +140,7 @@ def test_coefficients_of_the_wrong_rank_are_refused() -> None:
 
 def test_a_mapping_with_no_basis_has_no_coefficients_to_read() -> None:
     """Asking for them is a mistake about the mapping, not about the data."""
-    mapping = DictionaryMatcher(MultiEchoSimulator(TE=TE_MS)).fit(
+    mapping = DictionaryMatcher(MultiEchoModel(TE=TE_MS)).fit(
         T2=torch.linspace(20.0, 300.0, 64), seed=0
     )
 
