@@ -53,7 +53,7 @@ TISSUES = ("white matter", "grey matter", "CSF")
 #   field of :class:`~blochsim.sequence.TissueProperties` (``"T1": "t1_ms"``).
 #   The event-based framework also recognizes additional standard tissue
 #   parameters, such as ``B0`` (lesson 5), provided the modeled physics uses them.
-# - ``fixed``: fields held at one value, for a property the sequence is not
+# - ``tissue_defaults``: default public tissue values, for a property the sequence is not
 #   sensitive to.
 # - ``operators``: the preset of lesson 2 that plays each kind of event.
 # - ``states``: the configuration states kept; ``None`` sizes them from the
@@ -181,7 +181,7 @@ from blochsim.sequence import SPOILED_OPERATORS, Delay, Spoil
 
 class SaturationRecovery(SignalModel):
     properties = {"T1": "t1_ms", "M0": "m0", "B1": "b1"}
-    fixed = {"t2_ms": 100.0}
+    tissue_defaults = {"T2": 100.0}
     operators = SPOILED_OPERATORS
     states = 1
 

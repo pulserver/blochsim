@@ -12,7 +12,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim._model import UNBALANCED_OPERATORS, SignalModel, SpinPhysics
+from blochsim._model import UNBALANCED_OPERATORS, SignalModel
 from blochsim.sequence import EpgEngine, TissueProperties, _accelerators
 from blochsim.sequence._builders import mrf_description
 from blochsim.sequence._parameters import FLOAT_NAMES, TISSUE_NAMES
@@ -26,16 +26,14 @@ BOUND = torch.tensor([0.05, 0.10, 0.15])
 class Anything(SignalModel):
     """A model over the whole tissue: whatever is named is what is carried."""
 
-    model = SpinPhysics(
-        properties={
-            "T1": "t1_ms",
-            "T2": "t2_ms",
-            "bound_fraction": "bound_fraction",
-            "bound_exchange": "bound_exchange_hz",
-            "T1_bound": "t1_bound_ms",
-        },
-        operators=UNBALANCED_OPERATORS,
-    )
+    properties = {
+        "T1": "t1_ms",
+        "T2": "t2_ms",
+        "bound_fraction": "bound_fraction",
+        "bound_exchange": "bound_exchange_hz",
+        "T1_bound": "t1_bound_ms",
+    }
+    operators = UNBALANCED_OPERATORS
     states = 8
 
     def describe(self, *, flip, TR):
@@ -103,9 +101,8 @@ def asked(monkeypatch):
 class Relaxation(SignalModel):
     """T1 and T2 over an unbalanced train."""
 
-    model = SpinPhysics(
-        properties={"T1": "t1_ms", "T2": "t2_ms"}, operators=UNBALANCED_OPERATORS
-    )
+    properties = {"T1": "t1_ms", "T2": "t2_ms"}
+    operators = UNBALANCED_OPERATORS
     states = 8
 
     def describe(self, *, flip, TR):

@@ -19,6 +19,8 @@ changes, and the new operators work in any simulator.
 Previous: :doc:`06-description-based-simulation`.
 """
 
+from dataclasses import replace
+
 # %%
 # .. colab-link::
 #    :needs_gpu: 0
@@ -191,7 +193,7 @@ FLIP, TR, REPETITIONS = 30.0, 20.0, 64
 class DESS(SignalModel):
     properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
     operators = UNBALANCED_OPERATORS
-    readout = dess_readout
+    operators = replace(SignalModel.operators, readout=dess_readout)
     states = 24
 
     def layout(self, *, flip, TR):
@@ -210,11 +212,11 @@ from blochsim.sequence import FISPSample, PSIFSample
 
 
 class SSFPFid(DESS):
-    readout = FISPSample
+    operators = replace(DESS.operators, readout=FISPSample)
 
 
 class SSFPEcho(DESS):
-    readout = PSIFSample
+    operators = replace(DESS.operators, readout=PSIFSample)
 
 
 def played(sequence, T1=1000.0):

@@ -417,6 +417,8 @@ class ModelOperator(torch.nn.Module):
         """``(voxels, channels)`` to ``(voxels, contrasts)``."""
         given, rho = self._named(x)
         signal = torch.as_tensor(self._on(x.device)(**given))
+        if signal.ndim == x.ndim - 1:
+            signal = signal.unsqueeze(-1)
         if self.subspace is not None:
             signal = self.subspace.project(signal)
         if rho is None:
@@ -437,6 +439,9 @@ class ModelOperator(torch.nn.Module):
         signal, derivative = self._on(x.device).jacobian(self.unknown, **given)
         signal = torch.as_tensor(signal)
         derivative = torch.as_tensor(derivative)
+        if signal.ndim == x.ndim - 1:
+            signal = signal.unsqueeze(-1)
+            derivative = derivative.unsqueeze(-1)
         if self.subspace is not None:
             signal = self.subspace.project(signal)
             derivative = self.subspace.project(derivative)

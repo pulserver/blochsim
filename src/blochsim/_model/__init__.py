@@ -1,9 +1,6 @@
 """Signal-model authoring: the :class:`SignalModel` base class and :func:`simulate`.
 
-A subclass states its tissue properties, fixed values and event operators as
-class attributes (``properties``, ``fixed``, ``definitions``, ``operators``
-or one handler per slot); :class:`SpinPhysics` is the record they are
-collected into.
+Models declare tissue properties and event operators directly on the class.
 """
 
 from __future__ import annotations
@@ -16,7 +13,6 @@ __all__ = [
     "EventOperators",
     "SignalModel",
     "Simulator",
-    "SpinPhysics",
     "simulate",
 ]
 
@@ -28,5 +24,4 @@ from ._state_machine import (
     UNBALANCED_OPERATORS,
     EventOperators,
     SignalModel,
-    SpinPhysics,
 )

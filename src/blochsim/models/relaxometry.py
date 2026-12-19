@@ -64,11 +64,7 @@ class InversionRecoveryModel(SignalModel):
         "offset": None,
     }
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the closed-form signal."""
-        return self._signal(properties, **self.tensors(**self.played(**sequence)))
-
-    def _signal(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -126,11 +122,7 @@ class MultiEchoModel(SignalModel):
         "offset": None,
     }
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the closed-form signal."""
-        return self._signal(properties, **self.tensors(**self.played(**sequence)))
-
-    def _signal(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -178,11 +170,7 @@ class DoubleAngleModel(SignalModel):
         "M0": None,
     }
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the closed-form signal."""
-        return self._signal(properties, **self.tensors(**self.played(**sequence)))
-
-    def _signal(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,

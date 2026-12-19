@@ -23,7 +23,7 @@ carried out under them.
 | `src/blochsim/_gpu.cu`, `_gpu_kernel.cu.in`, `_gpu_host.cpp`, `_gpu_launch.py` | The same kernels compiled ahead of time for the card (`_gpu`), and for the host (`_gpu_host`), which is how the suite checks them without one; and the launcher both answer to. |
 | `src/blochsim/sequence/_epg_gpu.py`, `_pools_gpu.py`, `estimators/_perk_gpu.py` | What a GPU launch is given: the tiling and the arguments. |
 | `src/blochsim/_operator.py`, `_subspace.py` | The signal model as a nonlinear operator over parameter maps, and the temporal basis: what a reconstruction composes with. |
-| `src/blochsim/simulators/`, `estimators/`, `optim/` | The sequences that ship, and what is built on top of them. |
+| `src/blochsim/models/`, `simulators/`, `estimators/`, `optim/` | The sequences that ship, and what is built on top of them. |
 | `tests/`, `examples/`, `docs/` | Mirrored by subpackage, executed by the gallery, built by Sphinx. |
 
 The shared parameter ABI — read by the Python dispatch, the C++ extension and

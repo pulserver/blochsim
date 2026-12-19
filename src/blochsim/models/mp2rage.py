@@ -103,7 +103,7 @@ class MP2RAGEModel(SignalModel):
     }
     # Both blocks spoil after each readout, so nothing transverse survives
     # an interval and no T2 is asked for.
-    fixed = {"t2_ms": 100.0}
+    tissue_defaults = {"T2": 100.0}
     operators = SPOILED_OPERATORS
     states = 1
     repetitions = "auto"

@@ -233,7 +233,12 @@ def played(description, **properties):
     the sign the closed form writes directly.
     """
     replayed = SignalModel.from_description(
-        description, MP2RAGEModel.model, record="echo", states=1
+        description,
+        operators=MP2RAGEModel.operators,
+        properties=MP2RAGEModel.properties,
+        tissue_defaults=MP2RAGEModel.tissue_defaults,
+        record="echo",
+        states=1,
     )
     signal = replayed(**properties, repetitions=REPETITIONS)
     return (1j * signal.reshape(-1, 2)).real

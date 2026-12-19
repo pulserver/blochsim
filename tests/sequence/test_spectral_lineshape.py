@@ -123,10 +123,7 @@ def _spectral_read(time_s, envelope, offset_hz, bands_hz, bound_t2_s=12e-6):
 
 def _playing(definition, **settings):
     class Playing(SignalModel):
-        model = replace(
-            SignalModel.model,
-            definitions={0: ideal_rf_definition(), 1: definition},
-        )
+        rf_definitions = {0: ideal_rf_definition(), 1: definition}
         states = 1
 
     return Playing
@@ -377,10 +374,7 @@ def test_the_card_reads_the_stretches_the_host_reads(exchanging):
     narrow = replace(_bands(duration_s=10e-3)[0], id=2)
 
     class Mixed(SignalModel):
-        model = replace(
-            SignalModel.model,
-            definitions={0: ideal_rf_definition(), 1: wide, 2: narrow},
-        )
+        rf_definitions = {0: ideal_rf_definition(), 1: wide, 2: narrow}
         states = 4
 
         def layout(self):

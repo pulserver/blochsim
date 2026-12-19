@@ -6,7 +6,7 @@
 
 {class}`SignalModel` is the signal-model interface shared by the estimators, reconstruction adapters and sequence optimizer.
 
-To implement an event-based model, declare `properties` (the tissue-property mapping), optionally `fixed` values and an `operators` preset, and implement {meth}`~SignalModel.layout` to return the timed operators of one repetition. Use {meth}`~SignalModel.evaluate` instead for an analytical model. Imported sequence descriptions use the class's handlers without calling its layout. Construct or {meth}`~SignalModel.bind` a simulator with default parameters; individual calls to {meth}`~SignalModel.__call__` can override them.
+To implement an event-based model, declare `properties` (the tissue-property mapping), optionally `tissue_defaults` and an `operators` preset, and implement {meth}`~SignalModel.layout` to return the timed operators of one repetition. Use {meth}`~SignalModel.evaluate` instead for an analytical model. Imported sequence descriptions use the class's handlers without calling its layout. Construct or {meth}`~SignalModel.bind` a simulator with default parameters; individual calls to {meth}`~SignalModel.__call__` can override them.
 
 This unbalanced inversion-prepared train illustrates the layout:
 
@@ -44,7 +44,7 @@ This simplified example samples immediately after each excitation; the built-in 
 
 ## Handlers
 
-A class-level handler overrides the corresponding operator of the selected preset. Each handler is a callable that returns a {doc}`sequence` operator; operators can be composed using `@`.
+Use `dataclasses.replace(preset, readout=my_handler)` to override a handler slot, then assign the result to the class or pass it as `operators=` to a model instance. Each handler is a callable that returns a {doc}`sequence` operator; operators can be composed using `@`.
 
 | Attribute | Event | Default |
 | --- | --- | --- |

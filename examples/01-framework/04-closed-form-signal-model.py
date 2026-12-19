@@ -81,10 +81,7 @@ from blochsim import SignalModel
 class SpinEcho(SignalModel):
     properties = {"T1": None, "T2": None, "M0": None, "inv_efficiency": None}
 
-    def evaluate(self, properties, **sequence):
-        return self._signal(properties, **self.tensors(**self.played(**sequence)))
-
-    def _signal(self, properties, *, TE, TR, TI=None):
+    def evaluate(self, properties, *, TE, TR, TI=None):
         timings = (TE, TR) if TI is None else (TE, TR, TI)
         held = self.with_contrast_axis(properties, *timings)
         rate = 1e3 / held["T1"]  # 1/s

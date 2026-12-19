@@ -169,7 +169,7 @@ class _SignalModel(ABC):
         """
         backend = self._backend(values)
         held, sequence = self._split({**self.bound, **values})
-        signal = self._shaped(self.evaluate(held, **sequence), self._batch(held))
+        signal = self._shaped(self._invoke(held, **sequence), self._batch(held))
         return like(signal, backend)
 
     def jacobian(
@@ -193,6 +193,7 @@ class _SignalModel(ABC):
         signal, jacobian : array-like
             Signal and derivative in the input array library. For contrast series,
             the Jacobian has shape ``(*voxel_shape, [parameters,] samples)``.
+            For a scalar signal per voxel, a parameter sequence adds the last axis.
 
         Raises
         ------
@@ -228,7 +229,7 @@ class _SignalModel(ABC):
 
         def along(*inputs: torch.Tensor) -> torch.Tensor:
             declared = {**rest, **dict(zip(names, inputs, strict=True))}
-            return self._shaped(self.evaluate(declared, **sequence), batch)
+            return self._shaped(self._invoke(declared, **sequence), batch)
 
         forward_mode()
         # One direction per property, batched: the signal is simulated once and
@@ -247,8 +248,13 @@ class _SignalModel(ABC):
             return torch.func.jvp(along, primals, tangents)
 
         signal, columns = torch.func.vmap(column, out_dims=(None, 0))(*directions)
-        jacobian = columns[0] if isinstance(diff, str) else columns.movedim(0, -2)
+        # Scalar-per-voxel models have no trailing contrast axis.
+        axis = -1 if signal.ndim == len(batch) else -2
+        jacobian = columns[0] if isinstance(diff, str) else columns.movedim(0, axis)
         return like(signal, backend), like(jacobian, backend)
+
+    def _invoke(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
+        return self.evaluate(properties, **sequence)
 
     # -- what a subclass does not have to write -----------------------------
 

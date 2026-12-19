@@ -90,7 +90,7 @@ A description comes from the layout, a Pulseq file or an MRD stream. The model a
 
 ### Properties and operators
 
-The `properties` mapping declares the tissue inputs accepted by a model; `fixed` specifies fixed property values. The `operators` attribute selects a preset: `SPOILED_OPERATORS`, `UNBALANCED_OPERATORS`, `BALANCED_OPERATORS` or `REFOCUSED_OPERATORS`. Class-level handlers can override individual operators.
+The `properties` mapping declares the tissue inputs accepted by a model; `tissue_defaults` specifies default property values. The `operators` attribute selects a preset: `SPOILED_OPERATORS`, `UNBALANCED_OPERATORS`, `BALANCED_OPERATORS` or `REFOCUSED_OPERATORS`. Use `dataclasses.replace` on a preset to override individual handlers, either on a class or a model instance.
 
 RF events are dispatched according to their use tags (`excitation`, `refocusing`, `inversion`, `saturation`, `preparation` or `other`); an untagged pulse uses the excitation handler. ADC events use `readout`, and intervals between events use `delay`. The built-in readout operators `SPGRSample`, `FISPSample`, `bSSFPSample` and `FSESample` implement the corresponding spoiling and refocusing conventions.
 

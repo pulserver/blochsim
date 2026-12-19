@@ -133,3 +133,31 @@ def test_a_model_of_ones_own_gets_the_same_contract() -> None:
     decay = torch.tensor([50.0, 100.0, 200.0])[:, None]
     expected = times / decay.square() * torch.exp(-times / decay)
     assert torch.allclose(jacobian, expected, atol=1e-4)
+
+
+@pytest.mark.parametrize("t1", [1000.0, torch.tensor([800.0, 1000.0, 1200.0])])
+def test_spgr_scalar_signal_parameter_axis(t1):
+    model = blochsim.models.SPGRModel(flip=13.0, TR=10.0, TE=5.0)
+    values = dict(T1=t1, T2star=30.0)
+    signal, jac = model.jacobian(("T1", "T2star"), **values)
+    assert jac.shape == (*signal.shape, 2)
+    torch.testing.assert_close(signal, model(**values))
+    for i, name in enumerate(("T1", "T2star")):
+        _, column = model.jacobian(name, **values)
+        torch.testing.assert_close(column, jac[..., i])
+
+
+@pytest.mark.parametrize("amplitude", [False, True])
+def test_spgr_scalar_reconstruction_operator(amplitude):
+    model = blochsim.models.SPGRModel(flip=13.0, TR=10.0, TE=5.0)
+    operator = blochsim.ModelOperator(model, "T1", "T2star", amplitude=amplitude)
+    x = operator.initial((3,), T1=1000.0, T2star=30.0)
+    signal = operator.A(x)
+    jac = operator.jacobian(x)
+    assert signal.shape == (3, 1)
+    assert jac.shape == (3, operator.channels, 1)
+    d = torch.ones_like(x)
+    torch.testing.assert_close(operator.A_jvp(x, d), (jac * d[..., None]).sum(-2))
+    torch.testing.assert_close(
+        operator.A_vjp(x, signal), (jac.conj() * signal[..., None, :]).sum(-1).real
+    )

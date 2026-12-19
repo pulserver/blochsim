@@ -13,6 +13,7 @@ import base64
 import io
 import math
 import struct
+from dataclasses import replace
 
 import numpy as np
 import pypulseq as pp
@@ -194,8 +195,9 @@ def test_a_described_sequence_drives_the_spoiled_gradient_echo_steady_state(writ
     """The model is chosen here, by hand: the stream says what played, not what it means."""
 
     class Gre(SignalModel):
-        excitation = Excitation
-        readout = SPGRSample
+        operators = replace(
+            SignalModel.operators, excitation=Excitation, readout=SPGRSample
+        )
         states = 1
 
     _, (described,) = read_mrd_description(_stream([written]))

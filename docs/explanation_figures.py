@@ -541,13 +541,7 @@ def bloch_versus_epg():
 class _DiffusiveFSE(FSEModel):
     """The shipped refocused train, on a tissue that diffuses."""
 
-    model = replace(
-        FSEModel.model,
-        properties={
-            **FSEModel.model.properties,
-            "D": "diffusion_um2_per_ms",
-        },
-    )
+    properties = {**FSEModel.properties, "D": "diffusion_um2_per_ms"}
 
 
 def diffusion():
@@ -612,15 +606,12 @@ def diffusion():
 class _MTFingerprinting(MRFModel):
     """The shipped fingerprinting train, on a tissue with a bound pool."""
 
-    model = replace(
-        MRFModel.model,
-        properties={
-            **MRFModel.model.properties,
-            "bound_fraction": "bound_fraction",
-            "bound_exchange": "bound_exchange_hz",
-            "T1_bound": "t1_bound_ms",
-        },
-    )
+    properties = {
+        **MRFModel.properties,
+        "bound_fraction": "bound_fraction",
+        "bound_exchange": "bound_exchange_hz",
+        "T1_bound": "t1_bound_ms",
+    }
 
 
 def two_pool():
@@ -1104,10 +1095,7 @@ def real_subspace():
     t1, t2 = T1_MS * torch.ones(voxels), T2_MS * torch.ones(voxels)
 
     class _OffResonant(FSEModel):
-        model = replace(
-            FSEModel.model,
-            properties={**FSEModel.model.properties, "B0": "b0_hz"},
-        )
+        properties = {**FSEModel.properties, "B0": "b0_hz"}
 
     aligned = FSEModel(ESP=5.0, TR=3000.0, T1=t1, T2=t2, exc_phase=0.0)
     quadrature = FSEModel(ESP=5.0, TR=3000.0, T1=t1, T2=t2, exc_phase=90.0)
@@ -1149,16 +1137,13 @@ def declared_physics():
     base = {"T1": T1_MS * ones, "T2": T2_MS * ones}
 
     def _extended(**fields):
-        return replace(
-            MRFModel.model,
-            properties={**MRFModel.model.properties, **fields},
-        )
+        return {**MRFModel.properties, **fields}
 
     class _WithB0(MRFModel):
-        model = _extended(B0="b0_hz")
+        properties = _extended(B0="b0_hz")
 
     class _WithDiffusion(MRFModel):
-        model = _extended(D="diffusion_um2_per_ms")
+        properties = _extended(D="diffusion_um2_per_ms")
 
     plain = MRFModel(flip=flip, TR=10.0, TI=20.0, states=20)
     off_resonant = _WithB0(flip=flip, TR=10.0, TI=20.0, states=20)
@@ -1290,8 +1275,9 @@ def binding():
 class _SpoiledTrain(SignalModel):
     """A spoiled gradient echo played out, rather than solved."""
 
-    excitation = Excitation
-    readout = SPGRSample
+    operators = replace(
+        SignalModel.operators, excitation=Excitation, readout=SPGRSample
+    )
     states = 4
 
     def layout(self, *, flip, TR, repeats):

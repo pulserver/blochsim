@@ -47,6 +47,10 @@ __all__ = [
 # These settings configure the model itself rather than an individual call.
 _CONSTRUCTOR = frozenset(
     (
+        "properties",
+        "operators",
+        "tissue_defaults",
+        "rf_definitions",
         "pulse",
         "shims",
         "resolve",

@@ -90,11 +90,7 @@ class LorentzianModel(SignalModel):
         )
         super().__init__(**values)
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the closed-form signal."""
-        return self._signal(properties, **self.tensors(**self.played(**sequence)))
-
-    def _signal(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -250,7 +246,7 @@ class CESTModel(SignalModel):
         signal = super().evaluate(properties, **sequence)[..., 0].movedim(0, -1)
         # The read is a pi/2 pulse, which the transmit field scales and turns
         # like every other, so it lays Mz along -i exp(i phase) sin(b1 pi/2).
-        tissue = self.model.tissue(properties)
+        tissue = self._tissue(properties)
         b1 = torch.as_tensor(tissue.b1, device=signal.device)
         phase = torch.as_tensor(tissue.b1_phase_rad, device=signal.device)
         read = -1j * torch.sin(b1 * torch.pi / 2) * torch.exp(1j * phase)

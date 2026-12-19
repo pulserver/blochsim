@@ -13,16 +13,15 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim._model import REFOCUSED_OPERATORS, SignalModel, SpinPhysics
+from blochsim._model import REFOCUSED_OPERATORS, SignalModel
 from blochsim.sequence import _simulation
 
 
 class Relaxation(SignalModel):
     """T1 and T2 alone -- the narrowest a model can be."""
 
-    model = SpinPhysics(
-        properties={"T1": "t1_ms", "T2": "t2_ms"}, operators=REFOCUSED_OPERATORS
-    )
+    properties = {"T1": "t1_ms", "T2": "t2_ms"}
+    operators = REFOCUSED_OPERATORS
 
     def layout(self, *, flip, ESP, phases=0.0):
         """Return a refocused train at the flip angles given."""
@@ -46,10 +45,8 @@ class Relaxation(SignalModel):
 class Transmit(Relaxation):
     """The same sequence, with a transmit map declared."""
 
-    model = SpinPhysics(
-        properties={"T1": "t1_ms", "T2": "t2_ms", "B1": "b1"},
-        operators=REFOCUSED_OPERATORS,
-    )
+    properties = {"T1": "t1_ms", "T2": "t2_ms", "B1": "b1"}
+    operators = REFOCUSED_OPERATORS
 
 
 SEQUENCE = {"flip": torch.full((8,), 120.0), "ESP": 5.0}
@@ -111,7 +108,7 @@ def test_a_model_declaring_unknown_tissue_says_so() -> None:
     """A typo in a tissue field is caught where it is written, not in a kernel."""
 
     class Wrong(Relaxation):
-        model = SpinPhysics(properties={"T1": "t1_ms", "T2": "not_a_tissue_field"})
+        properties = {"T1": "t1_ms", "T2": "not_a_tissue_field"}
 
     with pytest.raises(ValueError, match="unknown tissue"):
         Wrong(**SEQUENCE)(T1=T1, T2=T2)

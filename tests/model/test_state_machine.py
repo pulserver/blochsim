@@ -22,7 +22,6 @@ from blochsim._model import (
     UNBALANCED_OPERATORS,
     EventOperators,
     SignalModel,
-    SpinPhysics,
 )
 from blochsim.models import MRFModel
 from blochsim.sequence import (
@@ -43,7 +42,7 @@ TISSUE = {"T1": T1, "T2": T2}
 class Train(SignalModel):
     """One Excitation and one sample per repetition, however it is realized."""
 
-    model = SpinPhysics(properties={"T1": "t1_ms", "T2": "t2_ms"})
+    properties = {"T1": "t1_ms", "T2": "t2_ms"}
     states = 8
 
     def layout(self, *, flip, TR):
@@ -59,7 +58,7 @@ class Train(SignalModel):
 def _with(operators):
     """Return the same protocol, realized by a different trigger table."""
     return Train(
-        model=replace(Train.model, operators=operators),
+        operators=operators,
         flip=FLIP,
         TR=10.0,
         crusher_dephasing_rad=torch.pi,
@@ -128,7 +127,7 @@ def test_a_protocol_with_no_layout_says_so() -> None:
     """The message names both ways of saying what a sequence plays."""
 
     class Empty(SignalModel):
-        model = SpinPhysics(properties={"T1": "t1_ms", "T2": "t2_ms"})
+        properties = {"T1": "t1_ms", "T2": "t2_ms"}
 
     with pytest.raises(NotImplementedError, match="layout|describe"):
         Empty()(**TISSUE)
@@ -144,7 +143,12 @@ def test_a_description_handed_over_whole_skips_the_layout() -> None:
     protocol = _with(UNBALANCED_OPERATORS)
     described = protocol.describe(flip=FLIP, TR=10.0)
 
-    handed = SignalModel.from_description(described, protocol.model, states=8)
+    handed = SignalModel.from_description(
+        described,
+        operators=protocol.operators,
+        properties=protocol.properties,
+        states=8,
+    )
     assert torch.equal(handed(**TISSUE), protocol(**TISSUE))
 
     # Re-emitted through the model's own operators, and the same stream comes
@@ -169,9 +173,14 @@ def test_which_simulator_reads_a_stream_is_what_decides_the_dephasing() -> None:
     refocused = _with(REFOCUSED_OPERATORS)
     described = refocused.describe(flip=FLIP, TR=10.0)
 
-    as_refocused = SignalModel.from_description(described, refocused.model, states=8)
+    as_refocused = SignalModel.from_description(
+        described,
+        operators=refocused.operators,
+        properties=refocused.properties,
+        states=8,
+    )
     as_unbalanced = SignalModel.from_description(
-        described, _with(UNBALANCED_OPERATORS).model, states=8
+        described, operators=UNBALANCED_OPERATORS, properties=Train.properties, states=8
     )
 
     one = as_refocused(**TISSUE)
@@ -183,7 +192,12 @@ def test_a_handed_over_description_agrees_with_the_engine_directly() -> None:
     """Nothing is added between a stream and the kernels."""
     protocol = _with(SPOILED_OPERATORS)
     described = protocol.describe(flip=FLIP, TR=10.0)
-    handed = SignalModel.from_description(described, protocol.model, states=8)
+    handed = SignalModel.from_description(
+        described,
+        operators=protocol.operators,
+        properties=protocol.properties,
+        states=8,
+    )
 
     from blochsim.sequence import TissueProperties
 
@@ -250,7 +264,8 @@ def test_a_gradient_standing_on_its_own_does_not_survive_the_round_trip() -> Non
     from blochsim.sequence import Delay, EventAction, Excitation, Spoil
 
     class Prepared(SignalModel):
-        model = _with(SPOILED_OPERATORS).model
+        properties = Train.properties
+        operators = SPOILED_OPERATORS
         states = 1
 
         def layout(self, *, TS, flip):
@@ -273,7 +288,7 @@ def test_a_gradient_standing_on_its_own_does_not_survive_the_round_trip() -> Non
     # Two per block: the preparation's own, and the one the spoiled readout
     # brings with it. Only the readout's is reinstated.
     assert len(spoilers(described)) == 4
-    assert len(spoilers(realised(described, protocol.model))) == 2
+    assert len(spoilers(realised(described, protocol.operators))) == 2
 
 
 def test_shim_definition_reaches_the_pulses():
@@ -331,7 +346,11 @@ def test_a_pulse_is_played_by_the_handler_its_rf_use_names(use, slot) -> None:
     def unrotated(flip_rad, phase_rad=0.0):
         return Excitation(0.0 * flip_rad, phase_rad)
 
-    silenced_class = type("Silenced", (Train,), {slot: staticmethod(unrotated)})
+    silenced_class = type(
+        "Silenced",
+        (Train,),
+        {"operators": replace(Train.operators, **{slot: unrotated})},
+    )
 
     played = Train.from_description(tagged, states=8)(**TISSUE)
     expected = Train.from_description(described, states=8)(**TISSUE)

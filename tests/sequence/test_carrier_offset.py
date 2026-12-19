@@ -71,10 +71,7 @@ def _playing(definition):
     """A protocol whose definition 1 is ``definition`` beside the ideal pulse."""
 
     class Playing(SignalModel):
-        model = replace(
-            SignalModel.model,
-            definitions={0: ideal_rf_definition(), 1: definition},
-        )
+        rf_definitions = {0: ideal_rf_definition(), 1: definition}
         states = 1
 
     return Playing
@@ -322,10 +319,11 @@ def test_the_card_reads_each_offset_the_host_reads():
     """
 
     class Mixed(SignalModel):
-        model = replace(
-            SignalModel.model,
-            definitions={0: ideal_rf_definition(), 1: _rectangle(), 2: _sinc(2e3, 2)},
-        )
+        rf_definitions = {
+            0: ideal_rf_definition(),
+            1: _rectangle(),
+            2: _sinc(2000.0, 2),
+        }
         states = 4
 
         def layout(self):

@@ -14,7 +14,7 @@ from copy import copy
 import pytest
 import torch
 
-from blochsim._model import SignalModel, SpinPhysics
+from blochsim._model import SignalModel
 from blochsim._model._binding import bind
 from blochsim.models import (
     FSEModel,
@@ -280,11 +280,15 @@ def test_a_simulator_holding_a_description_is_left_alone(packings) -> None:
     """
 
     class Bare(SignalModel):
-        model = SpinPhysics(properties={"T1": "t1_ms", "T2": "t2_ms"})
+        properties = {"T1": "t1_ms", "T2": "t2_ms"}
 
     builder = FSEModel(ESP=5.0, TR=3000.0, states=10)
     description = builder.describe(**builder.played(flip=torch.full((8,), 120.0)))
-    settings = {"model": builder.model, "states": 10}
+    settings = {
+        "operators": builder.operators,
+        "properties": builder.properties,
+        "states": 10,
+    }
     plain = Bare.from_description(description, **settings)
     handed = Bare.from_description(description, **settings)
 

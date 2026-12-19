@@ -13,9 +13,9 @@ downstream ever asks which way.
 Implement `layout()`: a train of pulses whose magnetization state carries from
 one event to the next, which is almost every quantitative sequence.
 
-1. Set `model` to a `SpinPhysics` — what a voxel holds, so which tissue
-   properties are exposed and which terms the kernels carry, and what each kind
-   of event does to it.
+1. Declare `properties` as public names or a mapping to native field names,
+   and `operators` as an event-handler policy. Use `tissue_defaults` and
+   `rf_definitions` when needed.
 2. Implement `layout()`, returning the operators of one repetition in the order
    they are played.
 
@@ -26,7 +26,7 @@ selective excitation, or a refocused train a readout that spoils rather than
 winds, is an assignment rather than a new model.
 
 `EventOperators` names the operator each kind of event plays. Four are supplied
-and a `SpinPhysics` picks one: `SPOILED_OPERATORS` and `UNBALANCED_OPERATORS` for gradient-spoiled
+and a model selects one with `operators`: `SPOILED_OPERATORS` and `UNBALANCED_OPERATORS` for gradient-spoiled
 and gradient-echo trains, `BALANCED_OPERATORS` for a fully refocused steady state,
 `REFOCUSED_OPERATORS` for a spin-echo train.
 
@@ -34,7 +34,7 @@ and gradient-echo trains, `BALANCED_OPERATORS` for a fully refocused steady stat
 
 Implement `evaluate()` instead — a mono-exponential decay, an
 inversion-recovery curve, an Ernst steady state. There is nothing to play and
-no state to carry, so there is no `layout` and the `SpinPhysics` carries only
+no state to carry, so there is no `layout` and the model needs only
 the property declaration. `SPGRModel` is written this way; `MP2RAGEModel`
 carries both, the closed form a lookup table is built from and the layout a
 description arriving from a scanner is compared against.
