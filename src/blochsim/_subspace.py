@@ -148,7 +148,7 @@ class Subspace:
         Raises
         ------
         ValueError
-            If ``rank`` is not positive, or exceeds what the signals span.
+            If ``rank`` is not positive or exceeds the available subspace dimension.
         """
         if rank < 1:
             raise ValueError(f"rank must be positive, got {rank}")

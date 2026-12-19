@@ -761,10 +761,10 @@ class Simulator(_SignalModel):
 
     @property
     def variables(self) -> tuple[str, ...]:
-        """Names of the protocol parameters a call takes.
+        """Names of the accepted sequence parameters.
 
-        Read from :meth:`~blochsim.Simulator.layout`, or from the closed form's
-        signature for a model that plays no events.
+        Derived from :meth:`~blochsim.Simulator.layout` for event-based models,
+        or from the analytical signal function’s signature.
         """
         from inspect import Parameter, signature
 
@@ -778,10 +778,10 @@ class Simulator(_SignalModel):
 
     @property
     def accepts(self) -> tuple[str, ...]:
-        """Names of every tissue property a call may give.
+        """Names of the accepted tissue parameters.
 
-        A model that plays events takes every tissue field, since the engine
-        carries the physics of each; a closed form takes only those it declares.
+        Event-based models accept the full set of EPG tissue parameters.
+        Analytical models accept only their declared tissue parameters.
         """
         return super().accepts if self._plays_events else self.exposes
 

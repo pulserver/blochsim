@@ -264,26 +264,24 @@ def prescribed_flips(
         Prescribed echo amplitudes, as fractions of the excited magnetization,
         shape ``(..., echoes)``.
     first_flip : float or array-like, default=None
-        Flip angle of the first pulse, in degrees, one per train. The first
-        echo is then what that pulse gives and its prescription is not read.
+        First refocusing flip angle in degrees, one per train. If specified,
+        the first target echo amplitude is ignored.
     ESP : float, default=None
         Echo spacing, in ms. Needed only with relaxation.
     first_ESP : float, default=None
         Time from the excitation to the first echo, in ms; ``ESP`` by default.
     T1 : float, default=np.inf
-        Longitudinal relaxation time the amplitudes are prescribed under, in
-        ms. The default is no relaxation.
+        Longitudinal relaxation time in ms; infinity disables T1 relaxation.
     T2 : float, default=np.inf
-        Transverse relaxation time the amplitudes are prescribed under, in ms.
-        The default is no relaxation.
+        Transverse relaxation time in ms; infinity disables T2 relaxation.
     lengths : int or array-like, default=None
-        Echoes each train plays, when the trains of a batch differ in length;
-        what follows a train's last echo is returned as zero.
+        Echo count per train when batch members have different lengths.
+        Entries beyond a train’s final echo are zero.
     threads : int, default=0
         Number of CPU worker threads; 0 selects a worker count from the batch size.
     signal_tangents : array-like, default=None
-        Directions to differentiate along, shape ``(directions, ..., echoes)``:
-        each a change of ``signal``. Asks for the derivatives as well.
+        Directional perturbations of ``signal``, with shape
+        ``(directions, ..., echoes)``. Specifying these also returns derivatives.
     first_flip_tangents : array-like, default=None
         The change of ``first_flip`` along each direction, in degrees, shape
         ``(directions, ...)``; none by default. Needs ``signal_tangents``.
@@ -296,7 +294,7 @@ def prescribed_flips(
     flip : numpy.ndarray
         Refocusing flip angles, in degrees, shaped like ``signal``.
     achieved : numpy.ndarray
-        The echo amplitudes those angles give, shaped like ``signal``.
+        Achieved echo amplitudes, with the same shape as ``signal``.
     flip_tangents : numpy.ndarray
         Only with ``signal_tangents``: the derivative of ``flip`` along each
         direction, in degrees, shaped like ``signal_tangents``.
@@ -313,19 +311,20 @@ def prescribed_flips(
 
     Notes
     -----
-    The magnetization that recovers during the train is excited across the
-    refocusing axis and refocuses at the pulses, not at the echoes, so an
-    echo holds none of it: T1 enters only through the decay of what the
-    train stores along z.
+    Longitudinal magnetization recovered during the train refocuses at the RF
+    pulses rather than at the echo times and does not contribute to the echoes
+    in this CPMG model. T1 therefore affects echo amplitudes through relaxation
+    of the longitudinal EPG states.
 
-    The derivatives are exact: each angle is solved in closed form from the
-    states before its pulse, and the derivatives of those states are carried
-    through the train alongside them. An echo out of reach takes the angle of
-    the nearest one, which moves with the states and not with the target.
+    Directional derivatives are obtained by differentiating the closed-form
+    flip-angle solution and propagating the EPG state derivatives through the
+    train. For an unattainable target, the selected angle produces the nearest
+    achievable amplitude; its derivative depends on the preceding EPG states,
+    not on the target amplitude.
 
     Examples
     --------
-    A constant train of 180 degree pulses is what unit echoes ask for:
+    Without relaxation, unit target amplitudes require 180-degree refocusing:
 
     >>> import numpy as np
     >>> from blochsim.trains import prescribed_flips

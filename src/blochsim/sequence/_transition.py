@@ -735,7 +735,7 @@ def transition_table(
         Where across the slice to sample, in units of the slice thickness, so
         that the passband is ``[-0.5, 0.5]``; ``(points,)``.
     bins : int, default=64
-        Knots along the flip axis, at least 2. 64 carries a sinc to about 1e-8.
+        Number of interpolation knots along the flip-angle axis (at least 2).
     theta_max : float, default=2 * pi
         Largest effective flip the table covers, in radians. A pulse driven
         past this reads the last knot.
@@ -850,11 +850,11 @@ class ExactSliceProfile:
     Attributes
     ----------
     points : int or torch.Tensor, default=21
-        Slice positions, or how many to space evenly across ``extent``.
+        Slice positions or number of equally spaced positions over ``extent``.
     extent : float, default=2.0
-        How many slice thicknesses the sampled positions span.
+        Sampled spatial extent in units of slice thickness.
     bins : int, default=64
-        Knots along the flip-angle axis. 64 carries a sinc to about 1e-8.
+        Number of interpolation knots along the effective flip-angle axis.
     theta_max : float, default=2 * pi
         Largest effective flip tabulated, in rad. Nominal flips above it raise;
         B1-scaled flips above it are clamped, so cover the full effective range.
@@ -912,11 +912,11 @@ def integrate_slice_profile(
     Parameters
     ----------
     points : int or torch.Tensor, default=21
-        Slice positions, or how many to space evenly across ``extent``.
+        Slice positions or number of equally spaced positions over ``extent``.
     extent : float, default=2.0
-        How many slice thicknesses the sampled positions span.
+        Sampled spatial extent in units of slice thickness.
     bins : int, default=64
-        Knots along the flip-angle axis. 64 carries a sinc to about 1e-8.
+        Number of interpolation knots along the effective flip-angle axis.
     theta_max : float, default=2 * pi
         Largest effective flip tabulated, in rad. Nominal flips above it raise;
         B1-scaled flips above it are clamped, so cover the full effective range.

@@ -116,11 +116,11 @@ class RfUse(IntEnum):
 
 
 class AdcRole(IntEnum):
-    """Role of an ADC event among those that make up one echo.
+    """ADC event roles within an echo.
 
-    ``NON_ACQUIRED`` is a window that is not sampled, ``SINGLE`` an echo read
-    by one event, ``ECHO_CENTER`` the event of a multi-event echo that sits at
-    its centre, and ``NON_CENTER`` the others.
+    ``NON_ACQUIRED`` identifies an unsampled window; ``SINGLE`` identifies
+    an echo acquired with one event. For multi-event echoes, ``ECHO_CENTER``
+    identifies the central event and ``NON_CENTER`` identifies the others.
 
     Examples
     --------
@@ -336,7 +336,7 @@ class SequenceEvent:
 
     @property
     def is_echo(self) -> bool:
-        """Whether the sample is at the k-space origin (ADC events)."""
+        """Echo-centre flag (ADC events), indicating a sample at the k-space origin."""
         self._require(EventType.ADC)
         return bool(int(self.params[2]))
 
@@ -507,8 +507,8 @@ class RfDefinition:
     def complex_envelope(self) -> np.ndarray:
         """Return the normalized complex RF envelope.
 
-        ``(samples,)`` for a pulse every channel plays alike, ``(channels,
-        samples)`` for one whose channels each carry their own waveform.
+        The envelope has shape ``(samples,)`` for a single RF waveform or
+        ``(channels, samples)`` for independent transmit-channel waveforms.
 
         Returns
         -------
