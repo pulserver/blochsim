@@ -78,19 +78,19 @@ The example optimizes the T2 sensitivity of the model, not the physical feasibil
 
 ## Handlers
 
-Use `dataclasses.replace(model.handlers, readout=my_handler)` to override a handler slot, then assign the result to the class or pass it as `handlers=` to a model instance. Each handler is a callable that returns a timed {doc}`sequence` module; operators can be composed using `@`.
+Use `dataclasses.replace(model.handlers, readout=my_handler)` to override a handler slot, then assign the result to the class or pass it as `handlers=` to a model instance. Each handler is an operator class (see {doc}`operators`); operators can be composed using `@`.
 
 | Attribute | Event | Default |
 | --- | --- | --- |
-| `excitation` | RF, use *excitation* | `excitation` |
-| `refocusing` | RF, use *refocusing* | `refocusing` |
-| `inversion` | RF, use *inversion* | `ideal_inversion` |
-| `saturation` | RF, use *saturation* | `off_resonance_pulse` |
+| `excitation` | RF, use *excitation* | `Excitation` |
+| `refocusing` | RF, use *refocusing* | `Refocusing` |
+| `inversion` | RF, use *inversion* | `IdealInversion` |
+| `saturation` | RF, use *saturation* | `OffResonancePulse` |
 | `preparation` | RF, use *preparation* | Preserve event |
 | `other` | RF, use *other* | Preserve event |
 | `unknown` | RF, use unspecified | Preserve event |
-| `readout` | ADC, with the gradients after it | `sample` |
-| `wait` | wait, with or without a gradient | `wait` |
+| `readout` | ADC, with the gradients after it | `Sample` |
+| `wait` | wait, with or without a gradient | `Wait` |
 
 For imports, handlers receive the RF or ADC metadata documented by {class}`~blochsim.sequence.EventHandlers`. Models with per-event or protocol-dependent gradient actions require an explicit handler mapping for importing a reduced description. Synthetic SPGR trains and stimulated-echo layouts pass the event-specific `action` keyword to their readout handler. Finite RF waveforms are defined by the protocol; conflicting RF handler overrides are rejected rather than ignored.
 

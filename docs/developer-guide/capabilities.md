@@ -16,7 +16,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Composes consecutive operators using `@`.**
 
   :::{dropdown} Show code and tests
-  Code: `SequenceModule.__matmul__`. Test: *a bare operator follows the one before it* (`test_operators.py`).
+  Code: `Operator.__matmul__`. Test: *a bare operator follows the one before it* (`test_operators.py`).
   :::
 - **Takes the sequence parameters at construction, and lets a call override them.**
 
@@ -76,7 +76,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Represents an unbalanced gradient by a one-order shift and ideal spoiling by zeroing all transverse states.**
 
   :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.sequence.shift_order`, {func}`~blochsim.sequence.spoil_transverse`. Tests: *the hyperecho train matches crushed isochromats*; *rf spoiled flash matches crushed isochromats* (`test_epg_trains.py`).
+  Code: {class}`~blochsim.operators.ShiftOrder`, {class}`~blochsim.operators.SpoilTransverse`. Tests: *the hyperecho train matches crushed isochromats*; *rf spoiled flash matches crushed isochromats* (`test_epg_trains.py`).
   :::
 - **Scales the flip angle by $B_1$, includes transmit phase, and combines channel sensitivities with static RF shim weights.**
 
@@ -91,7 +91,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Simulates sampled RF waveforms with relaxation, precession and exchange between rotations.**
 
   :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.sequence.sampled_rf_pulse`. Test: *truefisp matches the bloch mcconnell equations* (`test_sampled_pulses.py`).
+  Code: {class}`~blochsim.operators.SampledRFPulse`. Test: *truefisp matches the bloch mcconnell equations* (`test_sampled_pulses.py`).
   :::
 - **Applies a voxel's off-resonance $B_0$ and a Lorentzian field spread of width $1/T_2'$ within it.**
 
@@ -116,7 +116,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Gradient moments other than one per sequence.** Every unbalanced gradient winds one order, and diffusion and flow are scaled by one crusher moment, `crusher_dephasing_rad` across `voxel_size_m`. A bipolar pair or a velocity-encoding lobe has no representation.
 - **Isochromat simulation.** A field distribution within the voxel is the Lorentzian $T_2'$ term on the samples, not a spatial ensemble.
 - **Exchange between second pools.** Each exchanges with the free water alone, and the semisolid pool's $T_2$ takes one value per run.
-- **Relaxation during a tabulated rotation.** A slice-profile or per-voxel rotation is a pure rotation; {func}`~blochsim.sequence.sampled_rf_pulse` is the route when relaxation during the pulse matters.
+- **Relaxation during a tabulated rotation.** A slice-profile or per-voxel rotation is a pure rotation; {class}`~blochsim.operators.SampledRFPulse` is the route when relaxation during the pulse matters.
 
 ## Sequence description
 

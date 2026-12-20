@@ -7,24 +7,24 @@ import torch
 
 from blochsim import ModelOperator, SignalModel, Subspace
 from blochsim.estimators import PERK, DictionaryMatcher
-from blochsim.optim import Bounded, SequenceDesign, crlb
-from blochsim.sequence import (
-    EventHandlers,
-    crushed_refocusing,
-    excitation,
-    ideal_inversion,
-    sample,
-    sample_echo_center,
+from blochsim.operators import (
+    CrushedRefocusing,
+    Excitation,
+    IdealInversion,
+    Sample,
+    SampleEchoCenter,
 )
+from blochsim.optim import Bounded, SequenceDesign, crlb
+from blochsim.sequence import EventHandlers
 
 
 class EchoTrain(SignalModel):
     properties = ("T1", "T2", "B1")
     handlers = EventHandlers(
-        excitation=excitation,
-        refocusing=crushed_refocusing,
-        readout=sample_echo_center,
-        inversion=ideal_inversion,
+        excitation=Excitation,
+        refocusing=CrushedRefocusing,
+        readout=SampleEchoCenter,
+        inversion=IdealInversion,
     )
     tissue_defaults = {"B1": 0.9}
 
@@ -42,10 +42,10 @@ class EchoTrain(SignalModel):
 
 def test_model_declarations_and_instance_policy():
     protocol = dict(flip=torch.full((4,), 150.0), ESP=5.0, T1=1000.0)
-    custom = replace(EchoTrain.handlers, readout=sample)
+    custom = replace(EchoTrain.handlers, readout=Sample)
     model = EchoTrain(**protocol, handlers=custom)
     ordinary = EchoTrain(**protocol)
-    assert EchoTrain.handlers.readout is sample_echo_center
+    assert EchoTrain.handlers.readout is SampleEchoCenter
     assert model.handlers is custom
     assert ordinary.handlers is EchoTrain.handlers
     assert EchoTrain.properties == ("T1", "T2", "B1")

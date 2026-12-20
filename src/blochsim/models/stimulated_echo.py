@@ -8,14 +8,8 @@ import numpy.typing as npt
 import torch
 
 from .._model import SignalModel
-from ..sequence import (
-    EventAction,
-    EventHandlers,
-    crushed_refocusing,
-    excitation,
-    sample,
-    shift_order,
-)
+from ..operators import CrushedRefocusing, Excitation, Sample, ShiftOrder
+from ..sequence import EventAction, EventHandlers
 
 
 class StimulatedEchoModel(SignalModel):
@@ -86,7 +80,7 @@ class StimulatedEchoModel(SignalModel):
         "B0": "b0_hz",
     }
     handlers = EventHandlers(
-        excitation=excitation, refocusing=crushed_refocusing, readout=sample
+        excitation=Excitation, refocusing=CrushedRefocusing, readout=Sample
     )
     # One order either side of the second pulse and one after the third.
     _import_requires_handlers = True
@@ -126,6 +120,6 @@ class StimulatedEchoModel(SignalModel):
             (echo_s / 2, self.handlers.refocusing(angles[1])),
             (echo_s, self.handlers.readout(action=EventAction.SPOIL_AFTER)),
             (echo_s / 2 + mixing_s, self.handlers.excitation(angles[2])),
-            (3 * echo_s / 4 + mixing_s, shift_order()),
+            (3 * echo_s / 4 + mixing_s, ShiftOrder()),
             (echo_s + mixing_s, self.handlers.readout()),
         ]

@@ -21,12 +21,12 @@ from ._description import (
     ideal_rf_definition,
 )
 from ._operators import (
-    arrange_operators,
-    combine_operators,
-    crushed_refocusing,
-    excitation,
-    ideal_inversion,
-    sample,
+    CrushedRefocusing,
+    Excitation,
+    IdealInversion,
+    Sample,
+    SequenceOperator,
+    _arrange_operators,
 )
 
 
@@ -58,22 +58,22 @@ def fse_description(
     echo_train_length = flip.shape[-1]
     # An FSE train times itself from each echo rather than by accumulating, so
     # the modules are placed at the times it computes.
-    modules = [(0.0, excitation(excitation_flip_rad, excitation_phase_rad))]
+    modules = [(0.0, Excitation(excitation_flip_rad, excitation_phase_rad))]
     for index in range(echo_train_length):
         echo_time_s = (index + 1) * echo_spacing_s
         modules.append(
             (
                 echo_time_s - 0.5 * echo_spacing_s,
-                crushed_refocusing(flip[..., index], phases[..., index]),
+                CrushedRefocusing(flip[..., index], phases[..., index]),
             )
         )
         modules.append(
             (
                 echo_time_s,
-                sample(phases[..., index], role=AdcRole.ECHO_CENTER),
+                Sample(phases[..., index], role=AdcRole.ECHO_CENTER),
             )
         )
-    events, _ = arrange_operators(*modules)
+    events, _ = _arrange_operators(*modules)
 
     train_duration = echo_train_length * echo_spacing_s
     duration = train_duration if repetition_time_s is None else repetition_time_s
@@ -111,17 +111,17 @@ def mrf_description(
     if repetition_time.shape != flip.shape or phases.shape != flip.shape:
         raise ValueError("TR and phase must be scalar or match flip angles")
 
-    modules = [ideal_inversion(duration_s=inversion_time_s)]
+    modules = [IdealInversion(duration_s=inversion_time_s)]
     for index in range(flip.numel()):
-        modules.append(excitation(flip[index], phases[index]))
+        modules.append(Excitation(flip[index], phases[index]))
         modules.append(
-            sample(
+            Sample(
                 phases[index],
                 action=EventAction.SHIFT_AFTER,
                 duration_s=repetition_time[index],
             )
         )
-    events, current_s = arrange_operators(*modules)
+    events, current_s = _arrange_operators(*modules)
 
     return SequenceDescription(
         subsequence_index=0,
@@ -215,17 +215,17 @@ def spgr_description(
     # The sample sits a TE into a repetition that runs from the pulse, so a
     # shot is one module with the readout offset inside it.
     shots = [
-        combine_operators(
-            excitation(flip[index], phases[index]),
+        SequenceOperator(
+            Excitation(flip[index], phases[index]),
             (
                 echo_time[index],
-                sample(phases[index], action=EventAction.SPOIL_AFTER),
+                Sample(phases[index], action=EventAction.SPOIL_AFTER),
             ),
             duration_s=repetition_time[index],
         )
         for index in range(flip.numel())
     ]
-    events, current_s = arrange_operators(
+    events, current_s = _arrange_operators(
         *shots, start_s=torch.zeros((), device=flip.device, dtype=flip.dtype)
     )
     return SequenceDescription(
@@ -253,12 +253,12 @@ def _inversion_prepared_gre_description(
 ) -> SequenceDescription:
     repetition_time = _expand_like(repetition_time_s, flip, "TR")
     phases = _expand_like(phases_rad, flip, "phase")
-    modules = [ideal_inversion(duration_s=inversion_time_s)]
+    modules = [IdealInversion(duration_s=inversion_time_s)]
     for index in range(flip.numel()):
         acquired = center_index is None or index == center_index
-        modules.append(excitation(flip[index], phases[index]))
+        modules.append(Excitation(flip[index], phases[index]))
         modules.append(
-            sample(
+            Sample(
                 phases[index],
                 role=AdcRole.SINGLE if acquired else AdcRole.NON_ACQUIRED,
                 is_echo=acquired,
@@ -266,7 +266,7 @@ def _inversion_prepared_gre_description(
                 duration_s=repetition_time[index],
             )
         )
-    events, current_s = arrange_operators(*modules)
+    events, current_s = _arrange_operators(*modules)
     return SequenceDescription(
         subsequence_index=0,
         tr_duration_us=1e6 * current_s,

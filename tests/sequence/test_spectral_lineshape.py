@@ -31,16 +31,18 @@ import torch
 from scipy.integrate import quad
 
 from blochsim import SignalModel
+from blochsim.operators import (
+    Excitation,
+    OffResonancePulse,
+    Sample,
+    SpoilTransverse,
+    Wait,
+)
 from blochsim.sequence import (
     EpgEngine,
     TissueProperties,
-    excitation,
     ideal_rf_definition,
-    off_resonance_pulse,
     rf_definition,
-    sample,
-    spoil_transverse,
-    wait,
 )
 from blochsim.sequence._absorption import spectral_lineshape
 from blochsim.sequence._accelerators import event_offsets, largest_pulse_offset
@@ -139,12 +141,12 @@ def _recovered(definition, flip_rad, offset_hz, *, lineshape, **tissue):
     class Probe(_playing(definition)):
         def layout(self):
             return [
-                excitation(math.pi / 2),
-                spoil_transverse(),
-                off_resonance_pulse(1, flip_rad, offset_hz=offset_hz),
-                wait(50e-3),
-                excitation(math.pi / 2),
-                sample(),
+                Excitation(math.pi / 2),
+                SpoilTransverse(),
+                OffResonancePulse(1, flip_rad, offset_hz=offset_hz),
+                Wait(50e-3),
+                Excitation(math.pi / 2),
+                Sample(),
             ]
 
     signal = Probe(lineshape=lineshape)(**{**TWO_POOLS, **tissue})
@@ -163,8 +165,8 @@ def test_a_wide_pulse_reads_the_lineshape_across_its_spectrum(bands_hz, offset_h
     class Probe(_playing(definition)):
         def layout(self):
             return [
-                off_resonance_pulse(1, math.radians(500.0), offset_hz=offset_hz),
-                sample(),
+                OffResonancePulse(1, math.radians(500.0), offset_hz=offset_hz),
+                Sample(),
             ]
 
     description = Probe().describe()
@@ -221,8 +223,8 @@ def test_a_narrow_pulse_reads_the_carrier():
     class Probe(_playing(definition)):
         def layout(self):
             return [
-                off_resonance_pulse(1, math.radians(600.0), offset_hz=2e3),
-                sample(),
+                OffResonancePulse(1, math.radians(600.0), offset_hz=2e3),
+                Sample(),
             ]
 
     description = Probe().describe()
@@ -271,12 +273,12 @@ def test_a_spectral_run_is_differentiable_in_the_off_resonance():
     class Probe(_playing(definition)):
         def layout(self):
             return [
-                excitation(math.pi / 2),
-                spoil_transverse(),
-                off_resonance_pulse(1, math.radians(600.0), offset_hz=3e3),
-                wait(50e-3),
-                excitation(math.pi / 2),
-                sample(),
+                Excitation(math.pi / 2),
+                SpoilTransverse(),
+                OffResonancePulse(1, math.radians(600.0), offset_hz=3e3),
+                Wait(50e-3),
+                Excitation(math.pi / 2),
+                Sample(),
             ]
 
     probe = Probe(lineshape="spectral")
@@ -323,8 +325,8 @@ def _engine_run(**tissue):
     class Probe(_playing(definition)):
         def layout(self):
             return [
-                off_resonance_pulse(1, math.radians(400.0), offset_hz=3e3),
-                sample(),
+                OffResonancePulse(1, math.radians(400.0), offset_hz=3e3),
+                Sample(),
             ]
 
     return EpgEngine().simulate(
@@ -385,14 +387,14 @@ def test_the_card_reads_the_stretches_the_host_reads(exchanging):
 
         def layout(self):
             return [
-                off_resonance_pulse(1, math.radians(600.0), offset_hz=3e3),
-                spoil_transverse(),
-                wait(5e-3),
-                off_resonance_pulse(2, math.radians(600.0), offset_hz=-2e3),
-                spoil_transverse(),
-                wait(5e-3),
-                excitation(math.radians(20.0)),
-                sample(),
+                OffResonancePulse(1, math.radians(600.0), offset_hz=3e3),
+                SpoilTransverse(),
+                Wait(5e-3),
+                OffResonancePulse(2, math.radians(600.0), offset_hz=-2e3),
+                SpoilTransverse(),
+                Wait(5e-3),
+                Excitation(math.radians(20.0)),
+                Sample(),
             ]
 
     description = Mixed().describe()
@@ -444,10 +446,10 @@ def test_a_single_pool_is_untouched_by_every_semisolid_setting():
     class Probe(_playing(definition)):
         def layout(self):
             return [
-                off_resonance_pulse(1, math.radians(600.0), offset_hz=3e3),
-                wait(5e-3),
-                excitation(math.pi / 6),
-                sample(),
+                OffResonancePulse(1, math.radians(600.0), offset_hz=3e3),
+                Wait(5e-3),
+                Excitation(math.pi / 6),
+                Sample(),
             ]
 
     free = {"T1": 1000.0, "T2": 50.0, "B0": torch.tensor([0.0, 50.0])}

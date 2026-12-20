@@ -6,12 +6,12 @@ from typing import Any
 
 import torch
 
-from ..sequence import (
-    excitation,
-    ideal_inversion,
-    sampled_rf_pulse,
-    spoil_transverse,
-    wait,
+from ..operators import (
+    Excitation,
+    IdealInversion,
+    SampledRFPulse,
+    SpoilTransverse,
+    Wait,
 )
 from .gradient_echo import GAMMA_BAR_HZ_PER_T
 
@@ -86,8 +86,8 @@ def inversion_parts(
     phase_rad: Any,
     spoiler_s: float,
     dwell_s: float,
-    operator: Any = ideal_inversion,
-    wait_operator: Any = wait,
+    operator: Any = IdealInversion,
+    wait_operator: Any = Wait,
 ) -> list:
     """The operators an inversion prepares a train with, or none.
 
@@ -101,12 +101,12 @@ def inversion_parts(
     if inversion == "ideal":
         parts: list = [operator()]
     elif inversion == "adiabatic":
-        if operator is not ideal_inversion:
+        if operator is not IdealInversion:
             raise ValueError(
                 "a custom inversion handler cannot also define an adiabatic waveform"
             )
         parts = [
-            sampled_rf_pulse(
+            SampledRFPulse(
                 hyperbolic_secant(duration_s, dwell_s), dwell_s, phase_rad=phase_rad
             )
         ]
@@ -115,7 +115,7 @@ def inversion_parts(
             f"inversion is 'ideal', 'adiabatic' or None, not {inversion!r}"
         )
     if spoiler_s > 0:
-        parts += [wait_operator(spoiler_s), spoil_transverse()]
+        parts += [wait_operator(spoiler_s), SpoilTransverse()]
     return parts
 
 
@@ -124,7 +124,7 @@ def excitation_factory(
     dwell_s: float,
     *,
     bandwidth_time: float = 4.0,
-    operator: Any = excitation,
+    operator: Any = Excitation,
 ) -> Any:
     """What plays an excitation of a given flip and phase, both in radians.
 
@@ -133,14 +133,14 @@ def excitation_factory(
     """
     if duration_s == 0:
         return operator
-    if operator is not excitation:
+    if operator is not Excitation:
         raise ValueError(
             "a custom excitation handler and a nonzero pulse_duration cannot both define the RF pulse"
         )
     shape = windowed_sinc(1.0, duration_s, dwell_s, bandwidth_time=bandwidth_time)
 
     def sampled(flip_rad: Any, phase_rad: Any = 0.0) -> Any:
-        return sampled_rf_pulse(flip_rad * shape, dwell_s, phase_rad=phase_rad)
+        return SampledRFPulse(flip_rad * shape, dwell_s, phase_rad=phase_rad)
 
     return sampled
 
@@ -152,8 +152,8 @@ def half_alpha_parts(
     duration_s: float,
     dwell_s: float,
     bandwidth_time: float,
-    operator: Any = excitation,
-    wait_operator: Any = wait,
+    operator: Any = Excitation,
+    wait_operator: Any = Wait,
 ) -> list:
     """The alpha/2 pulse a balanced train is prepared with, ``spacing_s`` before it.
 
@@ -171,14 +171,14 @@ def half_alpha_parts(
         raise ValueError(
             "the alpha/2 preparation is spaced from the train by at least its own pulse"
         )
-    if operator is not excitation:
+    if operator is not Excitation:
         raise ValueError(
             "a custom preparation handler cannot also define a sampled alpha/2 pulse"
         )
     waveform = windowed_sinc(
         flip_rad / 2, duration_s, dwell_s, bandwidth_time=bandwidth_time
     )
-    parts = [sampled_rf_pulse(waveform, dwell_s, phase_rad=torch.pi)]
+    parts = [SampledRFPulse(waveform, dwell_s, phase_rad=torch.pi)]
     if spacing_s > duration_s:
         parts.append(wait_operator(spacing_s - duration_s))
     return parts

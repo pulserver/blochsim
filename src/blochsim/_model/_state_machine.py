@@ -19,7 +19,7 @@ event.
 
 Three vocabularies name a pulse along that path, and they are not the same
 vocabulary at three sizes. ``EventHandlers`` has one slot per role a
-sequence is written in terms of, and its values are operator factories, read
+sequence is written in terms of, and its values are operator classes, read
 only while a description is being assembled. Each factory emits events tagged
 with an :class:`~blochsim.sequence.RfUse`, which is what a Pulseq file
 carries, and with an :class:`~blochsim.sequence.EventAction`, which is the bit
@@ -46,6 +46,7 @@ from typing import Any
 import torch
 
 from .._execution import without_policy
+from ..operators import Operator
 from ..sequence import (
     EpgEngine,
     EventType,
@@ -53,10 +54,8 @@ from ..sequence import (
     RfUse,
     SequenceDescription,
     SequenceEvent,
-    SequenceModule,
     ShimDefinition,
     TissueProperties,
-    arrange_operators,
     execution_device,
     ideal_rf_definition,
 )
@@ -64,6 +63,7 @@ from ..sequence._accelerators import event_offsets
 from ..sequence._array import arrays, as_torch, brought, is_array, matched, read
 from ..sequence._event_handlers import EventHandlers
 from ..sequence._lineshape import absorption_mode
+from ..sequence._operators import _arrange_operators, _NativeOperator
 from ..sequence._parameters import PROPERTY_NAMES, PUBLIC_PROPERTIES
 from ..sequence._simulation import RecordMode, target_device
 from ..sequence._transition import across_the_slice
@@ -131,7 +131,7 @@ def realised(
             parts.append((when, _adc_operator(event, handlers)))
     if not parts:
         return description
-    events, _played_s = arrange_operators(*parts)
+    events, _played_s = _arrange_operators(*parts)
     return replace(description, events=events)
 
 
@@ -159,7 +159,7 @@ def _named(given: Any, declared: Any) -> Any:
     return declared if given is _UNSET else given
 
 
-def _adc_operator(event: SequenceEvent, handlers: EventHandlers) -> SequenceModule:
+def _adc_operator(event: SequenceEvent, handlers: EventHandlers) -> Operator:
     """Interpret an ADC with the acquisition's declared readout handler."""
     return handlers.readout(
         phase_rad=event.adc_phase_rad, role=event.adc_role, is_echo=event.is_echo
@@ -168,7 +168,7 @@ def _adc_operator(event: SequenceEvent, handlers: EventHandlers) -> SequenceModu
 
 def _rf_operator(
     event: SequenceEvent, handlers: EventHandlers, offset_hz: float
-) -> SequenceModule:
+) -> Operator:
     """Interpret an RF role, preserving an event with no assigned handler."""
     use = event.rf_use
     handler = {
@@ -181,7 +181,7 @@ def _rf_operator(
         RfUse.UNKNOWN: handlers.unknown,
     }[use]
     if handler is None:
-        return SequenceModule(
+        return _NativeOperator(
             lambda start_s: (replace(event, timestamp_us=start_s * 1e6),)
         )
     # The saturation factory uses an offset relative to the voxel; the other
@@ -253,7 +253,7 @@ class SignalModel(_SignalModel):
       name-to-native-field mapping. Analytic models may use arbitrary names.
     - ``tissue_defaults``: optional defaults keyed by public tissue names.
     - ``handlers``: an :class:`~blochsim.sequence.EventHandlers` policy.
-      Declare the operator factory for each event role.
+      Declare the operator class for each event role.
     - ``rf_definitions``: RF waveforms by ID. The default is an ideal hard pulse.
 
     Pass protocol parameters, tissue properties and simulation settings to the
@@ -354,15 +354,16 @@ class SignalModel(_SignalModel):
 
     >>> import math
     >>> from blochsim import SignalModel
-    >>> from blochsim.sequence import EventHandlers, excitation, sample_then_spoil, combine_operators
+    >>> from blochsim.sequence import EventHandlers
+    >>> from blochsim.operators import Excitation, SampleThenSpoil, SequenceOperator
     >>> class SpoiledGRE(SignalModel):
     ...     properties = {"T1": "t1_ms", "T2": "t2_ms"}
-    ...     handlers = EventHandlers(excitation=excitation, readout=sample_then_spoil)
+    ...     handlers = EventHandlers(excitation=Excitation, readout=SampleThenSpoil)
     ...
     ...     def layout(self, *, flip, TR, TE):
     ...         pulse = self.handlers.excitation(math.radians(flip))
     ...         sample = self.handlers.readout(duration_s=(TR - TE) * 1e-3)
-    ...         return [combine_operators(pulse, (1e-3 * TE, sample), duration_s=1e-3 * TR)]
+    ...         return [SequenceOperator(pulse, (1e-3 * TE, sample), duration_s=1e-3 * TR)]
     >>> sequence = SpoiledGRE(flip=10.0, TR=10.0, TE=4.0, repetitions=200)
     >>> sequence(T1=1000.0, T2=80.0).shape
     torch.Size([1])
@@ -791,9 +792,7 @@ class SignalModel(_SignalModel):
 
     # -- what a protocol says -----------------------------------------------
 
-    def layout(
-        self, **protocol: Any
-    ) -> Sequence[SequenceModule | tuple[Any, SequenceModule]]:
+    def layout(self, **protocol: Any) -> Sequence[Operator | tuple[Any, Operator]]:
         """Construct the sequence modules for one repetition.
 
         A bare module starts at the end of the preceding module; an
@@ -809,7 +808,7 @@ class SignalModel(_SignalModel):
 
         Returns
         -------
-        sequence of SequenceModule or (float, SequenceModule)
+        sequence of Operator or (float, Operator)
             Operators from :attr:`handlers`.
 
         Raises
@@ -888,7 +887,7 @@ class SignalModel(_SignalModel):
         if self._described is not None:
             return self._described
         protocol = {**self.protocol, **protocol}
-        events, played_s = arrange_operators(*self.layout(**protocol))
+        events, played_s = _arrange_operators(*self.layout(**protocol))
         return SequenceDescription(
             subsequence_index=0,
             tr_duration_us=1e6 * self.repetition_s(played_s, **protocol),

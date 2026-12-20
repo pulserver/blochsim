@@ -938,7 +938,7 @@ class SequenceDescription:
 
         Parameters
         ----------
-        *parts : SequenceModule or tuple
+        *parts : Operator or tuple
             Operators in play order, or ``(offset_s, operator)`` pairs.
         rf_definitions : mapping, default=None
             ``{id: RfDefinition}``. One ideal pulse under id 0 when not given.
@@ -962,9 +962,9 @@ class SequenceDescription:
         SequenceDescription
             Lasting as long as the operators laid out end to end.
         """
-        from ._operators import arrange_operators
+        from ._operators import _arrange_operators
 
-        events, duration_s = arrange_operators(*parts, start_s=start_s)
+        events, duration_s = _arrange_operators(*parts, start_s=start_s)
         return cls(
             subsequence_index=subsequence_index,
             tr_duration_us=1e6 * duration_s,

@@ -18,14 +18,8 @@ import torch
 
 from blochsim import SignalModel
 from blochsim.models import SPGRModel
-from blochsim.sequence import (
-    AdcRole,
-    EventType,
-    RfUse,
-    SequenceDescription,
-    excitation,
-    sample_then_spoil,
-)
+from blochsim.operators import Excitation, SampleThenSpoil
+from blochsim.sequence import AdcRole, EventType, RfUse, SequenceDescription
 
 FLIP_DEG = 30.0
 TR_S = 20e-3
@@ -142,12 +136,12 @@ def test_a_sequence_in_memory_reads_as_the_file_it_writes(gradient_echo):
 def test_the_pulse_reads_back_at_the_angle_it_was_written_at(gradient_echo):
     """The flip is the envelope integrated on the raster the file declares."""
     _sequence, described = gradient_echo
-    excitation = described.events[0]
+    Excitation = described.events[0]
     flip_rad, _phase = described.rf_definitions[0].flip_angle(
-        excitation.rf_amplitude_hz, rf_raster_time_s=described.rf_raster_time_s
+        Excitation.rf_amplitude_hz, rf_raster_time_s=described.rf_raster_time_s
     )
     assert math.degrees(float(flip_rad)) == pytest.approx(FLIP_DEG, rel=1e-3)
-    assert excitation.rf_use is RfUse.EXCITATION
+    assert Excitation.rf_use is RfUse.EXCITATION
 
 
 def test_the_echo_sits_where_the_trajectory_crosses_zero(gradient_echo):
@@ -172,7 +166,7 @@ def test_the_steady_state_is_the_spoiled_gradient_echo_closed_form(gradient_echo
 
     class Gre(SignalModel):
         handlers = replace(
-            SignalModel.handlers, excitation=excitation, readout=sample_then_spoil
+            SignalModel.handlers, excitation=Excitation, readout=SampleThenSpoil
         )
         states = 1
 
@@ -213,7 +207,7 @@ def test_recording_echoes_keeps_the_central_readout_alone(tmp_path):
 
     class Gre(SignalModel):
         handlers = replace(
-            SignalModel.handlers, excitation=excitation, readout=sample_then_spoil
+            SignalModel.handlers, excitation=Excitation, readout=SampleThenSpoil
         )
         states = 1
 
@@ -284,12 +278,12 @@ def test_a_pulse_under_a_slice_select_gradient_selects_the_slice_it_was_designed
     path = tmp_path / "selective.seq"
     _slice_selective(path, refocusing_thickness_m=7.5e-3)
     described = SequenceDescription.from_pulseq(path)
-    excitation, refocusing = (
+    Excitation, refocusing = (
         event for event in described.events if event.type == EventType.RF
     )
     thickness_m = (
-        described.rf_definitions[excitation.rf_definition_id].bandwidth_hz
-        / excitation.slice_select_gradient_hz_per_m
+        described.rf_definitions[Excitation.rf_definition_id].bandwidth_hz
+        / Excitation.slice_select_gradient_hz_per_m
     )
     assert thickness_m == pytest.approx(5e-3, rel=0.01)
     # Positions are in units of the excitation's thickness, and the refocusing
@@ -315,7 +309,7 @@ def test_a_slice_selective_pulse_from_a_file_excites_only_its_slice(tmp_path):
 
     class Gre(SignalModel):
         handlers = replace(
-            SignalModel.handlers, excitation=excitation, readout=sample_then_spoil
+            SignalModel.handlers, excitation=Excitation, readout=SampleThenSpoil
         )
         states = 1
 

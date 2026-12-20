@@ -13,25 +13,27 @@ from __future__ import annotations
 import pytest
 import torch
 
+from blochsim.operators import (
+    CrushedRefocusing,
+    Excitation,
+    Refocusing,
+    Sample,
+    SampleThenShift,
+    SampleThenSpoil,
+    SampleThenWait,
+    ShiftOrder,
+    SpoilTransverse,
+    Wait,
+)
 from blochsim.sequence import (
     AdcRole,
     EpgEngine,
     EventAction,
     SequenceDescription,
     TissueProperties,
-    arrange_operators,
-    crushed_refocusing,
-    excitation,
     ideal_rf_definition,
-    refocusing,
-    sample,
-    sample_then_shift,
-    sample_then_spoil,
-    sample_then_wait,
-    shift_order,
-    spoil_transverse,
-    wait,
 )
+from blochsim.sequence._operators import _arrange_operators
 
 TISSUE = TissueProperties(
     t1_ms=torch.tensor([600.0, 1000.0]), t2_ms=torch.tensor([40.0, 80.0])
@@ -44,7 +46,7 @@ SHOTS = 6
 
 def _described(modules):
     """A description over the modules given, with the ideal hard pulse."""
-    events, duration_s = arrange_operators(*modules)
+    events, duration_s = _arrange_operators(*modules)
     return SequenceDescription(
         subsequence_index=0,
         tr_duration_us=1e6 * duration_s,
@@ -64,9 +66,9 @@ def _run(modules, nstates=10):
 @pytest.mark.parametrize(
     ("action", "composite"),
     [
-        (EventAction.SHIFT_AFTER, sample_then_shift),
-        (EventAction.SPOIL_AFTER, sample_then_spoil),
-        (EventAction.NONE, sample_then_wait),
+        (EventAction.SHIFT_AFTER, SampleThenShift),
+        (EventAction.SPOIL_AFTER, SampleThenSpoil),
+        (EventAction.NONE, SampleThenWait),
     ],
     ids=["ssfp-fid", "spgr", "bssfp"],
 )
@@ -75,29 +77,29 @@ def test_a_composite_readout_is_its_action_word(action, composite) -> None:
     keyword = [
         part
         for _ in range(SHOTS)
-        for part in (excitation(FLIP), sample(action=action, duration_s=TR))
+        for part in (Excitation(FLIP), Sample(action=action, duration_s=TR))
     ]
     composed = [
         part
         for _ in range(SHOTS)
-        for part in (excitation(FLIP), composite(duration_s=TR))
+        for part in (Excitation(FLIP), composite(duration_s=TR))
     ]
     assert torch.equal(_run(keyword), _run(composed))
 
 
 def test_a_crusher_pair_is_the_refocusing_keyword() -> None:
     """``crushed=True`` is the pulse between two windings, written short."""
-    keyword = [excitation(FLIP, torch.pi / 2)]
-    composed = [excitation(FLIP, torch.pi / 2)]
+    keyword = [Excitation(FLIP, torch.pi / 2)]
+    composed = [Excitation(FLIP, torch.pi / 2)]
     for _ in range(SHOTS):
-        keyword += [wait(TR / 2), crushed_refocusing(REFOCUS), wait(TR / 2), sample()]
+        keyword += [Wait(TR / 2), CrushedRefocusing(REFOCUS), Wait(TR / 2), Sample()]
         composed += [
-            wait(TR / 2),
-            shift_order(),
-            refocusing(REFOCUS),
-            shift_order(),
-            wait(TR / 2),
-            sample(),
+            Wait(TR / 2),
+            ShiftOrder(),
+            Refocusing(REFOCUS),
+            ShiftOrder(),
+            Wait(TR / 2),
+            Sample(),
         ]
     assert torch.equal(_run(keyword), _run(composed))
 
@@ -112,10 +114,10 @@ def test_the_spelling_is_a_choice_and_not_a_coincidence() -> None:
             [
                 part
                 for _ in range(SHOTS)
-                for part in (excitation(FLIP), composite(duration_s=TR))
+                for part in (Excitation(FLIP), composite(duration_s=TR))
             ]
         )
-        for composite in (sample_then_wait, sample_then_shift, sample_then_spoil)
+        for composite in (SampleThenWait, SampleThenShift, SampleThenSpoil)
     ]
     scale = max(float(answer.abs().max()) for answer in answers)
     for first in range(len(answers)):
@@ -126,16 +128,16 @@ def test_the_spelling_is_a_choice_and_not_a_coincidence() -> None:
 
 def test_spoiling_and_winding_are_different_things() -> None:
     """One discards the transverse orders, the other moves them along."""
-    wound = shift_order().emit(0.0)[0]
-    spoiled = spoil_transverse().emit(0.0)[0]
+    wound = ShiftOrder()._emit(0.0)[0]
+    spoiled = SpoilTransverse()._emit(0.0)[0]
     assert wound.action is EventAction.CRUSH_AFTER
     assert spoiled.action is EventAction.SPOIL_AFTER
 
 
 def test_a_composite_holds_the_repetition_it_is_given() -> None:
     """The sample is at the start of the module and the rest is the wait."""
-    played = sample_then_shift(duration_s=TR)
+    played = SampleThenShift(duration_s=TR)
     assert played.duration_s == TR
-    events = played.emit(0.0)
+    events = played._emit(0.0)
     assert [event.type.name for event in events] == ["ADC", "WAIT", "WAIT"]
     assert events[0].params[0] is AdcRole.SINGLE

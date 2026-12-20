@@ -14,30 +14,27 @@ import math
 import pytest
 import torch
 
+from blochsim.operators import CrushedRefocusing, Excitation, Sample, Wait
 from blochsim.sequence import (
     EpgEngine,
     SequenceDescription,
     ShimDefinition,
     TissueProperties,
-    arrange_operators,
-    crushed_refocusing,
-    excitation,
     ideal_rf_definition,
-    sample,
-    wait,
 )
+from blochsim.sequence._operators import _arrange_operators
 
 ECHOES = 6
 
 
 def _modules():
-    parts = [excitation(0.5 * math.pi, 0.5 * math.pi)]
+    parts = [Excitation(0.5 * math.pi, 0.5 * math.pi)]
     for _ in range(ECHOES):
         parts += [
-            wait(2.5e-3),
-            crushed_refocusing(math.pi, 0.5 * math.pi),
-            wait(2.5e-3),
-            sample(0.5 * math.pi),
+            Wait(2.5e-3),
+            CrushedRefocusing(math.pi, 0.5 * math.pi),
+            Wait(2.5e-3),
+            Sample(0.5 * math.pi),
         ]
     return parts
 
@@ -49,7 +46,7 @@ def _tissue():
 def test_the_short_way_is_the_long_way() -> None:
     """One call against compose plus the constructor, through the signal."""
     parts = _modules()
-    events, duration_s = arrange_operators(*parts)
+    events, duration_s = _arrange_operators(*parts)
     written_out = SequenceDescription(
         subsequence_index=0,
         tr_duration_us=1e6 * duration_s,
@@ -81,7 +78,7 @@ def test_what_is_not_named_means_nothing_is_there() -> None:
 def test_the_repetition_lasts_as_long_as_the_operators_do() -> None:
     """The span compose reports, in the microseconds a description carries."""
     parts = _modules()
-    _events, duration_s = arrange_operators(*parts)
+    _events, duration_s = _arrange_operators(*parts)
 
     assert SequenceDescription.from_operators(*parts).tr_duration_us == pytest.approx(
         1e6 * duration_s

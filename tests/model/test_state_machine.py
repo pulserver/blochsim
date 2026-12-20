@@ -19,47 +19,49 @@ from blochsim._model import (
     SignalModel,
 )
 from blochsim.models import MRFModel, SPGRTrainModel
+from blochsim.operators import (
+    CrushedRefocusing,
+    Excitation,
+    IdealInversion,
+    Refocusing,
+    SampleEchoCenter,
+    SampleThenShift,
+    SampleThenSpoil,
+    SampleThenWait,
+)
 from blochsim.sequence import (
     EpgEngine,
     EventAction,
     EventHandlers,
     EventType,
     RfUse,
-    arrange_operators,
-    crushed_refocusing,
-    excitation,
-    ideal_inversion,
     ideal_rf_definition,
-    refocusing,
-    sample_echo_center,
-    sample_then_shift,
-    sample_then_spoil,
-    sample_then_wait,
 )
+from blochsim.sequence._operators import _arrange_operators
 
 balanced_handlers = EventHandlers(
-    excitation=excitation,
-    refocusing=refocusing,
-    readout=sample_then_wait,
-    inversion=ideal_inversion,
+    excitation=Excitation,
+    refocusing=Refocusing,
+    readout=SampleThenWait,
+    inversion=IdealInversion,
 )
 refocused_handlers = EventHandlers(
-    excitation=excitation,
-    refocusing=crushed_refocusing,
-    readout=sample_echo_center,
-    inversion=ideal_inversion,
+    excitation=Excitation,
+    refocusing=CrushedRefocusing,
+    readout=SampleEchoCenter,
+    inversion=IdealInversion,
 )
 spoiled_handlers = EventHandlers(
-    excitation=excitation,
-    refocusing=crushed_refocusing,
-    readout=sample_then_spoil,
-    inversion=ideal_inversion,
+    excitation=Excitation,
+    refocusing=CrushedRefocusing,
+    readout=SampleThenSpoil,
+    inversion=IdealInversion,
 )
 unbalanced_handlers = EventHandlers(
-    excitation=excitation,
-    refocusing=crushed_refocusing,
-    readout=sample_then_shift,
-    inversion=ideal_inversion,
+    excitation=Excitation,
+    refocusing=CrushedRefocusing,
+    readout=SampleThenShift,
+    inversion=IdealInversion,
 )
 
 FLIP = torch.linspace(5.0, 60.0, 12)
@@ -249,12 +251,12 @@ def test_the_protocol_may_be_overridden_per_call() -> None:
 
 def test_a_trigger_table_defaults_to_the_bare_operators() -> None:
     """An unassigned slot is the plain event, not a surprise."""
-    from blochsim.sequence import excitation, sample
+    from blochsim.operators import Excitation, Refocusing, Sample
 
     table = EventHandlers()
-    assert table.excitation is excitation
-    assert table.readout is sample
-    assert table.refocusing is refocusing
+    assert table.excitation is Excitation
+    assert table.readout is Sample
+    assert table.refocusing is Refocusing
     assert table.unknown is None
 
 
@@ -288,7 +290,8 @@ def test_a_gradient_standing_on_its_own_does_not_survive_the_round_trip() -> Non
     scanner could not have carried it either.
     """
     from blochsim._model._state_machine import realised
-    from blochsim.sequence import EventAction, excitation, spoil_transverse, wait
+    from blochsim.operators import Excitation, SpoilTransverse, Wait
+    from blochsim.sequence import EventAction
 
     class Prepared(SignalModel):
         properties = Train.properties
@@ -299,8 +302,8 @@ def test_a_gradient_standing_on_its_own_does_not_survive_the_round_trip() -> Non
             parts = []
             for wait_s in torch.atleast_1d(torch.as_tensor(TS)) * 1e-3:
                 parts += [
-                    excitation(0.5 * torch.pi) @ spoil_transverse(),
-                    wait(wait_s),
+                    Excitation(0.5 * torch.pi) @ SpoilTransverse(),
+                    Wait(wait_s),
                     self.handlers.excitation(torch.deg2rad(torch.as_tensor(flip))),
                     self.handlers.readout(0.0),
                 ]
@@ -375,13 +378,14 @@ def test_a_pulse_is_played_by_the_handler_its_rf_use_names(use, slot) -> None:
         ),
     )
 
-    def unrotated(flip_rad, phase_rad=0.0, **metadata):
-        return excitation(0.0 * flip_rad, phase_rad, **metadata)
+    class Unrotated(Excitation):
+        def __init__(self, flip_rad, phase_rad=0.0, **metadata):
+            super().__init__(0.0 * flip_rad, phase_rad, **metadata)
 
     silenced_class = type(
         "Silenced",
         (Train,),
-        {"handlers": replace(Train.handlers, **{slot: unrotated})},
+        {"handlers": replace(Train.handlers, **{slot: Unrotated})},
     )
 
     played = Train.from_description(tagged, states=8)(**TISSUE)
@@ -393,7 +397,7 @@ def test_a_pulse_is_played_by_the_handler_its_rf_use_names(use, slot) -> None:
 
 
 def test_default_refocusing_does_not_add_crushers():
-    events, _ = arrange_operators(EventHandlers().refocusing(math.pi))
+    events, _ = _arrange_operators(EventHandlers().refocusing(math.pi))
     assert len(events) == 1
     assert events[0].action is EventAction.NONE
 
@@ -422,13 +426,14 @@ def test_unassigned_rf_role_and_metadata_are_preserved(use):
 
 
 def test_import_rejects_handler_that_cannot_receive_rf_metadata():
-    def incomplete(flip_rad):
-        return excitation(flip_rad)
+    class Incomplete(Excitation):
+        def __init__(self, flip_rad):
+            super().__init__(flip_rad)
 
     description = Train(flip=FLIP, TR=10.0).describe()
     with pytest.raises(TypeError, match="unexpected keyword argument"):
         Train.from_description(
-            description, handlers=replace(Train.handlers, excitation=incomplete)
+            description, handlers=replace(Train.handlers, excitation=Incomplete)
         )
 
 
@@ -440,12 +445,13 @@ def test_protocol_dependent_import_requires_explicit_handlers():
 
 
 def test_spgr_train_honors_custom_excitation():
-    def unrotated(flip_rad, phase_rad=0.0):
-        return excitation(0.0 * flip_rad, phase_rad)
+    class Unrotated(Excitation):
+        def __init__(self, flip_rad, phase_rad=0.0):
+            super().__init__(0.0 * flip_rad, phase_rad)
 
     protocol = dict(flip=FLIP, TR=10.0, TE=3.0, nshots=len(FLIP), pulse_duration=0.0)
     model = SPGRTrainModel(
         **protocol,
-        handlers=replace(SPGRTrainModel.handlers, excitation=unrotated),
+        handlers=replace(SPGRTrainModel.handlers, excitation=Unrotated),
     )
     assert model(**TISSUE).abs().max() < 1e-6

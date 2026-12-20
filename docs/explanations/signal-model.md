@@ -89,9 +89,9 @@ A description comes from the layout, a Pulseq file or an MRD stream. The model a
 
 ### Properties and operators
 
-The `properties` mapping declares the model's tissue parameters; `tissue_defaults` specifies default property values. The `handlers` attribute declares an `EventHandlers` mapping of RF and ADC roles to operator factories. Assign individual operators to describe the physical assumptions of the sequence; use `dataclasses.replace` to customize one handler on a class or instance.
+The `properties` mapping declares the model's tissue parameters; `tissue_defaults` specifies default property values. The `handlers` attribute declares an `EventHandlers` mapping of RF and ADC roles to operator classes. Assign individual operators to describe the physical assumptions of the sequence; use `dataclasses.replace` to customize one handler on a class or instance.
 
-RF events are dispatched according to their use tags (`excitation`, `refocusing`, `inversion`, `saturation`, `preparation` or `other`); an untagged pulse uses the excitation handler. ADC events use `readout`, and intervals between events use `delay`. The built-in readout operators `sample_then_spoil`, `sample_then_shift`, `sample_then_wait` and `sample_echo_center` implement the corresponding spoiling and refocusing conventions.
+RF events are dispatched according to their use tags (`excitation`, `refocusing`, `inversion`, `saturation`, `preparation` or `other`); an untagged pulse is preserved by default. ADC events use `readout`, and synthetic layouts use the `wait` handler for free-evolution intervals. The built-in readout operators `SampleThenSpoil`, `SampleThenShift`, `SampleThenWait` and `SampleEchoCenter` implement the corresponding spoiling and refocusing conventions.
 
 ### Layout
 
@@ -102,7 +102,7 @@ BlochSim can reuse the packed event structure when the layout depends affinely o
 
 
 ```{note}
-API: {class}`~blochsim.SignalModel`, {func}`~blochsim.sequence.combine_operators`.
+API: {class}`~blochsim.SignalModel`, {class}`~blochsim.operators.SequenceOperator`.
 ```
 
 ```{tip}

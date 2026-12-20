@@ -19,24 +19,19 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim.sequence import (
-    EpgEngine,
-    EventAction,
-    TissueProperties,
-    _builders,
-    refocusing,
-)
+from blochsim.operators import Refocusing
+from blochsim.sequence import EpgEngine, EventAction, TissueProperties, _builders
 from blochsim.sequence._description import (
     AdcRole,
     SequenceDescription,
     ideal_rf_definition,
 )
 from blochsim.sequence._operators import (
-    arrange_operators,
-    crushed_refocusing,
-    excitation,
-    sample,
-    shift_order,
+    CrushedRefocusing,
+    Excitation,
+    Sample,
+    ShiftOrder,
+    _arrange_operators,
 )
 
 T1_MS, T2_MS = 1000.0, 80.0
@@ -56,18 +51,18 @@ ISOCHROMATS = 20001
 
 def _sampled_spin_echo(echoes: int = 4) -> SequenceDescription:
     """A refocused train sampled off the echo centres as well as on them."""
-    modules: list = [(0.0, excitation(torch.pi / 2, torch.pi / 2))]
+    modules: list = [(0.0, Excitation(torch.pi / 2, torch.pi / 2))]
     for index in range(echoes):
         echo_s = (index + 1) * SPACING_S
-        modules.append((echo_s - 0.5 * SPACING_S, crushed_refocusing(torch.pi, 0.0)))
+        modules.append((echo_s - 0.5 * SPACING_S, CrushedRefocusing(torch.pi, 0.0)))
         modules.extend(
             (
                 echo_s + offset_s,
-                sample(0.0, role=AdcRole.ECHO_CENTER, is_echo=offset_s == 0.0),
+                Sample(0.0, role=AdcRole.ECHO_CENTER, is_echo=offset_s == 0.0),
             )
             for offset_s in OFFSETS_S
         )
-    events, _ = arrange_operators(*modules)
+    events, _ = _arrange_operators(*modules)
     return SequenceDescription(
         subsequence_index=0,
         tr_duration_us=1e6 * echoes * SPACING_S,
@@ -77,7 +72,7 @@ def _sampled_spin_echo(echoes: int = 4) -> SequenceDescription:
 
 
 def _described(modules: list, duration_s: float) -> SequenceDescription:
-    events, _ = arrange_operators(*modules)
+    events, _ = _arrange_operators(*modules)
     return SequenceDescription(
         subsequence_index=0,
         tr_duration_us=1e6 * duration_s,
@@ -88,25 +83,25 @@ def _described(modules: list, duration_s: float) -> SequenceDescription:
 
 def _crushed_between_pulses(echoes: int = 4) -> SequenceDescription:
     """A spin-echo train whose crushers are played midway into each gap."""
-    modules: list = [(0.0, excitation(torch.pi / 2, torch.pi / 2))]
+    modules: list = [(0.0, Excitation(torch.pi / 2, torch.pi / 2))]
     for index in range(echoes):
         pulse_s = (index + 0.5) * SPACING_S
         modules += [
-            (pulse_s - 0.25 * SPACING_S, shift_order()),
-            (pulse_s, refocusing(torch.pi * 0.8, 0.0)),
-            (pulse_s + 0.25 * SPACING_S, shift_order()),
-            (pulse_s + 0.5 * SPACING_S, sample(0.0, is_echo=True)),
+            (pulse_s - 0.25 * SPACING_S, ShiftOrder()),
+            (pulse_s, Refocusing(torch.pi * 0.8, 0.0)),
+            (pulse_s + 0.25 * SPACING_S, ShiftOrder()),
+            (pulse_s + 0.5 * SPACING_S, Sample(0.0, is_echo=True)),
         ]
     return _described(modules, echoes * SPACING_S)
 
 
 def _crushed_at_pulses(echoes: int = 4) -> SequenceDescription:
-    modules: list = [(0.0, excitation(torch.pi / 2, torch.pi / 2))]
+    modules: list = [(0.0, Excitation(torch.pi / 2, torch.pi / 2))]
     for index in range(echoes):
         pulse_s = (index + 0.5) * SPACING_S
         modules += [
-            (pulse_s, crushed_refocusing(torch.pi * 0.8, 0.0)),
-            (pulse_s + 0.5 * SPACING_S, sample(0.0, is_echo=True)),
+            (pulse_s, CrushedRefocusing(torch.pi * 0.8, 0.0)),
+            (pulse_s + 0.5 * SPACING_S, Sample(0.0, is_echo=True)),
         ]
     return _described(modules, echoes * SPACING_S)
 
@@ -115,12 +110,12 @@ def _stimulated_echo(mixing_s: float = 30e-3) -> SequenceDescription:
     """The spin echo of two pulses, spoiled, then the stimulated echo of a third."""
     return _described(
         [
-            (0.0, excitation(torch.pi / 3, 0.0)),
-            (0.5 * SPACING_S, crushed_refocusing(torch.pi / 2, 0.0)),
-            (SPACING_S, sample(0.0, action=EventAction.SPOIL_AFTER)),
-            (0.5 * SPACING_S + mixing_s, excitation(torch.pi / 2, 0.0)),
-            (0.75 * SPACING_S + mixing_s, shift_order()),
-            (SPACING_S + mixing_s, sample(0.0, is_echo=True)),
+            (0.0, Excitation(torch.pi / 3, 0.0)),
+            (0.5 * SPACING_S, CrushedRefocusing(torch.pi / 2, 0.0)),
+            (SPACING_S, Sample(0.0, action=EventAction.SPOIL_AFTER)),
+            (0.5 * SPACING_S + mixing_s, Excitation(torch.pi / 2, 0.0)),
+            (0.75 * SPACING_S + mixing_s, ShiftOrder()),
+            (SPACING_S + mixing_s, Sample(0.0, is_echo=True)),
         ],
         SPACING_S + mixing_s,
     )

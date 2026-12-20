@@ -19,7 +19,7 @@ import torch
 from scipy.linalg import expm
 
 from blochsim.models import CESTModel, SPGRTrainModel, bSSFPTrainModel
-from blochsim.sequence import sampled_rf_pulse
+from blochsim.operators import SampledRFPulse
 
 GAMMA_BAR = 42.57747892e6
 DWELL = 1e-5
@@ -320,7 +320,7 @@ def test_a_single_shot_of_a_single_voxel_is_one_sample():
 )
 def test_a_sampled_pulse_refuses_what_it_cannot_play(waveform, dwell, extra):
     with pytest.raises(ValueError):
-        sampled_rf_pulse(waveform, dwell, **extra)
+        SampledRFPulse(waveform, dwell, **extra)
 
 
 @pytest.mark.parametrize(

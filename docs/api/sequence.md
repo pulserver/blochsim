@@ -4,30 +4,7 @@
 .. currentmodule:: blochsim.sequence
 ```
 
-This module defines the RF, ADC and free-evolution event description, the magnetization operators and the EPG simulation engine. For the signal-model and simulator interfaces, see {doc}`model`; for description conventions, see {doc}`../explanations/description`.
-
-## Operators
-
-Operator factories return a timed module of sequence events. Compose consecutive modules with `@`. {func}`sampled_rf_pulse` represents a waveform as hard-pulse rotations at each sample with intervening free evolution, including supported relaxation, precession and exchange.
-
-| Object | Description |
-| --- | --- |
-| {obj}`~blochsim.sequence.SequenceModule` | Composable sequence module with timed events and duration. |
-| {obj}`~blochsim.sequence.excitation` | Excitation pulse. |
-| {obj}`~blochsim.sequence.crushed_refocusing` | Refocusing pulse between two idealized crusher shifts. |
-| {obj}`~blochsim.sequence.refocusing` | Refocusing pulse without crushers. |
-| {obj}`~blochsim.sequence.ideal_inversion` | Ideal inversion pulse. |
-| {obj}`~blochsim.sequence.off_resonance_pulse` | Off-resonance saturation pulse that deposits power in a semisolid pool. |
-| {obj}`~blochsim.sequence.sampled_rf_pulse` | Shaped RF waveform approximated by a hard rotation and free-evolution interval per sample. |
-| {obj}`~blochsim.sequence.sample` | One ADC sample of the transverse magnetization. |
-| {obj}`~blochsim.sequence.wait` | Free evolution with an optional EPG gradient action. |
-| {obj}`~blochsim.sequence.shift_order` | Instantaneous EPG configuration-order shift. |
-| {obj}`~blochsim.sequence.spoil_transverse` | Ideal transverse spoiling of zero duration. |
-| {obj}`~blochsim.sequence.sample_then_wait` | Balanced SSFP readout: a sample, then the rest of the repetition time. |
-| {obj}`~blochsim.sequence.sample_then_shift` | Unbalanced SSFP readout (FISP): a sample, then one unbalanced gradient. |
-| {obj}`~blochsim.sequence.shift_then_sample` | Reversed SSFP readout (PSIF): one unbalanced gradient, then a sample. |
-| {obj}`~blochsim.sequence.sample_then_spoil` | Spoiled gradient-echo readout: a sample, then ideal transverse spoiling. |
-| {obj}`~blochsim.sequence.sample_echo_center` | Fast spin-echo readout: the sample at a spin echo, marked as the echo centre. |
+This module defines the RF, ADC and free-evolution event description, RF resources and the EPG simulation engine. For the physical operators, see {doc}`operators`. For the signal-model interface, see {doc}`model`; for description conventions, see {doc}`../explanations/description`.
 
 ## Pulses and shims
 
@@ -68,15 +45,11 @@ before the first acquisition, and
 | {obj}`~blochsim.sequence.integrate_slice_profile` | Configure shaped-pulse integration across the slice. |
 | {obj}`~blochsim.sequence.ExactSliceProfile` | Slice-profile sampling and flip-angle interpolation settings. |
 
-## Event handlers and composition
-
-Declare the RF and ADC interpretation in the signal model's `handlers` attribute. {class}`EventHandlers` binds event roles to operator factories; {func}`arrange_operators` schedules modules in time and {func}`combine_operators` composes modules into one.
+## Event handlers
 
 | Object | Description |
 | --- | --- |
-| {obj}`~blochsim.sequence.EventHandlers` | Callable factories for interpreting timed events. |
-| {obj}`~blochsim.sequence.arrange_operators` | Resolve modules into timed events and total duration. |
-| {obj}`~blochsim.sequence.combine_operators` | Compose modules into a single sequence module. |
+| {obj}`~blochsim.sequence.EventHandlers` | Map event roles to operator classes. |
 
 ## Engine
 

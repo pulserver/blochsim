@@ -1,9 +1,8 @@
-"""Map acquisition event roles to operator factories."""
+"""Map acquisition event roles to operator classes."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 
 from . import _operators as op
 
@@ -12,32 +11,32 @@ __all__ = ["EventHandlers"]
 
 @dataclass(frozen=True)
 class EventHandlers:
-    """Operator factories used to interpret RF and ADC roles in a signal model.
+    """Operator classes used to interpret RF and ADC roles in a signal model.
 
-    A factory returns a :class:`~blochsim.sequence.SequenceModule`. Declare
+    Each slot contains a subclass of :class:`~blochsim.operators.Operator`. Declare
     the operators required by the acquisition, including the assumed gradient
     actions. The same handlers can construct a synthetic layout and interpret
     a reduced description imported from Pulseq or MRD.
 
     Parameters
     ----------
-    excitation : callable, default=excitation
+    excitation : type[Operator], default=Excitation
         RF excitation.
-    refocusing : callable, default=refocusing
+    refocusing : type[Operator], default=Refocusing
         Refocusing RF pulse without crushers.
-    inversion : callable, default=ideal_inversion
+    inversion : type[Operator], default=IdealInversion
         Ideal longitudinal inversion.
-    saturation : callable, default=off_resonance_pulse
+    saturation : type[Operator], default=OffResonancePulse
         Off-resonance RF irradiation.
-    preparation : callable or None, default=None
+    preparation : type[Operator] or None, default=None
         RF preparation; None preserves its imported event.
-    other : callable or None, default=None
+    other : type[Operator] or None, default=None
         Other RF pulse; None preserves its imported event.
-    unknown : callable or None, default=None
+    unknown : type[Operator] or None, default=None
         Untagged RF pulse; None preserves its imported event.
-    readout : callable, default=sample
+    readout : type[Operator], default=Sample
         ADC sample and any associated EPG action.
-    wait : callable, default=wait
+    wait : type[Operator], default=Wait
         Free-evolution interval in a synthetic layout.
 
     Notes
@@ -50,16 +49,25 @@ class EventHandlers:
 
     Examples
     --------
-    >>> from blochsim.sequence import EventHandlers, excitation, crushed_refocusing, sample_echo_center
-    >>> handlers = EventHandlers(excitation=excitation, refocusing=crushed_refocusing, readout=sample_echo_center)
+    >>> from blochsim.sequence import EventHandlers
+    >>> from blochsim.operators import Excitation, CrushedRefocusing, SampleEchoCenter
+    >>> handlers = EventHandlers(excitation=Excitation, refocusing=CrushedRefocusing, readout=SampleEchoCenter)
     """
 
-    excitation: Callable[..., op.SequenceModule] = op.excitation
-    refocusing: Callable[..., op.SequenceModule] = op.refocusing
-    inversion: Callable[..., op.SequenceModule] = op.ideal_inversion
-    saturation: Callable[..., op.SequenceModule] = op.off_resonance_pulse
-    preparation: Callable[..., op.SequenceModule] | None = None
-    other: Callable[..., op.SequenceModule] | None = None
-    unknown: Callable[..., op.SequenceModule] | None = None
-    readout: Callable[..., op.SequenceModule] = op.sample
-    wait: Callable[..., op.SequenceModule] = op.wait
+    excitation: type[op.Operator] = op.Excitation
+    refocusing: type[op.Operator] = op.Refocusing
+    inversion: type[op.Operator] = op.IdealInversion
+    saturation: type[op.Operator] = op.OffResonancePulse
+    preparation: type[op.Operator] | None = None
+    other: type[op.Operator] | None = None
+    unknown: type[op.Operator] | None = None
+    readout: type[op.Operator] = op.Sample
+    wait: type[op.Operator] = op.Wait
+
+    def __post_init__(self):
+        for field in fields(self):
+            value = getattr(self, field.name)
+            if value is None and field.name in ("preparation", "other", "unknown"):
+                continue
+            if not isinstance(value, type) or not issubclass(value, op.Operator):
+                raise TypeError(f"{field.name} must be an Operator class")

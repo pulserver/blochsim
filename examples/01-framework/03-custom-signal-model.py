@@ -29,13 +29,13 @@ where we define a signal model directly from an analytical expression.
 
 # sphinx_gallery_start_ignore
 import warnings
-from blochsim.sequence import (
-    EventHandlers,
-    crushed_refocusing,
-    excitation,
-    ideal_inversion,
-    sample_echo_center,
-    sample_then_spoil,
+from blochsim.sequence import EventHandlers
+from blochsim.operators import (
+    CrushedRefocusing,
+    Excitation,
+    IdealInversion,
+    SampleEchoCenter,
+    SampleThenSpoil,
 )
 
 import matplotlib.pyplot as plt
@@ -98,10 +98,10 @@ from blochsim import SignalModel
 class FastSpinEcho(SignalModel):
     properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
     handlers = EventHandlers(
-        excitation=excitation,
-        refocusing=crushed_refocusing,
-        readout=sample_echo_center,
-        inversion=ideal_inversion,
+        excitation=Excitation,
+        refocusing=CrushedRefocusing,
+        readout=SampleEchoCenter,
+        inversion=IdealInversion,
     )
     states = 10
     repetitions = 2
@@ -183,22 +183,22 @@ plt.show()
 # which serves as the reference for the simulation.
 #
 # Use ``sample_then_spoil`` as the readout handler. Build the saturation
-# preparation with a 90-degree RF pulse and :func:`~blochsim.sequence.spoil_transverse`.
+# preparation with a 90-degree RF pulse and :class:`~blochsim.operators.SpoilTransverse`.
 # Ideal spoiling after preparation and readout removes transverse coherence.
 # One EPG order is therefore sufficient. In this instantaneous-readout model,
 # the signal is independent of T2, so T2 need not be an estimation parameter.
-from blochsim.sequence import wait, spoil_transverse
+from blochsim.operators import Wait, SpoilTransverse
 
 
 class SaturationRecovery(SignalModel):
     properties = {"T1": "t1_ms", "M0": "m0", "B1": "b1"}
     tissue_defaults = {"T2": 100.0}
     handlers = EventHandlers(
-        excitation=excitation,
-        refocusing=crushed_refocusing,
-        readout=sample_then_spoil,
-        preparation=excitation,
-        inversion=ideal_inversion,
+        excitation=Excitation,
+        refocusing=CrushedRefocusing,
+        readout=SampleThenSpoil,
+        preparation=Excitation,
+        inversion=IdealInversion,
     )
     states = 1
 
@@ -208,8 +208,8 @@ class SaturationRecovery(SignalModel):
         for wait_s in torch.as_tensor(TS) * 1e-3:
             parts += [
                 self.handlers.preparation(torch.pi / 2),
-                spoil_transverse(),
-                wait(wait_s),
+                SpoilTransverse(),
+                Wait(wait_s),
             ]
             parts += [self.handlers.excitation(angle), self.handlers.readout()]
         return parts

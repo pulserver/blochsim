@@ -22,16 +22,8 @@ import math
 import numpy as np
 import pytest
 
-from blochsim.sequence import (
-    EpgEngine,
-    SequenceDescription,
-    TissueProperties,
-    crushed_refocusing,
-    excitation,
-    sample,
-    shift_order,
-    wait,
-)
+from blochsim.operators import CrushedRefocusing, Excitation, Sample, ShiftOrder, Wait
+from blochsim.sequence import EpgEngine, SequenceDescription, TissueProperties
 
 epgpy = pytest.importorskip("epgpy", reason="the cross-check needs epgpy")
 
@@ -81,13 +73,13 @@ def test_a_refocused_train_agrees_echo_for_echo(flip_deg: float) -> None:
         operators.ADC,
     ] * echoes
 
-    ours = [excitation(0.5 * math.pi, 0.5 * math.pi)]
+    ours = [Excitation(0.5 * math.pi, 0.5 * math.pi)]
     for _ in range(echoes):
         ours += [
-            wait(spacing_ms / 2 * 1e-3),
-            crushed_refocusing(math.radians(flip_deg), 0.0),
-            wait(spacing_ms / 2 * 1e-3),
-            sample(0.0),
+            Wait(spacing_ms / 2 * 1e-3),
+            CrushedRefocusing(math.radians(flip_deg), 0.0),
+            Wait(spacing_ms / 2 * 1e-3),
+            Sample(0.0),
         ]
 
     theirs, ours = _epgpy(theirs), _blochsim(ours)
@@ -122,10 +114,10 @@ def test_a_spoiled_train_agrees_over_two_hundred_repetitions() -> None:
         part
         for index in range(repetitions)
         for part in (
-            excitation(math.radians(flip_deg), math.radians(float(phases[index]))),
-            sample(math.radians(float(phases[index]))),
-            wait(tr_ms * 1e-3),
-            shift_order(),
+            Excitation(math.radians(flip_deg), math.radians(float(phases[index]))),
+            Sample(math.radians(float(phases[index]))),
+            Wait(tr_ms * 1e-3),
+            ShiftOrder(),
         )
     ]
 

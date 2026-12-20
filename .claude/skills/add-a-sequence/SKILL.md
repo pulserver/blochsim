@@ -38,8 +38,8 @@ description arriving from a scanner is compared against.
 
 ## An operator of your own
 
-An operator is a Python function that returns a timed `SequenceModule`. `excitation`,
-`crushed_refocusing`, `sample`, `shift_order`, `spoil_transverse`, `wait` and the readout modules
+An operator is a class representing a timed operation. `Excitation`,
+`CrushedRefocusing`, `Sample`, `ShiftOrder`, `SpoilTransverse`, `Wait` and the compositions
 built from them speak exactly the vocabulary the kernels implement, so a module
 you write — a T2 preparation, an MT saturation, a shaped pulse — reaches the
 fused kernels with no change to them.

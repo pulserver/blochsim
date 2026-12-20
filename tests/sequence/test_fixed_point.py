@@ -19,18 +19,16 @@ import numpy as np
 import pytest
 import torch
 
+from blochsim.operators import Excitation, Sample, Wait
 from blochsim.sequence import (
     EpgEngine,
     SequenceDescription,
     TissueProperties,
     _builders,
-    excitation,
     ideal_rf_definition,
-    sample,
-    wait,
 )
 from blochsim.sequence._fixed_point import carries_one_order
-from blochsim.sequence._operators import arrange_operators
+from blochsim.sequence._operators import _arrange_operators
 
 TR_S, TE_S, FLIP_DEG = 5e-3, 2.5e-3, 30.0
 
@@ -38,11 +36,11 @@ TR_S, TE_S, FLIP_DEG = 5e-3, 2.5e-3, 30.0
 def _balanced(flip_deg=FLIP_DEG, alternating=True):
     """A balanced repetition, read half a repetition time after the pulse."""
     turn = np.deg2rad(flip_deg)
-    half = [wait(TE_S), sample(0.0), wait(TR_S - TE_S)]
-    parts = [excitation(turn, 0.0), *half]
+    half = [Wait(TE_S), Sample(0.0), Wait(TR_S - TE_S)]
+    parts = [Excitation(turn, 0.0), *half]
     if alternating:
-        parts += [excitation(turn, np.pi), *half]
-    events, duration = arrange_operators(*parts)
+        parts += [Excitation(turn, np.pi), *half]
+    events, duration = _arrange_operators(*parts)
     return SequenceDescription(
         subsequence_index=0,
         tr_duration_us=1e6 * duration,

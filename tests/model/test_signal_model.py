@@ -14,14 +14,13 @@ import pytest
 import torch
 
 from blochsim._model import SignalModel
-from blochsim.sequence import (
-    EventHandlers,
-    _simulation,
-    crushed_refocusing,
-    excitation,
-    ideal_inversion,
-    sample_echo_center,
+from blochsim.operators import (
+    CrushedRefocusing,
+    Excitation,
+    IdealInversion,
+    SampleEchoCenter,
 )
+from blochsim.sequence import EventHandlers, _simulation
 
 
 class Relaxation(SignalModel):
@@ -29,10 +28,10 @@ class Relaxation(SignalModel):
 
     properties = {"T1": "t1_ms", "T2": "t2_ms"}
     handlers = EventHandlers(
-        excitation=excitation,
-        refocusing=crushed_refocusing,
-        readout=sample_echo_center,
-        inversion=ideal_inversion,
+        excitation=Excitation,
+        refocusing=CrushedRefocusing,
+        readout=SampleEchoCenter,
+        inversion=IdealInversion,
     )
 
     def layout(self, *, flip, ESP, phases=0.0):
@@ -59,10 +58,10 @@ class Transmit(Relaxation):
 
     properties = {"T1": "t1_ms", "T2": "t2_ms", "B1": "b1"}
     handlers = EventHandlers(
-        excitation=excitation,
-        refocusing=crushed_refocusing,
-        readout=sample_echo_center,
-        inversion=ideal_inversion,
+        excitation=Excitation,
+        refocusing=CrushedRefocusing,
+        readout=SampleEchoCenter,
+        inversion=IdealInversion,
     )
 
 
