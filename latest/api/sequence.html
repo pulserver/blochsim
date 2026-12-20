@@ -68,7 +68,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Parameter estimation" href="estimators.html" />
-    <link rel="prev" title="Simulation" href="sim.html" />
+    <link rel="prev" title="Magnetization" href="magnetization.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="latest" />
@@ -202,7 +202,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html">2. Physical operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -244,6 +244,8 @@
 <li class="toctree-l2"><a class="reference internal" href="model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="simulators.html">Signal model catalogue</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sim.html">Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="operators.html">Operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="magnetization.html">Magnetization</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="optim.html">Sequence design</a></li>
@@ -483,10 +485,8 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#operators">Operators</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pulses-and-shims">Pulses and shims</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#description">Description</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#event-handlers-and-composition">Event handlers and composition</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#engine">Engine</a></li>
 </ul>
             </nav>
@@ -501,69 +501,7 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="sequences">
 <h1>Sequences<a class="headerlink" href="#sequences" title="Link to this heading">#</a></h1>
-<p>This module defines the RF, ADC and free-evolution event description, the magnetization operators and the EPG simulation engine. For the signal-model and simulator interfaces, see <a class="reference internal" href="model.html"><span class="doc">Signal models</span></a>; for description conventions, see <a class="reference internal" href="../explanations/description.html"><span class="doc">Sequence description</span></a>.</p>
-<section id="operators">
-<h2>Operators<a class="headerlink" href="#operators" title="Link to this heading">#</a></h2>
-<p>Operator factories return a timed module of sequence events. Compose consecutive modules with <code class="docutils literal notranslate"><span class="pre">&#64;</span></code>. <a class="reference internal" href="../generated/blochsim.sequence.sampled_rf_pulse.html#blochsim.sequence.sampled_rf_pulse" title="blochsim.sequence.sampled_rf_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">sampled_rf_pulse()</span></code></a> represents a waveform as hard-pulse rotations at each sample with intervening free evolution, including supported relaxation, precession and exchange.</p>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>Object</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.sequence.SequenceModule.html#blochsim.sequence.SequenceModule" title="blochsim.sequence.SequenceModule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SequenceModule</span></code></a></p></td>
-<td><p>Composable sequence module with timed events and duration.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.sequence.excitation.html#blochsim.sequence.excitation" title="blochsim.sequence.excitation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">excitation</span></code></a></p></td>
-<td><p>Excitation pulse.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.sequence.crushed_refocusing.html#blochsim.sequence.crushed_refocusing" title="blochsim.sequence.crushed_refocusing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">crushed_refocusing</span></code></a></p></td>
-<td><p>Refocusing pulse between two idealized crusher shifts.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.sequence.refocusing.html#blochsim.sequence.refocusing" title="blochsim.sequence.refocusing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">refocusing</span></code></a></p></td>
-<td><p>Refocusing pulse without crushers.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.sequence.ideal_inversion.html#blochsim.sequence.ideal_inversion" title="blochsim.sequence.ideal_inversion"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ideal_inversion</span></code></a></p></td>
-<td><p>Ideal inversion pulse.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.sequence.off_resonance_pulse.html#blochsim.sequence.off_resonance_pulse" title="blochsim.sequence.off_resonance_pulse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">off_resonance_pulse</span></code></a></p></td>
-<td><p>Off-resonance saturation pulse that deposits power in a semisolid pool.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.sequence.sampled_rf_pulse.html#blochsim.sequence.sampled_rf_pulse" title="blochsim.sequence.sampled_rf_pulse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sampled_rf_pulse</span></code></a></p></td>
-<td><p>Shaped RF waveform approximated by a hard rotation and free-evolution interval per sample.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.sequence.sample.html#blochsim.sequence.sample" title="blochsim.sequence.sample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sample</span></code></a></p></td>
-<td><p>One ADC sample of the transverse magnetization.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.sequence.wait.html#blochsim.sequence.wait" title="blochsim.sequence.wait"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wait</span></code></a></p></td>
-<td><p>Free evolution with an optional EPG gradient action.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.sequence.shift_order.html#blochsim.sequence.shift_order" title="blochsim.sequence.shift_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shift_order</span></code></a></p></td>
-<td><p>Instantaneous EPG configuration-order shift.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.sequence.spoil_transverse.html#blochsim.sequence.spoil_transverse" title="blochsim.sequence.spoil_transverse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spoil_transverse</span></code></a></p></td>
-<td><p>Ideal transverse spoiling of zero duration.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.sequence.sample_then_wait.html#blochsim.sequence.sample_then_wait" title="blochsim.sequence.sample_then_wait"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sample_then_wait</span></code></a></p></td>
-<td><p>Balanced SSFP readout: a sample, then the rest of the repetition time.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.sequence.sample_then_shift.html#blochsim.sequence.sample_then_shift" title="blochsim.sequence.sample_then_shift"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sample_then_shift</span></code></a></p></td>
-<td><p>Unbalanced SSFP readout (FISP): a sample, then one unbalanced gradient.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.sequence.shift_then_sample.html#blochsim.sequence.shift_then_sample" title="blochsim.sequence.shift_then_sample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shift_then_sample</span></code></a></p></td>
-<td><p>Reversed SSFP readout (PSIF): one unbalanced gradient, then a sample.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.sequence.sample_then_spoil.html#blochsim.sequence.sample_then_spoil" title="blochsim.sequence.sample_then_spoil"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sample_then_spoil</span></code></a></p></td>
-<td><p>Spoiled gradient-echo readout: a sample, then ideal transverse spoiling.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.sequence.sample_echo_center.html#blochsim.sequence.sample_echo_center" title="blochsim.sequence.sample_echo_center"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sample_echo_center</span></code></a></p></td>
-<td><p>Fast spin-echo readout: the sample at a spin echo, marked as the echo centre.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
+<p>This module defines the RF, ADC and free-evolution event description, RF resources and the EPG simulation engine. For the physical operators, see <a class="reference internal" href="operators.html"><span class="doc">Operators</span></a>. For the signal-model interface, see <a class="reference internal" href="model.html"><span class="doc">Signal models</span></a>; for description conventions, see <a class="reference internal" href="../explanations/description.html"><span class="doc">Sequence description</span></a>.</p>
 <section id="pulses-and-shims">
 <h2>Pulses and shims<a class="headerlink" href="#pulses-and-shims" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="../generated/blochsim.sequence.rf_definition.html#blochsim.sequence.rf_definition" title="blochsim.sequence.rf_definition"><code class="xref py py-func docutils literal notranslate"><span class="pre">rf_definition()</span></code></a> constructs an RF definition from complex waveform samples. <a class="reference internal" href="../generated/blochsim.sequence.ShimDefinition.html#blochsim.sequence.ShimDefinition" title="blochsim.sequence.ShimDefinition"><code class="xref py py-class docutils literal notranslate"><span class="pre">ShimDefinition</span></code></a> specifies static complex transmit weights. Supply these to a signal model using <code class="docutils literal notranslate"><span class="pre">pulse=</span></code> and <code class="docutils literal notranslate"><span class="pre">shims=</span></code>. <a class="reference internal" href="../generated/blochsim.sequence.compose_spinor.html#blochsim.sequence.compose_spinor" title="blochsim.sequence.compose_spinor"><code class="xref py py-func docutils literal notranslate"><span class="pre">compose_spinor()</span></code></a> computes the net rotation of a shaped pulse and supports differentiation with respect to the waveform samples.</p>
@@ -594,7 +532,7 @@
 <a class="reference internal" href="../generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription.from_pulseq" title="blochsim.sequence.SequenceDescription.from_pulseq"><code class="xref py py-meth docutils literal notranslate"><span class="pre">SequenceDescription.from_pulseq()</span></code></a> reads a Pulseq <code class="docutils literal notranslate"><span class="pre">.seq</span></code> file or an
 in-memory sequence, <a class="reference internal" href="../generated/blochsim.sequence.read_mrd_description.html#blochsim.sequence.read_mrd_description" title="blochsim.sequence.read_mrd_description"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_mrd_description()</span></code></a> reads the sequence description from an MRD stream
 before the first acquisition, and
-<a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.from_description" title="blochsim.SignalModel.from_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_description()</span></code></a> initializes a signal model from the resulting description.</p>
+pass the resulting description to the constructor of a concrete signal model, which interprets the events using its handlers.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Object</p></th>
@@ -658,29 +596,6 @@ before the first acquisition, and
 </table>
 </div>
 </section>
-<section id="event-handlers-and-composition">
-<h2>Event handlers and composition<a class="headerlink" href="#event-handlers-and-composition" title="Link to this heading">#</a></h2>
-<p>Declare the RF and ADC interpretation in the signal model’s <code class="docutils literal notranslate"><span class="pre">handlers</span></code> attribute. <a class="reference internal" href="../generated/blochsim.sequence.EventHandlers.html#blochsim.sequence.EventHandlers" title="blochsim.sequence.EventHandlers"><code class="xref py py-class docutils literal notranslate"><span class="pre">EventHandlers</span></code></a> binds event roles to operator factories; <a class="reference internal" href="../generated/blochsim.sequence.arrange_operators.html#blochsim.sequence.arrange_operators" title="blochsim.sequence.arrange_operators"><code class="xref py py-func docutils literal notranslate"><span class="pre">arrange_operators()</span></code></a> schedules modules in time and <a class="reference internal" href="../generated/blochsim.sequence.combine_operators.html#blochsim.sequence.combine_operators" title="blochsim.sequence.combine_operators"><code class="xref py py-func docutils literal notranslate"><span class="pre">combine_operators()</span></code></a> composes modules into one.</p>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>Object</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.sequence.EventHandlers.html#blochsim.sequence.EventHandlers" title="blochsim.sequence.EventHandlers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EventHandlers</span></code></a></p></td>
-<td><p>Callable factories for interpreting timed events.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.sequence.arrange_operators.html#blochsim.sequence.arrange_operators" title="blochsim.sequence.arrange_operators"><code class="xref py py-obj docutils literal notranslate"><span class="pre">arrange_operators</span></code></a></p></td>
-<td><p>Resolve modules into timed events and total duration.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.sequence.combine_operators.html#blochsim.sequence.combine_operators" title="blochsim.sequence.combine_operators"><code class="xref py py-obj docutils literal notranslate"><span class="pre">combine_operators</span></code></a></p></td>
-<td><p>Compose modules into a single sequence module.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
 <section id="engine">
 <h2>Engine<a class="headerlink" href="#engine" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -723,12 +638,12 @@ before the first acquisition, and
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="sim.html"
+       href="magnetization.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Simulation</p>
+        <p class="prev-next-title">Magnetization</p>
       </div>
     </a>
     <a class="right-next"
@@ -758,10 +673,8 @@ before the first acquisition, and
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#operators">Operators</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pulses-and-shims">Pulses and shims</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#description">Description</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#event-handlers-and-composition">Event handlers and composition</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#engine">Engine</a></li>
 </ul>
   </nav></div>

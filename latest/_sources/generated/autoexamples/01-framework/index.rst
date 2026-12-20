@@ -39,7 +39,7 @@ models, inspect event descriptions, and extend the EPG operator library.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Lesson 1 introduced a built-in signal model. Here we construct a spin echo using the sequence operators in blochsim.sequence, then evaluate it as a signal model.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Lesson 1 introduced a built-in signal model. Here we construct a spin echo using the physical operators in blochsim.operators, then evaluate it as a signal model.">
 
 .. only:: html
 
@@ -50,7 +50,7 @@ models, inspect event descriptions, and extend the EPG operator library.
 
 .. raw:: html
 
-      <div class="sphx-glr-thumbnail-title">2. Sequence handlers</div>
+      <div class="sphx-glr-thumbnail-title">2. Physical operators</div>
     </div>
 
 

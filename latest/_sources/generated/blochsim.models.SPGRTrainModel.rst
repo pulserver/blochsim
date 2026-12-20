@@ -20,8 +20,6 @@
       ~SPGRTrainModel.bind
       ~SPGRTrainModel.describe
       ~SPGRTrainModel.evaluate
-      ~SPGRTrainModel.from_description
-      ~SPGRTrainModel.from_pulseq
       ~SPGRTrainModel.jacobian
       ~SPGRTrainModel.layout
       ~SPGRTrainModel.per_event

@@ -20,8 +20,6 @@
       ~SpinEchoModel.bind
       ~SpinEchoModel.describe
       ~SpinEchoModel.evaluate
-      ~SpinEchoModel.from_description
-      ~SpinEchoModel.from_pulseq
       ~SpinEchoModel.jacobian
       ~SpinEchoModel.layout
       ~SpinEchoModel.per_event

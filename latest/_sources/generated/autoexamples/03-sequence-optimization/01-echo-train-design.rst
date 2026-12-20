@@ -24,7 +24,7 @@ Echo train design for sharpness
 
 Variable refocusing flip angles can modify the modulation of k-space along a
 long fast spin-echo train. This example optimizes the flip-angle schedule using
-a simplified sharpness, contrast and RF-energy cost [1]_, then extends the
+a simplified sharpness, contrast and RF-energy cost [Busse2008]_, then extends the
 parameterization to a segmented 3D protocol with shot-dependent TR and ETL.
 The result illustrates pulse-sequence optimization, not a scanner-validated
 protocol.
@@ -277,7 +277,7 @@ to the illustrative intervals below; it does not enforce hardware safety.
 
  .. code-block:: none
 
-    one train of 120 echoes designed in 0.07 s, 2.9 ms per iteration
+    one train of 120 echoes designed in 0.09 s, 3.8 ms per iteration
 
 
 
@@ -357,7 +357,7 @@ Segmented protocol
 A segmented 3D FSE acquisition fills k-space over multiple echo trains. Its
 contrast and PSF depend jointly on the echo ordering and signal modulation.
 Here we approximate shot position by its radial distance in the phase-encode
-plane [2]_. Interpolate TR, train length and the three flip-angle parameters
+plane [Buonincontri2025]_. Interpolate TR, train length and the three flip-angle parameters
 between central and peripheral shots.
 
 .. GENERATED FROM PYTHON SOURCE LINES 383-408
@@ -514,7 +514,7 @@ feasibility.
 
 .. GENERATED FROM PYTHON SOURCE LINES 486-488
 
-Start from the prescription of the abstract in [2]_: a 45-echo train at
+Start from the prescription of the abstract in [Buonincontri2025]_: a 45-echo train at
 1800 ms at the centre and a 20-echo train at 150 ms at the periphery:
 
 .. GENERATED FROM PYTHON SOURCE LINES 488-513
@@ -543,7 +543,7 @@ Start from the prescription of the abstract in [2]_: a 45-echo train at
 
  .. code-block:: none
 
-    a whole protocol designed in 1.07 s, 26.7 ms per iteration
+    a whole protocol designed in 1.43 s, 35.8 ms per iteration
 
 
 
@@ -588,26 +588,8 @@ The traces show sampled shot radii with interpolated design parameters. This
 continuous representation does not construct an ordered k-space acquisition;
 rounding and assigning lines to shots may change the result.
 
-.. GENERATED FROM PYTHON SOURCE LINES 572-652
+.. GENERATED FROM PYTHON SOURCE LINES 572-638
 
-.. code-block:: Python
-
-
-
-    #
-    # References
-    # ----------
-    #
-    # .. [1] Busse, R. F., Brau, A. C. S., Vu, A., et al., "Effects of
-    #    refocusing flip angle modulation and view ordering in 3D fast spin
-    #    echo", Magnetic Resonance in Medicine 60.3 (2008), pp. 640-649.
-    #    https://doi.org/10.1002/mrm.21680
-    #
-    # .. [2] Buonincontri, G., Paul, D., Liu, W., Forman, C., Kluge, T.,
-    #    "Doubling the repetition time without paying the price: 3D turbo spin
-    #    echo with individually parameterized echo trains", Proceedings of the
-    #    International Society for Magnetic Resonance in Medicine (2025),
-    #    abstract 566-05-007.
 
 
 
@@ -620,10 +602,26 @@ rounding and assigning lines to shots may change the result.
 
 
 
+.. GENERATED FROM PYTHON SOURCE LINES 639-652
+
+References
+----------
+
+.. [Busse2008] Busse, R. F., Brau, A. C. S., Vu, A., et al., "Effects of
+   refocusing flip angle modulation and view ordering in 3D fast spin
+   echo", Magnetic Resonance in Medicine 60.3 (2008), pp. 640-649.
+   https://doi.org/10.1002/mrm.21680
+
+.. [Buonincontri2025] Buonincontri, G., Paul, D., Liu, W., Forman, C., Kluge, T.,
+   "Doubling the repetition time without paying the price: 3D turbo spin
+   echo with individually parameterized echo trains", Proceedings of the
+   International Society for Magnetic Resonance in Medicine (2025),
+   abstract 566-05-007.
+
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.033 seconds)
+   **Total running time of the script:** (0 minutes 2.821 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_01-echo-train-design.py:

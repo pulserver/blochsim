@@ -20,8 +20,6 @@
       ~CESTModel.bind
       ~CESTModel.describe
       ~CESTModel.evaluate
-      ~CESTModel.from_description
-      ~CESTModel.from_pulseq
       ~CESTModel.jacobian
       ~CESTModel.layout
       ~CESTModel.per_event

@@ -201,7 +201,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Physical operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -243,6 +243,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/operators.html">Operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/magnetization.html">Magnetization</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
@@ -420,12 +422,11 @@
                 <article class="bd-article">
                   
   <h1>Source code for blochsim.sequence._event_handlers</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Map acquisition event roles to operator factories."""</span>
+<span></span><span class="sd">"""Map acquisition event roles to operator classes."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">fields</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">_operators</span> <span class="k">as</span> <span class="n">op</span>
 
@@ -433,39 +434,42 @@
 
 
 <div class="viewcode-block" id="EventHandlers">
-<a class="viewcode-back" href="../../../generated/blochsim.sequence.EventHandlers.html#blochsim.sequence.EventHandlers">[docs]</a>
+<a class="viewcode-back" href="../../../generated/blochsim.EventHandlers.html#blochsim.EventHandlers">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">EventHandlers</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Operator factories used to interpret RF and ADC roles in a signal model.</span>
+<span class="w">    </span><span class="sd">"""Operator classes used to interpret RF and ADC roles in a signal model.</span>
 
-<span class="sd">    A factory returns a :class:`~blochsim.sequence.SequenceModule`. Declare</span>
+<span class="sd">    Each slot contains a subclass of :class:`~blochsim.operators.Operator`. Declare</span>
 <span class="sd">    the operators required by the acquisition, including the assumed gradient</span>
 <span class="sd">    actions. The same handlers can construct a synthetic layout and interpret</span>
 <span class="sd">    a reduced description imported from Pulseq or MRD.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    excitation : callable, default=excitation</span>
+<span class="sd">    excitation : type[Operator], default=Excitation</span>
 <span class="sd">        RF excitation.</span>
-<span class="sd">    refocusing : callable, default=refocusing</span>
+<span class="sd">    refocusing : type[Operator], default=Refocusing</span>
 <span class="sd">        Refocusing RF pulse without crushers.</span>
-<span class="sd">    inversion : callable, default=ideal_inversion</span>
+<span class="sd">    inversion : type[Operator], default=IdealInversion</span>
 <span class="sd">        Ideal longitudinal inversion.</span>
-<span class="sd">    saturation : callable, default=off_resonance_pulse</span>
+<span class="sd">    saturation : type[Operator], default=OffResonancePulse</span>
 <span class="sd">        Off-resonance RF irradiation.</span>
-<span class="sd">    preparation : callable or None, default=None</span>
+<span class="sd">    preparation : type[Operator] or None, default=None</span>
 <span class="sd">        RF preparation; None preserves its imported event.</span>
-<span class="sd">    other : callable or None, default=None</span>
+<span class="sd">    other : type[Operator] or None, default=None</span>
 <span class="sd">        Other RF pulse; None preserves its imported event.</span>
-<span class="sd">    unknown : callable or None, default=None</span>
+<span class="sd">    unknown : type[Operator] or None, default=None</span>
 <span class="sd">        Untagged RF pulse; None preserves its imported event.</span>
-<span class="sd">    readout : callable, default=sample</span>
+<span class="sd">    readout : type[Operator], default=Sample</span>
 <span class="sd">        ADC sample and any associated EPG action.</span>
-<span class="sd">    wait : callable, default=wait</span>
-<span class="sd">        Free-evolution interval in a synthetic layout.</span>
+<span class="sd">    wait : type[Operator], default=Wait</span>
+<span class="sd">        Free evolution in a synthetic layout or a Pulseq block without RF or ADC;</span>
+<span class="sd">        receives ``duration_s`` for the whole block.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
+<span class="sd">    MRD streams without block durations cannot use custom wait handlers.</span>
+
 <span class="sd">    Imported RF handlers accept keyword arguments ``flip_rad``, ``phase_rad``,</span>
 <span class="sd">    ``definition_id``, ``shim_id`` and ``frequency_hz`` (``offset_hz`` for</span>
 <span class="sd">    saturation). Imported ADC handlers accept ``phase_rad``, ``role`` and</span>
@@ -474,19 +478,28 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import EventHandlers, excitation, crushed_refocusing, sample_echo_center</span>
-<span class="sd">    &gt;&gt;&gt; handlers = EventHandlers(excitation=excitation, refocusing=crushed_refocusing, readout=sample_echo_center)</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim import EventHandlers</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.operators import Excitation, CrushedRefocusing, SampleEchoCenter</span>
+<span class="sd">    &gt;&gt;&gt; handlers = EventHandlers(excitation=Excitation, refocusing=CrushedRefocusing, readout=SampleEchoCenter)</span>
 <span class="sd">    """</span>
 
-    <span class="n">excitation</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">op</span><span class="o">.</span><span class="n">SequenceModule</span><span class="p">]</span> <span class="o">=</span> <span class="n">op</span><span class="o">.</span><span class="n">excitation</span>
-    <span class="n">refocusing</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">op</span><span class="o">.</span><span class="n">SequenceModule</span><span class="p">]</span> <span class="o">=</span> <span class="n">op</span><span class="o">.</span><span class="n">refocusing</span>
-    <span class="n">inversion</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">op</span><span class="o">.</span><span class="n">SequenceModule</span><span class="p">]</span> <span class="o">=</span> <span class="n">op</span><span class="o">.</span><span class="n">ideal_inversion</span>
-    <span class="n">saturation</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">op</span><span class="o">.</span><span class="n">SequenceModule</span><span class="p">]</span> <span class="o">=</span> <span class="n">op</span><span class="o">.</span><span class="n">off_resonance_pulse</span>
-    <span class="n">preparation</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">op</span><span class="o">.</span><span class="n">SequenceModule</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">other</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">op</span><span class="o">.</span><span class="n">SequenceModule</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">unknown</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">op</span><span class="o">.</span><span class="n">SequenceModule</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">readout</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">op</span><span class="o">.</span><span class="n">SequenceModule</span><span class="p">]</span> <span class="o">=</span> <span class="n">op</span><span class="o">.</span><span class="n">sample</span>
-    <span class="n">wait</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">op</span><span class="o">.</span><span class="n">SequenceModule</span><span class="p">]</span> <span class="o">=</span> <span class="n">op</span><span class="o">.</span><span class="n">wait</span></div>
+    <span class="n">excitation</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">op</span><span class="o">.</span><span class="n">Operator</span><span class="p">]</span> <span class="o">=</span> <span class="n">op</span><span class="o">.</span><span class="n">Excitation</span>
+    <span class="n">refocusing</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">op</span><span class="o">.</span><span class="n">Operator</span><span class="p">]</span> <span class="o">=</span> <span class="n">op</span><span class="o">.</span><span class="n">Refocusing</span>
+    <span class="n">inversion</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">op</span><span class="o">.</span><span class="n">Operator</span><span class="p">]</span> <span class="o">=</span> <span class="n">op</span><span class="o">.</span><span class="n">IdealInversion</span>
+    <span class="n">saturation</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">op</span><span class="o">.</span><span class="n">Operator</span><span class="p">]</span> <span class="o">=</span> <span class="n">op</span><span class="o">.</span><span class="n">OffResonancePulse</span>
+    <span class="n">preparation</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">op</span><span class="o">.</span><span class="n">Operator</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">other</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">op</span><span class="o">.</span><span class="n">Operator</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">unknown</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">op</span><span class="o">.</span><span class="n">Operator</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">readout</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">op</span><span class="o">.</span><span class="n">Operator</span><span class="p">]</span> <span class="o">=</span> <span class="n">op</span><span class="o">.</span><span class="n">Sample</span>
+    <span class="n">wait</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">op</span><span class="o">.</span><span class="n">Operator</span><span class="p">]</span> <span class="o">=</span> <span class="n">op</span><span class="o">.</span><span class="n">Wait</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">field</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"preparation"</span><span class="p">,</span> <span class="s2">"other"</span><span class="p">,</span> <span class="s2">"unknown"</span><span class="p">):</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">type</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">issubclass</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">op</span><span class="o">.</span><span class="n">Operator</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> must be an Operator class"</span><span class="p">)</span></div>
 
 </pre></div>
 

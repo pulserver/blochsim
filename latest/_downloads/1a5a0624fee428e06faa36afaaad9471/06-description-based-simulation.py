@@ -11,7 +11,7 @@ how to evaluate a signal model using imported event timings.
 **Learning objectives**
 
 - Inspect a sequence description: events, timestamps and RF definitions.
-- Simulate a description with ``from_description``, and understand the role
+- Simulate an imported description using a concrete model, and understand the role
   of the handlers.
 - Simulate a Pulseq file with ``from_pulseq``.
 
@@ -58,6 +58,7 @@ SEQ_FILE = next(
 import torch
 
 from blochsim.models import FSEModel
+from blochsim.sequence import SequenceDescription
 
 fse = FSEModel(ESP=5.0, TR=3000.0)
 flip = torch.full((48,), 60.0)
@@ -83,10 +84,10 @@ plt.show()
 # Simulation from a description
 # -----------------------------
 #
-# Use ``from_description`` to initialize a signal model from an existing
+# Pass the description to the concrete model constructor to initialize it from an existing
 # description in place of its layout. Supply tissue properties and simulation
 # settings when evaluating the model:
-from_events = FSEModel.from_description(description, states=193, T1=1000.0, T2=80.0)
+from_events = FSEModel(description, states=193, T1=1000.0, T2=80.0)
 signal = from_events()
 
 # %%
@@ -97,7 +98,7 @@ signal = from_events()
 # readout. Compare signals using the same imported timings:
 from blochsim.models import MRFModel
 
-as_mrf = MRFModel.from_description(description, states=193, T1=1000.0, T2=80.0)
+as_mrf = MRFModel(description, states=193, T1=1000.0, T2=80.0)
 wrong = as_mrf()
 
 # sphinx_gallery_start_ignore
@@ -131,7 +132,7 @@ plt.show()
 #
 # During acquisition, Pulserver can stream a description of the running
 # sequence with the raw data. :func:`~blochsim.sequence.read_mrd_description`
-# reads it from MRD, and ``from_description`` uses the selected simulator's
+# reads it from MRD, and the model constructor uses its
 # handlers. This lets a reconstruction use the exported RF and ADC timings
 # while still relying on the modeled dephasing assumptions.
 #
@@ -140,7 +141,7 @@ plt.show()
 #
 # ``from_pulseq`` reads the description from a ``.seq`` file, parsed by
 # pypulseq. The file below is a short FSE:
-from_file = FSEModel.from_pulseq(SEQ_FILE, states=20)
+from_file = FSEModel(SequenceDescription.from_pulseq(SEQ_FILE), states=20)
 file_signal = from_file(T1=1000.0, T2=torch.tensor([80.0, 110.0]))
 
 # sphinx_gallery_start_ignore

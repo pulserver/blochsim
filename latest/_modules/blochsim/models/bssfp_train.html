@@ -201,7 +201,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Physical operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -243,6 +243,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/operators.html">Operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/magnetization.html">Magnetization</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
@@ -429,8 +431,9 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">..</span><span class="w"> </span><span class="kn">import</span> <span class="n">EventHandlers</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalModel</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">EventHandlers</span><span class="p">,</span> <span class="n">combine_operators</span><span class="p">,</span> <span class="n">excitation</span><span class="p">,</span> <span class="n">sample</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">Excitation</span><span class="p">,</span> <span class="n">Sample</span><span class="p">,</span> <span class="n">SequenceOperator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._pulses</span><span class="w"> </span><span class="kn">import</span> <span class="n">excitation_factory</span><span class="p">,</span> <span class="n">half_alpha_parts</span><span class="p">,</span> <span class="n">inversion_parts</span><span class="p">,</span> <span class="n">per_shot</span>
 
 
@@ -532,7 +535,7 @@
         <span class="s2">"B0"</span><span class="p">:</span> <span class="s2">"b0_hz"</span><span class="p">,</span>
     <span class="p">}</span>
     <span class="c1"># A balanced train winds nothing on, so order zero is the whole state.</span>
-    <span class="n">handlers</span> <span class="o">=</span> <span class="n">EventHandlers</span><span class="p">(</span><span class="n">excitation</span><span class="o">=</span><span class="n">excitation</span><span class="p">,</span> <span class="n">readout</span><span class="o">=</span><span class="n">sample</span><span class="p">)</span>
+    <span class="n">handlers</span> <span class="o">=</span> <span class="n">EventHandlers</span><span class="p">(</span><span class="n">excitation</span><span class="o">=</span><span class="n">Excitation</span><span class="p">,</span> <span class="n">readout</span><span class="o">=</span><span class="n">Sample</span><span class="p">)</span>
     <span class="n">states</span> <span class="o">=</span> <span class="mi">1</span>
 
 <div class="viewcode-block" id="bSSFPTrainModel.layout">
@@ -601,7 +604,7 @@
         <span class="k">for</span> <span class="n">shot</span><span class="p">,</span> <span class="n">angle</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">angles</span><span class="o">.</span><span class="n">unbind</span><span class="p">(</span><span class="mi">0</span><span class="p">)):</span>
             <span class="n">turn</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="p">(</span><span class="n">shot</span> <span class="o">%</span> <span class="mi">2</span><span class="p">)</span>
             <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="n">combine_operators</span><span class="p">(</span>
+                <span class="n">SequenceOperator</span><span class="p">(</span>
                     <span class="n">pulse</span><span class="p">(</span><span class="n">angle</span><span class="p">,</span> <span class="n">turn</span><span class="p">),</span>
                     <span class="p">(</span><span class="n">pulse_s</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">echo_s</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">readout</span><span class="p">(</span><span class="n">turn</span><span class="p">)),</span>
                     <span class="n">duration_s</span><span class="o">=</span><span class="n">repetition_s</span><span class="p">,</span>

@@ -20,8 +20,6 @@
       ~MOLLIModel.bind
       ~MOLLIModel.describe
       ~MOLLIModel.evaluate
-      ~MOLLIModel.from_description
-      ~MOLLIModel.from_pulseq
       ~MOLLIModel.jacobian
       ~MOLLIModel.layout
       ~MOLLIModel.per_event

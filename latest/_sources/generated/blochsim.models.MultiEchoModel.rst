@@ -20,8 +20,6 @@
       ~MultiEchoModel.bind
       ~MultiEchoModel.describe
       ~MultiEchoModel.evaluate
-      ~MultiEchoModel.from_description
-      ~MultiEchoModel.from_pulseq
       ~MultiEchoModel.jacobian
       ~MultiEchoModel.layout
       ~MultiEchoModel.per_event

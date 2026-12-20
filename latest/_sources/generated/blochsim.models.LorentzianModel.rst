@@ -20,8 +20,6 @@
       ~LorentzianModel.bind
       ~LorentzianModel.describe
       ~LorentzianModel.evaluate
-      ~LorentzianModel.from_description
-      ~LorentzianModel.from_pulseq
       ~LorentzianModel.jacobian
       ~LorentzianModel.layout
       ~LorentzianModel.per_event

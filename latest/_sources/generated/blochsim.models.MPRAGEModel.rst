@@ -20,8 +20,6 @@
       ~MPRAGEModel.bind
       ~MPRAGEModel.describe
       ~MPRAGEModel.evaluate
-      ~MPRAGEModel.from_description
-      ~MPRAGEModel.from_pulseq
       ~MPRAGEModel.jacobian
       ~MPRAGEModel.layout
       ~MPRAGEModel.per_event

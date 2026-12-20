@@ -200,7 +200,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/02-sequence-operators.html">2. Physical operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -242,6 +242,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/operators.html">Operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/magnetization.html">Magnetization</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
@@ -483,13 +485,13 @@
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel"><code class="docutils literal notranslate"><span class="pre">SignalModel</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.protocol"><code class="docutils literal notranslate"><span class="pre">SignalModel.protocol</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.__call__"><code class="docutils literal notranslate"><span class="pre">SignalModel.__call__()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.bind"><code class="docutils literal notranslate"><span class="pre">SignalModel.bind()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.exposes"><code class="docutils literal notranslate"><span class="pre">SignalModel.exposes</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.jacobian"><code class="docutils literal notranslate"><span class="pre">SignalModel.jacobian()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.tensors"><code class="docutils literal notranslate"><span class="pre">SignalModel.tensors()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.with_contrast_axis"><code class="docutils literal notranslate"><span class="pre">SignalModel.with_contrast_axis()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.per_event"><code class="docutils literal notranslate"><span class="pre">SignalModel.per_event()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.__call__"><code class="docutils literal notranslate"><span class="pre">SignalModel.__call__()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.exposes"><code class="docutils literal notranslate"><span class="pre">SignalModel.exposes</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.jacobian"><code class="docutils literal notranslate"><span class="pre">SignalModel.jacobian()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.variables"><code class="docutils literal notranslate"><span class="pre">SignalModel.variables</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.accepts"><code class="docutils literal notranslate"><span class="pre">SignalModel.accepts</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.to"><code class="docutils literal notranslate"><span class="pre">SignalModel.to()</span></code></a></li>
@@ -498,8 +500,6 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.played"><code class="docutils literal notranslate"><span class="pre">SignalModel.played()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.rf_raster_time_s"><code class="docutils literal notranslate"><span class="pre">SignalModel.rf_raster_time_s</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.describe"><code class="docutils literal notranslate"><span class="pre">SignalModel.describe()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.from_pulseq"><code class="docutils literal notranslate"><span class="pre">SignalModel.from_pulseq()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.from_description"><code class="docutils literal notranslate"><span class="pre">SignalModel.from_description()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.evaluate"><code class="docutils literal notranslate"><span class="pre">SignalModel.evaluate()</span></code></a></li>
 </ul>
 </li>
@@ -531,8 +531,8 @@ its derivatives with respect to specified tissue properties.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">properties</span></code>: public tissue parameter names, as strings or an explicit
 name-to-native-field mapping. Analytic models may use arbitrary names.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">tissue_defaults</span></code>: optional defaults keyed by public tissue names.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">handlers</span></code>: an <a class="reference internal" href="blochsim.sequence.EventHandlers.html#blochsim.sequence.EventHandlers" title="blochsim.sequence.EventHandlers"><code class="xref py py-class docutils literal notranslate"><span class="pre">EventHandlers</span></code></a> policy.
-Declare the operator factory for each event role.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">handlers</span></code>: an <a class="reference internal" href="blochsim.EventHandlers.html#blochsim.EventHandlers" title="blochsim.EventHandlers"><code class="xref py py-class docutils literal notranslate"><span class="pre">EventHandlers</span></code></a> policy.
+Declare the operator class for each event role.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">rf_definitions</span></code>: RF waveforms by ID. The default is an ideal hard pulse.</p></li>
 </ul>
 <p>Pass protocol parameters, tissue properties and simulation settings to the
@@ -541,16 +541,17 @@ call take precedence. Subclasses document their protocol parameters and
 can override the common simulation defaults below. The tissue properties and
 run settings listed here mainly describe the EPG engine. For an analytic
 model, consult the specific subclass: closed-form-only models reject
-undeclared tissue properties. Hybrid models that support evaluation from an event layout
-recognize EPG properties, but their analytical path may use only the
-properties listed by the subclass.</p>
+undeclared tissue properties.</p>
+<p>Imported acquisitions record all ADC events with their imported phases by default,
+and infer the EPG order count from the events.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
+<li><p><strong>description</strong> (<a class="reference internal" href="blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><em>SequenceDescription</em></a><em>, </em><em>default=None</em>) – Imported acquisition, interpreted through the concrete model’s handlers
+instead of evaluating its layout.</p></li>
 <li><p><strong>**protocol</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Protocol parameters and tissue properties to fix. NumPy, CuPy or torch;
 the returned signal uses the same array library.</p></li>
 <li><p><strong>properties</strong> (<em>sequence</em><em> or </em><em>mapping</em><em>, </em><em>default=None</em>) – Override the class’s property declaration.</p></li>
-<li><p><strong>handlers</strong> (<a class="reference internal" href="blochsim.sequence.EventHandlers.html#blochsim.sequence.EventHandlers" title="blochsim.sequence.EventHandlers"><em>EventHandlers</em></a><em>, </em><em>default=None</em>) – Override the class’s handler policy.</p></li>
 <li><p><strong>tissue_defaults</strong> (<em>mapping</em><em>, </em><em>default=None</em>) – Override the class’s tissue defaults by public name.</p></li>
 <li><p><strong>rf_definitions</strong> (<em>mapping</em><em>, </em><em>default=None</em>) – Override RF definitions by ID.</p></li>
 <li><p><strong>states</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Number of EPG configuration orders retained. <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the subclass
@@ -620,15 +621,16 @@ T2 in ms, chemical shift in Hz. Pools C to E take <code class="docutils literal 
 <p>A spoiled gradient echo, one excitation and one readout per repetition:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalModel</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">EventHandlers</span><span class="p">,</span> <span class="n">excitation</span><span class="p">,</span> <span class="n">sample_then_spoil</span><span class="p">,</span> <span class="n">combine_operators</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <span class="n">EventHandlers</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">Excitation</span><span class="p">,</span> <span class="n">SampleThenSpoil</span><span class="p">,</span> <span class="n">SequenceOperator</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">SpoiledGRE</span><span class="p">(</span><span class="n">SignalModel</span><span class="p">):</span>
 <span class="gp">... </span>    <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"T1"</span><span class="p">:</span> <span class="s2">"t1_ms"</span><span class="p">,</span> <span class="s2">"T2"</span><span class="p">:</span> <span class="s2">"t2_ms"</span><span class="p">}</span>
-<span class="gp">... </span>    <span class="n">handlers</span> <span class="o">=</span> <span class="n">EventHandlers</span><span class="p">(</span><span class="n">excitation</span><span class="o">=</span><span class="n">excitation</span><span class="p">,</span> <span class="n">readout</span><span class="o">=</span><span class="n">sample_then_spoil</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">handlers</span> <span class="o">=</span> <span class="n">EventHandlers</span><span class="p">(</span><span class="n">excitation</span><span class="o">=</span><span class="n">Excitation</span><span class="p">,</span> <span class="n">readout</span><span class="o">=</span><span class="n">SampleThenSpoil</span><span class="p">)</span>
 <span class="gp">...</span>
 <span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">layout</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">flip</span><span class="p">,</span> <span class="n">TR</span><span class="p">,</span> <span class="n">TE</span><span class="p">):</span>
 <span class="gp">... </span>        <span class="n">pulse</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">excitation</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">flip</span><span class="p">))</span>
 <span class="gp">... </span>        <span class="n">sample</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">readout</span><span class="p">(</span><span class="n">duration_s</span><span class="o">=</span><span class="p">(</span><span class="n">TR</span> <span class="o">-</span> <span class="n">TE</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1e-3</span><span class="p">)</span>
-<span class="gp">... </span>        <span class="k">return</span> <span class="p">[</span><span class="n">combine_operators</span><span class="p">(</span><span class="n">pulse</span><span class="p">,</span> <span class="p">(</span><span class="mf">1e-3</span> <span class="o">*</span> <span class="n">TE</span><span class="p">,</span> <span class="n">sample</span><span class="p">),</span> <span class="n">duration_s</span><span class="o">=</span><span class="mf">1e-3</span> <span class="o">*</span> <span class="n">TR</span><span class="p">)]</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="p">[</span><span class="n">SequenceOperator</span><span class="p">(</span><span class="n">pulse</span><span class="p">,</span> <span class="p">(</span><span class="mf">1e-3</span> <span class="o">*</span> <span class="n">TE</span><span class="p">,</span> <span class="n">sample</span><span class="p">),</span> <span class="n">duration_s</span><span class="o">=</span><span class="mf">1e-3</span> <span class="o">*</span> <span class="n">TR</span><span class="p">)]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">sequence</span> <span class="o">=</span> <span class="n">SpoiledGRE</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">TE</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span> <span class="n">repetitions</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">sequence</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
 <span class="go">torch.Size([1])</span>
@@ -645,12 +647,6 @@ T2 in ms, chemical shift in Hz. Pools C to E take <code class="docutils literal 
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.SignalModel.evaluate" title="blochsim.SignalModel.evaluate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate</span></code></a></p></td>
 <td><p>Return the signal of one simulation of the protocol.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#blochsim.SignalModel.from_description" title="blochsim.SignalModel.from_description"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_description</span></code></a></p></td>
-<td><p>Initialize a signal model from an existing sequence description.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.SignalModel.from_pulseq" title="blochsim.SignalModel.from_pulseq"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_pulseq</span></code></a></p></td>
-<td><p>Initialize a signal model from one repetition of a Pulseq sequence.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#blochsim.SignalModel.jacobian" title="blochsim.SignalModel.jacobian"><code class="xref py py-obj docutils literal notranslate"><span class="pre">jacobian</span></code></a></p></td>
 <td><p>Return the signal and its derivative with respect to tissue properties.</p></td>
@@ -677,6 +673,28 @@ T2 in ms, chemical shift in Hz. Pools C to E take <code class="docutils literal 
 </table>
 </div>
 <dl class="py method">
+<dt class="sig sig-object py" id="blochsim.SignalModel.__call__">
+<span class="sig-name descname"><span class="pre">__call__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#blochsim.SignalModel.__call__" title="Link to this definition">#</a></dt>
+<dd><p>Evaluate the MRI signal for the specified tissue and sequence parameters.</p>
+<p>For differentiable PyTorch sequence parameters, backpropagate a scalar cost
+through the output using <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.Tensor.backward.html#torch.Tensor.backward" title="(in PyTorch v2.16)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.backward()</span></code></a>. The EPG engine uses
+a reverse-mode adjoint, while analytic models use PyTorch autograd.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>**values</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Tissue properties and sequence arguments. Properties broadcast to
+the voxel shape; values override those in <code class="docutils literal notranslate"><span class="pre">bound</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Signal, typically <code class="docutils literal notranslate"><span class="pre">(*voxel_shape,</span> <span class="pre">samples)</span></code> for tissue maps. Returned
+in the input array library; the model determines whether it is complex.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>array-like</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="blochsim.SignalModel.bind">
 <span class="sig-name descname"><span class="pre">bind</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_model/_state_machine.html#SignalModel.bind"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.SignalModel.bind" title="Link to this definition">#</a></dt>
 <dd><p>Return a copy with updated bound arguments.</p>
@@ -690,6 +708,41 @@ override those already bound, using the same names as <a class="reference intern
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#blochsim.SignalModel" title="blochsim.SignalModel">SignalModel</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="blochsim.SignalModel.exposes">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">exposes</span></span><a class="headerlink" href="#blochsim.SignalModel.exposes" title="Link to this definition">#</a></dt>
+<dd><p>Names of the declared properties.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="blochsim.SignalModel.jacobian">
+<span class="sig-name descname"><span class="pre">jacobian</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#blochsim.SignalModel.jacobian" title="Link to this definition">#</a></dt>
+<dd><p>Return the signal and its derivative with respect to tissue properties.</p>
+<p>Uses forward-mode automatic differentiation with one tangent direction
+per requested tissue property.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>diff</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Property name(s). A single name gives no parameter axis; a
+sequence stacks one before the samples.</p></li>
+<li><p><strong>**values</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Tissue properties and sequence arguments, as for <a class="reference internal" href="#blochsim.SignalModel.__call__" title="blochsim.SignalModel.__call__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__call__()</span></code></a>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>signal, jacobian</strong> – Signal and derivative in the input array library. For contrast series,
+the Jacobian has shape <code class="docutils literal notranslate"><span class="pre">(*voxel_shape,</span> <span class="pre">[parameters,]</span> <span class="pre">samples)</span></code>.
+For a scalar signal per voxel, a parameter sequence adds the last axis.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>array-like</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">diff</span></code> names something the model does not expose, or
+    an input that does not participate in differentiation.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -787,63 +840,6 @@ separately for every event. Match the shape and dtype of the reference tensor.</
 </div>
 </dd></dl>
 
-<dl class="py method">
-<dt class="sig sig-object py" id="blochsim.SignalModel.__call__">
-<span class="sig-name descname"><span class="pre">__call__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#blochsim.SignalModel.__call__" title="Link to this definition">#</a></dt>
-<dd><p>Evaluate the MRI signal for the specified tissue and sequence parameters.</p>
-<p>For differentiable PyTorch sequence parameters, backpropagate a scalar cost
-through the output using <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.Tensor.backward.html#torch.Tensor.backward" title="(in PyTorch v2.16)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.backward()</span></code></a>. The EPG engine uses
-a reverse-mode adjoint, while analytic models use PyTorch autograd.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>**values</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Tissue properties and sequence arguments. Properties broadcast to
-the voxel shape; values override those in <code class="docutils literal notranslate"><span class="pre">bound</span></code>.</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Signal, typically <code class="docutils literal notranslate"><span class="pre">(*voxel_shape,</span> <span class="pre">samples)</span></code> for tissue maps. Returned
-in the input array library; the model determines whether it is complex.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>array-like</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="blochsim.SignalModel.exposes">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">exposes</span></span><a class="headerlink" href="#blochsim.SignalModel.exposes" title="Link to this definition">#</a></dt>
-<dd><p>Names of the declared properties.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="blochsim.SignalModel.jacobian">
-<span class="sig-name descname"><span class="pre">jacobian</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#blochsim.SignalModel.jacobian" title="Link to this definition">#</a></dt>
-<dd><p>Return the signal and its derivative with respect to tissue properties.</p>
-<p>Uses forward-mode automatic differentiation with one tangent direction
-per requested tissue property.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>diff</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Property name(s). A single name gives no parameter axis; a
-sequence stacks one before the samples.</p></li>
-<li><p><strong>**values</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Tissue properties and sequence arguments, as for <a class="reference internal" href="#blochsim.SignalModel.__call__" title="blochsim.SignalModel.__call__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__call__()</span></code></a>.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>signal, jacobian</strong> – Signal and derivative in the input array library. For contrast series,
-the Jacobian has shape <code class="docutils literal notranslate"><span class="pre">(*voxel_shape,</span> <span class="pre">[parameters,]</span> <span class="pre">samples)</span></code>.
-For a scalar signal per voxel, a parameter sequence adds the last axis.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>array-like</p>
-</dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">diff</span></code> names something the model does not expose, or
-    an input that does not participate in differentiation.</p>
-</dd>
-</dl>
-</dd></dl>
-
 <dl class="py property">
 <dt class="sig sig-object py" id="blochsim.SignalModel.variables">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">variables</span></span><a class="headerlink" href="#blochsim.SignalModel.variables" title="Link to this definition">#</a></dt>
@@ -891,10 +887,10 @@ and document them on the class.</p>
 <dd class="field-odd"><p><strong>**protocol</strong> – The arguments named by <a class="reference internal" href="#blochsim.SignalModel.variables" title="blochsim.SignalModel.variables"><code class="xref py py-attr docutils literal notranslate"><span class="pre">variables</span></code></a>.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Operators from <code class="xref py py-attr docutils literal notranslate"><span class="pre">handlers</span></code>.</p>
+<dd class="field-even"><p>Operators from the model’s <code class="docutils literal notranslate"><span class="pre">handlers</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>sequence of <a class="reference internal" href="blochsim.sequence.SequenceModule.html#blochsim.sequence.SequenceModule" title="blochsim.sequence.SequenceModule">SequenceModule</a> or (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, <a class="reference internal" href="blochsim.sequence.SequenceModule.html#blochsim.sequence.SequenceModule" title="blochsim.sequence.SequenceModule">SequenceModule</a>)</p>
+<dd class="field-odd"><p>sequence of <a class="reference internal" href="blochsim.operators.Operator.html#blochsim.operators.Operator" title="blochsim.operators.Operator">Operator</a> or (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, <a class="reference internal" href="blochsim.operators.Operator.html#blochsim.operators.Operator" title="blochsim.operators.Operator">Operator</a>)</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#NotImplementedError" title="(in Python v3.15)"><strong>NotImplementedError</strong></a> – If the subclass implements neither this nor <a class="reference internal" href="#blochsim.SignalModel.describe" title="blochsim.SignalModel.describe"><code class="xref py py-meth docutils literal notranslate"><span class="pre">describe()</span></code></a>.</p>
@@ -960,74 +956,10 @@ fixed at construction.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>The description generated from the layout, or the imported description
-when the model was initialized by <a class="reference internal" href="#blochsim.SignalModel.from_description" title="blochsim.SignalModel.from_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_description()</span></code></a> or <a class="reference internal" href="#blochsim.SignalModel.from_pulseq" title="blochsim.SignalModel.from_pulseq"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pulseq()</span></code></a>.</p>
+when the model was constructed with an imported acquisition.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription">SequenceDescription</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="blochsim.SignalModel.from_pulseq">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_pulseq</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_model/_state_machine.html#SignalModel.from_pulseq"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.SignalModel.from_pulseq" title="Link to this definition">#</a></dt>
-<dd><p>Initialize a signal model from one repetition of a Pulseq sequence.</p>
-<p>The model interprets the imported events using its handlers, as in
-<a class="reference internal" href="#blochsim.SignalModel.from_description" title="blochsim.SignalModel.from_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_description()</span></code></a>.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>source</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>pathlib.Path</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a>) – A <code class="docutils literal notranslate"><span class="pre">.seq</span></code> file, or a pypulseq or pypulseqpp <code class="docutils literal notranslate"><span class="pre">Sequence</span></code>.</p></li>
-<li><p><strong>tr_index</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Repetition to read, counted from 0. Defaults to the <code class="docutils literal notranslate"><span class="pre">TRRef</span></code>
-definition, else the first repetition that acquires.</p></li>
-<li><p><strong>**settings</strong> – Run settings and tissue properties, as for the constructor.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Signal model initialized from the specified repetition.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#blochsim.SignalModel" title="blochsim.SignalModel">SignalModel</a></p>
-</dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the file declares no <code class="docutils literal notranslate"><span class="pre">TRSize</span></code>, <code class="docutils literal notranslate"><span class="pre">tr_index</span></code> is out of range,
-    or the repetitions differ in their pulses and none was named.</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="blochsim.SignalModel.from_description">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_description</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_model/_state_machine.html#SignalModel.from_description"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.SignalModel.from_description" title="Link to this definition">#</a></dt>
-<dd><p>Initialize a signal model from an existing sequence description.</p>
-<p>When importing RF and ADC events from MRD or Pulseq, the description does not
-contain the full gradient waveform history. The signal model therefore interprets
-each event through the handlers appropriate to its sequence family. The
-handlers specify the EPG dephasing actions, such as crushers, order shifts and
-ideal spoiling. Standalone gradient actions are not reconstructed. Choose a
-subclass whose handlers accurately describe the acquisition.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>description</strong> (<a class="reference internal" href="blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><em>SequenceDescription</em></a>) – Description decoded from an MRD stream or exported from a Pulseq
-design.</p></li>
-<li><p><strong>handlers</strong> (<a class="reference internal" href="blochsim.sequence.EventHandlers.html#blochsim.sequence.EventHandlers" title="blochsim.sequence.EventHandlers"><em>EventHandlers</em></a><em>, </em><em>default=None</em>) – Handler policy; defaults to the class declaration.</p></li>
-<li><p><strong>properties</strong> (<em>sequence</em><em> or </em><em>mapping</em><em>, </em><em>default=None</em>) – Tissue property names and optional native aliases.</p></li>
-<li><p><strong>tissue_defaults</strong> (<em>mapping</em><em>, </em><em>default=None</em>) – Default tissue values keyed by public names.</p></li>
-<li><p><strong>rf_definitions</strong> (<em>mapping</em><em>, </em><em>default=None</em>) – RF resources overriding the imported definitions by ID.</p></li>
-<li><p><strong>**settings</strong> – Run settings and tissue properties, as for the constructor.
-<code class="docutils literal notranslate"><span class="pre">repetitions</span></code> defaults to the class’s own.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Signal model initialized from the imported events and selected handlers.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#blochsim.SignalModel" title="blochsim.SignalModel">SignalModel</a></p>
-</dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If called on <a class="reference internal" href="#blochsim.SignalModel" title="blochsim.SignalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalModel</span></code></a> itself rather than a subclass
-    with handlers appropriate to the imported sequence.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1093,13 +1025,13 @@ voxel axis.</p>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel"><code class="docutils literal notranslate"><span class="pre">SignalModel</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.protocol"><code class="docutils literal notranslate"><span class="pre">SignalModel.protocol</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.__call__"><code class="docutils literal notranslate"><span class="pre">SignalModel.__call__()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.bind"><code class="docutils literal notranslate"><span class="pre">SignalModel.bind()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.exposes"><code class="docutils literal notranslate"><span class="pre">SignalModel.exposes</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.jacobian"><code class="docutils literal notranslate"><span class="pre">SignalModel.jacobian()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.tensors"><code class="docutils literal notranslate"><span class="pre">SignalModel.tensors()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.with_contrast_axis"><code class="docutils literal notranslate"><span class="pre">SignalModel.with_contrast_axis()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.per_event"><code class="docutils literal notranslate"><span class="pre">SignalModel.per_event()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.__call__"><code class="docutils literal notranslate"><span class="pre">SignalModel.__call__()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.exposes"><code class="docutils literal notranslate"><span class="pre">SignalModel.exposes</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.jacobian"><code class="docutils literal notranslate"><span class="pre">SignalModel.jacobian()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.variables"><code class="docutils literal notranslate"><span class="pre">SignalModel.variables</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.accepts"><code class="docutils literal notranslate"><span class="pre">SignalModel.accepts</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.to"><code class="docutils literal notranslate"><span class="pre">SignalModel.to()</span></code></a></li>
@@ -1108,8 +1040,6 @@ voxel axis.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.played"><code class="docutils literal notranslate"><span class="pre">SignalModel.played()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.rf_raster_time_s"><code class="docutils literal notranslate"><span class="pre">SignalModel.rf_raster_time_s</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.describe"><code class="docutils literal notranslate"><span class="pre">SignalModel.describe()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.from_pulseq"><code class="docutils literal notranslate"><span class="pre">SignalModel.from_pulseq()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.from_description"><code class="docutils literal notranslate"><span class="pre">SignalModel.from_description()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.evaluate"><code class="docutils literal notranslate"><span class="pre">SignalModel.evaluate()</span></code></a></li>
 </ul>
 </li>

@@ -24,7 +24,7 @@ Joint relaxometry protocol design
 
 This example selects flip angles for joint T1 and T2 estimation using a
 DESPOT-style protocol comprising spoiled gradient echo and balanced SSFP
-measurements [1]_. A Cramér-Rao bound derived from the joint signal Jacobian
+measurements [Teixeira2018]_. A Cramér-Rao bound derived from the joint signal Jacobian
 provides a local precision objective. The optimized protocol is then tested
 in a synthetic BrainWeb mapping experiment.
 
@@ -206,7 +206,7 @@ value itself:
 
     start              sigma(T1)/T1 = 11.9%, 13.8%   sigma(T2)/T2 = 10.5%, 12.4%
     designed           sigma(T1)/T1 = 8.5%, 9.9%   sigma(T2)/T2 = 7.5%, 9.3%
-    designed in 1.1 s
+    designed in 1.7 s
 
 
 
@@ -377,7 +377,7 @@ designed protocol, add the noise and fit every voxel:
 
  .. code-block:: none
 
-    38980 joint fits in 2.1 s
+    38980 joint fits in 2.9 s
 
 
 
@@ -459,22 +459,8 @@ Maps
 Compare the estimated parameter maps and their absolute errors using shared
 windows for each parameter.
 
-.. GENERATED FROM PYTHON SOURCE LINES 461-502
+.. GENERATED FROM PYTHON SOURCE LINES 461-493
 
-.. code-block:: Python
-
-
-
-
-    #
-    # References
-    # ----------
-    #
-    # .. [1] Teixeira, R. P. A. G., Malik, S. J., Hajnal, J. V., "Joint system
-    #    relaxometry (JSR) and Cramer-Rao lower bound optimization of sequence
-    #    parameters: a framework for enhanced precision of DESPOT T1 and T2
-    #    estimation", Magnetic Resonance in Medicine 79.1 (2018), pp. 234-245.
-    #    https://doi.org/10.1002/mrm.26670
 
 
 
@@ -499,10 +485,21 @@ windows for each parameter.
 
 
 
+.. GENERATED FROM PYTHON SOURCE LINES 494-502
+
+References
+----------
+
+.. [Teixeira2018] Teixeira, R. P. A. G., Malik, S. J., Hajnal, J. V., "Joint system
+   relaxometry (JSR) and Cramer-Rao lower bound optimization of sequence
+   parameters: a framework for enhanced precision of DESPOT T1 and T2
+   estimation", Magnetic Resonance in Medicine 79.1 (2018), pp. 234-245.
+   https://doi.org/10.1002/mrm.26670
+
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 5.535 seconds)
+   **Total running time of the script:** (0 minutes 7.663 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_02-joint-relaxometry.py:

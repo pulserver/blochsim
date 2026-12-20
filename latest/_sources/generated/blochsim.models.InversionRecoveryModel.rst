@@ -20,8 +20,6 @@
       ~InversionRecoveryModel.bind
       ~InversionRecoveryModel.describe
       ~InversionRecoveryModel.evaluate
-      ~InversionRecoveryModel.from_description
-      ~InversionRecoveryModel.from_pulseq
       ~InversionRecoveryModel.jacobian
       ~InversionRecoveryModel.layout
       ~InversionRecoveryModel.per_event

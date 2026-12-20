@@ -20,8 +20,6 @@
       ~MultiGradientEchoModel.bind
       ~MultiGradientEchoModel.describe
       ~MultiGradientEchoModel.evaluate
-      ~MultiGradientEchoModel.from_description
-      ~MultiGradientEchoModel.from_pulseq
       ~MultiGradientEchoModel.jacobian
       ~MultiGradientEchoModel.layout
       ~MultiGradientEchoModel.per_event

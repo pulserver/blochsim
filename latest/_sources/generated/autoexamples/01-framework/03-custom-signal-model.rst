@@ -87,7 +87,7 @@ n occurs at n × ESP, and the corresponding refocusing pulse is centered
 at (n − 1/2) × ESP (n starts at 1).
 
 Here we model the echo amplitudes, not the imaging gradients or spatial
-encoding. ``crushed_refocusing`` applies EPG shifts representing the
+encoding. ``CrushedRefocusing`` applies EPG shifts representing the
 crushers around each refocusing pulse. The readout samples the echo without
 introducing a gradient shift. The layout uses ``(offset_s, operator)``
 pairs to specify the pulse and readout times explicitly.
@@ -113,10 +113,10 @@ Use ``repetitions="auto"`` or check convergence when that is important.
     class FastSpinEcho(SignalModel):
         properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
         handlers = EventHandlers(
-            excitation=excitation,
-            refocusing=crushed_refocusing,
-            readout=sample_echo_center,
-            inversion=ideal_inversion,
+            excitation=Excitation,
+            refocusing=CrushedRefocusing,
+            readout=SampleEchoCenter,
+            inversion=IdealInversion,
         )
         states = 10
         repetitions = 2
@@ -230,8 +230,8 @@ and an instantaneous readout, the signal is
 
 which serves as the reference for the simulation.
 
-Use ``sample_then_spoil`` as the readout handler. Build the saturation
-preparation with a 90-degree RF pulse and :func:`~blochsim.sequence.spoil_transverse`.
+Use ``SampleThenSpoil`` as the readout handler. Build the saturation
+preparation with a 90-degree RF pulse and :class:`~blochsim.operators.SpoilTransverse`.
 Ideal spoiling after preparation and readout removes transverse coherence.
 One EPG order is therefore sufficient. In this instantaneous-readout model,
 the signal is independent of T2, so T2 need not be an estimation parameter.
@@ -240,18 +240,18 @@ the signal is independent of T2, so T2 need not be an estimation parameter.
 
 .. code-block:: Python
 
-    from blochsim.sequence import wait, spoil_transverse
+    from blochsim.operators import Wait, SpoilTransverse
 
 
     class SaturationRecovery(SignalModel):
         properties = {"T1": "t1_ms", "M0": "m0", "B1": "b1"}
         tissue_defaults = {"T2": 100.0}
         handlers = EventHandlers(
-            excitation=excitation,
-            refocusing=crushed_refocusing,
-            readout=sample_then_spoil,
-            preparation=excitation,
-            inversion=ideal_inversion,
+            excitation=Excitation,
+            refocusing=CrushedRefocusing,
+            readout=SampleThenSpoil,
+            preparation=Excitation,
+            inversion=IdealInversion,
         )
         states = 1
 
@@ -261,8 +261,8 @@ the signal is independent of T2, so T2 need not be an estimation parameter.
             for wait_s in torch.as_tensor(TS) * 1e-3:
                 parts += [
                     self.handlers.preparation(torch.pi / 2),
-                    spoil_transverse(),
-                    wait(wait_s),
+                    SpoilTransverse(),
+                    Wait(wait_s),
                 ]
                 parts += [self.handlers.excitation(angle), self.handlers.readout()]
             return parts
@@ -459,7 +459,7 @@ calculate the derivatives with respect to T1 and TS.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.553 seconds)
+   **Total running time of the script:** (0 minutes 0.810 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_03-custom-signal-model.py:

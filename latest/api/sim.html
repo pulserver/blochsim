@@ -67,7 +67,7 @@
     <link rel="icon" href="../_static/blochsim-mark.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Sequences" href="sequence.html" />
+    <link rel="next" title="Operators" href="operators.html" />
     <link rel="prev" title="Signal model catalogue" href="simulators.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -202,7 +202,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html">2. Physical operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -244,6 +244,8 @@
 <li class="toctree-l2"><a class="reference internal" href="model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="simulators.html">Signal model catalogue</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="operators.html">Operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="magnetization.html">Magnetization</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="optim.html">Sequence design</a></li>
@@ -487,16 +489,15 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="simulation">
 <h1>Simulation<a class="headerlink" href="#simulation" title="Link to this heading">#</a></h1>
-<p>Use a named function for one simulation. Supply the same protocol and tissue values documented by its corresponding model, and optionally <code class="docutils literal notranslate"><span class="pre">diff</span></code> for a tissue Jacobian. For repeated evaluations, construct the model once and call it or pass it to <a class="reference internal" href="../generated/blochsim.Simulator.html#blochsim.Simulator" title="blochsim.Simulator"><code class="xref py py-class docutils literal notranslate"><span class="pre">blochsim.Simulator</span></code></a>.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <span class="n">Simulator</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSEModel</span>
+<p>Use a named function for one simulation. Supply the same protocol and tissue values documented by its corresponding model, and optionally <code class="docutils literal notranslate"><span class="pre">diff</span></code> for a tissue Jacobian. For repeated evaluations, construct the model once and call it.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSEModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">fse_sim</span>
 
 <span class="n">values</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span>
 <span class="n">protocol</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="p">[</span><span class="mf">150.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">8</span><span class="p">,</span> <span class="n">ESP</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">3000.0</span><span class="p">)</span>
 <span class="n">signal</span> <span class="o">=</span> <span class="n">fse_sim</span><span class="p">(</span><span class="o">**</span><span class="n">protocol</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">)</span>
 <span class="n">model</span> <span class="o">=</span> <span class="n">FSEModel</span><span class="p">(</span><span class="o">**</span><span class="n">protocol</span><span class="p">)</span>
-<span class="n">signal</span><span class="p">,</span> <span class="n">jacobian</span> <span class="o">=</span> <span class="n">Simulator</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">diff</span><span class="o">=</span><span class="s2">"T2"</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">)</span>
+<span class="n">signal</span><span class="p">,</span> <span class="n">jacobian</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">jacobian</span><span class="p">(</span><span class="s2">"T2"</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -554,31 +555,34 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.mp2rage_sim.html#blochsim.simulators.mp2rage_sim" title="blochsim.simulators.mp2rage_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mp2rage_sim</span></code></a></p></td>
 <td><p><a class="reference internal" href="../generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel" title="blochsim.models.MP2RAGEModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">MP2RAGEModel</span></code></a></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.mprage_sim.html#blochsim.simulators.mprage_sim" title="blochsim.simulators.mprage_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mprage_sim</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.mp2rage_train_sim.html#blochsim.simulators.mp2rage_train_sim" title="blochsim.simulators.mp2rage_train_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mp2rage_train_sim</span></code></a></p></td>
+<td><p><a class="reference internal" href="../generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel" title="blochsim.models.MP2RAGETrainModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">MP2RAGETrainModel</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.mprage_sim.html#blochsim.simulators.mprage_sim" title="blochsim.simulators.mprage_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mprage_sim</span></code></a></p></td>
 <td><p><a class="reference internal" href="../generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel" title="blochsim.models.MPRAGEModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">MPRAGEModel</span></code></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.mrf_sim.html#blochsim.simulators.mrf_sim" title="blochsim.simulators.mrf_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mrf_sim</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.mrf_sim.html#blochsim.simulators.mrf_sim" title="blochsim.simulators.mrf_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mrf_sim</span></code></a></p></td>
 <td><p><a class="reference internal" href="../generated/blochsim.models.MRFModel.html#blochsim.models.MRFModel" title="blochsim.models.MRFModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">MRFModel</span></code></a></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.multi_echo_sim.html#blochsim.simulators.multi_echo_sim" title="blochsim.simulators.multi_echo_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">multi_echo_sim</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.multi_echo_sim.html#blochsim.simulators.multi_echo_sim" title="blochsim.simulators.multi_echo_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">multi_echo_sim</span></code></a></p></td>
 <td><p><a class="reference internal" href="../generated/blochsim.models.MultiEchoModel.html#blochsim.models.MultiEchoModel" title="blochsim.models.MultiEchoModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiEchoModel</span></code></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.multi_gradient_echo_sim.html#blochsim.simulators.multi_gradient_echo_sim" title="blochsim.simulators.multi_gradient_echo_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">multi_gradient_echo_sim</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.multi_gradient_echo_sim.html#blochsim.simulators.multi_gradient_echo_sim" title="blochsim.simulators.multi_gradient_echo_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">multi_gradient_echo_sim</span></code></a></p></td>
 <td><p><a class="reference internal" href="../generated/blochsim.models.MultiGradientEchoModel.html#blochsim.models.MultiGradientEchoModel" title="blochsim.models.MultiGradientEchoModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiGradientEchoModel</span></code></a></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.spgr_sim.html#blochsim.simulators.spgr_sim" title="blochsim.simulators.spgr_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spgr_sim</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.spgr_sim.html#blochsim.simulators.spgr_sim" title="blochsim.simulators.spgr_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spgr_sim</span></code></a></p></td>
 <td><p><a class="reference internal" href="../generated/blochsim.models.SPGRModel.html#blochsim.models.SPGRModel" title="blochsim.models.SPGRModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SPGRModel</span></code></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.spgr_train_sim.html#blochsim.simulators.spgr_train_sim" title="blochsim.simulators.spgr_train_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spgr_train_sim</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.spgr_train_sim.html#blochsim.simulators.spgr_train_sim" title="blochsim.simulators.spgr_train_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spgr_train_sim</span></code></a></p></td>
 <td><p><a class="reference internal" href="../generated/blochsim.models.SPGRTrainModel.html#blochsim.models.SPGRTrainModel" title="blochsim.models.SPGRTrainModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SPGRTrainModel</span></code></a></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.spin_echo_sim.html#blochsim.simulators.spin_echo_sim" title="blochsim.simulators.spin_echo_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spin_echo_sim</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.spin_echo_sim.html#blochsim.simulators.spin_echo_sim" title="blochsim.simulators.spin_echo_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spin_echo_sim</span></code></a></p></td>
 <td><p><a class="reference internal" href="../generated/blochsim.models.SpinEchoModel.html#blochsim.models.SpinEchoModel" title="blochsim.models.SpinEchoModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpinEchoModel</span></code></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.stimulated_echo_sim.html#blochsim.simulators.stimulated_echo_sim" title="blochsim.simulators.stimulated_echo_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stimulated_echo_sim</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.stimulated_echo_sim.html#blochsim.simulators.stimulated_echo_sim" title="blochsim.simulators.stimulated_echo_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stimulated_echo_sim</span></code></a></p></td>
 <td><p><a class="reference internal" href="../generated/blochsim.models.StimulatedEchoModel.html#blochsim.models.StimulatedEchoModel" title="blochsim.models.StimulatedEchoModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">StimulatedEchoModel</span></code></a></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.simulators.mpnrage_sim.html#blochsim.simulators.mpnrage_sim" title="blochsim.simulators.mpnrage_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mpnrage_sim</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.mpnrage_sim.html#blochsim.simulators.mpnrage_sim" title="blochsim.simulators.mpnrage_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mpnrage_sim</span></code></a></p></td>
 <td><p>MPRAGE sampled at all shots.</p></td>
 </tr>
 </tbody>
@@ -607,11 +611,11 @@
       </div>
     </a>
     <a class="right-next"
-       href="sequence.html"
+       href="operators.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Sequences</p>
+        <p class="prev-next-title">Operators</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

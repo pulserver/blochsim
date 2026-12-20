@@ -20,8 +20,6 @@
       ~ASLModel.bind
       ~ASLModel.describe
       ~ASLModel.evaluate
-      ~ASLModel.from_description
-      ~ASLModel.from_pulseq
       ~ASLModel.jacobian
       ~ASLModel.layout
       ~ASLModel.per_event

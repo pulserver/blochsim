@@ -201,7 +201,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Physical operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -243,6 +243,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/operators.html">Operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/magnetization.html">Magnetization</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
@@ -742,6 +744,7 @@
     <span class="n">device</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">,</span>
     <span class="n">rf_raster_time_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">record_every</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">resources</span><span class="p">:</span> <span class="n">SequenceDescription</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_PackedEvents</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">_pack_events</span><span class="p">(</span>
         <span class="n">description</span><span class="p">,</span>
@@ -750,7 +753,7 @@
         <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span>
         <span class="n">rf_raster_time_s</span><span class="o">=</span><span class="n">rf_raster_time_s</span><span class="p">,</span>
         <span class="n">record_every</span><span class="o">=</span><span class="n">record_every</span><span class="p">,</span>
-        <span class="n">shim_rows</span><span class="o">=</span><span class="n">shim_rows</span><span class="p">(</span><span class="n">description</span><span class="p">),</span>
+        <span class="n">shim_rows</span><span class="o">=</span><span class="n">shim_rows</span><span class="p">(</span><span class="n">description</span> <span class="k">if</span> <span class="n">resources</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">resources</span><span class="p">),</span>
         <span class="n">table_rows</span><span class="o">=</span><span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">row</span> <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="n">key</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">shapes</span><span class="p">)},</span>
     <span class="p">)</span>
 
@@ -1213,7 +1216,10 @@
     <span class="n">pools</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
     <span class="n">extra_pools</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">receiver</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">boundary</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">initial</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">resource_description</span><span class="p">:</span> <span class="n">SequenceDescription</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Run a fused CPU/CUDA state machine with explicit AD rules.</span>
 
 <span class="sd">    ``features`` names the terms the tissue gives anything to do, and the</span>
@@ -1249,9 +1255,16 @@
     <span class="k">if</span> <span class="n">device</span><span class="o">.</span><span class="n">type</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"cpu"</span><span class="p">,</span> <span class="s2">"cuda"</span><span class="p">}</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">_backend_available</span><span class="p">(</span><span class="n">device</span><span class="p">):</span>
         <span class="k">return</span> <span class="kc">None</span>
 
+    <span class="n">resources</span> <span class="o">=</span> <span class="n">description</span> <span class="k">if</span> <span class="n">resource_description</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">resource_description</span>
     <span class="n">asked</span> <span class="o">=</span> <span class="n">slice_profile</span> <span class="k">if</span> <span class="n">slice_profile</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">ExactSliceProfile</span><span class="p">(</span><span class="n">points</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">plays_rf</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">boundary</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span>
+        <span class="n">event</span><span class="o">.</span><span class="n">type</span> <span class="ow">is</span> <span class="n">EventType</span><span class="o">.</span><span class="n">RF</span> <span class="ow">and</span> <span class="n">event</span><span class="o">.</span><span class="n">rf_use</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">RfUse</span><span class="o">.</span><span class="n">INVERSION</span>
+        <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">resources</span><span class="o">.</span><span class="n">events</span>
+    <span class="p">)</span>
     <span class="n">shapes</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">_pulse_shapes</span><span class="p">(</span><span class="n">description</span><span class="p">)</span> <span class="k">if</span> <span class="n">_wants_a_table</span><span class="p">(</span><span class="n">description</span><span class="p">,</span> <span class="n">slice_profile</span><span class="p">)</span> <span class="k">else</span> <span class="p">{}</span>
+        <span class="n">_pulse_shapes</span><span class="p">(</span><span class="n">resources</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">plays_rf</span> <span class="ow">and</span> <span class="n">_wants_a_table</span><span class="p">(</span><span class="n">resources</span><span class="p">,</span> <span class="n">slice_profile</span><span class="p">)</span>
+        <span class="k">else</span> <span class="p">{}</span>
     <span class="p">)</span>
     <span class="k">if</span> <span class="n">packed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span>
         <span class="n">packed</span><span class="o">.</span><span class="n">kind</span><span class="o">.</span><span class="n">device</span> <span class="o">!=</span> <span class="n">device</span>
@@ -1269,6 +1282,7 @@
             <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span>
             <span class="n">rf_raster_time_s</span><span class="o">=</span><span class="n">rf_raster_time_s</span><span class="p">,</span>
             <span class="n">record_every</span><span class="o">=</span><span class="n">record_every</span><span class="p">,</span>
+            <span class="n">resources</span><span class="o">=</span><span class="n">resources</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="n">tissue</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
         <span class="n">value</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span><span class="o">.</span><span class="n">contiguous</span><span class="p">()</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">prepared_tissue</span>
@@ -1279,7 +1293,13 @@
     <span class="c1"># voxel's off-resonance, inside the kernels, so with one the off-resonance</span>
     <span class="c1"># stays in the states and only the spread is applied to the samples.</span>
     <span class="n">turning</span> <span class="o">=</span> <span class="n">lineshape</span> <span class="ow">is</span> <span class="kc">None</span>
-    <span class="n">dephasing</span> <span class="o">=</span> <span class="n">_analytic_dephasing</span><span class="p">(</span><span class="n">packed</span><span class="p">,</span> <span class="n">tissue</span><span class="p">,</span> <span class="n">r2_prime_hz</span><span class="p">,</span> <span class="n">output_shape</span><span class="p">,</span> <span class="n">turning</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">boundary</span> <span class="ow">and</span> <span class="n">r2_prime_hz</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">_refuse_a_spread</span><span class="p">(</span><span class="n">r2_prime_hz</span><span class="p">)</span>
+    <span class="n">dephasing</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">boundary</span>
+        <span class="k">else</span> <span class="n">_analytic_dephasing</span><span class="p">(</span><span class="n">packed</span><span class="p">,</span> <span class="n">tissue</span><span class="p">,</span> <span class="n">r2_prime_hz</span><span class="p">,</span> <span class="n">output_shape</span><span class="p">,</span> <span class="n">turning</span><span class="p">)</span>
+    <span class="p">)</span>
     <span class="k">if</span> <span class="n">dephasing</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">turning</span><span class="p">:</span>
         <span class="c1"># Held out of the states rather than zeroed in place: the kernels then</span>
         <span class="c1"># carry no off-resonance term and produce no derivative along one, and</span>
@@ -1291,7 +1311,7 @@
     <span class="n">table</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">dynamic</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">samples</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">shapes</span> <span class="ow">and</span> <span class="n">transmit</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">boundary</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">shapes</span> <span class="ow">and</span> <span class="n">transmit</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="c1"># A shaped or per-voxel pulse is turned through by a table rather than</span>
         <span class="c1"># by a flip, so there is no flip to carry a sign; those go as they are.</span>
         <span class="n">packed</span><span class="p">,</span> <span class="n">samples</span> <span class="o">=</span> <span class="n">_one_axis</span><span class="p">(</span><span class="n">packed</span><span class="p">)</span>
@@ -1323,10 +1343,12 @@
         <span class="n">locations</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">points</span>
         <span class="n">tissue</span> <span class="o">=</span> <span class="n">_across_the_table</span><span class="p">(</span><span class="n">tissue</span><span class="p">,</span> <span class="n">locations</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">locations</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="n">locations</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">asked</span><span class="o">.</span><span class="n">positions</span><span class="p">()</span><span class="o">.</span><span class="n">numel</span><span class="p">())</span> <span class="k">if</span> <span class="n">boundary</span> <span class="k">else</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">boundary</span><span class="p">:</span>
+            <span class="n">tissue</span> <span class="o">=</span> <span class="n">_across_the_table</span><span class="p">(</span><span class="n">tissue</span><span class="p">,</span> <span class="n">locations</span><span class="p">)</span>
     <span class="n">pool_values</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">pool_index</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="k">if</span> <span class="n">exchanging</span> <span class="ow">and</span> <span class="n">pools</span> <span class="o">&gt;=</span> <span class="n">_pools</span><span class="o">.</span><span class="n">TABULATE_FROM</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">boundary</span> <span class="ow">or</span> <span class="p">(</span><span class="n">exchanging</span> <span class="ow">and</span> <span class="n">pools</span> <span class="o">&gt;=</span> <span class="n">_pools</span><span class="o">.</span><span class="n">TABULATE_FROM</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">extra_pools</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">locations</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
             <span class="n">extra_pools</span> <span class="o">=</span> <span class="n">_across_the_table</span><span class="p">(</span><span class="n">extra_pools</span><span class="p">,</span> <span class="n">locations</span><span class="p">)</span>
         <span class="n">pool_values</span><span class="p">,</span> <span class="n">pool_index</span><span class="p">,</span> <span class="n">exchanging</span> <span class="o">=</span> <span class="n">_pools</span><span class="o">.</span><span class="n">tabulate</span><span class="p">(</span>
@@ -1335,13 +1357,37 @@
             <span class="n">packed</span><span class="o">.</span><span class="n">duration</span><span class="p">,</span>
             <span class="n">exchanging</span><span class="o">=</span><span class="n">pools</span><span class="p">,</span>
             <span class="n">semisolid</span><span class="o">=</span><span class="n">lineshape</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">equilibrium_scale</span><span class="o">=</span><span class="n">tissue</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="k">if</span> <span class="n">boundary</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
         <span class="p">)</span>
+        <span class="k">if</span> <span class="n">boundary</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">packed</span><span class="o">.</span><span class="n">is_batched</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+                    <span class="s2">"native state boundaries require an unbatched event graph"</span>
+                <span class="p">)</span>
+            <span class="n">layout</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">exchanging</span><span class="p">,</span> <span class="n">boundary_states</span><span class="o">=</span><span class="n">nstates</span><span class="p">)</span>
+            <span class="n">atoms</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="n">pool_values</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">layout</span><span class="o">.</span><span class="n">longitudinal</span>
+            <span class="k">if</span> <span class="n">initial</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">equilibrium</span> <span class="o">=</span> <span class="n">pool_values</span><span class="p">[:,</span> <span class="p">:</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">complex64</span><span class="p">)</span>
+                <span class="n">zero</span> <span class="o">=</span> <span class="n">equilibrium</span><span class="o">.</span><span class="n">new_zeros</span><span class="p">((</span><span class="n">atoms</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">nstates</span><span class="p">))</span>
+                <span class="n">z</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">((</span><span class="n">equilibrium</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">zero</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">:]),</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+                <span class="n">initial</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">stack</span><span class="p">((</span><span class="n">zero</span><span class="p">,</span> <span class="n">zero</span><span class="p">,</span> <span class="n">z</span><span class="p">),</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">initial</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="n">atoms</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">nstates</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"invalid state boundary shape: </span><span class="si">{</span><span class="nb">tuple</span><span class="p">(</span><span class="n">initial</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+                <span class="p">)</span>
+            <span class="n">initial</span> <span class="o">=</span> <span class="n">initial</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">complex64</span><span class="p">)</span>
+            <span class="n">tail</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">stack</span><span class="p">((</span><span class="n">initial</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="n">initial</span><span class="o">.</span><span class="n">imag</span><span class="p">),</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+            <span class="n">pool_values</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">((</span><span class="n">pool_values</span><span class="p">,</span> <span class="n">tail</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">atoms</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)),</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+            <span class="n">exchanging</span> <span class="o">=</span> <span class="n">layout</span>
+            <span class="c1"># The physical M0 scale is already carried in the state and recovery.</span>
+            <span class="n">tissue</span> <span class="o">=</span> <span class="p">(</span><span class="o">*</span><span class="n">tissue</span><span class="p">[:</span><span class="mi">2</span><span class="p">],</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">tissue</span><span class="p">[</span><span class="mi">2</span><span class="p">]),</span> <span class="o">*</span><span class="n">tissue</span><span class="p">[</span><span class="mi">3</span><span class="p">:])</span>
     <span class="n">frequency_hz</span> <span class="o">=</span> <span class="n">packed</span><span class="o">.</span><span class="n">rf_frequency_hz</span>
     <span class="k">if</span> <span class="n">lineshape_origins_hz</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">frequency_hz</span> <span class="o">=</span> <span class="n">frequency_hz</span> <span class="o">+</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span>
             <span class="n">lineshape_origins_hz</span> <span class="o">*</span> <span class="n">repetitions</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span>
         <span class="p">)</span>
     <span class="n">threads</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"BLOCHSIM_NUM_THREADS"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">get_num_threads</span><span class="p">())))</span>
+    <span class="n">boundary_count</span> <span class="o">=</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">exchanging</span><span class="o">.</span><span class="n">longitudinal</span> <span class="o">*</span> <span class="n">nstates</span> <span class="k">if</span> <span class="n">boundary</span> <span class="k">else</span> <span class="mi">0</span>
     <span class="n">signal</span> <span class="o">=</span> <span class="n">_NativeEpg</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span>
         <span class="o">*</span><span class="n">tissue</span><span class="p">,</span>
         <span class="n">packed</span><span class="o">.</span><span class="n">duration</span><span class="p">,</span>
@@ -1354,7 +1400,7 @@
         <span class="n">packed</span><span class="o">.</span><span class="n">saturation</span><span class="p">,</span>
         <span class="n">frequency_hz</span><span class="p">,</span>
         <span class="n">nstates</span><span class="p">,</span>
-        <span class="n">packed</span><span class="o">.</span><span class="n">output_count</span><span class="p">,</span>
+        <span class="n">packed</span><span class="o">.</span><span class="n">output_count</span> <span class="o">+</span> <span class="n">boundary_count</span><span class="p">,</span>
         <span class="n">threads</span><span class="p">,</span>
         <span class="n">geometry_of</span><span class="p">(</span><span class="n">description</span><span class="p">),</span>
         <span class="n">table</span><span class="p">,</span>
@@ -1365,13 +1411,20 @@
         <span class="n">features</span><span class="p">,</span>
         <span class="n">pool_values</span><span class="p">,</span>
         <span class="n">pool_index</span><span class="p">,</span>
-        <span class="n">_sample_factor</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="n">receiver</span><span class="p">,</span> <span class="n">packed</span><span class="o">.</span><span class="n">output_count</span><span class="p">,</span> <span class="n">device</span><span class="p">),</span>
+        <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">boundary</span>
+        <span class="k">else</span> <span class="n">_sample_factor</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="n">receiver</span><span class="p">,</span> <span class="n">packed</span><span class="o">.</span><span class="n">output_count</span><span class="p">,</span> <span class="n">device</span><span class="p">),</span>
     <span class="p">)</span>
+    <span class="k">if</span> <span class="n">boundary</span><span class="p">:</span>
+        <span class="n">final</span> <span class="o">=</span> <span class="n">signal</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">packed</span><span class="o">.</span><span class="n">output_count</span> <span class="p">:]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span>
+            <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">exchanging</span><span class="o">.</span><span class="n">longitudinal</span><span class="p">,</span> <span class="n">nstates</span>
+        <span class="p">)</span>
+        <span class="n">signal</span> <span class="o">=</span> <span class="n">signal</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:</span> <span class="n">packed</span><span class="o">.</span><span class="n">output_count</span><span class="p">]</span> <span class="o">*</span> <span class="n">receiver</span>
     <span class="n">leading</span> <span class="o">=</span> <span class="p">(</span><span class="n">packed</span><span class="o">.</span><span class="n">train_count</span><span class="p">,)</span> <span class="k">if</span> <span class="n">packed</span><span class="o">.</span><span class="n">is_batched</span> <span class="k">else</span> <span class="p">()</span>
     <span class="k">if</span> <span class="n">locations</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="n">signal</span> <span class="o">=</span> <span class="n">signal</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">*</span><span class="n">leading</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">locations</span><span class="p">,</span> <span class="n">packed</span><span class="o">.</span><span class="n">output_count</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span>
-            <span class="n">dim</span><span class="o">=-</span><span class="mi">2</span>
-        <span class="p">)</span>
+        <span class="n">signal</span> <span class="o">=</span> <span class="n">signal</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span>
+            <span class="o">*</span><span class="n">leading</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">prod</span><span class="p">(</span><span class="n">output_shape</span><span class="p">),</span> <span class="n">locations</span><span class="p">,</span> <span class="n">packed</span><span class="o">.</span><span class="n">output_count</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">dim</span><span class="o">=-</span><span class="mi">2</span><span class="p">)</span>
     <span class="n">signal</span> <span class="o">=</span> <span class="n">signal</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">*</span><span class="n">leading</span><span class="p">,</span> <span class="o">*</span><span class="n">output_shape</span><span class="p">,</span> <span class="n">packed</span><span class="o">.</span><span class="n">output_count</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">dephasing</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">signal</span> <span class="o">=</span> <span class="n">signal</span> <span class="o">*</span> <span class="n">dephasing</span>
@@ -1381,6 +1434,7 @@
         <span class="n">packed</span><span class="o">.</span><span class="n">event_index</span><span class="p">,</span>
         <span class="n">packed</span><span class="o">.</span><span class="n">repetition</span><span class="p">,</span>
         <span class="n">packed</span><span class="o">.</span><span class="n">echo</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">((</span><span class="n">final</span><span class="p">,)</span> <span class="k">if</span> <span class="n">boundary</span> <span class="k">else</span> <span class="p">()),</span>
     <span class="p">)</span>
 
 
@@ -3095,11 +3149,14 @@
 <span class="c1"># Which pools a kernel is to carry, as the extension's own enum reads it.</span>
 <span class="n">_POOL_ONE</span><span class="p">,</span> <span class="n">_POOL_SEMISOLID</span><span class="p">,</span> <span class="n">_POOL_EXCHANGING</span><span class="p">,</span> <span class="n">_POOL_THREE</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span>
 <span class="n">_POOL_TABULATED</span><span class="p">,</span> <span class="n">_POOL_TABULATED_SATURATED</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span>
+<span class="n">_POOL_STATE</span><span class="p">,</span> <span class="n">_POOL_STATE_SATURATED</span> <span class="o">=</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">7</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_pool_kind</span><span class="p">(</span><span class="n">lineshape</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">exchanging</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">PoolLayout</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Which pools the kernels are to carry beside the free water."""</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exchanging</span><span class="p">,</span> <span class="n">PoolLayout</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">exchanging</span><span class="o">.</span><span class="n">boundary_states</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">_POOL_STATE_SATURATED</span> <span class="k">if</span> <span class="n">exchanging</span><span class="o">.</span><span class="n">semisolid</span> <span class="k">else</span> <span class="n">_POOL_STATE</span>
         <span class="k">return</span> <span class="n">_POOL_TABULATED_SATURATED</span> <span class="k">if</span> <span class="n">exchanging</span><span class="o">.</span><span class="n">semisolid</span> <span class="k">else</span> <span class="n">_POOL_TABULATED</span>
     <span class="k">if</span> <span class="n">lineshape</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">exchanging</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">_POOL_THREE</span>

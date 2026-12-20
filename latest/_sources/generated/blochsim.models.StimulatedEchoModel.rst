@@ -20,8 +20,6 @@
       ~StimulatedEchoModel.bind
       ~StimulatedEchoModel.describe
       ~StimulatedEchoModel.evaluate
-      ~StimulatedEchoModel.from_description
-      ~StimulatedEchoModel.from_pulseq
       ~StimulatedEchoModel.jacobian
       ~StimulatedEchoModel.layout
       ~StimulatedEchoModel.per_event

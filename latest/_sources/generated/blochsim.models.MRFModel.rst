@@ -20,8 +20,6 @@
       ~MRFModel.bind
       ~MRFModel.describe
       ~MRFModel.evaluate
-      ~MRFModel.from_description
-      ~MRFModel.from_pulseq
       ~MRFModel.jacobian
       ~MRFModel.layout
       ~MRFModel.per_event

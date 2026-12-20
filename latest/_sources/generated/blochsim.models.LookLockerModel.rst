@@ -20,8 +20,6 @@
       ~LookLockerModel.bind
       ~LookLockerModel.describe
       ~LookLockerModel.evaluate
-      ~LookLockerModel.from_description
-      ~LookLockerModel.from_pulseq
       ~LookLockerModel.jacobian
       ~LookLockerModel.layout
       ~LookLockerModel.per_event

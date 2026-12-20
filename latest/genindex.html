@@ -201,7 +201,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/01-framework/02-sequence-operators.html">2. Physical operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -243,6 +243,8 @@
 <li class="toctree-l2"><a class="reference internal" href="api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/simulators.html">Signal model catalogue</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/sim.html">Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/operators.html">Operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/magnetization.html">Magnetization</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/optim.html">Sequence design</a></li>
@@ -484,6 +486,8 @@
 </li>
         <li><a href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.__call__">(blochsim.models.MP2RAGEModel method)</a>
 </li>
+        <li><a href="generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel.__call__">(blochsim.models.MP2RAGETrainModel method)</a>
+</li>
         <li><a href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel.__call__">(blochsim.models.MPRAGEModel method)</a>
 </li>
         <li><a href="generated/blochsim.models.MRFModel.html#blochsim.models.MRFModel.__call__">(blochsim.models.MRFModel method)</a>
@@ -505,8 +509,42 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="generated/blochsim.sequence.SequenceModule.html#blochsim.sequence.SequenceModule.__matmul__">__matmul__() (blochsim.sequence.SequenceModule method)</a>
+      <li><a href="generated/blochsim.operators.CrushedRefocusing.html#blochsim.operators.CrushedRefocusing.__matmul__">__matmul__() (blochsim.operators.CrushedRefocusing method)</a>
+
+      <ul>
+        <li><a href="generated/blochsim.operators.Excitation.html#blochsim.operators.Excitation.__matmul__">(blochsim.operators.Excitation method)</a>
 </li>
+        <li><a href="generated/blochsim.operators.IdealInversion.html#blochsim.operators.IdealInversion.__matmul__">(blochsim.operators.IdealInversion method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.OffResonancePulse.html#blochsim.operators.OffResonancePulse.__matmul__">(blochsim.operators.OffResonancePulse method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.Operator.html#blochsim.operators.Operator.__matmul__">(blochsim.operators.Operator method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.Refocusing.html#blochsim.operators.Refocusing.__matmul__">(blochsim.operators.Refocusing method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.Sample.html#blochsim.operators.Sample.__matmul__">(blochsim.operators.Sample method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.SampledRFPulse.html#blochsim.operators.SampledRFPulse.__matmul__">(blochsim.operators.SampledRFPulse method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.SampleEchoCenter.html#blochsim.operators.SampleEchoCenter.__matmul__">(blochsim.operators.SampleEchoCenter method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.SampleThenShift.html#blochsim.operators.SampleThenShift.__matmul__">(blochsim.operators.SampleThenShift method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.SampleThenSpoil.html#blochsim.operators.SampleThenSpoil.__matmul__">(blochsim.operators.SampleThenSpoil method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.SampleThenWait.html#blochsim.operators.SampleThenWait.__matmul__">(blochsim.operators.SampleThenWait method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.SequenceOperator.html#blochsim.operators.SequenceOperator.__matmul__">(blochsim.operators.SequenceOperator method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.ShiftOrder.html#blochsim.operators.ShiftOrder.__matmul__">(blochsim.operators.ShiftOrder method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.ShiftThenSample.html#blochsim.operators.ShiftThenSample.__matmul__">(blochsim.operators.ShiftThenSample method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.SpoilTransverse.html#blochsim.operators.SpoilTransverse.__matmul__">(blochsim.operators.SpoilTransverse method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.Wait.html#blochsim.operators.Wait.__matmul__">(blochsim.operators.Wait method)</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -552,6 +590,8 @@
 </li>
         <li><a href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.accepts">(blochsim.models.MP2RAGEModel property)</a>
 </li>
+        <li><a href="generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel.accepts">(blochsim.models.MP2RAGETrainModel property)</a>
+</li>
         <li><a href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel.accepts">(blochsim.models.MPRAGEModel property)</a>
 </li>
         <li><a href="generated/blochsim.models.MRFModel.html#blochsim.models.MRFModel.accepts">(blochsim.models.MRFModel property)</a>
@@ -587,8 +627,42 @@
 </li>
       <li><a href="generated/blochsim.sequence.AdcRole.html#blochsim.sequence.AdcRole">AdcRole (class in blochsim.sequence)</a>
 </li>
-      <li><a href="generated/blochsim.sequence.arrange_operators.html#blochsim.sequence.arrange_operators">arrange_operators() (in module blochsim.sequence)</a>
+      <li><a href="generated/blochsim.operators.CrushedRefocusing.html#blochsim.operators.CrushedRefocusing.apply">apply() (blochsim.operators.CrushedRefocusing method)</a>
+
+      <ul>
+        <li><a href="generated/blochsim.operators.Excitation.html#blochsim.operators.Excitation.apply">(blochsim.operators.Excitation method)</a>
 </li>
+        <li><a href="generated/blochsim.operators.IdealInversion.html#blochsim.operators.IdealInversion.apply">(blochsim.operators.IdealInversion method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.OffResonancePulse.html#blochsim.operators.OffResonancePulse.apply">(blochsim.operators.OffResonancePulse method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.Operator.html#blochsim.operators.Operator.apply">(blochsim.operators.Operator method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.Refocusing.html#blochsim.operators.Refocusing.apply">(blochsim.operators.Refocusing method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.Sample.html#blochsim.operators.Sample.apply">(blochsim.operators.Sample method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.SampledRFPulse.html#blochsim.operators.SampledRFPulse.apply">(blochsim.operators.SampledRFPulse method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.SampleEchoCenter.html#blochsim.operators.SampleEchoCenter.apply">(blochsim.operators.SampleEchoCenter method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.SampleThenShift.html#blochsim.operators.SampleThenShift.apply">(blochsim.operators.SampleThenShift method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.SampleThenSpoil.html#blochsim.operators.SampleThenSpoil.apply">(blochsim.operators.SampleThenSpoil method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.SampleThenWait.html#blochsim.operators.SampleThenWait.apply">(blochsim.operators.SampleThenWait method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.SequenceOperator.html#blochsim.operators.SequenceOperator.apply">(blochsim.operators.SequenceOperator method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.ShiftOrder.html#blochsim.operators.ShiftOrder.apply">(blochsim.operators.ShiftOrder method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.ShiftThenSample.html#blochsim.operators.ShiftThenSample.apply">(blochsim.operators.ShiftThenSample method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.SpoilTransverse.html#blochsim.operators.SpoilTransverse.apply">(blochsim.operators.SpoilTransverse method)</a>
+</li>
+        <li><a href="generated/blochsim.operators.Wait.html#blochsim.operators.Wait.apply">(blochsim.operators.Wait method)</a>
+</li>
+      </ul></li>
       <li><a href="generated/blochsim.simulators.asl_sim.html#blochsim.simulators.asl_sim">asl_sim() (in module blochsim.simulators)</a>
 </li>
       <li><a href="generated/blochsim.models.ASLModel.html#blochsim.models.ASLModel">ASLModel (class in blochsim.models)</a>
@@ -646,6 +720,8 @@
 </li>
         <li><a href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.bind">(blochsim.models.MP2RAGEModel method)</a>
 </li>
+        <li><a href="generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel.bind">(blochsim.models.MP2RAGETrainModel method)</a>
+</li>
         <li><a href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel.bind">(blochsim.models.MPRAGEModel method)</a>
 </li>
         <li><a href="generated/blochsim.models.MRFModel.html#blochsim.models.MRFModel.bind">(blochsim.models.MRFModel method)</a>
@@ -668,6 +744,8 @@
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/blochsim.sequence.ExactSliceProfile.html#blochsim.sequence.ExactSliceProfile.bins">bins (blochsim.sequence.ExactSliceProfile attribute)</a>
+</li>
+      <li><a href="generated/blochsim.sequence.SequenceEvent.html#blochsim.sequence.SequenceEvent.block_duration_us">block_duration_us (blochsim.sequence.SequenceEvent attribute)</a>
 </li>
       <li><a href="generated/blochsim.sequence.TissueProperties.html#blochsim.sequence.TissueProperties.bound_exchange_hz">bound_exchange_hz (blochsim.sequence.TissueProperties attribute)</a>
 </li>
@@ -703,8 +781,6 @@
 </li>
       <li><a href="generated/blochsim.ModelOperator.html#blochsim.ModelOperator.channels">channels (blochsim.ModelOperator property)</a>
 </li>
-      <li><a href="generated/blochsim.sequence.combine_operators.html#blochsim.sequence.combine_operators">combine_operators() (in module blochsim.sequence)</a>
-</li>
       <li><a href="generated/blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition.combined_envelope">combined_envelope() (blochsim.sequence.RfDefinition method)</a>
 </li>
       <li><a href="generated/blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition.complex_envelope">complex_envelope() (blochsim.sequence.RfDefinition method)</a>
@@ -721,7 +797,7 @@
 </li>
       <li><a href="generated/blochsim.sequence.EventAction.html#blochsim.sequence.EventAction.CRUSH_BEFORE">CRUSH_BEFORE (blochsim.sequence.EventAction attribute)</a>
 </li>
-      <li><a href="generated/blochsim.sequence.crushed_refocusing.html#blochsim.sequence.crushed_refocusing">crushed_refocusing() (in module blochsim.sequence)</a>
+      <li><a href="generated/blochsim.operators.CrushedRefocusing.html#blochsim.operators.CrushedRefocusing">CrushedRefocusing (class in blochsim.operators)</a>
 </li>
       <li><a href="generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription.crusher_dephasing_rad">crusher_dephasing_rad (blochsim.sequence.SequenceDescription attribute)</a>
 </li>
@@ -767,6 +843,8 @@
         <li><a href="generated/blochsim.models.MOLLIModel.html#blochsim.models.MOLLIModel.describe">(blochsim.models.MOLLIModel method)</a>
 </li>
         <li><a href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.describe">(blochsim.models.MP2RAGEModel method)</a>
+</li>
+        <li><a href="generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel.describe">(blochsim.models.MP2RAGETrainModel method)</a>
 </li>
         <li><a href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel.describe">(blochsim.models.MPRAGEModel method)</a>
 </li>
@@ -817,6 +895,10 @@
 </li>
       <li><a href="generated/blochsim.sequence.EpgEngine.html#blochsim.sequence.EpgEngine">EpgEngine (class in blochsim.sequence)</a>
 </li>
+      <li><a href="generated/blochsim.magnetization.EPGMagnetization.html#blochsim.magnetization.EPGMagnetization">EPGMagnetization (class in blochsim.magnetization)</a>
+</li>
+      <li><a href="generated/blochsim.magnetization.EPGMagnetization.html#blochsim.magnetization.EPGMagnetization.equilibrium">equilibrium() (blochsim.magnetization.EPGMagnetization class method)</a>
+</li>
       <li><a href="generated/blochsim.models.ASLModel.html#blochsim.models.ASLModel.evaluate">evaluate() (blochsim.models.ASLModel method)</a>
 
       <ul>
@@ -850,6 +932,8 @@
 </li>
         <li><a href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.evaluate">(blochsim.models.MP2RAGEModel method)</a>
 </li>
+        <li><a href="generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel.evaluate">(blochsim.models.MP2RAGETrainModel method)</a>
+</li>
         <li><a href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel.evaluate">(blochsim.models.MPRAGEModel method)</a>
 </li>
         <li><a href="generated/blochsim.models.MRFModel.html#blochsim.models.MRFModel.evaluate">(blochsim.models.MRFModel method)</a>
@@ -873,24 +957,22 @@
 </li>
       <li><a href="generated/blochsim.sequence.EventAction.html#blochsim.sequence.EventAction">EventAction (class in blochsim.sequence)</a>
 </li>
-      <li><a href="generated/blochsim.sequence.EventHandlers.html#blochsim.sequence.EventHandlers">EventHandlers (class in blochsim.sequence)</a>
-</li>
-      <li><a href="generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription.events">events (blochsim.sequence.SequenceDescription attribute)</a>
+      <li><a href="generated/blochsim.EventHandlers.html#blochsim.EventHandlers">EventHandlers (class in blochsim)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription.events">events (blochsim.sequence.SequenceDescription attribute)</a>
+</li>
       <li><a href="generated/blochsim.sequence.EventType.html#blochsim.sequence.EventType">EventType (class in blochsim.sequence)</a>
 </li>
       <li><a href="generated/blochsim.sequence.ExactSliceProfile.html#blochsim.sequence.ExactSliceProfile">ExactSliceProfile (class in blochsim.sequence)</a>
 </li>
+      <li><a href="generated/blochsim.EventHandlers.html#blochsim.EventHandlers.excitation">excitation (blochsim.EventHandlers attribute)</a>
+</li>
       <li><a href="generated/blochsim.sequence.RfUse.html#blochsim.sequence.RfUse.EXCITATION">EXCITATION (blochsim.sequence.RfUse attribute)</a>
 </li>
-      <li><a href="generated/blochsim.sequence.EventHandlers.html#blochsim.sequence.EventHandlers.excitation">excitation() (blochsim.sequence.EventHandlers method)</a>
-
-      <ul>
-        <li><a href="generated/blochsim.sequence.excitation.html#blochsim.sequence.excitation">(in module blochsim.sequence)</a>
+      <li><a href="generated/blochsim.operators.Excitation.html#blochsim.operators.Excitation">Excitation (class in blochsim.operators)</a>
 </li>
-      </ul></li>
       <li><a href="generated/blochsim.sequence.execution_device.html#blochsim.sequence.execution_device">execution_device() (in module blochsim.sequence)</a>
 </li>
       <li><a href="generated/blochsim.Subspace.html#blochsim.Subspace.expand">expand() (blochsim.Subspace method)</a>
@@ -927,6 +1009,8 @@
         <li><a href="generated/blochsim.models.MOLLIModel.html#blochsim.models.MOLLIModel.exposes">(blochsim.models.MOLLIModel property)</a>
 </li>
         <li><a href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.exposes">(blochsim.models.MP2RAGEModel property)</a>
+</li>
+        <li><a href="generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel.exposes">(blochsim.models.MP2RAGETrainModel property)</a>
 </li>
         <li><a href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel.exposes">(blochsim.models.MPRAGEModel property)</a>
 </li>
@@ -991,6 +1075,8 @@
         <li><a href="generated/blochsim.optim.SequenceDesign.html#blochsim.optim.SequenceDesign.forward">(blochsim.optim.SequenceDesign method)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher.from_coefficients">from_coefficients() (blochsim.estimators.DictionaryMatcher method)</a>
 
       <ul>
@@ -999,116 +1085,10 @@
         <li><a href="generated/blochsim.estimators.PERK.html#blochsim.estimators.PERK.from_coefficients">(blochsim.estimators.PERK method)</a>
 </li>
       </ul></li>
-      <li><a href="generated/blochsim.models.ASLModel.html#blochsim.models.ASLModel.from_description">from_description() (blochsim.models.ASLModel class method)</a>
-
-      <ul>
-        <li><a href="generated/blochsim.models.bSSFPModel.html#blochsim.models.bSSFPModel.from_description">(blochsim.models.bSSFPModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.bSSFPTrainModel.html#blochsim.models.bSSFPTrainModel.from_description">(blochsim.models.bSSFPTrainModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.CESTModel.html#blochsim.models.CESTModel.from_description">(blochsim.models.CESTModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.DiffusionModel.html#blochsim.models.DiffusionModel.from_description">(blochsim.models.DiffusionModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.DoubleAngleModel.html#blochsim.models.DoubleAngleModel.from_description">(blochsim.models.DoubleAngleModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.fmSSFPModel.html#blochsim.models.fmSSFPModel.from_description">(blochsim.models.fmSSFPModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.FSEModel.html#blochsim.models.FSEModel.from_description">(blochsim.models.FSEModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.HSFPModel.html#blochsim.models.HSFPModel.from_description">(blochsim.models.HSFPModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.HyperechoModel.html#blochsim.models.HyperechoModel.from_description">(blochsim.models.HyperechoModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.InversionRecoveryModel.html#blochsim.models.InversionRecoveryModel.from_description">(blochsim.models.InversionRecoveryModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.IRbSSFPModel.html#blochsim.models.IRbSSFPModel.from_description">(blochsim.models.IRbSSFPModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.LookLockerModel.html#blochsim.models.LookLockerModel.from_description">(blochsim.models.LookLockerModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.LorentzianModel.html#blochsim.models.LorentzianModel.from_description">(blochsim.models.LorentzianModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.MOLLIModel.html#blochsim.models.MOLLIModel.from_description">(blochsim.models.MOLLIModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.from_description">(blochsim.models.MP2RAGEModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel.from_description">(blochsim.models.MPRAGEModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.MRFModel.html#blochsim.models.MRFModel.from_description">(blochsim.models.MRFModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.MultiEchoModel.html#blochsim.models.MultiEchoModel.from_description">(blochsim.models.MultiEchoModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.MultiGradientEchoModel.html#blochsim.models.MultiGradientEchoModel.from_description">(blochsim.models.MultiGradientEchoModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.SPGRModel.html#blochsim.models.SPGRModel.from_description">(blochsim.models.SPGRModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.SPGRTrainModel.html#blochsim.models.SPGRTrainModel.from_description">(blochsim.models.SPGRTrainModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.SpinEchoModel.html#blochsim.models.SpinEchoModel.from_description">(blochsim.models.SpinEchoModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.StimulatedEchoModel.html#blochsim.models.StimulatedEchoModel.from_description">(blochsim.models.StimulatedEchoModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.SignalModel.html#blochsim.SignalModel.from_description">(blochsim.SignalModel class method)</a>
-</li>
-      </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription.from_operators">from_operators() (blochsim.sequence.SequenceDescription class method)</a>
 </li>
-      <li><a href="generated/blochsim.models.ASLModel.html#blochsim.models.ASLModel.from_pulseq">from_pulseq() (blochsim.models.ASLModel class method)</a>
-
-      <ul>
-        <li><a href="generated/blochsim.models.bSSFPModel.html#blochsim.models.bSSFPModel.from_pulseq">(blochsim.models.bSSFPModel class method)</a>
+      <li><a href="generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription.from_pulseq">from_pulseq() (blochsim.sequence.SequenceDescription class method)</a>
 </li>
-        <li><a href="generated/blochsim.models.bSSFPTrainModel.html#blochsim.models.bSSFPTrainModel.from_pulseq">(blochsim.models.bSSFPTrainModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.CESTModel.html#blochsim.models.CESTModel.from_pulseq">(blochsim.models.CESTModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.DiffusionModel.html#blochsim.models.DiffusionModel.from_pulseq">(blochsim.models.DiffusionModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.DoubleAngleModel.html#blochsim.models.DoubleAngleModel.from_pulseq">(blochsim.models.DoubleAngleModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.fmSSFPModel.html#blochsim.models.fmSSFPModel.from_pulseq">(blochsim.models.fmSSFPModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.FSEModel.html#blochsim.models.FSEModel.from_pulseq">(blochsim.models.FSEModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.HSFPModel.html#blochsim.models.HSFPModel.from_pulseq">(blochsim.models.HSFPModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.HyperechoModel.html#blochsim.models.HyperechoModel.from_pulseq">(blochsim.models.HyperechoModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.InversionRecoveryModel.html#blochsim.models.InversionRecoveryModel.from_pulseq">(blochsim.models.InversionRecoveryModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.IRbSSFPModel.html#blochsim.models.IRbSSFPModel.from_pulseq">(blochsim.models.IRbSSFPModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.LookLockerModel.html#blochsim.models.LookLockerModel.from_pulseq">(blochsim.models.LookLockerModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.LorentzianModel.html#blochsim.models.LorentzianModel.from_pulseq">(blochsim.models.LorentzianModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.MOLLIModel.html#blochsim.models.MOLLIModel.from_pulseq">(blochsim.models.MOLLIModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.from_pulseq">(blochsim.models.MP2RAGEModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel.from_pulseq">(blochsim.models.MPRAGEModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.MRFModel.html#blochsim.models.MRFModel.from_pulseq">(blochsim.models.MRFModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.MultiEchoModel.html#blochsim.models.MultiEchoModel.from_pulseq">(blochsim.models.MultiEchoModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.MultiGradientEchoModel.html#blochsim.models.MultiGradientEchoModel.from_pulseq">(blochsim.models.MultiGradientEchoModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.SPGRModel.html#blochsim.models.SPGRModel.from_pulseq">(blochsim.models.SPGRModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.SPGRTrainModel.html#blochsim.models.SPGRTrainModel.from_pulseq">(blochsim.models.SPGRTrainModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.SpinEchoModel.html#blochsim.models.SpinEchoModel.from_pulseq">(blochsim.models.SpinEchoModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.models.StimulatedEchoModel.html#blochsim.models.StimulatedEchoModel.from_pulseq">(blochsim.models.StimulatedEchoModel class method)</a>
-</li>
-        <li><a href="generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription.from_pulseq">(blochsim.sequence.SequenceDescription class method)</a>
-</li>
-        <li><a href="generated/blochsim.SignalModel.html#blochsim.SignalModel.from_pulseq">(blochsim.SignalModel class method)</a>
-</li>
-      </ul></li>
       <li><a href="generated/blochsim.simulators.fse_sim.html#blochsim.simulators.fse_sim">fse_sim() (in module blochsim.simulators)</a>
 </li>
       <li><a href="generated/blochsim.models.FSEModel.html#blochsim.models.FSEModel">FSEModel (class in blochsim.models)</a>
@@ -1155,9 +1135,9 @@
         <li><a href="generated/blochsim.sequence.ShimDefinition.html#blochsim.sequence.ShimDefinition.id">(blochsim.sequence.ShimDefinition attribute)</a>
 </li>
       </ul></li>
-      <li><a href="generated/blochsim.sequence.ideal_inversion.html#blochsim.sequence.ideal_inversion">ideal_inversion() (in module blochsim.sequence)</a>
-</li>
       <li><a href="generated/blochsim.sequence.ideal_rf_definition.html#blochsim.sequence.ideal_rf_definition">ideal_rf_definition() (in module blochsim.sequence)</a>
+</li>
+      <li><a href="generated/blochsim.operators.IdealInversion.html#blochsim.operators.IdealInversion">IdealInversion (class in blochsim.operators)</a>
 </li>
       <li><a href="generated/blochsim.optim.Bounded.html#blochsim.optim.Bounded.initial">initial (blochsim.optim.Bounded attribute)</a>
 </li>
@@ -1171,9 +1151,9 @@
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="generated/blochsim.sequence.RfUse.html#blochsim.sequence.RfUse.INVERSION">INVERSION (blochsim.sequence.RfUse attribute)</a>
+      <li><a href="generated/blochsim.EventHandlers.html#blochsim.EventHandlers.inversion">inversion (blochsim.EventHandlers attribute)</a>
 </li>
-      <li><a href="generated/blochsim.sequence.EventHandlers.html#blochsim.sequence.EventHandlers.inversion">inversion() (blochsim.sequence.EventHandlers method)</a>
+      <li><a href="generated/blochsim.sequence.RfUse.html#blochsim.sequence.RfUse.INVERSION">INVERSION (blochsim.sequence.RfUse attribute)</a>
 </li>
       <li><a href="generated/blochsim.sequence.TissueProperties.html#blochsim.sequence.TissueProperties.inversion_efficiency">inversion_efficiency (blochsim.sequence.TissueProperties attribute)</a>
 </li>
@@ -1229,6 +1209,8 @@
         <li><a href="generated/blochsim.models.MOLLIModel.html#blochsim.models.MOLLIModel.jacobian">(blochsim.models.MOLLIModel method)</a>
 </li>
         <li><a href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.jacobian">(blochsim.models.MP2RAGEModel method)</a>
+</li>
+        <li><a href="generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel.jacobian">(blochsim.models.MP2RAGETrainModel method)</a>
 </li>
         <li><a href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel.jacobian">(blochsim.models.MPRAGEModel method)</a>
 </li>
@@ -1304,6 +1286,8 @@
 </li>
         <li><a href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.layout">(blochsim.models.MP2RAGEModel method)</a>
 </li>
+        <li><a href="generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel.layout">(blochsim.models.MP2RAGETrainModel method)</a>
+</li>
         <li><a href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel.layout">(blochsim.models.MPRAGEModel method)</a>
 </li>
         <li><a href="generated/blochsim.models.MRFModel.html#blochsim.models.MRFModel.layout">(blochsim.models.MRFModel method)</a>
@@ -1365,11 +1349,15 @@
 </li>
       <li><a href="generated/blochsim.models.MOLLIModel.html#blochsim.models.MOLLIModel">MOLLIModel (class in blochsim.models)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="generated/blochsim.simulators.mp2rage_sim.html#blochsim.simulators.mp2rage_sim">mp2rage_sim() (in module blochsim.simulators)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/blochsim.simulators.mp2rage_train_sim.html#blochsim.simulators.mp2rage_train_sim">mp2rage_train_sim() (in module blochsim.simulators)</a>
+</li>
       <li><a href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel">MP2RAGEModel (class in blochsim.models)</a>
+</li>
+      <li><a href="generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel">MP2RAGETrainModel (class in blochsim.models)</a>
 </li>
       <li><a href="generated/blochsim.simulators.mpnrage_sim.html#blochsim.simulators.mpnrage_sim">mpnrage_sim() (in module blochsim.simulators)</a>
 </li>
@@ -1415,10 +1403,12 @@
 <h2 id="O">O</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="generated/blochsim.sequence.off_resonance_pulse.html#blochsim.sequence.off_resonance_pulse">off_resonance_pulse() (in module blochsim.sequence)</a>
+      <li><a href="generated/blochsim.operators.OffResonancePulse.html#blochsim.operators.OffResonancePulse">OffResonancePulse (class in blochsim.operators)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/blochsim.operators.Operator.html#blochsim.operators.Operator">Operator (class in blochsim.operators)</a>
+</li>
       <li><a href="generated/blochsim.sequence.RfUse.html#blochsim.sequence.RfUse.OTHER">OTHER (blochsim.sequence.RfUse attribute)</a>
 </li>
   </ul></td>
@@ -1463,6 +1453,8 @@
         <li><a href="generated/blochsim.models.MOLLIModel.html#blochsim.models.MOLLIModel.per_event">(blochsim.models.MOLLIModel static method)</a>
 </li>
         <li><a href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.per_event">(blochsim.models.MP2RAGEModel static method)</a>
+</li>
+        <li><a href="generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel.per_event">(blochsim.models.MP2RAGETrainModel static method)</a>
 </li>
         <li><a href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel.per_event">(blochsim.models.MPRAGEModel static method)</a>
 </li>
@@ -1524,6 +1516,8 @@
 </li>
         <li><a href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.played">(blochsim.models.MP2RAGEModel method)</a>
 </li>
+        <li><a href="generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel.played">(blochsim.models.MP2RAGETrainModel method)</a>
+</li>
         <li><a href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel.played">(blochsim.models.MPRAGEModel method)</a>
 </li>
         <li><a href="generated/blochsim.models.MRFModel.html#blochsim.models.MRFModel.played">(blochsim.models.MRFModel method)</a>
@@ -1559,6 +1553,8 @@
 </li>
       <li><a href="generated/blochsim.sequence.TissueProperties.html#blochsim.sequence.TissueProperties.pool_b_shift_hz">pool_b_shift_hz (blochsim.sequence.TissueProperties attribute)</a>
 </li>
+      <li><a href="generated/blochsim.magnetization.EPGMagnetization.html#blochsim.magnetization.EPGMagnetization.pool_names">pool_names (blochsim.magnetization.EPGMagnetization attribute)</a>
+</li>
       <li><a href="generated/blochsim.sequence.ExactSliceProfile.html#blochsim.sequence.ExactSliceProfile.positions">positions() (blochsim.sequence.ExactSliceProfile method)</a>
 </li>
       <li><a href="generated/blochsim.sequence.RfUse.html#blochsim.sequence.RfUse.PREPARATION">PREPARATION (blochsim.sequence.RfUse attribute)</a>
@@ -1581,16 +1577,14 @@
 </li>
       <li><a href="generated/blochsim.sequence.read_mrd_description.html#blochsim.sequence.read_mrd_description">read_mrd_description() (in module blochsim.sequence)</a>
 </li>
-      <li><a href="generated/blochsim.sequence.EventHandlers.html#blochsim.sequence.EventHandlers.readout">readout() (blochsim.sequence.EventHandlers method)</a>
+      <li><a href="generated/blochsim.EventHandlers.html#blochsim.EventHandlers.readout">readout (blochsim.EventHandlers attribute)</a>
+</li>
+      <li><a href="generated/blochsim.EventHandlers.html#blochsim.EventHandlers.refocusing">refocusing (blochsim.EventHandlers attribute)</a>
 </li>
       <li><a href="generated/blochsim.sequence.RfUse.html#blochsim.sequence.RfUse.REFOCUSING">REFOCUSING (blochsim.sequence.RfUse attribute)</a>
 </li>
-      <li><a href="generated/blochsim.sequence.EventHandlers.html#blochsim.sequence.EventHandlers.refocusing">refocusing() (blochsim.sequence.EventHandlers method)</a>
-
-      <ul>
-        <li><a href="generated/blochsim.sequence.refocusing.html#blochsim.sequence.refocusing">(in module blochsim.sequence)</a>
+      <li><a href="generated/blochsim.operators.Refocusing.html#blochsim.operators.Refocusing">Refocusing (class in blochsim.operators)</a>
 </li>
-      </ul></li>
       <li><a href="generated/blochsim.sequence.SimulationResult.html#blochsim.sequence.SimulationResult.repetition">repetition (blochsim.sequence.SimulationResult attribute)</a>
 </li>
       <li><a href="generated/blochsim.models.ASLModel.html#blochsim.models.ASLModel.repetition_s">repetition_s() (blochsim.models.ASLModel method)</a>
@@ -1625,6 +1619,8 @@
         <li><a href="generated/blochsim.models.MOLLIModel.html#blochsim.models.MOLLIModel.repetition_s">(blochsim.models.MOLLIModel method)</a>
 </li>
         <li><a href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.repetition_s">(blochsim.models.MP2RAGEModel method)</a>
+</li>
+        <li><a href="generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel.repetition_s">(blochsim.models.MP2RAGETrainModel method)</a>
 </li>
         <li><a href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel.repetition_s">(blochsim.models.MPRAGEModel method)</a>
 </li>
@@ -1700,6 +1696,8 @@
 </li>
         <li><a href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.rf_raster_time_s">(blochsim.models.MP2RAGEModel property)</a>
 </li>
+        <li><a href="generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel.rf_raster_time_s">(blochsim.models.MP2RAGETrainModel property)</a>
+</li>
         <li><a href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel.rf_raster_time_s">(blochsim.models.MPRAGEModel property)</a>
 </li>
         <li><a href="generated/blochsim.models.MRFModel.html#blochsim.models.MRFModel.rf_raster_time_s">(blochsim.models.MRFModel property)</a>
@@ -1739,30 +1737,28 @@
 <h2 id="S">S</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="generated/blochsim.sequence.sample.html#blochsim.sequence.sample">sample() (in module blochsim.sequence)</a>
+      <li><a href="generated/blochsim.operators.Sample.html#blochsim.operators.Sample">Sample (class in blochsim.operators)</a>
 </li>
       <li><a href="generated/blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition.sample_durations">sample_durations() (blochsim.sequence.RfDefinition method)</a>
 </li>
-      <li><a href="generated/blochsim.sequence.sample_echo_center.html#blochsim.sequence.sample_echo_center">sample_echo_center() (in module blochsim.sequence)</a>
+      <li><a href="generated/blochsim.operators.SampledRFPulse.html#blochsim.operators.SampledRFPulse">SampledRFPulse (class in blochsim.operators)</a>
 </li>
-      <li><a href="generated/blochsim.sequence.sample_then_shift.html#blochsim.sequence.sample_then_shift">sample_then_shift() (in module blochsim.sequence)</a>
-</li>
-      <li><a href="generated/blochsim.sequence.sample_then_spoil.html#blochsim.sequence.sample_then_spoil">sample_then_spoil() (in module blochsim.sequence)</a>
-</li>
-      <li><a href="generated/blochsim.sequence.sample_then_wait.html#blochsim.sequence.sample_then_wait">sample_then_wait() (in module blochsim.sequence)</a>
-</li>
-      <li><a href="generated/blochsim.sequence.sampled_rf_pulse.html#blochsim.sequence.sampled_rf_pulse">sampled_rf_pulse() (in module blochsim.sequence)</a>
+      <li><a href="generated/blochsim.operators.SampleEchoCenter.html#blochsim.operators.SampleEchoCenter">SampleEchoCenter (class in blochsim.operators)</a>
 </li>
       <li><a href="generated/blochsim.sequence.RfShape.html#blochsim.sequence.RfShape.samples">samples (blochsim.sequence.RfShape attribute)</a>
 </li>
+      <li><a href="generated/blochsim.operators.SampleThenShift.html#blochsim.operators.SampleThenShift">SampleThenShift (class in blochsim.operators)</a>
+</li>
+      <li><a href="generated/blochsim.operators.SampleThenSpoil.html#blochsim.operators.SampleThenSpoil">SampleThenSpoil (class in blochsim.operators)</a>
+</li>
+      <li><a href="generated/blochsim.operators.SampleThenWait.html#blochsim.operators.SampleThenWait">SampleThenWait (class in blochsim.operators)</a>
+</li>
+      <li><a href="generated/blochsim.EventHandlers.html#blochsim.EventHandlers.saturation">saturation (blochsim.EventHandlers attribute)</a>
+</li>
       <li><a href="generated/blochsim.sequence.RfUse.html#blochsim.sequence.RfUse.SATURATION">SATURATION (blochsim.sequence.RfUse attribute)</a>
 </li>
-      <li><a href="generated/blochsim.sequence.EventHandlers.html#blochsim.sequence.EventHandlers.saturation">saturation() (blochsim.sequence.EventHandlers method)</a>
-
-      <ul>
-        <li><a href="generated/blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition.saturation">(blochsim.sequence.RfDefinition method)</a>
+      <li><a href="generated/blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition.saturation">saturation() (blochsim.sequence.RfDefinition method)</a>
 </li>
-      </ul></li>
       <li><a href="generated/blochsim.ModelOperator.html#blochsim.ModelOperator.select">select() (blochsim.ModelOperator method)</a>
 </li>
       <li><a href="generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription">SequenceDescription (class in blochsim.sequence)</a>
@@ -1771,15 +1767,15 @@
 </li>
       <li><a href="generated/blochsim.sequence.SequenceEvent.html#blochsim.sequence.SequenceEvent">SequenceEvent (class in blochsim.sequence)</a>
 </li>
-      <li><a href="generated/blochsim.sequence.SequenceModule.html#blochsim.sequence.SequenceModule">SequenceModule (class in blochsim.sequence)</a>
+      <li><a href="generated/blochsim.operators.SequenceOperator.html#blochsim.operators.SequenceOperator">SequenceOperator (class in blochsim.operators)</a>
 </li>
       <li><a href="generated/blochsim.sequence.EventAction.html#blochsim.sequence.EventAction.SHIFT_AFTER">SHIFT_AFTER (blochsim.sequence.EventAction attribute)</a>
 </li>
-      <li><a href="generated/blochsim.sequence.shift_order.html#blochsim.sequence.shift_order">shift_order() (in module blochsim.sequence)</a>
-</li>
-      <li><a href="generated/blochsim.sequence.shift_then_sample.html#blochsim.sequence.shift_then_sample">shift_then_sample() (in module blochsim.sequence)</a>
+      <li><a href="generated/blochsim.operators.ShiftOrder.html#blochsim.operators.ShiftOrder">ShiftOrder (class in blochsim.operators)</a>
 </li>
       <li><a href="generated/blochsim.sequence.EpgEngine.html#blochsim.sequence.EpgEngine.shifts_per_repetition">shifts_per_repetition() (blochsim.sequence.EpgEngine method)</a>
+</li>
+      <li><a href="generated/blochsim.operators.ShiftThenSample.html#blochsim.operators.ShiftThenSample">ShiftThenSample (class in blochsim.operators)</a>
 </li>
       <li><a href="generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription.shim_definitions">shim_definitions (blochsim.sequence.SequenceDescription attribute)</a>
 </li>
@@ -1789,25 +1785,19 @@
 </li>
       <li><a href="generated/blochsim.SignalModel.html#blochsim.SignalModel">SignalModel (class in blochsim)</a>
 </li>
-      <li><a href="generated/blochsim.sequence.EpgEngine.html#blochsim.sequence.EpgEngine.simulate">simulate() (blochsim.sequence.EpgEngine method)</a>
-
-      <ul>
-        <li><a href="generated/blochsim.Simulator.html#blochsim.Simulator.simulate">(blochsim.Simulator method)</a>
-</li>
-        <li><a href="generated/blochsim.simulate.html#blochsim.simulate">(in module blochsim)</a>
-</li>
-      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/blochsim.sequence.EpgEngine.html#blochsim.sequence.EpgEngine.simulate">simulate() (blochsim.sequence.EpgEngine method)</a>
+</li>
       <li><a href="generated/blochsim.sequence.simulate_subspace.html#blochsim.sequence.simulate_subspace">simulate_subspace() (in module blochsim.sequence)</a>
 </li>
       <li><a href="generated/blochsim.sequence.SimulationResult.html#blochsim.sequence.SimulationResult">SimulationResult (class in blochsim.sequence)</a>
 </li>
-      <li><a href="generated/blochsim.Simulator.html#blochsim.Simulator">Simulator (class in blochsim)</a>
-</li>
       <li><a href="generated/blochsim.sequence.AdcRole.html#blochsim.sequence.AdcRole.SINGLE">SINGLE (blochsim.sequence.AdcRole attribute)</a>
 </li>
       <li><a href="generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription.slice_position_m">slice_position_m (blochsim.sequence.SequenceDescription attribute)</a>
+</li>
+      <li><a href="generated/blochsim.magnetization.EPGMagnetization.html#blochsim.magnetization.EPGMagnetization.slice_positions">slice_positions (blochsim.magnetization.EPGMagnetization attribute)</a>
 </li>
       <li><a href="generated/blochsim.sequence.SequenceEvent.html#blochsim.sequence.SequenceEvent.slice_select_gradient_hz_per_m">slice_select_gradient_hz_per_m (blochsim.sequence.SequenceEvent property)</a>
 </li>
@@ -1829,7 +1819,7 @@
 </li>
       <li><a href="generated/blochsim.sequence.EventAction.html#blochsim.sequence.EventAction.SPOIL_AFTER">SPOIL_AFTER (blochsim.sequence.EventAction attribute)</a>
 </li>
-      <li><a href="generated/blochsim.sequence.spoil_transverse.html#blochsim.sequence.spoil_transverse">spoil_transverse() (in module blochsim.sequence)</a>
+      <li><a href="generated/blochsim.operators.SpoilTransverse.html#blochsim.operators.SpoilTransverse">SpoilTransverse (class in blochsim.operators)</a>
 </li>
       <li><a href="generated/blochsim.models.HyperechoModel.html#blochsim.models.HyperechoModel.states">states (blochsim.models.HyperechoModel attribute)</a>
 </li>
@@ -1894,6 +1884,8 @@
 </li>
         <li><a href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.tensors">(blochsim.models.MP2RAGEModel static method)</a>
 </li>
+        <li><a href="generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel.tensors">(blochsim.models.MP2RAGETrainModel static method)</a>
+</li>
         <li><a href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel.tensors">(blochsim.models.MPRAGEModel static method)</a>
 </li>
         <li><a href="generated/blochsim.models.MRFModel.html#blochsim.models.MRFModel.tensors">(blochsim.models.MRFModel static method)</a>
@@ -1957,6 +1949,8 @@
         <li><a href="generated/blochsim.models.MOLLIModel.html#blochsim.models.MOLLIModel.to">(blochsim.models.MOLLIModel method)</a>
 </li>
         <li><a href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.to">(blochsim.models.MP2RAGEModel method)</a>
+</li>
+        <li><a href="generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel.to">(blochsim.models.MP2RAGETrainModel method)</a>
 </li>
         <li><a href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel.to">(blochsim.models.MPRAGEModel method)</a>
 </li>
@@ -2066,6 +2060,8 @@
 </li>
         <li><a href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.variables">(blochsim.models.MP2RAGEModel property)</a>
 </li>
+        <li><a href="generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel.variables">(blochsim.models.MP2RAGETrainModel property)</a>
+</li>
         <li><a href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel.variables">(blochsim.models.MPRAGEModel property)</a>
 </li>
         <li><a href="generated/blochsim.models.MRFModel.html#blochsim.models.MRFModel.variables">(blochsim.models.MRFModel property)</a>
@@ -2097,16 +2093,14 @@
 <h2 id="W">W</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="generated/blochsim.EventHandlers.html#blochsim.EventHandlers.wait">wait (blochsim.EventHandlers attribute)</a>
+</li>
       <li><a href="generated/blochsim.sequence.EventType.html#blochsim.sequence.EventType.WAIT">WAIT (blochsim.sequence.EventType attribute)</a>
 </li>
-      <li><a href="generated/blochsim.sequence.EventHandlers.html#blochsim.sequence.EventHandlers.wait">wait() (blochsim.sequence.EventHandlers method)</a>
-
-      <ul>
-        <li><a href="generated/blochsim.sequence.SequenceEvent.html#blochsim.sequence.SequenceEvent.wait">(blochsim.sequence.SequenceEvent class method)</a>
+      <li><a href="generated/blochsim.operators.Wait.html#blochsim.operators.Wait">Wait (class in blochsim.operators)</a>
 </li>
-        <li><a href="generated/blochsim.sequence.wait.html#blochsim.sequence.wait">(in module blochsim.sequence)</a>
+      <li><a href="generated/blochsim.sequence.SequenceEvent.html#blochsim.sequence.SequenceEvent.wait">wait() (blochsim.sequence.SequenceEvent class method)</a>
 </li>
-      </ul></li>
       <li><a href="generated/blochsim.models.ASLModel.html#blochsim.models.ASLModel.with_contrast_axis">with_contrast_axis() (blochsim.models.ASLModel static method)</a>
 
       <ul>
@@ -2139,6 +2133,8 @@
         <li><a href="generated/blochsim.models.MOLLIModel.html#blochsim.models.MOLLIModel.with_contrast_axis">(blochsim.models.MOLLIModel static method)</a>
 </li>
         <li><a href="generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.with_contrast_axis">(blochsim.models.MP2RAGEModel static method)</a>
+</li>
+        <li><a href="generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel.with_contrast_axis">(blochsim.models.MP2RAGETrainModel static method)</a>
 </li>
         <li><a href="generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel.with_contrast_axis">(blochsim.models.MPRAGEModel static method)</a>
 </li>

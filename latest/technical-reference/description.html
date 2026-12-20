@@ -204,7 +204,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html">2. Physical operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -246,6 +246,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/operators.html">Operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/magnetization.html">Magnetization</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
@@ -551,7 +553,7 @@ assigned by the simulator when it converts the description into its event operat
 <h3>RF use<a class="headerlink" href="#rf-use" title="Link to this heading">#</a></h3>
 <p>RF use follows the Pulseq classification: <code class="docutils literal notranslate"><span class="pre">EXCITATION</span></code>, <code class="docutils literal notranslate"><span class="pre">REFOCUSING</span></code>,
 <code class="docutils literal notranslate"><span class="pre">INVERSION</span></code>, <code class="docutils literal notranslate"><span class="pre">SATURATION</span></code>, <code class="docutils literal notranslate"><span class="pre">PREPARATION</span></code>, <code class="docutils literal notranslate"><span class="pre">OTHER</span></code> or <code class="docutils literal notranslate"><span class="pre">UNKNOWN</span></code> when no use is specified.
-<a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.from_description" title="blochsim.SignalModel.from_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_description()</span></code></a> dispatches the tags <code class="docutils literal notranslate"><span class="pre">REFOCUSING</span></code>, <code class="docutils literal notranslate"><span class="pre">INVERSION</span></code>, <code class="docutils literal notranslate"><span class="pre">SATURATION</span></code>, <code class="docutils literal notranslate"><span class="pre">PREPARATION</span></code> and <code class="docutils literal notranslate"><span class="pre">OTHER</span></code> to the respective handlers. <code class="docutils literal notranslate"><span class="pre">EXCITATION</span></code> and unknown use tags default to <code class="docutils literal notranslate"><span class="pre">excitation</span></code>. The RF use, rather than flip angle, determines the handler.</p>
+<a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalModel</span></code></a> dispatches the tags <code class="docutils literal notranslate"><span class="pre">REFOCUSING</span></code>, <code class="docutils literal notranslate"><span class="pre">INVERSION</span></code>, <code class="docutils literal notranslate"><span class="pre">SATURATION</span></code>, <code class="docutils literal notranslate"><span class="pre">PREPARATION</span></code> and <code class="docutils literal notranslate"><span class="pre">OTHER</span></code> to the respective handlers. <code class="docutils literal notranslate"><span class="pre">EXCITATION</span></code> and unknown use tags are preserved by default. The RF use, rather than flip angle, determines the handler.</p>
 </section>
 <section id="adc-role-and-echo-flag">
 <h3>ADC role and echo flag<a class="headerlink" href="#adc-role-and-echo-flag" title="Link to this heading">#</a></h3>
@@ -575,10 +577,11 @@ gradient at the RF pulse centre.</p>
 <h3>Repetition selection<a class="headerlink" href="#repetition-selection" title="Link to this heading">#</a></h3>
 <p>The required <code class="docutils literal notranslate"><span class="pre">TRSize</span></code> definition gives the number of blocks in one repetition; the reader does not infer a repetition period. The repetition is selected by <code class="docutils literal notranslate"><span class="pre">tr_index</span></code> (in units of repetitions), then by the file’s <code class="docutils literal notranslate"><span class="pre">TRRef</span></code>, and otherwise by the first acquiring repetition. The reader rejects this last implicit selection if acquiring repetitions contain different RF shapes or flip angles. An RF-spoiling phase increment does not, by itself, distinguish these repetitions.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSEModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">SequenceDescription</span>
 
 <span class="c1"># Evaluate using the tissue parameters. The imported description supplies</span>
 <span class="c1"># the echo spacing, train length, refocusing angles and RF waveforms.</span>
-<span class="n">train</span> <span class="o">=</span> <span class="n">FSEModel</span><span class="o">.</span><span class="n">from_pulseq</span><span class="p">(</span><span class="s2">"fse.seq"</span><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">train</span> <span class="o">=</span> <span class="n">FSEModel</span><span class="p">(</span><span class="n">SequenceDescription</span><span class="o">.</span><span class="n">from_pulseq</span><span class="p">(</span><span class="s2">"fse.seq"</span><span class="p">),</span> <span class="n">states</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
 <span class="n">signal</span> <span class="o">=</span> <span class="n">train</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -699,10 +702,11 @@ zero dephasing disables both effects.</p>
 <p>The signal model’s handlers determine gradient-induced shifts associated with RF
 pulses and samples (see <a class="reference internal" href="../explanations/signal-model.html"><span class="doc">Signal model</span></a>):</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSEModel</span><span class="p">,</span> <span class="n">MRFModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">SequenceDescription</span>
 
 <span class="c1"># The same file, read as a refocused train and as an unbalanced one.</span>
-<span class="n">refocused</span> <span class="o">=</span> <span class="n">FSEModel</span><span class="o">.</span><span class="n">from_pulseq</span><span class="p">(</span><span class="s2">"scan.seq"</span><span class="p">)</span>
-<span class="n">unbalanced</span> <span class="o">=</span> <span class="n">MRFModel</span><span class="o">.</span><span class="n">from_pulseq</span><span class="p">(</span><span class="s2">"scan.seq"</span><span class="p">)</span>
+<span class="n">refocused</span> <span class="o">=</span> <span class="n">FSEModel</span><span class="p">(</span><span class="n">SequenceDescription</span><span class="o">.</span><span class="n">from_pulseq</span><span class="p">(</span><span class="s2">"scan.seq"</span><span class="p">))</span>
+<span class="n">unbalanced</span> <span class="o">=</span> <span class="n">MRFModel</span><span class="p">(</span><span class="n">SequenceDescription</span><span class="o">.</span><span class="n">from_pulseq</span><span class="p">(</span><span class="s2">"scan.seq"</span><span class="p">))</span>
 </pre></div>
 </div>
 <p>Arbitrary gradient moments are not represented in an imported description.

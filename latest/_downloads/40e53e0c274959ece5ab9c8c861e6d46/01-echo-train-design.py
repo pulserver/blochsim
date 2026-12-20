@@ -5,7 +5,7 @@ Echo train design for sharpness
 
 Variable refocusing flip angles can modify the modulation of k-space along a
 long fast spin-echo train. This example optimizes the flip-angle schedule using
-a simplified sharpness, contrast and RF-energy cost [1]_, then extends the
+a simplified sharpness, contrast and RF-energy cost [Busse2008]_, then extends the
 parameterization to a segmented 3D protocol with shot-dependent TR and ETL.
 The result illustrates pulse-sequence optimization, not a scanner-validated
 protocol.
@@ -378,7 +378,7 @@ plt.show()
 # A segmented 3D FSE acquisition fills k-space over multiple echo trains. Its
 # contrast and PSF depend jointly on the echo ordering and signal modulation.
 # Here we approximate shot position by its radial distance in the phase-encode
-# plane [2]_. Interpolate TR, train length and the three flip-angle parameters
+# plane [Buonincontri2025]_. Interpolate TR, train length and the three flip-angle parameters
 # between central and peripheral shots.
 ESP_SPACE_MS = 3.5
 TE_MS = 28.0
@@ -483,7 +483,7 @@ def image_quality(**design):
 
 
 # %%
-# Start from the prescription of the abstract in [2]_: a 45-echo train at
+# Start from the prescription of the abstract in [Buonincontri2025]_: a 45-echo train at
 # 1800 ms at the centre and a 20-echo train at 150 ms at the periphery:
 PRESCRIPTION = {
     "centre_control": Bounded(PRESCRIBED, LOWEST, HIGHEST),
@@ -635,16 +635,16 @@ legend_outside(fig)
 plt.show()
 # sphinx_gallery_end_ignore
 
-#
+# %%
 # References
 # ----------
 #
-# .. [1] Busse, R. F., Brau, A. C. S., Vu, A., et al., "Effects of
+# .. [Busse2008] Busse, R. F., Brau, A. C. S., Vu, A., et al., "Effects of
 #    refocusing flip angle modulation and view ordering in 3D fast spin
 #    echo", Magnetic Resonance in Medicine 60.3 (2008), pp. 640-649.
 #    https://doi.org/10.1002/mrm.21680
 #
-# .. [2] Buonincontri, G., Paul, D., Liu, W., Forman, C., Kluge, T.,
+# .. [Buonincontri2025] Buonincontri, G., Paul, D., Liu, W., Forman, C., Kluge, T.,
 #    "Doubling the repetition time without paying the price: 3D turbo spin
 #    echo with individually parameterized echo trains", Proceedings of the
 #    International Society for Magnetic Resonance in Medicine (2025),

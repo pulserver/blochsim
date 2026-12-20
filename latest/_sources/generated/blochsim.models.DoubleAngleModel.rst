@@ -20,8 +20,6 @@
       ~DoubleAngleModel.bind
       ~DoubleAngleModel.describe
       ~DoubleAngleModel.evaluate
-      ~DoubleAngleModel.from_description
-      ~DoubleAngleModel.from_pulseq
       ~DoubleAngleModel.jacobian
       ~DoubleAngleModel.layout
       ~DoubleAngleModel.per_event

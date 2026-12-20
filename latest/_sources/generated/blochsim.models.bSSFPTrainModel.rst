@@ -20,8 +20,6 @@
       ~bSSFPTrainModel.bind
       ~bSSFPTrainModel.describe
       ~bSSFPTrainModel.evaluate
-      ~bSSFPTrainModel.from_description
-      ~bSSFPTrainModel.from_pulseq
       ~bSSFPTrainModel.jacobian
       ~bSSFPTrainModel.layout
       ~bSSFPTrainModel.per_event

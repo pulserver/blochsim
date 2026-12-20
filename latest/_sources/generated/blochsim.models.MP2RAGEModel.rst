@@ -20,8 +20,6 @@
       ~MP2RAGEModel.bind
       ~MP2RAGEModel.describe
       ~MP2RAGEModel.evaluate
-      ~MP2RAGEModel.from_description
-      ~MP2RAGEModel.from_pulseq
       ~MP2RAGEModel.jacobian
       ~MP2RAGEModel.layout
       ~MP2RAGEModel.per_event

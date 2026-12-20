@@ -20,8 +20,6 @@
       ~HyperechoModel.bind
       ~HyperechoModel.describe
       ~HyperechoModel.evaluate
-      ~HyperechoModel.from_description
-      ~HyperechoModel.from_pulseq
       ~HyperechoModel.jacobian
       ~HyperechoModel.layout
       ~HyperechoModel.per_event

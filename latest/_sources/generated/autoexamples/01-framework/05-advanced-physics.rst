@@ -356,11 +356,11 @@ readout handler changes the dephasing assumption of the model.
 
     from dataclasses import replace
 
-    from blochsim.sequence import refocusing, sample_then_spoil, sample_then_wait
+    from blochsim.operators import Refocusing, SampleThenSpoil, SampleThenWait
 
 
     class SpoiledMRF(MRFModel):
-        handlers = replace(MRFModel.handlers, readout=sample_then_spoil)
+        handlers = replace(MRFModel.handlers, readout=SampleThenSpoil)
 
 
     spoiled = SpoiledMRF(
@@ -461,16 +461,14 @@ train develops a periodic frequency response. This difference is specific
 to the readout and timing assumptions, not a general absence of B0 effects
 in unbalanced acquisitions.
 
-.. GENERATED FROM PYTHON SOURCE LINES 359-381
+.. GENERATED FROM PYTHON SOURCE LINES 359-379
 
 .. code-block:: Python
 
 
 
     class BalancedMRF(MRFModel):
-        handlers = replace(
-            MRFModel.handlers, refocusing=refocusing, readout=sample_then_wait
-        )
+        handlers = replace(MRFModel.handlers, refocusing=Refocusing, readout=SampleThenWait)
 
 
     offsets_hz = torch.linspace(-150.0, 150.0, 121)
@@ -491,7 +489,7 @@ in unbalanced acquisitions.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 382-392
+.. GENERATED FROM PYTHON SOURCE LINES 380-390
 
 The signal repeats every 1 / TR = 100 Hz, with the dotted lines at the band
 centres.
@@ -504,7 +502,7 @@ magnetization (unity is perfect inversion). The effect on contrast is
 strongest near the beginning of this inversion-prepared train and diminishes
 as the preceding inversion becomes less influential.
 
-.. GENERATED FROM PYTHON SOURCE LINES 392-412
+.. GENERATED FROM PYTHON SOURCE LINES 390-410
 
 .. code-block:: Python
 
@@ -531,7 +529,7 @@ as the preceding inversion becomes less influential.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 413-423
+.. GENERATED FROM PYTHON SOURCE LINES 411-421
 
 Diffusion and flow
 ------------------
@@ -544,7 +542,7 @@ scale, the diffusion and gradient-induced flow phase terms are inactive;
 flow washout can still occur if a voxel length is specified. Specify ``D``
 in µm²/ms and velocity ``v`` in m/s.
 
-.. GENERATED FROM PYTHON SOURCE LINES 423-436
+.. GENERATED FROM PYTHON SOURCE LINES 421-434
 
 .. code-block:: Python
 
@@ -568,13 +566,13 @@ in µm²/ms and velocity ``v`` in m/s.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 437-440
+.. GENERATED FROM PYTHON SOURCE LINES 435-438
 
 Diffusion causes relatively small changes for this gradient schedule.
 The plot shows the difference from the zero-diffusion signal, normalized
 by its peak amplitude. Flow produces a larger change for these parameters.
 
-.. GENERATED FROM PYTHON SOURCE LINES 440-471
+.. GENERATED FROM PYTHON SOURCE LINES 438-469
 
 
 
@@ -595,7 +593,7 @@ by its peak amplitude. Flow produces a larger change for these parameters.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 472-484
+.. GENERATED FROM PYTHON SOURCE LINES 470-482
 
 Diffusion attenuates coherence pathways with nonzero spatial wavenumber.
 Flow changes the phase of those pathways and replaces some of the
@@ -610,7 +608,7 @@ these parameters explicitly produces the same result as leaving them out.
 The dispatcher can avoid unnecessary computation for inactive physics when
 the path permits it.
 
-.. GENERATED FROM PYTHON SOURCE LINES 484-497
+.. GENERATED FROM PYTHON SOURCE LINES 482-495
 
 .. code-block:: Python
 
@@ -640,7 +638,7 @@ the path permits it.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 498-512
+.. GENERATED FROM PYTHON SOURCE LINES 496-510
 
 The kernels already support up to four additional exchanging free pools and
 one semisolid pool. Physics beyond the implemented model, such as arbitrary
@@ -660,7 +658,7 @@ baseline signal.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.968 seconds)
+   **Total running time of the script:** (0 minutes 2.576 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_05-advanced-physics.py:

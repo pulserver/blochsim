@@ -18,6 +18,14 @@ from.
    LookupTable
    PERK
 
+.. currentmodule:: blochsim.magnetization
+
+.. autosummary::
+   :toctree: generated
+   :nosignatures:
+
+   EPGMagnetization
+
 .. currentmodule:: blochsim
 
 .. autosummary::
@@ -25,11 +33,34 @@ from.
    :nosignatures:
 
    SignalModel
-   Simulator
-   simulate
+   EventHandlers
    ModelOperator
    Subspace
    cuda_available
+
+.. currentmodule:: blochsim.operators
+
+.. autosummary::
+   :toctree: generated
+   :nosignatures:
+
+   Operator
+   SequenceOperator
+   Excitation
+   CrushedRefocusing
+   Refocusing
+   IdealInversion
+   OffResonancePulse
+   SampledRFPulse
+   Sample
+   Wait
+   ShiftOrder
+   SpoilTransverse
+   SampleThenWait
+   SampleThenShift
+   ShiftThenSample
+   SampleThenSpoil
+   SampleEchoCenter
 
 .. currentmodule:: blochsim.optim
 
@@ -47,22 +78,6 @@ from.
    :toctree: generated
    :nosignatures:
 
-   SequenceModule
-   excitation
-   crushed_refocusing
-   refocusing
-   ideal_inversion
-   off_resonance_pulse
-   sampled_rf_pulse
-   sample
-   wait
-   shift_order
-   spoil_transverse
-   sample_then_wait
-   sample_then_shift
-   shift_then_sample
-   sample_then_spoil
-   sample_echo_center
    rf_definition
    ShimDefinition
    compose_spinor
@@ -75,9 +90,6 @@ from.
    ideal_rf_definition
    integrate_slice_profile
    ExactSliceProfile
-   EventHandlers
-   arrange_operators
-   combine_operators
    EpgEngine
    SimulationResult
    pack_description
@@ -117,6 +129,7 @@ from.
    lorentzian_sim
    molli_sim
    mp2rage_sim
+   mp2rage_train_sim
    mprage_sim
    mrf_sim
    multi_echo_sim
@@ -148,6 +161,7 @@ from.
    models.StimulatedEchoModel
    models.MPRAGEModel
    models.MP2RAGEModel
+   models.MP2RAGETrainModel
    models.InversionRecoveryModel
    models.LookLockerModel
    models.MOLLIModel

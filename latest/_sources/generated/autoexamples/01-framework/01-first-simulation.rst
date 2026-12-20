@@ -302,24 +302,20 @@ To use a particular GPU, move the model and its tensor inputs to that device
 (for example, ``fse.to("cuda")``). See the user guide for installation of the
 optional GPU kernels.
 
-.. GENERATED FROM PYTHON SOURCE LINES 190-196
+.. GENERATED FROM PYTHON SOURCE LINES 190-195
 
 Reuse the model when evaluating different tissues with the same protocol.
 When possible, BlochSim caches the sequence structure rather than rebuilding
 it for each evaluation.
 
-:func:`blochsim.simulate` evaluates a model in one call, optionally returning
-its Jacobian:
+Use the model’s Jacobian method to return the signal and its derivative:
 
-.. GENERATED FROM PYTHON SOURCE LINES 196-202
+.. GENERATED FROM PYTHON SOURCE LINES 195-198
 
 .. code-block:: Python
 
-    from blochsim import simulate
 
-    signal, dT2 = simulate(
-        FSEModel(), flip=flip, ESP=5.0, TR=3000.0, T1=1000.0, T2=T2, diff="T2"
-    )
+    signal, dT2 = FSEModel().jacobian("T2", flip=flip, ESP=5.0, TR=3000.0, T1=1000.0, T2=T2)
 
 
 
@@ -328,7 +324,7 @@ its Jacobian:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 203-210
+.. GENERATED FROM PYTHON SOURCE LINES 199-206
 
 Exercise
 --------
@@ -341,7 +337,7 @@ convergence with respect to the number of EPG orders.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.397 seconds)
+   **Total running time of the script:** (0 minutes 1.645 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_01-first-simulation.py:

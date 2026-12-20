@@ -20,8 +20,6 @@
       ~IRbSSFPModel.bind
       ~IRbSSFPModel.describe
       ~IRbSSFPModel.evaluate
-      ~IRbSSFPModel.from_description
-      ~IRbSSFPModel.from_pulseq
       ~IRbSSFPModel.jacobian
       ~IRbSSFPModel.layout
       ~IRbSSFPModel.per_event

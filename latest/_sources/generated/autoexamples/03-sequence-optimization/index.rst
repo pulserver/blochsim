@@ -23,7 +23,7 @@ illustrate numerical objectives rather than scanner-validated protocols.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Variable refocusing flip angles can modify the modulation of k-space along a long fast spin-echo train. This example optimizes the flip-angle schedule using a simplified sharpness, contrast and RF-energy cost [1]_, then extends the parameterization to a segmented 3D protocol with shot-dependent TR and ETL. The result illustrates pulse-sequence optimization, not a scanner-validated protocol.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Variable refocusing flip angles can modify the modulation of k-space along a long fast spin-echo train. This example optimizes the flip-angle schedule using a simplified sharpness, contrast and RF-energy cost [Busse2008]_, then extends the parameterization to a segmented 3D protocol with shot-dependent TR and ETL. The result illustrates pulse-sequence optimization, not a scanner-validated protocol.">
 
 .. only:: html
 
@@ -40,7 +40,7 @@ illustrate numerical objectives rather than scanner-validated protocols.
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This example selects flip angles for joint T1 and T2 estimation using a DESPOT-style protocol comprising spoiled gradient echo and balanced SSFP measurements [1]_. A Cramér-Rao bound derived from the joint signal Jacobian provides a local precision objective. The optimized protocol is then tested in a synthetic BrainWeb mapping experiment.">
+    <div class="sphx-glr-thumbcontainer" tooltip="This example selects flip angles for joint T1 and T2 estimation using a DESPOT-style protocol comprising spoiled gradient echo and balanced SSFP measurements [Teixeira2018]_. A Cramér-Rao bound derived from the joint signal Jacobian provides a local precision objective. The optimized protocol is then tested in a synthetic BrainWeb mapping experiment.">
 
 .. only:: html
 

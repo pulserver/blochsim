@@ -20,8 +20,6 @@
       ~HSFPModel.bind
       ~HSFPModel.describe
       ~HSFPModel.evaluate
-      ~HSFPModel.from_description
-      ~HSFPModel.from_pulseq
       ~HSFPModel.jacobian
       ~HSFPModel.layout
       ~HSFPModel.per_event

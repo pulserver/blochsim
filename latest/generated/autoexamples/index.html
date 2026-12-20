@@ -202,7 +202,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="01-framework/02-sequence-operators.html">2. Physical operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -244,6 +244,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/simulators.html">Signal model catalogue</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/sim.html">Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/operators.html">Operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/magnetization.html">Magnetization</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/optim.html">Sequence design</a></li>
@@ -515,9 +517,9 @@ models, inspect event descriptions, and extend the EPG operator library.</p>
 <div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="BlochSim predicts MR signals from tissue properties and acquisition parameters. In this lesson, we use the built-in fast spin echo (FSE) model to compare echo trains across tissues, vary the refocusing angle and calculate the signal derivative with respect to T2."><img alt="" src="../../_images/sphx_glr_01-first-simulation_thumb.png" />
 <p><a class="reference internal" href="01-framework/01-first-simulation.html"><span class="doc">1. Evaluating a signal model</span></a></p>
   <div class="sphx-glr-thumbnail-title">1. Evaluating a signal model</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="Lesson 1 introduced a built-in signal model. Here we construct a spin echo using the sequence operators in blochsim.sequence, then evaluate it as a signal model."><img alt="" src="../../_images/sphx_glr_02-sequence-operators_thumb.png" />
-<p><a class="reference internal" href="01-framework/02-sequence-operators.html"><span class="doc">2. Sequence handlers</span></a></p>
-  <div class="sphx-glr-thumbnail-title">2. Sequence handlers</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Lesson 1 introduced a built-in signal model. Here we construct a spin echo using the physical operators in blochsim.operators, then evaluate it as a signal model."><img alt="" src="../../_images/sphx_glr_02-sequence-operators_thumb.png" />
+<p><a class="reference internal" href="01-framework/02-sequence-operators.html"><span class="doc">2. Physical operators</span></a></p>
+  <div class="sphx-glr-thumbnail-title">2. Physical operators</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="In Lesson 2, we built a minimal signal model using sequence operators. Built-in models use the same interface. Here we implement two models: a fast spin echo, compared with FSEModel, and a saturation recovery experiment, compared with its analytical signal equation."><img alt="" src="../../_images/sphx_glr_03-custom-signal-model_thumb.png" />
 <p><a class="reference internal" href="01-framework/03-custom-signal-model.html"><span class="doc">3. Custom signal model</span></a></p>
   <div class="sphx-glr-thumbnail-title">3. Custom signal model</div>
@@ -556,10 +558,10 @@ Compare the accuracy and cost of these methods under specified models.</p>
 <p>Design refocusing trains, relaxometry flip angles and RF waveforms using
 differentiable simulation or prescribed echo amplitudes. The examples
 illustrate numerical objectives rather than scanner-validated protocols.</p>
-<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Variable refocusing flip angles can modify the modulation of k-space along a long fast spin-echo train. This example optimizes the flip-angle schedule using a simplified sharpness, contrast and RF-energy cost [1]_, then extends the parameterization to a segmented 3D protocol with shot-dependent TR and ETL. The result illustrates pulse-sequence optimization, not a scanner-validated protocol."><img alt="" src="../../_images/sphx_glr_01-echo-train-design_thumb.png" />
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Variable refocusing flip angles can modify the modulation of k-space along a long fast spin-echo train. This example optimizes the flip-angle schedule using a simplified sharpness, contrast and RF-energy cost [Busse2008]_, then extends the parameterization to a segmented 3D protocol with shot-dependent TR and ETL. The result illustrates pulse-sequence optimization, not a scanner-validated protocol."><img alt="" src="../../_images/sphx_glr_01-echo-train-design_thumb.png" />
 <p><a class="reference internal" href="03-sequence-optimization/01-echo-train-design.html"><span class="doc">Echo train design for sharpness</span></a></p>
   <div class="sphx-glr-thumbnail-title">Echo train design for sharpness</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="This example selects flip angles for joint T1 and T2 estimation using a DESPOT-style protocol comprising spoiled gradient echo and balanced SSFP measurements [1]_. A Cramér-Rao bound derived from the joint signal Jacobian provides a local precision objective. The optimized protocol is then tested in a synthetic BrainWeb mapping experiment."><img alt="" src="../../_images/sphx_glr_02-joint-relaxometry_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="This example selects flip angles for joint T1 and T2 estimation using a DESPOT-style protocol comprising spoiled gradient echo and balanced SSFP measurements [Teixeira2018]_. A Cramér-Rao bound derived from the joint signal Jacobian provides a local precision objective. The optimized protocol is then tested in a synthetic BrainWeb mapping experiment."><img alt="" src="../../_images/sphx_glr_02-joint-relaxometry_thumb.png" />
 <p><a class="reference internal" href="03-sequence-optimization/02-joint-relaxometry.html"><span class="doc">Joint relaxometry protocol design</span></a></p>
   <div class="sphx-glr-thumbnail-title">Joint relaxometry protocol design</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="This example uses gradient-based optimal control through a spinor simulation to design a slice-selective RF excitation [1]_. The objective is a transverse magnetization magnitude near one in the passband over transmit scalings from 0.8 to 1.2, and near zero in the stopband. The pulse is dimensionless until a physical duration and gradient are chosen."><img alt="" src="../../_images/sphx_glr_03-rf-pulse-design_thumb.png" />

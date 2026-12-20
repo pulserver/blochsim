@@ -20,8 +20,6 @@
       ~fmSSFPModel.bind
       ~fmSSFPModel.describe
       ~fmSSFPModel.evaluate
-      ~fmSSFPModel.from_description
-      ~fmSSFPModel.from_pulseq
       ~fmSSFPModel.jacobian
       ~fmSSFPModel.layout
       ~fmSSFPModel.per_event

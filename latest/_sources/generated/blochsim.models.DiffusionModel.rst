@@ -20,8 +20,6 @@
       ~DiffusionModel.bind
       ~DiffusionModel.describe
       ~DiffusionModel.evaluate
-      ~DiffusionModel.from_description
-      ~DiffusionModel.from_pulseq
       ~DiffusionModel.jacobian
       ~DiffusionModel.layout
       ~DiffusionModel.per_event

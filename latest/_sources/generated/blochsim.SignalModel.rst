@@ -20,8 +20,6 @@
       ~SignalModel.bind
       ~SignalModel.describe
       ~SignalModel.evaluate
-      ~SignalModel.from_description
-      ~SignalModel.from_pulseq
       ~SignalModel.jacobian
       ~SignalModel.layout
       ~SignalModel.per_event

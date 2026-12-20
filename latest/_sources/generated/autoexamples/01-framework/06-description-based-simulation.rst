@@ -30,7 +30,7 @@ how to evaluate a signal model using imported event timings.
 **Learning objectives**
 
 - Inspect a sequence description: events, timestamps and RF definitions.
-- Simulate a description with ``from_description``, and understand the role
+- Simulate an imported description using a concrete model, and understand the role
   of the handlers.
 - Simulate a Pulseq file with ``from_pulseq``.
 
@@ -68,13 +68,14 @@ A model's ``describe`` method generates this description from its
 layout and acquisition parameters. For example, inspect the 60-degree
 FSE train from Lesson 1:
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-76
+.. GENERATED FROM PYTHON SOURCE LINES 58-77
 
 .. code-block:: Python
 
     import torch
 
     from blochsim.models import FSEModel
+    from blochsim.sequence import SequenceDescription
 
     fse = FSEModel(ESP=5.0, TR=3000.0)
     flip = torch.full((48,), 60.0)
@@ -101,7 +102,7 @@ FSE train from Lesson 1:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 77-89
+.. GENERATED FROM PYTHON SOURCE LINES 78-90
 
 The first 30 ms show the excitation and the refocusing pulses centred
 between readouts. The description includes RF and readout timings and the RF
@@ -112,15 +113,15 @@ gradients; EPG dephasing is specified separately.
 Simulation from a description
 -----------------------------
 
-Use ``from_description`` to initialize a signal model from an existing
+Pass the description to the concrete model constructor to initialize it from an existing
 description in place of its layout. Supply tissue properties and simulation
 settings when evaluating the model:
 
-.. GENERATED FROM PYTHON SOURCE LINES 89-92
+.. GENERATED FROM PYTHON SOURCE LINES 90-93
 
 .. code-block:: Python
 
-    from_events = FSEModel.from_description(description, states=193, T1=1000.0, T2=80.0)
+    from_events = FSEModel(description, states=193, T1=1000.0, T2=80.0)
     signal = from_events()
 
 
@@ -130,7 +131,7 @@ settings when evaluating the model:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 93-98
+.. GENERATED FROM PYTHON SOURCE LINES 94-99
 
 The model's event handlers still determine the idealized dephasing
 associated with RF pulses and readouts. For example, ``FSEModel``
@@ -138,13 +139,13 @@ includes crushers around refocusing pulses. In contrast,
 :class:`~blochsim.models.MRFModel` includes a unit EPG shift after each
 readout. Compare signals using the same imported timings:
 
-.. GENERATED FROM PYTHON SOURCE LINES 98-121
+.. GENERATED FROM PYTHON SOURCE LINES 99-122
 
 .. code-block:: Python
 
     from blochsim.models import MRFModel
 
-    as_mrf = MRFModel.from_description(description, states=193, T1=1000.0, T2=80.0)
+    as_mrf = MRFModel(description, states=193, T1=1000.0, T2=80.0)
     wrong = as_mrf()
 
 
@@ -160,7 +161,7 @@ readout. Compare signals using the same imported timings:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 122-143
+.. GENERATED FROM PYTHON SOURCE LINES 123-144
 
 The layout and description-based FSE signals agree exactly for this example. The
 description also stores the total repetition duration, including recovery
@@ -174,7 +175,7 @@ Scanner stream
 
 During acquisition, Pulserver can stream a description of the running
 sequence with the raw data. :func:`~blochsim.sequence.read_mrd_description`
-reads it from MRD, and ``from_description`` uses the selected simulator's
+reads it from MRD, and the model constructor uses its
 handlers. This lets a reconstruction use the exported RF and ADC timings
 while still relying on the modeled dephasing assumptions.
 
@@ -184,11 +185,11 @@ Pulseq file
 ``from_pulseq`` reads the description from a ``.seq`` file, parsed by
 pypulseq. The file below is a short FSE:
 
-.. GENERATED FROM PYTHON SOURCE LINES 143-169
+.. GENERATED FROM PYTHON SOURCE LINES 144-170
 
 .. code-block:: Python
 
-    from_file = FSEModel.from_pulseq(SEQ_FILE, states=20)
+    from_file = FSEModel(SequenceDescription.from_pulseq(SEQ_FILE), states=20)
     file_signal = from_file(T1=1000.0, T2=torch.tensor([80.0, 110.0]))
 
 
@@ -211,7 +212,7 @@ pypulseq. The file below is a short FSE:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 170-185
+.. GENERATED FROM PYTHON SOURCE LINES 171-186
 
 The importer reads the echo timings, refocusing angles and RF shapes from
 the file. The ``TRSize`` definition specifies the number of blocks per
@@ -232,7 +233,7 @@ different dephasing assumptions.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.791 seconds)
+   **Total running time of the script:** (0 minutes 0.990 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_06-description-based-simulation.py:

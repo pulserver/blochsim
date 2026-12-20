@@ -270,11 +270,11 @@ BOUND = dict(bound_exchange=4.3, bound_T1=779.0)
 
 from dataclasses import replace
 
-from blochsim.sequence import refocusing, sample_then_spoil, sample_then_wait
+from blochsim.operators import Refocusing, SampleThenSpoil, SampleThenWait
 
 
 class SpoiledMRF(MRFModel):
-    handlers = replace(MRFModel.handlers, readout=sample_then_spoil)
+    handlers = replace(MRFModel.handlers, readout=SampleThenSpoil)
 
 
 spoiled = SpoiledMRF(
@@ -359,9 +359,7 @@ print(f"both pools together   {float(abs(np.asarray(three_pool).reshape(-1)[-1])
 
 
 class BalancedMRF(MRFModel):
-    handlers = replace(
-        MRFModel.handlers, refocusing=refocusing, readout=sample_then_wait
-    )
+    handlers = replace(MRFModel.handlers, refocusing=Refocusing, readout=SampleThenWait)
 
 
 offsets_hz = torch.linspace(-150.0, 150.0, 121)

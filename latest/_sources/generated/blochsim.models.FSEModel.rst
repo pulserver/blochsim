@@ -20,8 +20,6 @@
       ~FSEModel.bind
       ~FSEModel.describe
       ~FSEModel.evaluate
-      ~FSEModel.from_description
-      ~FSEModel.from_pulseq
       ~FSEModel.jacobian
       ~FSEModel.layout
       ~FSEModel.per_event

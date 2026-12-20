@@ -202,7 +202,7 @@
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../01-framework/02-sequence-operators.html">2. Physical operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -244,6 +244,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/operators.html">Operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/magnetization.html">Magnetization</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
@@ -490,6 +492,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optimization">Optimization</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#image">Image</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#segmented-protocol">Segmented protocol</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
 </ul>
             </nav>
         </div>
@@ -510,7 +513,7 @@ to download the full example code or to run this example in your browser via Bin
 <span id="sphx-glr-generated-autoexamples-03-sequence-optimization-01-echo-train-design-py"></span><h1>Echo train design for sharpness<a class="headerlink" href="#echo-train-design-for-sharpness" title="Link to this heading">#</a></h1>
 <p>Variable refocusing flip angles can modify the modulation of k-space along a
 long fast spin-echo train. This example optimizes the flip-angle schedule using
-a simplified sharpness, contrast and RF-energy cost <a href="#id4"><span class="problematic" id="id1">[1]_</span></a>, then extends the
+a simplified sharpness, contrast and RF-energy cost <a class="reference internal" href="#busse2008" id="id1"><span>[Busse2008]</span></a>, then extends the
 parameterization to a segmented 3D protocol with shot-dependent TR and ETL.
 The result illustrates pulse-sequence optimization, not a scanner-validated
 protocol.</p>
@@ -656,7 +659,7 @@ to the illustrative intervals below; it does not enforce hardware safety.</p>
 </span><span class="w">
 </span><span class="n">one</span> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-optim sphx-glr-backref-type-py-method reference internal" href="../../blochsim.optim.SequenceDesign.html#blochsim.optim.SequenceDesign.minimize" title="blochsim.optim.SequenceDesign.minimize"><span class="n">design</span><span class="o">.</span><span class="n">minimize</span></a><span class="p">(</span><span class="n">iterations</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>one train of 120 echoes designed in 0.07 s, 2.9 ms per iteration
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>one train of 120 echoes designed in 0.09 s, 3.8 ms per iteration
 </pre></div>
 </div>
 <p>Simulate the prescribed and the designed trains, and compare the angles, the
@@ -690,7 +693,7 @@ not a guarantee of clinically improved resolution or scanner-safe RF power.</p>
 <p>A segmented 3D FSE acquisition fills k-space over multiple echo trains. Its
 contrast and PSF depend jointly on the echo ordering and signal modulation.
 Here we approximate shot position by its radial distance in the phase-encode
-plane <a href="#id5"><span class="problematic" id="id2">[2]_</span></a>. Interpolate TR, train length and the three flip-angle parameters
+plane <a class="reference internal" href="#buonincontri2025" id="id2"><span>[Buonincontri2025]</span></a>. Interpolate TR, train length and the three flip-angle parameters
 between central and peripheral shots.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">ESP_SPACE_MS</span></a> <span class="o">=</span> <span class="mf">3.5</span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">TE_MS</span></a> <span class="o">=</span> <span class="mf">28.0</span><span class="w">
@@ -784,7 +787,7 @@ feasibility.</p>
 </span>        <span class="o">+</span> <span class="mf">20.0</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">relu</span><span class="p">(</span><span class="n">deposited</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">flip</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">acquired</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TR</span></a><span class="p">)</span> <span class="o">/</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">SPACE_POWER_BUDGET</span></a> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span><span class="w">
 </span>    <span class="p">)</span><span class="w">
 </span></pre></div></div>
-<p>Start from the prescription of the abstract in <a href="#id6"><span class="problematic" id="id3">[2]_</span></a>: a 45-echo train at
+<p>Start from the prescription of the abstract in <a class="reference internal" href="#buonincontri2025" id="id3"><span>[Buonincontri2025]</span></a>: a 45-echo train at
 1800 ms at the centre and a 20-echo train at 150 ms at the periphery:</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">PRESCRIPTION</span></a> <span class="o">=</span> <span class="p">{</span><span class="w">
 </span>    <span class="s2">&quot;</span><span class="s2">centre_control</span><span class="s2">&quot;</span><span class="p">:</span> <a class="sphx-glr-backref-module-blochsim-optim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.optim.Bounded.html#blochsim.optim.Bounded" title="blochsim.optim.Bounded"><span class="n">Bounded</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">PRESCRIBED</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">LOWEST</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">HIGHEST</span></a><span class="p">)</span><span class="p">,</span><span class="w">
@@ -799,7 +802,7 @@ feasibility.</p>
 </span><span class="w">
 </span><span class="n">many</span> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-optim sphx-glr-backref-type-py-method reference internal" href="../../blochsim.optim.SequenceDesign.html#blochsim.optim.SequenceDesign.minimize" title="blochsim.optim.SequenceDesign.minimize"><span class="n">design</span><span class="o">.</span><span class="n">minimize</span></a><span class="p">(</span><span class="n">iterations</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>a whole protocol designed in 1.07 s, 26.7 ms per iteration
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>a whole protocol designed in 1.43 s, 35.8 ms per iteration
 </pre></div>
 </div>
 <p>The number of shots follows from the echo train lengths. Compare the
@@ -823,22 +826,28 @@ RF power                       22.51 -&gt; 19.33  (budget 22.51)
 <p>The traces show sampled shot radii with interpolated design parameters. This
 continuous representation does not construct an ordered k-space acquisition;
 rounding and assigning lines to shots may change the result.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="c1">#</span><span class="w">
-</span><span class="c1"># References</span><span class="w">
-</span><span class="c1"># ----------</span><span class="w">
-</span><span class="c1">#</span><span class="w">
-</span><span class="c1"># .. [1] Busse, R. F., Brau, A. C. S., Vu, A., et al., &quot;Effects of</span><span class="w">
-</span><span class="c1">#    refocusing flip angle modulation and view ordering in 3D fast spin</span><span class="w">
-</span><span class="c1">#    echo&quot;, Magnetic Resonance in Medicine 60.3 (2008), pp. 640-649.</span><span class="w">
-</span><span class="c1">#    https://doi.org/10.1002/mrm.21680</span><span class="w">
-</span><span class="c1">#</span><span class="w">
-</span><span class="c1"># .. [2] Buonincontri, G., Paul, D., Liu, W., Forman, C., Kluge, T.,</span><span class="w">
-</span><span class="c1">#    &quot;Doubling the repetition time without paying the price: 3D turbo spin</span><span class="w">
-</span><span class="c1">#    echo with individually parameterized echo trains&quot;, Proceedings of the</span><span class="w">
-</span><span class="c1">#    International Society for Magnetic Resonance in Medicine (2025),</span><span class="w">
-</span><span class="c1">#    abstract 566-05-007.</span><span class="w">
-</span></pre></div></div>
-<img src="../../../_images/sphx_glr_01-echo-train-design_003.png" srcset="../../../_images/sphx_glr_01-echo-train-design_003.png" alt="designed trains, length, scan 2.8 min, cartilage, synovial fluid, contrast" class = "sphx-glr-single-img"/><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 2.033 seconds)</p>
+<img src="../../../_images/sphx_glr_01-echo-train-design_003.png" srcset="../../../_images/sphx_glr_01-echo-train-design_003.png" alt="designed trains, length, scan 2.8 min, cartilage, synovial fluid, contrast" class = "sphx-glr-single-img"/></section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<div role="list" class="citation-list">
+<div class="citation" id="busse2008" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">Busse2008</a><span class="fn-bracket">]</span></span>
+<p>Busse, R. F., Brau, A. C. S., Vu, A., et al., “Effects of
+refocusing flip angle modulation and view ordering in 3D fast spin
+echo”, Magnetic Resonance in Medicine 60.3 (2008), pp. 640-649.
+<a class="reference external" href="https://doi.org/10.1002/mrm.21680">https://doi.org/10.1002/mrm.21680</a></p>
+</div>
+<div class="citation" id="buonincontri2025" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>Buonincontri2025<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id3">2</a>)</span>
+<p>Buonincontri, G., Paul, D., Liu, W., Forman, C., Kluge, T.,
+“Doubling the repetition time without paying the price: 3D turbo spin
+echo with individually parameterized echo trains”, Proceedings of the
+International Society for Magnetic Resonance in Medicine (2025),
+abstract 566-05-007.</p>
+</div>
+</div>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 2.821 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-03-sequence-optimization-01-echo-train-design-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/03-sequence-optimization/01-echo-train-design.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo2.svg" style="width: 150px;" />
@@ -912,6 +921,7 @@ rounding and assigning lines to shots may change the result.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optimization">Optimization</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#image">Image</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#segmented-protocol">Segmented protocol</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
 </ul>
   </nav></div>
 

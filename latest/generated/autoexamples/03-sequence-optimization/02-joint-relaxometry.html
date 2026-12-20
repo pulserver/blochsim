@@ -202,7 +202,7 @@
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../01-framework/02-sequence-operators.html">2. Physical operators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -244,6 +244,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/operators.html">Operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/magnetization.html">Magnetization</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
@@ -491,6 +493,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#joint-fit">Joint fit</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#predicted-precision">Predicted precision</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#maps">Maps</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
 </ul>
             </nav>
         </div>
@@ -511,7 +514,7 @@ to download the full example code or to run this example in your browser via Bin
 <span id="sphx-glr-generated-autoexamples-03-sequence-optimization-02-joint-relaxometry-py"></span><h1>Joint relaxometry protocol design<a class="headerlink" href="#joint-relaxometry-protocol-design" title="Link to this heading">#</a></h1>
 <p>This example selects flip angles for joint T1 and T2 estimation using a
 DESPOT-style protocol comprising spoiled gradient echo and balanced SSFP
-measurements <a href="#id2"><span class="problematic" id="id1">[1]_</span></a>. A Cramér-Rao bound derived from the joint signal Jacobian
+measurements <a class="reference internal" href="#teixeira2018" id="id1"><span>[Teixeira2018]</span></a>. A Cramér-Rao bound derived from the joint signal Jacobian
 provides a local precision objective. The optimized protocol is then tested
 in a synthetic BrainWeb mapping experiment.</p>
 <p><strong>Learning objectives</strong></p>
@@ -606,7 +609,7 @@ a calibrated RF-power or SAR limit.</p>
 value itself:</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>start              sigma(T1)/T1 = 11.9%, 13.8%   sigma(T2)/T2 = 10.5%, 12.4%
 designed           sigma(T1)/T1 = 8.5%, 9.9%   sigma(T2)/T2 = 7.5%, 9.3%
-designed in 1.1 s
+designed in 1.7 s
 </pre></div>
 </div>
 </section>
@@ -692,7 +695,7 @@ designed protocol, add the noise and fit every voxel:</p>
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">maps</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">fitted</span></a><span class="p">(</span><span class="n">joint</span><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">measured</span></a><span class="p">)</span>  <span class="c1"># {&quot;T1&quot;: ..., &quot;T2&quot;: ..., &quot;M0&quot;: ..., &quot;B0&quot;: ...}</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>38980 joint fits in 2.1 s
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>38980 joint fits in 2.9 s
 </pre></div>
 </div>
 </section>
@@ -735,21 +738,24 @@ designed                  11.0%         9.1%         9.9%         8.1%
 <h2>Maps<a class="headerlink" href="#maps" title="Link to this heading">#</a></h2>
 <p>Compare the estimated parameter maps and their absolute errors using shared
 windows for each parameter.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="c1">#</span><span class="w">
-</span><span class="c1"># References</span><span class="w">
-</span><span class="c1"># ----------</span><span class="w">
-</span><span class="c1">#</span><span class="w">
-</span><span class="c1"># .. [1] Teixeira, R. P. A. G., Malik, S. J., Hajnal, J. V., &quot;Joint system</span><span class="w">
-</span><span class="c1">#    relaxometry (JSR) and Cramer-Rao lower bound optimization of sequence</span><span class="w">
-</span><span class="c1">#    parameters: a framework for enhanced precision of DESPOT T1 and T2</span><span class="w">
-</span><span class="c1">#    estimation&quot;, Magnetic Resonance in Medicine 79.1 (2018), pp. 234-245.</span><span class="w">
-</span><span class="c1">#    https://doi.org/10.1002/mrm.26670</span><span class="w">
-</span></pre></div></div>
 <ul class="sphx-glr-horizontal">
 <li><img src="../../../_images/sphx_glr_02-joint-relaxometry_004.png" srcset="../../../_images/sphx_glr_02-joint-relaxometry_004.png" alt="truth, start, designed" class = "sphx-glr-multi-img"/></li>
 <li><img src="../../../_images/sphx_glr_02-joint-relaxometry_005.png" srcset="../../../_images/sphx_glr_02-joint-relaxometry_005.png" alt="truth, start, designed" class = "sphx-glr-multi-img"/></li>
 </ul>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 5.535 seconds)</p>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<div role="list" class="citation-list">
+<div class="citation" id="teixeira2018" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">Teixeira2018</a><span class="fn-bracket">]</span></span>
+<p>Teixeira, R. P. A. G., Malik, S. J., Hajnal, J. V., “Joint system
+relaxometry (JSR) and Cramer-Rao lower bound optimization of sequence
+parameters: a framework for enhanced precision of DESPOT T1 and T2
+estimation”, Magnetic Resonance in Medicine 79.1 (2018), pp. 234-245.
+<a class="reference external" href="https://doi.org/10.1002/mrm.26670">https://doi.org/10.1002/mrm.26670</a></p>
+</div>
+</div>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 7.663 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-03-sequence-optimization-02-joint-relaxometry-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo2.svg" style="width: 150px;" />
@@ -824,6 +830,7 @@ windows for each parameter.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#joint-fit">Joint fit</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#predicted-precision">Predicted precision</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#maps">Maps</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
 </ul>
   </nav></div>
 
