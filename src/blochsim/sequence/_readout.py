@@ -8,16 +8,13 @@ from collections.abc import Callable, Iterator
 import numpy as np
 import torch
 
+from blochsim._subspace import _energy
+
 # Frequency grid spacing is limited by the phase accrued across the readout.
 _TABLE_STEP, _SVD_STEP = 0.5, 4.0
 _TABLED_TURN, _FITTED_TURN = 0.015, 0.25
 _READOUT_TERMS = 512
 _BUDGET = 1 << 28
-
-
-def _energy(values: torch.Tensor) -> torch.Tensor:
-    """Return the summed squared magnitude of a tensor, accumulated in double precision."""
-    return values.abs().square().sum(dtype=torch.float64)
 
 
 def _range(

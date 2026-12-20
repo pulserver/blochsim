@@ -60,3 +60,15 @@ def test_streamed_basis_spans_readout_with_more_than_initial_sketch_rows():
     ).to(actual.dtype)
     assert torch.linalg.norm(actual - expected) / torch.linalg.norm(expected) < 0.01
     assert modulation.rank < 64
+
+
+def test_rank_deficient_square_sketch_has_one_finite_direction():
+    from blochsim.sequence._readout import _span
+
+    column = torch.ones((10, 1), dtype=torch.complex64)
+    basis = _span(lambda: iter([column]), 10, 1e-3, torch.device("cpu"))
+    assert basis.shape == (10, 1)
+    assert torch.isfinite(basis).all()
+    torch.testing.assert_close(
+        basis @ (basis.mH @ column), column, rtol=1e-5, atol=1e-5
+    )

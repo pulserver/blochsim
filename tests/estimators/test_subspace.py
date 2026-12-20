@@ -126,3 +126,36 @@ def test_complex_signals_of_the_span_round_trip() -> None:
     torch.testing.assert_close(
         signals @ subspace.basis_transposed.mT, coefficients, rtol=1e-5, atol=1e-5
     )
+
+
+def test_tolerance_fit_preserves_a_rare_signal_direction() -> None:
+    generator = torch.Generator().manual_seed(0)
+    common, rare = torch.linalg.qr(
+        torch.randn(1344, 2, dtype=torch.complex64, generator=generator)
+    ).Q.T
+    rows = 16384
+    values = torch.cat([common.expand(rows, -1), rare[None] * (0.003 * rows) ** 0.5])
+    subspace = Subspace.fit(values, tolerance=1e-2, max_rank=32)
+    assert subspace.rank == 2
+    measured = (
+        values - subspace.expand(subspace.project(values))
+    ).norm() / values.norm()
+    assert measured < 1e-2
+
+
+def test_tolerance_fit_reports_when_rank_cap_is_insufficient() -> None:
+    values = torch.eye(32, dtype=torch.complex64)
+    fit = Subspace.fit(values, tolerance=0.01, max_rank=3)
+    assert fit.rank == 3
+    assert fit.retained_energy == pytest.approx(3 / 32, abs=1e-6)
+
+
+def test_tolerance_fit_exact_case() -> None:
+    values = torch.diag(torch.tensor([10.0, 1.0, 0.01]))
+    fit = Subspace.fit(values, tolerance=0.02)
+    assert fit.rank == 2
+    residual = (
+        (values - fit.expand(fit.project(values))).norm() / values.norm()
+    ).item()
+    assert residual < 0.02
+    assert fit.retained_energy == pytest.approx(1.0 - residual**2, abs=1e-6)
