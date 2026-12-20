@@ -91,14 +91,19 @@ class ReadoutModulation:
 
     Parameters
     ----------
-    echo_offset_s, unrefocused_s, precession_s : array-like
-        One-dimensional times in seconds, one per sample represented by the
-        basis. Negative echo offsets undo part of the decay already included
-        in the echo's magnetization.
-    t2_s, t2_prime_s, frequency_hz : torch.Tensor
-        One-dimensional arrays of transverse relaxation times (seconds),
-        reversible dephasing times (seconds, infinity disables it), and
-        off-resonance frequencies (Hz), one per entry, on the same device.
+    echo_offset_s : array-like
+        Signed time from the echo (s), one per sample. Negative values
+        restore decay already included in the echo's magnetization.
+    unrefocused_s : array-like
+        Unrefocused dephasing time (s), one per sample.
+    precession_s : array-like
+        Signed off-resonance phase evolution time (s), one per sample.
+    t2_s : torch.Tensor
+        Transverse relaxation time (s), one per spatial entry.
+    t2_prime_s : torch.Tensor
+        Reversible dephasing time (s), one per entry; infinity disables it.
+    frequency_hz : torch.Tensor
+        Off-resonance frequency (Hz), one per entry.
     tolerance : float, default=0.01
         Target relative residual for the temporal basis; its rank is capped
         at 512, so this is not a guaranteed bound in all cases.
@@ -113,9 +118,11 @@ class ReadoutModulation:
 
     Notes
     -----
-    This is a tabulated approximation for high-throughput simulation,
-    not a differentiable signal model. Computation uses single precision. Its frequency grids and rank
-    selection are discrete.
+    The three time arrays have identical, nonempty 1D shapes. The three
+    tissue tensors have identical 1D shapes and share a device.
+
+    The tabulated approximation uses single precision and discrete frequency
+    grids and rank selection; it is not differentiable.
 
     Examples
     --------

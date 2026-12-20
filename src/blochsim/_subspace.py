@@ -161,9 +161,8 @@ class Subspace:
         tolerance : float or None, default=None
             Relative Frobenius residual to target, used instead of ``rank``.
         max_rank : int or None, default=None
-            Maximum retained rank for a tolerance-driven fit; when None,
-            use the available rank. The tolerance may not be satisfied when
-            a cap is reached.
+            Maximum retained rank; None uses the available rank.
+            The tolerance may remain unmet at the cap.
 
         Returns
         -------
