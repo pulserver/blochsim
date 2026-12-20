@@ -85,14 +85,17 @@ Use `dataclasses.replace(model.handlers, readout=my_handler)` to override a hand
 
 | Attribute | Event | Default |
 | --- | --- | --- |
-| `excitation` | RF, use *excitation* or none | `excitation` |
-| `refocusing` | RF, use *refocusing* | `crushed_refocusing` |
+| `excitation` | RF, use *excitation* | `excitation` |
+| `refocusing` | RF, use *refocusing* | `refocusing` |
 | `inversion` | RF, use *inversion* | `ideal_inversion` |
 | `saturation` | RF, use *saturation* | `off_resonance_pulse` |
-| `preparation` | RF, use *preparation* | `excitation` |
-| `other` | RF, use *other* | `excitation` |
+| `preparation` | RF, use *preparation* | Preserve event |
+| `other` | RF, use *other* | Preserve event |
+| `unknown` | RF, use unspecified | Preserve event |
 | `readout` | ADC, with the gradients after it | `sample` |
 | `wait` | wait, with or without a gradient | `wait` |
+
+For imports, handlers receive the RF or ADC metadata documented by {class}`~blochsim.sequence.EventHandlers`. Models with per-event or protocol-dependent gradient actions require an explicit handler mapping for importing a reduced description. Synthetic SPGR trains and stimulated-echo layouts pass the event-specific `action` keyword to their readout handler. Finite RF waveforms are defined by the protocol; conflicting RF handler overrides are rejected rather than ignored.
 
 ## Model operator
 

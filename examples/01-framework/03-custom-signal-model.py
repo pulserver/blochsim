@@ -197,6 +197,7 @@ class SaturationRecovery(SignalModel):
         excitation=excitation,
         refocusing=crushed_refocusing,
         readout=sample_then_spoil,
+        preparation=excitation,
         inversion=ideal_inversion,
     )
     states = 1

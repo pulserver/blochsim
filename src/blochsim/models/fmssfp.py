@@ -8,7 +8,7 @@ import numpy.typing as npt
 import torch
 
 from .._model import SignalModel
-from ..sequence import combine_operators, sample
+from ..sequence import EventHandlers, combine_operators, excitation, sample
 from ._pulses import excitation_factory, per_shot
 
 
@@ -94,6 +94,7 @@ class fmSSFPModel(SignalModel):
         "B0": "b0_hz",
     }
     # A balanced train winds nothing on, so order zero is the whole state.
+    handlers = EventHandlers(excitation=excitation, readout=sample)
     states = 1
 
     def layout(
@@ -128,7 +129,12 @@ class fmSSFPModel(SignalModel):
         if int(sweeps) < 0:
             raise ValueError(f"sweeps must not be negative, not {sweeps!r}")
         angles = per_shot(flip, nshots)
-        pulse = excitation_factory(pulse_s, dwell_s, bandwidth_time=bandwidth_time)
+        pulse = excitation_factory(
+            pulse_s,
+            dwell_s,
+            bandwidth_time=bandwidth_time,
+            operator=self.handlers.excitation,
+        )
 
         played = (int(sweeps) + 1) * int(nshots)
         within = torch.arange(played, dtype=torch.float64) % int(nshots)
@@ -147,7 +153,7 @@ class fmSSFPModel(SignalModel):
                 parts.append(
                     combine_operators(
                         pulse(angle, turn),
-                        (pulse_s / 2 + echo_s, sample(turn)),
+                        (pulse_s / 2 + echo_s, self.handlers.readout(turn)),
                         duration_s=repetition_s,
                     )
                 )

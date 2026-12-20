@@ -11,7 +11,7 @@ import numpy.typing as npt
 import torch
 
 from .._model import SignalModel
-from ..sequence import excitation, sample, sampled_rf_pulse, spoil_transverse, wait
+from ..sequence import off_resonance_pulse, sampled_rf_pulse, spoil_transverse
 from ._pulses import sample_count
 from .gradient_echo import GAMMA_BAR_HZ_PER_T
 
@@ -191,6 +191,7 @@ class CESTModel(SignalModel):
     # The pulses are played in the rotating frame and the delay before the
     # read spoils, so no order but zero ever holds anything.
     states = 1
+    _import_requires_handlers = True
 
     def layout(
         self,
@@ -211,6 +212,10 @@ class CESTModel(SignalModel):
         ValueError
             If a pulse is not a whole number of samples.
         """
+        if self.handlers.saturation is not off_resonance_pulse:
+            raise ValueError(
+                "CESTModel defines sampled saturation pulses; a custom saturation handler cannot also define the waveform"
+            )
         dwell_s = 1e-3 * dwell
         count = sample_count(1e-3 * pulse_duration, dwell_s)
         nutation = 2 * torch.pi * GAMMA_BAR_HZ_PER_T * 1e-6 * torch.as_tensor(B1sat)
@@ -232,12 +237,12 @@ class CESTModel(SignalModel):
                 )
             )
             if pulse < npulses - 1 and interpulse_delay > 0:
-                parts.append(wait(1e-3 * interpulse_delay))
+                parts.append(self.handlers.wait(1e-3 * interpulse_delay))
         parts += [
             spoil_transverse(),
-            wait(1e-3 * recovery),
-            excitation(torch.pi / 2),
-            sample(),
+            self.handlers.wait(1e-3 * recovery),
+            self.handlers.excitation(torch.pi / 2),
+            self.handlers.readout(),
         ]
         return parts
 

@@ -8,12 +8,15 @@ the whole T1 range a lookup table spans rather than at a single point.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 import torch
 
 from blochsim import SignalModel
 from blochsim.models import MP2RAGEModel
+from blochsim.sequence import excitation
 
 # The protocol of Marques et al., Neuroimage 49(2):1271, Table 1 at 7 T.
 TI_MS = (800.0, 2700.0)
@@ -295,3 +298,29 @@ def test_a_train_that_does_not_fit_says_which_wait_is_negative(
 
     with pytest.raises(ValueError, match=complaint):
         MP2RAGEModel(**protocol).describe(**protocol)
+
+    with pytest.raises(ValueError, match=complaint):
+        MP2RAGEModel(**protocol)(T1=1000.0)
+
+
+def test_custom_excitation_is_not_bypassed_by_the_closed_form() -> None:
+    def unrotated(flip_rad, phase_rad=0.0):
+        return excitation(0.0 * flip_rad, phase_rad)
+
+    protocol = dict(PROTOCOL, nshots=4)
+    baseline = MP2RAGEModel(**protocol)(T1=1000.0)
+    custom = MP2RAGEModel(
+        **protocol,
+        handlers=replace(MP2RAGEModel.handlers, excitation=unrotated),
+    )(T1=1000.0)
+    assert baseline.abs().max() > 0.0
+    assert custom.abs().max() < 1e-6
+
+
+def test_additional_tissue_properties_use_the_event_based_model() -> None:
+    model = MP2RAGEModel(**PROTOCOL, nshots=4)
+    tissue = {"T1": torch.tensor(1000.0), "B1phase": torch.tensor(0.25)}
+    expected = SignalModel.evaluate(model, tissue)
+    actual = model(**tissue)
+    torch.testing.assert_close(actual, expected)
+    assert actual.is_complex()
