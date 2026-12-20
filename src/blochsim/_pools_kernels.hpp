@@ -989,7 +989,6 @@ BSK_HD void _pooled_kernel(float* m0, float* b1, float* b1_phase, float* b0, flo
         bsk::st(output_real + at + 2 * stride, following ? dzr : zr, mask);
         bsk::st(output_imag + at + 2 * stride, following ? dzi : zi, mask);
     }
-
 }
 
 template <class T0, class T1>

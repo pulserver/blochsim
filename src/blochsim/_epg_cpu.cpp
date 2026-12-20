@@ -9809,6 +9809,82 @@ void deposit_boundary(
     write(longitudinal, 2);
 }
 
+// Equilibrium enters the interval operators whether the starting state is
+// thermal or supplied at a segment boundary.
+template <typename Real>
+void initialize_pooled_state(
+    const Buffers& buffers, const PoolShape& shape, const PoolItem& item,
+    std::vector<Real>& equilibrium,
+    std::vector<std::vector<typename Carried<Real>::Cplx>>& plus,
+    std::vector<std::vector<typename Carried<Real>::Cplx>>& minus,
+    std::vector<std::vector<typename Carried<Real>::Cplx>>& longitudinal
+) {
+    using Cplx = typename Carried<Real>::Cplx;
+    for (std::size_t pool = 0; pool < shape.transverse; ++pool) {
+        std::fill(plus[pool].begin(), plus[pool].end(), Cplx{});
+        std::fill(minus[pool].begin(), minus[pool].end(), Cplx{});
+    }
+    for (std::size_t pool = 0; pool < shape.longitudinal; ++pool) {
+        equilibrium[pool] = read_at<Real>(item.table, item.direction, pool);
+        std::fill(longitudinal[pool].begin(), longitudinal[pool].end(), Cplx{});
+        longitudinal[pool][0] = widen(equilibrium[pool]);
+    }
+    if (buffers.pool_boundary) {
+        read_boundary<Real>(shape, item, plus, minus, longitudinal);
+    }
+}
+
+template <typename Real>
+void initialize_pooled_adjoint(
+    const Buffers& buffers, const PoolShape& shape, const PoolItem& item,
+    const PoolPass& pass, const std::int64_t output_count,
+    std::vector<Real>& grad_equilibrium,
+    std::vector<std::vector<typename Carried<Real>::Cplx>>& plus_bar,
+    std::vector<std::vector<typename Carried<Real>::Cplx>>& minus_bar,
+    std::vector<std::vector<typename Carried<Real>::Cplx>>& longitudinal_bar
+) {
+    using Cplx = typename Carried<Real>::Cplx;
+    for (std::size_t pool = 0; pool < shape.transverse; ++pool) {
+        std::fill(plus_bar[pool].begin(), plus_bar[pool].end(), Cplx{});
+        std::fill(minus_bar[pool].begin(), minus_bar[pool].end(), Cplx{});
+    }
+    for (std::size_t pool = 0; pool < shape.longitudinal; ++pool) {
+        std::fill(longitudinal_bar[pool].begin(), longitudinal_bar[pool].end(), Cplx{});
+        grad_equilibrium[pool] = constant<Real>(0.0F);
+    }
+    if (buffers.pool_boundary) {
+        seed_boundary(shape, item, pass, output_count, plus_bar, minus_bar,
+                      longitudinal_bar);
+    }
+}
+
+// The initial state's cotangent belongs to equilibrium for a thermal start
+// and to the supplied state for a segment boundary.
+template <typename Real>
+void deposit_pooled_initial_adjoint(
+    const Buffers& buffers, const PoolShape& shape,
+    float* grad_table, float* grad_table_tangent,
+    std::vector<Real>& grad_equilibrium,
+    const std::vector<std::vector<typename Carried<Real>::Cplx>>& plus_bar,
+    const std::vector<std::vector<typename Carried<Real>::Cplx>>& minus_bar,
+    const std::vector<std::vector<typename Carried<Real>::Cplx>>& longitudinal_bar
+) {
+    for (std::size_t pool = 0; pool < shape.longitudinal; ++pool) {
+        if (!buffers.pool_boundary) {
+            grad_equilibrium[pool] += real_part(longitudinal_bar[pool][0]);
+        }
+        deposit(
+            grad_table + pool,
+            grad_table_tangent != nullptr ? grad_table_tangent + pool : nullptr,
+            grad_equilibrium[pool]
+        );
+    }
+    if (buffers.pool_boundary) {
+        deposit_boundary(shape, grad_table, grad_table_tangent, plus_bar,
+                         minus_bar, longitudinal_bar);
+    }
+}
+
 // The forward state machine over tabulated pools, and with a dual scalar the
 // derivative of its signal along a direction.
 template <RfMode MODE, typename Real>
@@ -9842,18 +9918,9 @@ void simulate_pooled(
             pool_item<MODE>(buffers, pass, shape, work, event_count, output_count);
         const std::int64_t atom = item.view.atom;
         const PoolVoxel<Real> voxel(buffers, pass, atom);
-        for (std::size_t pool = 0; pool < m; ++pool) {
-            std::fill(plus[pool].begin(), plus[pool].end(), Cplx{});
-            std::fill(minus[pool].begin(), minus[pool].end(), Cplx{});
-        }
-        for (std::size_t pool = 0; pool < n; ++pool) {
-            equilibrium[pool] = read_at<Real>(item.table, item.direction, pool);
-            std::fill(longitudinal[pool].begin(), longitudinal[pool].end(), Cplx{});
-            longitudinal[pool][0] = widen(equilibrium[pool]);
-        }
-        if (buffers.pool_boundary) {
-            read_boundary<Real>(shape, item, plus, minus, longitudinal);
-        }
+        initialize_pooled_state(
+            buffers, shape, item, equilibrium, plus, minus, longitudinal
+        );
         for (std::int64_t event = 0; event < event_count; ++event) {
             const Real dt = read_at<Real>(item.view.duration, item.dot_duration, event);
             damping.set(voxel.damping_rate, dt);
@@ -9966,18 +10033,9 @@ void simulate_pooled_adjoint(
         float* const grad_table_tangent = pass.grad_table_tangent != nullptr
             ? pass.grad_table_tangent + static_cast<std::size_t>(work) * shape.width
             : nullptr;
-        for (std::size_t pool = 0; pool < m; ++pool) {
-            std::fill(plus[pool].begin(), plus[pool].end(), Cplx{});
-            std::fill(minus[pool].begin(), minus[pool].end(), Cplx{});
-        }
-        for (std::size_t pool = 0; pool < n; ++pool) {
-            equilibrium[pool] = read_at<Real>(item.table, item.direction, pool);
-            std::fill(longitudinal[pool].begin(), longitudinal[pool].end(), Cplx{});
-            longitudinal[pool][0] = widen(equilibrium[pool]);
-        }
-        if (buffers.pool_boundary) {
-            read_boundary<Real>(shape, item, plus, minus, longitudinal);
-        }
+        initialize_pooled_state(
+            buffers, shape, item, equilibrium, plus, minus, longitudinal
+        );
 
         // ---- forward, recording the state entering each event ----
         for (std::int64_t event = 0; event < event_count; ++event) {
@@ -10017,20 +10075,10 @@ void simulate_pooled_adjoint(
         }
 
         // ---- reverse ----
-        for (std::size_t pool = 0; pool < m; ++pool) {
-            std::fill(plus_bar[pool].begin(), plus_bar[pool].end(), Cplx{});
-            std::fill(minus_bar[pool].begin(), minus_bar[pool].end(), Cplx{});
-        }
-        for (std::size_t pool = 0; pool < n; ++pool) {
-            std::fill(
-                longitudinal_bar[pool].begin(), longitudinal_bar[pool].end(), Cplx{}
-            );
-            grad_equilibrium[pool] = zero;
-        }
-        if (buffers.pool_boundary) {
-            seed_boundary(shape, item, pass, output_count, plus_bar, minus_bar,
-                          longitudinal_bar);
-        }
+        initialize_pooled_adjoint(
+            buffers, shape, item, pass, output_count, grad_equilibrium,
+            plus_bar, minus_bar, longitudinal_bar
+        );
         Real grad_m0 = zero;
         Real grad_b1 = zero;
         Real grad_b1_phase = zero;
@@ -10447,22 +10495,10 @@ void simulate_pooled_adjoint(
                 + grad_fraction * voxel.washout_rate + grad_table_duration;
         }
 
-        // The equilibrium is also where every pool starts, which the walk back
-        // reaches last.
-        for (std::size_t pool = 0; pool < n; ++pool) {
-            if (!buffers.pool_boundary) {
-                grad_equilibrium[pool] += real_part(longitudinal_bar[pool][0]);
-            }
-            deposit(
-                grad_table + pool,
-                grad_table_tangent != nullptr ? grad_table_tangent + pool : nullptr,
-                grad_equilibrium[pool]
-            );
-        }
-        if (buffers.pool_boundary) {
-            deposit_boundary(shape, grad_table, grad_table_tangent, plus_bar,
-                             minus_bar, longitudinal_bar);
-        }
+        deposit_pooled_initial_adjoint(
+            buffers, shape, grad_table, grad_table_tangent, grad_equilibrium,
+            plus_bar, minus_bar, longitudinal_bar
+        );
         grad_tissue_local[layout.base[2] * atoms + atom] += grad_m0;
         grad_tissue_local[(layout.base[B1_INDEX] + held) * atoms + atom] += grad_b1;
         grad_tissue_local[(layout.base[B1_PHASE_INDEX] + held) * atoms + atom] +=

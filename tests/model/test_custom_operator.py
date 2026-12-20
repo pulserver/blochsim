@@ -7,8 +7,16 @@ import torch
 
 from blochsim import EventHandlers, SignalModel
 from blochsim.magnetization import EPGMagnetization
-from blochsim.operators import Excitation, Operator, Sample, SequenceOperator, Wait
-from blochsim.sequence import SequenceDescription
+from blochsim.operators import (
+    Excitation,
+    Operator,
+    Refocusing,
+    Sample,
+    SequenceOperator,
+    Wait,
+)
+from blochsim.sequence import ExactSliceProfile, SequenceDescription, ShimDefinition
+from blochsim.sequence._description import ideal_rf_definition
 
 
 class Attenuate(Operator):
@@ -146,7 +154,6 @@ def test_mixed_graph_precession_matches_closed_form():
 @pytest.mark.parametrize("slice_points", [None, 3])
 def test_native_boundary_preserves_physics(pools, slice_points):
     from blochsim.operators import CrushedRefocusing
-    from blochsim.sequence import ExactSliceProfile
 
     class Identity(Operator):
         def apply(self, magnetization, tissue):
@@ -205,9 +212,6 @@ def test_native_boundary_preserves_physics(pools, slice_points):
 
 @pytest.mark.parametrize("kind", ["shaped", "static", "dynamic"])
 def test_mixed_graph_rf_resources(kind):
-    from blochsim.operators import Refocusing
-    from blochsim.sequence import ExactSliceProfile, ShimDefinition
-    from blochsim.sequence._description import ideal_rf_definition
     from sequence.test_dynamic_transmit import _per_channel, _pulse
 
     class Identity(Operator):
