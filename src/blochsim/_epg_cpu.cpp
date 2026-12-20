@@ -12,6 +12,7 @@
 #include <functional>
 #include <mutex>
 #include <thread>
+#include <type_traits>
 #include <vector>
 
 #if defined(__linux__)
@@ -215,6 +216,7 @@ struct Buffers {
     std::int64_t pool_rows;
     std::int64_t pool_blocks;
     bool pool_semisolid;
+    bool pool_boundary;
 };
 
 // Where a tabulated run's entries sit in one atom's table.
@@ -224,9 +226,10 @@ struct PoolShape {
     std::size_t rows;
     std::size_t blocks;
     std::size_t row_width;
+    std::size_t operator_width;
     std::size_t width;
 
-    explicit PoolShape(const Buffers& buffers)
+    explicit PoolShape(const Buffers& buffers, const std::int64_t states)
         : longitudinal(static_cast<std::size_t>(
               1 + buffers.pool_count + (buffers.pool_semisolid ? 1 : 0)
           )),
@@ -235,7 +238,9 @@ struct PoolShape {
           blocks(static_cast<std::size_t>(buffers.pool_blocks)),
           row_width(longitudinal * longitudinal + longitudinal
                     + 2U * transverse * transverse),
-          width(longitudinal + rows * row_width * blocks) {}
+          operator_width(longitudinal + rows * row_width * blocks),
+          width(operator_width + (buffers.pool_boundary
+              ? 6U * longitudinal * static_cast<std::size_t>(states) : 0U)) {}
 
     // ``block`` 0 is the operators, 1 their slope along the interval and 2
     // their curvature.
@@ -9695,6 +9700,115 @@ inline void emit(
     buffers.output_imag[index] = signal.tangent.imag();
 }
 
+// A state boundary occupies three complex planes (F+, F-, Z) in pool/order
+// order, padded with zero transverse magnetization for a semisolid pool.
+// The initial state follows the interval table; the final state follows ADC
+// samples. Both participate in the ordinary table/output derivative passes.
+template <typename Real>
+void read_boundary(
+    const PoolShape& shape, const PoolItem& item,
+    std::vector<std::vector<typename Carried<Real>::Cplx>>& plus,
+    std::vector<std::vector<typename Carried<Real>::Cplx>>& minus,
+    std::vector<std::vector<typename Carried<Real>::Cplx>>& longitudinal
+) {
+    const std::size_t states = longitudinal.front().size();
+    const std::size_t plane = shape.longitudinal * states;
+    auto read = [&](auto& values, std::size_t component) {
+        for (std::size_t pool = 0; pool < values.size(); ++pool) {
+            for (std::size_t order = 0; order < states; ++order) {
+                const std::size_t at = shape.operator_width
+                    + 2U * (component * plane + pool * states + order);
+                values[pool][order] =
+                    widen(read_at<Real>(item.table, item.direction, at))
+                    + as_imaginary(read_at<Real>(item.table, item.direction, at + 1U));
+            }
+        }
+    };
+    read(plus, 0);
+    read(minus, 1);
+    read(longitudinal, 2);
+}
+
+template <typename Cplx>
+void write_boundary(
+    const Buffers& buffers, const PoolShape& shape, const PoolItem& item,
+    const std::int64_t output_count,
+    const std::vector<std::vector<Cplx>>& plus,
+    const std::vector<std::vector<Cplx>>& minus,
+    const std::vector<std::vector<Cplx>>& longitudinal
+) {
+    const std::size_t states = longitudinal.front().size();
+    const std::size_t plane = shape.longitudinal * states;
+    const std::int64_t base = item.view.output_base + output_count - 3U * plane;
+    auto write = [&](const auto& values, std::size_t component) {
+        for (std::size_t pool = 0; pool < shape.longitudinal; ++pool) {
+            for (std::size_t order = 0; order < states; ++order) {
+                emit(buffers, base + component * plane + pool * states + order,
+                     pool < values.size() ? values[pool][order] : Cplx{});
+            }
+        }
+    };
+    write(plus, 0);
+    write(minus, 1);
+    write(longitudinal, 2);
+}
+
+template <typename Cplx>
+void seed_boundary(
+    const PoolShape& shape, const PoolItem& item, const PoolPass& pass,
+    const std::int64_t output_count,
+    std::vector<std::vector<Cplx>>& plus,
+    std::vector<std::vector<Cplx>>& minus,
+    std::vector<std::vector<Cplx>>& longitudinal
+) {
+    const std::size_t states = longitudinal.front().size();
+    const std::size_t plane = shape.longitudinal * states;
+    const std::int64_t base = item.view.output_base + output_count - 3U * plane;
+    auto read = [&](auto& values, std::size_t component) {
+        for (std::size_t pool = 0; pool < values.size(); ++pool) {
+            for (std::size_t order = 0; order < states; ++order) {
+                const auto at = base + component * plane + pool * states + order;
+                values[pool][order] = seeded<Cplx>(
+                    pass.grad_output_real[at], pass.grad_output_imag[at]
+                );
+            }
+        }
+    };
+    read(plus, 0);
+    read(minus, 1);
+    read(longitudinal, 2);
+}
+
+template <typename Cplx>
+void deposit_boundary(
+    const PoolShape& shape, float* gradient, float* tangent,
+    const std::vector<std::vector<Cplx>>& plus,
+    const std::vector<std::vector<Cplx>>& minus,
+    const std::vector<std::vector<Cplx>>& longitudinal
+) {
+    const std::size_t states = longitudinal.front().size();
+    const std::size_t plane = shape.longitudinal * states;
+    auto write = [&](const auto& values, std::size_t component) {
+        for (std::size_t pool = 0; pool < values.size(); ++pool) {
+            for (std::size_t order = 0; order < states; ++order) {
+                const auto at = shape.operator_width
+                    + 2U * (component * plane + pool * states + order);
+                const auto value = values[pool][order];
+                deposit(gradient + at, tangent ? tangent + at : nullptr, real_part(value));
+                if constexpr (std::is_same_v<Cplx, Complex>) {
+                    deposit(gradient + at + 1U, nullptr, value.imag());
+                } else {
+                    deposit(gradient + at + 1U, tangent ? tangent + at + 1U : nullptr,
+                            imag_part(value));
+                }
+            }
+        }
+    };
+    write(plus, 0);
+    write(minus, 1);
+    write(longitudinal, 2);
+}
+
 // The forward state machine over tabulated pools, and with a dual scalar the
 // derivative of its signal along a direction.
 template <RfMode MODE, typename Real>
@@ -9709,7 +9823,7 @@ void simulate_pooled(
 ) {
     using Cplx = typename Carried<Real>::Cplx;
     using Planes = std::vector<std::vector<Cplx>>;
-    const PoolShape shape(buffers);
+    const PoolShape shape(buffers, state_count);
     const std::size_t n = shape.longitudinal;
     const std::size_t m = shape.transverse;
     const bool turning = buffers.off_axis || buffers.moving;
@@ -9736,6 +9850,9 @@ void simulate_pooled(
             equilibrium[pool] = read_at<Real>(item.table, item.direction, pool);
             std::fill(longitudinal[pool].begin(), longitudinal[pool].end(), Cplx{});
             longitudinal[pool][0] = widen(equilibrium[pool]);
+        }
+        if (buffers.pool_boundary) {
+            read_boundary<Real>(shape, item, plus, minus, longitudinal);
         }
         for (std::int64_t event = 0; event < event_count; ++event) {
             const Real dt = read_at<Real>(item.view.duration, item.dot_duration, event);
@@ -9773,6 +9890,9 @@ void simulate_pooled(
                 );
             }
         }
+        if (buffers.pool_boundary) {
+            write_boundary(buffers, shape, item, output_count, plus, minus, longitudinal);
+        }
     }
 }
 
@@ -9797,7 +9917,7 @@ void simulate_pooled_adjoint(
     using Cplx = typename Carried<Real>::Cplx;
     using Plane = std::vector<Cplx>;
     using Planes = std::vector<Plane>;
-    const PoolShape shape(buffers);
+    const PoolShape shape(buffers, state_count);
     const TissueLayout layout(buffers.shim_count);
     const std::int64_t atoms = buffers.atom_count;
     const std::size_t n = shape.longitudinal;
@@ -9855,6 +9975,9 @@ void simulate_pooled_adjoint(
             std::fill(longitudinal[pool].begin(), longitudinal[pool].end(), Cplx{});
             longitudinal[pool][0] = widen(equilibrium[pool]);
         }
+        if (buffers.pool_boundary) {
+            read_boundary<Real>(shape, item, plus, minus, longitudinal);
+        }
 
         // ---- forward, recording the state entering each event ----
         for (std::int64_t event = 0; event < event_count; ++event) {
@@ -9903,6 +10026,10 @@ void simulate_pooled_adjoint(
                 longitudinal_bar[pool].begin(), longitudinal_bar[pool].end(), Cplx{}
             );
             grad_equilibrium[pool] = zero;
+        }
+        if (buffers.pool_boundary) {
+            seed_boundary(shape, item, pass, output_count, plus_bar, minus_bar,
+                          longitudinal_bar);
         }
         Real grad_m0 = zero;
         Real grad_b1 = zero;
@@ -10323,12 +10450,18 @@ void simulate_pooled_adjoint(
         // The equilibrium is also where every pool starts, which the walk back
         // reaches last.
         for (std::size_t pool = 0; pool < n; ++pool) {
-            grad_equilibrium[pool] += real_part(longitudinal_bar[pool][0]);
+            if (!buffers.pool_boundary) {
+                grad_equilibrium[pool] += real_part(longitudinal_bar[pool][0]);
+            }
             deposit(
                 grad_table + pool,
                 grad_table_tangent != nullptr ? grad_table_tangent + pool : nullptr,
                 grad_equilibrium[pool]
             );
+        }
+        if (buffers.pool_boundary) {
+            deposit_boundary(shape, grad_table, grad_table_tangent, plus_bar,
+                             minus_bar, longitudinal_bar);
         }
         grad_tissue_local[layout.base[2] * atoms + atom] += grad_m0;
         grad_tissue_local[(layout.base[B1_INDEX] + held) * atoms + atom] += grad_b1;
@@ -10653,9 +10786,12 @@ inline void* tail_slot(
 // without and with a semisolid pool beside them.
 constexpr int POOLS_TABULATED = 4;
 constexpr int POOLS_TABULATED_SATURATED = 5;
+constexpr int POOLS_STATE = 6;
+constexpr int POOLS_STATE_SATURATED = 7;
 
 inline bool tabulated(const int pool_kind) {
-    return pool_kind == POOLS_TABULATED || pool_kind == POOLS_TABULATED_SATURATED;
+    return pool_kind == POOLS_TABULATED || pool_kind == POOLS_TABULATED_SATURATED
+        || pool_kind == POOLS_STATE || pool_kind == POOLS_STATE_SATURATED;
 }
 
 // Hands a tabulated run's table and its row index to the buffers, and checks
@@ -10679,9 +10815,12 @@ inline bool attach_pools(
     buffers.pool_count = static_cast<std::int64_t>(pool_count);
     buffers.pool_rows = static_cast<std::int64_t>(pool_rows);
     buffers.pool_blocks = static_cast<std::int64_t>(pool_blocks);
-    buffers.pool_semisolid = pool_kind == POOLS_TABULATED_SATURATED;
+    buffers.pool_boundary = pool_kind == POOLS_STATE || pool_kind == POOLS_STATE_SATURATED;
+    buffers.pool_semisolid = pool_kind == POOLS_TABULATED_SATURATED
+        || pool_kind == POOLS_STATE_SATURATED;
     if (buffers.pool_values == nullptr || buffers.pool_index == nullptr
-        || pool_count < 1 || pool_rows < 1 || pool_blocks < 1
+        || pool_count < (buffers.pool_boundary ? 0 : 1)
+        || pool_rows < 1 || pool_blocks < 1
         || (buffers.pool_semisolid && buffers.lineshape == nullptr)) {
         PyErr_SetString(PyExc_ValueError, "invalid pool table");
         return false;

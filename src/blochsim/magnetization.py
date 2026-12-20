@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import torch
@@ -12,10 +12,12 @@ __all__ = ["EPGMagnetization"]
 
 @dataclass(frozen=True)
 class EPGMagnetization:
-    """Single-water-pool EPG magnetization.
+    """EPG magnetization at an operator boundary.
 
     The three complex tensors have shape ``(*voxel_shape, states)``. The
-    final axis is the nonnegative configuration order. ``Fplus[..., 0]``
+    final axis is the nonnegative configuration order. Multiple exchanging
+    pools add a pool axis before the order axis, and slice integration adds
+    a position axis before the pool axis (if present). ``Fplus[..., 0]``
     is the observable transverse magnetization and ``Z[..., 0]`` is
     the longitudinal magnetization. The state includes the equilibrium
     magnetization scale.
@@ -27,6 +29,13 @@ class EPGMagnetization:
     ----------
     Fplus, Fminus, Z : torch.Tensor
         Positive and negative transverse and longitudinal configuration states.
+        The final semisolid pool, if present, has zero transverse states.
+    pool_names : tuple of str
+        Pool labels in native order: water, b through e, and bound if present.
+        The pool axis is omitted when only water is present.
+    slice_positions : torch.Tensor or None
+        Slice positions in units of slice thickness, or None without a slice
+        position axis.
 
     Examples
     --------
@@ -38,6 +47,9 @@ class EPGMagnetization:
     Fplus: torch.Tensor
     Fminus: torch.Tensor
     Z: torch.Tensor
+    pool_names: tuple[str, ...] = ("water",)
+    slice_positions: torch.Tensor | None = None
+    _context: Any = field(default=None, repr=False, compare=False, kw_only=True)
 
     @classmethod
     def equilibrium(cls, m0: Any = 1.0, *, states: int = 1) -> EPGMagnetization:

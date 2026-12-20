@@ -673,7 +673,7 @@ BSK_HD auto _total(const T0& value, const T1& mask) {
     return bsk::sum_y(bsk::sum_x(bsk::where(mask, value, 0.0f)));
 }
 
-BSK_HD void _pooled_kernel(float* m0, float* b1, float* b1_phase, float* b0, float* efficiency, float* diffusion, float* velocity, float* dm0, float* db1, float* db1_phase, float* db0, float* defficiency, float* ddiffusion, float* dvelocity, float* duration, std::int32_t* kind, float* flip, float* phase, std::uint8_t* action, std::int32_t* output_index, std::int32_t* shim_index, float* saturation, float* rf_frequency, float* dduration, float* dflip, float* dphase, float* table, float* dtable, std::int32_t* pool_index, float* profile, std::int32_t* profile_index, float* lineshape, float* pairs, std::int32_t* pair_index, float* dpairs, float* output_real, float* output_imag, float* trajectory, std::int64_t base, std::int64_t atom_count, std::int64_t event_count, std::int64_t output_count, std::int64_t state_count, std::int64_t rows, float flow_scale, float washout_scale, float profile_step, float lineshape_step, std::int64_t locations, std::int64_t profile_bins, std::int64_t lineshape_bins, std::int64_t n, std::int64_t m, std::int64_t blocks, std::int64_t planes, std::int64_t atom_stride, std::int64_t shimmed, std::int64_t profiled, std::int64_t dynamic, std::int64_t directed_pairs, std::int64_t directed_table, std::int64_t following, std::int64_t keep, std::int64_t off_axis, std::int64_t moving, std::int64_t diffusing, std::int64_t transmit, std::int64_t density, std::int64_t inverting, std::int64_t P, std::int64_t S) {
+BSK_HD void _pooled_kernel(float* m0, float* b1, float* b1_phase, float* b0, float* efficiency, float* diffusion, float* velocity, float* dm0, float* db1, float* db1_phase, float* db0, float* defficiency, float* ddiffusion, float* dvelocity, float* duration, std::int32_t* kind, float* flip, float* phase, std::uint8_t* action, std::int32_t* output_index, std::int32_t* shim_index, float* saturation, float* rf_frequency, float* dduration, float* dflip, float* dphase, float* table, float* dtable, std::int32_t* pool_index, float* profile, std::int32_t* profile_index, float* lineshape, float* pairs, std::int32_t* pair_index, float* dpairs, float* output_real, float* output_imag, float* trajectory, std::int64_t base, std::int64_t atom_count, std::int64_t event_count, std::int64_t output_count, std::int64_t state_count, std::int64_t rows, float flow_scale, float washout_scale, float profile_step, float lineshape_step, std::int64_t locations, std::int64_t profile_bins, std::int64_t lineshape_bins, std::int64_t n, std::int64_t m, std::int64_t blocks, std::int64_t planes, std::int64_t atom_stride, std::int64_t shimmed, std::int64_t profiled, std::int64_t dynamic, std::int64_t directed_pairs, std::int64_t directed_table, std::int64_t following, std::int64_t keep, std::int64_t off_axis, std::int64_t moving, std::int64_t diffusing, std::int64_t transmit, std::int64_t density, std::int64_t inverting, std::int64_t boundary, std::int64_t P, std::int64_t S) {
     bsk::tup<float, float, float, float> a{};
     bsk::tup<float, float, float, float> b{};
     bsk::V<float, 3> dfmi{};
@@ -709,7 +709,8 @@ BSK_HD void _pooled_kernel(float* m0, float* b1, float* b1_phase, float* b0, flo
     auto exchanging = (pool < m);
     auto semisolid = (pool == (n - 1));
     auto row_width = (((n * n) + n) + ((2 * m) * m));
-    auto width = (n + ((rows * row_width) * blocks));
+    auto operator_width = (n + ((rows * row_width) * blocks));
+    auto width = operator_width + (boundary ? 6 * n * state_count : 0);
     auto slot = (table + (atom * width));
     auto directions = (dtable + (atom * width));
     auto density_of = _read(m0, dm0, voxel_at, density, 1.0f, following);
@@ -741,6 +742,28 @@ BSK_HD void _pooled_kernel(float* m0, float* b1, float* b1_phase, float* b0, flo
     dzi = zero;
     if (bsk::truth(following)) {
         dzr = bsk::where((state == 0), bsk::get<1>(equilibrium), 0.0f);
+    }
+    if (bsk::truth(boundary)) {
+        auto at = operator_width + 2 * (pool * state_count + state);
+        auto transverse_mask = bsk::band(exchanging, state_mask);
+        auto z_mask = bsk::band(pool < n, state_mask);
+        auto stride = 2 * n * state_count;
+        fpr = bsk::ld(slot + at, transverse_mask, 0.0f);
+        fpi = bsk::ld(slot + at + 1, transverse_mask, 0.0f);
+        fmr = bsk::ld(slot + at + stride, transverse_mask, 0.0f);
+        fmi = bsk::ld(slot + at + stride + 1, transverse_mask, 0.0f);
+        zr = bsk::ld(slot + at + 2 * stride, z_mask, 0.0f);
+        zi = bsk::ld(slot + at + 2 * stride + 1, z_mask, 0.0f);
+        if (bsk::truth(following) && bsk::truth(directed_table)) {
+            dfpr = bsk::ld(directions + at, transverse_mask, 0.0f);
+            dfpi = bsk::ld(directions + at + 1, transverse_mask, 0.0f);
+            dfmr = bsk::ld(directions + at + stride, transverse_mask, 0.0f);
+            dfmi = bsk::ld(directions + at + stride + 1, transverse_mask, 0.0f);
+            dzr = bsk::ld(directions + at + 2 * stride, z_mask, 0.0f);
+            dzi = bsk::ld(directions + at + 2 * stride + 1, z_mask, 0.0f);
+        } else {
+            dzr = zero;
+        }
     }
     auto tile = ((pool * S) + state);
     for (std::int64_t event = 0; event < event_count; event += 1) {
@@ -954,6 +977,19 @@ BSK_HD void _pooled_kernel(float* m0, float* b1, float* b1_phase, float* b0, flo
             }
         }
     }
+    if (bsk::truth(boundary) && !bsk::truth(keep)) {
+        auto stride = n * state_count;
+        auto at = problem * output_count + output_count - 3 * stride
+            + pool * state_count + state;
+        auto mask = bsk::band(pool < n, state_mask);
+        bsk::st(output_real + at, bsk::where(exchanging, following ? dfpr : fpr, 0.0f), mask);
+        bsk::st(output_imag + at, bsk::where(exchanging, following ? dfpi : fpi, 0.0f), mask);
+        bsk::st(output_real + at + stride, bsk::where(exchanging, following ? dfmr : fmr, 0.0f), mask);
+        bsk::st(output_imag + at + stride, bsk::where(exchanging, following ? dfmi : fmi, 0.0f), mask);
+        bsk::st(output_real + at + 2 * stride, following ? dzr : zr, mask);
+        bsk::st(output_imag + at + 2 * stride, following ? dzi : zi, mask);
+    }
+
 }
 
 template <class T0, class T1>
@@ -1258,7 +1294,7 @@ BSK_HD auto _spinor_adjoint_dual(const T0& a, const T1& b, const T2& sp, const T
     return bsk::make_tup(grad_a, grad_b, next_pb, next_mb, next_zb);
 }
 
-BSK_HD void _pooled_adjoint_kernel(float* m0, float* b1, float* b1_phase, float* b0, float* efficiency, float* diffusion, float* velocity, float* dm0, float* db1, float* db1_phase, float* db0, float* defficiency, float* ddiffusion, float* dvelocity, float* duration, std::int32_t* kind, float* flip, float* phase, std::uint8_t* action, std::int32_t* output_index, std::int32_t* shim_index, float* saturation, float* rf_frequency, float* dduration, float* dflip, float* dphase, float* table, float* dtable, std::int32_t* pool_index, float* profile, std::int32_t* profile_index, float* lineshape, float* pairs, std::int32_t* pair_index, float* dpairs, float* grad_real, float* grad_imag, float* grad_tissue, float* dgrad_tissue, float* grad_duration, float* dgrad_duration, float* grad_flip, float* dgrad_flip, float* grad_phase, float* dgrad_phase, float* grad_table, float* dgrad_table, float* grad_pairs, float* dgrad_pairs, float* trajectory, std::int64_t base, std::int64_t atom_count, std::int64_t event_count, std::int64_t output_count, std::int64_t state_count, std::int64_t rows, float flow_scale, float washout_scale, float profile_step, float lineshape_step, std::int64_t locations, std::int64_t profile_bins, std::int64_t lineshape_bins, std::int64_t m0_row, std::int64_t b1_row, std::int64_t b1_phase_row, std::int64_t b0_row, std::int64_t efficiency_row, std::int64_t diffusion_row, std::int64_t velocity_row, std::int64_t n, std::int64_t m, std::int64_t blocks, std::int64_t planes, std::int64_t atom_stride, std::int64_t shimmed, std::int64_t profiled, std::int64_t dynamic, std::int64_t directed_pairs, std::int64_t directed_table, std::int64_t following, std::int64_t off_axis, std::int64_t moving, std::int64_t diffusing, std::int64_t transmit, std::int64_t density, std::int64_t inverting, std::int64_t P, std::int64_t S) {
+BSK_HD void _pooled_adjoint_kernel(float* m0, float* b1, float* b1_phase, float* b0, float* efficiency, float* diffusion, float* velocity, float* dm0, float* db1, float* db1_phase, float* db0, float* defficiency, float* ddiffusion, float* dvelocity, float* duration, std::int32_t* kind, float* flip, float* phase, std::uint8_t* action, std::int32_t* output_index, std::int32_t* shim_index, float* saturation, float* rf_frequency, float* dduration, float* dflip, float* dphase, float* table, float* dtable, std::int32_t* pool_index, float* profile, std::int32_t* profile_index, float* lineshape, float* pairs, std::int32_t* pair_index, float* dpairs, float* grad_real, float* grad_imag, float* grad_tissue, float* dgrad_tissue, float* grad_duration, float* dgrad_duration, float* grad_flip, float* dgrad_flip, float* grad_phase, float* dgrad_phase, float* grad_table, float* dgrad_table, float* grad_pairs, float* dgrad_pairs, float* trajectory, std::int64_t base, std::int64_t atom_count, std::int64_t event_count, std::int64_t output_count, std::int64_t state_count, std::int64_t rows, float flow_scale, float washout_scale, float profile_step, float lineshape_step, std::int64_t locations, std::int64_t profile_bins, std::int64_t lineshape_bins, std::int64_t m0_row, std::int64_t b1_row, std::int64_t b1_phase_row, std::int64_t b0_row, std::int64_t efficiency_row, std::int64_t diffusion_row, std::int64_t velocity_row, std::int64_t n, std::int64_t m, std::int64_t blocks, std::int64_t planes, std::int64_t atom_stride, std::int64_t shimmed, std::int64_t profiled, std::int64_t dynamic, std::int64_t directed_pairs, std::int64_t directed_table, std::int64_t following, std::int64_t off_axis, std::int64_t moving, std::int64_t diffusing, std::int64_t transmit, std::int64_t density, std::int64_t inverting, std::int64_t boundary, std::int64_t P, std::int64_t S) {
     bsk::tup<float, float, float, float> a{};
     bsk::tup<bsk::V<float, 3>, bsk::V<float, 3>, bsk::V<float, 3>, bsk::V<float, 3>> back_z{};
     float curve_b0{};
@@ -1342,7 +1378,8 @@ BSK_HD void _pooled_adjoint_kernel(float* m0, float* b1, float* b1_phase, float*
     auto across_mask = bsk::band((pool < m), (column < m));
     auto live_exchanging = bsk::band(exchanging, state_mask);
     auto row_width = (((n * n) + n) + ((2 * m) * m));
-    auto width = (n + ((rows * row_width) * blocks));
+    auto operator_width = (n + ((rows * row_width) * blocks));
+    auto width = operator_width + (boundary ? 6 * n * state_count : 0);
     auto slot = (table + (atom * width));
     auto directions = (dtable + (atom * width));
     auto slot_grad = (grad_table + (problem * width));
@@ -1375,6 +1412,18 @@ BSK_HD void _pooled_adjoint_kernel(float* m0, float* b1, float* b1_phase, float*
     dmbi = zero;
     dzbr = zero;
     dzbi = zero;
+    if (bsk::truth(boundary)) {
+        auto stride = n * state_count;
+        auto at = problem * output_count + output_count - 3 * stride
+            + pool * state_count + state;
+        auto z_mask = bsk::band(held_rows, state_mask);
+        pbr = bsk::ld(grad_real + at, live_exchanging, 0.0f);
+        pbi = bsk::ld(grad_imag + at, live_exchanging, 0.0f);
+        mbr = bsk::ld(grad_real + at + stride, live_exchanging, 0.0f);
+        mbi = bsk::ld(grad_imag + at + stride, live_exchanging, 0.0f);
+        zbr = bsk::ld(grad_real + at + 2 * stride, z_mask, 0.0f);
+        zbi = bsk::ld(grad_imag + at + 2 * stride, z_mask, 0.0f);
+    }
     grad_eq = (bsk::get<0>(equilibrium) * 0.0f);
     curve_eq = (bsk::get<0>(equilibrium) * 0.0f);
     grad_m0 = 0.0f;
@@ -1830,7 +1879,27 @@ BSK_HD void _pooled_adjoint_kernel(float* m0, float* b1, float* b1_phase, float*
     }
     // The equilibrium is also where every pool starts, which the walk back
     // reaches last.
-    grad_eq = (grad_eq + bsk::sum_x(bsk::where(origin, zbr, 0.0f)));
+    if (bsk::truth(boundary)) {
+        auto at = operator_width + 2 * (pool * state_count + state);
+        auto stride = 2 * n * state_count;
+        auto z_mask = bsk::band(held_rows, state_mask);
+        bsk::st(slot_grad + at, pbr, live_exchanging);
+        bsk::st(slot_grad + at + 1, pbi, live_exchanging);
+        bsk::st(slot_grad + at + stride, mbr, live_exchanging);
+        bsk::st(slot_grad + at + stride + 1, mbi, live_exchanging);
+        bsk::st(slot_grad + at + 2 * stride, zbr, z_mask);
+        bsk::st(slot_grad + at + 2 * stride + 1, zbi, z_mask);
+        if (bsk::truth(following)) {
+            bsk::st(slot_curve + at, dpbr, live_exchanging);
+            bsk::st(slot_curve + at + 1, dpbi, live_exchanging);
+            bsk::st(slot_curve + at + stride, dmbr, live_exchanging);
+            bsk::st(slot_curve + at + stride + 1, dmbi, live_exchanging);
+            bsk::st(slot_curve + at + 2 * stride, dzbr, z_mask);
+            bsk::st(slot_curve + at + 2 * stride + 1, dzbi, z_mask);
+        }
+    } else {
+        grad_eq = (grad_eq + bsk::sum_x(bsk::where(origin, zbr, 0.0f)));
+    }
     bsk::atomic_add((slot_grad + pool), grad_eq, held_rows);
     bsk::atomic_add(((grad_tissue + (m0_row * atom_count)) + atom), grad_m0);
     bsk::atomic_add(((grad_tissue + (bsk::cast<std::int64_t>((b1_row + held)) * atom_count)) + atom), grad_b1);
@@ -1842,7 +1911,9 @@ BSK_HD void _pooled_adjoint_kernel(float* m0, float* b1, float* b1_phase, float*
     // each geometry carries back.
     bsk::atomic_add(((grad_tissue + (velocity_row * atom_count)) + atom), ((flow_scale * grad_flow) + ((heading * washout_scale) * grad_washout)));
     if (bsk::truth(following)) {
-        curve_eq = (curve_eq + bsk::sum_x(bsk::where(origin, dzbr, 0.0f)));
+        if (!bsk::truth(boundary)) {
+            curve_eq = (curve_eq + bsk::sum_x(bsk::where(origin, dzbr, 0.0f)));
+        }
         bsk::atomic_add((slot_curve + pool), curve_eq, held_rows);
         bsk::atomic_add(((dgrad_tissue + (b0_row * atom_count)) + atom), curve_b0);
         bsk::atomic_add(((dgrad_tissue + (diffusion_row * atom_count)) + atom), curve_damping);

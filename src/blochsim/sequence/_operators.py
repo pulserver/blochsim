@@ -85,7 +85,7 @@ class _NativeOperator(Operator):
     ) -> EPGMagnetization:
         """Apply the operation eagerly to the state, including its duration.
 
-        This path uses torch single-pool transitions; ADCs do not collect
+        This path calls the native state-boundary kernels. ADCs do not collect
         signals when applying an operator directly. Supply T1 and T2 in ms
         and any additional supported public tissue parameters.
 
@@ -146,7 +146,7 @@ class SequenceOperator(Operator):
     ) -> EPGMagnetization:
         """Apply the operation eagerly to the state, including its duration.
 
-        This path uses torch single-pool transitions; ADCs do not collect
+        This path calls the native state-boundary kernels. ADCs do not collect
         signals when applying an operator directly. Supply T1 and T2 in ms
         and any additional supported public tissue parameters.
 

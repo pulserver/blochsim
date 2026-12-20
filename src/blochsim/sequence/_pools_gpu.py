@@ -166,6 +166,7 @@ def _switches(
         "directed_pairs": following and dynamic_direction is not None,
         "directed_table": following and pools.direction is not None,
         "following": following,
+        "boundary": bool(pools.layout.boundary_states),
         **_feature_flags(features, geometry),
     }
 
@@ -371,7 +372,7 @@ def _adjoint(
     # The layout keeps its own checkpoints in the buffer it is given; the tile
     # kernels read a recording the forward kernel makes first.
     def laid_floats(problems: int) -> int | None:
-        if device.type != "cuda":
+        if device.type != "cuda" or pools.layout.boundary_states:
             return None
         return pooled_layout_floats(
             problems, event_count, tiles["n"], tiles["m"], tiles["S"], following

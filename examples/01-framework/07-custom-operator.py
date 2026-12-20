@@ -350,6 +350,6 @@ print(jacobian.abs())
 # %%
 # The amplitude is the attenuation factor times exp(-TE/T2); its derivative
 # with respect to the factor is exp(-TE/T2). The native-only compositions above
-# use the fused engine. Mixed graphs run differentiable single-pool transitions
-# on the PyTorch magnetization state. See :doc:`/api/magnetization` for the
+# use the fused engine. Mixed graphs pass the full magnetization state between
+# native segments and custom PyTorch operations. See :doc:`/api/magnetization` for the
 # supported physical effects and execution settings.

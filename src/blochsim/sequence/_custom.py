@@ -1,8 +1,4 @@
-"""Differentiable execution of graphs containing user-defined operations.
-
-The native lowering path remains the implementation for all-native graphs.
-This path supports ideal, single-pool EPG transitions and user torch code.
-"""
+"""Execute contiguous native segments with explicit state at custom boundaries."""
 
 from __future__ import annotations
 
@@ -13,12 +9,9 @@ from typing import Any
 import torch
 
 from ..magnetization import EPGMagnetization
-from ._accelerators import _record_event
+from ._accelerators import simulate_native, voxel_slice_m
 from ._description import (
-    EventAction,
-    EventType,
-    RfMode,
-    RfUse,
+    SequenceDescription,
     SequenceEvent,
     ideal_rf_definition,
 )
@@ -52,105 +45,218 @@ def _schedule(
     return events, cursor
 
 
-def _relax(
-    state: EPGMagnetization, tissue: Mapping[str, torch.Tensor], dt: torch.Tensor
+def _tensor_state(
+    state: torch.Tensor,
+    shape: torch.Size,
+    locations: int,
+    pools: tuple[str, ...],
+    context: dict[str, Any],
 ) -> EPGMagnetization:
-    e1 = torch.exp(-1000 * dt / tissue["t1_ms"].clamp_min(1e-6))[..., None]
-    e2 = torch.exp(
-        -1000 * dt / tissue["t2_ms"].clamp_min(1e-6)
-        - 2j * torch.pi * tissue["b0_hz"] * dt
-    )[..., None]
-    recovery = tissue["m0"][..., None] * (1 - e1)
-    z = state.Z * e1
-    z = torch.cat((z[..., :1] + recovery, z[..., 1:]), dim=-1)
-    return EPGMagnetization(state.Fplus * e2, state.Fminus * e2.conj(), z)
-
-
-def _shift(state: EPGMagnetization) -> EPGMagnetization:
-    zero = torch.zeros_like(state.Fminus[..., :1])
-    minus = torch.cat((state.Fminus[..., 1:], zero), dim=-1)
-    plus = torch.cat((minus[..., :1].conj(), state.Fplus[..., :-1]), dim=-1)
-    return replace(state, Fplus=plus, Fminus=minus)
-
-
-def _rotate(
-    state: EPGMagnetization,
-    tissue: Mapping[str, torch.Tensor],
-    event: SequenceEvent,
-    definitions: Mapping,
-    raster_s: float,
-) -> EPGMagnetization:
-    if event.rf_use is RfUse.INVERSION:
-        return replace(state, Z=-tissue["inversion_efficiency"][..., None] * state.Z)
-    if event.rf_use is RfUse.SATURATION:
-        raise NotImplementedError("custom graphs do not support semisolid saturation")
-    if (
-        event.rf_shim_id
-        or event.rf_frequency_hz != 0
-        or event.slice_select_gradient_hz_per_m != 0
-    ):
-        raise NotImplementedError(
-            "custom graphs currently support nonselective ideal RF pulses only"
-        )
-    definition = definitions[event.rf_definition_id]
-    if definition.rf_mode() is not RfMode.INSTANT:
-        raise NotImplementedError(
-            "custom graphs currently support nonselective instantaneous RF definitions only"
-        )
-    flip, integral_phase = definition.flip_angle(
-        event.rf_amplitude_hz, rf_raster_time_s=raster_s
+    """Expose the native boundary without averaging slice samples or pools."""
+    axes = (
+        *shape,
+        *((locations,) if locations > 1 else ()),
+        *((len(pools),) if len(pools) > 1 else ()),
+        state.shape[-1],
     )
-    alpha = tissue["b1"][..., None] * torch.as_tensor(flip, device=state.Z.device)
-    phi = tissue["b1_phase_rad"][..., None] + torch.as_tensor(
-        event.rf_phase_rad + integral_phase, device=state.Z.device
-    )
-    p = torch.exp(1j * phi)
-    c, s = alpha.cos(), alpha.sin()
-    a, b = 0.5 * (1 + c), 0.5 * (1 - c)
-    fp, fm, z = state.Fplus, state.Fminus, state.Z
     return EPGMagnetization(
-        a * fp + b * p.square() * fm - 1j * s * p * z,
-        b * p.conj().square() * fp + a * fm + 1j * s * p.conj() * z,
-        -0.5j * s * p.conj() * fp + 0.5j * s * p * fm + c * z,
+        *(state[:, component].reshape(axes) for component in range(3)),
+        pool_names=pools,
+        slice_positions=context["profile"].positions().to(state.device)
+        if locations > 1
+        else None,
+        _context=context,
     )
 
 
-def _event(
-    state: EPGMagnetization,
-    event: SequenceEvent,
-    tissue: Mapping[str, torch.Tensor],
-    definitions: Mapping,
-    record: str,
-    raster_s: float,
-) -> tuple[EPGMagnetization, torch.Tensor | None]:
-    if event.action & EventAction.CRUSH_BEFORE:
-        state = _shift(state)
-    sample = None
-    if event.type is EventType.RF:
-        state = _rotate(state, tissue, event, definitions, raster_s)
-    elif event.type is EventType.ADC and _record_event(event, record):
-        phase = torch.as_tensor(event.adc_phase_rad, device=state.Z.device)
-        sample = state.Fplus[..., 0] * torch.exp(-1j * phase)
-    if event.action & (EventAction.SHIFT_AFTER | EventAction.CRUSH_AFTER):
-        state = _shift(state)
-    if event.action & EventAction.SPOIL_AFTER:
-        state = replace(
-            state,
-            Fplus=torch.zeros_like(state.Fplus),
-            Fminus=torch.zeros_like(state.Fminus),
+def _packed_state(
+    state: EPGMagnetization, atoms: int, pools: int, states: int
+) -> torch.Tensor:
+    return (
+        torch.stack((state.Fplus, state.Fminus, state.Z), dim=0)
+        .reshape(3, atoms, pools, states)
+        .movedim(0, 1)
+    )
+
+
+def _play_native(
+    description: SequenceDescription,
+    initial: EPGMagnetization | None,
+    context: dict[str, Any],
+) -> tuple[EPGMagnetization, torch.Tensor]:
+    from ._parameters import exchange_pool_count, features_of, wants_bound_pool
+    from ._simulation import (
+        _POOL_FRACTIONS,
+        _absorption_table,
+        _dynamic_transmit,
+        _prepare_pools,
+        _prepare_tissue,
+        _resolve_transmit,
+        _within_one_voxel,
+    )
+
+    tissue = context["tissue"]
+    if "T2_PRIME" in features_of(tissue):
+        raise NotImplementedError(
+            "T2 prime is sample-only dephasing and cannot cross a custom state boundary"
         )
-    return state, sample
+    resources = context["resources"]
+    resources = replace(resources, events=(*resources.events, *description.events))
+    device = context["device"]
+    raster = resources.rf_raster_time_s
+    profile = context["profile"]
+    states = context["states"]
+    tissue, transmit = _dynamic_transmit(tissue, resources, device)
+    tissue, shims = _resolve_transmit(tissue, resources, device)
+    _, shape, _ = _prepare_tissue(tissue, device, shims)
+    # Additional custom-only tissue parameters can define the voxel batch.
+    shape = torch.broadcast_shapes(shape, context["custom_shape"])
+    if transmit is not None:
+        channel_shape = torch.as_tensor(tissue.b1).shape
+        transmit = (
+            transmit.reshape(*channel_shape, transmit.shape[-1])
+            .expand(*shape, transmit.shape[-1])
+            .reshape(-1, transmit.shape[-1])
+            .contiguous()
+        )
+    tissue = replace(
+        tissue, t1_ms=torch.as_tensor(tissue.t1_ms, device=device).expand(shape)
+    )
+    prepared, shape, where = _prepare_tissue(tissue, device, shims)
+    pools = exchange_pool_count(tissue)
+    bound = wants_bound_pool(tissue.bound_fraction)
+    _within_one_voxel(
+        tissue.bound_fraction, *(getattr(tissue, p) for p in _POOL_FRACTIONS[:pools])
+    )
+    extra = _prepare_pools(tissue, shape, where) if pools > 1 else None
+    names = ("water", *("bcde"[:pools]), *(("bound",) if bound else ()))
+    absorption, origins = (
+        _absorption_table(
+            description,
+            prepared[5],
+            where,
+            tissue.t2_bound_ms,
+            spectral=context["lineshape"] == "spectral",
+            rf_raster_time_s=raster,
+        )
+        if bound
+        else (None, None)
+    )
+    locations = 1 if profile is None else int(profile.positions().numel())
+    if initial is not None:
+        if initial.pool_names != names:
+            raise ValueError(
+                f"state pools {initial.pool_names} do not match tissue pools {names}"
+            )
+        initial = _packed_state(
+            initial, prepared[0].numel() * locations, len(names), states
+        )
+    accelerated = simulate_native(
+        description,
+        prepared,
+        shape,
+        repetitions=1,
+        record=context["record"],
+        nstates=states,
+        slice_profile=profile,
+        rf_raster_time_s=raster,
+        lineshape=absorption,
+        lineshape_origins_hz=origins,
+        exchanging=pools > 0,
+        transmit=transmit,
+        pools=pools,
+        extra_pools=extra,
+        receiver=context["receiver"],
+        boundary=True,
+        initial=initial,
+        resource_description=resources,
+    )
+    if accelerated is None:
+        raise RuntimeError(f"no native state-boundary kernel for {where}")
+    signal, *_, final = accelerated
+    if prepared[0].numel():
+        locations = final.shape[0] // prepared[0].numel()
+    return _tensor_state(final, shape, locations, names, context), signal
 
 
-_SUPPORTED = (
-    "t1_ms",
-    "t2_ms",
-    "m0",
-    "b1",
-    "b1_phase_rad",
-    "b0_hz",
-    "inversion_efficiency",
-)
+def _play(
+    events: Sequence[tuple[Any, SequenceEvent | Operator]],
+    duration_s: Any,
+    context: dict[str, Any],
+    initial: EPGMagnetization | None = None,
+) -> tuple[EPGMagnetization, torch.Tensor]:
+    state = initial
+    cursor = 0.0
+    segment_start = 0.0
+    segment = []
+    samples = []
+
+    def flush(when: Any) -> None:
+        nonlocal state, segment, segment_start
+        # The wait makes evolution through the entire native interval explicit.
+        segment.append(SequenceEvent.wait((when - segment_start) * 1e6))
+        description = replace(
+            context["resources"],
+            events=tuple(segment),
+            tr_duration_us=(when - segment_start) * 1e6,
+        )
+        state, signal = _play_native(description, state, context)
+        if signal.shape[-1]:
+            samples.append(signal)
+        segment = []
+        segment_start = when
+
+    for when, event in events:
+        dt = torch.as_tensor(when - cursor)
+        if dt.numel() != 1 or bool(dt < -1e-9):
+            raise ValueError(
+                "custom operators must be scheduled in chronological, nonoverlapping order"
+            )
+        cursor = when
+        if isinstance(event, SequenceEvent):
+            segment.append(replace(event, timestamp_us=(when - segment_start) * 1e6))
+        else:
+            flush(when)
+            axes = 1 + (len(state.pool_names) > 1) + (state.slice_positions is not None)
+            voxel_shape = state.Z.shape[:-axes]
+            held = {}
+            for name, value in context["properties"].items():
+                tensor = torch.as_tensor(value, device=context["device"])
+                try:
+                    tensor = tensor.expand(voxel_shape)
+                except RuntimeError:
+                    # Per-channel transmit maps have a separate leading axis.
+                    if context["field_map"].get(name) not in ("b1", "b1_phase_rad"):
+                        raise
+                held[name] = tensor
+            # Parameter tensors retain their voxel shape; transmit maps may
+            # additionally carry a channel axis.
+            result = event.apply(state, held)
+            if not isinstance(result, EPGMagnetization) or any(
+                t.shape != state.Z.shape
+                or t.device != state.Z.device
+                or t.dtype != state.Z.dtype
+                for t in (result.Fplus, result.Fminus, result.Z)
+            ):
+                raise TypeError(
+                    "Operator.apply must return EPGMagnetization with the original shape, dtype and device"
+                )
+            state = replace(
+                result,
+                pool_names=state.pool_names,
+                slice_positions=state.slice_positions,
+                _context=context,
+            )
+            cursor = when + event.duration_s
+            segment_start = cursor
+    if bool(torch.as_tensor(duration_s - cursor) < -1e-9):
+        raise ValueError("custom operator extends beyond the repetition")
+    flush(duration_s)
+    if not samples:
+        # Recover the voxel shape from the explicit state layout.
+        axes = 1 + (len(state.pool_names) > 1) + (state.slice_positions is not None)
+        return state, state.Z.new_empty((*state.Z.shape[:-axes], 0))
+    return state, torch.cat(samples, dim=-1)
 
 
 def run_custom(
@@ -159,136 +265,65 @@ def run_custom(
     duration_s: Any,
     properties: Mapping,
     tissue: Any,
-    definitions: Mapping,
+    description: SequenceDescription,
     states: int,
     repetitions: int,
     record: str,
     device: torch.device,
     receiver: complex,
-    raster_s: float = 1e-6,
+    profile: Any = None,
+    lineshape: str = "carrier",
+    field_map: Mapping[str, str | None] | None = None,
 ) -> torch.Tensor:
-    """Simulate a graph with explicit torch magnetization transitions."""
+    """Run alternating native segments and differentiable custom operations."""
     if not isinstance(states, int) or states < 1:
         raise ValueError("custom operators require an explicit positive states setting")
     if not isinstance(repetitions, int) or repetitions < 1:
         raise ValueError("custom operators require a fixed positive repetition count")
     if record not in ("all", "acquired", "echo"):
         raise ValueError("record must be 'all', 'acquired' or 'echo'")
-    values = {
-        name: torch.as_tensor(getattr(tissue, name), device=device)
-        for name in _SUPPORTED
-    }
-    held = {
-        name: torch.as_tensor(value, device=device)
-        for name, value in properties.items()
-    }
-    shape = torch.broadcast_shapes(
-        *(value.shape for value in (*values.values(), *held.values()))
-    )
-    values = {name: value.expand(shape) for name, value in values.items()}
-    state = EPGMagnetization.equilibrium(values["m0"], states=states)
-    held = {name: value.expand(shape) for name, value in held.items()}
+    from ._parameters import PUBLIC_PROPERTIES
+
+    field_map = PUBLIC_PROPERTIES if field_map is None else field_map
     events, _ = _schedule(parts)
-    for rep in range(repetitions):
-        state, samples = _play(
-            events,
-            state,
-            values,
-            held,
-            definitions,
-            duration_s,
-            record,
-            raster_s,
-            finish=rep != repetitions - 1,
-        )
-    if not samples:
-        return state.Z.new_empty((*shape, 0))
-    return torch.stack(samples, dim=-1) * receiver
-
-
-def _play(
-    events: Sequence[tuple[Any, SequenceEvent | Operator]],
-    state: EPGMagnetization,
-    values: Mapping[str, torch.Tensor],
-    held: Mapping[str, torch.Tensor],
-    definitions: Mapping,
-    duration_s: Any,
-    record: str,
-    raster_s: float,
-    *,
-    finish: bool,
-) -> tuple[EPGMagnetization, list[torch.Tensor]]:
-    """Play one ordered graph on the given magnetization state."""
-    device = state.Z.device
-
-    def time(value: Any) -> torch.Tensor:
-        return torch.as_tensor(value, device=device, dtype=state.Z.real.dtype)
-
-    samples = []
-    cursor = time(0.0)
-    for when, operator in events:
-        when = time(when)
-        dt = when - cursor
-        if dt.numel() != 1 or bool(dt < -1e-9):
-            raise ValueError(
-                "custom operators must be scheduled in chronological, nonoverlapping order"
+    resources = replace(
+        description,
+        events=tuple(event for _, event in events if isinstance(event, SequenceEvent)),
+    )
+    resources = replace(resources, slice_position_m=voxel_slice_m(resources))
+    context = dict(
+        tissue=tissue,
+        resources=resources,
+        profile=profile,
+        states=states,
+        device=device,
+        record=record,
+        receiver=receiver,
+        lineshape=lineshape,
+        properties=properties,
+        field_map=field_map,
+        custom_shape=torch.broadcast_shapes(
+            *(
+                torch.as_tensor(value).shape
+                for name, value in properties.items()
+                if name in field_map and field_map[name] is None
             )
-        state = _relax(state, values, dt.clamp_min(0))
-        cursor = when
-        if isinstance(operator, SequenceEvent):
-            state, sample = _event(
-                state, operator, values, definitions, record, raster_s
-            )
-            if sample is not None:
-                samples.append(sample)
-        else:
-            result = operator.apply(state, held)
-            if not isinstance(result, EPGMagnetization) or any(
-                t.shape != state.Z.shape
-                or t.device != device
-                or t.dtype != state.Z.dtype
-                for t in (result.Fplus, result.Fminus, result.Z)
-            ):
-                raise TypeError(
-                    "Operator.apply must return EPGMagnetization with the original shape, dtype and device"
-                )
-            state = result
-            cursor = when + time(operator.duration_s)
-    dt = time(duration_s) - cursor
-    if dt.numel() != 1 or bool(dt < -1e-9):
-        raise ValueError("custom operator extends beyond the repetition")
-    if finish:
-        state = _relax(state, values, dt.clamp_min(0))
-    return state, samples
+        ),
+    )
+    state = None
+    for _ in range(repetitions):
+        state, signal = _play(events, duration_s, context, state)
+    return signal
 
 
 def apply_to_state(
-    operator: Operator, state: EPGMagnetization, tissue: Mapping[str, torch.Tensor]
+    operator: Operator, state: EPGMagnetization, tissue: Mapping
 ) -> EPGMagnetization:
-    """Evaluate native state transitions eagerly on a public torch state."""
+    """Evaluate native operations on explicit state, without recording ADCs."""
     from ._parameters import PUBLIC_PROPERTIES
     from ._simulation import TissueProperties
+    from ._transition import ExactSliceProfile
 
-    values = {}
-    held = {
-        name: torch.as_tensor(value, device=state.Z.device).expand(state.Z.shape[:-1])
-        for name, value in tissue.items()
-    }
-    for name, value in held.items():
-        field = PUBLIC_PROPERTIES.get(name)
-        if field is not None:
-            if field not in _SUPPORTED:
-                raise NotImplementedError(
-                    f"eager state transitions do not support {name}"
-                )
-            values[field] = value
-    native = TissueProperties(**values)
-    values = {
-        name: torch.as_tensor(getattr(native, name), device=state.Z.device).expand(
-            state.Z.shape[:-1]
-        )
-        for name in _SUPPORTED
-    }
     duration = operator.duration_s
     if isinstance(operator, _NativeOperator):
         events = [
@@ -296,14 +331,54 @@ def apply_to_state(
         ]
     else:
         events, _ = _schedule(operator.parts)
-    return _play(
-        events,
-        state,
-        values,
-        held,
-        {0: ideal_rf_definition()},
-        duration,
-        "all",
-        1e-6,
-        finish=True,
-    )[0]
+    context = state._context
+    if context is None:
+        axes = 1 + (len(state.pool_names) > 1) + (state.slice_positions is not None)
+        native = TissueProperties(
+            **{
+                PUBLIC_PROPERTIES[name]: value
+                for name, value in tissue.items()
+                if name in PUBLIC_PROPERTIES
+            }
+        )
+        context = dict(
+            tissue=native,
+            resources=SequenceDescription(
+                0,
+                duration * 1e6,
+                tuple(event for _, event in events if isinstance(event, SequenceEvent)),
+                {0: ideal_rf_definition()},
+            ),
+            profile=ExactSliceProfile(points=state.slice_positions)
+            if state.slice_positions is not None
+            else None,
+            states=state.Z.shape[-1],
+            device=state.Z.device,
+            record="all",
+            receiver=1.0,
+            lineshape="carrier",
+            properties=tissue,
+            field_map=PUBLIC_PROPERTIES,
+            custom_shape=state.Z.shape[:-axes],
+        )
+    else:
+        # Keep the run's RF/geometry context but honour explicitly supplied
+        # tissue changes when the custom operation calls a native operator.
+        fields = context["field_map"]
+        updates = {
+            fields[name]: value
+            for name, value in tissue.items()
+            if fields.get(name) is not None
+        }
+        context = {
+            **context,
+            "tissue": replace(context["tissue"], **updates),
+            "properties": tissue,
+        }
+    final = _play(events, duration, context, state)[0]
+    return replace(
+        final,
+        Fplus=final.Fplus.to(state.Fplus.dtype),
+        Fminus=final.Fminus.to(state.Fminus.dtype),
+        Z=final.Z.to(state.Z.dtype),
+    )

@@ -71,6 +71,7 @@ class PoolLayout:
     semisolid: bool
     rows: int
     blocks: int = 1
+    boundary_states: int = 0
 
     @property
     def longitudinal(self) -> int:
@@ -87,7 +88,11 @@ class PoolLayout:
 
     @property
     def width(self) -> int:
-        return self.longitudinal + self.rows * self.row_width * self.blocks
+        return (
+            self.longitudinal
+            + self.rows * self.row_width * self.blocks
+            + 6 * self.longitudinal * self.boundary_states
+        )
 
 
 @dataclass(frozen=True)
@@ -162,7 +167,7 @@ def generators(
     r1 = [1000.0 / pool(letter, "t1_pool_{}_ms") for letter in letters]
     r2 = [1000.0 / pool(letter, "t2_pool_{}_ms") for letter in letters]
     shift = [pool(letter, "pool_{}_shift_hz") for letter in letters]
-    zero = torch.zeros(voxels, dtype=torch.float64, device=fraction[0].device)
+    zero = torch.zeros(voxels, dtype=torch.float64, device=tissue[0].device)
     semisolid_fraction = take(tissue[_TISSUE["bound_fraction"]]) if semisolid else zero
     free = 1.0 - sum(fraction) - semisolid_fraction
     # A pool leaves the free water at its own share of the exchange rate and
@@ -217,6 +222,7 @@ def tabulate(
     exchanging: int,
     semisolid: bool,
     slopes: bool | None = None,
+    equilibrium_scale: torch.Tensor | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor, PoolLayout]:
     """The operators every distinct interval applies, for every voxel.
 
@@ -242,6 +248,8 @@ def tabulate(
     longitudinal, transverse, equilibrium = generators(
         tissue, extras, exchanging=exchanging, semisolid=semisolid
     )
+    if equilibrium_scale is not None:
+        equilibrium = equilibrium * equilibrium_scale.reshape(-1, 1)
     tau = lengths.to(device=longitudinal.device, dtype=torch.float64)
     voxels = equilibrium.shape[0]
     exponent = torch.linalg.matrix_exp(longitudinal[None] * tau[:, None, None, None])

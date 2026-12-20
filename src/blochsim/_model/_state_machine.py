@@ -1034,26 +1034,9 @@ class SignalModel(_SignalModel):
                 across_slice=profile,
             )
         except _CustomOperator:
-            from ..sequence._custom import _SUPPORTED, run_custom
+            from ..sequence._custom import run_custom
 
             declared = _fields(self.properties)
-            unsupported = {
-                name
-                for name in (*properties, *self.tissue_defaults)
-                if declared.get(name) is not None and declared[name] not in _SUPPORTED
-            }
-            if (
-                unsupported
-                or profile is not None
-                or self.shims
-                or self.voxel_size_m is not None
-                or self.slice_position_m is not None
-                or self.crusher_dephasing_rad != 0.0
-            ):
-                raise NotImplementedError(
-                    "custom graphs currently support ideal single-pool EPG physics; unsupported: "
-                    + ", ".join(sorted(unsupported))
-                ) from None
             device = target_device(tissue, settings["device"])
             if target not in (None, "auto", device, str(device)):
                 raise NotImplementedError(
@@ -1072,13 +1055,29 @@ class SignalModel(_SignalModel):
                 duration_s=total,
                 properties={**self.tissue_defaults, **properties},
                 tissue=tissue,
-                definitions=self.rf_definitions,
+                description=(
+                    self._described
+                    if self._imported_parts is not None
+                    else SequenceDescription(
+                        0,
+                        total * 1e6,
+                        (),
+                        dict(self.rf_definitions),
+                        shim_definitions=dict(self.shims),
+                        crusher_dephasing_rad=self.crusher_dephasing_rad,
+                        voxel_size_m=self.voxel_size_m,
+                        rf_raster_time_s=self.rf_raster_time_s,
+                        slice_position_m=self.slice_position_m,
+                    )
+                ),
                 states=states,
                 repetitions=settings["repetitions"],
                 record=settings["record"],
                 device=device,
                 receiver=self.receiver,
-                raster_s=self.rf_raster_time_s,
+                profile=profile,
+                lineshape=settings["lineshape"],
+                field_map=declared,
             )
         # Native graphs must not silently ignore unimplemented tissue fields.
         if tissue_error is not None:
