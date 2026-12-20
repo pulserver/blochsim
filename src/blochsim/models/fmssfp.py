@@ -7,9 +7,9 @@ __all__ = ["fmSSFPModel"]
 import numpy.typing as npt
 import torch
 
+from .. import EventHandlers
 from .._model import SignalModel
 from ..operators import Excitation, Sample, SequenceOperator
-from ..sequence import EventHandlers
 from ._pulses import excitation_factory, per_shot
 
 

@@ -18,7 +18,6 @@ __all__ = [
     "read_mrd_description",
     "rf_definition",
     "ideal_rf_definition",
-    "EventHandlers",
     "compose_spinor",
     "ExactSliceProfile",
     "integrate_slice_profile",
@@ -43,7 +42,6 @@ from ._description import (
     ideal_rf_definition,
     rf_definition,
 )
-from ._event_handlers import EventHandlers
 from ._mrd import read_mrd_description
 from ._simulation import (
     EpgEngine,

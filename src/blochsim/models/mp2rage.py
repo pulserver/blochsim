@@ -10,9 +10,10 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
+from .. import EventHandlers
 from .._model import SignalModel
 from ..operators import Excitation, IdealInversion, SampleThenSpoil
-from ..sequence import AdcRole, EventHandlers
+from ..sequence import AdcRole
 from .mprage import reference_shot, shot_count
 
 

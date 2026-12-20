@@ -12,6 +12,7 @@ from __future__ import annotations
 import pytest
 import torch
 
+from blochsim import EventHandlers
 from blochsim._model import SignalModel
 from blochsim.operators import (
     CrushedRefocusing,
@@ -19,7 +20,7 @@ from blochsim.operators import (
     IdealInversion,
     SampleThenShift,
 )
-from blochsim.sequence import EpgEngine, EventHandlers, TissueProperties, _accelerators
+from blochsim.sequence import EpgEngine, TissueProperties, _accelerators
 from blochsim.sequence._builders import mrf_description
 from blochsim.sequence._parameters import FLOAT_NAMES, TISSUE_NAMES
 

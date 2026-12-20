@@ -11,10 +11,11 @@ from pathlib import Path
 import pytest
 
 import blochsim
+import blochsim.operators
 import blochsim.sequence
 
 SIMULATORS = Path(blochsim.__file__).parent / "models"
-PUBLIC = {*blochsim.__all__, *blochsim.sequence.__all__}
+PUBLIC = {*blochsim.__all__, *blochsim.sequence.__all__, *blochsim.operators.__all__}
 
 
 def _imports(path):

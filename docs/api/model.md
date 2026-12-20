@@ -78,7 +78,7 @@ The example optimizes the T2 sensitivity of the model, not the physical feasibil
 
 ## Handlers
 
-Use `dataclasses.replace(model.handlers, readout=my_handler)` to override a handler slot, then assign the result to the class or pass it as `handlers=` to a model instance. Each handler is an operator class (see {doc}`operators`); operators can be composed using `@`.
+Declare handlers on the concrete model class. To change one slot in an existing model, subclass it and set `handlers = dataclasses.replace(BaseModel.handlers, readout=MyOperator)`. Each handler is an operator class (see {doc}`operators`); operators can be composed using `@`.
 
 | Attribute | Event | Default |
 | --- | --- | --- |
@@ -92,7 +92,11 @@ Use `dataclasses.replace(model.handlers, readout=my_handler)` to override a hand
 | `readout` | ADC, with the gradients after it | `Sample` |
 | `wait` | wait, with or without a gradient | `Wait` |
 
-For imports, handlers receive the RF or ADC metadata documented by {class}`~blochsim.sequence.EventHandlers`. Models with per-event or protocol-dependent gradient actions require an explicit handler mapping for importing a reduced description. Synthetic SPGR trains and stimulated-echo layouts pass the event-specific `action` keyword to their readout handler. Finite RF waveforms are defined by the protocol; conflicting RF handler overrides are rejected rather than ignored.
+For imports, handlers receive the RF or ADC metadata documented by {class}`~blochsim.EventHandlers`. Models with per-event or protocol-dependent gradient actions require a concrete subclass with an explicit handler mapping for importing a reduced description. Synthetic SPGR trains and stimulated-echo layouts pass the event-specific `action` keyword to their readout handler. Finite RF waveforms are defined by the protocol; conflicting RF handler overrides are rejected rather than ignored.
+
+| Object | Description |
+| --- | --- |
+| {obj}`~blochsim.EventHandlers` | Map event roles to operator classes. |
 
 ## Model operator
 

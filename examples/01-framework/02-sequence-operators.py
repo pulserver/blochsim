@@ -136,7 +136,7 @@ print(ours == shipped)
 #
 # An event handler associates an RF or ADC role with an operator class.
 # Specify the operations required for the acquisition explicitly:
-from blochsim.sequence import EventHandlers
+from blochsim import EventHandlers
 from blochsim.operators import SampleEchoCenter, SampleThenSpoil
 
 handlers = EventHandlers(

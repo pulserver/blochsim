@@ -13,6 +13,7 @@ from __future__ import annotations
 import pytest
 import torch
 
+from blochsim import EventHandlers
 from blochsim._model import SignalModel
 from blochsim.operators import (
     CrushedRefocusing,
@@ -20,7 +21,7 @@ from blochsim.operators import (
     IdealInversion,
     SampleEchoCenter,
 )
-from blochsim.sequence import EventHandlers, _simulation
+from blochsim.sequence import _simulation
 
 
 class Relaxation(SignalModel):

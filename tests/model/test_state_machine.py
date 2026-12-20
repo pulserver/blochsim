@@ -15,6 +15,7 @@ from dataclasses import replace
 import pytest
 import torch
 
+from blochsim import EventHandlers
 from blochsim._model import (
     SignalModel,
 )
@@ -32,7 +33,6 @@ from blochsim.operators import (
 from blochsim.sequence import (
     EpgEngine,
     EventAction,
-    EventHandlers,
     EventType,
     RfUse,
     ideal_rf_definition,
@@ -88,8 +88,8 @@ class Train(SignalModel):
 
 def _with(handlers):
     """Return the same protocol, realized by a different trigger table."""
-    return Train(
-        handlers=handlers,
+    model = type("ConfiguredTrain", (Train,), {"handlers": handlers})
+    return model(
         flip=FLIP,
         TR=10.0,
         crusher_dephasing_rad=torch.pi,
@@ -174,12 +174,7 @@ def test_a_description_handed_over_whole_skips_the_layout() -> None:
     protocol = _with(unbalanced_handlers)
     described = protocol.describe(flip=FLIP, TR=10.0)
 
-    handed = SignalModel.from_description(
-        described,
-        handlers=protocol.handlers,
-        properties=protocol.properties,
-        states=8,
-    )
+    handed = type(protocol)(described, states=8)
     assert torch.equal(handed(**TISSUE), protocol(**TISSUE))
 
     # Re-emitted through the model's own handlers, and the same stream comes
@@ -204,15 +199,8 @@ def test_which_simulator_reads_a_stream_is_what_decides_the_dephasing() -> None:
     refocused = _with(refocused_handlers)
     described = refocused.describe(flip=FLIP, TR=10.0)
 
-    as_refocused = SignalModel.from_description(
-        described,
-        handlers=refocused.handlers,
-        properties=refocused.properties,
-        states=8,
-    )
-    as_unbalanced = SignalModel.from_description(
-        described, handlers=unbalanced_handlers, properties=Train.properties, states=8
-    )
+    as_refocused = type(refocused)(described, states=8)
+    as_unbalanced = type(_with(unbalanced_handlers))(described, states=8)
 
     one = as_refocused(**TISSUE)
     other = as_unbalanced(**TISSUE)
@@ -223,12 +211,7 @@ def test_a_handed_over_description_agrees_with_the_engine_directly() -> None:
     """Nothing is added between a stream and the kernels."""
     protocol = _with(spoiled_handlers)
     described = protocol.describe(flip=FLIP, TR=10.0)
-    handed = SignalModel.from_description(
-        described,
-        handlers=protocol.handlers,
-        properties=protocol.properties,
-        states=8,
-    )
+    handed = type(protocol)(described, states=8)
 
     from blochsim.sequence import TissueProperties
 
@@ -388,9 +371,9 @@ def test_a_pulse_is_played_by_the_handler_its_rf_use_names(use, slot) -> None:
         {"handlers": replace(Train.handlers, **{slot: Unrotated})},
     )
 
-    played = Train.from_description(tagged, states=8)(**TISSUE)
-    expected = Train.from_description(described, states=8)(**TISSUE)
-    silenced = silenced_class.from_description(tagged, states=8)(**TISSUE)
+    played = Train(tagged, states=8)(**TISSUE)
+    expected = Train(described, states=8)(**TISSUE)
+    silenced = silenced_class(tagged, states=8)(**TISSUE)
 
     torch.testing.assert_close(played, expected)
     assert float(silenced.abs().max()) < 1e-6
@@ -432,16 +415,18 @@ def test_import_rejects_handler_that_cannot_receive_rf_metadata():
 
     description = Train(flip=FLIP, TR=10.0).describe()
     with pytest.raises(TypeError, match="unexpected keyword argument"):
-        Train.from_description(
-            description, handlers=replace(Train.handlers, excitation=Incomplete)
-        )
+        type(
+            "IncompleteTrain",
+            (Train,),
+            {"handlers": replace(Train.handlers, excitation=Incomplete)},
+        )(description)
 
 
 def test_protocol_dependent_import_requires_explicit_handlers():
     description = Train(flip=FLIP, TR=10.0).describe()
-    with pytest.raises(ValueError, match="supply handlers"):
-        SPGRTrainModel.from_description(description)
-    SPGRTrainModel.from_description(description, handlers=EventHandlers())
+    with pytest.raises(ValueError, match="declare handlers"):
+        SPGRTrainModel(description)
+    type("ImportedSPGR", (SPGRTrainModel,), {"handlers": EventHandlers()})(description)
 
 
 def test_spgr_train_honors_custom_excitation():
@@ -450,8 +435,9 @@ def test_spgr_train_honors_custom_excitation():
             super().__init__(0.0 * flip_rad, phase_rad)
 
     protocol = dict(flip=FLIP, TR=10.0, TE=3.0, nshots=len(FLIP), pulse_duration=0.0)
-    model = SPGRTrainModel(
-        **protocol,
-        handlers=replace(SPGRTrainModel.handlers, excitation=Unrotated),
-    )
+
+    class CustomSPGR(SPGRTrainModel):
+        handlers = replace(SPGRTrainModel.handlers, excitation=Unrotated)
+
+    model = CustomSPGR(**protocol)
     assert model(**TISSUE).abs().max() < 1e-6

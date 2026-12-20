@@ -262,8 +262,8 @@ def test_an_off_centre_slice_replayed_through_the_handlers_is_still_excited():
             events.append(event)
         return replace(description, events=tuple(events))
 
-    centred = Single.from_description(at(0.0))(**FROZEN)
-    shifted = Single.from_description(at(10e-3))(**FROZEN)
+    centred = Single(at(0.0))(**FROZEN)
+    shifted = Single(at(10e-3))(**FROZEN)
 
     assert float(centred.abs().reshape(-1)[0]) == pytest.approx(0.5, abs=1e-4)
     assert torch.allclose(shifted, centred, atol=1e-6)
@@ -411,5 +411,5 @@ def test_a_stated_slice_position_simulates_that_slice():
     second = replace(played, slice_position_m=20e-3)
     assert readouts(second) == pytest.approx([0.0, 0.5], abs=1e-4)
 
-    replayed = Two.from_description(played, slice_position_m=20e-3)(**FROZEN)
+    replayed = Two(played, slice_position_m=20e-3)(**FROZEN)
     assert replayed.abs().reshape(-1).tolist() == pytest.approx([0.0, 0.5], abs=1e-4)

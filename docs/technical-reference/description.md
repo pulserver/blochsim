@@ -23,7 +23,7 @@ assigned by the simulator when it converts the description into its event operat
 
 RF use follows the Pulseq classification: `EXCITATION`, `REFOCUSING`,
 `INVERSION`, `SATURATION`, `PREPARATION`, `OTHER` or `UNKNOWN` when no use is specified.
-{meth}`~blochsim.SignalModel.from_description` dispatches the tags `REFOCUSING`, `INVERSION`, `SATURATION`, `PREPARATION` and `OTHER` to the respective handlers. `EXCITATION` and unknown use tags default to `excitation`. The RF use, rather than flip angle, determines the handler.
+{class}`~blochsim.SignalModel` dispatches the tags `REFOCUSING`, `INVERSION`, `SATURATION`, `PREPARATION` and `OTHER` to the respective handlers. `EXCITATION` and unknown use tags are preserved by default. The RF use, rather than flip angle, determines the handler.
 
 ### ADC role and echo flag
 
@@ -50,10 +50,11 @@ The required `TRSize` definition gives the number of blocks in one repetition; t
 
 ```python
 from blochsim.models import FSEModel
+from blochsim.sequence import SequenceDescription
 
 # Evaluate using the tissue parameters. The imported description supplies
 # the echo spacing, train length, refocusing angles and RF waveforms.
-train = FSEModel.from_pulseq("fse.seq", states=20)
+train = FSEModel(SequenceDescription.from_pulseq("fse.seq"), states=20)
 signal = train(T1=830.0, T2=80.0)
 ```
 
@@ -168,10 +169,11 @@ pulses and samples (see {doc}`../explanations/signal-model`):
 
 ```python
 from blochsim.models import FSEModel, MRFModel
+from blochsim.sequence import SequenceDescription
 
 # The same file, read as a refocused train and as an unbalanced one.
-refocused = FSEModel.from_pulseq("scan.seq")
-unbalanced = MRFModel.from_pulseq("scan.seq")
+refocused = FSEModel(SequenceDescription.from_pulseq("scan.seq"))
+unbalanced = MRFModel(SequenceDescription.from_pulseq("scan.seq"))
 ```
 
 Arbitrary gradient moments are not represented in an imported description.

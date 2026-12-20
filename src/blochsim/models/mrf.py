@@ -10,9 +10,9 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
+from .. import EventHandlers
 from .._model import SignalModel
 from ..operators import Excitation, IdealInversion, SampleThenShift
-from ..sequence import EventHandlers
 
 
 class MRFModel(SignalModel):

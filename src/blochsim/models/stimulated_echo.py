@@ -7,9 +7,10 @@ __all__ = ["StimulatedEchoModel"]
 import numpy.typing as npt
 import torch
 
+from .. import EventHandlers
 from .._model import SignalModel
 from ..operators import CrushedRefocusing, Excitation, Sample, ShiftOrder
-from ..sequence import EventAction, EventHandlers
+from ..sequence import EventAction
 
 
 class StimulatedEchoModel(SignalModel):

@@ -20,7 +20,7 @@ Previous: :doc:`06-description-based-simulation`.
 
 from dataclasses import replace
 from blochsim.operators import Refocusing
-from blochsim.sequence import EventHandlers
+from blochsim import EventHandlers
 from blochsim.operators import (
     CrushedRefocusing,
     Excitation,

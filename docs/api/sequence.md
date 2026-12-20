@@ -23,7 +23,7 @@ A time-ordered representation of the events of one sequence repetition.
 {meth}`SequenceDescription.from_pulseq` reads a Pulseq `.seq` file or an
 in-memory sequence, {func}`read_mrd_description` reads the sequence description from an MRD stream
 before the first acquisition, and
-{meth}`~blochsim.SignalModel.from_description` initializes a signal model from the resulting description.
+pass the resulting description to the constructor of a concrete signal model, which interprets the events using its handlers.
 
 | Object | Description |
 | --- | --- |
@@ -44,12 +44,6 @@ before the first acquisition, and
 | {obj}`~blochsim.sequence.ideal_rf_definition` | Definition of an instantaneous nonselective RF rotation. |
 | {obj}`~blochsim.sequence.integrate_slice_profile` | Configure shaped-pulse integration across the slice. |
 | {obj}`~blochsim.sequence.ExactSliceProfile` | Slice-profile sampling and flip-angle interpolation settings. |
-
-## Event handlers
-
-| Object | Description |
-| --- | --- |
-| {obj}`~blochsim.sequence.EventHandlers` | Map event roles to operator classes. |
 
 ## Engine
 

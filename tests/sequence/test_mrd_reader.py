@@ -199,7 +199,7 @@ def test_a_described_sequence_drives_the_spoiled_gradient_echo_steady_state(writ
     echo_time_ms = 1e-3 * (
         described.events[1].timestamp_us - described.events[0].timestamp_us
     )
-    played = Gre.from_description(described, states=1, repetitions=400)(
+    played = Gre(described, states=1, repetitions=400)(
         T1=torch.tensor([830.0]), T2=torch.tensor([80.0]), M0=1.0
     )
     closed = SPGRModel(flip=FLIP_DEG, TR=TR_S * 1e3, TE=echo_time_ms)(

@@ -49,7 +49,7 @@ class EventHandlers:
 
     Examples
     --------
-    >>> from blochsim.sequence import EventHandlers
+    >>> from blochsim import EventHandlers
     >>> from blochsim.operators import Excitation, CrushedRefocusing, SampleEchoCenter
     >>> handlers = EventHandlers(excitation=Excitation, refocusing=CrushedRefocusing, readout=SampleEchoCenter)
     """

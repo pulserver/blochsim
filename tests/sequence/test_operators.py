@@ -286,7 +286,7 @@ def test_public_operator_composition():
 
 
 def test_handlers_require_operator_classes():
-    from blochsim.sequence import EventHandlers
+    from blochsim import EventHandlers
 
     with pytest.raises(TypeError, match="readout must be an Operator class"):
         EventHandlers(readout=lambda: Sample())

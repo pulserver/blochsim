@@ -704,7 +704,7 @@ def signal_model():
     sources = [
         ("layout(**protocol)", "the default, built\nby the constructor"),
         ("from_pulseq", "a .seq file"),
-        ("from_description", "an MRD stream"),
+        ("Model(description)", "an MRD stream"),
     ]
     for row, (title, subtitle) in enumerate(sources):
         y = 2.2 - row * 1.1

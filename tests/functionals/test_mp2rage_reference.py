@@ -235,11 +235,8 @@ def played(description, **properties):
     origin. The kernels return transverse magnetization, whose phase carries
     the sign the closed form writes directly.
     """
-    replayed = SignalModel.from_description(
+    replayed = MP2RAGEModel(
         description,
-        handlers=MP2RAGEModel.handlers,
-        properties=MP2RAGEModel.properties,
-        tissue_defaults=MP2RAGEModel.tissue_defaults,
         record="echo",
         states=1,
     )
@@ -310,10 +307,11 @@ def test_custom_excitation_is_not_bypassed_by_the_closed_form() -> None:
 
     protocol = dict(PROTOCOL, nshots=4)
     baseline = MP2RAGEModel(**protocol)(T1=1000.0)
-    custom = MP2RAGEModel(
-        **protocol,
-        handlers=replace(MP2RAGEModel.handlers, excitation=Unrotated),
-    )(T1=1000.0)
+
+    class CustomMP2RAGE(MP2RAGEModel):
+        handlers = replace(MP2RAGEModel.handlers, excitation=Unrotated)
+
+    custom = CustomMP2RAGE(**protocol)(T1=1000.0)
     assert baseline.abs().max() > 0.0
     assert custom.abs().max() < 1e-6
 

@@ -10,9 +10,10 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
+from .. import EventHandlers
 from .._model import SignalModel
 from ..operators import Excitation, Sample, SequenceOperator
-from ..sequence import EventAction, EventHandlers
+from ..sequence import EventAction
 from ._pulses import excitation_factory, inversion_parts, per_shot
 
 

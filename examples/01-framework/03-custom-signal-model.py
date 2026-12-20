@@ -29,7 +29,7 @@ where we define a signal model directly from an analytical expression.
 
 # sphinx_gallery_start_ignore
 import warnings
-from blochsim.sequence import EventHandlers
+from blochsim import EventHandlers
 from blochsim.operators import (
     CrushedRefocusing,
     Excitation,

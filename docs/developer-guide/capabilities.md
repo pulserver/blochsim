@@ -31,12 +31,12 @@ Implemented capabilities, reference tests and model limitations.
 - **Simulates a description read from a Pulseq file or an MRD stream, skipping the layout.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SignalModel.from_pulseq`, {meth}`~blochsim.SignalModel.from_description`. Tests: *a description handed over whole skips the layout* (`test_state_machine.py`); *the steady state is the spoiled gradient echo closed form* (`test_pulseq_reader.py`).
+  Code: {meth}`~blochsim.sequence.SequenceDescription.from_pulseq`, {class}`~blochsim.SignalModel`. Tests: *a description handed over whole skips the layout* (`test_state_machine.py`); *the steady state is the spoiled gradient echo closed form* (`test_pulseq_reader.py`).
   :::
 - **Simulates an imported description using the selected signal model's event handlers, which specify gradient dephasing and spoiling.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SignalModel.from_description`. Test: handler-dependent dephasing on imported descriptions (`test_state_machine.py`).
+  Code: {class}`~blochsim.SignalModel`. Test: handler-dependent dephasing on imported descriptions (`test_state_machine.py`).
   :::
 - **Accepts array-valued tissue properties and specializes the calculation for the declared physics.**
 
@@ -167,7 +167,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Reproduces the spoiled gradient-echo steady state from a description read either way.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SignalModel.from_description`. Tests: *the steady state is the spoiled gradient echo closed form* (`test_pulseq_reader.py`); *a described sequence drives the spoiled gradient echo steady state* (`test_mrd_reader.py`).
+  Code: {class}`~blochsim.SignalModel`. Tests: *the steady state is the spoiled gradient echo closed form* (`test_pulseq_reader.py`); *a described sequence drives the spoiled gradient echo steady state* (`test_mrd_reader.py`).
   :::
 
 ::::

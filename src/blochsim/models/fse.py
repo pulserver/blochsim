@@ -10,9 +10,9 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
+from .. import EventHandlers
 from .._model import SignalModel
 from ..operators import CrushedRefocusing, Excitation, SampleEchoCenter
-from ..sequence import EventHandlers
 
 
 class FSEModel(SignalModel):
