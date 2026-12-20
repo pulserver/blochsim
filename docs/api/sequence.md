@@ -50,6 +50,7 @@ pass the resulting description to the constructor of a concrete signal model, wh
 | Object | Description |
 | --- | --- |
 | {obj}`~blochsim.sequence.EpgEngine` | Run a description on the fused EPG kernels. |
+| {obj}`~blochsim.sequence.ReadoutModulation` | Compress transverse evolution during ADC samples. |
 | {obj}`~blochsim.sequence.SimulationResult` | Complex signal samples, timestamps and acquisition indices. |
 | {obj}`~blochsim.sequence.pack_description` | Convert sequence events to the arrays required by the simulation kernels. |
 | {obj}`~blochsim.sequence.simulate_subspace` | Simulate a dictionary and return its leading temporal basis. |
