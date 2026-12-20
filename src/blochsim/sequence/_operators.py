@@ -6,14 +6,19 @@ A sequence operator groups operations in play order with optional time offsets.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import Any
 
 import torch
 
+from ..magnetization import EPGMagnetization
 from ._description import AdcRole, EventAction, EventType, RfUse, SequenceEvent
 
 _TO_US = 1e6
+
+
+class _CustomOperator(NotImplementedError):
+    """An operation requires the torch state path."""
 
 
 class Operator:
@@ -21,6 +26,15 @@ class Operator:
 
     The expression ``a @ b`` plays the two operators in order. Subclasses
     may specify how long they occupy the acquisition timeline, in seconds.
+
+    Examples
+    --------
+    >>> from blochsim.operators import Operator
+    >>> class NoOp(Operator):
+    ...     def apply(self, magnetization, tissue):
+    ...         return magnetization
+    >>> NoOp().duration_s
+    0.0
     """
 
     duration_s: Any = 0.0
@@ -31,11 +45,32 @@ class Operator:
             return NotImplemented
         return SequenceOperator(self, other)
 
+    def apply(
+        self, magnetization: EPGMagnetization, tissue: Mapping[str, torch.Tensor]
+    ) -> EPGMagnetization:
+        """Transform magnetization using public tissue parameters.
+
+        Subclasses can implement arbitrary differentiable PyTorch operations.
+        Return a new state of the same shape. If this operator has a nonzero
+        duration, it is responsible for evolution during that duration.
+
+        Parameters
+        ----------
+        magnetization : EPGMagnetization
+            State at the start of the operation.
+        tissue : mapping
+            Public tissue parameter names mapped to PyTorch tensors.
+
+        Returns
+        -------
+        EPGMagnetization
+            Updated configuration states.
+        """
+        raise NotImplementedError("implement apply() or compose native operators")
+
     def _emit(self, start_s: Any) -> tuple[SequenceEvent, ...]:
         """Lower to native events."""
-        raise NotImplementedError(
-            f"{type(self).__name__} cannot lower to native events"
-        )
+        raise _CustomOperator(f"{type(self).__name__} cannot lower to native events")
 
 
 class _NativeOperator(Operator):
@@ -45,7 +80,34 @@ class _NativeOperator(Operator):
         self._native_events = emit
         self.duration_s = duration_s
 
+    def apply(
+        self, magnetization: EPGMagnetization, tissue: Mapping[str, torch.Tensor]
+    ) -> EPGMagnetization:
+        """Apply the operation eagerly to the state, including its duration.
+
+        This path uses torch single-pool transitions; ADCs do not collect
+        signals when applying an operator directly. Supply T1 and T2 in ms
+        and any additional supported public tissue parameters.
+
+        Parameters
+        ----------
+        magnetization : EPGMagnetization
+            State at the start of the operation.
+        tissue : mapping
+            Public tissue parameter names mapped to PyTorch tensors.
+
+        Returns
+        -------
+        EPGMagnetization
+            State after applying the operation, including its duration.
+        """
+        from ._custom import apply_to_state
+
+        return apply_to_state(self, magnetization, tissue)
+
     def _emit(self, start_s: Any) -> tuple[SequenceEvent, ...]:
+        if type(self).apply is not _NativeOperator.apply:
+            raise _CustomOperator(f"{type(self).__name__} overrides apply()")
         return self._native_events(start_s)
 
 
@@ -57,7 +119,7 @@ class SequenceOperator(Operator):
     *parts : Operator or tuple
         Operators in play order. A pair ``(offset_s, operator)`` starts
         that operator at an offset relative to the beginning of the sequence.
-    duration_s : float or torch.Tensor, optional
+    duration_s : float or torch.Tensor, default=None
         Explicit time occupied by the sequence. By default, the time at
         the end of the last operator.
 
@@ -79,7 +141,34 @@ class SequenceOperator(Operator):
             cursor = (cursor if offset is None else offset) + operator.duration_s
         self.duration_s = cursor if duration_s is None else duration_s
 
+    def apply(
+        self, magnetization: EPGMagnetization, tissue: Mapping[str, torch.Tensor]
+    ) -> EPGMagnetization:
+        """Apply the operation eagerly to the state, including its duration.
+
+        This path uses torch single-pool transitions; ADCs do not collect
+        signals when applying an operator directly. Supply T1 and T2 in ms
+        and any additional supported public tissue parameters.
+
+        Parameters
+        ----------
+        magnetization : EPGMagnetization
+            State at the start of the operation.
+        tissue : mapping
+            Public tissue parameter names mapped to PyTorch tensors.
+
+        Returns
+        -------
+        EPGMagnetization
+            State after applying the operation, including its duration.
+        """
+        from ._custom import apply_to_state
+
+        return apply_to_state(self, magnetization, tissue)
+
     def _emit(self, start_s: Any) -> tuple[SequenceEvent, ...]:
+        if type(self).apply is not SequenceOperator.apply:
+            raise _CustomOperator(f"{type(self).__name__} overrides apply()")
         return _arrange_operators(*self.parts, start_s=start_s)[0]
 
 
@@ -121,6 +210,12 @@ class Excitation(_NativeOperator):
         Transmit shim definition; 0 for none.
     action : EventAction, default=EventAction.NONE
         EPG gradient action associated with the pulse.
+
+    Examples
+    --------
+    >>> from blochsim.operators import Excitation
+    >>> Excitation(0.5).duration_s
+    0.0
     """
 
     def __init__(
@@ -207,6 +302,12 @@ class Refocusing(_Refocusing):
         Frequency offset, in Hz.
     shim_id : int, default=0
         Transmit shim definition; 0 for none.
+
+    Examples
+    --------
+    >>> from blochsim.operators import Refocusing
+    >>> Refocusing(3.14).duration_s
+    0.0
     """
 
     def __init__(
@@ -251,6 +352,12 @@ class CrushedRefocusing(_Refocusing):
         Frequency offset, in Hz.
     shim_id : int, default=0
         Transmit shim definition; 0 for none.
+
+    Examples
+    --------
+    >>> from blochsim.operators import CrushedRefocusing
+    >>> CrushedRefocusing(3.14).duration_s
+    0.0
     """
 
     def __init__(
@@ -296,6 +403,12 @@ class IdealInversion(_NativeOperator):
         Carrier metadata; the ideal inversion is independent of frequency.
     shim_id : int, default=0
         Transmit shim metadata; the ideal inversion uses inversion efficiency.
+
+    Examples
+    --------
+    >>> from blochsim.operators import IdealInversion
+    >>> IdealInversion().duration_s
+    0.0
     """
 
     def __init__(
@@ -347,6 +460,12 @@ class OffResonancePulse(_NativeOperator):
         Time held on the timeline, in seconds.
     shim_id : int, default=0
         Transmit shim definition; 0 for none.
+
+    Examples
+    --------
+    >>> from blochsim.operators import OffResonancePulse
+    >>> OffResonancePulse(1, 0.5, offset_hz=1000.0).duration_s
+    0.0
     """
 
     def __init__(
@@ -380,7 +499,7 @@ class SampledRFPulse(_NativeOperator):
 
     A sample's integrated RF field determines the rotation at the centre of its
     dwell. Relaxation, precession and exchange evolve between instantaneous
-    rotations (hard-pulse approximation [1]_). Complex samples specify both
+    rotations (hard-pulse approximation). Complex samples specify both
     rotation angle and axis; real samples specify a signed rotation angle.
     An RF frequency offset introduces a phase increment of
     ``-2 pi offset_hz`` rad/s relative to the start of the pulse. Array-valued
@@ -401,6 +520,12 @@ class SampledRFPulse(_NativeOperator):
         semisolid pool. Non-zero requires a single offset.
     shim_id : int, default=0
         Transmit shim definition; 0 for none.
+
+    Examples
+    --------
+    >>> from blochsim.operators import SampledRFPulse
+    >>> SampledRFPulse([100.0, 100.0], 1e-3).duration_s
+    0.002
     """
 
     def __init__(
@@ -485,6 +610,12 @@ class Sample(_NativeOperator):
         Time held on the timeline, in seconds.
     action : EventAction, default=EventAction.NONE
         EPG gradient action after sampling, e.g. ``SPOIL_AFTER``.
+
+    Examples
+    --------
+    >>> from blochsim.operators import Sample
+    >>> Sample().duration_s
+    0.0
     """
 
     def __init__(
@@ -521,6 +652,12 @@ class Wait(_NativeOperator):
         Time held on the timeline, in seconds.
     action : EventAction, default=EventAction.NONE
         EPG gradient action at the start of the wait.
+
+    Examples
+    --------
+    >>> from blochsim.operators import Wait
+    >>> Wait(0.005).duration_s
+    0.005
     """
 
     def __init__(self, duration_s: Any, *, action: EventAction = EventAction.NONE):
@@ -538,6 +675,12 @@ class ShiftOrder(_NativeOperator):
     Shift the transverse configurations by one order. The gradient dephasing
     across a voxel is set by the sequence description's
     ``crusher_dephasing_rad``.
+
+    Examples
+    --------
+    >>> from blochsim.operators import ShiftOrder
+    >>> ShiftOrder().duration_s
+    0.0
     """
 
     def __init__(self):
@@ -555,6 +698,12 @@ class SpoilTransverse(_NativeOperator):
 
     Discard the transverse magnetization of every EPG order, retaining the
     longitudinal configurations.
+
+    Examples
+    --------
+    >>> from blochsim.operators import SpoilTransverse
+    >>> SpoilTransverse().duration_s
+    0.0
     """
 
     def __init__(self):
@@ -583,6 +732,12 @@ class SampleThenWait(SequenceOperator):
         Role of the sample in the event stream.
     is_echo : bool, default=True
         Whether the sample is at the k-space origin.
+
+    Examples
+    --------
+    >>> from blochsim.operators import SampleThenWait
+    >>> SampleThenWait(duration_s=0.005).duration_s
+    0.005
     """
 
     def __init__(
@@ -616,6 +771,12 @@ class SampleThenShift(SequenceOperator):
         Role of the sample in the event stream.
     is_echo : bool, default=True
         Whether the sample is at the k-space origin.
+
+    Examples
+    --------
+    >>> from blochsim.operators import SampleThenShift
+    >>> SampleThenShift(duration_s=0.005).duration_s
+    0.005
     """
 
     def __init__(
@@ -650,6 +811,12 @@ class ShiftThenSample(SequenceOperator):
         Role of the sample in the event stream.
     is_echo : bool, default=True
         Whether the sample is at the k-space origin.
+
+    Examples
+    --------
+    >>> from blochsim.operators import ShiftThenSample
+    >>> ShiftThenSample(duration_s=0.005).duration_s
+    0.005
     """
 
     def __init__(
@@ -681,6 +848,12 @@ class SampleThenSpoil(SequenceOperator):
         Role of the sample in the event stream.
     is_echo : bool, default=True
         Whether the sample is at the k-space origin.
+
+    Examples
+    --------
+    >>> from blochsim.operators import SampleThenSpoil
+    >>> SampleThenSpoil(duration_s=0.005).duration_s
+    0.005
     """
 
     def __init__(
@@ -715,6 +888,12 @@ class SampleEchoCenter(SequenceOperator):
         ADC role; imported descriptions retain their supplied role.
     is_echo : bool, default=True
         Whether the sample is at the k-space origin.
+
+    Examples
+    --------
+    >>> from blochsim.operators import SampleEchoCenter
+    >>> SampleEchoCenter(duration_s=0.005).duration_s
+    0.005
     """
 
     def __init__(

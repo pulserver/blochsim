@@ -26,3 +26,5 @@ Operators are timed physical operations. Compose consecutive operators with `@` 
 | {obj}`~blochsim.operators.SampleThenSpoil` | Sample, apply ideal transverse spoiling, then wait. |
 | {obj}`~blochsim.operators.SampleEchoCenter` | Sample marked as the echo centre, then wait. |
 
+
+To implement an operation directly on a PyTorch magnetization state, subclass `Operator` and define `apply`. See {doc}`magnetization` for the state and execution contract.

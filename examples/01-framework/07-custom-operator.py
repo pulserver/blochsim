@@ -301,3 +301,55 @@ print(f"at T2 = 40 ms the ratio moves {spread:.2f} over a 3.3x range in T1")
 # Compose a DESS readout with two samples separated by an EPG shift, followed
 # by a delay. Use it in a steady-state signal model (30 degrees, TR = 20 ms)
 # and compare its samples with the built-in FISP and PSIF readouts.
+
+# %%
+# Custom state transitions
+# ------------------------
+#
+# A custom operator can also implement its own differentiable PyTorch
+# transformation on the magnetization. Here a simple attenuation factor
+# scales both transverse configurations before the readout. The extra tissue
+# parameter is declared by the model rather than by the native engine.
+from blochsim.operators import Operator
+
+
+class Attenuation(Operator):
+    def apply(self, magnetization, tissue):
+        factor = tissue["attenuation"][..., None]
+        return replace(
+            magnetization,
+            Fplus=magnetization.Fplus * factor,
+            Fminus=magnetization.Fminus * factor,
+        )
+
+
+class AttenuatedSample(SequenceOperator):
+    def __init__(self):
+        super().__init__(Attenuation(), Sample())
+
+
+class AttenuatedGRE(SignalModel):
+    properties = ("T1", "T2", "attenuation")
+    handlers = EventHandlers(readout=AttenuatedSample)
+    states = 1
+
+    def layout(self, *, TE):
+        return [
+            self.handlers.excitation(torch.pi / 2),
+            Wait(TE * 1e-3),
+            self.handlers.readout(),
+        ]
+
+
+signal, jacobian = AttenuatedGRE(TE=20.0).jacobian(
+    "attenuation", T1=1000.0, T2=80.0, attenuation=torch.tensor([0.5, 1.0])
+)
+print(signal.abs())
+print(jacobian.abs())
+
+# %%
+# The amplitude is the attenuation factor times exp(-TE/T2); its derivative
+# with respect to the factor is exp(-TE/T2). The native-only compositions above
+# use the fused engine. Mixed graphs run differentiable single-pool transitions
+# on the PyTorch magnetization state. See :doc:`/api/magnetization` for the
+# supported physical effects and execution settings.

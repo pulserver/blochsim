@@ -179,9 +179,9 @@ def test_a_stream_whose_data_arrives_first_is_refused():
 def test_the_pulse_reads_back_at_the_angle_it_was_designed_for(written):
     """Peak-normalised and played at its peak, the envelope integrates to the flip."""
     _, (described,) = read_mrd_description(_stream([written]))
-    Excitation = described.events[0]
+    pulse = described.events[0]
     flip_rad, _ = described.rf_definitions[0].flip_angle(
-        Excitation.rf_amplitude_hz, rf_raster_time_s=described.rf_raster_time_s
+        pulse.rf_amplitude_hz, rf_raster_time_s=described.rf_raster_time_s
     )
     assert math.degrees(float(flip_rad)) == pytest.approx(FLIP_DEG, rel=1e-3)
 

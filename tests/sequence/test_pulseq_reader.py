@@ -136,12 +136,12 @@ def test_a_sequence_in_memory_reads_as_the_file_it_writes(gradient_echo):
 def test_the_pulse_reads_back_at_the_angle_it_was_written_at(gradient_echo):
     """The flip is the envelope integrated on the raster the file declares."""
     _sequence, described = gradient_echo
-    Excitation = described.events[0]
+    pulse = described.events[0]
     flip_rad, _phase = described.rf_definitions[0].flip_angle(
-        Excitation.rf_amplitude_hz, rf_raster_time_s=described.rf_raster_time_s
+        pulse.rf_amplitude_hz, rf_raster_time_s=described.rf_raster_time_s
     )
     assert math.degrees(float(flip_rad)) == pytest.approx(FLIP_DEG, rel=1e-3)
-    assert Excitation.rf_use is RfUse.EXCITATION
+    assert pulse.rf_use is RfUse.EXCITATION
 
 
 def test_the_echo_sits_where_the_trajectory_crosses_zero(gradient_echo):

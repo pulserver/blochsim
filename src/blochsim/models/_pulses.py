@@ -1,4 +1,4 @@
-"""Pulse shapes sampled for :func:`~blochsim.sequence.sampled_rf_pulse`, and the preparations they build."""
+"""Pulse shapes sampled for :class:`~blochsim.operators.SampledRFPulse`, and the preparations they build."""
 
 from __future__ import annotations
 

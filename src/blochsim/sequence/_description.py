@@ -183,7 +183,7 @@ class SequenceEvent:
         ----------
         timestamp_us : float or torch.Tensor
             Time of the event, in microseconds from the start of the stream.
-        block_duration_us : float, optional
+        block_duration_us : float, default=None
             Duration of the originating Pulseq block, in microseconds.
 
         Returns
