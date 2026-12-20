@@ -723,14 +723,14 @@ def stimulated_echo_sim(
 def mpnrage_sim(
     *, diff: str | Sequence[str] | None = None, **values: Any
 ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
-    """Simulate an MPnRAGE train sampled at every excitation.
+    """Simulate :class:`~blochsim.models.MPNRAGEModel`.
 
     Parameters
     ----------
     diff : str or sequence of str, default=None
         Tissue properties to differentiate.
     **values
-        Arguments of :class:`~blochsim.models.MPRAGEModel`; TI defaults to zero.
+        Arguments of :class:`~blochsim.models.MPNRAGEModel`.
 
     Returns
     -------
@@ -744,6 +744,4 @@ def mpnrage_sim(
     >>> from blochsim.simulators import mpnrage_sim
     >>> signal = mpnrage_sim(nshots=100, flip=5.0, TR=10.0, T1=1000.0)
     """
-    return mprage_sim(
-        diff=diff, **{"TI": 0.0, "reference": 0, "sampled": "all", **values}
-    )
+    return _simulate(models.MPNRAGEModel, diff, values)

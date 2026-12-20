@@ -4,6 +4,8 @@
 
 ### Public API
 
+- `MPNRAGEModel` is the model behind the one-shot `mpnrage_sim` function.
+
 - Model class declarations own their handlers and tissue-property defaults.
   Model reference pages distinguish protocol parameters from tissue inputs.
 - Static RF envelopes and transmit weights belong to the RF operators rather

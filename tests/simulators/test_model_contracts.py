@@ -239,3 +239,36 @@ def test_execution_setting_is_not_a_closed_form_protocol_argument(
     expected_signal, expected_derivative = sequence(diff="T1", **tissue)
     torch.testing.assert_close(signal, expected_signal)
     torch.testing.assert_close(derivative, expected_derivative)
+
+
+def test_mpnrage_one_shot_matches_model_and_reference_train():
+    from blochsim.models import MPNRAGEModel
+    from blochsim.simulators import mpnrage_sim
+
+    protocol = dict(flip=6.0, TR=8.0, nshots=33)
+    tissue = dict(T1=torch.tensor([800.0, 1400.0]), B1=0.9)
+    model = MPNRAGEModel(**protocol)
+    signal, jacobian = model(diff=("T1", "B1"), **tissue)
+    reference = MPRAGEModel(TI=0.0, reference=0, sampled="all", **protocol)
+    expected, expected_jacobian = reference(diff=("T1", "B1"), **tissue)
+    torch.testing.assert_close(signal, expected)
+    torch.testing.assert_close(jacobian, expected_jacobian)
+    actual, derivative = mpnrage_sim(diff=("T1", "B1"), **protocol, **tissue)
+    torch.testing.assert_close(actual, signal)
+    torch.testing.assert_close(derivative, jacobian)
+    assert signal.shape == (2, 33)
+    assert len(model._describe(**model.protocol).adc_events) == 33
+
+
+def test_mpnrage_reference_override_and_derivatives():
+    from blochsim.models import MPNRAGEModel
+
+    protocol = dict(
+        flip=6.0, TR=8.0, nshots=33, TI=300.0, reference=3, sampled="reference"
+    )
+    model = MPNRAGEModel(**protocol)
+    reference = MPRAGEModel(**protocol)
+    torch.testing.assert_close(model(T1=1000.0), reference(T1=1000.0))
+    torch.testing.assert_close(
+        model(T1=1000.0, record="all"), reference(T1=1000.0, record="all")
+    )

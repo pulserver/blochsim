@@ -38,7 +38,8 @@ A model describes an acquisition and can be evaluated directly or supplied to a 
 
 | Model | Description |
 | --- | --- |
-| {obj}`~blochsim.models.MPRAGEModel` | Inversion-prepared spoiled GRE: MPRAGE at the reference shot, or MPnRAGE at every excitation. |
+| {obj}`~blochsim.models.MPRAGEModel` | Inversion-prepared spoiled GRE sampled at the reference shot. |
+| {obj}`~blochsim.models.MPNRAGEModel` | Inversion recovery curve sampled at every excitation. |
 | {obj}`~blochsim.models.MP2RAGEModel` | MP2RAGE: closed-form steady-state reference samples. |
 | {obj}`~blochsim.models.MP2RAGETrainModel` | MP2RAGE: event-based simulation of the inversion/readout train. |
 | {obj}`~blochsim.models.InversionRecoveryModel` | Inversion-recovery T1 relaxometry, in closed form. |
@@ -108,4 +109,4 @@ signal, jacobian = model(diff="T2", **values)
 | {obj}`~blochsim.simulators.spgr_train_sim` | {class}`~blochsim.models.SPGRTrainModel` |
 | {obj}`~blochsim.simulators.spin_echo_sim` | {class}`~blochsim.models.SpinEchoModel` |
 | {obj}`~blochsim.simulators.stimulated_echo_sim` | {class}`~blochsim.models.StimulatedEchoModel` |
-| {obj}`~blochsim.simulators.mpnrage_sim` | MPRAGE sampled at all shots. |
+| {obj}`~blochsim.simulators.mpnrage_sim` | {class}`~blochsim.models.MPNRAGEModel` |
