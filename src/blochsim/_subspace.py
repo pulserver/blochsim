@@ -178,21 +178,9 @@ class Subspace:
             If the rank or tolerance selection is invalid.
         """
         if basis is not None:
-            if any(value is not None for value in (signals, rank, tolerance, max_rank)):
-                raise ValueError("specify either signals or an existing basis")
-            basis = torch.as_tensor(basis)
-            if basis.ndim != 2 or not 1 <= basis.shape[-1] <= basis.shape[0]:
-                raise ValueError("basis must have shape (contrasts, rank)")
-            if singular_values is not None:
-                singular_values = torch.as_tensor(singular_values)
-                if (
-                    singular_values.ndim != 1
-                    or singular_values.numel() < basis.shape[-1]
-                ):
-                    raise ValueError(
-                        "singular values must include all retained directions"
-                    )
-            self._set(basis, singular_values, None)
+            self._import_basis(
+                basis, singular_values, signals, rank, tolerance, max_rank
+            )
             return
         if signals is None or singular_values is not None:
             raise ValueError("specify signals, or basis with optional singular_values")
@@ -221,6 +209,30 @@ class Subspace:
             )
         basis, singular_values, _ = torch.linalg.svd(flat.mT, full_matrices=False)
         self._set(basis[:, :rank], singular_values, None)
+
+    def _import_basis(
+        self,
+        basis: torch.Tensor,
+        singular_values: torch.Tensor | None,
+        signals: torch.Tensor | None,
+        rank: int | None,
+        tolerance: float | None,
+        max_rank: int | None,
+    ) -> None:
+        """Validate and install an existing temporal basis."""
+        if any(value is not None for value in (signals, rank, tolerance, max_rank)):
+            raise ValueError("specify either signals or an existing basis")
+        basis = torch.as_tensor(basis)
+        if basis.ndim != 2 or not 1 <= basis.shape[-1] <= basis.shape[0]:
+            raise ValueError("basis must have shape (contrasts, rank)")
+        if singular_values is not None:
+            singular_values = torch.as_tensor(singular_values)
+            if (
+                singular_values.ndim != 1
+                or singular_values.numel() < basis.shape[-1]
+            ):
+                raise ValueError("singular values must include all retained directions")
+        self._set(basis, singular_values, None)
 
     @staticmethod
     def _fit_tolerance(
