@@ -4,12 +4,14 @@
 
 {% set own = methods | reject("in", inherited_from_torch) | reject("eq", "__init__") | list -%}
 .. autoclass:: {{ objname }}
-{% if fullname.startswith("blochsim.models.") %}
-{% if "layout" in methods %}   :members: layout
-{% endif %}
-{% else %}   :members: {{ own | join(", ") }}
+{%- if fullname.startswith("blochsim.models.") %}
+{%- if "layout" in methods %}
+   :members: layout
+{%- endif %}
+{%- else %}
+   :members: {{ own | join(", ") }}
    :special-members: __call__, __matmul__
-{% endif %}
+{%- endif %}
 
 {% if fullname not in ("blochsim.SignalModel", "blochsim.EPGModel", "blochsim.ClosedFormModel") %}
 .. _sphx_glr_backref_{{fullname}}:
