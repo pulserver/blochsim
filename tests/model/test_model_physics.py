@@ -12,8 +12,17 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim._model import UNBALANCED_OPERATORS, SignalModel
-from blochsim.sequence import EpgEngine, TissueProperties, _accelerators
+from blochsim._model import SignalModel
+from blochsim.sequence import (
+    EpgEngine,
+    EventHandlers,
+    TissueProperties,
+    _accelerators,
+    crushed_refocusing,
+    excitation,
+    ideal_inversion,
+    sample_then_shift,
+)
 from blochsim.sequence._builders import mrf_description
 from blochsim.sequence._parameters import FLOAT_NAMES, TISSUE_NAMES
 
@@ -33,7 +42,12 @@ class Anything(SignalModel):
         "bound_exchange": "bound_exchange_hz",
         "T1_bound": "t1_bound_ms",
     }
-    operators = UNBALANCED_OPERATORS
+    handlers = EventHandlers(
+        excitation=excitation,
+        refocusing=crushed_refocusing,
+        readout=sample_then_shift,
+        inversion=ideal_inversion,
+    )
     states = 8
 
     def describe(self, *, flip, TR):
@@ -102,7 +116,12 @@ class Relaxation(SignalModel):
     """T1 and T2 over an unbalanced train."""
 
     properties = {"T1": "t1_ms", "T2": "t2_ms"}
-    operators = UNBALANCED_OPERATORS
+    handlers = EventHandlers(
+        excitation=excitation,
+        refocusing=crushed_refocusing,
+        readout=sample_then_shift,
+        inversion=ideal_inversion,
+    )
     states = 8
 
     def describe(self, *, flip, TR):

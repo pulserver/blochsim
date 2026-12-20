@@ -24,6 +24,7 @@ from blochsim.sequence import (
     EventAction,
     TissueProperties,
     _builders,
+    refocusing,
 )
 from blochsim.sequence._description import (
     AdcRole,
@@ -31,11 +32,11 @@ from blochsim.sequence._description import (
     ideal_rf_definition,
 )
 from blochsim.sequence._operators import (
-    AdcSample,
-    DephasingGradient,
-    Excitation,
-    Refocusing,
     arrange_operators,
+    crushed_refocusing,
+    excitation,
+    sample,
+    shift_order,
 )
 
 T1_MS, T2_MS = 1000.0, 80.0
@@ -55,14 +56,14 @@ ISOCHROMATS = 20001
 
 def _sampled_spin_echo(echoes: int = 4) -> SequenceDescription:
     """A refocused train sampled off the echo centres as well as on them."""
-    modules: list = [(0.0, Excitation(torch.pi / 2, torch.pi / 2))]
+    modules: list = [(0.0, excitation(torch.pi / 2, torch.pi / 2))]
     for index in range(echoes):
         echo_s = (index + 1) * SPACING_S
-        modules.append((echo_s - 0.5 * SPACING_S, Refocusing(torch.pi, 0.0)))
+        modules.append((echo_s - 0.5 * SPACING_S, crushed_refocusing(torch.pi, 0.0)))
         modules.extend(
             (
                 echo_s + offset_s,
-                AdcSample(0.0, role=AdcRole.ECHO_CENTER, is_echo=offset_s == 0.0),
+                sample(0.0, role=AdcRole.ECHO_CENTER, is_echo=offset_s == 0.0),
             )
             for offset_s in OFFSETS_S
         )
@@ -87,25 +88,25 @@ def _described(modules: list, duration_s: float) -> SequenceDescription:
 
 def _crushed_between_pulses(echoes: int = 4) -> SequenceDescription:
     """A spin-echo train whose crushers are played midway into each gap."""
-    modules: list = [(0.0, Excitation(torch.pi / 2, torch.pi / 2))]
+    modules: list = [(0.0, excitation(torch.pi / 2, torch.pi / 2))]
     for index in range(echoes):
         pulse_s = (index + 0.5) * SPACING_S
         modules += [
-            (pulse_s - 0.25 * SPACING_S, DephasingGradient()),
-            (pulse_s, Refocusing(torch.pi * 0.8, 0.0, crushed=False)),
-            (pulse_s + 0.25 * SPACING_S, DephasingGradient()),
-            (pulse_s + 0.5 * SPACING_S, AdcSample(0.0, is_echo=True)),
+            (pulse_s - 0.25 * SPACING_S, shift_order()),
+            (pulse_s, refocusing(torch.pi * 0.8, 0.0)),
+            (pulse_s + 0.25 * SPACING_S, shift_order()),
+            (pulse_s + 0.5 * SPACING_S, sample(0.0, is_echo=True)),
         ]
     return _described(modules, echoes * SPACING_S)
 
 
 def _crushed_at_pulses(echoes: int = 4) -> SequenceDescription:
-    modules: list = [(0.0, Excitation(torch.pi / 2, torch.pi / 2))]
+    modules: list = [(0.0, excitation(torch.pi / 2, torch.pi / 2))]
     for index in range(echoes):
         pulse_s = (index + 0.5) * SPACING_S
         modules += [
-            (pulse_s, Refocusing(torch.pi * 0.8, 0.0)),
-            (pulse_s + 0.5 * SPACING_S, AdcSample(0.0, is_echo=True)),
+            (pulse_s, crushed_refocusing(torch.pi * 0.8, 0.0)),
+            (pulse_s + 0.5 * SPACING_S, sample(0.0, is_echo=True)),
         ]
     return _described(modules, echoes * SPACING_S)
 
@@ -114,12 +115,12 @@ def _stimulated_echo(mixing_s: float = 30e-3) -> SequenceDescription:
     """The spin echo of two pulses, spoiled, then the stimulated echo of a third."""
     return _described(
         [
-            (0.0, Excitation(torch.pi / 3, 0.0)),
-            (0.5 * SPACING_S, Refocusing(torch.pi / 2, 0.0)),
-            (SPACING_S, AdcSample(0.0, action=EventAction.SPOIL_AFTER)),
-            (0.5 * SPACING_S + mixing_s, Excitation(torch.pi / 2, 0.0)),
-            (0.75 * SPACING_S + mixing_s, DephasingGradient()),
-            (SPACING_S + mixing_s, AdcSample(0.0, is_echo=True)),
+            (0.0, excitation(torch.pi / 3, 0.0)),
+            (0.5 * SPACING_S, crushed_refocusing(torch.pi / 2, 0.0)),
+            (SPACING_S, sample(0.0, action=EventAction.SPOIL_AFTER)),
+            (0.5 * SPACING_S + mixing_s, excitation(torch.pi / 2, 0.0)),
+            (0.75 * SPACING_S + mixing_s, shift_order()),
+            (SPACING_S + mixing_s, sample(0.0, is_echo=True)),
         ],
         SPACING_S + mixing_s,
     )

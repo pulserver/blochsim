@@ -1,4 +1,4 @@
-"""Pulse shapes sampled for :func:`~blochsim.sequence.SampledPulse`, and the preparations they build."""
+"""Pulse shapes sampled for :func:`~blochsim.sequence.sampled_rf_pulse`, and the preparations they build."""
 
 from __future__ import annotations
 
@@ -6,7 +6,13 @@ from typing import Any
 
 import torch
 
-from ..sequence import Delay, Excitation, Inversion, SampledPulse, Spoil
+from ..sequence import (
+    excitation,
+    ideal_inversion,
+    sampled_rf_pulse,
+    spoil_transverse,
+    wait,
+)
 from .gradient_echo import GAMMA_BAR_HZ_PER_T
 
 #: The hyperbolic secant inversion BART's Bloch simulation plays: its peak B1
@@ -91,10 +97,10 @@ def inversion_parts(
     if inversion is None:
         return []
     if inversion == "ideal":
-        parts: list = [Inversion()]
+        parts: list = [ideal_inversion()]
     elif inversion == "adiabatic":
         parts = [
-            SampledPulse(
+            sampled_rf_pulse(
                 hyperbolic_secant(duration_s, dwell_s), dwell_s, phase_rad=phase_rad
             )
         ]
@@ -103,11 +109,11 @@ def inversion_parts(
             f"inversion is 'ideal', 'adiabatic' or None, not {inversion!r}"
         )
     if spoiler_s > 0:
-        parts += [Delay(spoiler_s), Spoil()]
+        parts += [wait(spoiler_s), spoil_transverse()]
     return parts
 
 
-def excitation(
+def excitation_factory(
     duration_s: float, dwell_s: float, *, bandwidth_time: float = 4.0
 ) -> Any:
     """What plays an excitation of a given flip and phase, both in radians.
@@ -116,11 +122,11 @@ def excitation(
     instantaneous rotation when ``duration_s`` is zero.
     """
     if duration_s == 0:
-        return Excitation
+        return excitation
     shape = windowed_sinc(1.0, duration_s, dwell_s, bandwidth_time=bandwidth_time)
 
     def sampled(flip_rad: Any, phase_rad: Any = 0.0) -> Any:
-        return SampledPulse(flip_rad * shape, dwell_s, phase_rad=phase_rad)
+        return sampled_rf_pulse(flip_rad * shape, dwell_s, phase_rad=phase_rad)
 
     return sampled
 
@@ -141,9 +147,9 @@ def half_alpha_parts(
     instantaneous rotation ``spacing_s`` ahead of it.
     """
     if spacing_s == 0 or duration_s == 0:
-        parts: list = [Excitation(flip_rad / 2, torch.pi)]
+        parts: list = [excitation(flip_rad / 2, torch.pi)]
         if spacing_s > 0:
-            parts.append(Delay(spacing_s))
+            parts.append(wait(spacing_s))
         return parts
     if spacing_s < duration_s:
         raise ValueError(
@@ -152,9 +158,9 @@ def half_alpha_parts(
     waveform = windowed_sinc(
         flip_rad / 2, duration_s, dwell_s, bandwidth_time=bandwidth_time
     )
-    parts = [SampledPulse(waveform, dwell_s, phase_rad=torch.pi)]
+    parts = [sampled_rf_pulse(waveform, dwell_s, phase_rad=torch.pi)]
     if spacing_s > duration_s:
-        parts.append(Delay(spacing_s - duration_s))
+        parts.append(wait(spacing_s - duration_s))
     return parts
 
 

@@ -11,7 +11,13 @@ import numpy.typing as npt
 import torch
 
 from .._model import SignalModel
-from ..sequence import SPOILED_OPERATORS, AdcRole
+from ..sequence import (
+    AdcRole,
+    EventHandlers,
+    excitation,
+    ideal_inversion,
+    sample_then_spoil,
+)
 
 
 class MPRAGEModel(SignalModel):
@@ -84,7 +90,9 @@ class MPRAGEModel(SignalModel):
     # The train samples at the pulse and spoils after it, so no transverse
     # magnetization survives an interval and no T2 is asked for.
     tissue_defaults = {"T2": 100.0}
-    operators = SPOILED_OPERATORS
+    handlers = EventHandlers(
+        excitation=excitation, readout=sample_then_spoil, inversion=ideal_inversion
+    )
     states = 1
     record = "acquired"
     receiver = 1j
@@ -127,17 +135,17 @@ class MPRAGEModel(SignalModel):
         # The inversion time is measured to the reference shot, so the wait after
         # the inversion is what is left once the shots before it have played.
         parts = [
-            self.operators.inversion(duration_s=inversion_s - readout_s[:before].sum())
+            self.handlers.inversion(duration_s=inversion_s - readout_s[:before].sum())
         ]
         for index in range(shots):
-            parts.append(self.operators.excitation(angles[index], turns[index]))
+            parts.append(self.handlers.excitation(angles[index], turns[index]))
             if sampled == "all":
-                readout = self.operators.readout(
+                readout = self.handlers.readout(
                     turns[index], duration_s=readout_s[index]
                 )
             else:
                 acquired = index == before
-                readout = self.operators.readout(
+                readout = self.handlers.readout(
                     turns[index],
                     role=AdcRole.SINGLE if acquired else AdcRole.NON_ACQUIRED,
                     is_echo=acquired,

@@ -11,7 +11,13 @@ import numpy.typing as npt
 import torch
 
 from .._model import SignalModel
-from ..sequence import SPOILED_OPERATORS, AdcRole
+from ..sequence import (
+    AdcRole,
+    EventHandlers,
+    excitation,
+    ideal_inversion,
+    sample_then_spoil,
+)
 from .mprage import reference_shot, shot_count
 
 
@@ -104,7 +110,9 @@ class MP2RAGEModel(SignalModel):
     # Both blocks spoil after each readout, so nothing transverse survives
     # an interval and no T2 is asked for.
     tissue_defaults = {"T2": 100.0}
-    operators = SPOILED_OPERATORS
+    handlers = EventHandlers(
+        excitation=excitation, readout=sample_then_spoil, inversion=ideal_inversion
+    )
     states = 1
     repetitions = "auto"
     record = "acquired"
@@ -160,22 +168,22 @@ class MP2RAGEModel(SignalModel):
             if bool(wait < 0):
                 raise ValueError(complaint)
 
-        parts = [self.operators.inversion(duration_s=waits[0])]
+        parts = [self.handlers.inversion(duration_s=waits[0])]
         for block in (0, 1):
             if block:
-                parts.append(self.operators.delay(waits[1]))
+                parts.append(self.handlers.wait(waits[1]))
             for index in range(shots):
                 sampled = index == before
-                parts.append(self.operators.excitation(angle[block], turn[block]))
+                parts.append(self.handlers.excitation(angle[block], turn[block]))
                 parts.append(
-                    self.operators.readout(
+                    self.handlers.readout(
                         turn[block],
                         role=AdcRole.SINGLE if sampled else AdcRole.NON_ACQUIRED,
                         is_echo=sampled,
                         duration_s=readout_s,
                     )
                 )
-        parts.append(self.operators.delay(waits[2]))
+        parts.append(self.handlers.wait(waits[2]))
         return parts
 
     def _signal(

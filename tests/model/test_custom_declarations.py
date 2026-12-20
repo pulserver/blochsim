@@ -8,34 +8,46 @@ import torch
 from blochsim import ModelOperator, SignalModel, Simulator, Subspace
 from blochsim.estimators import PERK, DictionaryMatcher
 from blochsim.optim import Bounded, SequenceDesign, crlb
-from blochsim.sequence import REFOCUSED_OPERATORS, AdcSample
+from blochsim.sequence import (
+    EventHandlers,
+    crushed_refocusing,
+    excitation,
+    ideal_inversion,
+    sample,
+    sample_echo_center,
+)
 
 
 class EchoTrain(SignalModel):
     properties = ("T1", "T2", "B1")
-    operators = REFOCUSED_OPERATORS
+    handlers = EventHandlers(
+        excitation=excitation,
+        refocusing=crushed_refocusing,
+        readout=sample_echo_center,
+        inversion=ideal_inversion,
+    )
     tissue_defaults = {"B1": 0.9}
 
     def layout(self, *, flip, ESP):
-        parts = [self.operators.excitation(torch.pi / 2, torch.pi / 2)]
+        parts = [self.handlers.excitation(torch.pi / 2, torch.pi / 2)]
         for angle in torch.deg2rad(torch.as_tensor(flip)):
             parts += [
-                self.operators.delay(ESP * 0.5e-3),
-                self.operators.refocusing(angle),
-                self.operators.delay(ESP * 0.5e-3),
-                self.operators.readout(0.0),
+                self.handlers.wait(ESP * 0.5e-3),
+                self.handlers.refocusing(angle),
+                self.handlers.wait(ESP * 0.5e-3),
+                self.handlers.readout(0.0),
             ]
         return parts
 
 
 def test_model_declarations_and_instance_policy():
     protocol = dict(flip=torch.full((4,), 150.0), ESP=5.0, T1=1000.0)
-    custom = replace(REFOCUSED_OPERATORS, readout=AdcSample)
-    model = EchoTrain(**protocol, operators=custom)
+    custom = replace(EchoTrain.handlers, readout=sample)
+    model = EchoTrain(**protocol, handlers=custom)
     ordinary = EchoTrain(**protocol)
-    assert EchoTrain.operators is REFOCUSED_OPERATORS
-    assert model.operators is custom
-    assert ordinary.operators is REFOCUSED_OPERATORS
+    assert EchoTrain.handlers.readout is sample_echo_center
+    assert model.handlers is custom
+    assert ordinary.handlers is EchoTrain.handlers
     assert EchoTrain.properties == ("T1", "T2", "B1")
     signal = model(T2=80.0)
     torch.testing.assert_close(signal, model(T2=80.0, B1=0.9))

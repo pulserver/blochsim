@@ -514,7 +514,7 @@ def carrier_ramp(dwell: torch.Tensor, carrier_hz: float) -> torch.Tensor:
     In the frame the simulation runs in, a pulse played ``carrier_hz`` off the
     spins it acts on is its envelope with a phase that falls at ``2 pi
     carrier_hz`` radians per second -- the same ramp
-    :func:`~blochsim.sequence.SampledPulse` gives its samples. It is measured from the
+    :func:`~blochsim.sequence.sampled_rf_pulse` gives its samples. It is measured from the
     middle of the pulse, where the instantaneous event it stands for sits, so
     the event's own phase is the phase there.
 

@@ -234,7 +234,7 @@ def played(description, **properties):
     """
     replayed = SignalModel.from_description(
         description,
-        operators=MP2RAGEModel.operators,
+        handlers=MP2RAGEModel.handlers,
         properties=MP2RAGEModel.properties,
         tissue_defaults=MP2RAGEModel.tissue_defaults,
         record="echo",

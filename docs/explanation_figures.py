@@ -28,7 +28,7 @@ from figure_style import FOREGROUND, STYLE, legend_outside
 
 from blochsim import SignalModel
 from blochsim.models import FSEModel, MRFModel, SPGRModel
-from blochsim.sequence import Delay, EventAction, Excitation, SPGRSample
+from blochsim.sequence import EventAction, excitation, sample_then_spoil, wait
 
 #: The example sequence the description figures are read from.
 SEQ_FILE = Path(__file__).resolve().parent.parent / "examples/01-framework/fse.seq"
@@ -751,7 +751,7 @@ def pipeline():
     """From the sequence you write to the signal, and where each piece runs."""
     figure, axis = plt.subplots(figsize=(PAGE_WIDTH, 3.0))
     stages = [
-        ("operators", "Excitation, AdcSample,\nDephase, Delay", TRANSVERSE),
+        ("operators", "excitation, sample,\nshift_order, wait", TRANSVERSE),
         ("description", "events, timestamps,\naction words", TRANSVERSE),
         ("packed buffers", "one array per\nevent field", ACCENT),
         ("fused kernel", "one program\nper voxel", LONGITUDINAL),
@@ -1275,8 +1275,8 @@ def binding():
 class _SpoiledTrain(SignalModel):
     """A spoiled gradient echo played out, rather than solved."""
 
-    operators = replace(
-        SignalModel.operators, excitation=Excitation, readout=SPGRSample
+    handlers = replace(
+        SignalModel.handlers, excitation=excitation, readout=sample_then_spoil
     )
     states = 4
 
@@ -1285,9 +1285,9 @@ class _SpoiledTrain(SignalModel):
         angle = torch.deg2rad(torch.as_tensor(flip))
         parts = []
         for _ in range(int(repeats)):
-            parts.append(Excitation(angle))
-            parts.append(SPGRSample(duration_s=TR * 1e-3))
-            parts.append(Delay(0.0))
+            parts.append(self.handlers.excitation(angle))
+            parts.append(self.handlers.readout(duration_s=TR * 1e-3))
+            parts.append(wait(0.0))
         return parts
 
 

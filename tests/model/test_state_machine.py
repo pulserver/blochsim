@@ -16,21 +16,49 @@ import pytest
 import torch
 
 from blochsim._model import (
-    BALANCED_OPERATORS,
-    REFOCUSED_OPERATORS,
-    SPOILED_OPERATORS,
-    UNBALANCED_OPERATORS,
-    EventOperators,
     SignalModel,
 )
 from blochsim.models import MRFModel
 from blochsim.sequence import (
     EpgEngine,
     EventAction,
+    EventHandlers,
     EventType,
-    Excitation,
     RfUse,
+    crushed_refocusing,
+    excitation,
+    ideal_inversion,
     ideal_rf_definition,
+    refocusing,
+    sample_echo_center,
+    sample_then_shift,
+    sample_then_spoil,
+    sample_then_wait,
+)
+
+balanced_handlers = EventHandlers(
+    excitation=excitation,
+    refocusing=refocusing,
+    readout=sample_then_wait,
+    inversion=ideal_inversion,
+)
+refocused_handlers = EventHandlers(
+    excitation=excitation,
+    refocusing=crushed_refocusing,
+    readout=sample_echo_center,
+    inversion=ideal_inversion,
+)
+spoiled_handlers = EventHandlers(
+    excitation=excitation,
+    refocusing=crushed_refocusing,
+    readout=sample_then_spoil,
+    inversion=ideal_inversion,
+)
+unbalanced_handlers = EventHandlers(
+    excitation=excitation,
+    refocusing=crushed_refocusing,
+    readout=sample_then_shift,
+    inversion=ideal_inversion,
 )
 
 FLIP = torch.linspace(5.0, 60.0, 12)
@@ -50,15 +78,15 @@ class Train(SignalModel):
         angles = torch.deg2rad(torch.as_tensor(flip))
         parts = []
         for index in range(angles.numel()):
-            parts.append(self.operators.excitation(angles[index]))
-            parts.append(self.operators.readout(duration_s=TR * 1e-3))
+            parts.append(self.handlers.excitation(angles[index]))
+            parts.append(self.handlers.readout(duration_s=TR * 1e-3))
         return parts
 
 
-def _with(operators):
+def _with(handlers):
     """Return the same protocol, realized by a different trigger table."""
     return Train(
-        operators=operators,
+        handlers=handlers,
         flip=FLIP,
         TR=10.0,
         crusher_dephasing_rad=torch.pi,
@@ -74,7 +102,7 @@ def test_a_trigger_is_a_choice() -> None:
     """
     answers = [
         _with(table)(**TISSUE)
-        for table in (BALANCED_OPERATORS, UNBALANCED_OPERATORS, SPOILED_OPERATORS)
+        for table in (balanced_handlers, unbalanced_handlers, spoiled_handlers)
     ]
     scale = max(float(answer.abs().max()) for answer in answers)
     assert scale > 0.0
@@ -85,9 +113,9 @@ def test_a_trigger_is_a_choice() -> None:
 
 def test_swapping_a_trigger_back_restores_the_answer_to_the_bit() -> None:
     """The binding is the whole of the difference; nothing else is carried."""
-    first = _with(UNBALANCED_OPERATORS)(**TISSUE)
-    _ = _with(SPOILED_OPERATORS)(**TISSUE)
-    again = _with(UNBALANCED_OPERATORS)(**TISSUE)
+    first = _with(unbalanced_handlers)(**TISSUE)
+    _ = _with(spoiled_handlers)(**TISSUE)
+    again = _with(unbalanced_handlers)(**TISSUE)
     assert torch.equal(first, again)
 
 
@@ -98,7 +126,7 @@ def test_the_trigger_leaves_the_description_ordinary() -> None:
     keeps the whole fused path -- packing, the feature mask, the subspace
     verdict, offload -- available to a protocol nobody shipped.
     """
-    described = _with(UNBALANCED_OPERATORS).describe(flip=FLIP, TR=10.0)
+    described = _with(unbalanced_handlers).describe(flip=FLIP, TR=10.0)
     kinds = {event.type for event in described.events}
     assert kinds <= {EventType.RF, EventType.ADC, EventType.WAIT}
     wound = [
@@ -140,18 +168,18 @@ def test_a_description_handed_over_whole_skips_the_layout() -> None:
     is played back through the same handlers that would have laid it down, so
     the answer is the one the protocol itself gives.
     """
-    protocol = _with(UNBALANCED_OPERATORS)
+    protocol = _with(unbalanced_handlers)
     described = protocol.describe(flip=FLIP, TR=10.0)
 
     handed = SignalModel.from_description(
         described,
-        operators=protocol.operators,
+        handlers=protocol.handlers,
         properties=protocol.properties,
         states=8,
     )
     assert torch.equal(handed(**TISSUE), protocol(**TISSUE))
 
-    # Re-emitted through the model's own operators, and the same stream comes
+    # Re-emitted through the model's own handlers, and the same stream comes
     # back: every event of the same kind, at the same instant, dephasing alike.
     again = handed.describe()
     assert len(again.events) == len(described.events)
@@ -170,17 +198,17 @@ def test_which_simulator_reads_a_stream_is_what_decides_the_dephasing() -> None:
     same events read as a refocused train and as an unbalanced one have to
     give different answers, or the choice was doing nothing.
     """
-    refocused = _with(REFOCUSED_OPERATORS)
+    refocused = _with(refocused_handlers)
     described = refocused.describe(flip=FLIP, TR=10.0)
 
     as_refocused = SignalModel.from_description(
         described,
-        operators=refocused.operators,
+        handlers=refocused.handlers,
         properties=refocused.properties,
         states=8,
     )
     as_unbalanced = SignalModel.from_description(
-        described, operators=UNBALANCED_OPERATORS, properties=Train.properties, states=8
+        described, handlers=unbalanced_handlers, properties=Train.properties, states=8
     )
 
     one = as_refocused(**TISSUE)
@@ -190,11 +218,11 @@ def test_which_simulator_reads_a_stream_is_what_decides_the_dephasing() -> None:
 
 def test_a_handed_over_description_agrees_with_the_engine_directly() -> None:
     """Nothing is added between a stream and the kernels."""
-    protocol = _with(SPOILED_OPERATORS)
+    protocol = _with(spoiled_handlers)
     described = protocol.describe(flip=FLIP, TR=10.0)
     handed = SignalModel.from_description(
         described,
-        operators=protocol.operators,
+        handlers=protocol.handlers,
         properties=protocol.properties,
         states=8,
     )
@@ -220,33 +248,29 @@ def test_the_protocol_may_be_overridden_per_call() -> None:
 
 def test_a_trigger_table_defaults_to_the_bare_operators() -> None:
     """An unassigned slot is the plain event, not a surprise."""
-    from blochsim.sequence import AdcSample, Excitation
+    from blochsim.sequence import excitation, sample
 
-    table = EventOperators()
-    assert table.excitation is Excitation
-    assert table.readout is AdcSample
+    table = EventHandlers()
+    assert table.excitation is excitation
+    assert table.readout is sample
 
 
-def test_every_shipped_table_says_something() -> None:
-    """A preset that equalled the default would be a name and nothing else.
-
-    That is what the retired policy classes were, so each table here has to
-    differ from the bare one and from its siblings.
-    """
+def test_distinct_readout_handlers() -> None:
+    """Handlers for different readout operations are distinct."""
     tables = {
-        "balanced": BALANCED_OPERATORS,
-        "unbalanced": UNBALANCED_OPERATORS,
-        "spoiled": SPOILED_OPERATORS,
-        "refocused": REFOCUSED_OPERATORS,
+        "balanced": balanced_handlers,
+        "unbalanced": unbalanced_handlers,
+        "spoiled": spoiled_handlers,
+        "refocused": refocused_handlers,
     }
     for name, table in tables.items():
-        assert table != EventOperators(), f"{name} decides nothing"
+        assert table != EventHandlers(), f"{name} decides nothing"
     assert len({table.readout for table in tables.values()}) == len(tables)
 
 
 def test_the_definitions_come_from_the_model() -> None:
     """A pulse is physics, so the RF resources travel with the model."""
-    described = _with(UNBALANCED_OPERATORS).describe(flip=FLIP, TR=10.0)
+    described = _with(unbalanced_handlers).describe(flip=FLIP, TR=10.0)
     assert set(described.rf_definitions) == {0}
     assert described.rf_definitions[0] == ideal_rf_definition()
 
@@ -261,21 +285,21 @@ def test_a_gradient_standing_on_its_own_does_not_survive_the_round_trip() -> Non
     scanner could not have carried it either.
     """
     from blochsim._model._state_machine import realised
-    from blochsim.sequence import Delay, EventAction, Excitation, Spoil
+    from blochsim.sequence import EventAction, excitation, spoil_transverse, wait
 
     class Prepared(SignalModel):
         properties = Train.properties
-        operators = SPOILED_OPERATORS
+        handlers = spoiled_handlers
         states = 1
 
         def layout(self, *, TS, flip):
             parts = []
-            for wait in torch.atleast_1d(torch.as_tensor(TS)) * 1e-3:
+            for wait_s in torch.atleast_1d(torch.as_tensor(TS)) * 1e-3:
                 parts += [
-                    Excitation(0.5 * torch.pi) @ Spoil(),
-                    Delay(wait),
-                    self.operators.excitation(torch.deg2rad(torch.as_tensor(flip))),
-                    self.operators.readout(0.0),
+                    excitation(0.5 * torch.pi) @ spoil_transverse(),
+                    wait(wait_s),
+                    self.handlers.excitation(torch.deg2rad(torch.as_tensor(flip))),
+                    self.handlers.readout(0.0),
                 ]
             return parts
 
@@ -288,7 +312,7 @@ def test_a_gradient_standing_on_its_own_does_not_survive_the_round_trip() -> Non
     # Two per block: the preparation's own, and the one the spoiled readout
     # brings with it. Only the readout's is reinstated.
     assert len(spoilers(described)) == 4
-    assert len(spoilers(realised(described, protocol.operators))) == 2
+    assert len(spoilers(realised(described, protocol.handlers))) == 2
 
 
 def test_shim_definition_reaches_the_pulses():
@@ -344,12 +368,12 @@ def test_a_pulse_is_played_by_the_handler_its_rf_use_names(use, slot) -> None:
     )
 
     def unrotated(flip_rad, phase_rad=0.0):
-        return Excitation(0.0 * flip_rad, phase_rad)
+        return excitation(0.0 * flip_rad, phase_rad)
 
     silenced_class = type(
         "Silenced",
         (Train,),
-        {"operators": replace(Train.operators, **{slot: unrotated})},
+        {"handlers": replace(Train.handlers, **{slot: unrotated})},
     )
 
     played = Train.from_description(tagged, states=8)(**TISSUE)

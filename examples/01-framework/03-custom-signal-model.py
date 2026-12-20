@@ -29,6 +29,14 @@ where we define a signal model directly from an analytical expression.
 
 # sphinx_gallery_start_ignore
 import warnings
+from blochsim.sequence import (
+    EventHandlers,
+    crushed_refocusing,
+    excitation,
+    ideal_inversion,
+    sample_echo_center,
+    sample_then_spoil,
+)
 
 import matplotlib.pyplot as plt
 
@@ -69,7 +77,7 @@ TISSUES = ("white matter", "grey matter", "CSF")
 # at (n − 1/2) × ESP (n starts at 1).
 #
 # Here we model the echo amplitudes, not the imaging gradients or spatial
-# encoding. ``REFOCUSED_OPERATORS`` includes EPG shifts representing the
+# encoding. ``crushed_refocusing`` applies EPG shifts representing the
 # crushers around each refocusing pulse. The readout samples the echo without
 # introducing a gradient shift. The layout uses ``(offset_s, operator)``
 # pairs to specify the pulse and readout times explicitly.
@@ -85,12 +93,16 @@ TISSUES = ("white matter", "grey matter", "CSF")
 import torch
 
 from blochsim import SignalModel
-from blochsim.sequence import REFOCUSED_OPERATORS
 
 
 class FastSpinEcho(SignalModel):
     properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
-    operators = REFOCUSED_OPERATORS
+    handlers = EventHandlers(
+        excitation=excitation,
+        refocusing=crushed_refocusing,
+        readout=sample_echo_center,
+        inversion=ideal_inversion,
+    )
     states = 10
     repetitions = 2
 
@@ -101,7 +113,7 @@ class FastSpinEcho(SignalModel):
         parts = [
             (
                 0.0,
-                self.operators.excitation(
+                self.handlers.excitation(
                     torch.pi / 180.0 * exc_flip, torch.pi / 180.0 * exc_phase
                 ),
             )
@@ -111,10 +123,10 @@ class FastSpinEcho(SignalModel):
             parts.append(
                 (
                     echo_s - 0.5 * spacing_s,
-                    self.operators.refocusing(angles[index], turns[index]),
+                    self.handlers.refocusing(angles[index], turns[index]),
                 )
             )
-            parts.append((echo_s, self.operators.readout(turns[index])))
+            parts.append((echo_s, self.handlers.readout(turns[index])))
         return parts
 
     def repetition_s(self, played_s, **protocol):
@@ -170,26 +182,35 @@ plt.show()
 #
 # which serves as the reference for the simulation.
 #
-# Select ``SPOILED_OPERATORS`` for the spoiled readout. Build the saturation
-# preparation with a 90-degree RF pulse and :func:`~blochsim.sequence.Spoil`.
+# Use ``sample_then_spoil`` as the readout handler. Build the saturation
+# preparation with a 90-degree RF pulse and :func:`~blochsim.sequence.spoil_transverse`.
 # Ideal spoiling after preparation and readout removes transverse coherence.
 # One EPG order is therefore sufficient. In this instantaneous-readout model,
 # the signal is independent of T2, so T2 need not be an estimation parameter.
-from blochsim.sequence import SPOILED_OPERATORS, Delay, Spoil
+from blochsim.sequence import wait, spoil_transverse
 
 
 class SaturationRecovery(SignalModel):
     properties = {"T1": "t1_ms", "M0": "m0", "B1": "b1"}
     tissue_defaults = {"T2": 100.0}
-    operators = SPOILED_OPERATORS
+    handlers = EventHandlers(
+        excitation=excitation,
+        refocusing=crushed_refocusing,
+        readout=sample_then_spoil,
+        inversion=ideal_inversion,
+    )
     states = 1
 
     def layout(self, *, TS, flip):
         angle = torch.deg2rad(torch.as_tensor(flip))
         parts = []
         for wait_s in torch.as_tensor(TS) * 1e-3:
-            parts += [self.operators.preparation(torch.pi / 2), Spoil(), Delay(wait_s)]
-            parts += [self.operators.excitation(angle), self.operators.readout()]
+            parts += [
+                self.handlers.preparation(torch.pi / 2),
+                spoil_transverse(),
+                wait(wait_s),
+            ]
+            parts += [self.handlers.excitation(angle), self.handlers.readout()]
         return parts
 
 
@@ -306,12 +327,12 @@ plt.show()
 # --------
 #
 # Define an FSE signal model with T1, T2, M0 and B1 as properties,
-# ``REFOCUSED_OPERATORS``, 10 EPG orders and two repetitions. Schedule
+# crushed refocusing and echo-centre sampling, 10 EPG orders and two repetitions. Schedule
 # the refocusing pulses and echo samples from ESP, set the repetition
 # duration from TR, and compare with FSEModel at B1 = 0.7.
 #
 # Define a saturation recovery model with T1, M0 and B1 as properties.
-# Use ``SPOILED_OPERATORS`` and one EPG order. For each saturation time,
+# Use a spoiled readout and one EPG order. For each saturation time,
 # combine a 90-degree preparation, a spoiler, recovery, excitation and
 # spoiled readout. Compare with the analytical signal equation and
 # calculate the derivatives with respect to T1 and TS.

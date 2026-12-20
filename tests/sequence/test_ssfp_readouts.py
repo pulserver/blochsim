@@ -3,7 +3,7 @@
 A repetition that winds every order on once has two things worth recording: the
 free induction decay of the pulse that just played, and the echo the next pulse
 would refocus, which is the same state read after the gradient rather than
-before it. :func:`FISPSample` takes the first and :func:`PSIFSample`
+before it. :func:`sample_then_shift` takes the first and :func:`shift_then_sample`
 the second, and this pins both against an extended phase graph written out here
 from the operators in the literature rather than from anything BlochSim does.
 
@@ -19,13 +19,13 @@ import pytest
 
 from blochsim.sequence import (
     EpgEngine,
-    FISPSample,
-    PSIFSample,
     SequenceDescription,
     TissueProperties,
     ideal_rf_definition,
+    sample_then_shift,
+    shift_then_sample,
 )
-from blochsim.sequence._operators import Excitation, arrange_operators
+from blochsim.sequence._operators import arrange_operators, excitation
 
 # More orders than the train can reach, so neither side truncates and the
 # comparison is of the physics rather than of two truncation policies.
@@ -83,7 +83,7 @@ def _reference(t1_ms: float, t2_ms: float) -> tuple[np.ndarray, np.ndarray]:
 def _simulate(readout, t1_ms: float, t2_ms: float) -> np.ndarray:
     """One unbalanced train, sampled by the given readout."""
     repetition = [
-        Excitation(FLIP_RAD, 0.0),
+        excitation(FLIP_RAD, 0.0),
         readout(0.0, duration_s=TR_MS * 1e-3),
     ]
     events, duration_s = arrange_operators(*(repetition * REPETITIONS))
@@ -107,8 +107,10 @@ def _simulate(readout, t1_ms: float, t2_ms: float) -> np.ndarray:
 def test_the_two_readouts_take_the_states_the_reference_takes(t1_ms, t2_ms):
     fid, echo = _reference(t1_ms, t2_ms)
     scale = np.abs(fid).max()
-    assert np.abs(_simulate(FISPSample, t1_ms, t2_ms) - fid).max() < 1e-5 * scale
-    assert np.abs(_simulate(PSIFSample, t1_ms, t2_ms) - echo).max() < 1e-5 * scale
+    assert np.abs(_simulate(sample_then_shift, t1_ms, t2_ms) - fid).max() < 1e-5 * scale
+    assert (
+        np.abs(_simulate(shift_then_sample, t1_ms, t2_ms) - echo).max() < 1e-5 * scale
+    )
 
 
 def test_the_first_repetition_has_no_echo_to_read():
@@ -118,21 +120,11 @@ def test_the_first_repetition_has_no_echo_to_read():
     first repetition of a train reads zero where the free induction decay reads
     the whole of the excitation.
     """
-    fid = _simulate(FISPSample, 1000.0, 80.0)
-    echo = _simulate(PSIFSample, 1000.0, 80.0)
+    fid = _simulate(sample_then_shift, 1000.0, 80.0)
+    echo = _simulate(shift_then_sample, 1000.0, 80.0)
     assert abs(echo[0]) < 1e-7
     assert abs(abs(fid[0]) - np.sin(FLIP_RAD)) < 1e-6
     assert abs(echo[1]) > 1e-2
-
-
-def test_it_is_reachable_by_name():
-    from blochsim.sequence import (
-        operator,
-        operator_names,
-    )
-
-    assert "ssfp-echo-readout" in operator_names()
-    assert operator("ssfp-echo-readout") is PSIFSample
 
 
 def test_the_echo_lags_the_free_induction_decay_by_one_repetition():

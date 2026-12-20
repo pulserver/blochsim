@@ -14,7 +14,7 @@ Implement `layout()`: a train of pulses whose magnetization state carries from
 one event to the next, which is almost every quantitative sequence.
 
 1. Declare `properties` as public names or a mapping to native field names,
-   and `operators` as an event-handler policy. Use `tissue_defaults` and
+   and `handlers` as an event-handler mapping. Use `tissue_defaults` and
    `rf_definitions` when needed.
 2. Implement `layout()`, returning the operators of one repetition in the order
    they are played.
@@ -25,10 +25,7 @@ are separate so either can change without the other: giving an MRF timing a
 selective excitation, or a refocused train a readout that spoils rather than
 winds, is an assignment rather than a new model.
 
-`EventOperators` names the operator each kind of event plays. Four are supplied
-and a model selects one with `operators`: `SPOILED_OPERATORS` and `UNBALANCED_OPERATORS` for gradient-spoiled
-and gradient-echo trains, `BALANCED_OPERATORS` for a fully refocused steady state,
-`REFOCUSED_OPERATORS` for a spin-echo train.
+Declare `handlers = EventHandlers(...)` with the RF and ADC operators required by the acquisition. For an FSE train, choose `crushed_refocusing` and `sample_echo_center`; for an unbalanced gradient echo, choose `sample_then_shift`.
 
 ## A signal with a closed form
 
@@ -41,8 +38,8 @@ description arriving from a scanner is compared against.
 
 ## An operator of your own
 
-An operator is a Python function that returns events. `Excitation`,
-`Refocusing`, `AdcSample`, `DephasingGradient`, `Spoil`, `Delay` and the readout modules
+An operator is a Python function that returns a timed `SequenceModule`. `excitation`,
+`crushed_refocusing`, `sample`, `shift_order`, `spoil_transverse`, `wait` and the readout modules
 built from them speak exactly the vocabulary the kernels implement, so a module
 you write — a T2 preparation, an MT saturation, a shaped pulse — reaches the
 fused kernels with no change to them.
