@@ -95,30 +95,37 @@ Start with a Hamming-windowed sinc normalized to a 90-degree flip.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 68-75
+.. GENERATED FROM PYTHON SOURCE LINES 68-74
 
 Transmit field
 --------------
 
 Simulate every spin at five transmit scalings, from 0.8 to 1.2 of nominal.
-``SpinorRotation`` multiplies the rotations of all samples into one spinor
-``(a, b)`` per spin, and the transverse magnetization after a pulse applied
-to magnetization along +z is ``2 conj(a) b``:
+Apply the sampled RF operator to an equilibrium magnetization state, with
+infinite relaxation times for this normalized rotation-only model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 75-87
+.. GENERATED FROM PYTHON SOURCE LINES 74-94
 
 .. code-block:: Python
 
-    from blochsim.pulses import SpinorRotation
+    from blochsim.magnetization import EPGMagnetization
+    from blochsim.operators import SampledRFPulse
 
     B1 = torch.tensor([0.8, 0.9, 1.0, 1.1, 1.2], dtype=torch.float64)
+    dwell_s = 1e-5
+    state = EPGMagnetization(m0=torch.ones((len(B1), len(x)), dtype=x.dtype), states=1)
+    tissue = dict(
+        T1=float("inf"),
+        T2=float("inf"),
+        B1=B1[:, None],
+        B0=turn[None, :] / (2 * math.pi * dwell_s),
+    )
 
 
     def excited(real, imag):
         """|Mxy| after the pulse, shape (B1, x)."""
-        drive = (real + 1j * imag)[:, None, None] * B1[None, :, None]
-        a, b = SpinorRotation(drive)(turn.expand(len(B1), -1))
-        return (2 * a.conj() * b).abs()
+        rotation = SampledRFPulse((real + 1j * imag) / dwell_s, dwell_s=dwell_s)
+        return rotation(state, tissue).Fplus[..., 0].abs()
 
 
 
@@ -128,7 +135,7 @@ to magnetization along +z is ``2 conj(a) b``:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-96
+.. GENERATED FROM PYTHON SOURCE LINES 95-103
 
 Cost
 ----
@@ -139,7 +146,7 @@ Mxy or distinguish inversion from equilibrium outside the slice; a full
 excitation specification would also constrain those quantities. A small
 relative RF-energy penalty regularizes the solution.
 
-.. GENERATED FROM PYTHON SOURCE LINES 96-107
+.. GENERATED FROM PYTHON SOURCE LINES 103-114
 
 .. code-block:: Python
 
@@ -161,7 +168,7 @@ relative RF-energy penalty regularizes the solution.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 108-116
+.. GENERATED FROM PYTHON SOURCE LINES 115-123
 
 Optimization
 ------------
@@ -172,7 +179,7 @@ conversion to physical B1, not merely its real and imaginary components
 independently. Also verify the actual slice profile, phase, gradient timing
 and SAR.
 
-.. GENERATED FROM PYTHON SOURCE LINES 116-146
+.. GENERATED FROM PYTHON SOURCE LINES 123-153
 
 .. code-block:: Python
 
@@ -201,13 +208,13 @@ and SAR.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 147-150
+.. GENERATED FROM PYTHON SOURCE LINES 154-157
 
 The profiles compare transverse magnetization magnitude for each transmit
 scaling. The passband mean below summarizes magnitude robustness, not phase
 uniformity or a scanner-ready waveform.
 
-.. GENERATED FROM PYTHON SOURCE LINES 150-154
+.. GENERATED FROM PYTHON SOURCE LINES 157-161
 
 .. code-block:: Python
 
@@ -232,7 +239,7 @@ uniformity or a scanner-ready waveform.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.654 seconds)
+   **Total running time of the script:** (0 minutes 3.266 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_03-rf-pulse-design.py:

@@ -466,9 +466,11 @@
 <span class="sd">    MRD streams without block durations cannot use custom wait handlers.</span>
 
 <span class="sd">    Imported RF handlers accept keyword arguments ``flip_rad``, ``phase_rad``,</span>
-<span class="sd">    ``definition_id``, ``shim_id`` and ``frequency_hz`` (``offset_hz`` for</span>
-<span class="sd">    saturation). Imported ADC handlers accept ``phase_rad``, ``role`` and</span>
-<span class="sd">    ``is_echo``. A handler can explicitly consume metadata without using it,</span>
+<span class="sd">    and ``frequency_hz`` (``offset_hz`` for saturation), plus internal RF</span>
+<span class="sd">    metadata. Custom handlers can accept that metadata as ``**kwargs`` and</span>
+<span class="sd">    forward it to a native RF operator. Imported ADC handlers accept</span>
+<span class="sd">    ``phase_rad``, ``role`` and ``is_echo``. A handler can explicitly</span>
+<span class="sd">    consume metadata without using it,</span>
 <span class="sd">    but arguments are not silently filtered by introspection.</span>
 
 <span class="sd">    Examples</span>

@@ -107,7 +107,7 @@ bounds.
 
 
     def rows(simulator, **design):
-        present = [name for name in JOINT if name in simulator.exposes]
+        present = [name for name in JOINT if name in simulator.properties]
         _, jacobian = simulator(diff=present, **design)
         placed = jacobian.new_zeros(jacobian.shape[:-2] + (len(JOINT), jacobian.shape[-1]))
         where = torch.tensor([JOINT.index(name) for name in present])
@@ -206,7 +206,7 @@ value itself:
 
     start              sigma(T1)/T1 = 11.9%, 13.8%   sigma(T2)/T2 = 10.5%, 12.4%
     designed           sigma(T1)/T1 = 8.5%, 9.9%   sigma(T2)/T2 = 7.5%, 9.3%
-    designed in 0.9 s
+    designed in 1.7 s
 
 
 
@@ -378,7 +378,7 @@ designed protocol, add the noise and fit every voxel:
 
  .. code-block:: none
 
-    38980 joint fits in 1.8 s
+    38980 joint fits in 2.8 s
 
 
 
@@ -507,7 +507,7 @@ References
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.839 seconds)
+   **Total running time of the script:** (0 minutes 7.672 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_02-joint-relaxometry.py:

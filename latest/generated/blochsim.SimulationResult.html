@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>busse_flips &#8212; BlochSim Documentation</title>
+    <title>SimulationResult &#8212; BlochSim Documentation</title>
   
   
   
@@ -54,7 +54,7 @@
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = 'generated/blochsim.trains.busse_flips';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'generated/blochsim.SimulationResult';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pulserver.github.io/blochsim/versions.json';
@@ -63,7 +63,7 @@
             true;
         </script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
-    <link rel="canonical" href="https://pulserver.github.io/blochsim/latest/generated/blochsim.trains.busse_flips.html" />
+    <link rel="canonical" href="https://pulserver.github.io/blochsim/latest/generated/blochsim.SimulationResult.html" />
     <link rel="icon" href="../_static/blochsim-mark.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -338,7 +338,7 @@
       
       
       
-      <li><a href="https://github.com/pulserver/blochsim/edit/main/generated/blochsim.trains.busse_flips.rst" target="_blank"
+      <li><a href="https://github.com/pulserver/blochsim/edit/main/generated/blochsim.SimulationResult.rst" target="_blank"
    class="btn btn-sm btn-source-edit-button dropdown-item"
    title="Suggest edit"
    data-bs-placement="left" data-bs-toggle="tooltip"
@@ -355,7 +355,7 @@
       
       
       
-      <li><a href="https://github.com/pulserver/blochsim/issues/new?title=Issue%20on%20page%20%2Fgenerated/blochsim.trains.busse_flips.html&body=Your%20issue%20content%20here." target="_blank"
+      <li><a href="https://github.com/pulserver/blochsim/issues/new?title=Issue%20on%20page%20%2Fgenerated/blochsim.SimulationResult.html&body=Your%20issue%20content%20here." target="_blank"
    class="btn btn-sm btn-source-issues-button dropdown-item"
    title="Open an issue"
    data-bs-placement="left" data-bs-toggle="tooltip"
@@ -385,7 +385,7 @@
       
       
       
-      <li><a href="../_sources/generated/blochsim.trains.busse_flips.rst" target="_blank"
+      <li><a href="../_sources/generated/blochsim.SimulationResult.rst" target="_blank"
    class="btn btn-sm btn-download-source-button dropdown-item"
    title="Download source file"
    data-bs-placement="left" data-bs-toggle="tooltip"
@@ -468,7 +468,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>busse_flips</h1>
+    <h1>SimulationResult</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -478,8 +478,8 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.trains.busse_flips"><code class="docutils literal notranslate"><span class="pre">busse_flips()</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-trains-busse-flips">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.trains.busse_flips</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SimulationResult"><code class="docutils literal notranslate"><span class="pre">SimulationResult</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-simulationresult">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.SimulationResult</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -491,91 +491,40 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="busse-flips">
-<h1>busse_flips<a class="headerlink" href="#busse-flips" title="Link to this heading">#</a></h1>
-<dl class="py function">
-<dt class="sig sig-object py" id="blochsim.trains.busse_flips">
-<span class="sig-prename descclassname"><span class="pre">blochsim.trains.</span></span><span class="sig-name descname"><span class="pre">busse_flips</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/trains/_busse.html#busse_flips"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.trains.busse_flips" title="Link to this definition">#</a></dt>
-<dd><p>Design a long variable-flip-angle FSE refocusing train using the Busse method.</p>
-<p>Prescribe a relaxation-free echo amplitude envelope: an initial transient,
-an increase toward the central echo, and a linear increase toward the final
-echo. Each prescribed level corresponds to the pseudo-steady-state echo
-amplitude of a specified flip angle <a class="footnote-reference brackets" href="#id4" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id5" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. Compute the refocusing
-angles by EPG inversion (<a class="reference internal" href="blochsim.trains.prescribed_flips.html#blochsim.trains.prescribed_flips" title="blochsim.trains.prescribed_flips"><code class="xref py py-func docutils literal notranslate"><span class="pre">prescribed_flips()</span></code></a>), and iteratively adjust
-the envelope levels until the specified minimum, central, first and last
-pulse angles are reached.</p>
-<p>All array-valued arguments broadcast to a batch of independent trains,
-which are solved together.</p>
+  <section id="simulationresult">
+<h1>SimulationResult<a class="headerlink" href="#simulationresult" title="Link to this heading">#</a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="blochsim.SimulationResult">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.</span></span><span class="sig-name descname"><span class="pre">SimulationResult</span></span><a class="reference internal" href="../_modules/blochsim/sequence/_simulation.html#SimulationResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.SimulationResult" title="Link to this definition">#</a></dt>
+<dd><p>Samples and acquisition metadata from an EPG simulation.</p>
+<p>The time, event, repetition and echo index of each signal sample locate
+the recorded ADC event within the simulated sequence.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dt class="field-odd">Attributes<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>length</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>array-like</em>) – Refocusing pulses of the train, startup pulses included.</p></li>
-<li><p><strong>min_flip</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=25.0</em>) – Lowest flip angle before the centre echo, in degrees.</p></li>
-<li><p><strong>centre_flip</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=70.0</em>) – Flip angle at the centre echo, in degrees.</p></li>
-<li><p><strong>max_flip</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=120.0</em>) – Flip angle of the first and the last pulse, in degrees.</p></li>
-<li><p><strong>centre_echo</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>array-like</em><em>, </em><em>default=None</em>) – Zero-based pulse whose echo samples the k-space centre, startup pulses
-included. Default: middle of the post-startup train.</p></li>
-<li><p><strong>startup_echoes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>array-like</em><em>, </em><em>default=6</em>) – Leading pulses whose echoes are not acquired; they only place the
-default centre echo.</p></li>
-<li><p><strong>initial_decay</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=1.3</em>) – Time constant of the opening transient, in echoes.</p></li>
-<li><p><strong>threads</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=0</em>) – Threads to spread the trains over; 0 sizes the pool to the batch.</p></li>
-<li><p><strong>jacobian</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Also return the derivatives of the flip angles with respect to
-<code class="docutils literal notranslate"><span class="pre">min_flip</span></code>, <code class="docutils literal notranslate"><span class="pre">centre_flip</span></code> and <code class="docutils literal notranslate"><span class="pre">max_flip</span></code>.</p></li>
+<li><p><strong>signal</strong> (<em>torch.Tensor</em>) – Complex signal, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">samples)</span></code>.</p></li>
+<li><p><strong>time_us</strong> (<em>torch.Tensor</em>) – Sample timestamps in microseconds.</p></li>
+<li><p><strong>event_index</strong> (<em>torch.Tensor</em>) – Event index for each sample.</p></li>
+<li><p><strong>repetition</strong> (<em>torch.Tensor</em>) – Repetition index for each sample.</p></li>
+<li><p><strong>echo</strong> (<em>torch.Tensor</em>) – Echo index for each sample within its repetition.</p></li>
 </ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><ul class="simple">
-<li><p><strong>flip</strong> (<em>numpy.ndarray</em>) – Flip angles in degrees: shape <code class="docutils literal notranslate"><span class="pre">(length,)</span></code> for one train, and
-<code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">max(length))</span></code> for a batch, zero past each train’s last pulse.</p></li>
-<li><p><strong>jacobian</strong> (<em>numpy.ndarray</em>) – Only with <code class="docutils literal notranslate"><span class="pre">jacobian</span></code>: <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">max(length),</span> <span class="pre">3)</span></code>, exact derivatives in
-degrees per degree of <code class="docutils literal notranslate"><span class="pre">min_flip</span></code>, <code class="docutils literal notranslate"><span class="pre">centre_flip</span></code> and <code class="docutils literal notranslate"><span class="pre">max_flip</span></code>.</p></li>
-</ul>
-</p>
-</dd>
-<dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a count or an angle is not valid, a centre echo is not after the
-    sixth pulse and before the last, or no train meets a prescription.</p>
 </dd>
 </dl>
-<p class="rubric">Notes</p>
-<p>The prescribed rise to the centre has a power of 1.5 and the subsequent
-rise is linear <a class="footnote-reference brackets" href="#id5" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>. The flip-angle design is independent of echo spacing.
-To evaluate its contrast including relaxation, use <a class="reference internal" href="blochsim.trains.effective_te.html#blochsim.trains.effective_te" title="blochsim.trains.effective_te"><code class="xref py py-func docutils literal notranslate"><span class="pre">effective_te()</span></code></a>
-or simulate the train.</p>
-<div class="admonition-references admonition">
-<p class="admonition-title">References</p>
-<aside class="footnote-list brackets">
-<aside class="footnote brackets" id="id4" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
-<p>Busse RF, Hariharan H, Vu A, Brittain JH. Fast spin echo sequences
-with very long echo trains: design of variable refocusing flip angle
-schedules and generation of clinical T2 contrast. Magn Reson Med.
-2006;55:1030-1037.</p>
-</aside>
-<aside class="footnote brackets" id="id5" role="doc-footnote">
-<span class="label"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></span>
-<span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id3">2</a>)</span>
-<p>Busse RF, Brau ACS, Vu A, et al. Effects of refocusing flip angle
-modulation and view ordering in 3D fast spin echo. Magn Reson Med.
-2008;60:640-649.</p>
-</aside>
-</aside>
-</div>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.trains</span><span class="w"> </span><span class="kn">import</span> <span class="n">busse_flips</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">flip</span> <span class="o">=</span> <span class="n">busse_flips</span><span class="p">(</span><span class="mi">106</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">([</span><span class="n">flip</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">55</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">flip</span><span class="p">[</span><span class="mi">55</span><span class="p">],</span> <span class="n">flip</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]],</span> <span class="p">[</span><span class="mi">25</span><span class="p">,</span> <span class="mi">70</span><span class="p">,</span> <span class="mi">120</span><span class="p">]))</span>
-<span class="go">True</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSEModel</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">FSEModel</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="p">[</span><span class="mf">150.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">,</span> <span class="n">ESP</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">result</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">,</span> <span class="n">return_result</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">result</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">torch.Size([4])</span>
 </pre></div>
 </div>
 </dd></dl>
 
-<section id="examples-using-blochsim-trains-busse-flips">
-<span id="sphx-glr-backref-blochsim-trains-busse-flips"></span><h2>Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.trains.busse_flips</span></code><a class="headerlink" href="#examples-using-blochsim-trains-busse-flips" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="This example designs variable refocusing flip angles for long fast spin-echo trains by prescribing the echo amplitudes and inverting the extended phase graph. Unlike gradient descent in 01-echo-train-design, it solves the scalar refocusing-angle problem one echo at a time. It then illustrates a Busse-type train and selects the central echo for a target contrast-equivalent echo time."><img alt="" src="../_images/sphx_glr_04-prescribed-trains_thumb.png" />
-<p><a class="reference internal" href="autoexamples/03-sequence-optimization/04-prescribed-trains.html"><span class="doc">Refocusing trains by prescription</span></a></p>
-  <div class="sphx-glr-thumbnail-title">Refocusing trains by prescription</div>
+<section id="examples-using-blochsim-simulationresult">
+<span id="sphx-glr-backref-blochsim-simulationresult"></span><h2>Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.SimulationResult</span></code><a class="headerlink" href="#examples-using-blochsim-simulationresult" title="Link to this heading">#</a></h2>
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="In Lesson 3, we generated sequence events from the acquisition parameters of a signal model. The same events can be imported from a Pulseq file or a sequence description exported by the scanner. This lesson demonstrates how to evaluate a signal model using imported event timings."><img alt="" src="../_images/sphx_glr_06-description-based-simulation_thumb.png" />
+<p><a class="reference internal" href="autoexamples/01-framework/06-description-based-simulation.html"><span class="doc">6. Description-based simulation</span></a></p>
+  <div class="sphx-glr-thumbnail-title">6. Description-based simulation</div>
 </div></div></section>
 </section>
 
@@ -608,8 +557,8 @@ modulation and view ordering in 3D fast spin echo. Magn Reson Med.
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.trains.busse_flips"><code class="docutils literal notranslate"><span class="pre">busse_flips()</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-trains-busse-flips">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.trains.busse_flips</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SimulationResult"><code class="docutils literal notranslate"><span class="pre">SimulationResult</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-simulationresult">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.SimulationResult</span></code></a></li>
 </ul>
   </nav></div>
 

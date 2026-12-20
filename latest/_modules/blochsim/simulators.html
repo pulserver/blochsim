@@ -466,13 +466,6 @@
 <span class="c1"># These settings configure the model itself rather than an individual call.</span>
 <span class="n">_CONSTRUCTOR</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
     <span class="p">(</span>
-        <span class="s2">"properties"</span><span class="p">,</span>
-        <span class="s2">"handlers"</span><span class="p">,</span>
-        <span class="s2">"tissue_defaults"</span><span class="p">,</span>
-        <span class="s2">"rf_definitions"</span><span class="p">,</span>
-        <span class="s2">"pulse"</span><span class="p">,</span>
-        <span class="s2">"shims"</span><span class="p">,</span>
-        <span class="s2">"resolve"</span><span class="p">,</span>
         <span class="s2">"crusher_dephasing_rad"</span><span class="p">,</span>
         <span class="s2">"voxel_size_m"</span><span class="p">,</span>
         <span class="s2">"slice_position_m"</span><span class="p">,</span>
@@ -1226,14 +1219,14 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">mpnrage_sim</span><span class="p">(</span>
     <span class="o">*</span><span class="p">,</span> <span class="n">diff</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Simulate an MPnRAGE train sampled at every excitation.</span>
+<span class="w">    </span><span class="sd">"""Simulate :class:`~blochsim.models.MPNRAGEModel`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    diff : str or sequence of str, default=None</span>
 <span class="sd">        Tissue properties to differentiate.</span>
 <span class="sd">    **values</span>
-<span class="sd">        Arguments of :class:`~blochsim.models.MPRAGEModel`; TI defaults to zero.</span>
+<span class="sd">        Arguments of :class:`~blochsim.models.MPNRAGEModel`.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -1247,9 +1240,7 @@
 <span class="sd">    &gt;&gt;&gt; from blochsim.simulators import mpnrage_sim</span>
 <span class="sd">    &gt;&gt;&gt; signal = mpnrage_sim(nshots=100, flip=5.0, TR=10.0, T1=1000.0)</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">mprage_sim</span><span class="p">(</span>
-        <span class="n">diff</span><span class="o">=</span><span class="n">diff</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="s2">"TI"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"reference"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"sampled"</span><span class="p">:</span> <span class="s2">"all"</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">}</span>
-    <span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">_simulate</span><span class="p">(</span><span class="n">models</span><span class="o">.</span><span class="n">MPNRAGEModel</span><span class="p">,</span> <span class="n">diff</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span></div>
 
 </pre></div>
 

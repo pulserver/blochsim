@@ -62,7 +62,7 @@ baseline = fingerprinting(**WATER)
 
 # %%
 # Inspect the tissue properties explicitly declared by the signal model:
-print(f"declared: {', '.join(fingerprinting.exposes)}")
+print(f"declared: {', '.join(fingerprinting.properties)}")
 
 # %%
 # Event-based simulators recognize additional standard tissue properties
@@ -71,7 +71,7 @@ print(f"declared: {', '.join(fingerprinting.exposes)}")
 # of every sequence. Closed-form-only simulators reject undeclared tissue
 # properties. Hybrid models may support additional properties only when
 # their event-based layout is evaluated.
-print(f"accepted: {', '.join(fingerprinting.accepts)}")
+print("Additional EPG tissue fields are documented on EPGModel.__call__.")
 
 # %%
 # Transmit field
@@ -100,7 +100,7 @@ plt.show()
 # With parallel transmission, the effective RF field in a voxel is the
 # complex sum of the individual transmit fields. Supply the channel-wise
 # magnitude and phase as ``B1`` and ``B1phase``. A
-# :class:`~blochsim.pulses.ShimDefinition` specifies the complex drive
+# complex array passed as ``shim`` to an RF operator specifies the drive
 # weights of the transmit channels.
 #
 # Take four channels whose sensitivities are a quarter turn apart in phase.
@@ -109,9 +109,11 @@ plt.show()
 # property ``B1phase`` and shim phases are in radians.
 import math
 
-import blochsim
-from blochsim.pulses import ShimDefinition
+from dataclasses import replace
+
 from blochsim.models import FSEModel
+from blochsim.operators import Excitation, CrushedRefocusing, SampledRFPulse
+from blochsim.magnetization import EPGMagnetization
 
 CHANNELS, VOXELS = 4, 3
 sensitivity = torch.full((CHANNELS, VOXELS), 1.0 / CHANNELS)
@@ -131,12 +133,24 @@ ARRAY = dict(
 
 def first_echo(step_rad):
     """First echo of a train driven with a given phase step between channels."""
-    shim = ShimDefinition(
-        0,
-        (1.0,) * CHANNELS,
-        tuple(float(-channel * step_rad) for channel in range(CHANNELS)),
-    )
-    train = FSEModel(ESP=5.0, flip=torch.full((8,), 150.0), states=12, shims={0: shim})
+    shim = torch.exp(-1j * step_rad * torch.arange(CHANNELS))
+
+    class ShimmedExcitation(Excitation):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, shim=shim, **kwargs)
+
+    class ShimmedRefocusing(CrushedRefocusing):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, shim=shim, **kwargs)
+
+    class ShimmedFSE(FSEModel):
+        handlers = replace(
+            FSEModel.handlers,
+            excitation=ShimmedExcitation,
+            refocusing=ShimmedRefocusing,
+        )
+
+    train = ShimmedFSE(ESP=5.0, flip=torch.full((8,), 150.0), states=12)
     return train(**ARRAY)[..., 0].abs()
 
 
@@ -186,23 +200,39 @@ print(
 # imported from Pulseq or MRD descriptions. This example uses a 2 ms
 # slice-selective 90-degree SLR pulse designed for a 5 mm slice:
 waveform = np.load(DATA / "slr90.npz")
-excitation = blochsim.pulses.RFWaveform(
-    waveform["samples"],
+rf = dict(
+    waveform=waveform["samples"],
     dwell_s=float(waveform["dwell_s"]),
     bandwidth_hz=float(waveform["bandwidth_hz"]),
 )
 
+
+class ShapedExcitation(Excitation):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **rf, **kwargs)
+
+
+class ShapedRefocusing(CrushedRefocusing):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **rf, **kwargs)
+
+
+class ShapedFSE(FSEModel):
+    handlers = replace(
+        FSEModel.handlers, excitation=ShapedExcitation, refocusing=ShapedRefocusing
+    )
+
+
 # %%
-# Provide the sampled pulse with ``pulse``; it supplies the RF definition for
-# the otherwise ideal RF events in this train. ``across_slice`` sets the
-# number of positions through the slice used for signal integration. Without
-# it, the simulator evaluates only the centre of the slice.
+# Each RF operator specifies its envelope. ``across_slice`` sets the number of
+# positions through the slice used for signal integration. Without it, the
+# model evaluates only the centre of the slice.
 PROTOCOL = dict(ESP=5.0, TR=3000.0, T1=830.0, T2=80.0, states=48)
 angles = torch.full((48,), 150.0)
 
 hard = FSEModel(**PROTOCOL)(flip=angles)
-centre = FSEModel(**PROTOCOL, pulse=excitation)(flip=angles)
-across = FSEModel(**PROTOCOL, pulse=excitation, across_slice=21)(flip=angles)
+centre = ShapedFSE(**PROTOCOL)(flip=angles)
+across = ShapedFSE(**PROTOCOL, across_slice=21)(flip=angles)
 
 # sphinx_gallery_start_ignore
 positions = torch.linspace(-1.0, 1.0, 121, dtype=torch.float64)
@@ -210,8 +240,11 @@ samples = torch.as_tensor(waveform["samples"], dtype=torch.complex128)
 dwell_s = float(waveform["dwell_s"])
 drive = 0.5 * math.pi * samples / samples.sum()  # 90 degrees on resonance
 offset_hz = positions * float(waveform["bandwidth_hz"])
-_a, b = blochsim.pulses.SpinorRotation(drive)(-2 * math.pi * offset_hz * dwell_s)
-turned_deg = torch.rad2deg(2.0 * torch.arcsin(b.abs().clamp(max=1.0)))
+state = EPGMagnetization(m0=torch.ones_like(positions), states=1)
+rotated = SampledRFPulse(drive / dwell_s, dwell_s=dwell_s)(
+    state, dict(T1=float("inf"), T2=float("inf"), B0=offset_hz)
+)
+turned_deg = torch.rad2deg(torch.acos(rotated.Z[..., 0].real.clamp(-1.0, 1.0)))
 
 fig, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 0.38 * PAGE_WIDTH))
 time_ms = 1e3 * np.arange(waveform["samples"].size) * float(waveform["dwell_s"])

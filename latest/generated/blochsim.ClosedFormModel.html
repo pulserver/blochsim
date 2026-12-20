@@ -500,8 +500,13 @@
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>**protocol</strong> – Fixed protocol and tissue values; call-time arguments override them.</p>
 </dd>
-<dt class="field-even">Attributes<span class="colon">:</span></dt>
-<dd class="field-even"><ul class="simple">
+</dl>
+<p class="rubric">Notes</p>
+<p>Analytical evaluation follows the device of the input tensors. A shared
+EPG execution policy does not move these tensors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Attributes<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
 <li><p><strong>properties</strong> (<em>sequence or mapping</em>) – Names of the tissue properties accepted by the model.</p></li>
 <li><p><strong>tissue_defaults</strong> (<em>mapping</em>) – Default values for tissue properties.</p></li>
 <li><p><strong>protocol</strong> (<em>mapping</em>) – Protocol values fixed at construction.</p></li>

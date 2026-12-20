@@ -510,19 +510,15 @@ This empirical model does not simulate exchange dynamics; see
 <li><p><strong>offsets</strong> (<em>array-like</em>) – Saturation offsets from water, in the unit of the pool widths and shifts
 (conventionally ppm). Passed by keyword.</p></li>
 <li><p><strong>**values</strong> – Properties or protocol arguments to fix.</p></li>
-<li><p><strong>M0</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=1.0</em>) – Water signal off saturation.</p></li>
-<li><p><strong>pool1_amplitude</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Depth of each line, as a fraction of <code class="docutils literal notranslate"><span class="pre">M0</span></code>. There is one of each
+</ul>
+</dd>
+<dt class="field-even">Tissue properties<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>M0</strong> (<em>float or array-like, default=1.0</em>) – Water signal off saturation.</p></li>
+<li><p><strong>pool1_amplitude, pool2_amplitude, …</strong> (<em>float or array-like</em>) – Depth of each line, as a fraction of <code class="docutils literal notranslate"><span class="pre">M0</span></code>. There is one of each
 property below per pool, numbered from one.</p></li>
-<li><p><strong>pool2_amplitude</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Depth of each line, as a fraction of <code class="docutils literal notranslate"><span class="pre">M0</span></code>. There is one of each
-property below per pool, numbered from one.</p></li>
-<li><p><strong>...</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Depth of each line, as a fraction of <code class="docutils literal notranslate"><span class="pre">M0</span></code>. There is one of each
-property below per pool, numbered from one.</p></li>
-<li><p><strong>pool1_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Full width at half maximum of each line, in the unit of <code class="docutils literal notranslate"><span class="pre">offsets</span></code>.</p></li>
-<li><p><strong>pool2_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Full width at half maximum of each line, in the unit of <code class="docutils literal notranslate"><span class="pre">offsets</span></code>.</p></li>
-<li><p><strong>...</strong> – Full width at half maximum of each line, in the unit of <code class="docutils literal notranslate"><span class="pre">offsets</span></code>.</p></li>
-<li><p><strong>pool1_shift</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Centre of each line, in the unit of <code class="docutils literal notranslate"><span class="pre">offsets</span></code>.</p></li>
-<li><p><strong>pool2_shift</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Centre of each line, in the unit of <code class="docutils literal notranslate"><span class="pre">offsets</span></code>.</p></li>
-<li><p><strong>...</strong> – Centre of each line, in the unit of <code class="docutils literal notranslate"><span class="pre">offsets</span></code>.</p></li>
+<li><p><strong>pool1_width, pool2_width, …</strong> (<em>float or array-like</em>) – Full width at half maximum of each line, in the unit of <code class="docutils literal notranslate"><span class="pre">offsets</span></code>.</p></li>
+<li><p><strong>pool1_shift, pool2_shift, …</strong> (<em>float or array-like</em>) – Centre of each line, in the unit of <code class="docutils literal notranslate"><span class="pre">offsets</span></code>.</p></li>
 </ul>
 </dd>
 </dl>

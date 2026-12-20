@@ -457,7 +457,7 @@ calculate the derivatives with respect to T1 and TS.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.406 seconds)
+   **Total running time of the script:** (0 minutes 0.678 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_03-custom-signal-model.py:

@@ -23,10 +23,10 @@ from.
    optim.crlb
    trains.prescribed_flips
    trains.effective_te
-   trains.busse_flips
-   trains.busse_centre_echo
+   trains.variable_refocusing_flips
+   trains.centre_echo_for_te
    ModelOperator
-   sequence.ReadoutModulation
+   ReadoutModulation
 
 .. autosummary::
    :toctree: generated
@@ -50,10 +50,6 @@ from.
    operators.SampleThenSpoil
    operators.SampleEchoCenter
    magnetization.EPGMagnetization
-   pulses.RFWaveform
-   pulses.ShimDefinition
-   pulses.SpinorRotation
-   pulses.SliceProfile
 
 .. autosummary::
    :toctree: generated
@@ -61,8 +57,6 @@ from.
    :template: autosummary/enum.rst
 
    operators.AdcRole
-   operators.RfUse
-   operators.EventAction
 
 .. autosummary::
    :toctree: generated
@@ -71,7 +65,7 @@ from.
    SignalModel
    EPGModel
    ClosedFormModel
-   sequence.SimulationResult
+   SimulationResult
    cuda_available
 
 .. autosummary::
@@ -92,6 +86,7 @@ from.
    models.HyperechoModel
    models.StimulatedEchoModel
    models.MPRAGEModel
+   models.MPNRAGEModel
    models.MP2RAGEModel
    models.MP2RAGETrainModel
    models.InversionRecoveryModel

@@ -1,14 +1,14 @@
 ﻿SimulationResult
 ================
 
-.. currentmodule:: blochsim.sequence
+.. currentmodule:: blochsim
 
 .. autoclass:: SimulationResult
    :members: 
    :special-members: __call__, __matmul__
 
 
-.. _sphx_glr_backref_blochsim.sequence.SimulationResult:
+.. _sphx_glr_backref_blochsim.SimulationResult:
 
-.. minigallery:: blochsim.sequence.SimulationResult
+.. minigallery:: blochsim.SimulationResult
    :add-heading:

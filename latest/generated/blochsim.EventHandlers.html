@@ -528,9 +528,11 @@ receives <code class="docutils literal notranslate"><span class="pre">duration_s
 <p class="rubric">Notes</p>
 <p>MRD streams without block durations cannot use custom wait handlers.</p>
 <p>Imported RF handlers accept keyword arguments <code class="docutils literal notranslate"><span class="pre">flip_rad</span></code>, <code class="docutils literal notranslate"><span class="pre">phase_rad</span></code>,
-<code class="docutils literal notranslate"><span class="pre">definition_id</span></code>, <code class="docutils literal notranslate"><span class="pre">shim_id</span></code> and <code class="docutils literal notranslate"><span class="pre">frequency_hz</span></code> (<code class="docutils literal notranslate"><span class="pre">offset_hz</span></code> for
-saturation). Imported ADC handlers accept <code class="docutils literal notranslate"><span class="pre">phase_rad</span></code>, <code class="docutils literal notranslate"><span class="pre">role</span></code> and
-<code class="docutils literal notranslate"><span class="pre">is_echo</span></code>. A handler can explicitly consume metadata without using it,
+and <code class="docutils literal notranslate"><span class="pre">frequency_hz</span></code> (<code class="docutils literal notranslate"><span class="pre">offset_hz</span></code> for saturation), plus internal RF
+metadata. Custom handlers can accept that metadata as <code class="docutils literal notranslate"><span class="pre">**kwargs</span></code> and
+forward it to a native RF operator. Imported ADC handlers accept
+<code class="docutils literal notranslate"><span class="pre">phase_rad</span></code>, <code class="docutils literal notranslate"><span class="pre">role</span></code> and <code class="docutils literal notranslate"><span class="pre">is_echo</span></code>. A handler can explicitly
+consume metadata without using it,
 but arguments are not silently filtered by introspection.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <span class="n">EventHandlers</span>

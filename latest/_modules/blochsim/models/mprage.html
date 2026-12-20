@@ -421,7 +421,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"MPRAGEModel"</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"MPRAGEModel"</span><span class="p">,</span> <span class="s2">"MPNRAGEModel"</span><span class="p">]</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
@@ -437,13 +437,12 @@
 <div class="viewcode-block" id="MPRAGEModel">
 <a class="viewcode-back" href="../../../generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">MPRAGEModel</span><span class="p">(</span><span class="n">EPGModel</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""MPRAGE and MPnRAGE: an inversion followed by a spoiled gradient-echo train.</span>
+<span class="w">    </span><span class="sd">"""Magnetization-prepared spoiled gradient-echo model.</span>
 
 <span class="sd">    The EPG model simulates one inversion followed by a train of spoiled</span>
 <span class="sd">    gradient-echo excitations. For MPRAGE, the reference shot represents the</span>
-<span class="sd">    k-space centre and is marked as acquired. For MPnRAGE, set</span>
-<span class="sd">    ``sampled="all"`` and ``reference=0`` to acquire the recovery curve, with</span>
-<span class="sd">    TI measured to the first excitation. Selecting ``record="all"`` returns the</span>
+<span class="sd">    k-space centre and is marked as acquired. For the recovery curve sampled at every shot, use</span>
+<span class="sd">    :class:`~blochsim.models.MPNRAGEModel`. Selecting ``record="all"`` returns the</span>
 <span class="sd">    modeled signal after every excitation without changing the acquisition flags.</span>
 <span class="sd">    The model does not implement spatial encoding.</span>
 
@@ -470,8 +469,8 @@
 <span class="sd">        Return acquired or all modeled samples. A single acquired reference</span>
 <span class="sd">        shot is scalar per voxel; the full train has a trailing shot axis.</span>
 
-<span class="sd">    Other Parameters</span>
-<span class="sd">    ----------------</span>
+<span class="sd">    Tissue properties</span>
+<span class="sd">    -----------------</span>
 <span class="sd">    T1 : float or array-like</span>
 <span class="sd">        Longitudinal relaxation time, in ms.</span>
 <span class="sd">    M0 : float or array-like, default=1.0</span>
@@ -490,10 +489,6 @@
 <span class="sd">        sequence = MPRAGEModel(TI=500.0, flip=5.0, TR=5.0, nshots=128)</span>
 <span class="sd">        signal = sequence(T1=(200.0, 1000.0), inv_efficiency=0.95)</span>
 
-<span class="sd">        curve = MPRAGEModel(</span>
-<span class="sd">            TI=20.0, flip=5.0, TR=5.0, nshots=128, reference=0, sampled="all"</span>
-<span class="sd">        )</span>
-<span class="sd">        print(curve(T1=1000.0).shape)</span>
 
 <span class="sd">    """</span>
 
@@ -581,6 +576,84 @@
         <span class="k">if</span> <span class="n">one_shot</span> <span class="ow">and</span> <span class="n">sequence</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"record"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">record</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"all"</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">signal</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
         <span class="k">return</span> <span class="n">signal</span></div>
+
+
+
+<div class="viewcode-block" id="MPNRAGEModel">
+<a class="viewcode-back" href="../../../generated/blochsim.models.MPNRAGEModel.html#blochsim.models.MPNRAGEModel">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MPNRAGEModel</span><span class="p">(</span><span class="n">MPRAGEModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""MPnRAGE recovery curve sampled at every excitation after inversion.</span>
+
+<span class="sd">    The model uses the same spoiled gradient-echo evolution as MPRAGE, with</span>
+<span class="sd">    TI measured to the first excitation and all readouts acquired by default.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    flip : float or array-like</span>
+<span class="sd">        Excitation flip angle in degrees, scalar or one per shot.</span>
+<span class="sd">    TR : float or array-like</span>
+<span class="sd">        Time between readouts in ms, scalar or one per shot.</span>
+<span class="sd">    nshots : int</span>
+<span class="sd">        Number of excitations in the recovery train.</span>
+<span class="sd">    TI : float or array-like, default=0.0</span>
+<span class="sd">        Inversion time in ms to the reference excitation.</span>
+<span class="sd">    reference : int or None, default=0</span>
+<span class="sd">        Index of the excitation to which TI is measured.</span>
+<span class="sd">    sampled : {"reference", "all"}, default="all"</span>
+<span class="sd">        Mark all shots or solely the reference shot as acquired.</span>
+<span class="sd">    phases : float or array-like, default=0.0</span>
+<span class="sd">        Excitation phases in degrees, scalar or one per shot.</span>
+<span class="sd">    states : int, default=1</span>
+<span class="sd">        Number of EPG configuration orders.</span>
+<span class="sd">    record : {"all", "acquired"}, default="acquired"</span>
+<span class="sd">        Return acquired or all modeled samples.</span>
+
+<span class="sd">    Tissue properties</span>
+<span class="sd">    -----------------</span>
+<span class="sd">    T1 : float or array-like</span>
+<span class="sd">        Longitudinal relaxation time in ms.</span>
+<span class="sd">    M0 : float or array-like, default=1.0</span>
+<span class="sd">        Equilibrium magnetization.</span>
+<span class="sd">    B1 : float or array-like, default=1.0</span>
+<span class="sd">        Transmit field as a fraction of the nominal flip angle.</span>
+<span class="sd">    inv_efficiency : float or array-like, default=1.0</span>
+<span class="sd">        Fraction of a perfect inversion.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.models import MPNRAGEModel</span>
+<span class="sd">    &gt;&gt;&gt; model = MPNRAGEModel(flip=5.0, TR=10.0, nshots=100)</span>
+<span class="sd">    &gt;&gt;&gt; model(T1=1000.0).shape</span>
+<span class="sd">    torch.Size([100])</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="MPNRAGEModel.layout">
+<a class="viewcode-back" href="../../../generated/blochsim.models.MPNRAGEModel.html#blochsim.models.MPNRAGEModel.layout">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">layout</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">TI</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">flip</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
+        <span class="n">TR</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
+        <span class="n">nshots</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">reference</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">sampled</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"all"</span><span class="p">,</span>
+        <span class="n">phases</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Place the inversion and the spoiled gradient-echo readout train."""</span>
+        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">layout</span><span class="p">(</span>
+            <span class="n">TI</span><span class="o">=</span><span class="n">TI</span><span class="p">,</span>
+            <span class="n">flip</span><span class="o">=</span><span class="n">flip</span><span class="p">,</span>
+            <span class="n">TR</span><span class="o">=</span><span class="n">TR</span><span class="p">,</span>
+            <span class="n">nshots</span><span class="o">=</span><span class="n">nshots</span><span class="p">,</span>
+            <span class="n">reference</span><span class="o">=</span><span class="n">reference</span><span class="p">,</span>
+            <span class="n">sampled</span><span class="o">=</span><span class="n">sampled</span><span class="p">,</span>
+            <span class="n">phases</span><span class="o">=</span><span class="n">phases</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="s2">"sampled"</span><span class="p">:</span> <span class="s2">"all"</span><span class="p">,</span> <span class="o">**</span><span class="n">sequence</span><span class="p">})</span></div>
 
 
 

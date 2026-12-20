@@ -421,7 +421,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"busse_centre_echo"</span><span class="p">,</span> <span class="s2">"busse_flips"</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"centre_echo_for_te"</span><span class="p">,</span> <span class="s2">"variable_refocusing_flips"</span><span class="p">]</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">index</span>
 
@@ -921,9 +921,9 @@
     <span class="k">return</span> <span class="n">shape</span><span class="p">,</span> <span class="n">lengths</span><span class="p">,</span> <span class="n">wanted</span><span class="p">,</span> <span class="n">decay</span>
 
 
-<div class="viewcode-block" id="busse_flips">
-<a class="viewcode-back" href="../../../generated/blochsim.trains.busse_flips.html#blochsim.trains.busse_flips">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">busse_flips</span><span class="p">(</span>
+<div class="viewcode-block" id="variable_refocusing_flips">
+<a class="viewcode-back" href="../../../generated/blochsim.trains.variable_refocusing_flips.html#blochsim.trains.variable_refocusing_flips">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">variable_refocusing_flips</span><span class="p">(</span>
     <span class="n">length</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">min_flip</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">=</span> <span class="mf">25.0</span><span class="p">,</span>
@@ -1007,8 +1007,8 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; import numpy as np</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.trains import busse_flips</span>
-<span class="sd">    &gt;&gt;&gt; flip = busse_flips(106)</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.trains import variable_refocusing_flips</span>
+<span class="sd">    &gt;&gt;&gt; flip = variable_refocusing_flips(106)</span>
 <span class="sd">    &gt;&gt;&gt; bool(np.allclose([flip[1:55].min(), flip[55], flip[-1]], [25, 70, 120]))</span>
 <span class="sd">    True</span>
 <span class="sd">    """</span>
@@ -1056,9 +1056,9 @@
 
 
 
-<div class="viewcode-block" id="busse_centre_echo">
-<a class="viewcode-back" href="../../../generated/blochsim.trains.busse_centre_echo.html#blochsim.trains.busse_centre_echo">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">busse_centre_echo</span><span class="p">(</span>
+<div class="viewcode-block" id="centre_echo_for_te">
+<a class="viewcode-back" href="../../../generated/blochsim.trains.centre_echo_for_te.html#blochsim.trains.centre_echo_for_te">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">centre_echo_for_te</span><span class="p">(</span>
     <span class="n">TE</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">length</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
     <span class="n">ESP</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
@@ -1128,8 +1128,8 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.trains import busse_centre_echo</span>
-<span class="sd">    &gt;&gt;&gt; centre, te = busse_centre_echo(60.0, 66, 3.672, max_flip=100.0)</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.trains import centre_echo_for_te</span>
+<span class="sd">    &gt;&gt;&gt; centre, te = centre_echo_for_te(60.0, 66, 3.672, max_flip=100.0)</span>
 <span class="sd">    &gt;&gt;&gt; centre</span>
 <span class="sd">    38</span>
 <span class="sd">    """</span>

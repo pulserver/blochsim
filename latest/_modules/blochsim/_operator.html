@@ -677,7 +677,7 @@
 <span class="sd">        ModelOperator</span>
 <span class="sd">            Copy over those voxels; ``self`` if no bound property is a map.</span>
 <span class="sd">        """</span>
-        <span class="n">declared</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">acquisition</span><span class="o">.</span><span class="n">exposes</span><span class="p">)</span>
+        <span class="n">declared</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">acquisition</span><span class="o">.</span><span class="n">_exposes</span><span class="p">)</span>
         <span class="n">narrowed</span> <span class="o">=</span> <span class="p">{</span>
             <span class="n">name</span><span class="p">:</span> <span class="n">value</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span>
             <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">acquisition</span><span class="o">.</span><span class="n">bound</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>

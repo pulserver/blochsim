@@ -480,9 +480,6 @@
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.MP2RAGETrainModel"><code class="docutils literal notranslate"><span class="pre">MP2RAGETrainModel</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.MP2RAGETrainModel.layout"><code class="docutils literal notranslate"><span class="pre">MP2RAGETrainModel.layout()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.MP2RAGETrainModel.__call__"><code class="docutils literal notranslate"><span class="pre">MP2RAGETrainModel.__call__()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.MP2RAGETrainModel.from_mrd"><code class="docutils literal notranslate"><span class="pre">MP2RAGETrainModel.from_mrd()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.MP2RAGETrainModel.from_pulseq"><code class="docutils literal notranslate"><span class="pre">MP2RAGETrainModel.from_pulseq()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -528,10 +525,14 @@ follows the excitation phase, so the samples do not depend on them.</p></li>
 <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> uses the steady state.</p></li>
 <li><p><strong>record</strong> (<em>{&quot;all&quot;</em><em>, </em><em>&quot;acquired&quot;}</em><em>, </em><em>default=&quot;acquired&quot;</em>) – Return the two acquired reference samples or all modeled samples
 (a trailing axis of length <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">nshots</span></code>).</p></li>
-<li><p><strong>T1</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Longitudinal relaxation time, in ms.</p></li>
-<li><p><strong>M0</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=1.0</em>) – Equilibrium magnetization.</p></li>
-<li><p><strong>B1</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=1.0</em>) – Transmit field, as a fraction of the nominal flip angle.</p></li>
-<li><p><strong>inv_efficiency</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=1.0</em>) – Fraction of a perfect inversion.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Tissue properties<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>T1</strong> (<em>float or array-like</em>) – Longitudinal relaxation time, in ms.</p></li>
+<li><p><strong>M0</strong> (<em>float or array-like, default=1.0</em>) – Equilibrium magnetization.</p></li>
+<li><p><strong>B1</strong> (<em>float or array-like, default=1.0</em>) – Transmit field, as a fraction of the nominal flip angle.</p></li>
+<li><p><strong>inv_efficiency</strong> (<em>float or array-like, default=1.0</em>) – Fraction of a perfect inversion.</p></li>
 </ul>
 </dd>
 </dl>
@@ -573,73 +574,6 @@ NeuroImage 49.2 (2010), pp. 1271-1281.
 </dl>
 </dd></dl>
 
-<dl class="py method">
-<dt class="sig sig-object py" id="blochsim.models.MP2RAGETrainModel.__call__">
-<span class="sig-name descname"><span class="pre">__call__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#blochsim.models.MP2RAGETrainModel.__call__" title="Link to this definition">#</a></dt>
-<dd><p>Simulate the acquisition, optionally with tissue derivatives or ADC metadata.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>diff</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Tissue parameters to differentiate.</p></li>
-<li><p><strong>return_result</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Return the raw ADC samples and their acquisition metadata on the
-native event route, before model-specific signal post-processing.
-Not supported with derivatives or mixed custom-operator graphs.</p></li>
-<li><p><strong>**values</strong> – Tissue and acquisition parameters, overriding constructor values.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Signal, signal and Jacobian, or the raw ADC result.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a> or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> or <a class="reference internal" href="blochsim.sequence.SimulationResult.html#blochsim.sequence.SimulationResult" title="blochsim.sequence.SimulationResult">SimulationResult</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="blochsim.models.MP2RAGETrainModel.from_mrd">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_mrd</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#blochsim.models.MP2RAGETrainModel.from_mrd" title="Link to this definition">#</a></dt>
-<dd><p>Construct models for all subsequences preceding MRD acquisitions.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>stream</strong> (<em>file object</em>) – Open binary MRD stream, positioned before its sequence description.</p></li>
-<li><p><strong>**settings</strong> – Settings passed to each model constructor.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><ul class="simple">
-<li><p><strong>header</strong> (<em>str or None</em>) – MRD XML header.</p></li>
-<li><p><strong>models</strong> (<em>list of EPGModel</em>) – One model per imported subsequence, in acquisition order. The
-stream remains positioned at the next unread message.</p></li>
-</ul>
-</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="blochsim.models.MP2RAGETrainModel.from_pulseq">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_pulseq</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#blochsim.models.MP2RAGETrainModel.from_pulseq" title="Link to this definition">#</a></dt>
-<dd><p>Construct a concrete model from a Pulseq sequence or file.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>source</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>pathlib.Path</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a>) – Acquisition to interpret using this model’s event handlers.</p></li>
-<li><p><strong>tr_index</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Repetition to read when the acquisition varies across repetitions.</p></li>
-<li><p><strong>subsequence_index</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=0</em>) – Index of the subsequence within the acquisition.</p></li>
-<li><p><strong>**settings</strong> – Model construction settings.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The model for the imported acquisition.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="blochsim.EPGModel.html#blochsim.EPGModel" title="blochsim.EPGModel">EPGModel</a></p>
-</dd>
-</dl>
-</dd></dl>
-
 </dd></dl>
 
 <span class="target" id="sphx-glr-backref-blochsim-models-mp2ragetrainmodel"></span></section>
@@ -675,9 +609,6 @@ stream remains positioned at the next unread message.</p></li>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.MP2RAGETrainModel"><code class="docutils literal notranslate"><span class="pre">MP2RAGETrainModel</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.MP2RAGETrainModel.layout"><code class="docutils literal notranslate"><span class="pre">MP2RAGETrainModel.layout()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.MP2RAGETrainModel.__call__"><code class="docutils literal notranslate"><span class="pre">MP2RAGETrainModel.__call__()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.MP2RAGETrainModel.from_mrd"><code class="docutils literal notranslate"><span class="pre">MP2RAGETrainModel.from_mrd()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.MP2RAGETrainModel.from_pulseq"><code class="docutils literal notranslate"><span class="pre">MP2RAGETrainModel.from_pulseq()</span></code></a></li>
 </ul>
 </li>
 </ul>

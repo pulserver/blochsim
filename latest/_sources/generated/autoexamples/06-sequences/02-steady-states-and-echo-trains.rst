@@ -283,7 +283,7 @@ the longitudinal axis during TM, where it is attenuated by T1 rather than T2.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.237 seconds)
+   **Total running time of the script:** (0 minutes 0.407 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_06-sequences_02-steady-states-and-echo-trains.py:

@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>SpinorRotation &#8212; BlochSim Documentation</title>
+    <title>ReadoutModulation &#8212; BlochSim Documentation</title>
   
   
   
@@ -54,7 +54,7 @@
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = 'generated/blochsim.pulses.SpinorRotation';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'generated/blochsim.ReadoutModulation';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pulserver.github.io/blochsim/versions.json';
@@ -63,7 +63,7 @@
             true;
         </script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
-    <link rel="canonical" href="https://pulserver.github.io/blochsim/latest/generated/blochsim.pulses.SpinorRotation.html" />
+    <link rel="canonical" href="https://pulserver.github.io/blochsim/latest/generated/blochsim.ReadoutModulation.html" />
     <link rel="icon" href="../_static/blochsim-mark.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -338,7 +338,7 @@
       
       
       
-      <li><a href="https://github.com/pulserver/blochsim/edit/main/generated/blochsim.pulses.SpinorRotation.rst" target="_blank"
+      <li><a href="https://github.com/pulserver/blochsim/edit/main/generated/blochsim.ReadoutModulation.rst" target="_blank"
    class="btn btn-sm btn-source-edit-button dropdown-item"
    title="Suggest edit"
    data-bs-placement="left" data-bs-toggle="tooltip"
@@ -355,7 +355,7 @@
       
       
       
-      <li><a href="https://github.com/pulserver/blochsim/issues/new?title=Issue%20on%20page%20%2Fgenerated/blochsim.pulses.SpinorRotation.html&body=Your%20issue%20content%20here." target="_blank"
+      <li><a href="https://github.com/pulserver/blochsim/issues/new?title=Issue%20on%20page%20%2Fgenerated/blochsim.ReadoutModulation.html&body=Your%20issue%20content%20here." target="_blank"
    class="btn btn-sm btn-source-issues-button dropdown-item"
    title="Open an issue"
    data-bs-placement="left" data-bs-toggle="tooltip"
@@ -385,7 +385,7 @@
       
       
       
-      <li><a href="../_sources/generated/blochsim.pulses.SpinorRotation.rst" target="_blank"
+      <li><a href="../_sources/generated/blochsim.ReadoutModulation.rst" target="_blank"
    class="btn btn-sm btn-download-source-button dropdown-item"
    title="Download source file"
    data-bs-placement="left" data-bs-toggle="tooltip"
@@ -468,7 +468,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>SpinorRotation</h1>
+    <h1>ReadoutModulation</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -478,11 +478,10 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.pulses.SpinorRotation"><code class="docutils literal notranslate"><span class="pre">SpinorRotation</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.pulses.SpinorRotation.__call__"><code class="docutils literal notranslate"><span class="pre">SpinorRotation.__call__()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ReadoutModulation"><code class="docutils literal notranslate"><span class="pre">ReadoutModulation</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ReadoutModulation.__call__"><code class="docutils literal notranslate"><span class="pre">ReadoutModulation.__call__()</span></code></a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-pulses-spinorrotation">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.pulses.SpinorRotation</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -494,29 +493,71 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="spinorrotation">
-<h1>SpinorRotation<a class="headerlink" href="#spinorrotation" title="Link to this heading">#</a></h1>
+  <section id="readoutmodulation">
+<h1>ReadoutModulation<a class="headerlink" href="#readoutmodulation" title="Link to this heading">#</a></h1>
 <dl class="py class">
-<dt class="sig sig-object py" id="blochsim.pulses.SpinorRotation">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.pulses.</span></span><span class="sig-name descname"><span class="pre">SpinorRotation</span></span><a class="reference internal" href="../_modules/blochsim/pulses.html#SpinorRotation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.pulses.SpinorRotation" title="Link to this definition">#</a></dt>
-<dd><p>Cayley-Klein rotation of a sampled RF drive.</p>
+<dt class="sig sig-object py" id="blochsim.ReadoutModulation">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.</span></span><span class="sig-name descname"><span class="pre">ReadoutModulation</span></span><a class="reference internal" href="../_modules/blochsim/sequence/_readout.html#ReadoutModulation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.ReadoutModulation" title="Link to this definition">#</a></dt>
+<dd><p>Low-rank transverse evolution during a set of ADC sampling intervals.</p>
+<p>Model transverse relaxation relative to an echo, reversible dephasing
+relative to a refocused coherence, and bulk off-resonance. The basis is
+fitted in bounded-memory blocks and the coefficients tabulated in
+frequency, so a large set of spatial entries need not hold a dense
+entry-by-sample signal matrix.</p>
+<p>The modulation is
+<code class="docutils literal notranslate"><span class="pre">exp(-echo_offset_s</span> <span class="pre">/</span> <span class="pre">t2_s</span> <span class="pre">-</span> <span class="pre">abs(unrefocused_s)</span> <span class="pre">/</span> <span class="pre">t2_prime_s)</span>
+<span class="pre">*</span> <span class="pre">exp(-2j*pi*frequency_hz*precession_s)</span></code>. The caller supplies the
+signed time appropriate to the coherence pathway; this model does not
+infer it from gradients or account for spatial encoding.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>drive</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em> or </em><em>iterable</em><em> of </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Complex transverse turn in radians per sample, with the sample axis first.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>echo_offset_s</strong> (<em>array-like</em>) – Signed time from the echo (s), one per sample. Negative values
+restore decay already included in the echo’s magnetization.</p></li>
+<li><p><strong>unrefocused_s</strong> (<em>array-like</em>) – Unrefocused dephasing time (s), one per sample.</p></li>
+<li><p><strong>precession_s</strong> (<em>array-like</em>) – Signed off-resonance phase evolution time (s), one per sample.</p></li>
+<li><p><strong>t2_s</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Transverse relaxation time (s), one per spatial entry.</p></li>
+<li><p><strong>t2_prime_s</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Reversible dephasing time (s), one per entry; infinity disables it.</p></li>
+<li><p><strong>frequency_hz</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Off-resonance frequency (Hz), one per entry.</p></li>
+<li><p><strong>tolerance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.01</em>) – Target relative residual for the temporal basis; its rank is capped
+at 512, so this is not a guaranteed bound in all cases.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Attributes<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>basis</strong> (<em>torch.Tensor</em>) – Complex sample-by-rank basis. Reconstruct the modulation as
+<code class="docutils literal notranslate"><span class="pre">modulation(indices)</span> <span class="pre">&#64;</span> <span class="pre">modulation.basis.mT</span></code>.</p></li>
+<li><p><strong>rank</strong> (<em>int</em>) – Number of retained basis directions.</p></li>
+</ul>
 </dd>
 </dl>
+<p class="rubric">Notes</p>
+<p>The three time arrays have identical, nonempty 1D shapes. The three
+tissue tensors have identical 1D shapes and share a device.</p>
+<p>The tabulated approximation uses single precision and discrete frequency
+grids and rank selection; it is not differentiable.</p>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReadoutModulation</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">modulation</span> <span class="o">=</span> <span class="n">ReadoutModulation</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">[</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.001</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.001</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.001</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mf">0.08</span><span class="p">]),</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)]),</span>
+<span class="gp">... </span>    <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mf">50.</span><span class="p">]),</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">modulation</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mi">0</span><span class="p">]))</span> <span class="o">@</span> <span class="n">modulation</span><span class="o">.</span><span class="n">basis</span><span class="o">.</span><span class="n">mT</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">torch.Size([1, 2])</span>
+</pre></div>
+</div>
 <dl class="py method">
-<dt class="sig sig-object py" id="blochsim.pulses.SpinorRotation.__call__">
-<span class="sig-name descname"><span class="pre">__call__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/pulses.html#SpinorRotation.__call__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.pulses.SpinorRotation.__call__" title="Link to this definition">#</a></dt>
-<dd><p>Evaluate the rotation for longitudinal turns in radians per sample.</p>
+<dt class="sig sig-object py" id="blochsim.ReadoutModulation.__call__">
+<span class="sig-name descname"><span class="pre">__call__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_readout.html#ReadoutModulation.__call__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.ReadoutModulation.__call__" title="Link to this definition">#</a></dt>
+<dd><p>Return the modulation coefficients of selected entries.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>turn_z</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em> or </em><em>iterable</em><em> of </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Longitudinal turn for each spin, shared by samples or specified
-separately for each sample.</p>
+<dd class="field-odd"><p><strong>indices</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – One-dimensional integer indices into the supplied tissue arrays.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>a, b</strong> – Complex Cayley-Klein pair. For a spin starting on +z, transverse
-and longitudinal magnetization are <code class="docutils literal notranslate"><span class="pre">-2</span> <span class="pre">conj(a</span> <span class="pre">b)</span></code> and <code class="docutils literal notranslate"><span class="pre">|a|²</span> <span class="pre">-</span> <span class="pre">|b|²</span></code>.</p>
+<dd class="field-even"><p>Complex coefficients of shape <code class="docutils literal notranslate"><span class="pre">(len(indices),</span> <span class="pre">rank)</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
@@ -526,16 +567,7 @@ and longitudinal magnetization are <code class="docutils literal notranslate"><s
 
 </dd></dl>
 
-<section id="examples-using-blochsim-pulses-spinorrotation">
-<span id="sphx-glr-backref-blochsim-pulses-spinorrotation"></span><h2>Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.pulses.SpinorRotation</span></code><a class="headerlink" href="#examples-using-blochsim-pulses-spinorrotation" title="Link to this heading">#</a></h2>
-<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="MR contrast depends on more than T1 and T2. In this lesson, we use an inversion-prepared fingerprinting acquisition to examine transmit-field variation, slice profiles, exchange, magnetization transfer, off-resonance, inversion efficiency, diffusion and flow."><img alt="" src="../_images/sphx_glr_05-advanced-physics_thumb.png" />
-<p><a class="reference internal" href="autoexamples/01-framework/05-advanced-physics.html"><span class="doc">5. Advanced physics</span></a></p>
-  <div class="sphx-glr-thumbnail-title">5. Advanced physics</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="This example uses gradient-based optimal control through a spinor simulation to design a slice-selective RF excitation [1]_. The objective is a transverse magnetization magnitude near one in the passband over transmit scalings from 0.8 to 1.2, and near zero in the stopband. The pulse is dimensionless until a physical duration and gradient are chosen."><img alt="" src="../_images/sphx_glr_03-rf-pulse-design_thumb.png" />
-<p><a class="reference internal" href="autoexamples/03-sequence-optimization/03-rf-pulse-design.html"><span class="doc">RF pulse design by optimal control</span></a></p>
-  <div class="sphx-glr-thumbnail-title">RF pulse design by optimal control</div>
-</div></div></section>
-</section>
+<span class="target" id="sphx-glr-backref-blochsim-readoutmodulation"></span></section>
 
 
                 </article>
@@ -566,11 +598,10 @@ and longitudinal magnetization are <code class="docutils literal notranslate"><s
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.pulses.SpinorRotation"><code class="docutils literal notranslate"><span class="pre">SpinorRotation</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.pulses.SpinorRotation.__call__"><code class="docutils literal notranslate"><span class="pre">SpinorRotation.__call__()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ReadoutModulation"><code class="docutils literal notranslate"><span class="pre">ReadoutModulation</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ReadoutModulation.__call__"><code class="docutils literal notranslate"><span class="pre">ReadoutModulation.__call__()</span></code></a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-pulses-spinorrotation">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.pulses.SpinorRotation</span></code></a></li>
 </ul>
   </nav></div>
 

@@ -426,6 +426,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Mapping</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
@@ -636,15 +637,58 @@
     <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">events</span><span class="p">),</span> <span class="n">cursor</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_rf_resources</span><span class="p">(</span>
+    <span class="n">emit</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span>
+    <span class="n">waveform</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="n">dwell_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="n">band_frequency_offsets_hz</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="n">band_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Attach operator-local RF metadata without assigning transport IDs."""</span>
+    <span class="k">if</span> <span class="n">waveform</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="n">dwell_s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="ow">or</span> <span class="n">bandwidth_hz</span>
+            <span class="ow">or</span> <span class="n">band_frequency_offsets_hz</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="ow">or</span> <span class="n">band_bandwidth_hz</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"RF envelope settings require waveform"</span><span class="p">)</span>
+        <span class="n">spec</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">dwell_s</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"waveform requires dwell_s"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">waveform</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="ow">and</span> <span class="n">waveform</span><span class="o">.</span><span class="n">requires_grad</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"use SampledRFPulse for differentiable waveform samples"</span><span class="p">)</span>
+        <span class="n">spec</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">waveform</span><span class="p">,</span>
+            <span class="n">dwell_s</span><span class="p">,</span>
+            <span class="n">bandwidth_hz</span><span class="p">,</span>
+            <span class="kc">None</span>
+            <span class="k">if</span> <span class="n">band_frequency_offsets_hz</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">band_frequency_offsets_hz</span><span class="p">),</span>
+            <span class="n">band_bandwidth_hz</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="n">spec</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">shim</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">emit</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">with_resources</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span>
+            <span class="n">replace</span><span class="p">(</span><span class="n">event</span><span class="p">,</span> <span class="n">_waveform</span><span class="o">=</span><span class="n">spec</span><span class="p">,</span> <span class="n">_shim</span><span class="o">=</span><span class="n">shim</span><span class="p">)</span> <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">with_resources</span>
+
+
 <div class="viewcode-block" id="Excitation">
 <a class="viewcode-back" href="../../../generated/blochsim.operators.Excitation.html#blochsim.operators.Excitation">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Excitation</span><span class="p">(</span><span class="n">_NativeOperator</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Construct an RF excitation event.</span>
 
 <span class="sd">    The RF event is placed at the start of the module and tagged as an</span>
-<span class="sd">    excitation. The rotation is defined by the referenced RF shape, rather</span>
-<span class="sd">    than by the module duration. Definition 0 corresponds to the ideal hard</span>
-<span class="sd">    pulse when using the default RF resources.</span>
+<span class="sd">    excitation. A waveform defines the integrated rotation, independently of the</span>
+<span class="sd">    module duration. The default is an ideal hard pulse.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -654,14 +698,22 @@
 <span class="sd">        RF phase, in radians.</span>
 <span class="sd">    duration_s : float or torch.Tensor, default=0.0</span>
 <span class="sd">        Time held on the timeline, in seconds.</span>
-<span class="sd">    definition_id : int, default=0</span>
-<span class="sd">        RF definition ID; 0 denotes the ideal pulse.</span>
 <span class="sd">    frequency_hz : float or torch.Tensor, default=0.0</span>
 <span class="sd">        Frequency offset, in Hz.</span>
-<span class="sd">    shim_id : int, default=0</span>
-<span class="sd">        Transmit shim definition; 0 for none.</span>
-<span class="sd">    action : EventAction, default=EventAction.NONE</span>
-<span class="sd">        EPG gradient action associated with the pulse.</span>
+<span class="sd">    waveform : array-like, default=None</span>
+<span class="sd">        Static complex envelope normalized to the specified flip angle.</span>
+<span class="sd">        None selects an instantaneous ideal rotation.</span>
+<span class="sd">    dwell_s : float, default=None</span>
+<span class="sd">        Sample duration in seconds; required with a waveform.</span>
+<span class="sd">    bandwidth_hz : float, default=0.0</span>
+<span class="sd">        Slice-select bandwidth in Hz. Zero denotes a nonselective pulse.</span>
+<span class="sd">    shim : array-like, default=None</span>
+<span class="sd">        Complex transmit weights, one per channel. Specify a shim for every</span>
+<span class="sd">        RF operator in a static parallel-transmit layout.</span>
+<span class="sd">    band_frequency_offsets_hz : sequence of float, default=None</span>
+<span class="sd">        Centres of simultaneously excited bands, in Hz.</span>
+<span class="sd">    band_bandwidth_hz : float, default=None</span>
+<span class="sd">        Bandwidth of one band, in Hz.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -676,26 +728,43 @@
         <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
-        <span class="n">definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">_definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
         <span class="n">frequency_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
-        <span class="n">shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-        <span class="n">action</span><span class="p">:</span> <span class="n">EventAction</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">,</span>
+        <span class="n">_shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">waveform</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">dwell_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_frequency_offsets_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">_action</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
             <span class="k">return</span> <span class="p">(</span>
                 <span class="n">SequenceEvent</span><span class="o">.</span><span class="n">rf</span><span class="p">(</span>
                     <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span>
-                    <span class="n">definition_id</span><span class="p">,</span>
+                    <span class="n">_definition_id</span><span class="p">,</span>
                     <span class="n">RfUse</span><span class="o">.</span><span class="n">EXCITATION</span><span class="p">,</span>
                     <span class="n">flip_rad</span><span class="p">,</span>
                     <span class="n">phase_rad</span><span class="p">,</span>
                     <span class="n">frequency_hz</span><span class="p">,</span>
-                    <span class="n">shim_id</span><span class="p">,</span>
-                    <span class="n">action</span><span class="o">=</span><span class="n">action</span><span class="p">,</span>
+                    <span class="n">_shim_id</span><span class="p">,</span>
+                    <span class="n">action</span><span class="o">=</span><span class="n">_action</span><span class="p">,</span>
                 <span class="p">),</span>
             <span class="p">)</span>
 
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span></div>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">_rf_resources</span><span class="p">(</span>
+                <span class="n">emit</span><span class="p">,</span>
+                <span class="n">waveform</span><span class="p">,</span>
+                <span class="n">dwell_s</span><span class="p">,</span>
+                <span class="n">bandwidth_hz</span><span class="p">,</span>
+                <span class="n">shim</span><span class="p">,</span>
+                <span class="n">band_frequency_offsets_hz</span><span class="p">,</span>
+                <span class="n">band_bandwidth_hz</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">duration_s</span><span class="p">,</span>
+        <span class="p">)</span></div>
 
 
 
@@ -709,9 +778,15 @@
         <span class="o">*</span><span class="p">,</span>
         <span class="n">crushed</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
         <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
-        <span class="n">definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">_definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
         <span class="n">frequency_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
-        <span class="n">shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">_shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">waveform</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">dwell_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_frequency_offsets_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="n">action</span> <span class="o">=</span> <span class="p">(</span>
             <span class="n">EventAction</span><span class="o">.</span><span class="n">CRUSH_BEFORE</span> <span class="o">|</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">CRUSH_AFTER</span>
@@ -723,17 +798,28 @@
             <span class="k">return</span> <span class="p">(</span>
                 <span class="n">SequenceEvent</span><span class="o">.</span><span class="n">rf</span><span class="p">(</span>
                     <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span>
-                    <span class="n">definition_id</span><span class="p">,</span>
+                    <span class="n">_definition_id</span><span class="p">,</span>
                     <span class="n">RfUse</span><span class="o">.</span><span class="n">REFOCUSING</span><span class="p">,</span>
                     <span class="n">flip_rad</span><span class="p">,</span>
                     <span class="n">phase_rad</span><span class="p">,</span>
                     <span class="n">frequency_hz</span><span class="p">,</span>
-                    <span class="n">shim_id</span><span class="p">,</span>
+                    <span class="n">_shim_id</span><span class="p">,</span>
                     <span class="n">action</span><span class="o">=</span><span class="n">action</span><span class="p">,</span>
                 <span class="p">),</span>
             <span class="p">)</span>
 
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">_rf_resources</span><span class="p">(</span>
+                <span class="n">emit</span><span class="p">,</span>
+                <span class="n">waveform</span><span class="p">,</span>
+                <span class="n">dwell_s</span><span class="p">,</span>
+                <span class="n">bandwidth_hz</span><span class="p">,</span>
+                <span class="n">shim</span><span class="p">,</span>
+                <span class="n">band_frequency_offsets_hz</span><span class="p">,</span>
+                <span class="n">band_bandwidth_hz</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">duration_s</span><span class="p">,</span>
+        <span class="p">)</span>
 
 
 <div class="viewcode-block" id="Refocusing">
@@ -751,12 +837,22 @@
 <span class="sd">        RF phase, in radians.</span>
 <span class="sd">    duration_s : float or torch.Tensor, default=0.0</span>
 <span class="sd">        Time held on the timeline, in seconds.</span>
-<span class="sd">    definition_id : int, default=0</span>
-<span class="sd">        RF definition ID; 0 denotes the ideal pulse.</span>
 <span class="sd">    frequency_hz : float or torch.Tensor, default=0.0</span>
 <span class="sd">        Frequency offset, in Hz.</span>
-<span class="sd">    shim_id : int, default=0</span>
-<span class="sd">        Transmit shim definition; 0 for none.</span>
+<span class="sd">    waveform : array-like, default=None</span>
+<span class="sd">        Static complex envelope normalized to the specified flip angle.</span>
+<span class="sd">        None selects an instantaneous ideal rotation.</span>
+<span class="sd">    dwell_s : float, default=None</span>
+<span class="sd">        Sample duration in seconds; required with a waveform.</span>
+<span class="sd">    bandwidth_hz : float, default=0.0</span>
+<span class="sd">        Slice-select bandwidth in Hz. Zero denotes a nonselective pulse.</span>
+<span class="sd">    shim : array-like, default=None</span>
+<span class="sd">        Complex transmit weights, one per channel. Specify a shim for every</span>
+<span class="sd">        RF operator in a static parallel-transmit layout.</span>
+<span class="sd">    band_frequency_offsets_hz : sequence of float, default=None</span>
+<span class="sd">        Centres of simultaneously excited bands, in Hz.</span>
+<span class="sd">    band_bandwidth_hz : float, default=None</span>
+<span class="sd">        Bandwidth of one band, in Hz.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -771,18 +867,30 @@
         <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
-        <span class="n">definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">_definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
         <span class="n">frequency_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
-        <span class="n">shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">_shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">waveform</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">dwell_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_frequency_offsets_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">flip_rad</span><span class="p">,</span>
             <span class="n">phase_rad</span><span class="p">,</span>
             <span class="n">crushed</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
             <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>
-            <span class="n">definition_id</span><span class="o">=</span><span class="n">definition_id</span><span class="p">,</span>
+            <span class="n">_definition_id</span><span class="o">=</span><span class="n">_definition_id</span><span class="p">,</span>
             <span class="n">frequency_hz</span><span class="o">=</span><span class="n">frequency_hz</span><span class="p">,</span>
-            <span class="n">shim_id</span><span class="o">=</span><span class="n">shim_id</span><span class="p">,</span>
+            <span class="n">_shim_id</span><span class="o">=</span><span class="n">_shim_id</span><span class="p">,</span>
+            <span class="n">waveform</span><span class="o">=</span><span class="n">waveform</span><span class="p">,</span>
+            <span class="n">dwell_s</span><span class="o">=</span><span class="n">dwell_s</span><span class="p">,</span>
+            <span class="n">bandwidth_hz</span><span class="o">=</span><span class="n">bandwidth_hz</span><span class="p">,</span>
+            <span class="n">shim</span><span class="o">=</span><span class="n">shim</span><span class="p">,</span>
+            <span class="n">band_frequency_offsets_hz</span><span class="o">=</span><span class="n">band_frequency_offsets_hz</span><span class="p">,</span>
+            <span class="n">band_bandwidth_hz</span><span class="o">=</span><span class="n">band_bandwidth_hz</span><span class="p">,</span>
         <span class="p">)</span></div>
 
 
@@ -794,7 +902,7 @@
 
 <span class="sd">    The RF event is placed at the start of the module and tagged as a</span>
 <span class="sd">    refocusing pulse. The EPG state is shifted by one order on</span>
-<span class="sd">    each side of the pulse (``EventAction.CRUSH_BEFORE | CRUSH_AFTER``).</span>
+<span class="sd">    each side of the pulse.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -804,12 +912,22 @@
 <span class="sd">        RF phase, in radians.</span>
 <span class="sd">    duration_s : float or torch.Tensor, default=0.0</span>
 <span class="sd">        Time held on the timeline, in seconds.</span>
-<span class="sd">    definition_id : int, default=0</span>
-<span class="sd">        RF definition ID; 0 denotes the ideal pulse.</span>
 <span class="sd">    frequency_hz : float or torch.Tensor, default=0.0</span>
 <span class="sd">        Frequency offset, in Hz.</span>
-<span class="sd">    shim_id : int, default=0</span>
-<span class="sd">        Transmit shim definition; 0 for none.</span>
+<span class="sd">    waveform : array-like, default=None</span>
+<span class="sd">        Static complex envelope normalized to the specified flip angle.</span>
+<span class="sd">        None selects an instantaneous ideal rotation.</span>
+<span class="sd">    dwell_s : float, default=None</span>
+<span class="sd">        Sample duration in seconds; required with a waveform.</span>
+<span class="sd">    bandwidth_hz : float, default=0.0</span>
+<span class="sd">        Slice-select bandwidth in Hz. Zero denotes a nonselective pulse.</span>
+<span class="sd">    shim : array-like, default=None</span>
+<span class="sd">        Complex transmit weights, one per channel. Specify a shim for every</span>
+<span class="sd">        RF operator in a static parallel-transmit layout.</span>
+<span class="sd">    band_frequency_offsets_hz : sequence of float, default=None</span>
+<span class="sd">        Centres of simultaneously excited bands, in Hz.</span>
+<span class="sd">    band_bandwidth_hz : float, default=None</span>
+<span class="sd">        Bandwidth of one band, in Hz.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -824,18 +942,30 @@
         <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
-        <span class="n">definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">_definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
         <span class="n">frequency_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
-        <span class="n">shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">_shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">waveform</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">dwell_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_frequency_offsets_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">flip_rad</span><span class="p">,</span>
             <span class="n">phase_rad</span><span class="p">,</span>
             <span class="n">crushed</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
             <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>
-            <span class="n">definition_id</span><span class="o">=</span><span class="n">definition_id</span><span class="p">,</span>
+            <span class="n">_definition_id</span><span class="o">=</span><span class="n">_definition_id</span><span class="p">,</span>
             <span class="n">frequency_hz</span><span class="o">=</span><span class="n">frequency_hz</span><span class="p">,</span>
-            <span class="n">shim_id</span><span class="o">=</span><span class="n">shim_id</span><span class="p">,</span>
+            <span class="n">_shim_id</span><span class="o">=</span><span class="n">_shim_id</span><span class="p">,</span>
+            <span class="n">waveform</span><span class="o">=</span><span class="n">waveform</span><span class="p">,</span>
+            <span class="n">dwell_s</span><span class="o">=</span><span class="n">dwell_s</span><span class="p">,</span>
+            <span class="n">bandwidth_hz</span><span class="o">=</span><span class="n">bandwidth_hz</span><span class="p">,</span>
+            <span class="n">shim</span><span class="o">=</span><span class="n">shim</span><span class="p">,</span>
+            <span class="n">band_frequency_offsets_hz</span><span class="o">=</span><span class="n">band_frequency_offsets_hz</span><span class="p">,</span>
+            <span class="n">band_bandwidth_hz</span><span class="o">=</span><span class="n">band_bandwidth_hz</span><span class="p">,</span>
         <span class="p">)</span></div>
 
 
@@ -858,12 +988,8 @@
 <span class="sd">        Nominal flip angle, in radians.</span>
 <span class="sd">    phase_rad : float or torch.Tensor, default=0.0</span>
 <span class="sd">        RF phase, in radians.</span>
-<span class="sd">    definition_id : int, default=0</span>
-<span class="sd">        RF definition ID; 0 denotes the ideal pulse.</span>
 <span class="sd">    frequency_hz : float or torch.Tensor, default=0.0</span>
 <span class="sd">        Carrier metadata; the ideal inversion is independent of frequency.</span>
-<span class="sd">    shim_id : int, default=0</span>
-<span class="sd">        Transmit shim metadata; the ideal inversion uses inversion efficiency.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -878,20 +1004,20 @@
         <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="n">flip_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span>
         <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
-        <span class="n">definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">_definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
         <span class="n">frequency_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
-        <span class="n">shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">_shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
             <span class="k">return</span> <span class="p">(</span>
                 <span class="n">SequenceEvent</span><span class="o">.</span><span class="n">rf</span><span class="p">(</span>
                     <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span>
-                    <span class="n">definition_id</span><span class="p">,</span>
+                    <span class="n">_definition_id</span><span class="p">,</span>
                     <span class="n">RfUse</span><span class="o">.</span><span class="n">INVERSION</span><span class="p">,</span>
                     <span class="n">flip_rad</span><span class="p">,</span>
                     <span class="n">phase_rad</span><span class="p">,</span>
                     <span class="n">frequency_hz</span><span class="p">,</span>
-                    <span class="n">shim_id</span><span class="p">,</span>
+                    <span class="n">_shim_id</span><span class="p">,</span>
                 <span class="p">),</span>
             <span class="p">)</span>
 
@@ -904,7 +1030,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">OffResonancePulse</span><span class="p">(</span><span class="n">_NativeOperator</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Construct an off-resonance RF saturation event.</span>
 
-<span class="sd">    The semisolid-pool saturation depends on the referenced RF waveform and the</span>
+<span class="sd">    The semisolid-pool saturation depends on the RF waveform and the</span>
 <span class="sd">    offset frequency relative to its absorption lineshape. The free-water</span>
 <span class="sd">    magnetization is rotated about the effective field of the off-resonance</span>
 <span class="sd">    waveform, including the Bloch–Siegert effect at offsets far outside its</span>
@@ -912,8 +1038,6 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    definition_id : int</span>
-<span class="sd">        RF definition ID.</span>
 <span class="sd">    flip_rad : float or torch.Tensor</span>
 <span class="sd">        Flip angle, in radians.</span>
 <span class="sd">    offset_hz : float or torch.Tensor, default=0.0</span>
@@ -922,40 +1046,69 @@
 <span class="sd">        RF phase, in radians.</span>
 <span class="sd">    duration_s : float or torch.Tensor, default=0.0</span>
 <span class="sd">        Time held on the timeline, in seconds.</span>
-<span class="sd">    shim_id : int, default=0</span>
-<span class="sd">        Transmit shim definition; 0 for none.</span>
+<span class="sd">    waveform : array-like, default=None</span>
+<span class="sd">        Static complex envelope normalized to the specified flip angle.</span>
+<span class="sd">        None selects an instantaneous ideal rotation.</span>
+<span class="sd">    dwell_s : float, default=None</span>
+<span class="sd">        Sample duration in seconds; required with a waveform.</span>
+<span class="sd">    bandwidth_hz : float, default=0.0</span>
+<span class="sd">        Slice-select bandwidth in Hz. Zero denotes a nonselective pulse.</span>
+<span class="sd">    shim : array-like, default=None</span>
+<span class="sd">        Complex transmit weights, one per channel. Specify a shim for every</span>
+<span class="sd">        RF operator in a static parallel-transmit layout.</span>
+<span class="sd">    band_frequency_offsets_hz : sequence of float, default=None</span>
+<span class="sd">        Centres of simultaneously excited bands, in Hz.</span>
+<span class="sd">    band_bandwidth_hz : float, default=None</span>
+<span class="sd">        Bandwidth of one band, in Hz.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from blochsim.operators import OffResonancePulse</span>
-<span class="sd">    &gt;&gt;&gt; OffResonancePulse(1, 0.5, offset_hz=1000.0).duration_s</span>
+<span class="sd">    &gt;&gt;&gt; OffResonancePulse(0.5, offset_hz=1000.0).duration_s</span>
 <span class="sd">    0.0</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="n">definition_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
         <span class="n">flip_rad</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">offset_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
-        <span class="n">shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">_definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">_shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">waveform</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">dwell_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_frequency_offsets_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
             <span class="k">return</span> <span class="p">(</span>
                 <span class="n">SequenceEvent</span><span class="o">.</span><span class="n">rf</span><span class="p">(</span>
                     <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span>
-                    <span class="n">definition_id</span><span class="p">,</span>
+                    <span class="n">_definition_id</span><span class="p">,</span>
                     <span class="n">RfUse</span><span class="o">.</span><span class="n">EXCITATION</span><span class="p">,</span>
                     <span class="n">flip_rad</span><span class="p">,</span>
                     <span class="n">phase_rad</span><span class="p">,</span>
                     <span class="n">offset_hz</span><span class="p">,</span>
-                    <span class="n">shim_id</span><span class="p">,</span>
+                    <span class="n">_shim_id</span><span class="p">,</span>
                 <span class="p">),</span>
             <span class="p">)</span>
 
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span></div>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">_rf_resources</span><span class="p">(</span>
+                <span class="n">emit</span><span class="p">,</span>
+                <span class="n">waveform</span><span class="p">,</span>
+                <span class="n">dwell_s</span><span class="p">,</span>
+                <span class="n">bandwidth_hz</span><span class="p">,</span>
+                <span class="n">shim</span><span class="p">,</span>
+                <span class="n">band_frequency_offsets_hz</span><span class="p">,</span>
+                <span class="n">band_bandwidth_hz</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">duration_s</span><span class="p">,</span>
+        <span class="p">)</span></div>
 
 
 
@@ -982,11 +1135,8 @@
 <span class="sd">        Phase of the whole pulse, in radians.</span>
 <span class="sd">    offset_hz : float or torch.Tensor, default=0.0</span>
 <span class="sd">        Frequency offset from the centre frequency, in Hz.</span>
-<span class="sd">    definition_id : int, default=0</span>
-<span class="sd">        RF definition every sample names; sets the power deposited in a</span>
-<span class="sd">        semisolid pool. Non-zero requires a single offset.</span>
-<span class="sd">    shim_id : int, default=0</span>
-<span class="sd">        Transmit shim definition; 0 for none.</span>
+<span class="sd">    shim : array-like, default=None</span>
+<span class="sd">        Complex static transmit weights, one per channel.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -1002,8 +1152,9 @@
         <span class="o">*</span><span class="p">,</span>
         <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="n">offset_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
-        <span class="n">definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-        <span class="n">shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">_definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">_shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="n">samples</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">waveform_rad_per_s</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">samples</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">samples</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
@@ -1011,7 +1162,7 @@
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">float</span><span class="p">(</span><span class="n">dwell_s</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dwell_s must be positive, not </span><span class="si">{</span><span class="n">dwell_s</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">offset</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">offset_hz</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">definition_id</span> <span class="o">!=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">offset</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">_definition_id</span> <span class="o">!=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">offset</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">"a semisolid pool reads its lineshape at one offset, so a sampled "</span>
                 <span class="s2">"pulse naming a definition is played at one offset for every train"</span>
@@ -1045,17 +1196,20 @@
             <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span>
                 <span class="n">SequenceEvent</span><span class="o">.</span><span class="n">rf</span><span class="p">(</span>
                     <span class="n">_TO_US</span> <span class="o">*</span> <span class="p">(</span><span class="n">start_s</span> <span class="o">+</span> <span class="n">at_s</span><span class="p">),</span>
-                    <span class="n">definition_id</span><span class="p">,</span>
+                    <span class="n">_definition_id</span><span class="p">,</span>
                     <span class="n">RfUse</span><span class="o">.</span><span class="n">EXCITATION</span><span class="p">,</span>
                     <span class="n">flip</span><span class="p">,</span>
                     <span class="n">phase</span><span class="p">,</span>
                     <span class="n">frequency_hz</span><span class="p">,</span>
-                    <span class="n">shim_id</span><span class="p">,</span>
+                    <span class="n">_shim_id</span><span class="p">,</span>
                 <span class="p">)</span>
                 <span class="k">for</span> <span class="n">at_s</span><span class="p">,</span> <span class="n">flip</span><span class="p">,</span> <span class="n">phase</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">offsets_s</span><span class="p">,</span> <span class="n">flips</span><span class="p">,</span> <span class="n">per_sample</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
             <span class="p">)</span>
 
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">samples</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">*</span> <span class="n">dwell_s</span><span class="p">)</span></div>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">_rf_resources</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">shim</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+            <span class="n">samples</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">*</span> <span class="n">dwell_s</span><span class="p">,</span>
+        <span class="p">)</span></div>
 
 
 
@@ -1078,8 +1232,6 @@
 <span class="sd">        Whether the sample is at the k-space origin.</span>
 <span class="sd">    duration_s : float or torch.Tensor, default=0.0</span>
 <span class="sd">        Time held on the timeline, in seconds.</span>
-<span class="sd">    action : EventAction, default=EventAction.NONE</span>
-<span class="sd">        EPG gradient action after sampling, e.g. ``SPOIL_AFTER``.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -1095,7 +1247,7 @@
         <span class="n">role</span><span class="p">:</span> <span class="n">AdcRole</span> <span class="o">=</span> <span class="n">AdcRole</span><span class="o">.</span><span class="n">SINGLE</span><span class="p">,</span>
         <span class="n">is_echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
-        <span class="n">action</span><span class="p">:</span> <span class="n">EventAction</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">,</span>
+        <span class="n">_action</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
             <span class="k">return</span> <span class="p">(</span>
@@ -1104,7 +1256,7 @@
                     <span class="n">role</span><span class="p">,</span>
                     <span class="n">phase_rad</span><span class="p">,</span>
                     <span class="n">is_echo</span><span class="o">=</span><span class="n">is_echo</span><span class="p">,</span>
-                    <span class="n">action</span><span class="o">=</span><span class="n">action</span><span class="p">,</span>
+                    <span class="n">action</span><span class="o">=</span><span class="n">_action</span><span class="p">,</span>
                 <span class="p">),</span>
             <span class="p">)</span>
 
@@ -1115,7 +1267,7 @@
 <div class="viewcode-block" id="Wait">
 <a class="viewcode-back" href="../../../generated/blochsim.operators.Wait.html#blochsim.operators.Wait">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Wait</span><span class="p">(</span><span class="n">_NativeOperator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Free-evolution interval, optionally preceded by a dephasing action.</span>
+<span class="w">    </span><span class="sd">"""Free-evolution interval.</span>
 
 <span class="sd">    Precession, relaxation and exchange act for the specified duration.</span>
 
@@ -1123,8 +1275,6 @@
 <span class="sd">    ----------</span>
 <span class="sd">    duration_s : float or torch.Tensor</span>
 <span class="sd">        Time held on the timeline, in seconds.</span>
-<span class="sd">    action : EventAction, default=EventAction.NONE</span>
-<span class="sd">        EPG gradient action at the start of the wait.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -1133,11 +1283,11 @@
 <span class="sd">    0.005</span>
 <span class="sd">    """</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="n">EventAction</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">_action</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">):</span>
         <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-            <span class="k">if</span> <span class="n">action</span> <span class="ow">is</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">_action</span> <span class="ow">is</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">:</span>
                 <span class="k">return</span> <span class="p">(</span><span class="n">SequenceEvent</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">),)</span>
-            <span class="k">return</span> <span class="p">(</span><span class="n">SequenceEvent</span><span class="p">(</span><span class="n">EventType</span><span class="o">.</span><span class="n">WAIT</span><span class="p">,</span> <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span> <span class="p">(),</span> <span class="n">action</span><span class="p">),)</span>
+            <span class="k">return</span> <span class="p">(</span><span class="n">SequenceEvent</span><span class="p">(</span><span class="n">EventType</span><span class="o">.</span><span class="n">WAIT</span><span class="p">,</span> <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span> <span class="p">(),</span> <span class="n">_action</span><span class="p">),)</span>
 
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span></div>
 

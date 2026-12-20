@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>EventAction &#8212; BlochSim Documentation</title>
+    <title>MPNRAGEModel &#8212; BlochSim Documentation</title>
   
   
   
@@ -54,7 +54,7 @@
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
     <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = 'generated/blochsim.operators.EventAction';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'generated/blochsim.models.MPNRAGEModel';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pulserver.github.io/blochsim/versions.json';
@@ -63,7 +63,7 @@
             true;
         </script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
-    <link rel="canonical" href="https://pulserver.github.io/blochsim/latest/generated/blochsim.operators.EventAction.html" />
+    <link rel="canonical" href="https://pulserver.github.io/blochsim/latest/generated/blochsim.models.MPNRAGEModel.html" />
     <link rel="icon" href="../_static/blochsim-mark.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -338,7 +338,7 @@
       
       
       
-      <li><a href="https://github.com/pulserver/blochsim/edit/main/generated/blochsim.operators.EventAction.rst" target="_blank"
+      <li><a href="https://github.com/pulserver/blochsim/edit/main/generated/blochsim.models.MPNRAGEModel.rst" target="_blank"
    class="btn btn-sm btn-source-edit-button dropdown-item"
    title="Suggest edit"
    data-bs-placement="left" data-bs-toggle="tooltip"
@@ -355,7 +355,7 @@
       
       
       
-      <li><a href="https://github.com/pulserver/blochsim/issues/new?title=Issue%20on%20page%20%2Fgenerated/blochsim.operators.EventAction.html&body=Your%20issue%20content%20here." target="_blank"
+      <li><a href="https://github.com/pulserver/blochsim/issues/new?title=Issue%20on%20page%20%2Fgenerated/blochsim.models.MPNRAGEModel.html&body=Your%20issue%20content%20here." target="_blank"
    class="btn btn-sm btn-source-issues-button dropdown-item"
    title="Open an issue"
    data-bs-placement="left" data-bs-toggle="tooltip"
@@ -385,7 +385,7 @@
       
       
       
-      <li><a href="../_sources/generated/blochsim.operators.EventAction.rst" target="_blank"
+      <li><a href="../_sources/generated/blochsim.models.MPNRAGEModel.rst" target="_blank"
    class="btn btn-sm btn-download-source-button dropdown-item"
    title="Download source file"
    data-bs-placement="left" data-bs-toggle="tooltip"
@@ -468,7 +468,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>EventAction</h1>
+    <h1>MPNRAGEModel</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -478,12 +478,8 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.EventAction"><code class="docutils literal notranslate"><span class="pre">EventAction</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.EventAction.NONE"><code class="docutils literal notranslate"><span class="pre">EventAction.NONE</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.EventAction.CRUSH_BEFORE"><code class="docutils literal notranslate"><span class="pre">EventAction.CRUSH_BEFORE</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.EventAction.CRUSH_AFTER"><code class="docutils literal notranslate"><span class="pre">EventAction.CRUSH_AFTER</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.EventAction.SPOIL_AFTER"><code class="docutils literal notranslate"><span class="pre">EventAction.SPOIL_AFTER</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.EventAction.SHIFT_AFTER"><code class="docutils literal notranslate"><span class="pre">EventAction.SHIFT_AFTER</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.MPNRAGEModel"><code class="docutils literal notranslate"><span class="pre">MPNRAGEModel</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.MPNRAGEModel.layout"><code class="docutils literal notranslate"><span class="pre">MPNRAGEModel.layout()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -497,57 +493,53 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="eventaction">
-<h1>EventAction<a class="headerlink" href="#eventaction" title="Link to this heading">#</a></h1>
+  <section id="mpnragemodel">
+<h1>MPNRAGEModel<a class="headerlink" href="#mpnragemodel" title="Link to this heading">#</a></h1>
 <dl class="py class">
-<dt class="sig sig-object py" id="blochsim.operators.EventAction">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.operators.</span></span><span class="sig-name descname"><span class="pre">EventAction</span></span><a class="reference internal" href="../_modules/blochsim/sequence/_description.html#EventAction"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.operators.EventAction" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.IntFlag" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">IntFlag</span></code></a></p>
-<p>EPG gradient and spoiling actions associated with an event.</p>
-<p>Sequence-family-specific interpretation of RF and ADC events supplies
-gradient actions to the EPG simulation. Pulseq waveforms alone do not label
-gradients as crushers, phase encoding or spoilers.</p>
-<p><code class="docutils literal notranslate"><span class="pre">CRUSH_BEFORE</span></code> and <code class="docutils literal notranslate"><span class="pre">CRUSH_AFTER</span></code> specify configuration-order shifts either
-side of a refocusing pulse. <code class="docutils literal notranslate"><span class="pre">SHIFT_AFTER</span></code> indicates an order shift after
-an ADC event; <code class="docutils literal notranslate"><span class="pre">SPOIL_AFTER</span></code> explicitly removes all transverse coherence.
-These are bit flags, using the same encoding in sequence descriptions and
-packed event buffers.</p>
+<dt class="sig sig-object py" id="blochsim.models.MPNRAGEModel">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.models.</span></span><span class="sig-name descname"><span class="pre">MPNRAGEModel</span></span><a class="reference internal" href="../_modules/blochsim/models/mprage.html#MPNRAGEModel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.models.MPNRAGEModel" title="Link to this definition">#</a></dt>
+<dd><p>MPnRAGE recovery curve sampled at every excitation after inversion.</p>
+<p>The model uses the same spoiled gradient-echo evolution as MPRAGE, with
+TI measured to the first excitation and all readouts acquired by default.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>flip</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Excitation flip angle in degrees, scalar or one per shot.</p></li>
+<li><p><strong>TR</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Time between readouts in ms, scalar or one per shot.</p></li>
+<li><p><strong>nshots</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of excitations in the recovery train.</p></li>
+<li><p><strong>TI</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=0.0</em>) – Inversion time in ms to the reference excitation.</p></li>
+<li><p><strong>reference</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=0</em>) – Index of the excitation to which TI is measured.</p></li>
+<li><p><strong>sampled</strong> (<em>{&quot;reference&quot;</em><em>, </em><em>&quot;all&quot;}</em><em>, </em><em>default=&quot;all&quot;</em>) – Mark all shots or solely the reference shot as acquired.</p></li>
+<li><p><strong>phases</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=0.0</em>) – Excitation phases in degrees, scalar or one per shot.</p></li>
+<li><p><strong>states</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Number of EPG configuration orders.</p></li>
+<li><p><strong>record</strong> (<em>{&quot;all&quot;</em><em>, </em><em>&quot;acquired&quot;}</em><em>, </em><em>default=&quot;acquired&quot;</em>) – Return acquired or all modeled samples.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Tissue properties<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>T1</strong> (<em>float or array-like</em>) – Longitudinal relaxation time in ms.</p></li>
+<li><p><strong>M0</strong> (<em>float or array-like, default=1.0</em>) – Equilibrium magnetization.</p></li>
+<li><p><strong>B1</strong> (<em>float or array-like, default=1.0</em>) – Transmit field as a fraction of the nominal flip angle.</p></li>
+<li><p><strong>inv_efficiency</strong> (<em>float or array-like, default=1.0</em>) – Fraction of a perfect inversion.</p></li>
+</ul>
+</dd>
+</dl>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EventAction</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">EventAction</span><span class="o">.</span><span class="n">SPOIL_AFTER</span><span class="o">.</span><span class="n">name</span>
-<span class="go">'SPOIL_AFTER'</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">int</span><span class="p">(</span><span class="n">EventAction</span><span class="o">.</span><span class="n">CRUSH_BEFORE</span> <span class="o">|</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">CRUSH_AFTER</span><span class="p">)</span>
-<span class="go">3</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPNRAGEModel</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">MPNRAGEModel</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">nshots</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">torch.Size([100])</span>
 </pre></div>
 </div>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="blochsim.operators.EventAction.NONE">
-<span class="sig-name descname"><span class="pre">NONE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#blochsim.operators.EventAction.NONE" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="blochsim.operators.EventAction.CRUSH_BEFORE">
-<span class="sig-name descname"><span class="pre">CRUSH_BEFORE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#blochsim.operators.EventAction.CRUSH_BEFORE" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="blochsim.operators.EventAction.CRUSH_AFTER">
-<span class="sig-name descname"><span class="pre">CRUSH_AFTER</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span><a class="headerlink" href="#blochsim.operators.EventAction.CRUSH_AFTER" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="blochsim.operators.EventAction.SPOIL_AFTER">
-<span class="sig-name descname"><span class="pre">SPOIL_AFTER</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8</span></span><a class="headerlink" href="#blochsim.operators.EventAction.SPOIL_AFTER" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="blochsim.operators.EventAction.SHIFT_AFTER">
-<span class="sig-name descname"><span class="pre">SHIFT_AFTER</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">16</span></span><a class="headerlink" href="#blochsim.operators.EventAction.SHIFT_AFTER" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="blochsim.models.MPNRAGEModel.layout">
+<span class="sig-name descname"><span class="pre">layout</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/models/mprage.html#MPNRAGEModel.layout"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.models.MPNRAGEModel.layout" title="Link to this definition">#</a></dt>
+<dd><p>Place the inversion and the spoiled gradient-echo readout train.</p>
+</dd></dl>
 
 </dd></dl>
 
-</section>
+<span class="target" id="sphx-glr-backref-blochsim-models-mpnragemodel"></span></section>
 
 
                 </article>
@@ -578,12 +570,8 @@ packed event buffers.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.EventAction"><code class="docutils literal notranslate"><span class="pre">EventAction</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.EventAction.NONE"><code class="docutils literal notranslate"><span class="pre">EventAction.NONE</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.EventAction.CRUSH_BEFORE"><code class="docutils literal notranslate"><span class="pre">EventAction.CRUSH_BEFORE</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.EventAction.CRUSH_AFTER"><code class="docutils literal notranslate"><span class="pre">EventAction.CRUSH_AFTER</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.EventAction.SPOIL_AFTER"><code class="docutils literal notranslate"><span class="pre">EventAction.SPOIL_AFTER</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.EventAction.SHIFT_AFTER"><code class="docutils literal notranslate"><span class="pre">EventAction.SHIFT_AFTER</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.MPNRAGEModel"><code class="docutils literal notranslate"><span class="pre">MPNRAGEModel</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.MPNRAGEModel.layout"><code class="docutils literal notranslate"><span class="pre">MPNRAGEModel.layout()</span></code></a></li>
 </ul>
 </li>
 </ul>

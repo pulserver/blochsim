@@ -511,10 +511,14 @@ inversion time.</p>
 <li><p><strong>TI</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Time of each readout after the inversion, in ms.</p></li>
 <li><p><strong>short_TR</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Take the steady state as <code class="docutils literal notranslate"><span class="pre">M0</span> <span class="pre">R1</span> <span class="pre">/</span> <span class="pre">R1*</span></code>, its <code class="docutils literal notranslate"><span class="pre">TR</span> <span class="pre">&lt;&lt;</span> <span class="pre">T1</span></code> limit.</p></li>
 <li><p><strong>from_steady_state</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Invert the steady state rather than the equilibrium magnetization.</p></li>
-<li><p><strong>T1</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Longitudinal relaxation time, in ms.</p></li>
-<li><p><strong>M0</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=1.0</em>) – Equilibrium magnetization.</p></li>
-<li><p><strong>B1</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=1.0</em>) – Transmit field, as a fraction of the nominal flip angle.</p></li>
-<li><p><strong>inv_efficiency</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em><em>, </em><em>default=1.0</em>) – Fraction of a perfect inversion.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Tissue properties<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>T1</strong> (<em>float or array-like</em>) – Longitudinal relaxation time, in ms.</p></li>
+<li><p><strong>M0</strong> (<em>float or array-like, default=1.0</em>) – Equilibrium magnetization.</p></li>
+<li><p><strong>B1</strong> (<em>float or array-like, default=1.0</em>) – Transmit field, as a fraction of the nominal flip angle.</p></li>
+<li><p><strong>inv_efficiency</strong> (<em>float or array-like, default=1.0</em>) – Fraction of a perfect inversion.</p></li>
 </ul>
 </dd>
 </dl>

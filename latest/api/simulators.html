@@ -502,6 +502,7 @@
   <section class="tex2jax_ignore mathjax_ignore" id="signal-model-catalogue">
 <h1>Signal model catalogue<a class="headerlink" href="#signal-model-catalogue" title="Link to this heading">#</a></h1>
 <p>A model describes an acquisition and can be evaluated directly or supplied to a simulator, estimator, reconstruction adapter or design objective. These models are available from <code class="docutils literal notranslate"><span class="pre">blochsim.models</span></code>.</p>
+<p>All catalogue models use the call interface documented on <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalModel</span></code></a>. EPG model construction and import methods are described on <a class="reference internal" href="../generated/blochsim.EPGModel.html#blochsim.EPGModel" title="blochsim.EPGModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">EPGModel</span></code></a>; closed-form models have no event layout.</p>
 <section id="spoiled-and-multi-echo-gradient-echo">
 <h2>Spoiled and multi-echo gradient echo<a class="headerlink" href="#spoiled-and-multi-echo-gradient-echo" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -590,21 +591,24 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel" title="blochsim.models.MPRAGEModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MPRAGEModel</span></code></a></p></td>
-<td><p>Inversion-prepared spoiled GRE: MPRAGE at the reference shot, or MPnRAGE at every excitation.</p></td>
+<td><p>Inversion-prepared spoiled GRE sampled at the reference shot.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel" title="blochsim.models.MP2RAGEModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MP2RAGEModel</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.models.MPNRAGEModel.html#blochsim.models.MPNRAGEModel" title="blochsim.models.MPNRAGEModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MPNRAGEModel</span></code></a></p></td>
+<td><p>Inversion recovery curve sampled at every excitation.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel" title="blochsim.models.MP2RAGEModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MP2RAGEModel</span></code></a></p></td>
 <td><p>MP2RAGE: closed-form steady-state reference samples.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel" title="blochsim.models.MP2RAGETrainModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MP2RAGETrainModel</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel" title="blochsim.models.MP2RAGETrainModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MP2RAGETrainModel</span></code></a></p></td>
 <td><p>MP2RAGE: event-based simulation of the inversion/readout train.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.models.InversionRecoveryModel.html#blochsim.models.InversionRecoveryModel" title="blochsim.models.InversionRecoveryModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InversionRecoveryModel</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.models.InversionRecoveryModel.html#blochsim.models.InversionRecoveryModel" title="blochsim.models.InversionRecoveryModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InversionRecoveryModel</span></code></a></p></td>
 <td><p>Inversion-recovery T1 relaxometry, in closed form.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.models.LookLockerModel.html#blochsim.models.LookLockerModel" title="blochsim.models.LookLockerModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LookLockerModel</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.models.LookLockerModel.html#blochsim.models.LookLockerModel" title="blochsim.models.LookLockerModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LookLockerModel</span></code></a></p></td>
 <td><p>Look-Locker inversion recovery under a spoiled train of small flip angles.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.models.MOLLIModel.html#blochsim.models.MOLLIModel" title="blochsim.models.MOLLIModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MOLLIModel</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.models.MOLLIModel.html#blochsim.models.MOLLIModel" title="blochsim.models.MOLLIModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MOLLIModel</span></code></a></p></td>
 <td><p>Modified Look-Locker inversion recovery (MOLLI): readout blocks separated by free recovery.</p></td>
 </tr>
 </tbody>
@@ -764,7 +768,7 @@
 <td><p><a class="reference internal" href="../generated/blochsim.models.StimulatedEchoModel.html#blochsim.models.StimulatedEchoModel" title="blochsim.models.StimulatedEchoModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">StimulatedEchoModel</span></code></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.simulators.mpnrage_sim.html#blochsim.simulators.mpnrage_sim" title="blochsim.simulators.mpnrage_sim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mpnrage_sim</span></code></a></p></td>
-<td><p>MPRAGE sampled at all shots.</p></td>
+<td><p><a class="reference internal" href="../generated/blochsim.models.MPNRAGEModel.html#blochsim.models.MPNRAGEModel" title="blochsim.models.MPNRAGEModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">MPNRAGEModel</span></code></a></p></td>
 </tr>
 </tbody>
 </table>

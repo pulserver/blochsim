@@ -437,11 +437,12 @@
 <span class="p">]</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">replace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntEnum</span><span class="p">,</span> <span class="n">IntFlag</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="c1"># ``np.trapz`` was renamed to ``np.trapezoid`` in NumPy 2.0.</span>
 <span class="n">_trapezoid</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">np</span><span class="p">,</span> <span class="s2">"trapezoid"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">trapz</span>
@@ -462,8 +463,6 @@
     <span class="n">ADC</span> <span class="o">=</span> <span class="mi">2</span>
 
 
-<div class="viewcode-block" id="EventAction">
-<a class="viewcode-back" href="../../../generated/blochsim.operators.EventAction.html#blochsim.operators.EventAction">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">EventAction</span><span class="p">(</span><span class="n">IntFlag</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""EPG gradient and spoiling actions associated with an event.</span>
 
@@ -479,7 +478,7 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.operators import EventAction</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence._description import EventAction</span>
 <span class="sd">    &gt;&gt;&gt; EventAction.SPOIL_AFTER.name</span>
 <span class="sd">    'SPOIL_AFTER'</span>
 <span class="sd">    &gt;&gt;&gt; int(EventAction.CRUSH_BEFORE | EventAction.CRUSH_AFTER)</span>
@@ -490,8 +489,7 @@
     <span class="n">CRUSH_BEFORE</span> <span class="o">=</span> <span class="mi">1</span>
     <span class="n">CRUSH_AFTER</span> <span class="o">=</span> <span class="mi">2</span>
     <span class="n">SPOIL_AFTER</span> <span class="o">=</span> <span class="mi">8</span>
-    <span class="n">SHIFT_AFTER</span> <span class="o">=</span> <span class="mi">16</span></div>
-
+    <span class="n">SHIFT_AFTER</span> <span class="o">=</span> <span class="mi">16</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">RfMode</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
@@ -515,8 +513,6 @@
     <span class="n">DYNAMIC</span> <span class="o">=</span> <span class="mi">2</span>
 
 
-<div class="viewcode-block" id="RfUse">
-<a class="viewcode-back" href="../../../generated/blochsim.operators.RfUse.html#blochsim.operators.RfUse">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">RfUse</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""RF-use tags defined by Pulseq.</span>
 
@@ -525,7 +521,7 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.operators import RfUse</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence._description import RfUse</span>
 <span class="sd">    &gt;&gt;&gt; RfUse.REFOCUSING.name</span>
 <span class="sd">    'REFOCUSING'</span>
 <span class="sd">    """</span>
@@ -536,8 +532,7 @@
     <span class="n">INVERSION</span> <span class="o">=</span> <span class="mi">3</span>
     <span class="n">SATURATION</span> <span class="o">=</span> <span class="mi">4</span>
     <span class="n">PREPARATION</span> <span class="o">=</span> <span class="mi">5</span>
-    <span class="n">OTHER</span> <span class="o">=</span> <span class="mi">6</span></div>
-
+    <span class="n">OTHER</span> <span class="o">=</span> <span class="mi">6</span>
 
 
 <div class="viewcode-block" id="AdcRole">
@@ -600,6 +595,9 @@
     <span class="n">params</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
     <span class="n">action</span><span class="p">:</span> <span class="n">EventAction</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span>
     <span class="n">block_duration_us</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># Operator-local resources are resolved before packing or execution.</span>
+    <span class="n">_waveform</span><span class="p">:</span> <span class="nb">tuple</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">compare</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">_shim</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">compare</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">wait</span><span class="p">(</span>
@@ -1274,8 +1272,6 @@
         <span class="k">return</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">signed_area</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">angle</span><span class="p">(</span><span class="n">signed_area</span><span class="p">)</span>
 
 
-<div class="viewcode-block" id="ShimDefinition">
-<a class="viewcode-back" href="../../../generated/blochsim.pulses.ShimDefinition.html#blochsim.operators.ShimDefinition">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ShimDefinition</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Static parallel-transmit shim.</span>
@@ -1294,14 +1290,13 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.pulses import ShimDefinition</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence._description import ShimDefinition</span>
 <span class="sd">    &gt;&gt;&gt; shim = ShimDefinition(1, magnitudes=(1.0, 1.0), phases_rad=(0.0, 1.57))</span>
 <span class="sd">    """</span>
 
     <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">magnitudes</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
-    <span class="n">phases_rad</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span></div>
-
+    <span class="n">phases_rad</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
 
 
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -1360,6 +1355,7 @@
     <span class="n">voxel_size_m</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">rf_raster_time_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-6</span>
     <span class="n">slice_position_m</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">_operator_resources</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">compare</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_operators</span><span class="p">(</span>
@@ -1404,17 +1400,21 @@
         <span class="kn">from</span><span class="w"> </span><span class="nn">._operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">_arrange_operators</span>
 
         <span class="n">events</span><span class="p">,</span> <span class="n">duration_s</span> <span class="o">=</span> <span class="n">_arrange_operators</span><span class="p">(</span><span class="o">*</span><span class="n">parts</span><span class="p">,</span> <span class="n">start_s</span><span class="o">=</span><span class="n">start_s</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
-            <span class="n">subsequence_index</span><span class="o">=</span><span class="n">subsequence_index</span><span class="p">,</span>
-            <span class="n">tr_duration_us</span><span class="o">=</span><span class="mf">1e6</span> <span class="o">*</span> <span class="n">duration_s</span><span class="p">,</span>
-            <span class="n">events</span><span class="o">=</span><span class="n">events</span><span class="p">,</span>
-            <span class="n">rf_definitions</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span>
-                <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="n">ideal_rf_definition</span><span class="p">()}</span> <span class="k">if</span> <span class="n">rf_definitions</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">rf_definitions</span>
-            <span class="p">),</span>
-            <span class="n">shim_definitions</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">shim_definitions</span> <span class="ow">or</span> <span class="p">{}),</span>
-            <span class="n">crusher_dephasing_rad</span><span class="o">=</span><span class="n">crusher_dephasing_rad</span><span class="p">,</span>
-            <span class="n">voxel_size_m</span><span class="o">=</span><span class="n">voxel_size_m</span><span class="p">,</span>
-            <span class="n">slice_position_m</span><span class="o">=</span><span class="n">slice_position_m</span><span class="p">,</span>
+        <span class="k">return</span> <span class="n">_resolve_operator_resources</span><span class="p">(</span>
+            <span class="bp">cls</span><span class="p">(</span>
+                <span class="n">subsequence_index</span><span class="o">=</span><span class="n">subsequence_index</span><span class="p">,</span>
+                <span class="n">tr_duration_us</span><span class="o">=</span><span class="mf">1e6</span> <span class="o">*</span> <span class="n">duration_s</span><span class="p">,</span>
+                <span class="n">events</span><span class="o">=</span><span class="n">events</span><span class="p">,</span>
+                <span class="n">rf_definitions</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span>
+                    <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="n">ideal_rf_definition</span><span class="p">()}</span>
+                    <span class="k">if</span> <span class="n">rf_definitions</span> <span class="ow">is</span> <span class="kc">None</span>
+                    <span class="k">else</span> <span class="n">rf_definitions</span>
+                <span class="p">),</span>
+                <span class="n">shim_definitions</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">shim_definitions</span> <span class="ow">or</span> <span class="p">{}),</span>
+                <span class="n">crusher_dephasing_rad</span><span class="o">=</span><span class="n">crusher_dephasing_rad</span><span class="p">,</span>
+                <span class="n">voxel_size_m</span><span class="o">=</span><span class="n">voxel_size_m</span><span class="p">,</span>
+                <span class="n">slice_position_m</span><span class="o">=</span><span class="n">slice_position_m</span><span class="p">,</span>
+            <span class="p">)</span>
         <span class="p">)</span>
 
     <span class="nd">@classmethod</span>
@@ -1727,6 +1727,73 @@
         <span class="n">total_b1sq_power</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
         <span class="n">magnitude</span><span class="o">=</span><span class="n">RfShape</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)),</span>
         <span class="n">time</span><span class="o">=</span><span class="n">RfShape</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">duration_us</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)),</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_resolve_operator_resources</span><span class="p">(</span>
+    <span class="n">description</span><span class="p">:</span> <span class="n">SequenceDescription</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceDescription</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Assign private RF resource IDs, using the acquisition's actual raster."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span>
+        <span class="n">event</span><span class="o">.</span><span class="n">_waveform</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">event</span><span class="o">.</span><span class="n">_shim</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">description</span><span class="o">.</span><span class="n">events</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="n">description</span>
+    <span class="n">definitions</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">description</span><span class="o">.</span><span class="n">rf_definitions</span><span class="p">)</span>
+    <span class="n">shims</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">description</span><span class="o">.</span><span class="n">shim_definitions</span><span class="p">)</span>
+    <span class="n">wave_ids</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">shim_ids</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">events</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">description</span><span class="o">.</span><span class="n">events</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">_waveform</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">event</span><span class="o">.</span><span class="n">_shim</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">events</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
+            <span class="k">continue</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">params</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">_waveform</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">waveform</span><span class="p">,</span> <span class="n">dwell</span><span class="p">,</span> <span class="n">bandwidth</span><span class="p">,</span> <span class="n">bands</span><span class="p">,</span> <span class="n">band_width</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">_waveform</span>
+            <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">waveform</span><span class="p">),</span> <span class="n">dwell</span><span class="p">,</span> <span class="n">bandwidth</span><span class="p">,</span> <span class="n">bands</span><span class="p">,</span> <span class="n">band_width</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">wave_ids</span><span class="p">:</span>
+                <span class="n">identifier</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">definitions</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+                <span class="n">definitions</span><span class="p">[</span><span class="n">identifier</span><span class="p">]</span> <span class="o">=</span> <span class="n">rf_definition</span><span class="p">(</span>
+                    <span class="n">waveform</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
+                    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">waveform</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span>
+                    <span class="k">else</span> <span class="n">waveform</span><span class="p">,</span>
+                    <span class="n">dwell_s</span><span class="o">=</span><span class="n">dwell</span><span class="p">,</span>
+                    <span class="n">bandwidth_hz</span><span class="o">=</span><span class="n">bandwidth</span><span class="p">,</span>
+                    <span class="n">band_frequency_offsets_hz</span><span class="o">=</span><span class="n">bands</span><span class="p">,</span>
+                    <span class="n">band_bandwidth_hz</span><span class="o">=</span><span class="n">band_width</span><span class="p">,</span>
+                    <span class="n">definition_id</span><span class="o">=</span><span class="n">identifier</span><span class="p">,</span>
+                    <span class="n">rf_raster_time_s</span><span class="o">=</span><span class="n">description</span><span class="o">.</span><span class="n">rf_raster_time_s</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="n">wave_ids</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">identifier</span>
+            <span class="n">params</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">wave_ids</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">_shim</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">key</span> <span class="o">=</span> <span class="nb">id</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">_shim</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">shim_ids</span><span class="p">:</span>
+                <span class="n">identifier</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">shims</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+                <span class="n">weights</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">_shim</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">weights</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">weights</span><span class="o">.</span><span class="n">numel</span><span class="p">():</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                        <span class="s2">"shim must contain one complex weight per transmit channel"</span>
+                    <span class="p">)</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">weights</span><span class="o">.</span><span class="n">is_complex</span><span class="p">():</span>
+                    <span class="n">weights</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">complex</span><span class="p">(</span>
+                        <span class="n">weights</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">get_default_dtype</span><span class="p">()),</span>
+                        <span class="n">torch</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">get_default_dtype</span><span class="p">()),</span>
+                    <span class="p">)</span>
+                <span class="n">shims</span><span class="p">[</span><span class="n">identifier</span><span class="p">]</span> <span class="o">=</span> <span class="n">ShimDefinition</span><span class="p">(</span>
+                    <span class="n">identifier</span><span class="p">,</span> <span class="n">weights</span><span class="o">.</span><span class="n">abs</span><span class="p">(),</span> <span class="n">weights</span><span class="o">.</span><span class="n">angle</span><span class="p">()</span>
+                <span class="p">)</span>
+                <span class="n">shim_ids</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">identifier</span>
+            <span class="n">params</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="n">shim_ids</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+        <span class="n">events</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">replace</span><span class="p">(</span><span class="n">event</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">params</span><span class="p">),</span> <span class="n">_waveform</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">_shim</span><span class="o">=</span><span class="kc">None</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">replace</span><span class="p">(</span>
+        <span class="n">description</span><span class="p">,</span>
+        <span class="n">events</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">events</span><span class="p">),</span>
+        <span class="n">rf_definitions</span><span class="o">=</span><span class="n">definitions</span><span class="p">,</span>
+        <span class="n">shim_definitions</span><span class="o">=</span><span class="n">shims</span><span class="p">,</span>
+        <span class="n">_operator_resources</span><span class="o">=</span><span class="n">description</span><span class="o">.</span><span class="n">_operator_resources</span>
+        <span class="ow">or</span> <span class="nb">bool</span><span class="p">(</span><span class="n">wave_ids</span> <span class="ow">or</span> <span class="n">shim_ids</span><span class="p">),</span>
     <span class="p">)</span>
 </pre></div>
 

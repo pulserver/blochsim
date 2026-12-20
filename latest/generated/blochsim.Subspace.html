@@ -483,7 +483,6 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace"><code class="docutils literal notranslate"><span class="pre">Subspace</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.project"><code class="docutils literal notranslate"><span class="pre">Subspace.project()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.expand"><code class="docutils literal notranslate"><span class="pre">Subspace.expand()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.from_basis"><code class="docutils literal notranslate"><span class="pre">Subspace.from_basis()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-subspace">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.Subspace</span></code></a></li>
@@ -512,10 +511,12 @@ from those coefficients. Instances are immutable.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>signals</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Signals of shape (…, contrasts).</p></li>
+<li><p><strong>signals</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=None</em>) – Signals of shape (…, contrasts). Omit when importing a basis.</p></li>
 <li><p><strong>rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Fixed retained rank.</p></li>
 <li><p><strong>tolerance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Target relative Frobenius residual, instead of a fixed rank.</p></li>
 <li><p><strong>max_rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Maximum rank for a tolerance-driven fit.</p></li>
+<li><p><strong>basis</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=None</em>) – Import an existing orthonormal basis of shape (contrasts, rank) instead of fitting signals.</p></li>
+<li><p><strong>singular_values</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=None</em>) – Optional full singular-value spectrum for an imported basis.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Attributes<span class="colon">:</span></dt>
@@ -527,8 +528,6 @@ without a singular-value spectrum.</p></li>
 <li><p><strong>contrasts</strong> (<em>int</em>) – Number of contrasts in the original signals.</p></li>
 <li><p><strong>retained_energy</strong> (<em>float or None</em>) – Fraction of squared signal norm captured by the basis, or None
 when importing a basis without singular values.</p></li>
-<li><p><strong>basis_transposed</strong> (<em>torch.Tensor</em>) – Hermitian transpose of the basis, in MRI-NUFFT convention.
-For BART and bartorch use basis.mT instead.</p></li>
 </ul>
 </dd>
 </dl>
@@ -583,26 +582,6 @@ span of the basis.</p>
 </dl>
 </dd></dl>
 
-<dl class="py method">
-<dt class="sig sig-object py" id="blochsim.Subspace.from_basis">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_basis</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_subspace.html#Subspace.from_basis"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.Subspace.from_basis" title="Link to this definition">#</a></dt>
-<dd><p>Import an existing orthonormal temporal basis.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>basis</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Orthonormal matrix of shape (contrasts, rank).</p></li>
-<li><p><strong>singular_values</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=None</em>) – Full singular-value spectrum, when available.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Subspace with the supplied basis.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#blochsim.Subspace" title="blochsim.Subspace">Subspace</a></p>
-</dd>
-</dl>
-</dd></dl>
-
 </dd></dl>
 
 <section id="examples-using-blochsim-subspace">
@@ -648,7 +627,6 @@ span of the basis.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace"><code class="docutils literal notranslate"><span class="pre">Subspace</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.project"><code class="docutils literal notranslate"><span class="pre">Subspace.project()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.expand"><code class="docutils literal notranslate"><span class="pre">Subspace.expand()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.from_basis"><code class="docutils literal notranslate"><span class="pre">Subspace.from_basis()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-subspace">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.Subspace</span></code></a></li>

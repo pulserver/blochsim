@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:05.487** total execution time for 2 files **from generated/autoexamples/04-model-based-imaging**:
+**00:08.911** total execution time for 2 files **from generated/autoexamples/04-model-based-imaging**:
 
 .. container::
 
@@ -33,8 +33,8 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_generated_autoexamples_04-model-based-imaging_02-nonlinear-inversion.py` (``02-nonlinear-inversion.py``)
-     - 00:03.801
+     - 00:06.560
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_04-model-based-imaging_01-linear-subspace.py` (``01-linear-subspace.py``)
-     - 00:01.687
+     - 00:02.351
      - 0.0

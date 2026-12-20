@@ -316,7 +316,7 @@ Use the same parameter estimator after either reconstruction.
  .. code-block:: none
 
     adjoint per echo       0.0s   T2 error  30.6 ms (20.6%)
-    iterative per echo     0.0s   T2 error  30.7 ms (20.6%)
+    iterative per echo     0.1s   T2 error  30.7 ms (20.6%)
 
     tensor([[ 52.7455,  61.8838,  58.0762,  ...,  96.9138,  74.0681,  63.4068],
             [ 47.4148,  49.6994,  50.4609,  ...,  91.5832,  66.4529,  77.8758],
@@ -352,7 +352,7 @@ with ``from_coefficients``.
     flat = build(
         trajectory.reshape(-1, 2), (SIZE, SIZE), n_coils=1, squeeze_dims=False, density=True
     )
-    projected = MRISubspace(flat, mapping.subspace.basis_transposed.to(device))
+    projected = MRISubspace(flat, mapping.subspace.basis.mH.resolve_conj().to(device))
     projected.n_batchs, projected.n_coils = 1, 1
 
     coefficients = least_squares(
@@ -374,7 +374,7 @@ with ``from_coefficients``.
 
  .. code-block:: none
 
-    iterative subspace     0.2s   T2 error  16.9 ms (13.1%)
+    iterative subspace     0.3s   T2 error  16.9 ms (13.1%)
 
     tensor([[ 51.9840,  73.3066,  67.2144,  ...,  86.2525,  60.3607,  35.2305],
             [ 20.0000,  23.0461,  30.6613,  ..., 102.2445,  41.3226,  70.2605],
@@ -432,7 +432,7 @@ References
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.687 seconds)
+   **Total running time of the script:** (0 minutes 2.351 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_04-model-based-imaging_01-linear-subspace.py:

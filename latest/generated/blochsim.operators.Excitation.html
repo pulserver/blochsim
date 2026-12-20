@@ -498,19 +498,23 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.operators.</span></span><span class="sig-name descname"><span class="pre">Excitation</span></span><a class="reference internal" href="../_modules/blochsim/sequence/_operators.html#Excitation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.operators.Excitation" title="Link to this definition">#</a></dt>
 <dd><p>Construct an RF excitation event.</p>
 <p>The RF event is placed at the start of the module and tagged as an
-excitation. The rotation is defined by the referenced RF shape, rather
-than by the module duration. Definition 0 corresponds to the ideal hard
-pulse when using the default RF resources.</p>
+excitation. A waveform defines the integrated rotation, independently of the
+module duration. The default is an ideal hard pulse.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>flip_rad</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Flip angle, in radians.</p></li>
 <li><p><strong>phase_rad</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=0.0</em>) – RF phase, in radians.</p></li>
 <li><p><strong>duration_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=0.0</em>) – Time held on the timeline, in seconds.</p></li>
-<li><p><strong>definition_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=0</em>) – RF definition ID; 0 denotes the ideal pulse.</p></li>
 <li><p><strong>frequency_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=0.0</em>) – Frequency offset, in Hz.</p></li>
-<li><p><strong>shim_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=0</em>) – Transmit shim definition; 0 for none.</p></li>
-<li><p><strong>action</strong> (<a class="reference internal" href="blochsim.operators.EventAction.html#blochsim.operators.EventAction" title="blochsim.operators.EventAction"><em>EventAction</em></a><em>, </em><em>default=EventAction.NONE</em>) – EPG gradient action associated with the pulse.</p></li>
+<li><p><strong>waveform</strong> (<em>array-like</em><em>, </em><em>default=None</em>) – Static complex envelope normalized to the specified flip angle.
+None selects an instantaneous ideal rotation.</p></li>
+<li><p><strong>dwell_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Sample duration in seconds; required with a waveform.</p></li>
+<li><p><strong>bandwidth_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Slice-select bandwidth in Hz. Zero denotes a nonselective pulse.</p></li>
+<li><p><strong>shim</strong> (<em>array-like</em><em>, </em><em>default=None</em>) – Complex transmit weights, one per channel. Specify a shim for every
+RF operator in a static parallel-transmit layout.</p></li>
+<li><p><strong>band_frequency_offsets_hz</strong> (<em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Centres of simultaneously excited bands, in Hz.</p></li>
+<li><p><strong>band_bandwidth_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Bandwidth of one band, in Hz.</p></li>
 </ul>
 </dd>
 </dl>
@@ -530,6 +534,9 @@ pulse when using the default RF resources.</p>
 </div><div class="sphx-glr-thumbcontainer" tooltip="In Lesson 2, we built a minimal signal model using sequence operators. Built-in models use the same interface. Here we implement two models: a fast spin echo, compared with FSEModel, and a saturation recovery experiment, compared with its analytical signal equation."><img alt="" src="../_images/sphx_glr_03-custom-signal-model_thumb.png" />
 <p><a class="reference internal" href="autoexamples/01-framework/03-custom-signal-model.html"><span class="doc">3. Custom signal model</span></a></p>
   <div class="sphx-glr-thumbnail-title">3. Custom signal model</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="MR contrast depends on more than T1 and T2. In this lesson, we use an inversion-prepared fingerprinting acquisition to examine transmit-field variation, slice profiles, exchange, magnetization transfer, off-resonance, inversion efficiency, diffusion and flow."><img alt="" src="../_images/sphx_glr_05-advanced-physics_thumb.png" />
+<p><a class="reference internal" href="autoexamples/01-framework/05-advanced-physics.html"><span class="doc">5. Advanced physics</span></a></p>
+  <div class="sphx-glr-thumbnail-title">5. Advanced physics</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="In Lessons 2 and 3, we constructed sequences with built-in operators. Here we implement two operators by composing existing ones: a T2 preparation and an idealized double-echo steady-state readout. Both can be used in custom signal models without modifying the simulation kernels."><img alt="" src="../_images/sphx_glr_07-custom-operator_thumb.png" />
 <p><a class="reference internal" href="autoexamples/01-framework/07-custom-operator.html"><span class="doc">7. Custom operator</span></a></p>
   <div class="sphx-glr-thumbnail-title">7. Custom operator</div>

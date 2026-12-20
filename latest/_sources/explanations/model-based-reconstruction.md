@@ -91,7 +91,7 @@ axis 1, as deepinv and mri-nufft lay it out.
 
 ### Linear subspace reconstruction
 
-An estimator fitted with `rank` stores a {class}`~blochsim.Subspace`. Its `blochsim.Subspace.basis_transposed` property gives the basis in the `(rank, contrasts)` layout used by MRI-NUFFT's `MRISubspace`; BART's `pics -B` and bartorch's `basis=` use `subspace.basis.mT` instead, consistent with their different conjugation conventions.
+An estimator fitted with `rank` stores a {class}`~blochsim.Subspace`. Use `subspace.basis.mH.resolve_conj()` to obtain the basis in the `(rank, contrasts)` layout used by MRI-NUFFT's `MRISubspace`; BART's `pics -B` and bartorch's `basis=` use `subspace.basis.mT` instead, consistent with their different conjugation conventions.
 
 The coefficient reconstruction is linear, so a least-squares objective is convex; uniqueness depends on the encoding and any constraints or regularization. `DictionaryMatcher(...)(coefficients, coefficients=True)` accepts the reconstructed coefficients directly. The required rank is determined by the singular-value spectrum of the simulated signals and the desired approximation accuracy.
 

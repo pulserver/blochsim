@@ -428,7 +428,13 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..</span><span class="w"> </span><span class="kn">import</span> <span class="n">EventHandlers</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">EPGModel</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">CrushedRefocusing</span><span class="p">,</span> <span class="n">EventAction</span><span class="p">,</span> <span class="n">Excitation</span><span class="p">,</span> <span class="n">Sample</span><span class="p">,</span> <span class="n">ShiftOrder</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..operators</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">CrushedRefocusing</span><span class="p">,</span>
+    <span class="n">Excitation</span><span class="p">,</span>
+    <span class="n">Sample</span><span class="p">,</span>
+    <span class="n">ShiftOrder</span><span class="p">,</span>
+    <span class="n">SpoilTransverse</span><span class="p">,</span>
+<span class="p">)</span>
 
 
 <div class="viewcode-block" id="StimulatedEchoModel">
@@ -459,8 +465,8 @@
 <span class="sd">        Configuration states: one order either side of the second pulse and one</span>
 <span class="sd">        after the third.</span>
 
-<span class="sd">    Other Parameters</span>
-<span class="sd">    ----------------</span>
+<span class="sd">    Tissue properties</span>
+<span class="sd">    -----------------</span>
 <span class="sd">    T1, T2 : float or array-like</span>
 <span class="sd">        Relaxation times, in ms.</span>
 <span class="sd">    M0 : float or array-like, default=1.0</span>
@@ -541,7 +547,7 @@
         <span class="k">return</span> <span class="p">[</span>
             <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">excitation</span><span class="p">(</span><span class="n">angles</span><span class="p">[</span><span class="mi">0</span><span class="p">])),</span>
             <span class="p">(</span><span class="n">echo_s</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">refocusing</span><span class="p">(</span><span class="n">angles</span><span class="p">[</span><span class="mi">1</span><span class="p">])),</span>
-            <span class="p">(</span><span class="n">echo_s</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">readout</span><span class="p">(</span><span class="n">action</span><span class="o">=</span><span class="n">EventAction</span><span class="o">.</span><span class="n">SPOIL_AFTER</span><span class="p">)),</span>
+            <span class="p">(</span><span class="n">echo_s</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">readout</span><span class="p">()</span> <span class="o">@</span> <span class="n">SpoilTransverse</span><span class="p">()),</span>
             <span class="p">(</span><span class="n">echo_s</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">mixing_s</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">excitation</span><span class="p">(</span><span class="n">angles</span><span class="p">[</span><span class="mi">2</span><span class="p">])),</span>
             <span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">echo_s</span> <span class="o">/</span> <span class="mi">4</span> <span class="o">+</span> <span class="n">mixing_s</span><span class="p">,</span> <span class="n">ShiftOrder</span><span class="p">()),</span>
             <span class="p">(</span><span class="n">echo_s</span> <span class="o">+</span> <span class="n">mixing_s</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">readout</span><span class="p">()),</span>

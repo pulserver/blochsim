@@ -496,14 +496,11 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="blochsim.operators.Wait">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.operators.</span></span><span class="sig-name descname"><span class="pre">Wait</span></span><a class="reference internal" href="../_modules/blochsim/sequence/_operators.html#Wait"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.operators.Wait" title="Link to this definition">#</a></dt>
-<dd><p>Free-evolution interval, optionally preceded by a dephasing action.</p>
+<dd><p>Free-evolution interval.</p>
 <p>Precession, relaxation and exchange act for the specified duration.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>duration_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Time held on the timeline, in seconds.</p></li>
-<li><p><strong>action</strong> (<a class="reference internal" href="blochsim.operators.EventAction.html#blochsim.operators.EventAction" title="blochsim.operators.EventAction"><em>EventAction</em></a><em>, </em><em>default=EventAction.NONE</em>) – EPG gradient action at the start of the wait.</p></li>
-</ul>
+<dd class="field-odd"><p><strong>duration_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Time held on the timeline, in seconds.</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>

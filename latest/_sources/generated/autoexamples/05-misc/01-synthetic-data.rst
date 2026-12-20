@@ -142,8 +142,8 @@ the home directory.
 
  .. code-block:: none
 
-    Downloading https://www.dropbox.com/s/ogxjwjxdv5mieah/ixi_tiny.zip?dl=1 to /tmp/tmpy66s4p2_.zip
-    0it [00:00, ?it/s]      0%|          | 0/233926107 [00:01<?, ?it/s]      0%|          | 57344/233926107 [00:02<08:40, 449242.54it/s]      0%|          | 172032/233926107 [00:02<04:49, 806827.98it/s]      0%|          | 417792/233926107 [00:02<02:38, 1477700.10it/s]      0%|          | 925696/233926107 [00:02<01:22, 2822679.46it/s]      1%|          | 2285568/233926107 [00:02<00:35, 6559829.93it/s]      3%|▎         | 6053888/233926107 [00:02<00:13, 16855834.74it/s]      6%|▋         | 15040512/233926107 [00:02<00:05, 38284715.03it/s]      9%|▉         | 21348352/233926107 [00:02<00:04, 43127466.21it/s]     12%|█▏        | 27672576/233926107 [00:02<00:04, 46231381.41it/s]     15%|█▍        | 33980416/233926107 [00:03<00:04, 48237307.57it/s]     17%|█▋        | 40304640/233926107 [00:03<00:03, 49636734.45it/s]     19%|█▉        | 45178880/233926107 [00:03<00:08, 21578778.10it/s]     21%|██▏       | 49815552/233926107 [00:03<00:07, 24917920.36it/s]     24%|██▍       | 57114624/233926107 [00:03<00:05, 32349072.54it/s]     28%|██▊       | 66469888/233926107 [00:04<00:03, 44094809.95it/s]     32%|███▏      | 75661312/233926107 [00:04<00:02, 54382550.06it/s]     36%|███▌      | 84377600/233926107 [00:04<00:02, 61511737.12it/s]     39%|███▉      | 91791360/233926107 [00:04<00:02, 61261707.38it/s]     43%|████▎     | 101154816/233926107 [00:04<00:02, 64609868.59it/s]     47%|████▋     | 110706688/233926107 [00:04<00:01, 72370732.68it/s]     51%|█████▏    | 120029184/233926107 [00:04<00:01, 75853898.85it/s]     55%|█████▌    | 129794048/233926107 [00:04<00:01, 81680969.92it/s]     59%|█████▉    | 138330112/233926107 [00:04<00:01, 82453731.03it/s]     63%|██████▎   | 146841600/233926107 [00:05<00:01, 81320621.23it/s]     66%|██████▋   | 155156480/233926107 [00:05<00:00, 81134448.55it/s]     70%|███████   | 164069376/233926107 [00:05<00:00, 79564952.67it/s]     74%|███████▍  | 173326336/233926107 [00:05<00:00, 83156555.15it/s]     78%|███████▊  | 181911552/233926107 [00:05<00:00, 83850247.24it/s]     82%|████████▏ | 191332352/233926107 [00:05<00:00, 83798482.33it/s]     86%|████████▌ | 200810496/233926107 [00:05<00:00, 82165332.73it/s]     89%|████████▉ | 209076224/233926107 [00:05<00:00, 64777363.97it/s]     92%|█████████▏| 216121344/233926107 [00:05<00:00, 62378794.19it/s]     95%|█████████▌| 222740480/233926107 [00:06<00:00, 60272101.88it/s]     98%|█████████▊| 229023744/233926107 [00:06<00:00, 58085938.14it/s]    233930752it [00:06, 36508838.92it/s]                               
+    Downloading https://www.dropbox.com/s/ogxjwjxdv5mieah/ixi_tiny.zip?dl=1 to /tmp/tmp62jnvmgp.zip
+    0it [00:00, ?it/s]      0%|          | 0/233926107 [00:01<?, ?it/s]      1%|          | 2048000/233926107 [00:01<00:11, 20401319.07it/s]      7%|▋         | 16654336/233926107 [00:01<00:02, 92632518.92it/s]     12%|█▏        | 28712960/233926107 [00:01<00:01, 104817769.70it/s]     20%|█▉        | 45883392/233926107 [00:01<00:01, 130919358.47it/s]     25%|██▍       | 57843712/233926107 [00:01<00:01, 116554303.01it/s]     31%|███       | 71704576/233926107 [00:02<00:01, 117924054.80it/s]     36%|███▌      | 83156992/233926107 [00:02<00:01, 85715825.57it/s]      41%|████      | 95428608/233926107 [00:02<00:01, 93211189.14it/s]     47%|████▋     | 109846528/233926107 [00:02<00:01, 104612213.72it/s]     55%|█████▍    | 127672320/233926107 [00:02<00:00, 120779526.52it/s]     60%|██████    | 140402688/233926107 [00:02<00:00, 96926858.61it/s]      65%|██████▍   | 151216128/233926107 [00:02<00:00, 89156312.91it/s]     70%|███████   | 164323328/233926107 [00:03<00:00, 98760863.17it/s]     75%|███████▌  | 176562176/233926107 [00:03<00:00, 104160502.66it/s]     80%|████████  | 187695104/233926107 [00:03<00:00, 97692115.35it/s]      88%|████████▊ | 204922880/233926107 [00:03<00:00, 116696845.10it/s]     93%|█████████▎| 217309184/233926107 [00:03<00:00, 79092500.37it/s]      99%|█████████▉| 231702528/233926107 [00:03<00:00, 90883685.72it/s]    233930752it [00:03, 59700815.19it/s]                               
 
 
 
@@ -208,7 +208,7 @@ phantom contains partial volume.
     Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_17_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_17_model.pt
     Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_model.pt
     Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/warp_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/warp_model.pt
-    128x128 slice, 5733 brain voxels; 92% are a mixture of two tissues or more
+    128x128 slice, 5735 brain voxels; 92% are a mixture of two tissues or more
 
 
 
@@ -241,9 +241,9 @@ assumed relaxation and magnetization values, not measurements from this subject.
 
 
     tissue           voxels     M0  T1 (ms)  T2 (ms)
-    grey matter        2428   0.80     1100     95.0
-    white matter       2297   0.70      650     70.0
-    CSF                 568   1.00     4000   2000.0
+    grey matter        2427   0.80     1100     95.0
+    white matter       2294   0.70      650     70.0
+    CSF                 571   1.00     4000   2000.0
 
 
 
@@ -276,7 +276,7 @@ one call, as three EPG runs instead of one per voxel.
 
  .. code-block:: none
 
-    3 classes x 400 frames in 0.3s -> (3, 400)
+    3 classes x 400 frames in 0.4s -> (3, 400)
 
 
 
@@ -370,7 +370,7 @@ it is not a scanner gradient waveform or a validated hardware acceleration.
 
  .. code-block:: none
 
-    400 arms built in 23.1s
+    400 arms built in 26.0s
 
 
 
@@ -402,7 +402,7 @@ The forward transform takes the coil-weighted image of each frame to k-space:
 
  .. code-block:: none
 
-    forward NUFFT 1.6s -> (400, 8, 768)
+    forward NUFFT 2.7s -> (400, 8, 768)
 
 
 
@@ -440,7 +440,7 @@ the receive sensitivities would ordinarily be estimated.
 
  .. code-block:: none
 
-    adjoint and combine 1.7s
+    adjoint and combine 2.8s
 
 
 
@@ -473,8 +473,8 @@ peak magnitudes, so their absolute intensity scales are not preserved.
 
  .. code-block:: none
 
-    per-frame error inside the brain :  60.3%
-    time-course agreement            : median 0.894, tenth percentile 0.715
+    per-frame error inside the brain :  60.7%
+    time-course agreement            : median 0.893, tenth percentile 0.714
 
 
 
@@ -575,7 +575,7 @@ References
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (2 minutes 33.386 seconds)
+   **Total running time of the script:** (3 minutes 17.906 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_05-misc_01-synthetic-data.py:

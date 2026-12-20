@@ -4,7 +4,7 @@
 .. currentmodule:: blochsim
 
 .. autoclass:: Subspace
-   :members: expand, from_basis, project
+   :members: expand, project
    :special-members: __call__, __matmul__
 
 

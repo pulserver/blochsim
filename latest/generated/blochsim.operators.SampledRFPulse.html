@@ -479,6 +479,7 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.SampledRFPulse"><code class="docutils literal notranslate"><span class="pre">SampledRFPulse</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-operators-sampledrfpulse">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.operators.SampledRFPulse</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -510,9 +511,7 @@ phase or frequency offsets allow a batch of pulse trains.</p>
 <li><p><strong>dwell_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Sample duration, in seconds.</p></li>
 <li><p><strong>phase_rad</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=0.0</em>) – Phase of the whole pulse, in radians.</p></li>
 <li><p><strong>offset_hz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=0.0</em>) – Frequency offset from the centre frequency, in Hz.</p></li>
-<li><p><strong>definition_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=0</em>) – RF definition every sample names; sets the power deposited in a
-semisolid pool. Non-zero requires a single offset.</p></li>
-<li><p><strong>shim_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=0</em>) – Transmit shim definition; 0 for none.</p></li>
+<li><p><strong>shim</strong> (<em>array-like</em><em>, </em><em>default=None</em>) – Complex static transmit weights, one per channel.</p></li>
 </ul>
 </dd>
 </dl>
@@ -524,7 +523,16 @@ semisolid pool. Non-zero requires a single offset.</p></li>
 </div>
 </dd></dl>
 
-<span class="target" id="sphx-glr-backref-blochsim-operators-sampledrfpulse"></span></section>
+<section id="examples-using-blochsim-operators-sampledrfpulse">
+<span id="sphx-glr-backref-blochsim-operators-sampledrfpulse"></span><h2>Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.operators.SampledRFPulse</span></code><a class="headerlink" href="#examples-using-blochsim-operators-sampledrfpulse" title="Link to this heading">#</a></h2>
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="MR contrast depends on more than T1 and T2. In this lesson, we use an inversion-prepared fingerprinting acquisition to examine transmit-field variation, slice profiles, exchange, magnetization transfer, off-resonance, inversion efficiency, diffusion and flow."><img alt="" src="../_images/sphx_glr_05-advanced-physics_thumb.png" />
+<p><a class="reference internal" href="autoexamples/01-framework/05-advanced-physics.html"><span class="doc">5. Advanced physics</span></a></p>
+  <div class="sphx-glr-thumbnail-title">5. Advanced physics</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="This example uses gradient-based optimal control through a spinor simulation to design a slice-selective RF excitation [1]_. The objective is a transverse magnetization magnitude near one in the passband over transmit scalings from 0.8 to 1.2, and near zero in the stopband. The pulse is dimensionless until a physical duration and gradient are chosen."><img alt="" src="../_images/sphx_glr_03-rf-pulse-design_thumb.png" />
+<p><a class="reference internal" href="autoexamples/03-sequence-optimization/03-rf-pulse-design.html"><span class="doc">RF pulse design by optimal control</span></a></p>
+  <div class="sphx-glr-thumbnail-title">RF pulse design by optimal control</div>
+</div></div></section>
+</section>
 
 
                 </article>
@@ -556,6 +564,7 @@ semisolid pool. Non-zero requires a single offset.</p></li>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.SampledRFPulse"><code class="docutils literal notranslate"><span class="pre">SampledRFPulse</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-operators-sampledrfpulse">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.operators.SampledRFPulse</span></code></a></li>
 </ul>
   </nav></div>
 

@@ -96,7 +96,7 @@ Inspect the tissue properties explicitly declared by the signal model:
 
 .. code-block:: Python
 
-    print(f"declared: {', '.join(fingerprinting.exposes)}")
+    print(f"declared: {', '.join(fingerprinting.properties)}")
 
 
 
@@ -124,7 +124,7 @@ their event-based layout is evaluated.
 
 .. code-block:: Python
 
-    print(f"accepted: {', '.join(fingerprinting.accepts)}")
+    print("Additional EPG tissue fields are documented on EPGModel.__call__.")
 
 
 
@@ -134,7 +134,7 @@ their event-based layout is evaluated.
 
  .. code-block:: none
 
-    accepted: T1, T2, M0, B1, inv_efficiency, B1phase, B0, T2prime, D, v, bound_fraction, bound_exchange, bound_T1, bound_T2, poolB_fraction, poolB_exchange, poolB_T1, poolB_T2, poolB_shift, poolC_fraction, poolC_exchange, poolC_T1, poolC_T2, poolC_shift, poolD_fraction, poolD_exchange, poolD_T1, poolD_T2, poolD_shift, poolE_fraction, poolE_exchange, poolE_T1, poolE_T2, poolE_shift
+    Additional EPG tissue fields are documented on EPGModel.__call__.
 
 
 
@@ -177,7 +177,7 @@ Transmit array and RF shim
 With parallel transmission, the effective RF field in a voxel is the
 complex sum of the individual transmit fields. Supply the channel-wise
 magnitude and phase as ``B1`` and ``B1phase``. A
-:class:`~blochsim.pulses.ShimDefinition` specifies the complex drive
+complex array passed as ``shim`` to an RF operator specifies the drive
 weights of the transmit channels.
 
 Take four channels whose sensitivities are a quarter turn apart in phase.
@@ -185,15 +185,17 @@ Equal complex drive weights cancel these four fields. Applying an opposite
 phase offset to each channel makes the fields add coherently. The tissue
 property ``B1phase`` and shim phases are in radians.
 
-.. GENERATED FROM PYTHON SOURCE LINES 110-174
+.. GENERATED FROM PYTHON SOURCE LINES 110-188
 
 .. code-block:: Python
 
     import math
 
-    import blochsim
-    from blochsim.pulses import ShimDefinition
+    from dataclasses import replace
+
     from blochsim.models import FSEModel
+    from blochsim.operators import Excitation, CrushedRefocusing, SampledRFPulse
+    from blochsim.magnetization import EPGMagnetization
 
     CHANNELS, VOXELS = 4, 3
     sensitivity = torch.full((CHANNELS, VOXELS), 1.0 / CHANNELS)
@@ -213,12 +215,24 @@ property ``B1phase`` and shim phases are in radians.
 
     def first_echo(step_rad):
         """First echo of a train driven with a given phase step between channels."""
-        shim = ShimDefinition(
-            0,
-            (1.0,) * CHANNELS,
-            tuple(float(-channel * step_rad) for channel in range(CHANNELS)),
-        )
-        train = FSEModel(ESP=5.0, flip=torch.full((8,), 150.0), states=12, shims={0: shim})
+        shim = torch.exp(-1j * step_rad * torch.arange(CHANNELS))
+
+        class ShimmedExcitation(Excitation):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, shim=shim, **kwargs)
+
+        class ShimmedRefocusing(CrushedRefocusing):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, shim=shim, **kwargs)
+
+        class ShimmedFSE(FSEModel):
+            handlers = replace(
+                FSEModel.handlers,
+                excitation=ShimmedExcitation,
+                refocusing=ShimmedRefocusing,
+            )
+
+        train = ShimmedFSE(ESP=5.0, flip=torch.full((8,), 150.0), states=12)
         return train(**ARRAY)[..., 0].abs()
 
 
@@ -245,7 +259,7 @@ property ``B1phase`` and shim phases are in radians.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 175-188
+.. GENERATED FROM PYTHON SOURCE LINES 189-202
 
 Each RF event can specify its own shim, so excitation and refocusing
 pulses need not use the same transmit weights.
@@ -261,32 +275,48 @@ BlochSim accepts sampled complex RF waveforms, including RF definitions
 imported from Pulseq or MRD descriptions. This example uses a 2 ms
 slice-selective 90-degree SLR pulse designed for a 5 mm slice:
 
-.. GENERATED FROM PYTHON SOURCE LINES 188-195
+.. GENERATED FROM PYTHON SOURCE LINES 202-226
 
 .. code-block:: Python
 
     waveform = np.load(DATA / "slr90.npz")
-    excitation = blochsim.pulses.RFWaveform(
-        waveform["samples"],
+    rf = dict(
+        waveform=waveform["samples"],
         dwell_s=float(waveform["dwell_s"]),
         bandwidth_hz=float(waveform["bandwidth_hz"]),
     )
 
 
+    class ShapedExcitation(Excitation):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **rf, **kwargs)
+
+
+    class ShapedRefocusing(CrushedRefocusing):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **rf, **kwargs)
+
+
+    class ShapedFSE(FSEModel):
+        handlers = replace(
+            FSEModel.handlers, excitation=ShapedExcitation, refocusing=ShapedRefocusing
+        )
 
 
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 196-200
 
-Provide the sampled pulse with ``pulse``; it supplies the RF definition for
-the otherwise ideal RF events in this train. ``across_slice`` sets the
-number of positions through the slice used for signal integration. Without
-it, the simulator evaluates only the centre of the slice.
 
-.. GENERATED FROM PYTHON SOURCE LINES 200-242
+
+.. GENERATED FROM PYTHON SOURCE LINES 227-230
+
+Each RF operator specifies its envelope. ``across_slice`` sets the number of
+positions through the slice used for signal integration. Without it, the
+model evaluates only the centre of the slice.
+
+.. GENERATED FROM PYTHON SOURCE LINES 230-275
 
 .. code-block:: Python
 
@@ -294,8 +324,8 @@ it, the simulator evaluates only the centre of the slice.
     angles = torch.full((48,), 150.0)
 
     hard = FSEModel(**PROTOCOL)(flip=angles)
-    centre = FSEModel(**PROTOCOL, pulse=excitation)(flip=angles)
-    across = FSEModel(**PROTOCOL, pulse=excitation, across_slice=21)(flip=angles)
+    centre = ShapedFSE(**PROTOCOL)(flip=angles)
+    across = ShapedFSE(**PROTOCOL, across_slice=21)(flip=angles)
 
 
 
@@ -319,7 +349,7 @@ it, the simulator evaluates only the centre of the slice.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 243-262
+.. GENERATED FROM PYTHON SOURCE LINES 276-295
 
 The RF pulse produces a nearly uniform flip across its passband and a
 smaller flip outside. For this waveform, the centre-of-slice signal is
@@ -341,7 +371,7 @@ values below are the white matter model of Malik et al. (Magn. Reson. Med.
 2018), on a spoiled gradient echo train driven to steady state. Changing the
 readout handler changes the dephasing assumption of the model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 262-291
+.. GENERATED FROM PYTHON SOURCE LINES 295-324
 
 .. code-block:: Python
 
@@ -381,12 +411,12 @@ readout handler changes the dephasing assumption of the model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 292-294
+.. GENERATED FROM PYTHON SOURCE LINES 325-327
 
 A pool fraction is a tissue property, so sweeping it is one call over many
 voxels. At a fraction of zero both must return the one-pool signal:
 
-.. GENERATED FROM PYTHON SOURCE LINES 294-332
+.. GENERATED FROM PYTHON SOURCE LINES 327-365
 
 .. code-block:: Python
 
@@ -416,7 +446,7 @@ voxels. At a fraction of zero both must return the one-pool signal:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 333-341
+.. GENERATED FROM PYTHON SOURCE LINES 366-374
 
 With these chosen parameters, the secondary free pool increases the
 measured signal and the semisolid pool decreases it. Both changes depend
@@ -427,7 +457,7 @@ observable magnetization through exchange and saturation.
 Both free-pool exchange and semisolid magnetization transfer can be
 included in the same model evaluation:
 
-.. GENERATED FROM PYTHON SOURCE LINES 341-349
+.. GENERATED FROM PYTHON SOURCE LINES 374-382
 
 .. code-block:: Python
 
@@ -449,7 +479,7 @@ included in the same model evaluation:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 350-359
+.. GENERATED FROM PYTHON SOURCE LINES 383-392
 
 Off resonance
 -------------
@@ -461,7 +491,7 @@ train develops a periodic frequency response. This difference is specific
 to the readout and timing assumptions, not a general absence of B0 effects
 in unbalanced acquisitions.
 
-.. GENERATED FROM PYTHON SOURCE LINES 359-379
+.. GENERATED FROM PYTHON SOURCE LINES 392-412
 
 .. code-block:: Python
 
@@ -489,7 +519,7 @@ in unbalanced acquisitions.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 380-390
+.. GENERATED FROM PYTHON SOURCE LINES 413-423
 
 The signal repeats every 1 / TR = 100 Hz, with the dotted lines at the band
 centres.
@@ -502,7 +532,7 @@ magnetization (unity is perfect inversion). The effect on contrast is
 strongest near the beginning of this inversion-prepared train and diminishes
 as the preceding inversion becomes less influential.
 
-.. GENERATED FROM PYTHON SOURCE LINES 390-410
+.. GENERATED FROM PYTHON SOURCE LINES 423-443
 
 .. code-block:: Python
 
@@ -529,7 +559,7 @@ as the preceding inversion becomes less influential.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 411-421
+.. GENERATED FROM PYTHON SOURCE LINES 444-454
 
 Diffusion and flow
 ------------------
@@ -542,7 +572,7 @@ scale, the diffusion and gradient-induced flow phase terms are inactive;
 flow washout can still occur if a voxel length is specified. Specify ``D``
 in µm²/ms and velocity ``v`` in m/s.
 
-.. GENERATED FROM PYTHON SOURCE LINES 421-434
+.. GENERATED FROM PYTHON SOURCE LINES 454-467
 
 .. code-block:: Python
 
@@ -566,13 +596,13 @@ in µm²/ms and velocity ``v`` in m/s.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 435-438
+.. GENERATED FROM PYTHON SOURCE LINES 468-471
 
 Diffusion causes relatively small changes for this gradient schedule.
 The plot shows the difference from the zero-diffusion signal, normalized
 by its peak amplitude. Flow produces a larger change for these parameters.
 
-.. GENERATED FROM PYTHON SOURCE LINES 438-469
+.. GENERATED FROM PYTHON SOURCE LINES 471-502
 
 
 
@@ -593,7 +623,7 @@ by its peak amplitude. Flow produces a larger change for these parameters.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 470-482
+.. GENERATED FROM PYTHON SOURCE LINES 503-515
 
 Diffusion attenuates coherence pathways with nonzero spatial wavenumber.
 Flow changes the phase of those pathways and replaces some of the
@@ -608,7 +638,7 @@ these parameters explicitly produces the same result as leaving them out.
 The dispatcher can avoid unnecessary computation for inactive physics when
 the path permits it.
 
-.. GENERATED FROM PYTHON SOURCE LINES 482-495
+.. GENERATED FROM PYTHON SOURCE LINES 515-528
 
 .. code-block:: Python
 
@@ -638,7 +668,7 @@ the path permits it.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 496-510
+.. GENERATED FROM PYTHON SOURCE LINES 529-543
 
 The kernels already support up to four additional exchanging free pools and
 one semisolid pool. Physics beyond the implemented model, such as arbitrary
@@ -658,7 +688,7 @@ baseline signal.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.701 seconds)
+   **Total running time of the script:** (0 minutes 2.437 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_05-advanced-physics.py:

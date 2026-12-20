@@ -431,7 +431,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..</span><span class="w"> </span><span class="kn">import</span> <span class="n">EventHandlers</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">EPGModel</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">EventAction</span><span class="p">,</span> <span class="n">Excitation</span><span class="p">,</span> <span class="n">Operator</span><span class="p">,</span> <span class="n">Sample</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">Excitation</span><span class="p">,</span> <span class="n">Operator</span><span class="p">,</span> <span class="n">Sample</span><span class="p">,</span> <span class="n">ShiftOrder</span><span class="p">,</span> <span class="n">SpoilTransverse</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._pulses</span><span class="w"> </span><span class="kn">import</span> <span class="n">excitation_factory</span><span class="p">,</span> <span class="n">inversion_parts</span><span class="p">,</span> <span class="n">per_shot</span>
 
 
@@ -481,8 +481,8 @@
 <span class="sd">        Number of retained EPG orders. The default is one for ideal spoiling,</span>
 <span class="sd">        or up to one order per repetition within the engine limit for RF spoiling.</span>
 
-<span class="sd">    Other Parameters</span>
-<span class="sd">    ----------------</span>
+<span class="sd">    Tissue properties</span>
+<span class="sd">    -----------------</span>
 <span class="sd">    T1, T2 : float or array-like</span>
 <span class="sd">        Relaxation times, in ms.</span>
 <span class="sd">    M0 : float or array-like, default=1.0</span>
@@ -586,19 +586,19 @@
         <span class="p">)</span>
         <span class="k">if</span> <span class="n">rf_spoiling</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">turns</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">angles</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-            <span class="n">after</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">SPOIL_AFTER</span>
+            <span class="n">after</span> <span class="o">=</span> <span class="n">SpoilTransverse</span><span class="p">()</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">shots</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">angles</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
             <span class="n">increment</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">rf_spoiling</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">))</span>
             <span class="n">turns</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">remainder</span><span class="p">(</span><span class="n">increment</span> <span class="o">*</span> <span class="n">shots</span> <span class="o">*</span> <span class="p">(</span><span class="n">shots</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span>
-            <span class="n">after</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">SHIFT_AFTER</span>
+            <span class="n">after</span> <span class="o">=</span> <span class="n">ShiftOrder</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">angle</span><span class="p">,</span> <span class="n">turn</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">angles</span><span class="o">.</span><span class="n">unbind</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">turns</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
             <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
                 <span class="n">Operator</span><span class="p">(</span>
                     <span class="n">pulse</span><span class="p">(</span><span class="n">angle</span><span class="p">,</span> <span class="n">turn</span><span class="p">),</span>
                     <span class="p">(</span>
                         <span class="n">pulse_s</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">echo_s</span><span class="p">,</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">readout</span><span class="p">(</span><span class="n">turn</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="n">after</span><span class="p">),</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">readout</span><span class="p">(</span><span class="n">turn</span><span class="p">)</span> <span class="o">@</span> <span class="n">after</span><span class="p">,</span>
                     <span class="p">),</span>
                     <span class="n">duration_s</span><span class="o">=</span><span class="n">repetition_s</span><span class="p">,</span>
                 <span class="p">)</span>

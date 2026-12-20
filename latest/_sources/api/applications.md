@@ -6,7 +6,7 @@
 
 ## Temporal basis
 
-`Subspace.basis_transposed` provides the basis in `(rank, contrasts)` order for compatible subspace encoding operators. The parameter estimators can use the same temporal basis.
+`Subspace.basis` has shape `(contrasts, rank)`. Use `basis.mT` for BART and bartorch, or `basis.mH.resolve_conj()` for MRI-NUFFT; the transpose and Hermitian transpose differ for complex bases. The parameter estimators can use the same temporal basis.
 
 | Object | Description |
 | --- | --- |
@@ -14,7 +14,7 @@
 
 ## Parameter estimation
 
-Estimators infer tissue parameters from measured voxel signals. Construct an estimator with the signal model, fit it using a simulated training set, then call it to a volume:
+Estimators infer tissue parameters from measured voxel signals. Construct an estimator with the signal model and training properties, then call it on a volume:
 
 ```python
 fitter = PERK(acquisition, n_features=1000, T1=(200.0, 3000.0), T2=(10.0, 300.0), noise_std=0.01)
@@ -23,7 +23,7 @@ maps = fitter(volume)
 
 `fit(signals=..., parameters=...)` accepts precomputed training arrays instead of simulating a training set from tissue parameters; in this case the call returns the parameter columns as a tensor. The `rank` or `subspace` argument to `fit` selects a temporal {class}`~blochsim.Subspace`. The fitted basis is available as `subspace`.
 
-`fitter(volume, execution="auto")` can distribute a large volume over the available CUDA devices. PERK also supports estimated absolute prediction errors (`uncertainty=True`; see `uncertainty=True`). For voxel-wise nonlinear least-squares fitting, bartorch's `apps.mobafit` uses the signal model and derivatives supplied by {class}`~blochsim.ModelOperator`.
+`fitter(volume, execution="auto")` can distribute a large volume over the available CUDA devices. PERK also supports estimated absolute prediction errors (`uncertainty=True`). For voxel-wise nonlinear least-squares fitting, bartorch's `apps.mobafit` uses the signal model and derivatives supplied by {class}`~blochsim.ModelOperator`.
 
 See {doc}`../explanations/parameter-estimation` for the mathematical methods.
 
@@ -50,16 +50,16 @@ Optimize a differentiable objective with respect to sequence parameters; see
 
 Design refocusing trains from prescribed echo amplitudes. The functions accept and return NumPy arrays, use degrees and milliseconds, and compute in double precision on the CPU without PyTorch.
 
-{func}`~blochsim.trains.prescribed_flips` solves the inverse EPG problem for successive echoes of a CPMG train, optionally including relaxation. {func}`~blochsim.trains.busse_flips` constructs variable-flip-angle refocusing trains for long 3D FSE acquisitions. {func}`~blochsim.trains.effective_te` estimates contrast-equivalent echo times, and {func}`~blochsim.trains.busse_centre_echo` selects a centre echo nearest a target effective TE. Multiple trains can be designed in a single batched call.
+{func}`~blochsim.trains.prescribed_flips` solves the inverse EPG problem for successive echoes of a CPMG train, optionally including relaxation. {func}`~blochsim.trains.variable_refocusing_flips` constructs variable-flip-angle refocusing trains for long 3D FSE acquisitions. {func}`~blochsim.trains.effective_te` estimates contrast-equivalent echo times, and {func}`~blochsim.trains.centre_echo_for_te` selects a centre echo nearest a target effective TE. Multiple trains can be designed in a single batched call.
 
-The routines also expose derivatives for train optimization: {func}`~blochsim.trains.prescribed_flips` with respect to the target echo amplitudes and first flip angle, {func}`~blochsim.trains.effective_te` with respect to the refocusing angles, and {func}`~blochsim.trains.busse_flips` with respect to its three control angles.
+The routines also expose derivatives for train optimization: {func}`~blochsim.trains.prescribed_flips` with respect to the target echo amplitudes and first flip angle, {func}`~blochsim.trains.effective_te` with respect to the refocusing angles, and {func}`~blochsim.trains.variable_refocusing_flips` with respect to its three control angles.
 
 | Object | Description |
 | --- | --- |
 | {obj}`~blochsim.trains.prescribed_flips` | Refocusing angles and resulting echo amplitudes for a prescribed signal. |
 | {obj}`~blochsim.trains.effective_te` | Contrast-equivalent echo time of every echo of a train. |
-| {obj}`~blochsim.trains.busse_flips` | Variable flip angles with a prescribed lowest, centre and highest angle. |
-| {obj}`~blochsim.trains.busse_centre_echo` | Centre echo whose contrast-equivalent echo time is nearest a target. |
+| {obj}`~blochsim.trains.variable_refocusing_flips` | Variable flip angles with a prescribed lowest, centre and highest angle. |
+| {obj}`~blochsim.trains.centre_echo_for_te` | Centre echo whose contrast-equivalent echo time is nearest a target. |
 
 ## Model operator
 
@@ -74,4 +74,4 @@ The routines also expose derivatives for train optimization: {func}`~blochsim.tr
 
 | Object | Description |
 | --- | --- |
-| {obj}`~blochsim.sequence.ReadoutModulation` | Compress transverse evolution during ADC samples. |
+| {obj}`~blochsim.ReadoutModulation` | Compress transverse evolution during ADC samples. |

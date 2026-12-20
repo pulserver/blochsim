@@ -481,6 +481,7 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model-classes">Model classes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tissue-properties">Tissue properties</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#imported-acquisitions">Imported acquisitions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gpu-kernels">GPU kernels</a></li>
 </ul>
@@ -549,6 +550,10 @@
 </table>
 </div>
 </section>
+<section id="tissue-properties">
+<h2>Tissue properties<a class="headerlink" href="#tissue-properties" title="Link to this heading">#</a></h2>
+<p>Model catalogue pages distinguish protocol parameters from the tissue properties supplied when calling the model. The same tissue values can be fixed at construction. The full set of supported EPG tissue inputs is documented in <a class="reference internal" href="../generated/blochsim.EPGModel.html#blochsim.EPGModel.__call__" title="blochsim.EPGModel.__call__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__call__()</span></code></a>; closed-form models accept only their declared <code class="docutils literal notranslate"><span class="pre">properties</span></code>.</p>
+</section>
 <section id="imported-acquisitions">
 <h2>Imported acquisitions<a class="headerlink" href="#imported-acquisitions" title="Link to this heading">#</a></h2>
 <p>Construct a concrete EPG model with <code class="docutils literal notranslate"><span class="pre">FSEModel.from_pulseq(&quot;train.seq&quot;)</span></code> or read an MRD stream with <code class="docutils literal notranslate"><span class="pre">FSEModel.from_mrd(stream)</span></code>. The model’s handlers determine how RF, ADC and wait blocks are interpreted. For ADC metadata, call the imported model with <code class="docutils literal notranslate"><span class="pre">return_result=True</span></code>.</p>
@@ -559,7 +564,7 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.sequence.SimulationResult.html#blochsim.sequence.SimulationResult" title="blochsim.sequence.SimulationResult"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SimulationResult</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.SimulationResult.html#blochsim.SimulationResult" title="blochsim.SimulationResult"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SimulationResult</span></code></a></p></td>
 <td><p>Sampled signals, timestamps and acquisition indices.</p></td>
 </tr>
 </tbody>
@@ -633,6 +638,7 @@
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model-classes">Model classes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tissue-properties">Tissue properties</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#imported-acquisitions">Imported acquisitions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gpu-kernels">GPU kernels</a></li>
 </ul>

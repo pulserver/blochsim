@@ -494,7 +494,7 @@
 
 
 <div class="viewcode-block" id="ReadoutModulation">
-<a class="viewcode-back" href="../../../generated/blochsim.sequence.ReadoutModulation.html#blochsim.sequence.ReadoutModulation">[docs]</a>
+<a class="viewcode-back" href="../../../generated/blochsim.ReadoutModulation.html#blochsim.ReadoutModulation">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ReadoutModulation</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Low-rank transverse evolution during a set of ADC sampling intervals.</span>
 
@@ -548,7 +548,7 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; import torch</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import ReadoutModulation</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim import ReadoutModulation</span>
 <span class="sd">    &gt;&gt;&gt; modulation = ReadoutModulation(</span>
 <span class="sd">    ...     [0., 0.001], [0., 0.001], [0., 0.001],</span>
 <span class="sd">    ...     torch.tensor([0.08]), torch.tensor([float("inf")]),</span>
@@ -657,7 +657,7 @@
                 <span class="p">)</span>
 
 <div class="viewcode-block" id="ReadoutModulation.__call__">
-<a class="viewcode-back" href="../../../generated/blochsim.sequence.ReadoutModulation.html#blochsim.sequence.ReadoutModulation.__call__">[docs]</a>
+<a class="viewcode-back" href="../../../generated/blochsim.ReadoutModulation.html#blochsim.ReadoutModulation.__call__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">indices</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the modulation coefficients of selected entries.</span>
 
