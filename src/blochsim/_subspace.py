@@ -227,10 +227,7 @@ class Subspace:
             raise ValueError("basis must have shape (contrasts, rank)")
         if singular_values is not None:
             singular_values = torch.as_tensor(singular_values)
-            if (
-                singular_values.ndim != 1
-                or singular_values.numel() < basis.shape[-1]
-            ):
+            if singular_values.ndim != 1 or singular_values.numel() < basis.shape[-1]:
                 raise ValueError("singular values must include all retained directions")
         self._set(basis, singular_values, None)
 
