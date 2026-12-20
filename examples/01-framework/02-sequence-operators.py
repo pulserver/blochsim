@@ -4,7 +4,7 @@
 =====================
 
 Lesson 1 introduced a built-in signal model. Here we construct a spin echo
-using the sequence operators in :doc:`blochsim.sequence </api/sequence>`,
+using the physical operators in :doc:`blochsim.operators </api/operators>`,
 then evaluate it as a signal model.
 
 **Learning objectives**
@@ -124,15 +124,21 @@ print(ours == shipped)
 # particular, the position of the sample relative to the gradient shift
 # distinguishes the two unbalanced steady-state signals:
 #
-# ======================================  ======================================
-# Readout                                 Dephasing and sample ordering
-# ======================================  ======================================
-# :class:`~blochsim.operators.SampleThenSpoil`   ideal spoiling (spoiled gradient echo)
-# :class:`~blochsim.operators.SampleThenShift`   one unbalanced gradient (FID of an SSFP train)
-# :class:`~blochsim.operators.ShiftThenSample`   sampled after the unbalanced gradient (echo of an SSFP train)
-# :class:`~blochsim.operators.SampleThenWait`  no net gradient shift (balanced)
-# :class:`~blochsim.operators.SampleEchoCenter`    no readout shift; crushers are associated with refocusing
-# ======================================  ======================================
+# .. list-table::
+#    :header-rows: 1
+#
+#    * - Readout
+#      - Dephasing and sample ordering
+#    * - :class:`~blochsim.operators.SampleThenSpoil`
+#      - Ideal spoiling (spoiled gradient echo).
+#    * - :class:`~blochsim.operators.SampleThenShift`
+#      - One unbalanced gradient (FID of an SSFP train).
+#    * - :class:`~blochsim.operators.ShiftThenSample`
+#      - Sample after the unbalanced gradient (echo of an SSFP train).
+#    * - :class:`~blochsim.operators.SampleThenWait`
+#      - No net gradient shift (balanced).
+#    * - :class:`~blochsim.operators.SampleEchoCenter`
+#      - No readout shift; crushers are associated with refocusing.
 #
 # An event handler associates an RF or ADC role with an operator class.
 # Specify the operations required for the acquisition explicitly:

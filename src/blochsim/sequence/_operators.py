@@ -387,7 +387,7 @@ class IdealInversion(_NativeOperator):
     The EPG engine applies inversion efficiency to the longitudinal states,
     ``Mz -> -efficiency * Mz``, rather than performing an RF rotation.
     The ideal inversion does not deposit RF energy in a semisolid pool;
-    use :func:`off_resonance_pulse` to model saturation by an RF preparation.
+    use :class:`~blochsim.operators.OffResonancePulse` to model saturation by an RF preparation.
 
     Parameters
     ----------

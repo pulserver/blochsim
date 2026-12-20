@@ -888,7 +888,7 @@ class SignalModel(_SignalModel):
         Returns
         -------
         sequence of Operator or (float, Operator)
-            Operators from :attr:`handlers`.
+            Operators from the model's ``handlers``.
 
         Raises
         ------

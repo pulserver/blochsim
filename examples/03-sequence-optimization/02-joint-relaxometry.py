@@ -5,7 +5,7 @@ Joint relaxometry protocol design
 
 This example selects flip angles for joint T1 and T2 estimation using a
 DESPOT-style protocol comprising spoiled gradient echo and balanced SSFP
-measurements [1]_. A Cramér-Rao bound derived from the joint signal Jacobian
+measurements [Teixeira2018]_. A Cramér-Rao bound derived from the joint signal Jacobian
 provides a local precision objective. The optimized protocol is then tested
 in a synthetic BrainWeb mapping experiment.
 
@@ -490,11 +490,11 @@ for name in ("T1", "T2"):
     plt.show()
 # sphinx_gallery_end_ignore
 
-#
+# %%
 # References
 # ----------
 #
-# .. [1] Teixeira, R. P. A. G., Malik, S. J., Hajnal, J. V., "Joint system
+# .. [Teixeira2018] Teixeira, R. P. A. G., Malik, S. J., Hajnal, J. V., "Joint system
 #    relaxometry (JSR) and Cramer-Rao lower bound optimization of sequence
 #    parameters: a framework for enhanced precision of DESPOT T1 and T2
 #    estimation", Magnetic Resonance in Medicine 79.1 (2018), pp. 234-245.
