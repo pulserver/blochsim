@@ -37,7 +37,9 @@ class EventHandlers:
     readout : type[Operator], default=Sample
         ADC sample and any associated EPG action.
     wait : type[Operator], default=Wait
-        Free-evolution interval in a synthetic layout.
+        Free evolution in a synthetic layout or a Pulseq block without RF or ADC.
+        The handler receives ``duration_s`` for the whole block. MRD streams
+        without block durations cannot use custom wait handlers.
 
     Notes
     -----

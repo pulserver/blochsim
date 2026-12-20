@@ -90,9 +90,9 @@ Declare handlers on the concrete model class. To change one slot in an existing 
 | `other` | RF, use *other* | Preserve event |
 | `unknown` | RF, use unspecified | Preserve event |
 | `readout` | ADC, with the gradients after it | `Sample` |
-| `wait` | wait, with or without a gradient | `Wait` |
+| `wait` | Pulseq block without RF or ADC; synthetic wait | `Wait` |
 
-For imports, handlers receive the RF or ADC metadata documented by {class}`~blochsim.EventHandlers`. Models with per-event or protocol-dependent gradient actions require a concrete subclass with an explicit handler mapping for importing a reduced description. Synthetic SPGR trains and stimulated-echo layouts pass the event-specific `action` keyword to their readout handler. Finite RF waveforms are defined by the protocol; conflicting RF handler overrides are rejected rather than ignored.
+For imports, handlers receive the RF, ADC or wait metadata documented by {class}`~blochsim.EventHandlers`. Models with per-event or protocol-dependent gradient actions require a concrete subclass with an explicit handler mapping for importing a reduced description. Synthetic SPGR trains and stimulated-echo layouts pass the event-specific `action` keyword to their readout handler. Every Pulseq block without RF or ADC supplies its duration to the wait handler. The default free evolution is implicit in the event timestamps. Custom wait handlers require block durations, which reduced MRD descriptions may lack. Finite RF waveforms are defined by the protocol; conflicting RF handler overrides are rejected rather than ignored.
 
 | Object | Description |
 | --- | --- |

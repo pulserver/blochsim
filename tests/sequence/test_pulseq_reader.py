@@ -358,3 +358,41 @@ def test_the_echo_timestamp_is_the_centre_of_its_dwell(tmp_path):
     assert described.events[2].timestamp_us == pytest.approx(
         1e6 * float(np.asarray(t_adc)[centre]), abs=1e-3
     )
+
+
+def test_wait_handler_receives_each_non_rf_non_adc_block(gradient_echo):
+    from dataclasses import replace
+
+    from blochsim import EventHandlers, SignalModel
+    from blochsim.operators import Sample, SequenceOperator, SpoilTransverse, Wait
+    from blochsim.sequence import EventAction
+
+    sequence, description = gradient_echo
+    intervals = []
+
+    class SpoilingWait(SequenceOperator):
+        def __init__(self, duration_s):
+            intervals.append(duration_s)
+            super().__init__(SpoilTransverse(), Wait(duration_s))
+
+    class GRE(SignalModel):
+        handlers = EventHandlers(readout=Sample, wait=SpoilingWait)
+
+    model = GRE(description)
+    assert intervals == pytest.approx(
+        [sequence.block_durations[2], sequence.block_durations[4]]
+    )
+    markers = [
+        event
+        for event in model.describe().events
+        if event.action == EventAction.SPOIL_AFTER
+    ]
+    assert len(markers) == 2
+    # The pre-readout block spoils all transverse magnetization.
+    assert model(T1=1000.0, T2=80.0).abs().max() < 1e-6
+    unknown = replace(
+        description,
+        events=tuple(replace(e, block_duration_us=None) for e in description.events),
+    )
+    with pytest.raises(ValueError, match="no Pulseq block duration"):
+        GRE(unknown)

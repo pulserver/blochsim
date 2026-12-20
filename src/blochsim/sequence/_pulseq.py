@@ -419,7 +419,12 @@ def read_pulseq_description(
                 )
             )
         else:
-            events.append(SequenceEvent.wait(1e6 * block_s))
+            events.append(
+                SequenceEvent.wait(
+                    1e6 * block_s,
+                    block_duration_us=1e6 * float(sequence.block_durations[index]),
+                )
+            )
 
     return SequenceDescription(
         subsequence_index=subsequence_index,

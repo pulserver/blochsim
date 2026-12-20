@@ -91,7 +91,7 @@ A description comes from the layout, a Pulseq file or an MRD stream. The model a
 
 The `properties` mapping declares the model's tissue parameters; `tissue_defaults` specifies default property values. The `handlers` attribute declares an `EventHandlers` mapping of RF and ADC roles to operator classes. Assign individual operators to describe the physical assumptions of the sequence; use `dataclasses.replace` to customize one handler on a concrete subclass.
 
-RF events are dispatched according to their use tags (`excitation`, `refocusing`, `inversion`, `saturation`, `preparation` or `other`); an untagged pulse is preserved by default. ADC events use `readout`, and synthetic layouts use the `wait` handler for free-evolution intervals. The built-in readout operators `SampleThenSpoil`, `SampleThenShift`, `SampleThenWait` and `SampleEchoCenter` implement the corresponding spoiling and refocusing conventions.
+RF events are dispatched according to their use tags (`excitation`, `refocusing`, `inversion`, `saturation`, `preparation` or `other`); an untagged pulse is preserved by default. ADC events use `readout`, and Pulseq blocks without RF or ADC and synthetic free-evolution intervals use the `wait` handler. The built-in readout operators `SampleThenSpoil`, `SampleThenShift`, `SampleThenWait` and `SampleEchoCenter` implement the corresponding spoiling and refocusing conventions.
 
 ### Layout
 

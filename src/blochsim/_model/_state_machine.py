@@ -46,7 +46,7 @@ from typing import Any
 import torch
 
 from .._execution import without_policy
-from ..operators import Operator
+from ..operators import Operator, Wait
 from ..sequence import (
     EpgEngine,
     EventType,
@@ -129,6 +129,14 @@ def realised(
             parts.append((when, _rf_operator(event, handlers, offset)))
         elif event.type is EventType.ADC:
             parts.append((when, _adc_operator(event, handlers)))
+        elif event.type is EventType.WAIT and handlers.wait is not Wait:
+            if event.block_duration_us is None:
+                raise ValueError(
+                    "the imported wait has no Pulseq block duration; cannot apply a custom wait handler"
+                )
+            parts.append(
+                (when, handlers.wait(duration_s=event.block_duration_us * 1e-6))
+            )
     if not parts:
         return description
     events, _played_s = _arrange_operators(*parts)

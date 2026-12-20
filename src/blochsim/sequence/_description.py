@@ -154,6 +154,9 @@ class SequenceEvent:
     action : EventAction
         Gradient-induced EPG shifts before or after refocusing, or shifts and
         ideal spoiling after an ADC event.
+    block_duration_us : float, optional
+        Duration of a Pulseq block without RF or ADC, when available. Not
+        used by the native engine, which integrates between event timestamps.
 
     Examples
     --------
@@ -168,22 +171,27 @@ class SequenceEvent:
     timestamp_us: Any
     params: tuple[Any, ...] = ()
     action: EventAction = EventAction.NONE
+    block_duration_us: float | None = None
 
     @classmethod
-    def wait(cls, timestamp_us: Any) -> SequenceEvent:
+    def wait(
+        cls, timestamp_us: Any, *, block_duration_us: float | None = None
+    ) -> SequenceEvent:
         """Create an event that only marks a time.
 
         Parameters
         ----------
         timestamp_us : float or torch.Tensor
             Time of the event, in microseconds from the start of the stream.
+        block_duration_us : float, optional
+            Duration of the originating Pulseq block, in microseconds.
 
         Returns
         -------
         SequenceEvent
             A ``WAIT`` event with no payload and no gradient action.
         """
-        return cls(EventType.WAIT, timestamp_us)
+        return cls(EventType.WAIT, timestamp_us, block_duration_us=block_duration_us)
 
     @classmethod
     def rf(
