@@ -15,8 +15,8 @@ import pytest
 import torch
 
 from blochsim import SignalModel
-from blochsim.models import MP2RAGEModel
-from blochsim.sequence import excitation
+from blochsim.models import MP2RAGEModel, MP2RAGETrainModel
+from blochsim.operators import Excitation
 
 # The protocol of Marques et al., Neuroimage 49(2):1271, Table 1 at 7 T.
 TI_MS = (800.0, 2700.0)
@@ -235,11 +235,8 @@ def played(description, **properties):
     origin. The kernels return transverse magnetization, whose phase carries
     the sign the closed form writes directly.
     """
-    replayed = SignalModel.from_description(
+    replayed = MP2RAGETrainModel(
         description,
-        handlers=MP2RAGEModel.handlers,
-        properties=MP2RAGEModel.properties,
-        tissue_defaults=MP2RAGEModel.tissue_defaults,
         record="echo",
         states=1,
     )
@@ -260,7 +257,11 @@ def test_a_description_played_back_is_the_closed_form(before, after) -> None:
     simulator = MP2RAGEModel(**protocol)
 
     closed = simulator(T1=T1_MS, inv_efficiency=EFFICIENCY)
-    got = played(simulator.describe(**protocol), T1=T1_MS, inv_efficiency=EFFICIENCY)
+    got = played(
+        MP2RAGETrainModel(**protocol).describe(**protocol),
+        T1=T1_MS,
+        inv_efficiency=EFFICIENCY,
+    )
 
     error = (got - closed).abs().max() / closed.abs().max()
     assert float(error) < 1e-4, f"{float(error):.2e}"
@@ -275,7 +276,7 @@ def test_only_the_k_space_centre_of_each_block_is_flagged() -> None:
     before, after = 26, 102
     protocol = dict(PROTOCOL, nshots=before + after, reference=before)
 
-    readouts = MP2RAGEModel(**protocol).describe(**protocol).adc_events
+    readouts = MP2RAGETrainModel(**protocol).describe(**protocol).adc_events
     flagged = [index for index, event in enumerate(readouts) if event.is_echo]
 
     assert len(readouts) == 2 * (before + after)
@@ -297,30 +298,51 @@ def test_a_train_that_does_not_fit_says_which_wait_is_negative(
     protocol = dict(PROTOCOL, nshots=128, **overrides)
 
     with pytest.raises(ValueError, match=complaint):
-        MP2RAGEModel(**protocol).describe(**protocol)
+        MP2RAGETrainModel(**protocol).describe(**protocol)
 
     with pytest.raises(ValueError, match=complaint):
         MP2RAGEModel(**protocol)(T1=1000.0)
 
 
 def test_custom_excitation_is_not_bypassed_by_the_closed_form() -> None:
-    def unrotated(flip_rad, phase_rad=0.0):
-        return excitation(0.0 * flip_rad, phase_rad)
+    class Unrotated(Excitation):
+        def __init__(self, flip_rad, phase_rad=0.0):
+            super().__init__(0.0 * flip_rad, phase_rad)
 
     protocol = dict(PROTOCOL, nshots=4)
     baseline = MP2RAGEModel(**protocol)(T1=1000.0)
-    custom = MP2RAGEModel(
-        **protocol,
-        handlers=replace(MP2RAGEModel.handlers, excitation=unrotated),
-    )(T1=1000.0)
+
+    class CustomMP2RAGE(MP2RAGETrainModel):
+        handlers = replace(MP2RAGETrainModel.handlers, excitation=Unrotated)
+
+    custom = CustomMP2RAGE(**protocol)(T1=1000.0)
     assert baseline.abs().max() > 0.0
     assert custom.abs().max() < 1e-6
 
 
 def test_additional_tissue_properties_use_the_event_based_model() -> None:
-    model = MP2RAGEModel(**PROTOCOL, nshots=4)
+    model = MP2RAGETrainModel(**PROTOCOL, nshots=4)
     tissue = {"T1": torch.tensor(1000.0), "B1phase": torch.tensor(0.25)}
     expected = SignalModel.evaluate(model, tissue)
     actual = model(**tissue)
     torch.testing.assert_close(actual, expected)
     assert actual.is_complex()
+
+
+def test_closed_form_does_not_switch_to_event_based_model():
+    import pytest
+
+    from blochsim.simulators import mp2rage_train_sim
+
+    protocol = dict(PROTOCOL, nshots=4)
+    model = MP2RAGEModel(**protocol)
+    with pytest.raises(ValueError, match="MP2RAGETrainModel"):
+        model(T1=1000.0, record="all")
+    with pytest.raises(ValueError, match="MP2RAGETrainModel"):
+        model(T1=1000.0, repetitions=1)
+    with pytest.raises(ValueError, match="does not model"):
+        model(T1=1000.0, B1phase=0.25)
+    train = MP2RAGETrainModel(**protocol)(T1=1000.0, repetitions=1)
+    torch.testing.assert_close(
+        train, mp2rage_train_sim(**protocol, T1=1000.0, repetitions=1)
+    )

@@ -1,15 +1,5 @@
-"""Signal-model authoring: the :class:`SignalModel` base class and :func:`simulate`.
+"""Signal-model authoring."""
 
-Models declare tissue properties and event operators directly on the class.
-"""
+from ._state_machine import EventHandlers, SignalModel
 
-from __future__ import annotations
-
-__all__ = [
-    "SignalModel",
-    "Simulator",
-    "simulate",
-]
-
-from ._run import Simulator, simulate
-from ._state_machine import SignalModel
+__all__ = ["EventHandlers", "SignalModel"]

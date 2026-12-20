@@ -28,7 +28,8 @@ from figure_style import FOREGROUND, STYLE, legend_outside
 
 from blochsim import SignalModel
 from blochsim.models import FSEModel, MRFModel, SPGRModel
-from blochsim.sequence import EventAction, excitation, sample_then_spoil, wait
+from blochsim.operators import Excitation, SampleThenSpoil, Wait
+from blochsim.sequence import EventAction
 
 #: The example sequence the description figures are read from.
 SEQ_FILE = Path(__file__).resolve().parent.parent / "examples/01-framework/fse.seq"
@@ -704,7 +705,7 @@ def signal_model():
     sources = [
         ("layout(**protocol)", "the default, built\nby the constructor"),
         ("from_pulseq", "a .seq file"),
-        ("from_description", "an MRD stream"),
+        ("Model(description)", "an MRD stream"),
     ]
     for row, (title, subtitle) in enumerate(sources):
         y = 2.2 - row * 1.1
@@ -736,7 +737,7 @@ def signal_model():
     axis.text(
         6.0 + width / 2,
         2.3,
-        "excitation, refocusing, inversion,\nsaturation, readout, delay",
+        "excitation, refocusing, inversion,\nsaturation, readout, wait",
         ha="center",
         va="center",
         color=MUTED,
@@ -751,7 +752,7 @@ def pipeline():
     """From the sequence you write to the signal, and where each piece runs."""
     figure, axis = plt.subplots(figsize=(PAGE_WIDTH, 3.0))
     stages = [
-        ("operators", "excitation, sample,\nshift_order, wait", TRANSVERSE),
+        ("operators", "Excitation, Sample,\nShiftOrder, Wait", TRANSVERSE),
         ("description", "events, timestamps,\naction words", TRANSVERSE),
         ("packed buffers", "one array per\nevent field", ACCENT),
         ("fused kernel", "one program\nper voxel", LONGITUDINAL),
@@ -1276,7 +1277,7 @@ class _SpoiledTrain(SignalModel):
     """A spoiled gradient echo played out, rather than solved."""
 
     handlers = replace(
-        SignalModel.handlers, excitation=excitation, readout=sample_then_spoil
+        SignalModel.handlers, excitation=Excitation, readout=SampleThenSpoil
     )
     states = 4
 
@@ -1287,7 +1288,7 @@ class _SpoiledTrain(SignalModel):
         for _ in range(int(repeats)):
             parts.append(self.handlers.excitation(angle))
             parts.append(self.handlers.readout(duration_s=TR * 1e-3))
-            parts.append(wait(0.0))
+            parts.append(Wait(0.0))
         return parts
 
 

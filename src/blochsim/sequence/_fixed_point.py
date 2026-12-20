@@ -31,7 +31,7 @@ from typing import Any
 import torch
 
 from ._description import EventAction, SequenceDescription
-from ._operators import arrange_operators, excitation, sample
+from ._operators import Excitation, Sample, _arrange_operators
 
 # Equilibrium, and three turns of it. Their augmented rows have to span four
 # dimensions for the map to be determined, which these do: two quarter turns
@@ -87,8 +87,8 @@ def settled_state(
     rows = torch.stack([torch.cat([state, ones], dim=-1) for state in entering], dim=-2)
     answers = torch.stack(
         [
-            torch.cat([state.to(sample.dtype), sample], dim=-1)
-            for state, sample in zip(leaving, recorded, strict=True)
+            torch.cat([state.to(Sample.dtype), Sample], dim=-1)
+            for state, Sample in zip(leaving, recorded, strict=True)
         ],
         dim=-2,
     )
@@ -152,8 +152,8 @@ def _probed(
     events: list[Any] = []
     at: Any = 0.0
     if flip_rad:
-        prepared, _ = arrange_operators(
-            excitation(flip_rad, phase_rad, definition_id=probe)
+        prepared, _ = _arrange_operators(
+            Excitation(flip_rad, phase_rad, definition_id=probe)
         )
         events.extend(prepared)
     for _ in range(playings):
@@ -162,10 +162,10 @@ def _probed(
             for event in description.events
         )
         at = at + description.tr_duration_us
-    probed, _ = arrange_operators(
-        sample(0.0),
-        excitation(0.5 * math.pi, 0.0, definition_id=probe),
-        sample(0.0),
+    probed, _ = _arrange_operators(
+        Sample(0.0),
+        Excitation(0.5 * math.pi, 0.0, definition_id=probe),
+        Sample(0.0),
     )
     events.extend(
         replace(event, timestamp_us=event.timestamp_us + at) for event in probed

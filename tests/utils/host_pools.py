@@ -14,6 +14,8 @@ off every optional term the tissue does not declare.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import torch
 
 from blochsim.sequence import _accelerators, _pools, _pools_gpu
@@ -39,7 +41,7 @@ TOLERANCE = 2e-5
 
 def _launch(pass_name: str, pools: str, rotation: str, variants: set[str]) -> float:
     exchanging, semisolid = int(pools[0]), pools[1] == "s"
-    leaves = _case(exchanging, semisolid, rotation)
+    leaves = _case(max(1, exchanging), semisolid, rotation)
     tissue = tuple(value.float().contiguous() for value in _tissue(leaves))
     events = _events(leaves, rotation)
     trains = 2 if "trains" in variants else 1
@@ -70,6 +72,17 @@ def _launch(pass_name: str, pools: str, rotation: str, variants: set[str]) -> fl
         slopes=slopes,
     )
     generator = torch.Generator().manual_seed(5)
+    outputs = OUTPUTS
+    if "boundary" in variants:
+        layout = replace(layout, boundary_states=STATES)
+        tail = (
+            torch.randn(
+                (values.shape[0], 6 * layout.longitudinal * STATES), generator=generator
+            )
+            * 0.1
+        )
+        values = torch.cat((values, tail), dim=-1).contiguous()
+        outputs += 3 * layout.longitudinal * STATES
     tables = _pools.PoolTables(
         layout=layout,
         values=values,
@@ -102,7 +115,7 @@ def _launch(pass_name: str, pools: str, rotation: str, variants: set[str]) -> fl
         for at, scale in ((0, 1e-4), (2, 0.05), (3, 0.05))
     )
     seed = torch.randn(
-        (3, OUTPUTS) if trains == 1 else (trains, 3, OUTPUTS),
+        (3, outputs) if trains == 1 else (trains, 3, outputs),
         dtype=torch.complex64,
         generator=generator,
     )
@@ -118,12 +131,12 @@ def _launch(pass_name: str, pools: str, rotation: str, variants: set[str]) -> fl
     if pass_name == "forward":
         host = (
             _accelerators._run_packed(
-                tissue, events, STATES, OUTPUTS, 1, exchanging=layout, **shared
+                tissue, events, STATES, outputs, 1, exchanging=layout, **shared
             ),
         )
         device = (
             _pools_gpu.simulate(
-                tissue, events, state_count=STATES, output_count=OUTPUTS, **shared
+                tissue, events, state_count=STATES, output_count=outputs, **shared
             ),
         )
     elif pass_name == "jvp":
@@ -134,7 +147,7 @@ def _launch(pass_name: str, pools: str, rotation: str, variants: set[str]) -> fl
                 tissue_tangents,
                 event_tangents,
                 STATES,
-                OUTPUTS,
+                outputs,
                 1,
                 exchanging=layout,
                 dynamic_direction=dynamic_direction,
@@ -148,17 +161,17 @@ def _launch(pass_name: str, pools: str, rotation: str, variants: set[str]) -> fl
                 tissue_tangents,
                 event_tangents,
                 state_count=STATES,
-                output_count=OUTPUTS,
+                output_count=outputs,
                 dynamic_direction=dynamic_direction,
                 **shared,
             ),
         )
     elif pass_name == "vjp":
         host = _accelerators._run_packed_vjp(
-            tissue, events, seed, STATES, OUTPUTS, 1, exchanging=layout, **shared
+            tissue, events, seed, STATES, outputs, 1, exchanging=layout, **shared
         )
         device = _pools_gpu.simulate_vjp(
-            tissue, events, seed, state_count=STATES, output_count=OUTPUTS, **shared
+            tissue, events, seed, state_count=STATES, output_count=outputs, **shared
         )
     else:
         tangents = (*tissue_tangents, *event_tangents)
@@ -169,7 +182,7 @@ def _launch(pass_name: str, pools: str, rotation: str, variants: set[str]) -> fl
                 tangents,
                 seed,
                 STATES,
-                OUTPUTS,
+                outputs,
                 1,
                 exchanging=layout,
                 dynamic_direction=dynamic_direction,
@@ -184,7 +197,7 @@ def _launch(pass_name: str, pools: str, rotation: str, variants: set[str]) -> fl
                 tangents,
                 seed,
                 state_count=STATES,
-                output_count=OUTPUTS,
+                output_count=outputs,
                 dynamic_direction=dynamic_direction,
                 **shared,
             ),

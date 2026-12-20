@@ -31,6 +31,8 @@ def _listed():
     [
         "blochsim",
         "blochsim.sequence",
+        "blochsim.operators",
+        "blochsim.magnetization",
         "blochsim.models",
         "blochsim.simulators",
         "blochsim.estimators",

@@ -127,26 +127,13 @@ def test_a_shared_parameter_is_spread_over_the_events() -> None:
 @pytest.mark.parametrize(
     "call",
     [
-        lambda d: blochsim.simulate(
-            blochsim.models.SPGRModel(),
-            flip=5.0,
-            TE=2.0,
-            TR=10.0,
-            T1=1000.0,
-            T2star=100.0,
-            device=d,
+        lambda d: blochsim.models.SPGRModel()(
+            flip=5.0, TE=2.0, TR=10.0, T1=1000.0, T2star=100.0, device=d
         ),
-        lambda d: blochsim.simulate(
-            blochsim.models.bSSFPModel(),
-            flip=5.0,
-            TE=2.0,
-            TR=10.0,
-            T1=1000.0,
-            T2=100.0,
-            device=d,
+        lambda d: blochsim.models.bSSFPModel()(
+            flip=5.0, TE=2.0, TR=10.0, T1=1000.0, T2=100.0, device=d
         ),
-        lambda d: blochsim.simulate(
-            blochsim.models.MP2RAGEModel(),
+        lambda d: blochsim.models.MP2RAGEModel()(
             TI=(500.0, 1500.0),
             flip=5.0,
             TR=5.0,
@@ -155,25 +142,13 @@ def test_a_shared_parameter_is_spread_over_the_events() -> None:
             T1=1000.0,
             device=d,
         ),
-        lambda d: blochsim.simulate(
-            blochsim.models.MRFModel(),
-            flip=FLIP,
-            TR=10.0,
-            T1=1000.0,
-            T2=80.0,
-            device=d,
+        lambda d: blochsim.models.MRFModel()(
+            flip=FLIP, TR=10.0, T1=1000.0, T2=80.0, device=d
         ),
-        lambda d: blochsim.simulate(
-            blochsim.models.MPRAGEModel(),
-            TI=500.0,
-            flip=5.0,
-            TR=5.0,
-            nshots=128,
-            T1=1000.0,
-            device=d,
+        lambda d: blochsim.models.MPRAGEModel()(
+            TI=500.0, flip=5.0, TR=5.0, nshots=128, T1=1000.0, device=d
         ),
-        lambda d: blochsim.simulate(
-            blochsim.models.MPRAGEModel(),
+        lambda d: blochsim.models.MPRAGEModel()(
             TI=0.0,
             reference=0,
             sampled="all",
@@ -183,8 +158,7 @@ def test_a_shared_parameter_is_spread_over_the_events() -> None:
             T1=1000.0,
             device=d,
         ),
-        lambda d: blochsim.simulate(
-            blochsim.models.FSEModel(),
+        lambda d: blochsim.models.FSEModel()(
             flip=np.full(4, 120.0, dtype=np.float32),
             ESP=5.0,
             T1=1000.0,

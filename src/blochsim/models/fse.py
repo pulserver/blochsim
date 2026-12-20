@@ -10,13 +10,9 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
+from .. import EventHandlers
 from .._model import SignalModel
-from ..sequence import (
-    EventHandlers,
-    crushed_refocusing,
-    excitation,
-    sample_echo_center,
-)
+from ..operators import CrushedRefocusing, Excitation, SampleEchoCenter
 
 
 class FSEModel(SignalModel):
@@ -76,7 +72,7 @@ class FSEModel(SignalModel):
 
     properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
     handlers = EventHandlers(
-        excitation=excitation, refocusing=crushed_refocusing, readout=sample_echo_center
+        excitation=Excitation, refocusing=CrushedRefocusing, readout=SampleEchoCenter
     )
     states = 10
     # The first playing leaves the longitudinal magnetization the TR recovers

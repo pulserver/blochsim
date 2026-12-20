@@ -16,7 +16,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Composes consecutive operators using `@`.**
 
   :::{dropdown} Show code and tests
-  Code: `SequenceModule.__matmul__`. Test: *a bare operator follows the one before it* (`test_operators.py`).
+  Code: `Operator.__matmul__`. Test: *a bare operator follows the one before it* (`test_operators.py`).
   :::
 - **Takes the sequence parameters at construction, and lets a call override them.**
 
@@ -31,12 +31,12 @@ Implemented capabilities, reference tests and model limitations.
 - **Simulates a description read from a Pulseq file or an MRD stream, skipping the layout.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SignalModel.from_pulseq`, {meth}`~blochsim.SignalModel.from_description`. Tests: *a description handed over whole skips the layout* (`test_state_machine.py`); *the steady state is the spoiled gradient echo closed form* (`test_pulseq_reader.py`).
+  Code: {meth}`~blochsim.sequence.SequenceDescription.from_pulseq`, {class}`~blochsim.SignalModel`. Tests: *a description handed over whole skips the layout* (`test_state_machine.py`); *the steady state is the spoiled gradient echo closed form* (`test_pulseq_reader.py`).
   :::
 - **Simulates an imported description using the selected signal model's event handlers, which specify gradient dephasing and spoiling.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SignalModel.from_description`. Test: handler-dependent dephasing on imported descriptions (`test_state_machine.py`).
+  Code: {class}`~blochsim.SignalModel`. Test: handler-dependent dephasing on imported descriptions (`test_state_machine.py`).
   :::
 - **Accepts array-valued tissue properties and specializes the calculation for the declared physics.**
 
@@ -76,7 +76,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Represents an unbalanced gradient by a one-order shift and ideal spoiling by zeroing all transverse states.**
 
   :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.sequence.shift_order`, {func}`~blochsim.sequence.spoil_transverse`. Tests: *the hyperecho train matches crushed isochromats*; *rf spoiled flash matches crushed isochromats* (`test_epg_trains.py`).
+  Code: {class}`~blochsim.operators.ShiftOrder`, {class}`~blochsim.operators.SpoilTransverse`. Tests: *the hyperecho train matches crushed isochromats*; *rf spoiled flash matches crushed isochromats* (`test_epg_trains.py`).
   :::
 - **Scales the flip angle by $B_1$, includes transmit phase, and combines channel sensitivities with static RF shim weights.**
 
@@ -91,7 +91,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Simulates sampled RF waveforms with relaxation, precession and exchange between rotations.**
 
   :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.sequence.sampled_rf_pulse`. Test: *truefisp matches the bloch mcconnell equations* (`test_sampled_pulses.py`).
+  Code: {class}`~blochsim.operators.SampledRFPulse`. Test: *truefisp matches the bloch mcconnell equations* (`test_sampled_pulses.py`).
   :::
 - **Applies a voxel's off-resonance $B_0$ and a Lorentzian field spread of width $1/T_2'$ within it.**
 
@@ -116,7 +116,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Gradient moments other than one per sequence.** Every unbalanced gradient winds one order, and diffusion and flow are scaled by one crusher moment, `crusher_dephasing_rad` across `voxel_size_m`. A bipolar pair or a velocity-encoding lobe has no representation.
 - **Isochromat simulation.** A field distribution within the voxel is the Lorentzian $T_2'$ term on the samples, not a spatial ensemble.
 - **Exchange between second pools.** Each exchanges with the free water alone, and the semisolid pool's $T_2$ takes one value per run.
-- **Relaxation during a tabulated rotation.** A slice-profile or per-voxel rotation is a pure rotation; {func}`~blochsim.sequence.sampled_rf_pulse` is the route when relaxation during the pulse matters.
+- **Relaxation during a tabulated rotation.** A slice-profile or per-voxel rotation is a pure rotation; {class}`~blochsim.operators.SampledRFPulse` is the route when relaxation during the pulse matters.
 
 ## Sequence description
 
@@ -167,7 +167,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Reproduces the spoiled gradient-echo steady state from a description read either way.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SignalModel.from_description`. Tests: *the steady state is the spoiled gradient echo closed form* (`test_pulseq_reader.py`); *a described sequence drives the spoiled gradient echo steady state* (`test_mrd_reader.py`).
+  Code: {class}`~blochsim.SignalModel`. Tests: *the steady state is the spoiled gradient echo closed form* (`test_pulseq_reader.py`); *a described sequence drives the spoiled gradient echo steady state* (`test_mrd_reader.py`).
   :::
 
 ::::
@@ -193,7 +193,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Takes the same request as `diff=` in each functional form, returning `(signal, jacobian)` instead of the signal.**
 
   :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.simulate`, {meth}`~blochsim.SignalModel.jacobian`. Tests: *scalar derivative*; *multiple gradient* (`test_spgr_func.py`).
+  Code: {meth}`~blochsim.SignalModel.jacobian`. Tests: *scalar derivative*; *multiple gradient* (`test_spgr_func.py`).
   :::
 - **Returns no parameter axis for a string-valued differentiation request; a sequence of names introduces an axis before the samples.**
 

@@ -191,13 +191,9 @@ on_cpu = fse(flip=flip, T1=1000.0, T2=T2, execution="cpu")
 # When possible, BlochSim caches the sequence structure rather than rebuilding
 # it for each evaluation.
 #
-# :func:`blochsim.simulate` evaluates a model in one call, optionally returning
-# its Jacobian:
-from blochsim import simulate
+# Use the model’s Jacobian method to return the signal and its derivative:
 
-signal, dT2 = simulate(
-    FSEModel(), flip=flip, ESP=5.0, TR=3000.0, T1=1000.0, T2=T2, diff="T2"
-)
+signal, dT2 = FSEModel().jacobian("T2", flip=flip, ESP=5.0, TR=3000.0, T1=1000.0, T2=T2)
 
 # %%
 # Exercise

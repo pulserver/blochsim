@@ -5,26 +5,25 @@ from dataclasses import replace
 import pytest
 import torch
 
-from blochsim import ModelOperator, SignalModel, Simulator, Subspace
+from blochsim import EventHandlers, ModelOperator, SignalModel, Subspace
 from blochsim.estimators import PERK, DictionaryMatcher
-from blochsim.optim import Bounded, SequenceDesign, crlb
-from blochsim.sequence import (
-    EventHandlers,
-    crushed_refocusing,
-    excitation,
-    ideal_inversion,
-    sample,
-    sample_echo_center,
+from blochsim.operators import (
+    CrushedRefocusing,
+    Excitation,
+    IdealInversion,
+    Sample,
+    SampleEchoCenter,
 )
+from blochsim.optim import Bounded, SequenceDesign, crlb
 
 
 class EchoTrain(SignalModel):
     properties = ("T1", "T2", "B1")
     handlers = EventHandlers(
-        excitation=excitation,
-        refocusing=crushed_refocusing,
-        readout=sample_echo_center,
-        inversion=ideal_inversion,
+        excitation=Excitation,
+        refocusing=CrushedRefocusing,
+        readout=SampleEchoCenter,
+        inversion=IdealInversion,
     )
     tissue_defaults = {"B1": 0.9}
 
@@ -42,17 +41,20 @@ class EchoTrain(SignalModel):
 
 def test_model_declarations_and_instance_policy():
     protocol = dict(flip=torch.full((4,), 150.0), ESP=5.0, T1=1000.0)
-    custom = replace(EchoTrain.handlers, readout=sample)
-    model = EchoTrain(**protocol, handlers=custom)
+    custom = replace(EchoTrain.handlers, readout=Sample)
+
+    class CustomEchoTrain(EchoTrain):
+        handlers = custom
+
+    model = CustomEchoTrain(**protocol)
     ordinary = EchoTrain(**protocol)
-    assert EchoTrain.handlers.readout is sample_echo_center
+    assert EchoTrain.handlers.readout is SampleEchoCenter
     assert model.handlers is custom
     assert ordinary.handlers is EchoTrain.handlers
     assert EchoTrain.properties == ("T1", "T2", "B1")
     signal = model(T2=80.0)
     torch.testing.assert_close(signal, model(T2=80.0, B1=0.9))
     assert not torch.equal(signal, model(T2=80.0, B1=1.0))
-    torch.testing.assert_close(Simulator(model).simulate(T2=80.0), signal)
     ensemble = model(T2=torch.tensor([60.0, 80.0, 100.0]))
     basis = Subspace.fit(ensemble, rank=2)
     assert basis.project(ensemble).shape[-1] == 2
@@ -125,9 +127,21 @@ def test_imported_model_rf_resources():
     protocol = dict(flip=torch.full((4,), 150.0), ESP=5.0, T1=1000.0)
     description = EchoTrain(**protocol).describe()
     pulse = replace(description.rf_definitions[0], bandwidth_hz=1234.0)
-    model = EchoTrain.from_description(description, rf_definitions={0: pulse})
+    model = EchoTrain(description, rf_definitions={0: pulse})
     assert model.describe().rf_definitions[0] == pulse
     other = replace(pulse, bandwidth_hz=2345.0)
     rebound = model.bind(pulse=other)
     assert rebound.describe().rf_definitions[0] == other
     assert model.describe().rf_definitions[0] == pulse
+
+
+def test_description_constructor_retains_concrete_model():
+    description = EchoTrain(flip=torch.full((4,), 150.0), ESP=5.0).describe()
+    model = EchoTrain(description, states=12)
+    assert type(model) is EchoTrain
+    assert model.handlers is EchoTrain.handlers
+    assert len(model(T1=1000.0, T2=80.0)) == 4
+    with pytest.raises(TypeError, match="declare handlers"):
+        EchoTrain(description, handlers=EchoTrain.handlers)
+    with pytest.raises(TypeError):
+        SignalModel(description)

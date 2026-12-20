@@ -1,7 +1,6 @@
 """One-shot simulation of the shipped MR signal models.
 
-Each named function constructs its model and delegates to the same forward
-simulation consumer. See the corresponding class in :mod:`blochsim.models`
+Each named function constructs and evaluates its model. See the corresponding class in :mod:`blochsim.models`
 for the protocol, tissue properties and numerical settings.
 """
 
@@ -13,7 +12,7 @@ from typing import Any
 import torch
 
 from .. import models
-from .._model import SignalModel, simulate
+from .._model import SignalModel
 
 __all__ = [
     "asl_sim",
@@ -32,6 +31,7 @@ __all__ = [
     "lorentzian_sim",
     "molli_sim",
     "mp2rage_sim",
+    "mp2rage_train_sim",
     "mprage_sim",
     "mrf_sim",
     "multi_echo_sim",
@@ -70,7 +70,11 @@ def _simulate(
         for name in tuple(values)
         if name in _CONSTRUCTOR and values[name] is not None
     }
-    return simulate(model(**held), diff=diff, **values)
+    acquisition = model(**held)
+    given = {name: value for name, value in values.items() if value is not None}
+    if diff is None:
+        return acquisition(**given)
+    return acquisition.jacobian(diff, **given)
 
 
 def asl_sim(
@@ -487,6 +491,32 @@ def mp2rage_sim(
     See :class:`~blochsim.models.MP2RAGEModel` for acquisition and tissue values.
     """
     return _simulate(models.MP2RAGEModel, diff, values)
+
+
+def mp2rage_train_sim(
+    *, diff: str | Sequence[str] | None = None, **values: Any
+) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
+    """Simulate :class:`~blochsim.models.MP2RAGETrainModel`.
+
+    Parameters
+    ----------
+    diff : str or sequence of str, default=None
+        Tissue properties to differentiate.
+    **values
+        Protocol, tissue and settings of :class:`~blochsim.models.MP2RAGETrainModel`.
+
+    Returns
+    -------
+    signal : array-like
+        Simulated signal in the input array library.
+    jacobian : array-like
+        Returned if diff is specified.
+
+    Examples
+    --------
+    See :class:`~blochsim.models.MP2RAGETrainModel` for acquisition and tissue values.
+    """
+    return _simulate(models.MP2RAGETrainModel, diff, values)
 
 
 def mprage_sim(

@@ -13,7 +13,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim.sequence import refocusing
+from blochsim.operators import Refocusing
 from blochsim.sequence._accelerators import _pack_events
 from blochsim.sequence._builders import (
     fse_description,
@@ -24,12 +24,12 @@ from blochsim.sequence._builders import (
 )
 from blochsim.sequence._description import AdcRole, EventAction, EventType
 from blochsim.sequence._operators import (
-    arrange_operators,
-    combine_operators,
-    crushed_refocusing,
-    excitation,
-    sample,
-    wait,
+    CrushedRefocusing,
+    Excitation,
+    Sample,
+    SequenceOperator,
+    Wait,
+    _arrange_operators,
 )
 
 
@@ -62,9 +62,9 @@ def _flip(count, generator=None):
 
 def test_a_bare_operator_follows_the_one_before_it() -> None:
     """Composition is a running sum, which is the accumulator it replaces."""
-    events, span = arrange_operators(
-        excitation(1.0, duration_s=2e-3),
-        sample(duration_s=3e-3),
+    events, span = _arrange_operators(
+        Excitation(1.0, duration_s=2e-3),
+        Sample(duration_s=3e-3),
     )
     assert [event.timestamp_us for event in events] == [0.0, 2e3]
     assert span == pytest.approx(5e-3)
@@ -72,32 +72,32 @@ def test_a_bare_operator_follows_the_one_before_it() -> None:
 
 def test_an_offset_is_measured_from_where_the_composition_starts() -> None:
     """A sequence timed from its echo places modules rather than stacking them."""
-    events, _ = arrange_operators((4e-3, sample()), (1e-3, sample()), start_s=10e-3)
+    events, _ = _arrange_operators((4e-3, Sample()), (1e-3, Sample()), start_s=10e-3)
     assert [event.timestamp_us for event in events] == [14e3, 11e3]
 
 
 def test_a_module_carries_its_own_offsets_wherever_it_is_placed() -> None:
     """A shot is one thing a caller lays down, not three it has to align."""
-    shot = combine_operators(excitation(1.0), (2e-3, sample()), duration_s=10e-3)
-    events, span = arrange_operators(shot, shot)
+    shot = SequenceOperator(Excitation(1.0), (2e-3, Sample()), duration_s=10e-3)
+    events, span = _arrange_operators(shot, shot)
     assert [event.timestamp_us for event in events] == [0.0, 2e3, 10e3, 12e3]
     assert span == pytest.approx(20e-3)
 
 
 def test_a_delay_can_carry_what_the_sequence_plays_across_it() -> None:
     """``SequenceEvent.wait`` takes no action, so the operator supplies one."""
-    plain, _ = arrange_operators(wait(5e-3))
+    plain, _ = _arrange_operators(Wait(5e-3))
     assert plain[0].type is EventType.WAIT
     assert plain[0].action is EventAction.NONE
-    spoiled, _ = arrange_operators(wait(5e-3, action=EventAction.SPOIL_AFTER))
+    spoiled, _ = _arrange_operators(Wait(5e-3, action=EventAction.SPOIL_AFTER))
     assert spoiled[0].action is EventAction.SPOIL_AFTER
 
 
 def test_a_refocusing_pulse_brings_its_crushers() -> None:
     """The unbalanced pair belongs to the pulse, not to the caller's memory."""
-    crushed, _ = arrange_operators(crushed_refocusing(torch.pi))
+    crushed, _ = _arrange_operators(CrushedRefocusing(torch.pi))
     assert crushed[0].action == (EventAction.CRUSH_BEFORE | EventAction.CRUSH_AFTER)
-    bare, _ = arrange_operators(refocusing(torch.pi))
+    bare, _ = _arrange_operators(Refocusing(torch.pi))
     assert bare[0].action is EventAction.NONE
 
 
@@ -258,3 +258,35 @@ def test_the_shipped_builders_still_say_what_they_meant() -> None:
         AdcRole.NON_ACQUIRED,
         AdcRole.NON_ACQUIRED,
     ]
+
+
+def test_public_operator_composition():
+    from blochsim import operators
+    from blochsim.sequence import SequenceDescription
+
+    class Readout(operators.SequenceOperator):
+        def __init__(self, duration_s):
+            super().__init__(
+                operators.Sample(),
+                operators.SpoilTransverse(),
+                operators.Wait(duration_s),
+            )
+
+    readout = Readout(0.005)
+    composed = operators.Excitation(0.5) @ readout
+    explicit = operators.SequenceOperator(operators.Excitation(0.5), readout)
+    assert isinstance(composed, operators.Operator)
+    assert composed.duration_s == explicit.duration_s == 0.005
+    assert (
+        SequenceDescription.from_operators(composed).events
+        == SequenceDescription.from_operators(explicit).events
+    )
+    assert not hasattr(operators, "arrange_operators")
+    assert not hasattr(operators, "combine_operators")
+
+
+def test_handlers_require_operator_classes():
+    from blochsim import EventHandlers
+
+    with pytest.raises(TypeError, match="readout must be an Operator class"):
+        EventHandlers(readout=lambda: Sample())

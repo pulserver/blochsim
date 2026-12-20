@@ -154,6 +154,9 @@ class SequenceEvent:
     action : EventAction
         Gradient-induced EPG shifts before or after refocusing, or shifts and
         ideal spoiling after an ADC event.
+    block_duration_us : float, optional
+        Duration of a Pulseq block without RF or ADC, when available. Not
+        used by the native engine, which integrates between event timestamps.
 
     Examples
     --------
@@ -168,22 +171,27 @@ class SequenceEvent:
     timestamp_us: Any
     params: tuple[Any, ...] = ()
     action: EventAction = EventAction.NONE
+    block_duration_us: float | None = None
 
     @classmethod
-    def wait(cls, timestamp_us: Any) -> SequenceEvent:
+    def wait(
+        cls, timestamp_us: Any, *, block_duration_us: float | None = None
+    ) -> SequenceEvent:
         """Create an event that only marks a time.
 
         Parameters
         ----------
         timestamp_us : float or torch.Tensor
             Time of the event, in microseconds from the start of the stream.
+        block_duration_us : float, default=None
+            Duration of the originating Pulseq block, in microseconds.
 
         Returns
         -------
         SequenceEvent
             A ``WAIT`` event with no payload and no gradient action.
         """
-        return cls(EventType.WAIT, timestamp_us)
+        return cls(EventType.WAIT, timestamp_us, block_duration_us=block_duration_us)
 
     @classmethod
     def rf(
@@ -938,7 +946,7 @@ class SequenceDescription:
 
         Parameters
         ----------
-        *parts : SequenceModule or tuple
+        *parts : Operator or tuple
             Operators in play order, or ``(offset_s, operator)`` pairs.
         rf_definitions : mapping, default=None
             ``{id: RfDefinition}``. One ideal pulse under id 0 when not given.
@@ -962,9 +970,9 @@ class SequenceDescription:
         SequenceDescription
             Lasting as long as the operators laid out end to end.
         """
-        from ._operators import arrange_operators
+        from ._operators import _arrange_operators
 
-        events, duration_s = arrange_operators(*parts, start_s=start_s)
+        events, duration_s = _arrange_operators(*parts, start_s=start_s)
         return cls(
             subsequence_index=subsequence_index,
             tr_duration_us=1e6 * duration_s,

@@ -17,15 +17,14 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from blochsim.operators import SampleThenShift, ShiftThenSample
 from blochsim.sequence import (
     EpgEngine,
     SequenceDescription,
     TissueProperties,
     ideal_rf_definition,
-    sample_then_shift,
-    shift_then_sample,
 )
-from blochsim.sequence._operators import arrange_operators, excitation
+from blochsim.sequence._operators import Excitation, _arrange_operators
 
 # More orders than the train can reach, so neither side truncates and the
 # comparison is of the physics rather than of two truncation policies.
@@ -83,10 +82,10 @@ def _reference(t1_ms: float, t2_ms: float) -> tuple[np.ndarray, np.ndarray]:
 def _simulate(readout, t1_ms: float, t2_ms: float) -> np.ndarray:
     """One unbalanced train, sampled by the given readout."""
     repetition = [
-        excitation(FLIP_RAD, 0.0),
+        Excitation(FLIP_RAD, 0.0),
         readout(0.0, duration_s=TR_MS * 1e-3),
     ]
-    events, duration_s = arrange_operators(*(repetition * REPETITIONS))
+    events, duration_s = _arrange_operators(*(repetition * REPETITIONS))
     description = SequenceDescription(
         subsequence_index=0,
         tr_duration_us=1e6 * duration_s,
@@ -107,10 +106,8 @@ def _simulate(readout, t1_ms: float, t2_ms: float) -> np.ndarray:
 def test_the_two_readouts_take_the_states_the_reference_takes(t1_ms, t2_ms):
     fid, echo = _reference(t1_ms, t2_ms)
     scale = np.abs(fid).max()
-    assert np.abs(_simulate(sample_then_shift, t1_ms, t2_ms) - fid).max() < 1e-5 * scale
-    assert (
-        np.abs(_simulate(shift_then_sample, t1_ms, t2_ms) - echo).max() < 1e-5 * scale
-    )
+    assert np.abs(_simulate(SampleThenShift, t1_ms, t2_ms) - fid).max() < 1e-5 * scale
+    assert np.abs(_simulate(ShiftThenSample, t1_ms, t2_ms) - echo).max() < 1e-5 * scale
 
 
 def test_the_first_repetition_has_no_echo_to_read():
@@ -120,8 +117,8 @@ def test_the_first_repetition_has_no_echo_to_read():
     first repetition of a train reads zero where the free induction decay reads
     the whole of the excitation.
     """
-    fid = _simulate(sample_then_shift, 1000.0, 80.0)
-    echo = _simulate(shift_then_sample, 1000.0, 80.0)
+    fid = _simulate(SampleThenShift, 1000.0, 80.0)
+    echo = _simulate(ShiftThenSample, 1000.0, 80.0)
     assert abs(echo[0]) < 1e-7
     assert abs(abs(fid[0]) - np.sin(FLIP_RAD)) < 1e-6
     assert abs(echo[1]) > 1e-2

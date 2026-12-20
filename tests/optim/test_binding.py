@@ -280,17 +280,16 @@ def test_a_simulator_holding_a_description_is_left_alone(packings) -> None:
     """
 
     class Bare(SignalModel):
-        properties = {"T1": "t1_ms", "T2": "t2_ms"}
+        properties = FSEModel.properties
+        handlers = FSEModel.handlers
 
     builder = FSEModel(ESP=5.0, TR=3000.0, states=10)
     description = builder.describe(**builder.played(flip=torch.full((8,), 120.0)))
     settings = {
-        "handlers": builder.handlers,
-        "properties": builder.properties,
         "states": 10,
     }
-    plain = Bare.from_description(description, **settings)
-    handed = Bare.from_description(description, **settings)
+    plain = Bare(description, **settings)
+    handed = Bare(description, **settings)
 
     answer = handed(**TISSUE)
 

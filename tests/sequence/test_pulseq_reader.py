@@ -18,14 +18,8 @@ import torch
 
 from blochsim import SignalModel
 from blochsim.models import SPGRModel
-from blochsim.sequence import (
-    AdcRole,
-    EventType,
-    RfUse,
-    SequenceDescription,
-    excitation,
-    sample_then_spoil,
-)
+from blochsim.operators import Excitation, SampleThenSpoil
+from blochsim.sequence import AdcRole, EventType, RfUse, SequenceDescription
 
 FLIP_DEG = 30.0
 TR_S = 20e-3
@@ -142,12 +136,12 @@ def test_a_sequence_in_memory_reads_as_the_file_it_writes(gradient_echo):
 def test_the_pulse_reads_back_at_the_angle_it_was_written_at(gradient_echo):
     """The flip is the envelope integrated on the raster the file declares."""
     _sequence, described = gradient_echo
-    excitation = described.events[0]
+    pulse = described.events[0]
     flip_rad, _phase = described.rf_definitions[0].flip_angle(
-        excitation.rf_amplitude_hz, rf_raster_time_s=described.rf_raster_time_s
+        pulse.rf_amplitude_hz, rf_raster_time_s=described.rf_raster_time_s
     )
     assert math.degrees(float(flip_rad)) == pytest.approx(FLIP_DEG, rel=1e-3)
-    assert excitation.rf_use is RfUse.EXCITATION
+    assert pulse.rf_use is RfUse.EXCITATION
 
 
 def test_the_echo_sits_where_the_trajectory_crosses_zero(gradient_echo):
@@ -172,7 +166,7 @@ def test_the_steady_state_is_the_spoiled_gradient_echo_closed_form(gradient_echo
 
     class Gre(SignalModel):
         handlers = replace(
-            SignalModel.handlers, excitation=excitation, readout=sample_then_spoil
+            SignalModel.handlers, excitation=Excitation, readout=SampleThenSpoil
         )
         states = 1
 
@@ -180,7 +174,7 @@ def test_the_steady_state_is_the_spoiled_gradient_echo_closed_form(gradient_echo
     echo_time_ms = 1e-3 * (
         described.events[2].timestamp_us - described.events[0].timestamp_us
     )
-    played = Gre.from_description(described, states=1, repetitions=400)(
+    played = Gre(described, states=1, repetitions=400)(
         T1=torch.tensor([830.0]), T2=torch.tensor([80.0]), M0=1.0
     )
     closed = SPGRModel(flip=FLIP_DEG, TR=TR_S * 1e3, TE=echo_time_ms)(
@@ -213,11 +207,11 @@ def test_recording_echoes_keeps_the_central_readout_alone(tmp_path):
 
     class Gre(SignalModel):
         handlers = replace(
-            SignalModel.handlers, excitation=excitation, readout=sample_then_spoil
+            SignalModel.handlers, excitation=Excitation, readout=SampleThenSpoil
         )
         states = 1
 
-    played = Gre.from_pulseq(path, states=1)
+    played = Gre(SequenceDescription.from_pulseq(path), states=1)
     tissue = dict(T1=torch.tensor([830.0]), T2=torch.tensor([80.0]), M0=1.0)
     assert played(**tissue, record="all").shape[-1] == 2
     assert played(**tissue, record="echo").shape[-1] == 1
@@ -284,12 +278,12 @@ def test_a_pulse_under_a_slice_select_gradient_selects_the_slice_it_was_designed
     path = tmp_path / "selective.seq"
     _slice_selective(path, refocusing_thickness_m=7.5e-3)
     described = SequenceDescription.from_pulseq(path)
-    excitation, refocusing = (
+    Excitation, refocusing = (
         event for event in described.events if event.type == EventType.RF
     )
     thickness_m = (
-        described.rf_definitions[excitation.rf_definition_id].bandwidth_hz
-        / excitation.slice_select_gradient_hz_per_m
+        described.rf_definitions[Excitation.rf_definition_id].bandwidth_hz
+        / Excitation.slice_select_gradient_hz_per_m
     )
     assert thickness_m == pytest.approx(5e-3, rel=0.01)
     # Positions are in units of the excitation's thickness, and the refocusing
@@ -315,12 +309,12 @@ def test_a_slice_selective_pulse_from_a_file_excites_only_its_slice(tmp_path):
 
     class Gre(SignalModel):
         handlers = replace(
-            SignalModel.handlers, excitation=excitation, readout=sample_then_spoil
+            SignalModel.handlers, excitation=Excitation, readout=SampleThenSpoil
         )
         states = 1
 
     tissue = dict(T1=torch.tensor([830.0]), T2=torch.tensor([80.0]), M0=1.0)
-    played = Gre.from_pulseq(path, states=1)
+    played = Gre(SequenceDescription.from_pulseq(path), states=1)
     centre = played(**tissue).abs()
     across = played(**tissue, across_slice=41).abs()
     assert float(across / centre) == pytest.approx(0.5, abs=0.03)
@@ -364,3 +358,41 @@ def test_the_echo_timestamp_is_the_centre_of_its_dwell(tmp_path):
     assert described.events[2].timestamp_us == pytest.approx(
         1e6 * float(np.asarray(t_adc)[centre]), abs=1e-3
     )
+
+
+def test_wait_handler_receives_each_non_rf_non_adc_block(gradient_echo):
+    from dataclasses import replace
+
+    from blochsim import EventHandlers, SignalModel
+    from blochsim.operators import Sample, SequenceOperator, SpoilTransverse, Wait
+    from blochsim.sequence import EventAction
+
+    sequence, description = gradient_echo
+    intervals = []
+
+    class SpoilingWait(SequenceOperator):
+        def __init__(self, duration_s):
+            intervals.append(duration_s)
+            super().__init__(SpoilTransverse(), Wait(duration_s))
+
+    class GRE(SignalModel):
+        handlers = EventHandlers(readout=Sample, wait=SpoilingWait)
+
+    model = GRE(description)
+    assert intervals == pytest.approx(
+        [sequence.block_durations[2], sequence.block_durations[4]]
+    )
+    markers = [
+        event
+        for event in model.describe().events
+        if event.action == EventAction.SPOIL_AFTER
+    ]
+    assert len(markers) == 2
+    # The pre-readout block spoils all transverse magnetization.
+    assert model(T1=1000.0, T2=80.0).abs().max() < 1e-6
+    unknown = replace(
+        description,
+        events=tuple(replace(e, block_duration_us=None) for e in description.events),
+    )
+    with pytest.raises(ValueError, match="no Pulseq block duration"):
+        GRE(unknown)

@@ -19,14 +19,8 @@ ECHOES = 7
 
 
 def _fse(t1, t2, diff):
-    return blochsim.simulate(
-        blochsim.models.FSEModel(),
-        flip=FLIP,
-        ESP=5.0,
-        T1=t1,
-        T2=t2,
-        B1=1.0,
-        diff=diff,
+    return blochsim.models.FSEModel().jacobian(
+        diff, flip=FLIP, ESP=5.0, T1=t1, T2=t2, B1=1.0
     )
 
 
@@ -55,19 +49,11 @@ def test_jacobian_matches_finite_differences() -> None:
     """Forward mode is exact where central differences are only close."""
     step = 1e-2
     _, jacobian = _fse(VECTOR_T1, VECTOR_T2, "T2")
-    forward = blochsim.simulate(
-        blochsim.models.FSEModel(),
-        flip=FLIP,
-        ESP=5.0,
-        T1=VECTOR_T1,
-        T2=VECTOR_T2 + step,
+    forward = blochsim.models.FSEModel()(
+        flip=FLIP, ESP=5.0, T1=VECTOR_T1, T2=VECTOR_T2 + step
     )
-    backward = blochsim.simulate(
-        blochsim.models.FSEModel(),
-        flip=FLIP,
-        ESP=5.0,
-        T1=VECTOR_T1,
-        T2=VECTOR_T2 - step,
+    backward = blochsim.models.FSEModel()(
+        flip=FLIP, ESP=5.0, T1=VECTOR_T1, T2=VECTOR_T2 - step
     )
     numerical = (forward - backward) / (2.0 * step)
     assert torch.allclose(jacobian, numerical, atol=1e-4)
@@ -76,13 +62,7 @@ def test_jacobian_matches_finite_differences() -> None:
 def test_signal_matches_undifferentiated_call() -> None:
     """The primal returned alongside the Jacobian is the ordinary signal."""
     signal, _ = _fse(VECTOR_T1, VECTOR_T2, "T2")
-    plain = blochsim.simulate(
-        blochsim.models.FSEModel(),
-        flip=FLIP,
-        ESP=5.0,
-        T1=VECTOR_T1,
-        T2=VECTOR_T2,
-    )
+    plain = blochsim.models.FSEModel()(flip=FLIP, ESP=5.0, T1=VECTOR_T1, T2=VECTOR_T2)
     assert torch.equal(signal, plain)
 
 
@@ -94,13 +74,8 @@ def test_the_answer_comes_back_in_the_array_library_it_was_asked_in() -> None:
     """
     numpy_t1 = VECTOR_T1.numpy()
     numpy_t2 = VECTOR_T2.numpy()
-    signal, jacobian = blochsim.simulate(
-        blochsim.models.FSEModel(),
-        flip=FLIP,
-        ESP=5.0,
-        T1=numpy_t1,
-        T2=numpy_t2,
-        diff="T2",
+    signal, jacobian = blochsim.models.FSEModel().jacobian(
+        "T2", flip=FLIP, ESP=5.0, T1=numpy_t1, T2=numpy_t2
     )
     assert isinstance(signal, np.ndarray)
     assert isinstance(jacobian, np.ndarray)

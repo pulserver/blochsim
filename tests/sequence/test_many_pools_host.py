@@ -42,3 +42,9 @@ def test_the_kernels_agree_with_every_optional_term_off(pass_name):
     """A tissue declaring nothing and a sequence moving nothing turns every
     optional term off in both kernels."""
     check(pass_name, "3s", "instant", "undeclared")
+
+
+@pytest.mark.parametrize("pass_name", PASSES)
+@pytest.mark.parametrize("pools", ("0f", "1s", "4s"))
+def test_explicit_state_boundary_kernel_parity(pass_name, pools):
+    check(pass_name, pools, "instant", "boundary")

@@ -1,190 +1,192 @@
-"""Composable modules a sequence description is assembled from.
+"""Timed physical operations and their composition.
 
-An operator is one module -- a pulse, a readout, a delay, a preparation --
-that knows what it plays and how long it holds the timeline. :func:`compose`
-lays modules end to end and turns their spans into the absolute timestamps a
-description carries, which is the accumulator a builder would otherwise keep
-for itself. A sequence whose timing is computed rather than accumulated calls
-:meth:`SequenceModule.emit` at the time it wants instead.
-
-Operator functions return timed modules. Names describe the operations and
-their order in the simulated event stream.
-
-Operators speak only the vocabulary the fused kernels already implement: the
-three event types, the four dephasing actions, and the RF and ADC roles. A
-module that needs nothing beyond that -- a T2 preparation, a
-magnetization-transfer preparation, a shaped or per-channel pulse -- is
-written here and reaches the kernels with no change to them.
-
-What an operator cannot say is *how much* a gradient dephases. A description
-carries one crusher moment for the whole sequence and dephasing is quantized
-to whole configuration orders, so a bipolar pair, a b-value of its own, or a
-crusher of twice its neighbour's area have no representation here.
+Native operators lower to the event vocabulary executed by the fused kernels.
+A sequence operator groups operations in play order with optional time offsets.
 """
 
 from __future__ import annotations
 
-__all__ = [
-    "wait",
-    "shift_order",
-    "excitation",
-    "sample_echo_center",
-    "ideal_inversion",
-    "SequenceModule",
-    "sample",
-    "crushed_refocusing",
-    "refocusing",
-    "sample_then_spoil",
-    "shift_then_sample",
-    "sample_then_shift",
-    "sampled_rf_pulse",
-    "off_resonance_pulse",
-    "spoil_transverse",
-    "sample_then_wait",
-    "arrange_operators",
-    "combine_operators",
-]
-
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping
 from typing import Any
 
 import torch
 
-from ._description import (
-    AdcRole,
-    EventAction,
-    EventType,
-    RfUse,
-    SequenceEvent,
-)
+from ..magnetization import EPGMagnetization
+from ._description import AdcRole, EventAction, EventType, RfUse, SequenceEvent
 
-# Seconds to the microseconds a description timestamps in.
 _TO_US = 1e6
 
 
-@dataclass(frozen=True)
-class SequenceModule:
-    """Composable sequence module with event generation and duration.
+class _CustomOperator(NotImplementedError):
+    """An operation requires the torch state path."""
 
-    The expression ``a @ b`` concatenates two modules in time to produce
-    another sequence module.
 
-    Parameters
-    ----------
-    emit : callable
-        Maps the module start time (seconds) to its tuple of
-        :class:`~blochsim.sequence.SequenceEvent` objects.
-    duration_s : float or torch.Tensor, default=0.0
-        Module duration in seconds. If zero, the next module starts at the same
-        time.
+class Operator:
+    """Base class for a timed operation.
+
+    The expression ``a @ b`` plays the two operators in order. Subclasses
+    may specify how long they occupy the acquisition timeline, in seconds.
 
     Examples
     --------
-    >>> from blochsim.sequence import wait, excitation, arrange_operators
-    >>> sequence = excitation(0.5) @ wait(1e-3)
-    >>> events, duration_s = arrange_operators(sequence)
-    >>> duration_s
-    0.001
+    >>> from blochsim.operators import Operator
+    >>> class NoOp(Operator):
+    ...     def apply(self, magnetization, tissue):
+    ...         return magnetization
+    >>> NoOp().duration_s
+    0.0
     """
 
-    emit: Callable[[Any], tuple[SequenceEvent, ...]]
     duration_s: Any = 0.0
 
-    def __matmul__(self, other: SequenceModule) -> SequenceModule:
-        """Play ``self`` then ``other`` as one operator; durations add."""
-        return combine_operators(
-            self, other, duration_s=self.duration_s + other.duration_s
-        )
+    def __matmul__(self, other: Operator) -> SequenceOperator:
+        """Play this operator followed by another."""
+        if not isinstance(other, Operator):
+            return NotImplemented
+        return SequenceOperator(self, other)
+
+    def apply(
+        self, magnetization: EPGMagnetization, tissue: Mapping[str, torch.Tensor]
+    ) -> EPGMagnetization:
+        """Transform magnetization using public tissue parameters.
+
+        Subclasses can implement arbitrary differentiable PyTorch operations.
+        Return a new state of the same shape. If this operator has a nonzero
+        duration, it is responsible for evolution during that duration.
+
+        Parameters
+        ----------
+        magnetization : EPGMagnetization
+            State at the start of the operation.
+        tissue : mapping
+            Public tissue parameter names mapped to PyTorch tensors.
+
+        Returns
+        -------
+        EPGMagnetization
+            Updated configuration states.
+        """
+        raise NotImplementedError("implement apply() or compose native operators")
+
+    def _emit(self, start_s: Any) -> tuple[SequenceEvent, ...]:
+        """Lower to native events."""
+        raise _CustomOperator(f"{type(self).__name__} cannot lower to native events")
 
 
-def arrange_operators(
-    *parts: SequenceModule | tuple[Any, SequenceModule], start_s: Any = 0.0
-) -> tuple[tuple[SequenceEvent, ...], Any]:
-    """Resolve the sequence modules into timestamped events.
+class _NativeOperator(Operator):
+    """Internal representation of an operation supported by the fused engine."""
 
-    Modules without explicit offsets follow one another. A pair
-    ``(offset_s, module)`` instead starts the module at an offset of
-    ``offset_s`` seconds relative to ``start_s``. Return the event stream and
-    its end time.
+    def __init__(self, emit: Callable, duration_s: Any = 0.0):
+        self._native_events = emit
+        self.duration_s = duration_s
+
+    def apply(
+        self, magnetization: EPGMagnetization, tissue: Mapping[str, torch.Tensor]
+    ) -> EPGMagnetization:
+        """Apply the operation eagerly to the state, including its duration.
+
+        This path calls the native state-boundary kernels. ADCs do not collect
+        signals when applying an operator directly. Supply T1 and T2 in ms
+        and any additional supported public tissue parameters.
+
+        Parameters
+        ----------
+        magnetization : EPGMagnetization
+            State at the start of the operation.
+        tissue : mapping
+            Public tissue parameter names mapped to PyTorch tensors.
+
+        Returns
+        -------
+        EPGMagnetization
+            State after applying the operation, including its duration.
+        """
+        from ._custom import apply_to_state
+
+        return apply_to_state(self, magnetization, tissue)
+
+    def _emit(self, start_s: Any) -> tuple[SequenceEvent, ...]:
+        if type(self).apply is not _NativeOperator.apply:
+            raise _CustomOperator(f"{type(self).__name__} overrides apply()")
+        return self._native_events(start_s)
+
+
+class SequenceOperator(Operator):
+    """Play operators consecutively or at prescribed offsets.
 
     Parameters
     ----------
-    *parts : SequenceModule or tuple
-        Operators in play order, or ``(offset_s, operator)`` pairs, in seconds.
-    start_s : float or torch.Tensor, default=0.0
-        Start time of the first operator, in seconds.
-
-    Returns
-    -------
-    events : tuple of SequenceEvent
-        Events at absolute times.
-    end_s : float or torch.Tensor
-        End time of the last operator, in seconds.
+    *parts : Operator or tuple
+        Operators in play order. A pair ``(offset_s, operator)`` starts
+        that operator at an offset relative to the beginning of the sequence.
+    duration_s : float or torch.Tensor, default=None
+        Explicit time occupied by the sequence. By default, the time at
+        the end of the last operator.
 
     Examples
     --------
-    >>> from blochsim.sequence import excitation, sample, arrange_operators
-    >>> events, duration_s = arrange_operators(excitation(0.5), (2e-3, sample()))
-    >>> len(events), duration_s
-    (2, 0.002)
+    >>> from blochsim.operators import Excitation, Sample, SequenceOperator
+    >>> repetition = SequenceOperator(Excitation(0.5), (2e-3, Sample()), duration_s=5e-3)
+    >>> repetition.duration_s
+    0.005
     """
-    events: list[SequenceEvent] = []
+
+    def __init__(self, *parts: Operator | tuple[Any, Operator], duration_s: Any = None):
+        self.parts = tuple(parts)
+        cursor = 0.0
+        for part in self.parts:
+            offset, operator = part if isinstance(part, tuple) else (None, part)
+            if not isinstance(operator, Operator):
+                raise TypeError("SequenceOperator parts must be Operator instances")
+            cursor = (cursor if offset is None else offset) + operator.duration_s
+        self.duration_s = cursor if duration_s is None else duration_s
+
+    def apply(
+        self, magnetization: EPGMagnetization, tissue: Mapping[str, torch.Tensor]
+    ) -> EPGMagnetization:
+        """Apply the operation eagerly to the state, including its duration.
+
+        This path calls the native state-boundary kernels. ADCs do not collect
+        signals when applying an operator directly. Supply T1 and T2 in ms
+        and any additional supported public tissue parameters.
+
+        Parameters
+        ----------
+        magnetization : EPGMagnetization
+            State at the start of the operation.
+        tissue : mapping
+            Public tissue parameter names mapped to PyTorch tensors.
+
+        Returns
+        -------
+        EPGMagnetization
+            State after applying the operation, including its duration.
+        """
+        from ._custom import apply_to_state
+
+        return apply_to_state(self, magnetization, tissue)
+
+    def _emit(self, start_s: Any) -> tuple[SequenceEvent, ...]:
+        if type(self).apply is not SequenceOperator.apply:
+            raise _CustomOperator(f"{type(self).__name__} overrides apply()")
+        return _arrange_operators(*self.parts, start_s=start_s)[0]
+
+
+def _arrange_operators(
+    *parts: Operator | tuple[Any, Operator], start_s: Any = 0.0
+) -> tuple[tuple[SequenceEvent, ...], Any]:
+    """Resolve operators into timestamped native events and the end time."""
+    events = []
     cursor = start_s
     for part in parts:
-        offset, played = part if isinstance(part, tuple) else (None, part)
+        offset, operator = part if isinstance(part, tuple) else (None, part)
         when = cursor if offset is None else start_s + offset
-        events.extend(played.emit(when))
-        cursor = when + played.duration_s
+        events.extend(operator._emit(when))
+        cursor = when + operator.duration_s
     return tuple(events), cursor
 
 
-def combine_operators(
-    *parts: SequenceModule | tuple[Any, SequenceModule], duration_s: Any
-) -> SequenceModule:
-    """Compose several sequence modules into a single module.
-
-    Explicit time offsets in ``parts`` are measured from the start of the new
-    module.
-
-    Parameters
-    ----------
-    *parts : SequenceModule or tuple
-        Operators in play order, or ``(offset_s, operator)`` pairs.
-    duration_s : float or torch.Tensor
-        Time the module holds the timeline, in seconds. Not derived from
-        ``parts``, so an offset part may extend past it.
-
-    Returns
-    -------
-    SequenceModule
-        The parts as one operator that spans ``duration_s``.
-
-    Examples
-    --------
-    >>> from blochsim.sequence import excitation, sample, arrange_operators, combine_operators
-    >>> repetition = combine_operators(excitation(0.5), (2e-3, sample()), duration_s=5e-3)
-    >>> arrange_operators(repetition, repetition)[1]
-    0.01
-    """
-
-    def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
-        events, _ = arrange_operators(*parts, start_s=start_s)
-        return events
-
-    return SequenceModule(emit, duration_s)
-
-
-def excitation(
-    flip_rad: Any,
-    phase_rad: Any = 0.0,
-    *,
-    duration_s: Any = 0.0,
-    definition_id: int = 0,
-    frequency_hz: Any = 0.0,
-    shim_id: int = 0,
-    action: EventAction = EventAction.NONE,
-) -> SequenceModule:
+class Excitation(_NativeOperator):
     """Construct an RF excitation event.
 
     The RF event is placed at the start of the module and tagged as an
@@ -209,45 +211,79 @@ def excitation(
     action : EventAction, default=EventAction.NONE
         EPG gradient action associated with the pulse.
 
-    Returns
-    -------
-    SequenceModule
-        One RF event, tagged as an excitation, at the start of the module.
-
     Examples
     --------
-    >>> from blochsim.sequence import excitation, arrange_operators
-    >>> events, duration_s = arrange_operators(excitation(0.5, duration_s=1e-3))
-    >>> len(events)
-    1
+    >>> from blochsim.operators import Excitation
+    >>> Excitation(0.5).duration_s
+    0.0
     """
 
-    def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
-        return (
-            SequenceEvent.rf(
-                _TO_US * start_s,
-                definition_id,
-                RfUse.EXCITATION,
-                flip_rad,
-                phase_rad,
-                frequency_hz,
-                shim_id,
-                action=action,
-            ),
+    def __init__(
+        self,
+        flip_rad: Any,
+        phase_rad: Any = 0.0,
+        *,
+        duration_s: Any = 0.0,
+        definition_id: int = 0,
+        frequency_hz: Any = 0.0,
+        shim_id: int = 0,
+        action: EventAction = EventAction.NONE,
+    ):
+        def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
+            return (
+                SequenceEvent.rf(
+                    _TO_US * start_s,
+                    definition_id,
+                    RfUse.EXCITATION,
+                    flip_rad,
+                    phase_rad,
+                    frequency_hz,
+                    shim_id,
+                    action=action,
+                ),
+            )
+
+        super().__init__(emit, duration_s)
+
+
+class _Refocusing(_NativeOperator):
+    """Emit a refocusing event with the selected crusher action."""
+
+    def __init__(
+        self,
+        flip_rad: Any,
+        phase_rad: Any = 0.0,
+        *,
+        crushed: bool,
+        duration_s: Any = 0.0,
+        definition_id: int = 0,
+        frequency_hz: Any = 0.0,
+        shim_id: int = 0,
+    ):
+        action = (
+            EventAction.CRUSH_BEFORE | EventAction.CRUSH_AFTER
+            if crushed
+            else EventAction.NONE
         )
 
-    return SequenceModule(emit, duration_s)
+        def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
+            return (
+                SequenceEvent.rf(
+                    _TO_US * start_s,
+                    definition_id,
+                    RfUse.REFOCUSING,
+                    flip_rad,
+                    phase_rad,
+                    frequency_hz,
+                    shim_id,
+                    action=action,
+                ),
+            )
+
+        super().__init__(emit, duration_s)
 
 
-def refocusing(
-    flip_rad: Any,
-    phase_rad: Any = 0.0,
-    *,
-    duration_s: Any = 0.0,
-    definition_id: int = 0,
-    frequency_hz: Any = 0.0,
-    shim_id: int = 0,
-) -> SequenceModule:
+class Refocusing(_Refocusing):
     """Construct a refocusing RF event without crushers.
 
     The RF event is tagged as refocusing and applies no EPG order shift.
@@ -267,38 +303,35 @@ def refocusing(
     shim_id : int, default=0
         Transmit shim definition; 0 for none.
 
-    Returns
-    -------
-    SequenceModule
-        One RF event, tagged as a refocusing pulse, at the start of the module.
-
     Examples
     --------
-    >>> from blochsim.sequence import refocusing, arrange_operators
-    >>> events, duration_s = arrange_operators(refocusing(3.1416))
-    >>> len(events)
-    1
+    >>> from blochsim.operators import Refocusing
+    >>> Refocusing(3.14).duration_s
+    0.0
     """
-    return _refocusing(
-        flip_rad,
-        phase_rad,
-        crushed=False,
-        duration_s=duration_s,
-        definition_id=definition_id,
-        frequency_hz=frequency_hz,
-        shim_id=shim_id,
-    )
+
+    def __init__(
+        self,
+        flip_rad: Any,
+        phase_rad: Any = 0.0,
+        *,
+        duration_s: Any = 0.0,
+        definition_id: int = 0,
+        frequency_hz: Any = 0.0,
+        shim_id: int = 0,
+    ):
+        super().__init__(
+            flip_rad,
+            phase_rad,
+            crushed=False,
+            duration_s=duration_s,
+            definition_id=definition_id,
+            frequency_hz=frequency_hz,
+            shim_id=shim_id,
+        )
 
 
-def crushed_refocusing(
-    flip_rad: Any,
-    phase_rad: Any = 0.0,
-    *,
-    duration_s: Any = 0.0,
-    definition_id: int = 0,
-    frequency_hz: Any = 0.0,
-    shim_id: int = 0,
-) -> SequenceModule:
+class CrushedRefocusing(_Refocusing):
     """Construct a refocusing RF event between two idealized crusher gradients.
 
     The RF event is placed at the start of the module and tagged as a
@@ -320,78 +353,41 @@ def crushed_refocusing(
     shim_id : int, default=0
         Transmit shim definition; 0 for none.
 
-    Returns
-    -------
-    SequenceModule
-        One RF event, tagged as a refocusing pulse, at the start of the module.
-
     Examples
     --------
-    >>> from blochsim.sequence import crushed_refocusing, arrange_operators
-    >>> events, duration_s = arrange_operators(crushed_refocusing(3.1416))
-    >>> len(events)
-    1
+    >>> from blochsim.operators import CrushedRefocusing
+    >>> CrushedRefocusing(3.14).duration_s
+    0.0
     """
-    return _refocusing(
-        flip_rad,
-        phase_rad,
-        crushed=True,
-        duration_s=duration_s,
-        definition_id=definition_id,
-        frequency_hz=frequency_hz,
-        shim_id=shim_id,
-    )
 
-
-def _refocusing(
-    flip_rad: Any,
-    phase_rad: Any = 0.0,
-    *,
-    crushed: bool,
-    duration_s: Any = 0.0,
-    definition_id: int = 0,
-    frequency_hz: Any = 0.0,
-    shim_id: int = 0,
-) -> SequenceModule:
-    """Emit a refocusing event with the selected crusher action."""
-    action = (
-        EventAction.CRUSH_BEFORE | EventAction.CRUSH_AFTER
-        if crushed
-        else EventAction.NONE
-    )
-
-    def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
-        return (
-            SequenceEvent.rf(
-                _TO_US * start_s,
-                definition_id,
-                RfUse.REFOCUSING,
-                flip_rad,
-                phase_rad,
-                frequency_hz,
-                shim_id,
-                action=action,
-            ),
+    def __init__(
+        self,
+        flip_rad: Any,
+        phase_rad: Any = 0.0,
+        *,
+        duration_s: Any = 0.0,
+        definition_id: int = 0,
+        frequency_hz: Any = 0.0,
+        shim_id: int = 0,
+    ):
+        super().__init__(
+            flip_rad,
+            phase_rad,
+            crushed=True,
+            duration_s=duration_s,
+            definition_id=definition_id,
+            frequency_hz=frequency_hz,
+            shim_id=shim_id,
         )
 
-    return SequenceModule(emit, duration_s)
 
-
-def ideal_inversion(
-    *,
-    duration_s: Any = 0.0,
-    flip_rad: Any = torch.pi,
-    phase_rad: Any = 0.0,
-    definition_id: int = 0,
-    frequency_hz: Any = 0.0,
-    shim_id: int = 0,
-) -> SequenceModule:
+class IdealInversion(_NativeOperator):
     """Construct an ideal inversion event.
 
     The EPG engine applies inversion efficiency to the longitudinal states,
     ``Mz -> -efficiency * Mz``, rather than performing an RF rotation.
     The ideal inversion does not deposit RF energy in a semisolid pool;
-    use :func:`off_resonance_pulse` to model saturation by an RF preparation.
+    use :class:`~blochsim.operators.OffResonancePulse` to model saturation by an RF preparation.
 
     Parameters
     ----------
@@ -408,44 +404,40 @@ def ideal_inversion(
     shim_id : int, default=0
         Transmit shim metadata; the ideal inversion uses inversion efficiency.
 
-    Returns
-    -------
-    SequenceModule
-        One RF event, tagged as an inversion, at the start of the module.
-
     Examples
     --------
-    >>> from blochsim.sequence import ideal_inversion, arrange_operators
-    >>> events, duration_s = arrange_operators(ideal_inversion())
-    >>> len(events)
-    1
+    >>> from blochsim.operators import IdealInversion
+    >>> IdealInversion().duration_s
+    0.0
     """
 
-    def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
-        return (
-            SequenceEvent.rf(
-                _TO_US * start_s,
-                definition_id,
-                RfUse.INVERSION,
-                flip_rad,
-                phase_rad,
-                frequency_hz,
-                shim_id,
-            ),
-        )
+    def __init__(
+        self,
+        *,
+        duration_s: Any = 0.0,
+        flip_rad: Any = torch.pi,
+        phase_rad: Any = 0.0,
+        definition_id: int = 0,
+        frequency_hz: Any = 0.0,
+        shim_id: int = 0,
+    ):
+        def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
+            return (
+                SequenceEvent.rf(
+                    _TO_US * start_s,
+                    definition_id,
+                    RfUse.INVERSION,
+                    flip_rad,
+                    phase_rad,
+                    frequency_hz,
+                    shim_id,
+                ),
+            )
 
-    return SequenceModule(emit, duration_s)
+        super().__init__(emit, duration_s)
 
 
-def off_resonance_pulse(
-    definition_id: int,
-    flip_rad: Any,
-    *,
-    offset_hz: Any = 0.0,
-    phase_rad: Any = 0.0,
-    duration_s: Any = 0.0,
-    shim_id: int = 0,
-) -> SequenceModule:
+class OffResonancePulse(_NativeOperator):
     """Construct an off-resonance RF saturation event.
 
     The semisolid-pool saturation depends on the referenced RF waveform and the
@@ -469,49 +461,45 @@ def off_resonance_pulse(
     shim_id : int, default=0
         Transmit shim definition; 0 for none.
 
-    Returns
-    -------
-    SequenceModule
-        One RF event at the start of the module, at frequency offset ``offset_hz``.
-
     Examples
     --------
-    >>> from blochsim.sequence import off_resonance_pulse, arrange_operators
-    >>> events, duration_s = arrange_operators(off_resonance_pulse(1, 0.5, offset_hz=1000.0))
-    >>> len(events)
-    1
+    >>> from blochsim.operators import OffResonancePulse
+    >>> OffResonancePulse(1, 0.5, offset_hz=1000.0).duration_s
+    0.0
     """
 
-    def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
-        return (
-            SequenceEvent.rf(
-                _TO_US * start_s,
-                definition_id,
-                RfUse.EXCITATION,
-                flip_rad,
-                phase_rad,
-                offset_hz,
-                shim_id,
-            ),
-        )
+    def __init__(
+        self,
+        definition_id: int,
+        flip_rad: Any,
+        *,
+        offset_hz: Any = 0.0,
+        phase_rad: Any = 0.0,
+        duration_s: Any = 0.0,
+        shim_id: int = 0,
+    ):
+        def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
+            return (
+                SequenceEvent.rf(
+                    _TO_US * start_s,
+                    definition_id,
+                    RfUse.EXCITATION,
+                    flip_rad,
+                    phase_rad,
+                    offset_hz,
+                    shim_id,
+                ),
+            )
 
-    return SequenceModule(emit, duration_s)
+        super().__init__(emit, duration_s)
 
 
-def sampled_rf_pulse(
-    waveform_rad_per_s: Any,
-    dwell_s: float,
-    *,
-    phase_rad: Any = 0.0,
-    offset_hz: Any = 0.0,
-    definition_id: int = 0,
-    shim_id: int = 0,
-) -> SequenceModule:
+class SampledRFPulse(_NativeOperator):
     """Approximate a shaped pulse by instantaneous rotations between free-evolution intervals.
 
     A sample's integrated RF field determines the rotation at the centre of its
     dwell. Relaxation, precession and exchange evolve between instantaneous
-    rotations (hard-pulse approximation [1]_). Complex samples specify both
+    rotations (hard-pulse approximation). Complex samples specify both
     rotation angle and axis; real samples specify a signed rotation angle.
     An RF frequency offset introduces a phase increment of
     ``-2 pi offset_hz`` rad/s relative to the start of the pulse. Array-valued
@@ -533,95 +521,77 @@ def sampled_rf_pulse(
     shim_id : int, default=0
         Transmit shim definition; 0 for none.
 
-    Returns
-    -------
-    SequenceModule
-        Holds the timeline for ``len(waveform) * dwell_s``.
-
-    Raises
-    ------
-    ValueError
-        If the waveform is empty or not one-dimensional, ``dwell_s`` is not
-        positive, or a non-zero ``definition_id`` is played at more than one
-        offset.
-
-    References
-    ----------
-    .. [1] Pauly, J., Le Roux, P., Nishimura, D., Macovski, A., "Parameter
-       relations for the Shinnar-Le Roux selective excitation pulse design
-       algorithm", IEEE Transactions on Medical Imaging 10.1 (1991),
-       pp. 53-65. https://doi.org/10.1109/42.75611
-
     Examples
     --------
-    >>> import torch
-    >>> from blochsim.sequence import sampled_rf_pulse, arrange_operators
-    >>> pulse = sampled_rf_pulse(torch.full((100,), 500.0), 1e-5)
-    >>> events, duration_s = arrange_operators(pulse)
-    >>> round(duration_s, 6)
-    0.001
+    >>> from blochsim.operators import SampledRFPulse
+    >>> SampledRFPulse([100.0, 100.0], 1e-3).duration_s
+    0.002
     """
-    samples = torch.as_tensor(waveform_rad_per_s)
-    if samples.dim() != 1 or samples.numel() == 0:
-        raise ValueError("a sampled pulse is a non-empty one-dimensional waveform")
-    if not float(dwell_s) > 0.0:
-        raise ValueError(f"dwell_s must be positive, not {dwell_s!r}")
-    offset = torch.as_tensor(offset_hz, dtype=torch.float64)
-    if definition_id != 0 and offset.numel() != 1:
-        raise ValueError(
-            "a semisolid pool reads its lineshape at one offset, so a sampled "
-            "pulse naming a definition is played at one offset for every train"
-        )
-    frequency_hz = float(offset.reshape(-1)[0]) if offset.numel() == 1 else 0.0
-    if samples.is_complex():
-        areas = samples.abs() * dwell_s
-        turns = samples.angle()
-    else:
-        areas = samples * dwell_s
-        turns = torch.zeros_like(samples, dtype=torch.float64)
-    middle_s = (torch.arange(samples.numel(), dtype=torch.float64) + 0.5) * dwell_s
-    phases = (
-        torch.as_tensor(phase_rad)[..., None]
-        + turns
-        - 2.0 * torch.pi * offset[..., None] * middle_s
-    )
-    # A value per train leads the axis a train count is read from, and a
-    # plain number stays one so a train of a thousand samples packs as fast
-    # as a train of a thousand ideal pulses.
-    flips = list(areas.unbind(0)) if areas.requires_grad else areas.tolist()
-    if phases.requires_grad:
-        per_sample = list(phases.movedim(-1, 0).unbind(0))
-    elif phases.dim() == 1:
-        per_sample = phases.tolist()
-    else:
-        per_sample = list(phases.movedim(-1, 0).unbind(0))
-    offsets_s = middle_s.tolist()
 
-    def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
-        return tuple(
-            SequenceEvent.rf(
-                _TO_US * (start_s + at_s),
-                definition_id,
-                RfUse.EXCITATION,
-                flip,
-                phase,
-                frequency_hz,
-                shim_id,
+    def __init__(
+        self,
+        waveform_rad_per_s: Any,
+        dwell_s: float,
+        *,
+        phase_rad: Any = 0.0,
+        offset_hz: Any = 0.0,
+        definition_id: int = 0,
+        shim_id: int = 0,
+    ):
+        samples = torch.as_tensor(waveform_rad_per_s)
+        if samples.dim() != 1 or samples.numel() == 0:
+            raise ValueError("a sampled pulse is a non-empty one-dimensional waveform")
+        if not float(dwell_s) > 0.0:
+            raise ValueError(f"dwell_s must be positive, not {dwell_s!r}")
+        offset = torch.as_tensor(offset_hz, dtype=torch.float64)
+        if definition_id != 0 and offset.numel() != 1:
+            raise ValueError(
+                "a semisolid pool reads its lineshape at one offset, so a sampled "
+                "pulse naming a definition is played at one offset for every train"
             )
-            for at_s, flip, phase in zip(offsets_s, flips, per_sample, strict=True)
+        frequency_hz = float(offset.reshape(-1)[0]) if offset.numel() == 1 else 0.0
+        if samples.is_complex():
+            areas = samples.abs() * dwell_s
+            turns = samples.angle()
+        else:
+            areas = samples * dwell_s
+            turns = torch.zeros_like(samples, dtype=torch.float64)
+        middle_s = (torch.arange(samples.numel(), dtype=torch.float64) + 0.5) * dwell_s
+        phases = (
+            torch.as_tensor(phase_rad)[..., None]
+            + turns
+            - 2.0 * torch.pi * offset[..., None] * middle_s
         )
+        # A value per train leads the axis a train count is read from, and a
+        # plain number stays one so a train of a thousand samples packs as fast
+        # as a train of a thousand ideal pulses.
+        flips = list(areas.unbind(0)) if areas.requires_grad else areas.tolist()
+        if phases.requires_grad:
+            per_sample = list(phases.movedim(-1, 0).unbind(0))
+        elif phases.dim() == 1:
+            per_sample = phases.tolist()
+        else:
+            per_sample = list(phases.movedim(-1, 0).unbind(0))
+        offsets_s = middle_s.tolist()
 
-    return SequenceModule(emit, samples.numel() * dwell_s)
+        def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
+            return tuple(
+                SequenceEvent.rf(
+                    _TO_US * (start_s + at_s),
+                    definition_id,
+                    RfUse.EXCITATION,
+                    flip,
+                    phase,
+                    frequency_hz,
+                    shim_id,
+                )
+                for at_s, flip, phase in zip(offsets_s, flips, per_sample, strict=True)
+            )
+
+        super().__init__(emit, samples.numel() * dwell_s)
 
 
-def sample(
-    phase_rad: Any = 0.0,
-    *,
-    role: AdcRole = AdcRole.SINGLE,
-    is_echo: bool = True,
-    duration_s: Any = 0.0,
-    action: EventAction = EventAction.NONE,
-) -> SequenceModule:
+class Sample(_NativeOperator):
     """Sample the transverse magnetization.
 
     Apply ADC phase demodulation to the transverse magnetization at the start
@@ -641,34 +611,37 @@ def sample(
     action : EventAction, default=EventAction.NONE
         EPG gradient action after sampling, e.g. ``SPOIL_AFTER``.
 
-    Returns
-    -------
-    SequenceModule
-        One ADC event at the start of the module.
-
     Examples
     --------
-    >>> from blochsim.sequence import sample, arrange_operators
-    >>> events, duration_s = arrange_operators(sample())
-    >>> len(events)
-    1
+    >>> from blochsim.operators import Sample
+    >>> Sample().duration_s
+    0.0
     """
 
-    def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
-        return (
-            SequenceEvent.adc(
-                _TO_US * start_s,
-                role,
-                phase_rad,
-                is_echo=is_echo,
-                action=action,
-            ),
-        )
+    def __init__(
+        self,
+        phase_rad: Any = 0.0,
+        *,
+        role: AdcRole = AdcRole.SINGLE,
+        is_echo: bool = True,
+        duration_s: Any = 0.0,
+        action: EventAction = EventAction.NONE,
+    ):
+        def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
+            return (
+                SequenceEvent.adc(
+                    _TO_US * start_s,
+                    role,
+                    phase_rad,
+                    is_echo=is_echo,
+                    action=action,
+                ),
+            )
 
-    return SequenceModule(emit, duration_s)
+        super().__init__(emit, duration_s)
 
 
-def wait(duration_s: Any, *, action: EventAction = EventAction.NONE) -> SequenceModule:
+class Wait(_NativeOperator):
     """Free-evolution interval, optionally preceded by a dephasing action.
 
     Precession, relaxation and exchange act for the specified duration.
@@ -678,91 +651,72 @@ def wait(duration_s: Any, *, action: EventAction = EventAction.NONE) -> Sequence
     duration_s : float or torch.Tensor
         Time held on the timeline, in seconds.
     action : EventAction, default=EventAction.NONE
-        EPG gradient action at the start of the delay.
-
-    Returns
-    -------
-    SequenceModule
-        One wait event at the start of the module, spanning ``duration_s``.
+        EPG gradient action at the start of the wait.
 
     Examples
     --------
-    >>> from blochsim.sequence import wait, arrange_operators
-    >>> events, duration_s = arrange_operators(wait(2e-3))
-    >>> len(events)
-    1
+    >>> from blochsim.operators import Wait
+    >>> Wait(0.005).duration_s
+    0.005
     """
 
-    def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
-        if action is EventAction.NONE:
-            return (SequenceEvent.wait(_TO_US * start_s),)
-        return (SequenceEvent(EventType.WAIT, _TO_US * start_s, (), action),)
+    def __init__(self, duration_s: Any, *, action: EventAction = EventAction.NONE):
+        def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
+            if action is EventAction.NONE:
+                return (SequenceEvent.wait(_TO_US * start_s),)
+            return (SequenceEvent(EventType.WAIT, _TO_US * start_s, (), action),)
 
-    return SequenceModule(emit, duration_s)
+        super().__init__(emit, duration_s)
 
 
-def shift_order() -> SequenceModule:
+class ShiftOrder(_NativeOperator):
     """Instantaneous EPG gradient-induced coherence shift.
 
     Shift the transverse configurations by one order. The gradient dephasing
     across a voxel is set by the sequence description's
     ``crusher_dephasing_rad``.
 
-    Returns
-    -------
-    SequenceModule
-        One event, no duration.
-
     Examples
     --------
-    >>> from blochsim.sequence import shift_order, arrange_operators
-    >>> events, duration_s = arrange_operators(shift_order())
-    >>> len(events)
-    1
+    >>> from blochsim.operators import ShiftOrder
+    >>> ShiftOrder().duration_s
+    0.0
     """
-    return SequenceModule(
-        lambda start_s: (
-            SequenceEvent(
-                EventType.WAIT, _TO_US * start_s, (), EventAction.CRUSH_AFTER
-            ),
+
+    def __init__(self):
+        super().__init__(
+            lambda start_s: (
+                SequenceEvent(
+                    EventType.WAIT, _TO_US * start_s, (), EventAction.CRUSH_AFTER
+                ),
+            )
         )
-    )
 
 
-def spoil_transverse() -> SequenceModule:
+class SpoilTransverse(_NativeOperator):
     """Instantaneous ideal transverse spoiling.
 
     Discard the transverse magnetization of every EPG order, retaining the
     longitudinal configurations.
 
-    Returns
-    -------
-    SequenceModule
-        One event, no duration.
-
     Examples
     --------
-    >>> from blochsim.sequence import spoil_transverse, arrange_operators
-    >>> events, duration_s = arrange_operators(spoil_transverse())
-    >>> len(events)
-    1
+    >>> from blochsim.operators import SpoilTransverse
+    >>> SpoilTransverse().duration_s
+    0.0
     """
-    return SequenceModule(
-        lambda start_s: (
-            SequenceEvent(
-                EventType.WAIT, _TO_US * start_s, (), EventAction.SPOIL_AFTER
-            ),
+
+    def __init__(self):
+        super().__init__(
+            lambda start_s: (
+                SequenceEvent(
+                    EventType.WAIT, _TO_US * start_s, (), EventAction.SPOIL_AFTER
+                ),
+            )
         )
-    )
 
 
-def sample_then_wait(
-    phase_rad: Any = 0.0,
-    *,
-    duration_s: Any = 0.0,
-    role: AdcRole = AdcRole.SINGLE,
-    is_echo: bool = True,
-) -> SequenceModule:
+class SampleThenWait(SequenceOperator):
     """Sample the transverse magnetization, then allow free evolution.
 
     No EPG order shift or spoiling is applied after the ADC; the gradient
@@ -779,33 +733,30 @@ def sample_then_wait(
     is_echo : bool, default=True
         Whether the sample is at the k-space origin.
 
-    Returns
-    -------
-    SequenceModule
-        Sample, then a delay of ``duration_s``; the module spans ``duration_s``.
-
     Examples
     --------
-    >>> from blochsim.sequence import sample_then_wait, arrange_operators
-    >>> events, duration_s = arrange_operators(sample_then_wait())
-    >>> len(events)
-    2
+    >>> from blochsim.operators import SampleThenWait
+    >>> SampleThenWait(duration_s=0.005).duration_s
+    0.005
     """
-    return combine_operators(
-        sample(phase_rad, role=role, is_echo=is_echo),
-        wait(duration_s),
-        duration_s=duration_s,
-    )
+
+    def __init__(
+        self,
+        phase_rad: Any = 0.0,
+        *,
+        duration_s: Any = 0.0,
+        role: AdcRole = AdcRole.SINGLE,
+        is_echo: bool = True,
+    ):
+        super().__init__(
+            Sample(phase_rad, role=role, is_echo=is_echo),
+            Wait(duration_s),
+            duration_s=duration_s,
+        )
 
 
-def sample_then_shift(
-    phase_rad: Any = 0.0,
-    *,
-    duration_s: Any = 0.0,
-    role: AdcRole = AdcRole.SINGLE,
-    is_echo: bool = True,
-) -> SequenceModule:
-    """Sample a FISP signal, followed by an EPG configuration-order shift and delay.
+class SampleThenShift(SequenceOperator):
+    """Sample, shift the EPG configuration orders, then wait.
 
     ADC precedes the EPG order shift, so it samples the current transverse
     coherence before dephasing.
@@ -821,38 +772,34 @@ def sample_then_shift(
     is_echo : bool, default=True
         Whether the sample is at the k-space origin.
 
-    Returns
-    -------
-    SequenceModule
-        Sample, one unbalanced gradient, then a delay of ``duration_s``; the module spans ``duration_s``.
-
     Examples
     --------
-    >>> from blochsim.sequence import sample_then_shift, arrange_operators
-    >>> events, duration_s = arrange_operators(sample_then_shift())
-    >>> len(events)
-    3
+    >>> from blochsim.operators import SampleThenShift
+    >>> SampleThenShift(duration_s=0.005).duration_s
+    0.005
     """
-    return combine_operators(
-        sample(phase_rad, role=role, is_echo=is_echo),
-        shift_order(),
-        wait(duration_s),
-        duration_s=duration_s,
-    )
+
+    def __init__(
+        self,
+        phase_rad: Any = 0.0,
+        *,
+        duration_s: Any = 0.0,
+        role: AdcRole = AdcRole.SINGLE,
+        is_echo: bool = True,
+    ):
+        super().__init__(
+            Sample(phase_rad, role=role, is_echo=is_echo),
+            ShiftOrder(),
+            Wait(duration_s),
+            duration_s=duration_s,
+        )
 
 
-def shift_then_sample(
-    phase_rad: Any = 0.0,
-    *,
-    duration_s: Any = 0.0,
-    role: AdcRole = AdcRole.SINGLE,
-    is_echo: bool = True,
-) -> SequenceModule:
-    """Sample a PSIF signal after an EPG configuration-order shift.
+class ShiftThenSample(SequenceOperator):
+    """Shift the EPG configuration orders, sample, then wait.
 
     The EPG order shift precedes the ADC, which samples the refocused
-    coherence from previously excited pathways (the T2-weighted reversed
-    FISP component).
+    coherence from previously excited pathways.
 
     Parameters
     ----------
@@ -865,33 +812,30 @@ def shift_then_sample(
     is_echo : bool, default=True
         Whether the sample is at the k-space origin.
 
-    Returns
-    -------
-    SequenceModule
-        Unbalanced gradient, sample, then a delay of ``duration_s``; the module spans ``duration_s``.
-
     Examples
     --------
-    >>> from blochsim.sequence import shift_then_sample, arrange_operators
-    >>> events, duration_s = arrange_operators(shift_then_sample())
-    >>> len(events)
-    3
+    >>> from blochsim.operators import ShiftThenSample
+    >>> ShiftThenSample(duration_s=0.005).duration_s
+    0.005
     """
-    return combine_operators(
-        shift_order(),
-        sample(phase_rad, role=role, is_echo=is_echo),
-        wait(duration_s),
-        duration_s=duration_s,
-    )
+
+    def __init__(
+        self,
+        phase_rad: Any = 0.0,
+        *,
+        duration_s: Any = 0.0,
+        role: AdcRole = AdcRole.SINGLE,
+        is_echo: bool = True,
+    ):
+        super().__init__(
+            ShiftOrder(),
+            Sample(phase_rad, role=role, is_echo=is_echo),
+            Wait(duration_s),
+            duration_s=duration_s,
+        )
 
 
-def sample_then_spoil(
-    phase_rad: Any = 0.0,
-    *,
-    duration_s: Any = 0.0,
-    role: AdcRole = AdcRole.SINGLE,
-    is_echo: bool = True,
-) -> SequenceModule:
+class SampleThenSpoil(SequenceOperator):
     """Sample the transverse magnetization, apply ideal spoiling and wait.
 
     Parameters
@@ -905,34 +849,31 @@ def sample_then_spoil(
     is_echo : bool, default=True
         Whether the sample is at the k-space origin.
 
-    Returns
-    -------
-    SequenceModule
-        Sample, ideal spoiling, then a delay of ``duration_s``; the module spans ``duration_s``.
-
     Examples
     --------
-    >>> from blochsim.sequence import sample_then_spoil, arrange_operators
-    >>> events, duration_s = arrange_operators(sample_then_spoil())
-    >>> len(events)
-    3
+    >>> from blochsim.operators import SampleThenSpoil
+    >>> SampleThenSpoil(duration_s=0.005).duration_s
+    0.005
     """
-    return combine_operators(
-        sample(phase_rad, role=role, is_echo=is_echo),
-        spoil_transverse(),
-        wait(duration_s),
-        duration_s=duration_s,
-    )
+
+    def __init__(
+        self,
+        phase_rad: Any = 0.0,
+        *,
+        duration_s: Any = 0.0,
+        role: AdcRole = AdcRole.SINGLE,
+        is_echo: bool = True,
+    ):
+        super().__init__(
+            Sample(phase_rad, role=role, is_echo=is_echo),
+            SpoilTransverse(),
+            Wait(duration_s),
+            duration_s=duration_s,
+        )
 
 
-def sample_echo_center(
-    phase_rad: Any = 0.0,
-    *,
-    duration_s: Any = 0.0,
-    role: AdcRole = AdcRole.ECHO_CENTER,
-    is_echo: bool = True,
-) -> SequenceModule:
-    """Sample a spin echo at its centre, followed by a delay.
+class SampleEchoCenter(SequenceOperator):
+    """Sample a spin echo at its centre, followed by a wait.
 
     The readout itself applies no EPG order shift; the refocusing modules
     specify the crusher gradients.
@@ -948,20 +889,23 @@ def sample_echo_center(
     is_echo : bool, default=True
         Whether the sample is at the k-space origin.
 
-    Returns
-    -------
-    SequenceModule
-        Sample, then a delay of ``duration_s``; the module spans ``duration_s``.
-
     Examples
     --------
-    >>> from blochsim.sequence import sample_echo_center, arrange_operators
-    >>> events, duration_s = arrange_operators(sample_echo_center())
-    >>> len(events)
-    2
+    >>> from blochsim.operators import SampleEchoCenter
+    >>> SampleEchoCenter(duration_s=0.005).duration_s
+    0.005
     """
-    return combine_operators(
-        sample(phase_rad, role=role, is_echo=is_echo),
-        wait(duration_s),
-        duration_s=duration_s,
-    )
+
+    def __init__(
+        self,
+        phase_rad: Any = 0.0,
+        *,
+        duration_s: Any = 0.0,
+        role: AdcRole = AdcRole.ECHO_CENTER,
+        is_echo: bool = True,
+    ):
+        super().__init__(
+            Sample(phase_rad, role=role, is_echo=is_echo),
+            Wait(duration_s),
+            duration_s=duration_s,
+        )

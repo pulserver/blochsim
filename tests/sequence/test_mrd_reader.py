@@ -22,13 +22,8 @@ import torch
 
 from blochsim import SignalModel
 from blochsim.models import SPGRModel
-from blochsim.sequence import (
-    EventType,
-    RfUse,
-    excitation,
-    read_mrd_description,
-    sample_then_spoil,
-)
+from blochsim.operators import Excitation, SampleThenSpoil
+from blochsim.sequence import EventType, RfUse, read_mrd_description
 from blochsim.sequence._mrd import description_from_waveforms
 
 FLIP_DEG = 30.0
@@ -184,9 +179,9 @@ def test_a_stream_whose_data_arrives_first_is_refused():
 def test_the_pulse_reads_back_at_the_angle_it_was_designed_for(written):
     """Peak-normalised and played at its peak, the envelope integrates to the flip."""
     _, (described,) = read_mrd_description(_stream([written]))
-    excitation = described.events[0]
+    pulse = described.events[0]
     flip_rad, _ = described.rf_definitions[0].flip_angle(
-        excitation.rf_amplitude_hz, rf_raster_time_s=described.rf_raster_time_s
+        pulse.rf_amplitude_hz, rf_raster_time_s=described.rf_raster_time_s
     )
     assert math.degrees(float(flip_rad)) == pytest.approx(FLIP_DEG, rel=1e-3)
 
@@ -196,7 +191,7 @@ def test_a_described_sequence_drives_the_spoiled_gradient_echo_steady_state(writ
 
     class Gre(SignalModel):
         handlers = replace(
-            SignalModel.handlers, excitation=excitation, readout=sample_then_spoil
+            SignalModel.handlers, excitation=Excitation, readout=SampleThenSpoil
         )
         states = 1
 
@@ -204,7 +199,7 @@ def test_a_described_sequence_drives_the_spoiled_gradient_echo_steady_state(writ
     echo_time_ms = 1e-3 * (
         described.events[1].timestamp_us - described.events[0].timestamp_us
     )
-    played = Gre.from_description(described, states=1, repetitions=400)(
+    played = Gre(described, states=1, repetitions=400)(
         T1=torch.tensor([830.0]), T2=torch.tensor([80.0]), M0=1.0
     )
     closed = SPGRModel(flip=FLIP_DEG, TR=TR_S * 1e3, TE=echo_time_ms)(

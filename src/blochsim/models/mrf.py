@@ -10,13 +10,9 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
+from .. import EventHandlers
 from .._model import SignalModel
-from ..sequence import (
-    EventHandlers,
-    excitation,
-    ideal_inversion,
-    sample_then_shift,
-)
+from ..operators import Excitation, IdealInversion, SampleThenShift
 
 
 class MRFModel(SignalModel):
@@ -78,7 +74,7 @@ class MRFModel(SignalModel):
         "inv_efficiency": "inversion_efficiency",
     }
     handlers = EventHandlers(
-        excitation=excitation, readout=sample_then_shift, inversion=ideal_inversion
+        excitation=Excitation, readout=SampleThenShift, inversion=IdealInversion
     )
     states = 10
     receiver = 1j

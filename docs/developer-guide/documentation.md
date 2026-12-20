@@ -30,7 +30,7 @@ removes duplication; keep property-level docstrings for detailed contracts
 and interactive Python help. Do not remove information solely to shorten
 rendered pages.
 
-Sequence parameters use milliseconds and degrees at the signal-model interface. Use `SignalModel` for the reusable acquisition model and `Simulator` for the consumer that evaluates it; reserve `*_sim` for the functional wrappers.
+Sequence parameters use milliseconds and degrees at the signal-model interface. Use `SignalModel` for the reusable acquisition model, and reserve `*_sim` for the one-shot functions.
 Sequence descriptions use microseconds and radians; low-level operators
 use seconds and radians. Specify the units of any exception.
 

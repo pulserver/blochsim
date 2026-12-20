@@ -19,7 +19,7 @@ event.
 
 Three vocabularies name a pulse along that path, and they are not the same
 vocabulary at three sizes. ``EventHandlers`` has one slot per role a
-sequence is written in terms of, and its values are operator factories, read
+sequence is written in terms of, and its values are operator classes, read
 only while a description is being assembled. Each factory emits events tagged
 with an :class:`~blochsim.sequence.RfUse`, which is what a Pulseq file
 carries, and with an :class:`~blochsim.sequence.EventAction`, which is the bit
@@ -46,6 +46,7 @@ from typing import Any
 import torch
 
 from .._execution import without_policy
+from ..operators import Operator, Wait
 from ..sequence import (
     EpgEngine,
     EventType,
@@ -53,10 +54,8 @@ from ..sequence import (
     RfUse,
     SequenceDescription,
     SequenceEvent,
-    SequenceModule,
     ShimDefinition,
     TissueProperties,
-    arrange_operators,
     execution_device,
     ideal_rf_definition,
 )
@@ -64,6 +63,7 @@ from ..sequence._accelerators import event_offsets
 from ..sequence._array import arrays, as_torch, brought, is_array, matched, read
 from ..sequence._event_handlers import EventHandlers
 from ..sequence._lineshape import absorption_mode
+from ..sequence._operators import _arrange_operators, _CustomOperator, _NativeOperator
 from ..sequence._parameters import PROPERTY_NAMES, PUBLIC_PROPERTIES
 from ..sequence._simulation import RecordMode, target_device
 from ..sequence._transition import across_the_slice
@@ -121,6 +121,17 @@ def realised(
     emitted as it stands, with no gradient behaviour added, since guessing one
     is how a stream comes back as the wrong sequence.
     """
+    parts = _imported_operators(description, handlers)
+    if not parts:
+        return description
+    events, _played_s = _arrange_operators(*parts)
+    return replace(description, events=events)
+
+
+def _imported_operators(
+    description: SequenceDescription, handlers: EventHandlers
+) -> list:
+    """Instantiate operators from the model's declared event roles."""
     parts: list[tuple[Any, Any]] = []
     offsets = event_offsets(description)
     for event, offset in zip(description.events, offsets, strict=True):
@@ -129,10 +140,15 @@ def realised(
             parts.append((when, _rf_operator(event, handlers, offset)))
         elif event.type is EventType.ADC:
             parts.append((when, _adc_operator(event, handlers)))
-    if not parts:
-        return description
-    events, _played_s = arrange_operators(*parts)
-    return replace(description, events=events)
+        elif event.type is EventType.WAIT and handlers.wait is not Wait:
+            if event.block_duration_us is None:
+                raise ValueError(
+                    "the imported wait has no Pulseq block duration; cannot apply a custom wait handler"
+                )
+            parts.append(
+                (when, handlers.wait(duration_s=event.block_duration_us * 1e-6))
+            )
+    return parts
 
 
 #: The engine's spelling for a setting this layer takes under another name.
@@ -159,7 +175,7 @@ def _named(given: Any, declared: Any) -> Any:
     return declared if given is _UNSET else given
 
 
-def _adc_operator(event: SequenceEvent, handlers: EventHandlers) -> SequenceModule:
+def _adc_operator(event: SequenceEvent, handlers: EventHandlers) -> Operator:
     """Interpret an ADC with the acquisition's declared readout handler."""
     return handlers.readout(
         phase_rad=event.adc_phase_rad, role=event.adc_role, is_echo=event.is_echo
@@ -168,7 +184,7 @@ def _adc_operator(event: SequenceEvent, handlers: EventHandlers) -> SequenceModu
 
 def _rf_operator(
     event: SequenceEvent, handlers: EventHandlers, offset_hz: float
-) -> SequenceModule:
+) -> Operator:
     """Interpret an RF role, preserving an event with no assigned handler."""
     use = event.rf_use
     handler = {
@@ -181,7 +197,7 @@ def _rf_operator(
         RfUse.UNKNOWN: handlers.unknown,
     }[use]
     if handler is None:
-        return SequenceModule(
+        return _NativeOperator(
             lambda start_s: (replace(event, timestamp_us=start_s * 1e6),)
         )
     # The saturation factory uses an offset relative to the voxel; the other
@@ -252,8 +268,8 @@ class SignalModel(_SignalModel):
     - ``properties``: public tissue parameter names, as strings or an explicit
       name-to-native-field mapping. Analytic models may use arbitrary names.
     - ``tissue_defaults``: optional defaults keyed by public tissue names.
-    - ``handlers``: an :class:`~blochsim.sequence.EventHandlers` policy.
-      Declare the operator factory for each event role.
+    - ``handlers``: an :class:`~blochsim.EventHandlers` policy.
+      Declare the operator class for each event role.
     - ``rf_definitions``: RF waveforms by ID. The default is an ideal hard pulse.
 
     Pass protocol parameters, tissue properties and simulation settings to the
@@ -262,19 +278,21 @@ class SignalModel(_SignalModel):
     can override the common simulation defaults below. The tissue properties and
     run settings listed here mainly describe the EPG engine. For an analytic
     model, consult the specific subclass: closed-form-only models reject
-    undeclared tissue properties. Hybrid models that support evaluation from an event layout
-    recognize EPG properties, but their analytical path may use only the
-    properties listed by the subclass.
+    undeclared tissue properties.
+
+    Imported acquisitions record all ADC events with their imported phases by default,
+    and infer the EPG order count from the events.
 
     Parameters
     ----------
+    description : SequenceDescription, default=None
+        Imported acquisition, interpreted through the concrete model’s handlers
+        instead of evaluating its layout.
     **protocol : float or array-like
         Protocol parameters and tissue properties to fix. NumPy, CuPy or torch;
         the returned signal uses the same array library.
     properties : sequence or mapping, default=None
         Override the class's property declaration.
-    handlers : EventHandlers, default=None
-        Override the class's handler policy.
     tissue_defaults : mapping, default=None
         Override the class's tissue defaults by public name.
     rf_definitions : mapping, default=None
@@ -354,15 +372,16 @@ class SignalModel(_SignalModel):
 
     >>> import math
     >>> from blochsim import SignalModel
-    >>> from blochsim.sequence import EventHandlers, excitation, sample_then_spoil, combine_operators
+    >>> from blochsim import EventHandlers
+    >>> from blochsim.operators import Excitation, SampleThenSpoil, SequenceOperator
     >>> class SpoiledGRE(SignalModel):
     ...     properties = {"T1": "t1_ms", "T2": "t2_ms"}
-    ...     handlers = EventHandlers(excitation=excitation, readout=sample_then_spoil)
+    ...     handlers = EventHandlers(excitation=Excitation, readout=SampleThenSpoil)
     ...
     ...     def layout(self, *, flip, TR, TE):
     ...         pulse = self.handlers.excitation(math.radians(flip))
     ...         sample = self.handlers.readout(duration_s=(TR - TE) * 1e-3)
-    ...         return [combine_operators(pulse, (1e-3 * TE, sample), duration_s=1e-3 * TR)]
+    ...         return [SequenceOperator(pulse, (1e-3 * TE, sample), duration_s=1e-3 * TR)]
     >>> sequence = SpoiledGRE(flip=10.0, TR=10.0, TE=4.0, repetitions=200)
     >>> sequence(T1=1000.0, T2=80.0).shape
     torch.Size([1])
@@ -400,6 +419,7 @@ class SignalModel(_SignalModel):
     shims: Mapping[int, ShimDefinition] = MappingProxyType({})
     _brought: Any = None
     _described: SequenceDescription | None = None
+    _imported_parts: list | None = None
     _packing: Packing | None = None
     _refused: Sequence[Any] = ()
     _resolving: bool = True
@@ -416,9 +436,9 @@ class SignalModel(_SignalModel):
 
     def __init__(
         self,
+        description: SequenceDescription | None = None,
         *,
         properties: Mapping[str, str | None] | Sequence[str] | None = None,
-        handlers: EventHandlers | None = None,
         tissue_defaults: Mapping[str, Any] | None = None,
         rf_definitions: Mapping[int, RfDefinition] | None = None,
         states: int | None = None,
@@ -437,11 +457,45 @@ class SignalModel(_SignalModel):
     ) -> None:
         """Fix the protocol, tissue properties and run settings; see the class."""
         _no_renamed(protocol)
+        if "handlers" in protocol:
+            raise TypeError("declare handlers on the concrete model class")
+        if description is not None:
+            if not isinstance(description, SequenceDescription):
+                raise TypeError("description must be a SequenceDescription")
+            if (
+                type(self).evaluate is not SignalModel.evaluate
+                and not self._plays_events
+            ):
+                raise TypeError(
+                    "an analytic model does not interpret acquisition events"
+                )
+            if self._import_requires_handlers:
+                # The nearest declaration determines whether a model has supplied
+                # a policy for interpreting the imported event roles.
+                owner = next(
+                    cls for cls in type(self).__mro__ if "handlers" in cls.__dict__
+                )
+                required = next(
+                    cls
+                    for cls in type(self).__mro__
+                    if "_import_requires_handlers" in cls.__dict__
+                )
+                if owner is required or not issubclass(owner, required):
+                    raise ValueError(
+                        f"{type(self).__name__} has protocol-dependent gradient actions; declare handlers on a concrete subclass"
+                    )
+            rf_definitions = {**description.rf_definitions, **(rf_definitions or {})}
+            if slice_position_m is not _UNSET and slice_position_m is not None:
+                description = replace(description, slice_position_m=slice_position_m)
+            # Imported ADC phases and event actions define the acquisition.
+            # Synthetic-layout normalization and post-processing do not apply.
+            self.receiver = 1.0
+            record = _named(record, "all")
+        self._described = description
         declared = self.properties if properties is None else properties
         self.properties = (
             dict(declared) if isinstance(declared, Mapping) else tuple(declared)
         )
-        self.handlers = self.handlers if handlers is None else handlers
         self.tissue_defaults = dict(
             self.tissue_defaults if tissue_defaults is None else tissue_defaults
         )
@@ -450,7 +504,11 @@ class SignalModel(_SignalModel):
         )
         if pulse is not None:
             self.rf_definitions[0] = replace(pulse, id=0)
-        self.states = states if states is not None else type(self).states
+        self.states = (
+            states
+            if states is not None or description is not None
+            else type(self).states
+        )
         self.repetitions = (
             repetitions if repetitions is not None else type(self).repetitions
         )
@@ -489,7 +547,19 @@ class SignalModel(_SignalModel):
                 if name not in declared and name not in RUN_SETTINGS
             }
         )
-        self._described = None
+        self._imported_parts = None
+        if description is not None:
+            description = replace(description, rf_definitions=self.rf_definitions)
+            parts = _imported_operators(description, self.handlers)
+            try:
+                events, _ = _arrange_operators(*parts)
+            except _CustomOperator:
+                self._imported_parts = parts
+                self._described = description
+            else:
+                self._described = (
+                    replace(description, events=events) if parts else description
+                )
 
     def bind(self, **values: Any) -> SignalModel:
         """Return a copy with updated bound arguments.
@@ -519,13 +589,17 @@ class SignalModel(_SignalModel):
             setattr(held, name, value)
         return held
 
-    def _tissue(self, properties: Mapping[str, Any]) -> TissueProperties:
+    def _tissue(
+        self, properties: Mapping[str, Any], *, custom: bool = False
+    ) -> TissueProperties:
         """Resolve public tissue values to their engine fields."""
         fields = _fields(self.properties)
         unknown = set(fields.values()) - set(PROPERTY_NAMES) - {None}
         if unknown:
             raise ValueError(f"unknown tissue: {sorted(unknown)}")
-        if type(self).evaluate is SignalModel.evaluate:
+        if not custom and (
+            self._described is not None or type(self).evaluate is SignalModel.evaluate
+        ):
             unhandled = [name for name in self.properties if fields[name] is None]
             if unhandled:
                 raise ValueError(
@@ -535,6 +609,8 @@ class SignalModel(_SignalModel):
         for name, value in self.tissue_defaults.items():
             target = fields.get(name)
             if target is None:
+                if custom and name in self.properties:
+                    continue
                 raise ValueError(f"unknown tissue default: {name!r}")
             values[target] = value
         supplied = {}
@@ -549,6 +625,8 @@ class SignalModel(_SignalModel):
         return TissueProperties(**{**values, **supplied})
 
     def _invoke(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
+        if self._described is not None:
+            return SignalModel.evaluate(self, properties, **sequence)
         if self._plays_events:
             return self.evaluate(properties, **sequence)
         return self.evaluate(properties, **self.tensors(**self.played(**sequence)))
@@ -766,7 +844,9 @@ class SignalModel(_SignalModel):
         return held, {**self.protocol, **sequence}
 
     def _no_undeclared(self, values: Mapping[str, Any]) -> None:
-        """Refuse a tissue property this model has no physics for."""
+        """Refuse undeclared tissue properties or instance-level handlers."""
+        if "handlers" in values:
+            raise TypeError("declare handlers on the concrete model class")
         unknown = sorted(
             name
             for name in values
@@ -791,9 +871,7 @@ class SignalModel(_SignalModel):
 
     # -- what a protocol says -----------------------------------------------
 
-    def layout(
-        self, **protocol: Any
-    ) -> Sequence[SequenceModule | tuple[Any, SequenceModule]]:
+    def layout(self, **protocol: Any) -> Sequence[Operator | tuple[Any, Operator]]:
         """Construct the sequence modules for one repetition.
 
         A bare module starts at the end of the preceding module; an
@@ -809,8 +887,8 @@ class SignalModel(_SignalModel):
 
         Returns
         -------
-        sequence of SequenceModule or (float, SequenceModule)
-            Operators from :attr:`handlers`.
+        sequence of Operator or (float, Operator)
+            Operators from the model's ``handlers``.
 
         Raises
         ------
@@ -883,12 +961,16 @@ class SignalModel(_SignalModel):
         -------
         SequenceDescription
             The description generated from the layout, or the imported description
-            when the model was initialized by :meth:`from_description` or :meth:`from_pulseq`.
+            when the model was constructed with an imported acquisition.
         """
+        if self._imported_parts is not None:
+            raise _CustomOperator(
+                "a description cannot represent arbitrary torch operators"
+            )
         if self._described is not None:
             return self._described
         protocol = {**self.protocol, **protocol}
-        events, played_s = arrange_operators(*self.layout(**protocol))
+        events, played_s = _arrange_operators(*self.layout(**protocol))
         return SequenceDescription(
             subsequence_index=0,
             tr_duration_us=1e6 * self.repetition_s(played_s, **protocol),
@@ -899,124 +981,6 @@ class SignalModel(_SignalModel):
             voxel_size_m=self.voxel_size_m,
             slice_position_m=self.slice_position_m,
         )
-
-    @classmethod
-    def from_pulseq(
-        cls,
-        source: Any,
-        *,
-        tr_index: int | None = None,
-        **settings: Any,
-    ) -> SignalModel:
-        """Initialize a signal model from one repetition of a Pulseq sequence.
-
-        The model interprets the imported events using its handlers, as in
-        :meth:`from_description`.
-
-        Parameters
-        ----------
-        source : str, pathlib.Path or object
-            A ``.seq`` file, or a pypulseq or pypulseqpp ``Sequence``.
-        tr_index : int, default=None
-            Repetition to read, counted from 0. Defaults to the ``TRRef``
-            definition, else the first repetition that acquires.
-        **settings
-            Run settings and tissue properties, as for the constructor.
-
-        Returns
-        -------
-        SignalModel
-            Signal model initialized from the specified repetition.
-
-        Raises
-        ------
-        ValueError
-            If the file declares no ``TRSize``, ``tr_index`` is out of range,
-            or the repetitions differ in their pulses and none was named.
-        """
-        from ..sequence._pulseq import read_pulseq_description
-
-        return cls.from_description(
-            read_pulseq_description(source, tr_index=tr_index), **settings
-        )
-
-    @classmethod
-    def from_description(
-        cls,
-        description: SequenceDescription,
-        *,
-        handlers: EventHandlers | None = None,
-        properties: Mapping[str, str | None] | Sequence[str] | None = None,
-        tissue_defaults: Mapping[str, Any] | None = None,
-        rf_definitions: Mapping[int, RfDefinition] | None = None,
-        **settings: Any,
-    ) -> SignalModel:
-        """Initialize a signal model from an existing sequence description.
-
-        When importing RF and ADC events from MRD or Pulseq, the description does not
-        contain the full gradient waveform history. The signal model therefore interprets
-        each event through the handlers appropriate to its sequence family. The
-        handlers specify the EPG dephasing actions, such as crushers, order shifts and
-        ideal spoiling. Standalone gradient actions are not reconstructed. Choose a
-        subclass whose handlers accurately describe the acquisition.
-
-        Parameters
-        ----------
-        description : SequenceDescription
-            Description decoded from an MRD stream or exported from a Pulseq
-            design.
-        handlers : EventHandlers, default=None
-            Handler policy; defaults to the class declaration.
-        properties : sequence or mapping, default=None
-            Tissue property names and optional native aliases.
-        tissue_defaults : mapping, default=None
-            Default tissue values keyed by public names.
-        rf_definitions : mapping, default=None
-            RF resources overriding the imported definitions by ID.
-        **settings
-            Run settings and tissue properties, as for the constructor.
-            ``repetitions`` defaults to the class's own.
-
-        Returns
-        -------
-        SignalModel
-            Signal model initialized from the imported events and selected handlers.
-
-        Raises
-        ------
-        ValueError
-            If called on :class:`~blochsim.SignalModel` itself rather than a subclass
-            with handlers appropriate to the imported sequence.
-        """
-        if cls._import_requires_handlers and handlers is None:
-            raise ValueError(
-                f"{cls.__name__} has protocol-dependent or per-event gradient actions; "
-                "supply handlers that describe the imported acquisition explicitly"
-            )
-        if cls is SignalModel and handlers is None:
-            raise ValueError(
-                "from_description reads a stream through a simulator's own "
-                "handlers, so call it on the simulator whose sequence it is -- "
-                "FSEModel.from_description(...) for a refocused train"
-            )
-        settings.setdefault("repetitions", cls.repetitions)
-        if settings.get("slice_position_m") is not None:
-            description = replace(
-                description, slice_position_m=settings["slice_position_m"]
-            )
-        model = _Described(
-            handlers=cls.handlers if handlers is None else handlers,
-            properties=cls.properties if properties is None else properties,
-            tissue_defaults=cls.tissue_defaults
-            if tissue_defaults is None
-            else tissue_defaults,
-            rf_definitions={**description.rf_definitions, **(rf_definitions or {})},
-            **settings,
-        )
-        model._described = realised(
-            replace(description, rf_definitions=model.rf_definitions), model.handlers
-        )
-        return model
 
     # -- what a signal model owes -------------------------------------------
 
@@ -1053,15 +1017,71 @@ class SignalModel(_SignalModel):
         target = given.pop("execution", self.execution)
         profile = across_the_slice(given.pop("across_slice", None)) or self.across_slice
         played = self.played(**given)
-        tissue = self._tissue(properties)
-        described, events = self._structure(
-            played,
-            tissue,
-            repetitions=settings["repetitions"],
-            record=settings["record"],
-            device=settings["device"],
-            across_slice=profile,
-        )
+        tissue_error = None
+        try:
+            tissue = self._tissue(properties)
+        except ValueError as error:
+            # Custom operators may declare properties outside the native ABI.
+            tissue_error = error
+            tissue = self._tissue(properties, custom=True)
+        try:
+            described, events = self._structure(
+                played,
+                tissue,
+                repetitions=settings["repetitions"],
+                record=settings["record"],
+                device=settings["device"],
+                across_slice=profile,
+            )
+        except _CustomOperator:
+            from ..sequence._custom import run_custom
+
+            declared = _fields(self.properties)
+            device = target_device(tissue, settings["device"])
+            if target not in (None, "auto", device, str(device)):
+                raise NotImplementedError(
+                    "custom graphs execute on the requested tissue device without offload or sharding"
+                ) from None
+            if self._imported_parts is not None:
+                parts = self._imported_parts
+                total = self._described.tr_duration_us * 1e-6
+            else:
+                parts = self.layout(**played)
+                from ..operators import SequenceOperator
+
+                total = self.repetition_s(SequenceOperator(*parts).duration_s, **played)
+            return run_custom(
+                parts,
+                duration_s=total,
+                properties={**self.tissue_defaults, **properties},
+                tissue=tissue,
+                description=(
+                    self._described
+                    if self._imported_parts is not None
+                    else SequenceDescription(
+                        0,
+                        total * 1e6,
+                        (),
+                        dict(self.rf_definitions),
+                        shim_definitions=dict(self.shims),
+                        crusher_dephasing_rad=self.crusher_dephasing_rad,
+                        voxel_size_m=self.voxel_size_m,
+                        rf_raster_time_s=self.rf_raster_time_s,
+                        slice_position_m=self.slice_position_m,
+                    )
+                ),
+                states=states,
+                repetitions=settings["repetitions"],
+                record=settings["record"],
+                device=device,
+                receiver=self.receiver,
+                profile=profile,
+                lineshape=settings["lineshape"],
+                field_map=declared,
+            )
+        # Native graphs must not silently ignore unimplemented tissue fields.
+        if tissue_error is not None:
+            raise tissue_error
         if target is not None:
             block = execution_device(target)
         elif _carries_a_gradient(properties, given):
@@ -1087,11 +1107,3 @@ class SignalModel(_SignalModel):
         # The engine gives a tissue of scalar properties no voxel axis, so a
         # leading axis of one is then a train or a readout, never a voxel.
         return super()._shaped(signal, batch) if batch else signal
-
-
-class _Described(SignalModel):
-    """A model whose description was handed to it whole."""
-
-    @property
-    def _plays_events(self) -> bool:
-        return True

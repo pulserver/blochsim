@@ -16,15 +16,15 @@ import numpy as np
 import pytest
 import torch
 
+from blochsim.operators import SampleThenWait
 from blochsim.sequence import (
     EpgEngine,
     SequenceDescription,
     TissueProperties,
     _builders,
     ideal_rf_definition,
-    sample_then_wait,
 )
-from blochsim.sequence._operators import arrange_operators, excitation
+from blochsim.sequence._operators import Excitation, _arrange_operators
 from blochsim.sequence._settling import settled
 
 STATES = 32
@@ -52,9 +52,9 @@ def test_a_sequence_that_has_arrived_is_left_alone():
 
 
 def _balanced():
-    events, duration = arrange_operators(
-        excitation(np.deg2rad(20.0), 0.0),
-        sample_then_wait(0.0, duration_s=5e-3),
+    events, duration = _arrange_operators(
+        Excitation(np.deg2rad(20.0), 0.0),
+        SampleThenWait(0.0, duration_s=5e-3),
     )
     return SequenceDescription(
         subsequence_index=0,

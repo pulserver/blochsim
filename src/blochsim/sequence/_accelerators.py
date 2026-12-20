@@ -317,6 +317,7 @@ def _pack_for(
     device: torch.device,
     rf_raster_time_s: float,
     record_every: bool = False,
+    resources: SequenceDescription | None = None,
 ) -> _PackedEvents:
     return _pack_events(
         description,
@@ -325,7 +326,7 @@ def _pack_for(
         device=device,
         rf_raster_time_s=rf_raster_time_s,
         record_every=record_every,
-        shim_rows=shim_rows(description),
+        shim_rows=shim_rows(description if resources is None else resources),
         table_rows={key: row for row, key in enumerate(shapes)},
     )
 
@@ -788,7 +789,10 @@ def simulate_native(
     pools: int = 0,
     extra_pools: tuple[torch.Tensor, ...] | None = None,
     receiver: complex = 1.0,
-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor] | None:
+    boundary: bool = False,
+    initial: torch.Tensor | None = None,
+    resource_description: SequenceDescription | None = None,
+) -> tuple[torch.Tensor, ...] | None:
     """Run a fused CPU/CUDA state machine with explicit AD rules.
 
     ``features`` names the terms the tissue gives anything to do, and the
@@ -824,9 +828,16 @@ def simulate_native(
     if device.type not in {"cpu", "cuda"} or not _backend_available(device):
         return None
 
+    resources = description if resource_description is None else resource_description
     asked = slice_profile if slice_profile is not None else ExactSliceProfile(points=1)
+    plays_rf = not boundary or any(
+        event.type is EventType.RF and event.rf_use is not RfUse.INVERSION
+        for event in resources.events
+    )
     shapes = (
-        _pulse_shapes(description) if _wants_a_table(description, slice_profile) else {}
+        _pulse_shapes(resources)
+        if plays_rf and _wants_a_table(resources, slice_profile)
+        else {}
     )
     if packed is not None and (
         packed.kind.device != device
@@ -844,6 +855,7 @@ def simulate_native(
             device=device,
             rf_raster_time_s=rf_raster_time_s,
             record_every=record_every,
+            resources=resources,
         )
     tissue = tuple(
         value.to(dtype=torch.float32).contiguous() for value in prepared_tissue
@@ -854,7 +866,13 @@ def simulate_native(
     # voxel's off-resonance, inside the kernels, so with one the off-resonance
     # stays in the states and only the spread is applied to the samples.
     turning = lineshape is None
-    dephasing = _analytic_dephasing(packed, tissue, r2_prime_hz, output_shape, turning)
+    if boundary and r2_prime_hz is not None:
+        _refuse_a_spread(r2_prime_hz)
+    dephasing = (
+        None
+        if boundary
+        else _analytic_dephasing(packed, tissue, r2_prime_hz, output_shape, turning)
+    )
     if dephasing is not None and turning:
         # Held out of the states rather than zeroed in place: the kernels then
         # carry no off-resonance term and produce no derivative along one, and
@@ -866,7 +884,7 @@ def simulate_native(
     table = None
     dynamic = None
     samples = None
-    if not shapes and transmit is None:
+    if not boundary and not shapes and transmit is None:
         # A shaped or per-voxel pulse is turned through by a table rather than
         # by a flip, so there is no flip to carry a sign; those go as they are.
         packed, samples = _one_axis(packed)
@@ -898,10 +916,12 @@ def simulate_native(
         locations = table.points
         tissue = _across_the_table(tissue, locations)
     else:
-        locations = 1
+        locations = int(asked.positions().numel()) if boundary else 1
+        if boundary:
+            tissue = _across_the_table(tissue, locations)
     pool_values = None
     pool_index = None
-    if exchanging and pools >= _pools.TABULATE_FROM:
+    if boundary or (exchanging and pools >= _pools.TABULATE_FROM):
         if extra_pools is not None and locations > 1:
             extra_pools = _across_the_table(extra_pools, locations)
         pool_values, pool_index, exchanging = _pools.tabulate(
@@ -910,13 +930,37 @@ def simulate_native(
             packed.duration,
             exchanging=pools,
             semisolid=lineshape is not None,
+            equilibrium_scale=tissue[2] if boundary else None,
         )
+        if boundary:
+            if packed.is_batched:
+                raise NotImplementedError(
+                    "native state boundaries require an unbatched event graph"
+                )
+            layout = replace(exchanging, boundary_states=nstates)
+            atoms, n = pool_values.shape[0], layout.longitudinal
+            if initial is None:
+                equilibrium = pool_values[:, :n].to(torch.complex64)
+                zero = equilibrium.new_zeros((atoms, n, nstates))
+                z = torch.cat((equilibrium[..., None], zero[..., 1:]), dim=-1)
+                initial = torch.stack((zero, zero, z), dim=1)
+            if initial.shape != (atoms, 3, n, nstates):
+                raise ValueError(
+                    f"invalid state boundary shape: {tuple(initial.shape)}"
+                )
+            initial = initial.to(torch.complex64)
+            tail = torch.stack((initial.real, initial.imag), dim=-1)
+            pool_values = torch.cat((pool_values, tail.reshape(atoms, -1)), dim=-1)
+            exchanging = layout
+            # The physical M0 scale is already carried in the state and recovery.
+            tissue = (*tissue[:2], torch.ones_like(tissue[2]), *tissue[3:])
     frequency_hz = packed.rf_frequency_hz
     if lineshape_origins_hz is not None:
         frequency_hz = frequency_hz + torch.tensor(
             lineshape_origins_hz * repetitions, dtype=torch.float32, device=device
         )
     threads = int(os.environ.get("BLOCHSIM_NUM_THREADS", str(torch.get_num_threads())))
+    boundary_count = 3 * exchanging.longitudinal * nstates if boundary else 0
     signal = _NativeEpg.apply(
         *tissue,
         packed.duration,
@@ -929,7 +973,7 @@ def simulate_native(
         packed.saturation,
         frequency_hz,
         nstates,
-        packed.output_count,
+        packed.output_count + boundary_count,
         threads,
         geometry_of(description),
         table,
@@ -940,13 +984,20 @@ def simulate_native(
         features,
         pool_values,
         pool_index,
-        _sample_factor(samples, receiver, packed.output_count, device),
+        None
+        if boundary
+        else _sample_factor(samples, receiver, packed.output_count, device),
     )
+    if boundary:
+        final = signal[..., packed.output_count :].reshape(
+            -1, 3, exchanging.longitudinal, nstates
+        )
+        signal = signal[..., : packed.output_count] * receiver
     leading = (packed.train_count,) if packed.is_batched else ()
     if locations > 1:
-        signal = signal.reshape(*leading, -1, locations, packed.output_count).mean(
-            dim=-2
-        )
+        signal = signal.reshape(
+            *leading, math.prod(output_shape), locations, packed.output_count
+        ).mean(dim=-2)
     signal = signal.reshape(*leading, *output_shape, packed.output_count)
     if dephasing is not None:
         signal = signal * dephasing
@@ -956,6 +1007,7 @@ def simulate_native(
         packed.event_index,
         packed.repetition,
         packed.echo,
+        *((final,) if boundary else ()),
     )
 
 
@@ -2670,11 +2722,14 @@ def _pool_counts(pools: PoolTables | None) -> tuple[int, int, int]:
 # Which pools a kernel is to carry, as the extension's own enum reads it.
 _POOL_ONE, _POOL_SEMISOLID, _POOL_EXCHANGING, _POOL_THREE = 0, 1, 2, 3
 _POOL_TABULATED, _POOL_TABULATED_SATURATED = 4, 5
+_POOL_STATE, _POOL_STATE_SATURATED = 6, 7
 
 
 def _pool_kind(lineshape: Any, exchanging: bool | PoolLayout) -> int:
     """Which pools the kernels are to carry beside the free water."""
     if isinstance(exchanging, PoolLayout):
+        if exchanging.boundary_states:
+            return _POOL_STATE_SATURATED if exchanging.semisolid else _POOL_STATE
         return _POOL_TABULATED_SATURATED if exchanging.semisolid else _POOL_TABULATED
     if lineshape is not None and exchanging:
         return _POOL_THREE

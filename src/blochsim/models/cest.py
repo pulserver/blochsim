@@ -11,7 +11,7 @@ import numpy.typing as npt
 import torch
 
 from .._model import SignalModel
-from ..sequence import off_resonance_pulse, sampled_rf_pulse, spoil_transverse
+from ..operators import OffResonancePulse, SampledRFPulse, SpoilTransverse
 from ._pulses import sample_count
 from .gradient_echo import GAMMA_BAR_HZ_PER_T
 
@@ -212,7 +212,7 @@ class CESTModel(SignalModel):
         ValueError
             If a pulse is not a whole number of samples.
         """
-        if self.handlers.saturation is not off_resonance_pulse:
+        if self.handlers.saturation is not OffResonancePulse:
             raise ValueError(
                 "CESTModel defines sampled saturation pulses; a custom saturation handler cannot also define the waveform"
             )
@@ -232,14 +232,14 @@ class CESTModel(SignalModel):
             # Each pulse takes up the phase the one before it ended at.
             carried = -2 * torch.pi * offset_hz * pulse * pulse_s
             parts.append(
-                sampled_rf_pulse(
+                SampledRFPulse(
                     waveform, dwell_s, phase_rad=carried, offset_hz=offset_hz
                 )
             )
             if pulse < npulses - 1 and interpulse_delay > 0:
                 parts.append(self.handlers.wait(1e-3 * interpulse_delay))
         parts += [
-            spoil_transverse(),
+            SpoilTransverse(),
             self.handlers.wait(1e-3 * recovery),
             self.handlers.excitation(torch.pi / 2),
             self.handlers.readout(),

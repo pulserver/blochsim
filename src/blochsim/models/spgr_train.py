@@ -10,8 +10,10 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
+from .. import EventHandlers
 from .._model import SignalModel
-from ..sequence import EventAction, EventHandlers, combine_operators, excitation, sample
+from ..operators import Excitation, Sample, SequenceOperator
+from ..sequence import EventAction
 from ._pulses import excitation_factory, inversion_parts, per_shot
 
 
@@ -108,7 +110,7 @@ class SPGRTrainModel(SignalModel):
         "B0": "b0_hz",
     }
     # Sized per call by what the spoiling winds; see evaluate().
-    handlers = EventHandlers(excitation=excitation, readout=sample)
+    handlers = EventHandlers(excitation=Excitation, readout=Sample)
     states = None
     _import_requires_handlers = True
 
@@ -170,7 +172,7 @@ class SPGRTrainModel(SignalModel):
             after = EventAction.SHIFT_AFTER
         for angle, turn in zip(angles.unbind(0), turns.tolist(), strict=True):
             parts.append(
-                combine_operators(
+                SequenceOperator(
                     pulse(angle, turn),
                     (
                         pulse_s / 2 + echo_s,
@@ -186,7 +188,7 @@ class SPGRTrainModel(SignalModel):
         if (
             self.states is None
             and sequence.get("states") is None
-            and self.handlers.readout is sample
+            and self.handlers.readout is Sample
             and self.played(**sequence).get("rf_spoiling") is None
         ):
             sequence = {**sequence, "states": 1}

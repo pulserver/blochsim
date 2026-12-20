@@ -24,16 +24,18 @@ import pytest
 import torch
 
 from blochsim import SignalModel
+from blochsim.operators import (
+    Excitation,
+    OffResonancePulse,
+    Sample,
+    SpoilTransverse,
+    Wait,
+)
 from blochsim.sequence import (
     EpgEngine,
     TissueProperties,
-    excitation,
     ideal_rf_definition,
-    off_resonance_pulse,
     rf_definition,
-    sample,
-    spoil_transverse,
-    wait,
 )
 from blochsim.sequence._accelerators import _wants_a_table, event_carriers
 from blochsim.sequence._transition import dynamic_pair, transition_table
@@ -87,10 +89,10 @@ def _longitudinal_after(definition, flip_rad, offset_hz):
     class Probe(_playing(definition)):
         def layout(self, *, flip, offset):
             return [
-                off_resonance_pulse(1, flip, offset_hz=offset),
-                spoil_transverse(),
-                excitation(torch.pi / 2),
-                sample(),
+                OffResonancePulse(1, flip, offset_hz=offset),
+                SpoilTransverse(),
+                Excitation(torch.pi / 2),
+                Sample(),
             ]
 
     after = Probe(flip=flip_rad, offset=offset_hz)(**FROZEN)
@@ -135,10 +137,10 @@ def test_a_far_off_resonant_pulse_leaves_the_bloch_siegert_phase(offset_hz):
     class Probe(_playing(_rectangle(duration_s))):
         def layout(self, *, flip, offset):
             return [
-                excitation(torch.pi / 2),
-                sample(),
-                off_resonance_pulse(1, flip, offset_hz=offset),
-                sample(),
+                Excitation(torch.pi / 2),
+                Sample(),
+                OffResonancePulse(1, flip, offset_hz=offset),
+                Sample(),
             ]
 
     before, after = Probe(flip=nutation * duration_s, offset=offset_hz)(
@@ -166,7 +168,7 @@ def test_a_small_tip_off_resonance_is_the_fourier_transform_of_the_envelope(
 
     class Probe(_playing(definition)):
         def layout(self, *, flip, offset):
-            return [off_resonance_pulse(1, flip, offset_hz=offset), sample()]
+            return [OffResonancePulse(1, flip, offset_hz=offset), Sample()]
 
     signal = Probe(flip=flip, offset=offset_hz)(**FROZEN)
     envelope = definition.combined_envelope()
@@ -194,11 +196,11 @@ def test_other_slices_leave_the_simulated_slice_alone():
     class Interleaved(_playing(_sinc(bandwidth_hz))):
         def layout(self):
             alpha = math.radians(30.0)
-            gap = wait(1e-3)
-            parts = [off_resonance_pulse(1, alpha), sample(), spoil_transverse(), gap]
-            parts += [off_resonance_pulse(1, torch.pi / 2), spoil_transverse(), gap]
-            parts += [off_resonance_pulse(1, torch.pi / 2), spoil_transverse(), gap]
-            return [*parts, off_resonance_pulse(1, alpha), sample()]
+            gap = Wait(1e-3)
+            parts = [OffResonancePulse(1, alpha), Sample(), SpoilTransverse(), gap]
+            parts += [OffResonancePulse(1, torch.pi / 2), SpoilTransverse(), gap]
+            parts += [OffResonancePulse(1, torch.pi / 2), SpoilTransverse(), gap]
+            return [*parts, OffResonancePulse(1, alpha), Sample()]
 
     simulator = Interleaved()
     description = simulator.describe()
@@ -245,7 +247,7 @@ def test_an_off_centre_slice_replayed_through_the_handlers_is_still_excited():
 
     class Single(_playing(_sinc(bandwidth_hz))):
         def layout(self):
-            return [off_resonance_pulse(1, math.radians(30.0)), sample()]
+            return [OffResonancePulse(1, math.radians(30.0)), Sample()]
 
     description = Single().describe()
 
@@ -260,8 +262,8 @@ def test_an_off_centre_slice_replayed_through_the_handlers_is_still_excited():
             events.append(event)
         return replace(description, events=tuple(events))
 
-    centred = Single.from_description(at(0.0))(**FROZEN)
-    shifted = Single.from_description(at(10e-3))(**FROZEN)
+    centred = Single(at(0.0))(**FROZEN)
+    shifted = Single(at(10e-3))(**FROZEN)
 
     assert float(centred.abs().reshape(-1)[0]) == pytest.approx(0.5, abs=1e-4)
     assert torch.allclose(shifted, centred, atol=1e-6)
@@ -272,7 +274,7 @@ def test_the_pulse_of_no_duration_ignores_its_frequency():
 
     class Instant(_playing(_rectangle())):
         def layout(self, *, offset):
-            return [off_resonance_pulse(0, torch.pi / 3, offset_hz=offset), sample()]
+            return [OffResonancePulse(0, torch.pi / 3, offset_hz=offset), Sample()]
 
     on = Instant(offset=0.0)(**FROZEN)
     off = Instant(offset=5e3)(**FROZEN)
@@ -284,7 +286,7 @@ def test_the_pulse_of_no_duration_ignores_its_frequency():
 def test_a_hard_pulse_off_resonance_asks_for_a_table():
     class Hard(_playing(_rectangle())):
         def layout(self, *, offset):
-            return [off_resonance_pulse(1, torch.pi / 3, offset_hz=offset), sample()]
+            return [OffResonancePulse(1, torch.pi / 3, offset_hz=offset), Sample()]
 
     assert not _wants_a_table(Hard(offset=0.0).describe(offset=0.0), None)
     assert _wants_a_table(Hard(offset=1e3).describe(offset=1e3), None)
@@ -329,16 +331,16 @@ def test_the_card_reads_each_offset_the_host_reads():
         def layout(self):
             many = math.radians(600.0)
             return [
-                off_resonance_pulse(1, many, offset_hz=1.5e3),
-                spoil_transverse(),
-                wait(2e-3),
-                off_resonance_pulse(1, many, offset_hz=-3e3),
-                spoil_transverse(),
-                wait(2e-3),
-                off_resonance_pulse(2, math.radians(40.0), offset_hz=8e3),
-                wait(1e-3),
-                off_resonance_pulse(2, math.radians(40.0)),
-                sample(),
+                OffResonancePulse(1, many, offset_hz=1.5e3),
+                SpoilTransverse(),
+                Wait(2e-3),
+                OffResonancePulse(1, many, offset_hz=-3e3),
+                SpoilTransverse(),
+                Wait(2e-3),
+                OffResonancePulse(2, math.radians(40.0), offset_hz=8e3),
+                Wait(1e-3),
+                OffResonancePulse(2, math.radians(40.0)),
+                Sample(),
             ]
 
     description = Mixed().describe()
@@ -376,12 +378,12 @@ def test_a_stated_slice_position_simulates_that_slice():
         def layout(self):
             alpha = math.radians(30.0)
             return [
-                off_resonance_pulse(1, alpha),
-                sample(),
-                spoil_transverse(),
-                wait(1e-3),
-                off_resonance_pulse(1, alpha),
-                sample(),
+                OffResonancePulse(1, alpha),
+                Sample(),
+                SpoilTransverse(),
+                Wait(1e-3),
+                OffResonancePulse(1, alpha),
+                Sample(),
             ]
 
     description = Two().describe()
@@ -409,5 +411,5 @@ def test_a_stated_slice_position_simulates_that_slice():
     second = replace(played, slice_position_m=20e-3)
     assert readouts(second) == pytest.approx([0.0, 0.5], abs=1e-4)
 
-    replayed = Two.from_description(played, slice_position_m=20e-3)(**FROZEN)
+    replayed = Two(played, slice_position_m=20e-3)(**FROZEN)
     assert replayed.abs().reshape(-1).tolist() == pytest.approx([0.0, 0.5], abs=1e-4)

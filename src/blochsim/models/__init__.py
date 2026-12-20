@@ -26,6 +26,7 @@ __all__ = [
     "LorentzianModel",
     "MOLLIModel",
     "MP2RAGEModel",
+    "MP2RAGETrainModel",
     "MPRAGEModel",
     "MRFModel",
     "MultiEchoModel",
@@ -48,7 +49,7 @@ from .fse import FSEModel, HyperechoModel
 from .gradient_echo import MultiGradientEchoModel
 from .hsfp import HSFPModel
 from .looklocker import IRbSSFPModel, LookLockerModel, MOLLIModel
-from .mp2rage import MP2RAGEModel
+from .mp2rage import MP2RAGEModel, MP2RAGETrainModel
 from .mprage import MPRAGEModel
 from .mrf import MRFModel
 from .relaxometry import (

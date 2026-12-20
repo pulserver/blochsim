@@ -33,9 +33,7 @@ def test_a_train_is_designed_without_pytorch():
 @pytest.mark.parametrize(
     "use",
     [
-        "blochsim.simulate",
         "blochsim.SignalModel",
-        "blochsim.Simulator",
         "blochsim.models.FSEModel",
         "blochsim.simulators.fse_sim",
         "blochsim.optim.Bounded",
@@ -56,12 +54,11 @@ def test_a_star_import_names_what_the_package_exports():
         "from blochsim import *\nprint(*sorted(k for k in dir() if k[0] != '_'))"
     )
     exported = {
+        "EventHandlers",
         "ModelOperator",
         "SignalModel",
-        "Simulator",
         "Subspace",
         "cuda_available",
-        "simulate",
     }
     assert set(names) == exported
     for name in exported:
@@ -72,7 +69,7 @@ def test_a_star_import_names_what_the_package_exports():
     ("first_use", "meanwhile"),
     [
         ("blochsim.SignalModel", "blochsim.estimators"),
-        ("blochsim.simulate", "blochsim.models"),
+        ("blochsim.Subspace", "blochsim.models"),
         ("blochsim.__all__", "blochsim.optim"),
     ],
 )

@@ -13,19 +13,14 @@ This unbalanced inversion-prepared train illustrates the layout:
 ```python
 import torch
 
-from blochsim import SignalModel
-from blochsim.sequence import (
-    EventHandlers,
-    excitation,
-    ideal_inversion,
-    sample_then_shift,
-)
+from blochsim import EventHandlers, SignalModel
+from blochsim.operators import Excitation, IdealInversion, SampleThenShift
 
 
 class SSFPMRF(SignalModel):
     properties = {"T1": "t1_ms", "T2": "t2_ms"}
     handlers = EventHandlers(
-        excitation=excitation, inversion=ideal_inversion, readout=sample_then_shift
+        excitation=Excitation, inversion=IdealInversion, readout=SampleThenShift
     )
     states = 10
 
@@ -45,15 +40,14 @@ signal = mrf(T1=1000.0, T2=80.0)
 
 This simplified example samples immediately after each excitation; the built-in MRF model additionally specifies the echo timing. An analytical model can instead compute the signal directly from the tissue properties (see the {doc}`../examples/course` for implementations).
 
-The custom model is usable by the same consumers as a built-in model. `Simulator` wraps the model for forward simulation with optional tissue derivatives. Estimators and reconstruction operators take the same model, while sequence optimization uses a differentiable objective defined from the model:
+Call a custom model to simulate the signal or pass it to an estimator or reconstruction operator. Sequence optimization uses a differentiable objective defined from the same model:
 
 ```python
-from blochsim import ModelOperator, Simulator, Subspace
+from blochsim import ModelOperator, Subspace
 from blochsim.estimators import DictionaryMatcher, PERK
 from blochsim.optim import Bounded, SequenceDesign, crlb
 
-simulation = Simulator(mrf)
-signal = simulation.simulate(T1=1000.0, T2=80.0)
+signal = mrf(T1=1000.0, T2=80.0)
 t2_grid = torch.linspace(30.0, 150.0, 50)
 matcher = DictionaryMatcher(mrf).fit(T1=1000.0, T2=t2_grid)
 maps = matcher.map(signal)
@@ -76,26 +70,28 @@ The example optimizes the T2 sensitivity of the model, not the physical feasibil
 | Object | Description |
 | --- | --- |
 | {obj}`~blochsim.SignalModel` | Base class for a signal model. |
-| {obj}`~blochsim.Simulator` | Forward-simulation consumer of a signal model. |
-| {obj}`~blochsim.simulate` | Simulate an existing model, optionally returning its tissue Jacobian. |
 
 ## Handlers
 
-Use `dataclasses.replace(model.handlers, readout=my_handler)` to override a handler slot, then assign the result to the class or pass it as `handlers=` to a model instance. Each handler is a callable that returns a timed {doc}`sequence` module; operators can be composed using `@`.
+Declare handlers on the concrete model class. To change one slot in an existing model, subclass it and set `handlers = dataclasses.replace(BaseModel.handlers, readout=MyOperator)`. Each handler is an operator class (see {doc}`operators`); operators can be composed using `@`.
 
 | Attribute | Event | Default |
 | --- | --- | --- |
-| `excitation` | RF, use *excitation* | `excitation` |
-| `refocusing` | RF, use *refocusing* | `refocusing` |
-| `inversion` | RF, use *inversion* | `ideal_inversion` |
-| `saturation` | RF, use *saturation* | `off_resonance_pulse` |
+| `excitation` | RF, use *excitation* | `Excitation` |
+| `refocusing` | RF, use *refocusing* | `Refocusing` |
+| `inversion` | RF, use *inversion* | `IdealInversion` |
+| `saturation` | RF, use *saturation* | `OffResonancePulse` |
 | `preparation` | RF, use *preparation* | Preserve event |
 | `other` | RF, use *other* | Preserve event |
 | `unknown` | RF, use unspecified | Preserve event |
-| `readout` | ADC, with the gradients after it | `sample` |
-| `wait` | wait, with or without a gradient | `wait` |
+| `readout` | ADC, with the gradients after it | `Sample` |
+| `wait` | Pulseq block without RF or ADC; synthetic wait | `Wait` |
 
-For imports, handlers receive the RF or ADC metadata documented by {class}`~blochsim.sequence.EventHandlers`. Models with per-event or protocol-dependent gradient actions require an explicit handler mapping for importing a reduced description. Synthetic SPGR trains and stimulated-echo layouts pass the event-specific `action` keyword to their readout handler. Finite RF waveforms are defined by the protocol; conflicting RF handler overrides are rejected rather than ignored.
+For imports, handlers receive the RF, ADC or wait metadata documented by {class}`~blochsim.EventHandlers`. Models with per-event or protocol-dependent gradient actions require a concrete subclass with an explicit handler mapping for importing a reduced description. Synthetic SPGR trains and stimulated-echo layouts pass the event-specific `action` keyword to their readout handler. Every Pulseq block without RF or ADC supplies its duration to the wait handler. The default free evolution is implicit in the event timestamps. Custom wait handlers require block durations, which reduced MRD descriptions may lack. Finite RF waveforms are defined by the protocol; conflicting RF handler overrides are rejected rather than ignored.
+
+| Object | Description |
+| --- | --- |
+| {obj}`~blochsim.EventHandlers` | Map event roles to operator classes. |
 
 ## Model operator
 

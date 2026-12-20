@@ -32,14 +32,13 @@ Declare `handlers = EventHandlers(...)` with the RF and ADC operators required b
 Implement `evaluate()` instead — a mono-exponential decay, an
 inversion-recovery curve, an Ernst steady state. There is nothing to play and
 no state to carry, so there is no `layout` and the model needs only
-the property declaration. `SPGRModel` is written this way; `MP2RAGEModel`
-carries both, the closed form a lookup table is built from and the layout a
-description arriving from a scanner is compared against.
+the property declaration. `SPGRModel` is written this way; `MP2RAGEModel` is the closed form used for lookup tables; `MP2RAGETrainModel`
+implements the event layout and can interpret imported acquisitions.
 
 ## An operator of your own
 
-An operator is a Python function that returns a timed `SequenceModule`. `excitation`,
-`crushed_refocusing`, `sample`, `shift_order`, `spoil_transverse`, `wait` and the readout modules
+An operator is a class representing a timed operation. `Excitation`,
+`CrushedRefocusing`, `Sample`, `ShiftOrder`, `SpoilTransverse`, `Wait` and the compositions
 built from them speak exactly the vocabulary the kernels implement, so a module
 you write — a T2 preparation, an MT saturation, a shaped pulse — reaches the
 fused kernels with no change to them.

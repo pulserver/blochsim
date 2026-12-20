@@ -411,7 +411,7 @@ bool pooled_fits(long long n, long long width) { return n >= 2 && n <= 8 && widt
 
 int pooled_launch(bool adjoint, const Reader& r, long long programs, cudaStream_t stream) {
     const long long n = r.integer("n");
-    if (!pooled_fits(n, r.integer("S"))) {
+    if (r.flag("boundary") || !pooled_fits(n, r.integer("S"))) {
         return -1;
     }
     // A recording for the tile adjoint is the tile kernel's to make.

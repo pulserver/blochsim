@@ -39,7 +39,9 @@ def basis(request):
 @pytest.fixture(scope="module")
 def cartesian():
     """A fully sampled Cartesian trajectory, so the transform is exact."""
-    if not mrinufft.check_backend("finufft"):
+    from mrinufft.operators import check_backend
+
+    if not check_backend("finufft"):
         pytest.skip("the finufft backend is unavailable")
     axis = np.arange(SIZE) - SIZE // 2
     x, y = np.meshgrid(axis, axis, indexing="ij")

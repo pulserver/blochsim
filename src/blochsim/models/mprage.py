@@ -10,14 +10,10 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
+from .. import EventHandlers
 from .._model import SignalModel
-from ..sequence import (
-    AdcRole,
-    EventHandlers,
-    excitation,
-    ideal_inversion,
-    sample_then_spoil,
-)
+from ..operators import Excitation, IdealInversion, SampleThenSpoil
+from ..sequence import AdcRole
 
 
 class MPRAGEModel(SignalModel):
@@ -91,7 +87,7 @@ class MPRAGEModel(SignalModel):
     # magnetization survives an interval and no T2 is asked for.
     tissue_defaults = {"T2": 100.0}
     handlers = EventHandlers(
-        excitation=excitation, readout=sample_then_spoil, inversion=ideal_inversion
+        excitation=Excitation, readout=SampleThenSpoil, inversion=IdealInversion
     )
     states = 1
     record = "acquired"

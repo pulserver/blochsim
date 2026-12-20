@@ -12,17 +12,15 @@ from __future__ import annotations
 import pytest
 import torch
 
+from blochsim import EventHandlers
 from blochsim._model import SignalModel
-from blochsim.sequence import (
-    EpgEngine,
-    EventHandlers,
-    TissueProperties,
-    _accelerators,
-    crushed_refocusing,
-    excitation,
-    ideal_inversion,
-    sample_then_shift,
+from blochsim.operators import (
+    CrushedRefocusing,
+    Excitation,
+    IdealInversion,
+    SampleThenShift,
 )
+from blochsim.sequence import EpgEngine, TissueProperties, _accelerators
 from blochsim.sequence._builders import mrf_description
 from blochsim.sequence._parameters import FLOAT_NAMES, TISSUE_NAMES
 
@@ -43,10 +41,10 @@ class Anything(SignalModel):
         "T1_bound": "t1_bound_ms",
     }
     handlers = EventHandlers(
-        excitation=excitation,
-        refocusing=crushed_refocusing,
-        readout=sample_then_shift,
-        inversion=ideal_inversion,
+        excitation=Excitation,
+        refocusing=CrushedRefocusing,
+        readout=SampleThenShift,
+        inversion=IdealInversion,
     )
     states = 8
 
@@ -117,10 +115,10 @@ class Relaxation(SignalModel):
 
     properties = {"T1": "t1_ms", "T2": "t2_ms"}
     handlers = EventHandlers(
-        excitation=excitation,
-        refocusing=crushed_refocusing,
-        readout=sample_then_shift,
-        inversion=ideal_inversion,
+        excitation=Excitation,
+        refocusing=CrushedRefocusing,
+        readout=SampleThenShift,
+        inversion=IdealInversion,
     )
     states = 8
 

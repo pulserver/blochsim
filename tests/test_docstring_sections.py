@@ -13,7 +13,17 @@ import pytest
 
 import blochsim
 
-PACKAGES = ("", "sequence", "models", "simulators", "estimators", "optim", "trains")
+PACKAGES = (
+    "",
+    "sequence",
+    "operators",
+    "magnetization",
+    "models",
+    "simulators",
+    "estimators",
+    "optim",
+    "trains",
+)
 HOOKS = {"layout", "evaluate", "repetition_s"}
 
 

@@ -1,17 +1,17 @@
 """
 =====================
-2. Sequence handlers
+2. Physical operators
 =====================
 
 Lesson 1 introduced a built-in signal model. Here we construct a spin echo
-using the sequence operators in :doc:`blochsim.sequence </api/sequence>`,
+using the physical operators in :doc:`blochsim.operators </api/operators>`,
 then evaluate it as a signal model.
 
 **Learning objectives**
 
-- Create RF pulses, delays, gradient shifts and ADC samples in SI units.
+- Create RF pulses, waits, gradient shifts and ADC samples in SI units.
 - Schedule events using durations or explicit time offsets.
-- Combine operators with ``@`` and :func:`~blochsim.sequence.combine_operators`.
+- Combine operators with ``@`` and :class:`~blochsim.operators.SequenceOperator`.
 - Select event handlers for different readout and dephasing assumptions.
 - Evaluate a sequence of operators using :class:`~blochsim.SignalModel`.
 
@@ -40,45 +40,46 @@ warnings.filterwarnings("ignore")
 # Operators
 # ---------
 #
-# A sequence operator returns a :class:`~blochsim.sequence.SequenceModule`
-# containing events and their duration. Operators use seconds and radians;
+# Each physical operator is an instance of :class:`~blochsim.operators.Operator`
+# and has a duration. Operators use seconds and radians;
 # built-in signal models convert their public parameters from milliseconds
 # and degrees. RF pulses are instantaneous unless a sampled RF waveform is
 # supplied (Lesson 5):
 #
-# - :func:`~blochsim.sequence.excitation` and
-#   :func:`~blochsim.sequence.crushed_refocusing`: a pulse of a flip angle about a
-#   phase. ``crushed_refocusing`` includes one EPG shift on either side of the pulse;
-#   ``refocusing`` does not.
-# - :func:`~blochsim.sequence.ideal_inversion`: an inversion, scaled by the tissue's
+# - :class:`~blochsim.operators.Excitation` and
+#   :class:`~blochsim.operators.CrushedRefocusing`: a pulse of a flip angle about a
+#   phase. ``CrushedRefocusing`` includes one EPG shift on either side of the pulse;
+#   ``Refocusing`` does not.
+# - :class:`~blochsim.operators.IdealInversion`: an inversion, scaled by the tissue's
 #   ``inv_efficiency``.
-# - :func:`~blochsim.sequence.wait`: free precession and relaxation for a
+# - :class:`~blochsim.operators.Wait`: free precession and relaxation for a
 #   duration.
-# - :func:`~blochsim.sequence.shift_order` and
-#   :func:`~blochsim.sequence.spoil_transverse`: an unbalanced gradient, which moves every
+# - :class:`~blochsim.operators.ShiftOrder` and
+#   :class:`~blochsim.operators.SpoilTransverse`: an unbalanced gradient, which moves every
 #   configuration order by one, and ideal spoiling, which discards the
 #   transverse magnetization. Neither takes time.
-# - :func:`~blochsim.sequence.sample`: one sample of the transverse
+# - :class:`~blochsim.operators.Sample`: one sample of the transverse
 #   magnetization, demodulated by a phase.
 #
-# :func:`~blochsim.sequence.arrange_operators` converts the operators into a
-# timed list of events and returns the total duration. An operator without an
+# :meth:`~blochsim.sequence.SequenceDescription.from_operators` produces a
+# description of the timed operations for inspection. An operator without an
 # explicit offset begins at the end of the preceding operator. To place an
 # operator at a prescribed time, use an ``(offset_s, operator)`` pair.
 # For a spin echo at TE = 40 ms, place the 90-degree excitation at time zero,
 # the refocusing pulse at TE/2 and the signal sample at TE:
 import math
 
-from blochsim.sequence import sample, excitation, crushed_refocusing, arrange_operators
+from blochsim.operators import Sample, Excitation, CrushedRefocusing
+from blochsim.sequence import SequenceDescription
 
 TE_S = 40e-3
 spin_echo = [
-    (0.0, excitation(math.pi / 2, math.pi / 2)),
-    (TE_S / 2, crushed_refocusing(math.pi)),
-    (TE_S, sample()),
+    (0.0, Excitation(math.pi / 2, math.pi / 2)),
+    (TE_S / 2, CrushedRefocusing(math.pi)),
+    (TE_S, Sample()),
 ]
-events, end_s = arrange_operators(*spin_echo)
-for event in events:
+description = SequenceDescription.from_operators(*spin_echo)
+for event in description.events:
     print(
         f"{event.type.name:4s} {event.timestamp_us / 1e3:5.1f} ms  {event.action.name}"
     )
@@ -92,27 +93,27 @@ for event in events:
 # -----------
 #
 # The expression ``a @ b`` combines two consecutive operators.
-# :func:`~blochsim.sequence.combine_operators` combines several operators
+# :class:`~blochsim.operators.SequenceOperator` combines several operators
 # with optional time offsets into one module. For example,
-# :func:`~blochsim.sequence.sample_then_spoil` combines signal sampling, ideal spoiling
+# :class:`~blochsim.operators.SampleThenSpoil` combines signal sampling, ideal spoiling
 # and recovery until the end of the repetition:
-from blochsim.sequence import (
-    wait,
-    spoil_transverse,
-    sample_then_spoil,
-    combine_operators,
-)
+from blochsim.operators import Wait, SpoilTransverse, SampleThenSpoil, SequenceOperator
 
 
-def spgr_sample(phase_rad=0.0, *, duration_s=0.0):
-    """A sample, ideal spoiling, then the rest of the repetition."""
-    return combine_operators(
-        sample(phase_rad), spoil_transverse(), wait(duration_s), duration_s=duration_s
-    )
+class SpoiledReadout(SequenceOperator):
+    """Sample, spoil, and wait."""
+
+    def __init__(self, phase_rad=0.0, *, duration_s=0.0):
+        super().__init__(
+            Sample(phase_rad),
+            SpoilTransverse(),
+            Wait(duration_s),
+            duration_s=duration_s,
+        )
 
 
-ours = arrange_operators(spgr_sample(duration_s=5e-3))
-shipped = arrange_operators(sample_then_spoil(duration_s=5e-3))
+ours = SequenceDescription.from_operators(SpoiledReadout(duration_s=5e-3)).events
+shipped = SequenceDescription.from_operators(SampleThenSpoil(duration_s=5e-3)).events
 print(ours == shipped)
 
 # %%
@@ -123,24 +124,31 @@ print(ours == shipped)
 # particular, the position of the sample relative to the gradient shift
 # distinguishes the two unbalanced steady-state signals:
 #
-# ======================================  ======================================
-# Readout                                 Dephasing and sample ordering
-# ======================================  ======================================
-# :func:`~blochsim.sequence.sample_then_spoil`   ideal spoiling (spoiled gradient echo)
-# :func:`~blochsim.sequence.sample_then_shift`   one unbalanced gradient (FID of an SSFP train)
-# :func:`~blochsim.sequence.shift_then_sample`   sampled after the unbalanced gradient (echo of an SSFP train)
-# :func:`~blochsim.sequence.sample_then_wait`  no net gradient shift (balanced)
-# :func:`~blochsim.sequence.sample_echo_center`    no readout shift; crushers are associated with refocusing
-# ======================================  ======================================
+# .. list-table::
+#    :header-rows: 1
 #
-# An event handler associates an RF or ADC role with an operator factory.
+#    * - Readout
+#      - Dephasing and sample ordering
+#    * - :class:`~blochsim.operators.SampleThenSpoil`
+#      - Ideal spoiling (spoiled gradient echo).
+#    * - :class:`~blochsim.operators.SampleThenShift`
+#      - One unbalanced gradient (FID of an SSFP train).
+#    * - :class:`~blochsim.operators.ShiftThenSample`
+#      - Sample after the unbalanced gradient (echo of an SSFP train).
+#    * - :class:`~blochsim.operators.SampleThenWait`
+#      - No net gradient shift (balanced).
+#    * - :class:`~blochsim.operators.SampleEchoCenter`
+#      - No readout shift; crushers are associated with refocusing.
+#
+# An event handler associates an RF or ADC role with an operator class.
 # Specify the operations required for the acquisition explicitly:
-from blochsim.sequence import EventHandlers, sample_echo_center, sample_then_spoil
+from blochsim import EventHandlers
+from blochsim.operators import SampleEchoCenter, SampleThenSpoil
 
 handlers = EventHandlers(
-    excitation=excitation,
-    refocusing=crushed_refocusing,
-    readout=sample_echo_center,
+    excitation=Excitation,
+    refocusing=CrushedRefocusing,
+    readout=SampleEchoCenter,
 )
 print(handlers.readout.__name__)
 
@@ -164,9 +172,9 @@ class SpinEcho(SignalModel):
     def layout(self, *, TE):
         echo_s = TE * 1e-3
         return [
-            (0.0, excitation(math.pi / 2, math.pi / 2)),
-            (echo_s / 2, crushed_refocusing(math.pi)),
-            (echo_s, sample()),
+            (0.0, Excitation(math.pi / 2, math.pi / 2)),
+            (echo_s / 2, CrushedRefocusing(math.pi)),
+            (echo_s, Sample()),
         ]
 
 
@@ -208,4 +216,4 @@ print(low_b1, math.sin(alpha) * math.sin(alpha) ** 2 * math.exp(-40.0 / T2))
 # Construct a spin echo with a 90-degree excitation, a crushed 180-degree
 # refocusing pulse at TE/2 and a sample at TE. Inspect the event times and
 # compare the signal at five echo times with exp(-TE/T2). Compose a spoiled
-# readout and compare it with ``sample_then_spoil``. Inspect the handler mapping.
+# readout and compare it with ``SampleThenSpoil``. Inspect the handler mapping.
