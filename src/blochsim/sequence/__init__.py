@@ -9,6 +9,7 @@ __all__ = [
     "RfDefinition",
     "TissueProperties",
     "SimulationResult",
+    "ReadoutModulation",
     "AdcRole",
     "EventAction",
     "EventType",
@@ -43,6 +44,7 @@ from ._description import (
     rf_definition,
 )
 from ._mrd import read_mrd_description
+from ._readout import ReadoutModulation
 from ._simulation import (
     EpgEngine,
     SimulationResult,

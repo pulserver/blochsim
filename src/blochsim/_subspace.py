@@ -4,10 +4,15 @@ from __future__ import annotations
 
 __all__ = ["Subspace"]
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import torch
+
+
+def _energy(values: torch.Tensor) -> torch.Tensor:
+    """Sum squared magnitudes in double precision."""
+    return values.abs().square().sum(dtype=torch.float64)
 
 
 @dataclass(frozen=True)
@@ -26,7 +31,8 @@ class Subspace:
         Orthonormal basis of shape ``(contrasts, rank)``; complex when the
         signals are.
     singular_values : torch.Tensor
-        All singular values of the fitted signals, including those excluded from the basis.
+        All singular values for an exact decomposition, or the estimated leading
+        singular values for a randomized decomposition.
     dictionary : torch.Tensor, default=None
         Signals the basis was fitted to, of shape ``(atoms, contrasts)``. Set
         by ``blochsim.sequence.simulate_subspace``, not by :meth:`fit`.
@@ -50,6 +56,7 @@ class Subspace:
     singular_values: torch.Tensor
     dictionary: torch.Tensor | None = None
     simulation: Any | None = None
+    _total_energy: torch.Tensor | None = field(default=None, repr=False, compare=False)
 
     @property
     def rank(self) -> int:
@@ -66,10 +73,13 @@ class Subspace:
         """Fraction of total squared signal norm captured by the retained basis.
 
         One minus this fraction is the relative squared projection error of the
-        training signals.
+        training signals. For a randomized fit, this is a conservative estimate
+        from the singular values of the projected dictionary.
         """
         energy = self.singular_values.to(torch.float64).square()
-        total = float(energy.sum())
+        total = float(
+            energy.sum() if self._total_energy is None else self._total_energy
+        )
         return 1.0 if total == 0.0 else float(energy[: self.rank].sum()) / total
 
     @property
@@ -125,19 +135,34 @@ class Subspace:
         return coefficients.to(dtype) @ self.basis.mT.to(dtype).to(coefficients.device)
 
     @classmethod
-    def fit(cls, signals: torch.Tensor, rank: int) -> Subspace:
+    def fit(
+        cls,
+        signals: torch.Tensor,
+        rank: int | None = None,
+        *,
+        tolerance: float | None = None,
+        max_rank: int | None = None,
+    ) -> Subspace:
         """Fit the principal temporal subspace using singular value decomposition.
 
         The basis comprises the first ``rank`` left singular vectors of the matrix
         whose columns contain the individual signals. The data are not centred.
+        Specify either a fixed rank or a target relative Frobenius residual.
+        A tolerance-driven fit with a small rank cap uses randomized SVD to
+        avoid decomposing the full dictionary.
 
         Parameters
         ----------
         signals : torch.Tensor
             Signals of shape ``(..., contrasts)``; leading axes are flattened
             into atoms.
-        rank : int
-            Number of directions to keep.
+        rank : int or None, default=None
+            Number of directions to keep. Required for a fixed-rank fit.
+        tolerance : float or None, default=None
+            Relative Frobenius residual to target, used instead of ``rank``.
+        max_rank : int or None, default=None
+            Maximum retained rank; None uses the available rank.
+            The tolerance may remain unmet at the cap.
 
         Returns
         -------
@@ -147,14 +172,59 @@ class Subspace:
         Raises
         ------
         ValueError
-            If ``rank`` is not positive or exceeds the available subspace dimension.
+            If the rank or tolerance selection is invalid.
         """
+        flat = torch.as_tensor(signals).reshape(-1, signals.shape[-1])
+        if tolerance is not None:
+            if rank is not None or not 0 < tolerance < 1:
+                raise ValueError(
+                    "specify either rank or a tolerance between zero and one"
+                )
+            cap = (
+                min(flat.shape) if max_rank is None else min(max_rank, min(flat.shape))
+            )
+            if cap < 1:
+                raise ValueError("max_rank and signal dimensions must be positive")
+            return cls._fit_tolerance(flat, tolerance, cap)
+        if max_rank is not None or rank is None:
+            raise ValueError("specify rank, or tolerance with an optional max_rank")
         if rank < 1:
             raise ValueError(f"rank must be positive, got {rank}")
-        flat = torch.as_tensor(signals).reshape(-1, signals.shape[-1])
         if rank > min(flat.shape):
             raise ValueError(
                 f"rank={rank} exceeds the signals' dimensions {tuple(flat.shape)}"
             )
         basis, singular_values, _ = torch.linalg.svd(flat.mT, full_matrices=False)
         return cls(basis=basis[:, :rank], singular_values=singular_values)
+
+    @classmethod
+    def _fit_tolerance(cls, flat: torch.Tensor, tolerance: float, cap: int) -> Subspace:
+        """Fit row signals without storing the full left singular vectors."""
+        if min(flat.shape) <= 4 * cap:
+            _, singular_values, vh = torch.linalg.svd(flat, full_matrices=False)
+        else:
+            q = min(cap + 8, min(flat.shape))
+            generator = torch.Generator(device=flat.device).manual_seed(0)
+            probe = torch.randn(
+                (flat.shape[1], q),
+                dtype=flat.dtype,
+                device=flat.device,
+                generator=generator,
+            )
+            found = torch.linalg.qr(flat @ probe).Q
+            for _ in range(2):
+                found = torch.linalg.qr(flat @ (flat.mH @ found)).Q
+            _, singular_values, vh = torch.linalg.svd(
+                found.mH @ flat, full_matrices=False
+            )
+        total = _energy(flat)
+        residual = 1.0 - torch.cumsum(
+            singular_values.double() ** 2, 0
+        ) / total.clamp_min(1e-300)
+        rank = int(torch.count_nonzero(residual > tolerance**2)) + 1
+        rank = max(1, min(rank, cap, singular_values.numel()))
+        return cls(
+            basis=vh[:rank].mT,
+            singular_values=singular_values,
+            _total_energy=total,
+        )
