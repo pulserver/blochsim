@@ -33,8 +33,8 @@ class EPGMagnetization:
         Number of retained configuration orders.
     Fplus, Fminus, Z : torch.Tensor, default=None
         Explicit configuration states instead of equilibrium initialization.
-    pool_names : tuple of str, default=('water',)
-        Names of represented pools.
+    pool_names : tuple of str, default=None
+        Names of represented pools; None selects the water pool.
     slice_positions : torch.Tensor, default=None
         Slice positions.
 
@@ -69,7 +69,7 @@ class EPGMagnetization:
         Fplus: torch.Tensor | None = None,
         Fminus: torch.Tensor | None = None,
         Z: torch.Tensor | None = None,
-        pool_names: tuple[str, ...] = ("water",),
+        pool_names: tuple[str, ...] | None = None,
         slice_positions: torch.Tensor | None = None,
         *,
         m0: Any = 1.0,
@@ -93,7 +93,7 @@ class EPGMagnetization:
             ("Fplus", Fplus),
             ("Fminus", Fminus),
             ("Z", Z),
-            ("pool_names", pool_names),
+            ("pool_names", ("water",) if pool_names is None else pool_names),
             ("slice_positions", slice_positions),
             ("_context", _context),
         ):
