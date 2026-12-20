@@ -195,7 +195,7 @@ def test_a_t1_map_is_read_from_the_two_blocks() -> None:
     table.fit(T1=grid, seed=0)
 
     truth = torch.tensor([350.0, 812.0, 1337.0, 2100.0, 3010.0])
-    got = table.map(acquisition(T1=truth))["T1"]
+    got = table(acquisition(T1=truth))["T1"]
 
     assert float((got.flatten() - truth).abs().max()) < 1.0
 
@@ -208,7 +208,7 @@ def test_the_map_is_shaped_like_the_volume() -> None:
     table = LookupTable(acquisition, combine=_unified_of).fit(T1=grid, seed=0)
     volume = acquisition(T1=torch.full((24,), 900.0)).reshape(4, 6, 2)
 
-    got = table.map(volume)["T1"]
+    got = table(volume)["T1"]
 
     assert got.shape == (4, 6)
     assert float((got - 900.0).abs().max()) < 1.0

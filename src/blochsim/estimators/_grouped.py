@@ -87,7 +87,7 @@ class Grouping:
             ``(atoms, contrasts)``, already in whatever basis the matching
             will happen in.
         count : int
-            How many groups to make. Read :attr:`condition` afterwards to see
+            How many groups to make. Read ``condition`` afterwards to see
             whether it was too many.
 
         Returns

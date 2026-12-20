@@ -8,12 +8,12 @@ import numpy.typing as npt
 import torch
 
 from .. import EventHandlers
-from .._model import SignalModel
-from ..operators import Excitation, Sample, SequenceOperator
+from .._model import EPGModel
+from ..operators import Excitation, Operator, Sample
 from ._pulses import excitation_factory, per_shot
 
 
-class fmSSFPModel(SignalModel):
+class fmSSFPModel(EPGModel):
     """Frequency-modulated balanced SSFP (fmSSFP) signal train.
 
     The phase increment between RF pulses varies linearly over a sweep:
@@ -147,12 +147,10 @@ class fmSSFPModel(SignalModel):
         for shot, turn in enumerate(turns):
             angle = angles[shot % int(nshots)]
             if shot < recorded:
-                parts.append(
-                    SequenceOperator(pulse(angle, turn), duration_s=repetition_s)
-                )
+                parts.append(Operator(pulse(angle, turn), duration_s=repetition_s))
             else:
                 parts.append(
-                    SequenceOperator(
+                    Operator(
                         pulse(angle, turn),
                         (pulse_s / 2 + echo_s, self.handlers.readout(turn)),
                         duration_s=repetition_s,

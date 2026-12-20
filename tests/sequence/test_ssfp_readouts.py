@@ -18,13 +18,9 @@ import numpy as np
 import pytest
 
 from blochsim.operators import SampleThenShift, ShiftThenSample
-from blochsim.sequence import (
-    EpgEngine,
-    SequenceDescription,
-    TissueProperties,
-    ideal_rf_definition,
-)
+from blochsim.sequence._description import SequenceDescription, ideal_rf_definition
 from blochsim.sequence._operators import Excitation, _arrange_operators
+from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
 # More orders than the train can reach, so neither side truncates and the
 # comparison is of the physics rather than of two truncation policies.

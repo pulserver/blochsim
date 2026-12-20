@@ -47,7 +47,7 @@ class Bounded:
     >>> design = SequenceDesign(
     ...     lambda flip: (flip**2).sum(), flip=Bounded(torch.full((4,), 30.0), 1.0, 90.0)
     ... )
-    >>> design.values()["flip"].shape
+    >>> design.values["flip"].shape
     torch.Size([4])
     """
 
@@ -87,6 +87,11 @@ class SequenceDesign(torch.nn.Module):
         Initial parameter values, passed to the objective by keyword.
         :class:`Bounded` specifies bounds; bare arrays are unbounded.
 
+    Attributes
+    ----------
+    values : mapping
+        Current differentiable, constrained parameter values.
+
     Raises
     ------
     ValueError
@@ -122,6 +127,7 @@ class SequenceDesign(torch.nn.Module):
             raw[name] = torch.nn.Parameter(_unconstrained(value, limits))
         self.raw = torch.nn.ParameterDict(raw)
 
+    @property
     def values(self) -> dict[str, torch.Tensor]:
         """Return the parameters as passed to the cost, inside their limits.
 
@@ -134,6 +140,16 @@ class SequenceDesign(torch.nn.Module):
             name: _constrained(value, self._limits[name])
             for name, value in self.raw.items()
         }
+
+    def __call__(self) -> torch.Tensor:
+        """Evaluate the differentiable cost at the current parameters.
+
+        Returns
+        -------
+        torch.Tensor
+            Scalar objective.
+        """
+        return super().__call__()
 
     def forward(self) -> torch.Tensor:
         """Evaluate the cost at the current parameters.
@@ -148,7 +164,7 @@ class SequenceDesign(torch.nn.Module):
         ValueError
             If the cost does not return one number.
         """
-        loss = self.cost(**self.values())
+        loss = self.cost(**self.values)
         if loss.numel() != 1:
             raise ValueError("a design cost must return one number")
         return loss
@@ -206,11 +222,11 @@ class SequenceDesign(torch.nn.Module):
             optimizer.step()
             history.append(loss.detach())
             if callback is not None and callback(
-                step, _detached(self.values()), loss.detach()
+                step, _detached(self.values), loss.detach()
             ):
                 break
         return SequenceOptimization(
-            parameters=_detached(self.values()), loss=torch.stack(history)
+            parameters=_detached(self.values), loss=torch.stack(history)
         )
 
 
@@ -251,7 +267,7 @@ def crlb(
     >>> from blochsim.optim import crlb
     >>> from blochsim.models import FSEModel
     >>> sequence = FSEModel(flip=[150.0] * 8, ESP=10.0)
-    >>> _, jacobian = sequence.jacobian(("T2", "M0"), T1=1000.0, T2=80.0, M0=1.0)
+    >>> _, jacobian = sequence(diff=("T2", "M0"), T1=1000.0, T2=80.0, M0=1.0)
     >>> crlb(jacobian, noise_variance=1e-4).shape
     torch.Size([2])
     """

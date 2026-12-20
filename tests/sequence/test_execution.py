@@ -18,7 +18,7 @@ from test_offload import _seeds, _volume  # noqa: E402
 import blochsim
 import blochsim._execution as _policy
 from blochsim import _gpu_launch
-from blochsim.sequence import execution_device
+from blochsim._execution import execution_device
 from blochsim.sequence._accelerators import (
     _FLOAT_INPUTS,
     _bytes_per_voxel,

@@ -30,10 +30,7 @@ ORACLE_TOLERANCE = 5e-5
 
 
 def _tissue(voxels: int) -> tuple[torch.Tensor, ...]:
-    from blochsim.sequence import (
-        TissueProperties,
-    )
-    from blochsim.sequence._simulation import _prepare_tissue
+    from blochsim.sequence._simulation import TissueProperties, _prepare_tissue
 
     prepared, _, _ = _prepare_tissue(
         TissueProperties(
@@ -604,8 +601,9 @@ def _profiled(voxels: int, states: int) -> None:
 
     import numpy as np
 
-    from blochsim.sequence import _builders, _epg_gpu, rf_definition
+    from blochsim.sequence import _builders, _epg_gpu
     from blochsim.sequence._accelerators import _across_the_table
+    from blochsim.sequence._description import rf_definition
     from blochsim.sequence._transition import (
         SliceTables,
         integrate_slice_profile,
@@ -663,14 +661,10 @@ def _narrowed(voxels: int, states: int) -> None:
     """
     import math
 
-    from blochsim.sequence import (
-        TissueProperties,
-        _builders,
-        _epg_gpu,
-    )
+    from blochsim.sequence import _builders, _epg_gpu
     from blochsim.sequence._accelerators import real_subspace_axis
     from blochsim.sequence._parameters import TISSUE_NAMES, features_of
-    from blochsim.sequence._simulation import _prepare_tissue
+    from blochsim.sequence._simulation import TissueProperties, _prepare_tissue
 
     echoes = 6
     tissue = TissueProperties(

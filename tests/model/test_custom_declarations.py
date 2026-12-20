@@ -5,7 +5,14 @@ from dataclasses import replace
 import pytest
 import torch
 
-from blochsim import EventHandlers, ModelOperator, SignalModel, Subspace
+from blochsim import (
+    ClosedFormModel,
+    EPGModel,
+    EventHandlers,
+    ModelOperator,
+    SignalModel,
+    Subspace,
+)
 from blochsim.estimators import PERK, DictionaryMatcher
 from blochsim.operators import (
     CrushedRefocusing,
@@ -17,7 +24,7 @@ from blochsim.operators import (
 from blochsim.optim import Bounded, SequenceDesign, crlb
 
 
-class EchoTrain(SignalModel):
+class EchoTrain(EPGModel):
     properties = ("T1", "T2", "B1")
     handlers = EventHandlers(
         excitation=Excitation,
@@ -56,24 +63,24 @@ def test_model_declarations_and_instance_policy():
     torch.testing.assert_close(signal, model(T2=80.0, B1=0.9))
     assert not torch.equal(signal, model(T2=80.0, B1=1.0))
     ensemble = model(T2=torch.tensor([60.0, 80.0, 100.0]))
-    basis = Subspace.fit(ensemble, rank=2)
+    basis = Subspace(ensemble, rank=2)
     assert basis.project(ensemble).shape[-1] == 2
     matcher = DictionaryMatcher(model).fit(T2=torch.tensor([60.0, 80.0, 100.0]))
-    assert float(matcher.map(signal)["T2"]) == pytest.approx(80.0)
+    assert float(matcher(signal)["T2"]) == pytest.approx(80.0)
     perk = PERK(model, n_features=32, feature_seed=1).fit(
         T2=(60.0, 100.0), samples=100, seed=1
     )
-    assert float(perk.map(signal)["T2"]) == pytest.approx(80.0, abs=10.0)
+    assert float(perk(signal)["T2"]) == pytest.approx(80.0, abs=10.0)
     operator = ModelOperator(model, "T2", bounds={"T2": (10.0, 300.0)}, amplitude=False)
     torch.testing.assert_close(operator(operator.initial((1,), T2=80.0))[0], signal)
     flip = torch.full((4,), 150.0, requires_grad=True)
-    _, jac = model.jacobian(("T2",), T2=80.0, flip=flip)
+    _, jac = model(diff=("T2",), T2=80.0, flip=flip)
     cost = crlb(jac).sum()
     (grad,) = torch.autograd.grad(cost, flip)
     assert torch.isfinite(grad).all() and grad.abs().max() > 0
 
     def objective(flip):
-        _, jac = model.jacobian(("T2",), T2=80.0, flip=flip)
+        _, jac = model(diff=("T2",), T2=80.0, flip=flip)
         return crlb(jac).sum()
 
     design = SequenceDesign(objective, flip=Bounded(flip.detach(), 90.0, 180.0))
@@ -106,17 +113,17 @@ def test_unimplemented_epg_property_rejected():
 
 
 def test_analytical_model_needs_only_one_hook():
-    class Decay(SignalModel):
+    class Decay(ClosedFormModel):
         properties = ("decay",)
         tissue_defaults = {"decay": 80.0}
 
-        def evaluate(self, properties, *, TE):
-            p = self.with_contrast_axis(properties, TE)
+        def _evaluate(self, properties, *, TE):
+            p = self._with_contrast_axis(properties, TE)
             return torch.exp(-TE / p["decay"])
 
     model = Decay(TE=[10.0, 20.0, 40.0])
     assert model.variables == ("TE",)
-    signal, jac = model.jacobian("decay")
+    signal, jac = model(diff="decay")
     torch.testing.assert_close(
         signal, torch.exp(-torch.tensor([10.0, 20.0, 40.0]) / 80.0)
     )
@@ -125,18 +132,18 @@ def test_analytical_model_needs_only_one_hook():
 
 def test_imported_model_rf_resources():
     protocol = dict(flip=torch.full((4,), 150.0), ESP=5.0, T1=1000.0)
-    description = EchoTrain(**protocol).describe()
+    description = EchoTrain(**protocol)._describe()
     pulse = replace(description.rf_definitions[0], bandwidth_hz=1234.0)
     model = EchoTrain(description, rf_definitions={0: pulse})
-    assert model.describe().rf_definitions[0] == pulse
+    assert model._describe().rf_definitions[0] == pulse
     other = replace(pulse, bandwidth_hz=2345.0)
-    rebound = model.bind(pulse=other)
-    assert rebound.describe().rf_definitions[0] == other
-    assert model.describe().rf_definitions[0] == pulse
+    rebound = model._bind(pulse=other)
+    assert rebound._describe().rf_definitions[0] == other
+    assert model._describe().rf_definitions[0] == pulse
 
 
 def test_description_constructor_retains_concrete_model():
-    description = EchoTrain(flip=torch.full((4,), 150.0), ESP=5.0).describe()
+    description = EchoTrain(flip=torch.full((4,), 150.0), ESP=5.0)._describe()
     model = EchoTrain(description, states=12)
     assert type(model) is EchoTrain
     assert model.handlers is EchoTrain.handlers

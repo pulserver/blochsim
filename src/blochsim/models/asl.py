@@ -10,10 +10,10 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import SignalModel
+from .._model import ClosedFormModel
 
 
-class ASLModel(SignalModel):
+class ASLModel(ClosedFormModel):
     """Arterial spin labelling (ASL) control-label difference signal.
 
     Evaluates the general kinetic model [1]_ for continuous (including
@@ -85,7 +85,7 @@ class ASLModel(SignalModel):
         "partition": None,
     }
 
-    def evaluate(
+    def _evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -108,7 +108,7 @@ class ASLModel(SignalModel):
         pulsed = labelling == "pulsed"
         if efficiency is None:
             efficiency = 0.98 if pulsed else 0.85
-        held = self.with_contrast_axis(properties, t)
+        held = self._with_contrast_axis(properties, t)
         time_s = t * 1e-3
         duration_s = tau * 1e-3
         arrival_s = held["ATT"] * 1e-3

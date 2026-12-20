@@ -27,25 +27,43 @@ class Operator:
     The expression ``a @ b`` plays the two operators in order. Subclasses
     may specify how long they occupy the acquisition timeline, in seconds.
 
+    Parameters
+    ----------
+    *parts : Operator or (float, Operator)
+        Operations composed in order, or placed at offsets in seconds.
+    duration_s : float, default=None
+        Explicit duration of the composition; otherwise the duration of its last part.
+
+    Attributes
+    ----------
+    duration_s : float
+        Time occupied by this operation in seconds.
+
     Examples
     --------
     >>> from blochsim.operators import Operator
     >>> class NoOp(Operator):
-    ...     def apply(self, magnetization, tissue):
+    ...     def __call__(self, magnetization, tissue):
     ...         return magnetization
     >>> NoOp().duration_s
     0.0
     """
 
     duration_s: Any = 0.0
+    _composition: Operator | None = None
 
-    def __matmul__(self, other: Operator) -> SequenceOperator:
+    def __init__(self, *parts: Operator | tuple[Any, Operator], duration_s: Any = None):
+        if parts or duration_s is not None:
+            self._composition = _CompositeOperator(*parts, duration_s=duration_s)
+            self.duration_s = self._composition.duration_s
+
+    def __matmul__(self, other: Operator) -> Operator:
         """Play this operator followed by another."""
         if not isinstance(other, Operator):
             return NotImplemented
-        return SequenceOperator(self, other)
+        return _CompositeOperator(self, other)
 
-    def apply(
+    def __call__(
         self, magnetization: EPGMagnetization, tissue: Mapping[str, torch.Tensor]
     ) -> EPGMagnetization:
         """Transform magnetization using public tissue parameters.
@@ -66,10 +84,14 @@ class Operator:
         EPGMagnetization
             Updated configuration states.
         """
-        raise NotImplementedError("implement apply() or compose native operators")
+        if self._composition is not None:
+            return self._composition(magnetization, tissue)
+        raise NotImplementedError("implement __call__() or compose native operators")
 
     def _emit(self, start_s: Any) -> tuple[SequenceEvent, ...]:
         """Lower to native events."""
+        if self._composition is not None and type(self).__call__ is Operator.__call__:
+            return self._composition._emit(start_s)
         raise _CustomOperator(f"{type(self).__name__} cannot lower to native events")
 
 
@@ -80,7 +102,7 @@ class _NativeOperator(Operator):
         self._native_events = emit
         self.duration_s = duration_s
 
-    def apply(
+    def __call__(
         self, magnetization: EPGMagnetization, tissue: Mapping[str, torch.Tensor]
     ) -> EPGMagnetization:
         """Apply the operation eagerly to the state, including its duration.
@@ -106,12 +128,12 @@ class _NativeOperator(Operator):
         return apply_to_state(self, magnetization, tissue)
 
     def _emit(self, start_s: Any) -> tuple[SequenceEvent, ...]:
-        if type(self).apply is not _NativeOperator.apply:
-            raise _CustomOperator(f"{type(self).__name__} overrides apply()")
+        if type(self).__call__ is not _NativeOperator.__call__:
+            raise _CustomOperator(f"{type(self).__name__} overrides __call__()")
         return self._native_events(start_s)
 
 
-class SequenceOperator(Operator):
+class _CompositeOperator(Operator):
     """Play operators consecutively or at prescribed offsets.
 
     Parameters
@@ -125,8 +147,8 @@ class SequenceOperator(Operator):
 
     Examples
     --------
-    >>> from blochsim.operators import Excitation, Sample, SequenceOperator
-    >>> repetition = SequenceOperator(Excitation(0.5), (2e-3, Sample()), duration_s=5e-3)
+    >>> from blochsim.operators import Excitation, Sample, Operator
+    >>> repetition = Operator(Excitation(0.5), (2e-3, Sample()), duration_s=5e-3)
     >>> repetition.duration_s
     0.005
     """
@@ -137,11 +159,11 @@ class SequenceOperator(Operator):
         for part in self.parts:
             offset, operator = part if isinstance(part, tuple) else (None, part)
             if not isinstance(operator, Operator):
-                raise TypeError("SequenceOperator parts must be Operator instances")
+                raise TypeError("_CompositeOperator parts must be Operator instances")
             cursor = (cursor if offset is None else offset) + operator.duration_s
         self.duration_s = cursor if duration_s is None else duration_s
 
-    def apply(
+    def __call__(
         self, magnetization: EPGMagnetization, tissue: Mapping[str, torch.Tensor]
     ) -> EPGMagnetization:
         """Apply the operation eagerly to the state, including its duration.
@@ -167,8 +189,8 @@ class SequenceOperator(Operator):
         return apply_to_state(self, magnetization, tissue)
 
     def _emit(self, start_s: Any) -> tuple[SequenceEvent, ...]:
-        if type(self).apply is not SequenceOperator.apply:
-            raise _CustomOperator(f"{type(self).__name__} overrides apply()")
+        if type(self).__call__ is not _CompositeOperator.__call__:
+            raise _CustomOperator(f"{type(self).__name__} overrides __call__()")
         return _arrange_operators(*self.parts, start_s=start_s)[0]
 
 
@@ -716,7 +738,7 @@ class SpoilTransverse(_NativeOperator):
         )
 
 
-class SampleThenWait(SequenceOperator):
+class SampleThenWait(_CompositeOperator):
     """Sample the transverse magnetization, then allow free evolution.
 
     No EPG order shift or spoiling is applied after the ADC; the gradient
@@ -755,7 +777,7 @@ class SampleThenWait(SequenceOperator):
         )
 
 
-class SampleThenShift(SequenceOperator):
+class SampleThenShift(_CompositeOperator):
     """Sample, shift the EPG configuration orders, then wait.
 
     ADC precedes the EPG order shift, so it samples the current transverse
@@ -795,7 +817,7 @@ class SampleThenShift(SequenceOperator):
         )
 
 
-class ShiftThenSample(SequenceOperator):
+class ShiftThenSample(_CompositeOperator):
     """Shift the EPG configuration orders, sample, then wait.
 
     The EPG order shift precedes the ADC, which samples the refocused
@@ -835,7 +857,7 @@ class ShiftThenSample(SequenceOperator):
         )
 
 
-class SampleThenSpoil(SequenceOperator):
+class SampleThenSpoil(_CompositeOperator):
     """Sample the transverse magnetization, apply ideal spoiling and wait.
 
     Parameters
@@ -872,7 +894,7 @@ class SampleThenSpoil(SequenceOperator):
         )
 
 
-class SampleEchoCenter(SequenceOperator):
+class SampleEchoCenter(_CompositeOperator):
     """Sample a spin echo at its centre, followed by a wait.
 
     The readout itself applies no EPG order shift; the refocusing modules

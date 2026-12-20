@@ -31,7 +31,7 @@ def test_perk_is_comparable_to_dictionary_matching_under_noise() -> None:
         dictionary_chunk_size=256,
     )
     perk = PERK(
-        sequence.bind(T1=1000.0),
+        sequence._bind(T1=1000.0),
         n_features=256,
         chunk_size=512,
         feature_seed=4,
@@ -39,7 +39,7 @@ def test_perk_is_comparable_to_dictionary_matching_under_noise() -> None:
         stream=True,
     ).fit(T2=training_t2, noise_std=noise_std)
 
-    perk_rmse = (perk.map(measured)["T2"] - test_t2.reshape(-1)).square().mean().sqrt()
+    perk_rmse = (perk(measured)["T2"] - test_t2.reshape(-1)).square().mean().sqrt()
     dictionary_rmse = (matcher(measured) - test_t2).square().mean().sqrt()
 
     assert perk_rmse <= dictionary_rmse

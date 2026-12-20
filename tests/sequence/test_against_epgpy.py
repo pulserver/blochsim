@@ -23,7 +23,8 @@ import numpy as np
 import pytest
 
 from blochsim.operators import CrushedRefocusing, Excitation, Sample, ShiftOrder, Wait
-from blochsim.sequence import EpgEngine, SequenceDescription, TissueProperties
+from blochsim.sequence._description import SequenceDescription
+from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
 epgpy = pytest.importorskip("epgpy", reason="the cross-check needs epgpy")
 

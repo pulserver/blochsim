@@ -119,7 +119,7 @@ JOINT = ("T1", "T2", "M0", "B0")
 
 def rows(simulator, **design):
     present = [name for name in JOINT if name in simulator.exposes]
-    _, jacobian = simulator.jacobian(present, **design)
+    _, jacobian = simulator(diff=present, **design)
     placed = jacobian.new_zeros(jacobian.shape[:-2] + (len(JOINT), jacobian.shape[-1]))
     where = torch.tensor([JOINT.index(name) for name in present])
     return placed.index_copy(-2, where, jacobian)
@@ -316,19 +316,20 @@ plt.show()
 # initialization.
 from bartorch import apps, nlop
 
-from blochsim import ModelOperator, SignalModel
+from blochsim import ModelOperator, ClosedFormModel
 
 
-class JointRelaxometry(SignalModel):
+class JointRelaxometry(ClosedFormModel):
     """Both blocks at fixed flip angles, as one signal model."""
 
     properties = ("T1", "T2", "M0", "B0")
 
     def __init__(self, spgr_flip, ssfp_flip):
+        super().__init__()
         self.spoiled = SPGRModel(TE=2.0, TR=6.0, flip=spgr_flip)
         self.balanced = bSSFPModel(TE=2.5, TR=5.0, flip=ssfp_flip)
 
-    def evaluate(self, properties, **sequence):
+    def _evaluate(self, properties, **sequence):
         T1, T2 = properties["T1"], properties["T2"]
         M0 = properties.get("M0", 1.0)
         B0 = properties.get("B0", 0.0)
@@ -404,7 +405,14 @@ print(f"{2 * int(mask.sum())} joint fits in {before_seconds + after_seconds:.1f}
 def predicted_sigma(spgr_flip, ssfp_flip):
     """Relative standard deviation the bound allows, voxel by voxel."""
     at_voxel = tuple(
-        sequence.bind(T1=truth["T1"], M0=1.0, B0=0.0, **{name: truth["T2"]})
+        type(sequence)(
+            **sequence.protocol,
+            **sequence.bound,
+            T1=truth["T1"],
+            M0=1.0,
+            B0=0.0,
+            **{name: truth["T2"]},
+        )
         for sequence, name in (
             (SPGRModel(TE=2.0, TR=6.0), "T2star"),
             (bSSFPModel(TE=2.5, TR=5.0), "T2"),

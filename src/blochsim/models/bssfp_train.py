@@ -8,12 +8,12 @@ import numpy.typing as npt
 import torch
 
 from .. import EventHandlers
-from .._model import SignalModel
-from ..operators import Excitation, Sample, SequenceOperator
+from .._model import EPGModel
+from ..operators import Excitation, Operator, Sample
 from ._pulses import excitation_factory, half_alpha_parts, inversion_parts, per_shot
 
 
-class bSSFPTrainModel(SignalModel):
+class bSSFPTrainModel(EPGModel):
     """Transient balanced SSFP (bSSFP) signal train.
 
     Excitation alternates between RF phases 0 and 180 degrees, and each
@@ -176,7 +176,7 @@ class bSSFPTrainModel(SignalModel):
         for shot, angle in enumerate(angles.unbind(0)):
             turn = torch.pi * (shot % 2)
             parts.append(
-                SequenceOperator(
+                Operator(
                     pulse(angle, turn),
                     (pulse_s / 2 + echo_s, self.handlers.readout(turn)),
                     duration_s=repetition_s,

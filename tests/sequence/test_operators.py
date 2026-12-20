@@ -27,9 +27,11 @@ from blochsim.sequence._operators import (
     CrushedRefocusing,
     Excitation,
     Sample,
-    SequenceOperator,
     Wait,
     _arrange_operators,
+)
+from blochsim.sequence._operators import (
+    _CompositeOperator as SequenceOperator,
 )
 
 
@@ -262,9 +264,9 @@ def test_the_shipped_builders_still_say_what_they_meant() -> None:
 
 def test_public_operator_composition():
     from blochsim import operators
-    from blochsim.sequence import SequenceDescription
+    from blochsim.sequence._description import SequenceDescription
 
-    class Readout(operators.SequenceOperator):
+    class Readout(operators.Operator):
         def __init__(self, duration_s):
             super().__init__(
                 operators.Sample(),
@@ -274,7 +276,7 @@ def test_public_operator_composition():
 
     readout = Readout(0.005)
     composed = operators.Excitation(0.5) @ readout
-    explicit = operators.SequenceOperator(operators.Excitation(0.5), readout)
+    explicit = operators.Operator(operators.Excitation(0.5), readout)
     assert isinstance(composed, operators.Operator)
     assert composed.duration_s == explicit.duration_s == 0.005
     assert (

@@ -15,10 +15,7 @@ from dataclasses import replace
 import pytest
 import torch
 
-from blochsim import EventHandlers
-from blochsim._model import (
-    SignalModel,
-)
+from blochsim import EPGModel, EventHandlers
 from blochsim.models import MRFModel, SPGRTrainModel
 from blochsim.operators import (
     CrushedRefocusing,
@@ -30,14 +27,14 @@ from blochsim.operators import (
     SampleThenSpoil,
     SampleThenWait,
 )
-from blochsim.sequence import (
-    EpgEngine,
+from blochsim.sequence._description import (
     EventAction,
     EventType,
     RfUse,
     ideal_rf_definition,
 )
 from blochsim.sequence._operators import _arrange_operators
+from blochsim.sequence._simulation import EpgEngine
 
 balanced_handlers = EventHandlers(
     excitation=Excitation,
@@ -70,7 +67,7 @@ T2 = torch.tensor([40.0, 80.0, 120.0])
 TISSUE = {"T1": T1, "T2": T2}
 
 
-class Train(SignalModel):
+class Train(EPGModel):
     """One Excitation and one sample per repetition, however it is realized."""
 
     properties = {"T1": "t1_ms", "T2": "t2_ms"}
@@ -129,7 +126,7 @@ def test_the_trigger_leaves_the_description_ordinary() -> None:
     keeps the whole fused path -- packing, the feature mask, the subspace
     verdict, offload -- available to a protocol nobody shipped.
     """
-    described = _with(unbalanced_handlers).describe(flip=FLIP, TR=10.0)
+    described = _with(unbalanced_handlers)._describe(flip=FLIP, TR=10.0)
     kinds = {event.type for event in described.events}
     assert kinds <= {EventType.RF, EventType.ADC, EventType.WAIT}
     wound = [
@@ -157,10 +154,10 @@ def test_a_shipped_simulator_reaches_the_fused_kernels(monkeypatch) -> None:
 def test_a_protocol_with_no_layout_says_so() -> None:
     """The message names both ways of saying what a sequence plays."""
 
-    class Empty(SignalModel):
+    class Empty(EPGModel):
         properties = {"T1": "t1_ms", "T2": "t2_ms"}
 
-    with pytest.raises(NotImplementedError, match="layout|describe"):
+    with pytest.raises(TypeError, match="layout"):
         Empty()(**TISSUE)
 
 
@@ -172,14 +169,14 @@ def test_a_description_handed_over_whole_skips_the_layout() -> None:
     the answer is the one the protocol itself gives.
     """
     protocol = _with(unbalanced_handlers)
-    described = protocol.describe(flip=FLIP, TR=10.0)
+    described = protocol._describe(flip=FLIP, TR=10.0)
 
     handed = type(protocol)(described, states=8)
     assert torch.equal(handed(**TISSUE), protocol(**TISSUE))
 
     # Re-emitted through the model's own handlers, and the same stream comes
     # back: every event of the same kind, at the same instant, dephasing alike.
-    again = handed.describe()
+    again = handed._describe()
     assert len(again.events) == len(described.events)
     for was, now in zip(described.events, again.events, strict=True):
         assert was.type is now.type
@@ -197,7 +194,7 @@ def test_which_simulator_reads_a_stream_is_what_decides_the_dephasing() -> None:
     give different answers, or the choice was doing nothing.
     """
     refocused = _with(refocused_handlers)
-    described = refocused.describe(flip=FLIP, TR=10.0)
+    described = refocused._describe(flip=FLIP, TR=10.0)
 
     as_refocused = type(refocused)(described, states=8)
     as_unbalanced = type(_with(unbalanced_handlers))(described, states=8)
@@ -210,10 +207,10 @@ def test_which_simulator_reads_a_stream_is_what_decides_the_dephasing() -> None:
 def test_a_handed_over_description_agrees_with_the_engine_directly() -> None:
     """Nothing is added between a stream and the kernels."""
     protocol = _with(spoiled_handlers)
-    described = protocol.describe(flip=FLIP, TR=10.0)
+    described = protocol._describe(flip=FLIP, TR=10.0)
     handed = type(protocol)(described, states=8)
 
-    from blochsim.sequence import TissueProperties
+    from blochsim.sequence._simulation import TissueProperties
 
     direct = (
         EpgEngine()
@@ -258,7 +255,7 @@ def test_distinct_readout_handlers() -> None:
 
 def test_the_definitions_come_from_the_model() -> None:
     """A pulse is physics, so the RF resources travel with the model."""
-    described = _with(unbalanced_handlers).describe(flip=FLIP, TR=10.0)
+    described = _with(unbalanced_handlers)._describe(flip=FLIP, TR=10.0)
     assert set(described.rf_definitions) == {0}
     assert described.rf_definitions[0] == ideal_rf_definition()
 
@@ -274,9 +271,9 @@ def test_a_gradient_standing_on_its_own_does_not_survive_the_round_trip() -> Non
     """
     from blochsim._model._state_machine import realised
     from blochsim.operators import Excitation, SpoilTransverse, Wait
-    from blochsim.sequence import EventAction
+    from blochsim.sequence._description import EventAction
 
-    class Prepared(SignalModel):
+    class Prepared(EPGModel):
         properties = Train.properties
         handlers = spoiled_handlers
         states = 1
@@ -293,7 +290,7 @@ def test_a_gradient_standing_on_its_own_does_not_survive_the_round_trip() -> Non
             return parts
 
     protocol = Prepared(TS=torch.tensor([100.0, 400.0]), flip=10.0, **TISSUE)
-    described = protocol.describe(TS=torch.tensor([100.0, 400.0]), flip=10.0)
+    described = protocol._describe(TS=torch.tensor([100.0, 400.0]), flip=10.0)
 
     def spoilers(stream):
         return [e for e in stream.events if e.action is EventAction.SPOIL_AFTER]
@@ -313,7 +310,7 @@ def test_shim_definition_reaches_the_pulses():
     half turn apart, and does not when it is not.
     """
     from blochsim.models import FSEModel
-    from blochsim.sequence import ShimDefinition
+    from blochsim.sequence._description import ShimDefinition
 
     array = dict(
         T1=torch.tensor([1000.0]),
@@ -350,7 +347,7 @@ def test_a_pulse_is_played_by_the_handler_its_rf_use_names(use, slot) -> None:
     as excitations, and through a class whose handler for that use plays no
     rotation, which leaves nothing to sample.
     """
-    described = Train(flip=FLIP, TR=10.0).describe(flip=FLIP, TR=10.0)
+    described = Train(flip=FLIP, TR=10.0)._describe(flip=FLIP, TR=10.0)
     tagged = replace(
         described,
         events=tuple(
@@ -389,7 +386,7 @@ def test_default_refocusing_does_not_add_crushers():
 def test_unassigned_rf_role_and_metadata_are_preserved(use):
     from blochsim._model._state_machine import realised
 
-    description = Train(flip=FLIP, TR=10.0).describe()
+    description = Train(flip=FLIP, TR=10.0)._describe()
     tagged = replace(
         description,
         events=tuple(
@@ -413,7 +410,7 @@ def test_import_rejects_handler_that_cannot_receive_rf_metadata():
         def __init__(self, flip_rad):
             super().__init__(flip_rad)
 
-    description = Train(flip=FLIP, TR=10.0).describe()
+    description = Train(flip=FLIP, TR=10.0)._describe()
     with pytest.raises(TypeError, match="unexpected keyword argument"):
         type(
             "IncompleteTrain",
@@ -423,7 +420,7 @@ def test_import_rejects_handler_that_cannot_receive_rf_metadata():
 
 
 def test_protocol_dependent_import_requires_explicit_handlers():
-    description = Train(flip=FLIP, TR=10.0).describe()
+    description = Train(flip=FLIP, TR=10.0)._describe()
     with pytest.raises(ValueError, match="declare handlers"):
         SPGRTrainModel(description)
     type("ImportedSPGR", (SPGRTrainModel,), {"handlers": EventHandlers()})(description)

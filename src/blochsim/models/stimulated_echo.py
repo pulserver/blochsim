@@ -8,12 +8,11 @@ import numpy.typing as npt
 import torch
 
 from .. import EventHandlers
-from .._model import SignalModel
-from ..operators import CrushedRefocusing, Excitation, Sample, ShiftOrder
-from ..sequence import EventAction
+from .._model import EPGModel
+from ..operators import CrushedRefocusing, EventAction, Excitation, Sample, ShiftOrder
 
 
-class StimulatedEchoModel(SignalModel):
+class StimulatedEchoModel(EPGModel):
     """Three-pulse sequence with spin-echo and stimulated-echo readouts.
 
     The second pulse, at TE/2 after the first, produces a spin echo at TE

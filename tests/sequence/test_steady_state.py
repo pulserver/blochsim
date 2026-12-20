@@ -18,11 +18,8 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim.sequence import (
-    EpgEngine,
-    TissueProperties,
-    _builders,
-)
+from blochsim.sequence import _builders
+from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
 FLIP_DEG, TR_S, TE_S = 20.0, 10e-3, 4e-3
 

@@ -1,5 +1,6 @@
 """Physical magnetization operators and timed compositions."""
 
+from .sequence._description import AdcRole, EventAction, RfUse
 from .sequence._operators import (
     CrushedRefocusing,
     Excitation,
@@ -13,7 +14,6 @@ from .sequence._operators import (
     SampleThenShift,
     SampleThenSpoil,
     SampleThenWait,
-    SequenceOperator,
     ShiftOrder,
     ShiftThenSample,
     SpoilTransverse,
@@ -21,6 +21,9 @@ from .sequence._operators import (
 )
 
 __all__ = [
+    "AdcRole",
+    "EventAction",
+    "RfUse",
     "CrushedRefocusing",
     "Excitation",
     "IdealInversion",
@@ -33,7 +36,6 @@ __all__ = [
     "SampleThenShift",
     "SampleThenSpoil",
     "SampleThenWait",
-    "SequenceOperator",
     "ShiftOrder",
     "ShiftThenSample",
     "SpoilTransverse",

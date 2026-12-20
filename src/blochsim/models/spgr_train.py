@@ -11,13 +11,12 @@ import numpy.typing as npt
 import torch
 
 from .. import EventHandlers
-from .._model import SignalModel
-from ..operators import Excitation, Sample, SequenceOperator
-from ..sequence import EventAction
+from .._model import EPGModel
+from ..operators import EventAction, Excitation, Operator, Sample
 from ._pulses import excitation_factory, inversion_parts, per_shot
 
 
-class SPGRTrainModel(SignalModel):
+class SPGRTrainModel(EPGModel):
     """Transient spoiled gradient-echo (SPGR) signal train.
 
     Excitations are sampled windowed sinc pulses, or instantaneous rotations
@@ -172,7 +171,7 @@ class SPGRTrainModel(SignalModel):
             after = EventAction.SHIFT_AFTER
         for angle, turn in zip(angles.unbind(0), turns.tolist(), strict=True):
             parts.append(
-                SequenceOperator(
+                Operator(
                     pulse(angle, turn),
                     (
                         pulse_s / 2 + echo_s,
@@ -183,13 +182,13 @@ class SPGRTrainModel(SignalModel):
             )
         return parts
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
+    def _evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Simulate the train using one EPG order under ideal spoiling, or multiple orders under RF spoiling."""
         if (
             self.states is None
             and sequence.get("states") is None
             and self.handlers.readout is Sample
-            and self.played(**sequence).get("rf_spoiling") is None
+            and self._played(**sequence).get("rf_spoiling") is None
         ):
             sequence = {**sequence, "states": 1}
-        return super().evaluate(properties, **sequence)
+        return super()._evaluate(properties, **sequence)

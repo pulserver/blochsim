@@ -23,7 +23,9 @@ _CURRENTMODULE = re.compile(r"^\.\. currentmodule:: (\S+)$", re.M)
 
 
 def _is_enum(module: str, name: str) -> bool:
-    obj = getattr(importlib.import_module(module), name, None)
+    obj = importlib.import_module(module)
+    for component in name.split("."):
+        obj = getattr(obj, component, None)
     return isinstance(obj, type) and issubclass(obj, enum.Enum)
 
 

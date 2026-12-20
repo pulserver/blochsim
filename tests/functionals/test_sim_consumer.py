@@ -50,7 +50,7 @@ def test_entry_points_have_the_same_signal_and_jacobian(
         for name, value in tissue.items()
     }
     acquisition = model(**protocol)
-    expected = acquisition.jacobian(diff, **tissue)
+    expected = acquisition(diff=diff, **tissue)
     for result in (function(diff=diff, **protocol, **tissue),):
         for actual, reference in zip(result, expected, strict=True):
             assert type(actual) is type(reference)

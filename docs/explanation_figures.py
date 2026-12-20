@@ -26,10 +26,9 @@ import numpy as np
 import torch
 from figure_style import FOREGROUND, STYLE, legend_outside
 
-from blochsim import SignalModel
+from blochsim import EPGModel
 from blochsim.models import FSEModel, MRFModel, SPGRModel
-from blochsim.operators import Excitation, SampleThenSpoil, Wait
-from blochsim.sequence import EventAction
+from blochsim.operators import EventAction, Excitation, SampleThenSpoil, Wait
 
 #: The example sequence the description figures are read from.
 SEQ_FILE = Path(__file__).resolve().parent.parent / "examples/01-framework/fse.seq"
@@ -627,7 +626,7 @@ def two_pool():
     coupled = _MTFingerprinting(flip=flip, TR=10.0, TI=20.0, states=20)
     free = single(**tissue).abs().numpy()
     bound = coupled(**tissue, **pool).abs().numpy()
-    _, sensitivity = coupled.jacobian("bound_fraction", **tissue, **pool)
+    _, sensitivity = coupled(diff="bound_fraction", **tissue, **pool)
 
     figure, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 3.0))
     axes[0].plot(free, color=TRANSVERSE, label="one pool")
@@ -789,8 +788,8 @@ def event_stream():
     """One repetition of a real description, as the kernels receive it."""
     echoes, esp_ms = 4, 5.0
     acquisition = FSEModel(ESP=esp_ms, TR=60.0, T1=T1_MS, T2=T2_MS)
-    description = acquisition.describe(
-        **acquisition.played(flip=torch.full((echoes,), 120.0))
+    description = acquisition._describe(
+        **acquisition._played(flip=torch.full((echoes,), 120.0))
     )
 
     figure, axis = plt.subplots(figsize=(PAGE_WIDTH, 3.0))
@@ -1009,7 +1008,7 @@ def derivative_cost():
         {
             "simulation": lambda: acquisition(**tissue),
             **{
-                count: lambda count=count: acquisition.jacobian(names[:count], **tissue)
+                count: lambda count=count: acquisition(diff=names[:count], **tissue)
                 for count in range(1, len(names) + 1)
             },
             "adjoint": adjoint,
@@ -1273,11 +1272,11 @@ def binding():
     return figure
 
 
-class _SpoiledTrain(SignalModel):
+class _SpoiledTrain(EPGModel):
     """A spoiled gradient echo played out, rather than solved."""
 
     handlers = replace(
-        SignalModel.handlers, excitation=Excitation, readout=SampleThenSpoil
+        EPGModel.handlers, excitation=Excitation, readout=SampleThenSpoil
     )
     states = 4
 
@@ -1342,7 +1341,7 @@ def _example_sequence():
 
 def description_blocks():
     """A Pulseq block table above the event stream it is read as."""
-    from blochsim.sequence import EventType, SequenceDescription
+    from blochsim.sequence._description import EventType, SequenceDescription
 
     sequence = _example_sequence()
     described = SequenceDescription.from_pulseq(SEQ_FILE)
@@ -1426,7 +1425,7 @@ def description_blocks():
 
 def description_echo():
     """Where each readout sits in k-space, and which one bears the echo."""
-    from blochsim.sequence import SequenceDescription
+    from blochsim.sequence._description import SequenceDescription
 
     sequence = _example_sequence()
     described = SequenceDescription.from_pulseq(SEQ_FILE)
@@ -1583,7 +1582,7 @@ def sequence_description():
     """Pulseq blocks, the events they are read as, and where an echo is stamped."""
     from figure_style import SERIES
 
-    from blochsim.sequence import EventType, SequenceDescription
+    from blochsim.sequence._description import EventType, SequenceDescription
 
     sequence = _example_sequence()
     described = SequenceDescription.from_pulseq(SEQ_FILE)
@@ -1687,7 +1686,7 @@ def parameter_estimation():
 
     generator = torch.Generator().manual_seed(3)
     acquisition = MultiEchoModel(TE=torch.linspace(10.0, 160.0, 16))
-    unit = acquisition.bind(M0=1.0)
+    unit = acquisition._bind(M0=1.0)
     voxels, noise = 2000, 0.01
     t2 = 20.0 + 280.0 * torch.rand(voxels, generator=generator)
     m0 = 0.5 + torch.rand(voxels, generator=generator)
@@ -1716,9 +1715,9 @@ def parameter_estimation():
     which = np.digitize(t2.numpy(), edges) - 1
     figure, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 3.3))
     for color, (label, estimator) in zip(SERIES, methods.items(), strict=False):
-        estimator.map(measured[:32])
+        estimator(measured[:32])
         start = time.perf_counter()
-        found = estimator.map(measured)["T2"]
+        found = estimator(measured)["T2"]
         seconds = time.perf_counter() - start
         relative = ((found - t2) / t2).abs().numpy() * 100.0
         rms = [
@@ -1827,7 +1826,7 @@ def model_based_reconstruction():
     maps = {
         "truth": t2,
         "zero-filled, then matched": mapping(gridded)["T2"],
-        "subspace, rank 3": mapping.from_coefficients(coefficients.movedim(0, -1))[
+        "subspace, rank 3": mapping(coefficients.movedim(0, -1), coefficients=True)[
             "T2"
         ],
         "Gauss-Newton, model inside": model.split(found)["T2"],
@@ -1861,7 +1860,7 @@ def sequence_design():
 
     def rows(acquisition, **design):
         present = [name for name in joint if name in acquisition.exposes]
-        _, jacobian = acquisition.jacobian(present, **design)
+        _, jacobian = acquisition(diff=present, **design)
         placed = jacobian.new_zeros(
             (*jacobian.shape[:-2], len(joint), jacobian.shape[-1])
         )

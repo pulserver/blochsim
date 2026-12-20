@@ -5,7 +5,6 @@ from __future__ import annotations
 __all__ = ["Subspace"]
 
 from dataclasses import dataclass, field
-from typing import Any
 
 import torch
 
@@ -15,29 +14,44 @@ def _energy(values: torch.Tensor) -> torch.Tensor:
     return values.abs().square().sum(dtype=torch.float64)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, init=False)
 class Subspace:
     """Orthonormal temporal basis for subspace reconstruction.
 
     Compute the leading left singular vectors of a simulated signal dictionary
-    with :meth:`fit`. Each signal then has a representation in a smaller set
+    at construction. Each signal then has a representation in a smaller set
     of coefficient images instead of one image per contrast. :meth:`project`
     maps contrasts to coefficients and :meth:`expand` reconstructs the signal
     from those coefficients. Instances are immutable.
 
     Parameters
     ----------
+    signals : torch.Tensor
+        Signals of shape (..., contrasts).
+    rank : int, default=None
+        Fixed retained rank.
+    tolerance : float, default=None
+        Target relative Frobenius residual, instead of a fixed rank.
+    max_rank : int, default=None
+        Maximum rank for a tolerance-driven fit.
+
+    Attributes
+    ----------
     basis : torch.Tensor
-        Orthonormal basis of shape ``(contrasts, rank)``; complex when the
-        signals are.
-    singular_values : torch.Tensor
-        All singular values for an exact decomposition, or the estimated leading
-        singular values for a randomized decomposition.
-    dictionary : torch.Tensor, default=None
-        Signals the basis was fitted to, of shape ``(atoms, contrasts)``. Set
-        by ``blochsim.sequence.simulate_subspace``, not by :meth:`fit`.
-    simulation : SimulationResult, default=None
-        Simulation result used to construct the dictionary, including sample labels. Set by ``blochsim.sequence.simulate_subspace``.
+        Orthonormal basis of shape (contrasts, rank).
+    singular_values : torch.Tensor or None
+        Singular values of the decomposition. None for an imported basis
+        without a singular-value spectrum.
+    rank : int
+        Number of retained basis vectors.
+    contrasts : int
+        Number of contrasts in the original signals.
+    retained_energy : float or None
+        Fraction of squared signal norm captured by the basis, or None
+        when importing a basis without singular values.
+    basis_transposed : torch.Tensor
+        Hermitian transpose of the basis, in MRI-NUFFT convention.
+        For BART and bartorch use basis.mT instead.
 
     Examples
     --------
@@ -47,15 +61,13 @@ class Subspace:
     >>> signals = FSEModel(flip=[150.0] * 8, ESP=10.0)(
     ...     T1=1000.0, T2=torch.linspace(20.0, 200.0, 50)
     ... )
-    >>> subspace = Subspace.fit(signals, rank=3)
+    >>> subspace = Subspace(signals, rank=3)
     >>> subspace.project(signals).shape
     torch.Size([50, 3])
     """
 
     basis: torch.Tensor
-    singular_values: torch.Tensor
-    dictionary: torch.Tensor | None = None
-    simulation: Any | None = None
+    singular_values: torch.Tensor | None
     _total_energy: torch.Tensor | None = field(default=None, repr=False, compare=False)
 
     @property
@@ -69,13 +81,15 @@ class Subspace:
         return int(self.basis.shape[0])
 
     @property
-    def retained_energy(self) -> float:
+    def retained_energy(self) -> float | None:
         """Fraction of total squared signal norm captured by the retained basis.
 
         One minus this fraction is the relative squared projection error of the
         training signals. For a randomized fit, this is a conservative estimate
         from the singular values of the projected dictionary.
         """
+        if self.singular_values is None:
+            return None
         energy = self.singular_values.to(torch.float64).square()
         total = float(
             energy.sum() if self._total_energy is None else self._total_energy
@@ -134,15 +148,14 @@ class Subspace:
         dtype = torch.promote_types(coefficients.dtype, self.basis.dtype)
         return coefficients.to(dtype) @ self.basis.mT.to(dtype).to(coefficients.device)
 
-    @classmethod
-    def fit(
-        cls,
+    def __init__(
+        self,
         signals: torch.Tensor,
         rank: int | None = None,
         *,
         tolerance: float | None = None,
         max_rank: int | None = None,
-    ) -> Subspace:
+    ) -> None:
         """Fit the principal temporal subspace using singular value decomposition.
 
         The basis comprises the first ``rank`` left singular vectors of the matrix
@@ -185,7 +198,9 @@ class Subspace:
             )
             if cap < 1:
                 raise ValueError("max_rank and signal dimensions must be positive")
-            return cls._fit_tolerance(flat, tolerance, cap)
+            basis, singular_values, total = self._fit_tolerance(flat, tolerance, cap)
+            self._set(basis, singular_values, total)
+            return
         if max_rank is not None or rank is None:
             raise ValueError("specify rank, or tolerance with an optional max_rank")
         if rank < 1:
@@ -195,10 +210,12 @@ class Subspace:
                 f"rank={rank} exceeds the signals' dimensions {tuple(flat.shape)}"
             )
         basis, singular_values, _ = torch.linalg.svd(flat.mT, full_matrices=False)
-        return cls(basis=basis[:, :rank], singular_values=singular_values)
+        self._set(basis[:, :rank], singular_values, None)
 
-    @classmethod
-    def _fit_tolerance(cls, flat: torch.Tensor, tolerance: float, cap: int) -> Subspace:
+    @staticmethod
+    def _fit_tolerance(
+        flat: torch.Tensor, tolerance: float, cap: int
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         """Fit row signals without storing the full left singular vectors."""
         if min(flat.shape) <= 4 * cap:
             _, singular_values, vh = torch.linalg.svd(flat, full_matrices=False)
@@ -223,8 +240,43 @@ class Subspace:
         ) / total.clamp_min(1e-300)
         rank = int(torch.count_nonzero(residual > tolerance**2)) + 1
         rank = max(1, min(rank, cap, singular_values.numel()))
-        return cls(
-            basis=vh[:rank].mT,
-            singular_values=singular_values,
-            _total_energy=total,
-        )
+        return vh[:rank].mT, singular_values, total
+
+    def _set(
+        self,
+        basis: torch.Tensor,
+        singular_values: torch.Tensor | None,
+        total_energy: torch.Tensor | None,
+    ) -> None:
+        object.__setattr__(self, "basis", basis)
+        object.__setattr__(self, "singular_values", singular_values)
+        object.__setattr__(self, "_total_energy", total_energy)
+
+    @classmethod
+    def from_basis(
+        cls, basis: torch.Tensor, *, singular_values: torch.Tensor | None = None
+    ) -> Subspace:
+        """Import an existing orthonormal temporal basis.
+
+        Parameters
+        ----------
+        basis : torch.Tensor
+            Orthonormal matrix of shape (contrasts, rank).
+        singular_values : torch.Tensor, default=None
+            Full singular-value spectrum, when available.
+
+        Returns
+        -------
+        Subspace
+            Subspace with the supplied basis.
+        """
+        basis = torch.as_tensor(basis)
+        if basis.ndim != 2 or not 1 <= basis.shape[-1] <= basis.shape[0]:
+            raise ValueError("basis must have shape (contrasts, rank)")
+        if singular_values is not None:
+            singular_values = torch.as_tensor(singular_values)
+            if singular_values.ndim != 1 or singular_values.numel() < basis.shape[-1]:
+                raise ValueError("singular values must include all retained directions")
+        result = object.__new__(cls)
+        result._set(basis, singular_values, None)
+        return result

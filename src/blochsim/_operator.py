@@ -63,6 +63,17 @@ class ModelOperator(torch.nn.Module):
         Where the per-voxel work runs. ``"auto"`` (``None``) splits large volumes over
         available CUDA devices and returns the result to the device of the maps.
 
+    Attributes
+    ----------
+    channels : int
+        Number of parameter channels.
+    names : tuple of str
+        Parameter channel names in input order.
+    acquisition : SignalModel
+        Underlying signal model.
+    subspace : Subspace or None
+        Optional temporal basis.
+
     Raises
     ------
     ValueError
@@ -246,9 +257,24 @@ class ModelOperator(torch.nn.Module):
         if not narrowed:
             return self
         chosen = shallow_copy(self)
-        chosen.acquisition = self.acquisition.bind(**narrowed)
+        chosen.acquisition = self.acquisition._bind(**narrowed)
         chosen._elsewhere = {}
         return chosen
+
+    def __call__(self, x: torch.Tensor) -> torch.Tensor:
+        """Evaluate the model over parameter maps.
+
+        Parameters
+        ----------
+        x : torch.Tensor
+            Parameter maps with the channel axis last.
+
+        Returns
+        -------
+        torch.Tensor
+            Signal with the contrast or subspace axis last.
+        """
+        return super().__call__(x)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """Evaluate the model for the supplied parameter maps.
@@ -402,7 +428,7 @@ class ModelOperator(torch.nn.Module):
         """
         key = str(device)
         if key not in self._elsewhere:
-            self._elsewhere[key] = self.acquisition.to(device)
+            self._elsewhere[key] = self.acquisition._to(device)
         return self._elsewhere[key]
 
     def _named(self, x: torch.Tensor) -> tuple[dict[str, Any], torch.Tensor | None]:
@@ -436,7 +462,7 @@ class ModelOperator(torch.nn.Module):
         """
         given, rho = self._named(x)
         free, scale = self._parts(x)
-        signal, derivative = self._on(x.device).jacobian(self.unknown, **given)
+        signal, derivative = self._on(x.device)(diff=self.unknown, **given)
         signal = torch.as_tensor(signal)
         derivative = torch.as_tensor(derivative)
         if signal.ndim == x.ndim - 1:

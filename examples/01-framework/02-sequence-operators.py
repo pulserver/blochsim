@@ -4,16 +4,16 @@
 =====================
 
 Lesson 1 introduced a built-in signal model. Here we construct a spin echo
-using the physical operators in :doc:`blochsim.operators </api/operators>`,
+using the physical operators in :doc:`blochsim.operators </api/extensions>`,
 then evaluate it as a signal model.
 
 **Learning objectives**
 
 - Create RF pulses, waits, gradient shifts and ADC samples in SI units.
 - Schedule events using durations or explicit time offsets.
-- Combine operators with ``@`` and :class:`~blochsim.operators.SequenceOperator`.
+- Combine operators with ``@`` and :class:`~blochsim.operators.Operator`.
 - Select event handlers for different readout and dephasing assumptions.
-- Evaluate a sequence of operators using :class:`~blochsim.SignalModel`.
+- Evaluate a sequence of operators using :class:`~blochsim.EPGModel`.
 
 Previous: :doc:`01-first-simulation`. Next: :doc:`03-custom-signal-model`,
 where we define reusable FSE and saturation recovery models.
@@ -61,16 +61,16 @@ warnings.filterwarnings("ignore")
 # - :class:`~blochsim.operators.Sample`: one sample of the transverse
 #   magnetization, demodulated by a phase.
 #
-# :meth:`~blochsim.sequence.SequenceDescription.from_operators` produces a
-# description of the timed operations for inspection. An operator without an
+# :class:`~blochsim.operators.Operator` accepts timed operations. An operator without an
 # explicit offset begins at the end of the preceding operator. To place an
 # operator at a prescribed time, use an ``(offset_s, operator)`` pair.
 # For a spin echo at TE = 40 ms, place the 90-degree excitation at time zero,
 # the refocusing pulse at TE/2 and the signal sample at TE:
 import math
 
-from blochsim.operators import Sample, Excitation, CrushedRefocusing
-from blochsim.sequence import SequenceDescription
+from blochsim.operators import Operator, Sample, Excitation, CrushedRefocusing
+from blochsim.magnetization import EPGMagnetization
+import torch
 
 TE_S = 40e-3
 spin_echo = [
@@ -78,11 +78,8 @@ spin_echo = [
     (TE_S / 2, CrushedRefocusing(math.pi)),
     (TE_S, Sample()),
 ]
-description = SequenceDescription.from_operators(*spin_echo)
-for event in description.events:
-    print(
-        f"{event.type.name:4s} {event.timestamp_us / 1e3:5.1f} ms  {event.action.name}"
-    )
+spin_echo = Operator(*spin_echo)
+print(f"duration: {spin_echo.duration_s * 1e3:.1f} ms")
 
 # %%
 # The flags ``CRUSH_BEFORE | CRUSH_AFTER`` associate EPG gradient shifts
@@ -93,14 +90,14 @@ for event in description.events:
 # -----------
 #
 # The expression ``a @ b`` combines two consecutive operators.
-# :class:`~blochsim.operators.SequenceOperator` combines several operators
+# :class:`~blochsim.operators.Operator` combines several operators
 # with optional time offsets into one module. For example,
 # :class:`~blochsim.operators.SampleThenSpoil` combines signal sampling, ideal spoiling
 # and recovery until the end of the repetition:
-from blochsim.operators import Wait, SpoilTransverse, SampleThenSpoil, SequenceOperator
+from blochsim.operators import Wait, SpoilTransverse, SampleThenSpoil, Operator
 
 
-class SpoiledReadout(SequenceOperator):
+class SpoiledReadout(Operator):
     """Sample, spoil, and wait."""
 
     def __init__(self, phase_rad=0.0, *, duration_s=0.0):
@@ -112,9 +109,11 @@ class SpoiledReadout(SequenceOperator):
         )
 
 
-ours = SequenceDescription.from_operators(SpoiledReadout(duration_s=5e-3)).events
-shipped = SequenceDescription.from_operators(SampleThenSpoil(duration_s=5e-3)).events
-print(ours == shipped)
+state = EPGMagnetization(states=2)
+tissue = {"T1": torch.tensor(1000.0), "T2": torch.tensor(80.0)}
+ours = SpoiledReadout(duration_s=5e-3)(state, tissue)
+shipped = SampleThenSpoil(duration_s=5e-3)(state, tissue)
+print(torch.allclose(ours.Z, shipped.Z))
 
 # %%
 # Readouts and event handlers
@@ -160,15 +159,15 @@ print(handlers.readout.__name__)
 # Simulation
 # ----------
 #
-# To simulate operators, a :class:`~blochsim.SignalModel` subclass returns them
+# To simulate operators, a :class:`~blochsim.EPGModel` subclass returns them
 # from ``layout``. Its keyword arguments are the sequence parameters, here TE
 # in milliseconds:
 import torch
 
-from blochsim import SignalModel
+from blochsim import EPGModel
 
 
-class SpinEcho(SignalModel):
+class SpinEcho(EPGModel):
     def layout(self, *, TE):
         echo_s = TE * 1e-3
         return [
@@ -208,7 +207,7 @@ print(low_b1, math.sin(alpha) * math.sin(alpha) ** 2 * math.exp(-40.0 / T2))
 # introduces these features. For the physical assumptions, see the
 # :doc:`signal model </explanations/signal-model>` and
 # :doc:`EPG </explanations/epg>` explanations; the
-# :doc:`sequence API </api/sequence>` lists the available operators.
+# :doc:`sequence API </api/extensions>` lists the available operators.
 #
 # Exercise
 # --------

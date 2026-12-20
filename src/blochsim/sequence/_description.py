@@ -33,7 +33,7 @@ class EventType(IntEnum):
 
     Examples
     --------
-    >>> from blochsim.sequence import EventType
+    >>> from blochsim.sequence._description import EventType
     >>> EventType.RF.name
     'RF'
     """
@@ -58,7 +58,7 @@ class EventAction(IntFlag):
 
     Examples
     --------
-    >>> from blochsim.sequence import EventAction
+    >>> from blochsim.operators import EventAction
     >>> EventAction.SPOIL_AFTER.name
     'SPOIL_AFTER'
     >>> int(EventAction.CRUSH_BEFORE | EventAction.CRUSH_AFTER)
@@ -83,7 +83,7 @@ class RfMode(IntEnum):
 
     Examples
     --------
-    >>> from blochsim.sequence import RfMode
+    >>> from blochsim.sequence._description import RfMode
     >>> RfMode.INSTANT.name
     'INSTANT'
     """
@@ -101,7 +101,7 @@ class RfUse(IntEnum):
 
     Examples
     --------
-    >>> from blochsim.sequence import RfUse
+    >>> from blochsim.operators import RfUse
     >>> RfUse.REFOCUSING.name
     'REFOCUSING'
     """
@@ -124,7 +124,7 @@ class AdcRole(IntEnum):
 
     Examples
     --------
-    >>> from blochsim.sequence import AdcRole
+    >>> from blochsim.operators import AdcRole
     >>> AdcRole.ECHO_CENTER.name
     'ECHO_CENTER'
     """
@@ -161,7 +161,7 @@ class SequenceEvent:
     Examples
     --------
     >>> from blochsim.models import FSEModel
-    >>> description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)
+    >>> description = FSEModel()._describe(flip=[150.0] * 4, ESP=5.0)
     >>> event = description.events[0]
     >>> event.type.name, event.timestamp_us
     ('RF', 0.0)
@@ -369,7 +369,7 @@ class RfShape:
     Examples
     --------
     >>> import numpy as np
-    >>> from blochsim.sequence import RfShape
+    >>> from blochsim.sequence._description import RfShape
     >>> shape = RfShape(3, np.ones(3))
     """
 
@@ -428,7 +428,7 @@ class RfDefinition:
     Examples
     --------
     >>> import numpy as np
-    >>> from blochsim.sequence import rf_definition
+    >>> from blochsim.sequence._description import rf_definition
     >>> pulse = rf_definition(np.ones(100), dwell_s=1e-5)
     >>> pulse.complex_envelope().shape
     (100,)
@@ -526,7 +526,7 @@ class RfDefinition:
         Examples
         --------
         >>> import numpy as np
-        >>> from blochsim.sequence import rf_definition
+        >>> from blochsim.sequence._description import rf_definition
         >>> rf_definition(np.ones(100), dwell_s=1e-5).complex_envelope().shape
         (100,)
         """
@@ -548,7 +548,7 @@ class RfDefinition:
         Examples
         --------
         >>> import numpy as np
-        >>> from blochsim.sequence import rf_definition
+        >>> from blochsim.sequence._description import rf_definition
         >>> rf_definition(np.ones(100), dwell_s=1e-5).combined_envelope().shape
         (100,)
         """
@@ -663,7 +663,7 @@ class RfDefinition:
 
         Examples
         --------
-        >>> from blochsim.sequence import ideal_rf_definition
+        >>> from blochsim.sequence._description import ideal_rf_definition
         >>> ideal_rf_definition().is_ideal()
         True
         """
@@ -864,7 +864,7 @@ class ShimDefinition:
 
     Examples
     --------
-    >>> from blochsim.sequence import ShimDefinition
+    >>> from blochsim.pulses import ShimDefinition
     >>> shim = ShimDefinition(1, magnitudes=(1.0, 1.0), phases_rad=(0.0, 1.57))
     """
 
@@ -915,7 +915,7 @@ class SequenceDescription:
     Examples
     --------
     >>> from blochsim.models import FSEModel
-    >>> description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)
+    >>> description = FSEModel()._describe(flip=[150.0] * 4, ESP=5.0)
     >>> len(description.events)
     13
     """
@@ -1191,7 +1191,7 @@ def rf_definition(
     Examples
     --------
     >>> import numpy as np
-    >>> from blochsim.sequence import rf_definition
+    >>> from blochsim.sequence._description import rf_definition
     >>> pulse = rf_definition(np.hanning(200), dwell_s=1e-5, bandwidth_hz=2000.0)
     >>> pulse.bandwidth_hz
     2000.0
@@ -1282,7 +1282,7 @@ def ideal_rf_definition(definition_id: int = 0) -> RfDefinition:
 
     Examples
     --------
-    >>> from blochsim.sequence import ideal_rf_definition
+    >>> from blochsim.sequence._description import ideal_rf_definition
     >>> ideal_rf_definition().bandwidth_hz
     0.0
     """

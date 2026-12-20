@@ -149,7 +149,7 @@ def test_mapping_before_fitting_says_so() -> None:
     mapping = _estimator(DictionaryMatcher)
     mapping._unknown = dict(UNKNOWN)  # named, but never fitted
     with pytest.raises(RuntimeError, match="must be fitted"):
-        mapping.map(torch.zeros(4, ECHOES))
+        mapping(torch.zeros(4, ECHOES))
 
 
 def test_a_property_cannot_be_both_unknown_and_known() -> None:

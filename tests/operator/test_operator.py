@@ -253,7 +253,7 @@ def test_a_subspace_shortens_what_comes_out() -> None:
     """A reconstruction that solves in the basis gets its prediction there."""
     acquisition = MultiEchoModel(TE=torch.linspace(10.0, 200.0, 32))
     grid = torch.linspace(20.0, 300.0, 64)
-    subspace = Subspace.fit(torch.as_tensor(acquisition(T2=grid)), 4)
+    subspace = Subspace(torch.as_tensor(acquisition(T2=grid)), 4)
     operator = ModelOperator(acquisition, "T2", bounds=BOUND, subspace=subspace)
     x = operator.initial((6,), T2=80.0)
 

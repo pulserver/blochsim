@@ -11,11 +11,11 @@ import numpy.typing as npt
 import torch
 
 from .. import EventHandlers
-from .._model import SignalModel
+from .._model import EPGModel
 from ..operators import Excitation, IdealInversion, SampleThenShift
 
 
-class MRFModel(SignalModel):
+class MRFModel(EPGModel):
     """MR fingerprinting with an unbalanced SSFP (FISP) train.
 
     An inversion prepares a train of excitations and ADC samples with variable
@@ -89,8 +89,8 @@ class MRFModel(SignalModel):
     ) -> list:
         """Return the train: inversion, then an excitation and a readout per TR."""
         angles = torch.deg2rad(torch.atleast_1d(torch.as_tensor(flip)))
-        turns = torch.deg2rad(self.per_event(phases, angles))
-        spacing_s = self.per_event(TR, angles) * 1e-3
+        turns = torch.deg2rad(self._per_event(phases, angles))
+        spacing_s = self._per_event(TR, angles) * 1e-3
 
         parts = [self.handlers.inversion(duration_s=TI * 1e-3)]
         for index in range(angles.numel()):
@@ -100,9 +100,9 @@ class MRFModel(SignalModel):
             )
         return parts
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
+    def _evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the signal sampled during the final repetition of the train."""
-        signal = super().evaluate(properties, **sequence)
-        played = self.played(**sequence)
+        signal = super()._evaluate(properties, **sequence)
+        played = self._played(**sequence)
         echoes = torch.atleast_1d(played["flip"]).shape[-1]
         return signal[..., -echoes:]

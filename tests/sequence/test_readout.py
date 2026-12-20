@@ -17,7 +17,7 @@ def test_compressed_readout_matches_analytic_modulation(from_excitation):
     t2_prime = torch.tensor([0.025, float("inf"), float("inf"), 0.025])
     frequency = torch.tensor([-123.4, -10.2, 44.1, 200.6])
     modulation = ReadoutModulation(tau, since, phase, t2, t2_prime, frequency)
-    actual = modulation.coefficients(torch.arange(4)) @ modulation.basis.mT
+    actual = modulation(torch.arange(4)) @ modulation.basis.mT
     expected = torch.exp(
         -torch.as_tensor(tau)[None] / t2[:, None]
         - torch.as_tensor(np.abs(since))[None] / t2_prime[:, None]
@@ -37,7 +37,7 @@ def test_readout_selection_and_empty_tissue():
     tau = np.linspace(0, 0.001, 3)
     empty = torch.empty(0)
     modulation = ReadoutModulation(tau, tau, tau, empty, empty, empty)
-    assert modulation.coefficients(torch.empty(0, dtype=torch.long)).shape == (
+    assert modulation(torch.empty(0, dtype=torch.long)).shape == (
         0,
         modulation.rank,
     )
@@ -52,7 +52,7 @@ def test_streamed_basis_spans_readout_with_more_than_initial_sketch_rows():
     t2_prime = torch.full_like(t2, 0.05)
     frequency = torch.linspace(-150, 150, t2.numel())
     modulation = ReadoutModulation(tau, since, tau, t2, t2_prime, frequency)
-    actual = modulation.coefficients(torch.arange(t2.numel())) @ modulation.basis.mT
+    actual = modulation(torch.arange(t2.numel())) @ modulation.basis.mT
     expected = torch.exp(
         -torch.as_tensor(tau)[None] / t2[:, None]
         - torch.as_tensor(np.abs(since))[None] / t2_prime[:, None]

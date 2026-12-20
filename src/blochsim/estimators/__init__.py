@@ -5,7 +5,7 @@ unknowns and their ranges and draws the training set from that acquisition::
 
     fitter = PERK(acquisition, n_features=1000)
     fitter.fit(T1=(200.0, 3000.0), T2=(10.0, 300.0), noise_std=0.01)
-    maps = fitter.map(volume)
+    maps = fitter(volume)
 """
 
 from __future__ import annotations

@@ -10,10 +10,10 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import SignalModel
+from .._model import ClosedFormModel
 
 
-class SPGRModel(SignalModel):
+class SPGRModel(ClosedFormModel):
     """Analytic steady-state signal of spoiled gradient echo (SPGR).
 
     With ideal spoiling, only longitudinal magnetization persists between
@@ -81,7 +81,7 @@ class SPGRModel(SignalModel):
         "chemshift": None,
     }
 
-    def evaluate(
+    def _evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -90,7 +90,7 @@ class SPGRModel(SignalModel):
         TE: float | npt.ArrayLike,
     ) -> torch.Tensor:
         """Return the transverse magnetization a TE after the excitation."""
-        held = self.with_contrast_axis(properties, flip, TR, TE)
+        held = self._with_contrast_axis(properties, flip, TR, TE)
         angle = torch.pi / 180.0 * flip * held.get("B1", 1.0)
         repetition_s = TR * 1e-3
         echo_s = TE * 1e-3

@@ -10,7 +10,7 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import SignalModel
+from .._model import ClosedFormModel
 
 #: The proton gyromagnetic ratio over 2 pi, in Hz/T.
 GAMMA_BAR_HZ_PER_T = 42.57747892e6
@@ -112,7 +112,7 @@ def _water_and_fat(
     return held.get("M0", 1.0) * signal * turn
 
 
-class MultiGradientEchoModel(SignalModel):
+class MultiGradientEchoModel(ClosedFormModel):
     """Analytic water–fat signal model with optional inversion recovery.
 
     The fat signal is a weighted sum of spectral peaks at fixed chemical shifts
@@ -212,7 +212,7 @@ class MultiGradientEchoModel(SignalModel):
         "fat_inv_efficiency": None,
     }
 
-    def evaluate(
+    def _evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -228,11 +228,11 @@ class MultiGradientEchoModel(SignalModel):
                 raise ValueError(
                     f"{recovery} take effect only with an inversion time TI"
                 )
-            held = self.with_contrast_axis(properties, TE)
+            held = self._with_contrast_axis(properties, TE)
             return _water_and_fat(held, 1.0, 1.0, TE, field_strength, fat_spectrum)
         if "T1" not in properties:
             raise ValueError("an inversion time TI needs the tissue's T1")
-        held = self.with_contrast_axis(properties, TI, TE)
+        held = self._with_contrast_axis(properties, TI, TE)
         inversion_s = TI * 1e-3
         water_rate = 1e3 / held["T1"]
         fat_rate = 1e3 / held["fat_T1"] if "fat_T1" in held else water_rate

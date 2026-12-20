@@ -259,7 +259,7 @@ prior = torch.Generator().manual_seed(11)
 # -------------
 #
 # The simulated fingerprints lie close to a low-dimensional linear subspace.
-# ``Subspace.fit`` estimates an orthonormal basis; one minus the retained energy
+# ``Subspace`` estimates an orthonormal basis; one minus the retained energy
 # is the relative squared projection error on the training signals.
 training_signals, _, _ = (
     DictionaryMatcher(simulator)
@@ -277,7 +277,7 @@ RANK = 4
 
 # sphinx_gallery_start_ignore
 ranks = (1, 2, 3, 4, 6, 8, 12, 16, 24, 32)
-outside = [1 - Subspace.fit(training_signals, rank).retained_energy for rank in ranks]
+outside = [1 - Subspace(training_signals, rank).retained_energy for rank in ranks]
 noise_energy = (
     NOISE_STD**2 * CONTRASTS / float(training_signals.square().sum(-1).mean())
 )
@@ -314,7 +314,7 @@ full = DictionaryMatcher(simulator).fit(
     T1=grid_t1.reshape(-1), T2=grid_t2.reshape(-1), seed=0
 )
 
-maps = full.map(measured)  # {"T1": ..., "T2": ..., "M0": ...}
+maps = full(measured)  # {"T1": ..., "T2": ..., "M0": ...}
 
 # sphinx_gallery_start_ignore
 full_training = time.perf_counter() - start

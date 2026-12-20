@@ -55,6 +55,8 @@ def test_a_star_import_names_what_the_package_exports():
     )
     exported = {
         "EventHandlers",
+        "EPGModel",
+        "ClosedFormModel",
         "ModelOperator",
         "SignalModel",
         "Subspace",

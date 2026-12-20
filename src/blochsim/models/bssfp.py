@@ -10,10 +10,10 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import SignalModel
+from .._model import ClosedFormModel
 
 
-class bSSFPModel(SignalModel):
+class bSSFPModel(ClosedFormModel):
     """Analytic complex steady-state signal of balanced SSFP (bSSFP).
 
     The steady-state transverse magnetization depends on the phase accrued
@@ -77,7 +77,7 @@ class bSSFPModel(SignalModel):
         "chemshift": None,
     }
 
-    def evaluate(
+    def _evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -89,7 +89,7 @@ class bSSFPModel(SignalModel):
         """Return the transverse magnetization a TE after the excitation."""
         if TE is None:
             TE = TR / 2
-        held = self.with_contrast_axis(properties, flip, TR, TE, phase_inc)
+        held = self._with_contrast_axis(properties, flip, TR, TE, phase_inc)
         radians = torch.pi / 180.0
         angle = radians * flip * held.get("B1", 1.0)
         cycling = radians * phase_inc

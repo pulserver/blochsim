@@ -223,7 +223,7 @@ def test_grouping_composes_with_a_temporal_subspace(fingerprints, measured) -> N
     )
 
     atoms, grid = fingerprints
-    subspace = Subspace.fit(atoms, 8)
+    subspace = Subspace(atoms, 8)
     compressed = subspace.project(atoms)
     projected = subspace.project(measured)
 
@@ -250,7 +250,7 @@ def test_clustering_happens_inside_the_global_basis(fingerprints) -> None:
     )
 
     atoms, _ = fingerprints
-    compressed = Subspace.fit(atoms, 4).project(atoms)
+    compressed = Subspace(atoms, 4).project(atoms)
 
     grouping = Grouping.fit(compressed, 24)
 
@@ -304,13 +304,13 @@ def test_a_tighter_threshold_can_prune_away_the_right_group() -> None:
     flip = 10.0 + 50.0 * torch.rand(200, generator=generator)
     simulator = MRFModel(TR=10.0, TI=20.0)
     truth = grid[::53]
-    volume = simulator.bind(T1=truth[:, 0], T2=truth[:, 1])(flip=flip).reshape(
+    volume = simulator._bind(T1=truth[:, 0], T2=truth[:, 1])(flip=flip).reshape(
         truth.shape[0], -1
     )
 
     def misses(prune):
         mapping = DictionaryMatcher(
-            simulator.bind(flip=flip), groups=24, prune=prune
+            simulator._bind(flip=flip), groups=24, prune=prune
         ).fit(T1=grid[:, 0], T2=grid[:, 1], rank=8, seed=0)
         error = (mapping(volume)["T1"] - truth[:, 0]).abs()
         return int((error > 1.0).sum())

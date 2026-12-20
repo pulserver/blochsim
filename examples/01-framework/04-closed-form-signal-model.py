@@ -12,7 +12,7 @@ the spin-echo equation used by :class:`~blochsim.models.SpinEchoModel`.
 **Learning objectives**
 
 - Implement an analytical signal equation in ``evaluate``.
-- Use ``with_contrast_axis`` to broadcast tissue and acquisition parameters.
+- Use ``_with_contrast_axis`` to broadcast tissue and acquisition parameters.
 - Compare the custom model with the built-in model.
 - Calculate derivatives for parameter estimation.
 
@@ -68,20 +68,24 @@ warnings.filterwarnings("ignore")
 # the event-based simulation kernels.
 #
 # The framework supplies the parameters as tensors.
-# ``with_contrast_axis`` appends an axis to the tissue tensors when the
+# Append an axis to the tissue tensors when the
 # protocol contains vector-valued parameters, allowing tissue and echo-time
 # dimensions to broadcast independently.
 import torch
 
-from blochsim import SignalModel
+from blochsim import ClosedFormModel
 
 
-class SpinEcho(SignalModel):
+class SpinEcho(ClosedFormModel):
     properties = {"T1": None, "T2": None, "M0": None, "inv_efficiency": None}
 
-    def evaluate(self, properties, *, TE, TR, TI=None):
+    def _evaluate(self, properties, *, TE, TR, TI=None):
         timings = (TE, TR) if TI is None else (TE, TR, TI)
-        held = self.with_contrast_axis(properties, *timings)
+        held = (
+            {name: value[..., None] for name, value in properties.items()}
+            if any(t.ndim for t in timings)
+            else properties
+        )
         rate = 1e3 / held["T1"]  # 1/s
         echo_s, repetition_s = TE * 1e-3, TR * 1e-3
         recovered = (
@@ -113,7 +117,7 @@ for extra in ({}, {"TI": 400.0}):
 
 # %%
 # The output has one row per tissue and one column per echo time: the
-# contrast axis ``with_contrast_axis`` added.
+# contrast axis ``_with_contrast_axis`` added.
 #
 # Derivatives
 # -----------
@@ -122,7 +126,7 @@ for extra in ({}, {"TI": 400.0}):
 # ``jacobian`` to obtain the T1 and T2 derivatives at TR = 2 s:
 TE_dense = torch.linspace(5.0, 200.0, 80)
 model = SpinEcho(TE=TE_dense, TR=2000.0)
-signal, (dT1, dT2) = model.jacobian(("T1", "T2"), T1=1000.0, T2=80.0)
+signal, (dT1, dT2) = model(diff=("T1", "T2"), T1=1000.0, T2=80.0)
 
 # sphinx_gallery_start_ignore
 fig, ax = plt.subplots(figsize=(0.8 * PAGE_WIDTH, 0.4 * PAGE_WIDTH))
@@ -151,6 +155,6 @@ plt.show()
 #
 # Implement a closed-form spin-echo signal model with partial longitudinal
 # recovery and optional inversion preparation. Declare T1, T2, M0 and
-# inv_efficiency as properties. Use ``with_contrast_axis`` to evaluate
+# inv_efficiency as properties. Use ``_with_contrast_axis`` to evaluate
 # multiple echo times and tissues independently. Compare with SpinEchoModel
 # with and without TI, then plot the T1 and T2 derivatives versus TE.

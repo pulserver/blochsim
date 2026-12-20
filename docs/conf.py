@@ -137,7 +137,10 @@ autosummary_context = {"inherited_from_torch": sorted(dir(torch.nn.Module))}
 
 napoleon_include_private_with_doc = False
 napoleon_numpy_docstring = True
-napoleon_custom_sections = [("Tissue properties", "params_style")]
+napoleon_custom_sections = [
+    ("Attributes", "params_style"),
+    ("Tissue properties", "params_style"),
+]
 napoleon_use_admonition_for_references = True
 
 
@@ -349,6 +352,16 @@ def _skip_undocumented_specials(app, what, name, obj, skip, options):
     attribute, which is where its type is stated anyway. An enum's ``__new__``
     carries no docstring at all.
     """
+    if what == "class" and isinstance(obj, property):
+        return True
+    if (
+        what == "class"
+        and name in dir(torch.nn.Module)
+        and name not in ("__call__", "__matmul__")
+    ):
+        return True
+    if name.startswith("_") and name not in ("__call__", "__matmul__"):
+        return True
     if name == "__new__":
         return True  # an enum's, which says nothing a reader wants
     if name != "__init__" or skip:

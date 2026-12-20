@@ -14,7 +14,6 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim import SignalModel
 from blochsim.models import MP2RAGEModel, MP2RAGETrainModel
 from blochsim.operators import Excitation
 
@@ -258,7 +257,7 @@ def test_a_description_played_back_is_the_closed_form(before, after) -> None:
 
     closed = simulator(T1=T1_MS, inv_efficiency=EFFICIENCY)
     got = played(
-        MP2RAGETrainModel(**protocol).describe(**protocol),
+        MP2RAGETrainModel(**protocol)._describe(**protocol),
         T1=T1_MS,
         inv_efficiency=EFFICIENCY,
     )
@@ -276,7 +275,7 @@ def test_only_the_k_space_centre_of_each_block_is_flagged() -> None:
     before, after = 26, 102
     protocol = dict(PROTOCOL, nshots=before + after, reference=before)
 
-    readouts = MP2RAGETrainModel(**protocol).describe(**protocol).adc_events
+    readouts = MP2RAGETrainModel(**protocol)._describe(**protocol).adc_events
     flagged = [index for index, event in enumerate(readouts) if event.is_echo]
 
     assert len(readouts) == 2 * (before + after)
@@ -298,7 +297,7 @@ def test_a_train_that_does_not_fit_says_which_wait_is_negative(
     protocol = dict(PROTOCOL, nshots=128, **overrides)
 
     with pytest.raises(ValueError, match=complaint):
-        MP2RAGETrainModel(**protocol).describe(**protocol)
+        MP2RAGETrainModel(**protocol)._describe(**protocol)
 
     with pytest.raises(ValueError, match=complaint):
         MP2RAGEModel(**protocol)(T1=1000.0)
@@ -323,7 +322,7 @@ def test_custom_excitation_is_not_bypassed_by_the_closed_form() -> None:
 def test_additional_tissue_properties_use_the_event_based_model() -> None:
     model = MP2RAGETrainModel(**PROTOCOL, nshots=4)
     tissue = {"T1": torch.tensor(1000.0), "B1phase": torch.tensor(0.25)}
-    expected = SignalModel.evaluate(model, tissue)
+    expected = model._evaluate(tissue)
     actual = model(**tissue)
     torch.testing.assert_close(actual, expected)
     assert actual.is_complex()

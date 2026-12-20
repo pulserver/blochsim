@@ -10,13 +10,13 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import SignalModel
+from .._model import ClosedFormModel, EPGModel
 from ..operators import OffResonancePulse, SampledRFPulse, SpoilTransverse
 from ._pulses import sample_count
 from .gradient_echo import GAMMA_BAR_HZ_PER_T
 
 
-class LorentzianModel(SignalModel):
+class LorentzianModel(ClosedFormModel):
     """Lorentzian model of a chemical exchange saturation transfer (CEST) Z-spectrum.
 
     The model represents the water signal as the superposition of Lorentzian
@@ -90,14 +90,14 @@ class LorentzianModel(SignalModel):
         )
         super().__init__(**values)
 
-    def evaluate(
+    def _evaluate(
         self,
         properties: Mapping[str, Any],
         *,
         offsets: npt.ArrayLike,
     ) -> torch.Tensor:
         """Return the saturated water signal at each offset."""
-        held = self.with_contrast_axis(properties, offsets)
+        held = self._with_contrast_axis(properties, offsets)
         remaining = 1.0
         for index in range(1, self.pools + 1):
             amplitude = held[f"pool{index}_amplitude"]
@@ -107,7 +107,7 @@ class LorentzianModel(SignalModel):
         return held.get("M0", 1.0) * remaining
 
 
-class CESTModel(SignalModel):
+class CESTModel(EPGModel):
     """Simulate a CEST Z-spectrum using the Bloch–McConnell equations.
 
     Each saturation frequency is simulated from equilibrium with a train of
@@ -246,11 +246,11 @@ class CESTModel(SignalModel):
         ]
         return parts
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
+    def _evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the longitudinal magnetization, offsets last."""
         # One train per offset, each read once: (offsets, voxels) or, for a
         # single voxel, (offsets,).
-        signal = super().evaluate(properties, **sequence)[..., 0].movedim(0, -1)
+        signal = super()._evaluate(properties, **sequence)[..., 0].movedim(0, -1)
         # The read is a pi/2 pulse, which the transmit field scales and turns
         # like every other, so it lays Mz along -i exp(i phase) sin(b1 pi/2).
         tissue = self._tissue(properties)

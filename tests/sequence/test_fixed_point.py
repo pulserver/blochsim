@@ -20,15 +20,11 @@ import pytest
 import torch
 
 from blochsim.operators import Excitation, Sample, Wait
-from blochsim.sequence import (
-    EpgEngine,
-    SequenceDescription,
-    TissueProperties,
-    _builders,
-    ideal_rf_definition,
-)
+from blochsim.sequence import _builders
+from blochsim.sequence._description import SequenceDescription, ideal_rf_definition
 from blochsim.sequence._fixed_point import carries_one_order
 from blochsim.sequence._operators import _arrange_operators
+from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
 TR_S, TE_S, FLIP_DEG = 5e-3, 2.5e-3, 30.0
 

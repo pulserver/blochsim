@@ -190,8 +190,8 @@ def test_stating_it_costs_one_multiply_and_not_a_rerun(
     clean, noise_std = measurement
     estimator = _perk(acquisition, noise_std, normalize=True)
 
-    first = estimator.uncertainty_of(clean)
-    again = estimator.uncertainty_of(clean)
+    first = estimator(clean, uncertainty=True)[1]
+    again = estimator(clean, uncertainty=True)[1]
 
     for name in ("T1", "T2"):
         assert torch.equal(first[name], again[name])
@@ -220,9 +220,9 @@ def test_a_noiseless_fit_still_states_what_the_prior_costs(
     noiseless = _perk(acquisition, 0.0, normalize=True)
     noisy = _perk(acquisition, noise_std, normalize=True)
 
-    assert float(noiseless.uncertainty_of(clean)["T1"].median()) > 0.0
-    assert float(noiseless.uncertainty_of(clean)["T1"].median()) < float(
-        noisy.uncertainty_of(clean)["T1"].median()
+    assert float(noiseless(clean, uncertainty=True)[1]["T1"].median()) > 0.0
+    assert float(noiseless(clean, uncertainty=True)[1]["T1"].median()) < float(
+        noisy(clean, uncertainty=True)[1]["T1"].median()
     )
 
 
@@ -239,8 +239,8 @@ def test_a_measurement_of_another_amplitude_is_outside_what_was_learned(
     clean, noise_std = measurement
     estimator = _perk(acquisition, noise_std, normalize=True)
 
-    stated = estimator.uncertainty_of(clean)["T1"]
-    halved = estimator.uncertainty_of(0.5 * clean)["T1"]
+    stated = estimator(clean, uncertainty=True)[1]["T1"]
+    halved = estimator(0.5 * clean, uncertainty=True)[1]["T1"]
 
     assert 0.8 < float(halved.median()) / float(stated.median()) < 1.25
 

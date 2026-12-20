@@ -5,7 +5,7 @@ so one estimator can be refitted over a different sampling::
 
     fitter = PERK(acquisition, n_features=1000)
     fitter.fit(T1=(200.0, 3000.0), T2=(10.0, 300.0), noise_std=0.01)
-    maps = fitter.map(volume)
+    maps = fitter(volume)
 
 Training signals are simulated from the acquisition. Alternatively
 ``fit(signals=..., parameters=...)`` takes arrays, and ``map`` then returns the
@@ -35,7 +35,7 @@ class Estimator(torch.nn.Module):
     """Base interface for quantitative MRI parameter estimation.
 
     :meth:`fit` specifies the parameters to estimate and constructs the training
-    set from an acquisition signal model. :meth:`map` applies the fitted
+    set from an acquisition signal model. the estimator applies the fitted
     estimator to voxel signals. Subclasses implement ``_fit_arrays`` and
     ``_estimate_arrays`` for training and estimation over matrices.
 
@@ -121,7 +121,7 @@ class Estimator(torch.nn.Module):
             Mapping order determines output order. Equivalent to ``ranges``.
         known : mapping or torch.Tensor, default=None
             Ranges or sample arrays for measured parameters; supply their measured
-            maps to :meth:`map`. A tensor of columns when training from arrays.
+            maps to the estimator. A tensor of columns when training from arrays.
         noise_std : float or torch.Tensor, default=0.0
             Standard deviation of the noise added to training signals, in
             signal units (a fully relaxed voxel is 1).
@@ -214,7 +214,7 @@ class Estimator(torch.nn.Module):
         """
         signals, parameters, known = self.training_set(samples, chunk=chunk)
         if rank is not None:
-            self._subspace = Subspace.fit(signals, rank)
+            self._subspace = Subspace(signals, rank)
         if self._subspace is not None:
             signals = self._subspace.project(signals)
         self._fit_arrays(signals, parameters, known, noise_std=noise_std)
@@ -313,49 +313,89 @@ class Estimator(torch.nn.Module):
 
     # -- mapping ---------------------------------------------------------
 
-    def map(
+    def __call__(
         self,
         volume: Any,
         known: Any = None,
         *,
+        coefficients: bool = False,
         uncertainty: bool = False,
         execution: Any = None,
     ) -> Any:
-        """Estimate the tissue parameters of a measured volume.
+        """Estimate maps from measured signals or subspace coefficients.
 
         Parameters
         ----------
         volume : array-like
-            Measured signal array of shape ``(..., contrasts)``; leading dimensions
-            index voxels and are preserved in the parameter maps.
+            Measured signals (..., contrasts) or coefficients (..., rank).
         known : mapping or torch.Tensor, default=None
-            Measured maps under the names given to :meth:`fit`, each
-            broadcast to the voxel shape.
+            Independently measured parameters.
+        coefficients : bool, default=False
+            Interpret the input in the fitted subspace.
         uncertainty : bool, default=False
-            Also return the uncertainty of each map; see
-            :meth:`uncertainty_of`.
-        execution : {"auto", "cpu"}, torch.device or sequence of device, default=None
-            Where the per-voxel work runs. ``"auto"`` (``None``) splits large volumes
-            over every CUDA device; maps come back where ``volume`` is.
+            Return estimated uncertainty alongside maps (PERK).
+        execution : str or torch.device, default=None
+            Device placement policy.
 
         Returns
         -------
         dict or torch.Tensor
-            Named parameter maps or a tensor of parameter columns when trained
-            without names. With ``uncertainty=True``, return (maps, uncertainties).
+            Named maps or parameter columns; with uncertainty, a pair.
+        """
+        return super().__call__(
+            volume,
+            known,
+            coefficients=coefficients,
+            uncertainty=uncertainty,
+            execution=execution,
+        )
 
-        Raises
-        ------
-        RuntimeError
-            If the estimator has not been fitted.
-        NotImplementedError
-            If the method states no uncertainty.
-        ValueError
-            If a measured map is missing or has the wrong voxel count.
+    def forward(
+        self,
+        volume: Any,
+        known: Any = None,
+        *,
+        coefficients: bool = False,
+        uncertainty: bool = False,
+        execution: Any = None,
+    ) -> Any:
+        """Estimate tissue parameters from a measured volume.
+
+        Parameters
+        ----------
+        volume : array-like
+            Measured signal array of shape (..., contrasts), or (..., rank)
+            when coefficients is true.
+        known : mapping or torch.Tensor, default=None
+            Independently measured parameter maps specified during training.
+        coefficients : bool, default=False
+            Input already consists of coefficients in the fitted subspace.
+        uncertainty : bool, default=False
+            Also return per-parameter uncertainty. PERK estimates total error
+            incorporating its training prior and noise.
+        execution : str or torch.device, default=None
+            Device or device selection policy for per-voxel estimation.
+
+        Returns
+        -------
+        dict or torch.Tensor
+            Named maps or parameter columns. If uncertainty is true, return
+            (maps, uncertainties).
         """
         if execution is not None:
             with _execution.execution_device(execution):
-                return self.map(volume, known, uncertainty=uncertainty)
+                return self(
+                    volume, known, coefficients=coefficients, uncertainty=uncertainty
+                )
+        if coefficients:
+            if self._subspace is None:
+                raise RuntimeError("this estimator has no subspace")
+            volume = torch.as_tensor(volume)
+            if volume.shape[-1] != self._subspace.rank:
+                raise ValueError(
+                    f"the basis has rank {self._subspace.rank}, got {volume.shape[-1]} coefficients"
+                )
+            return self._named(volume, known, project=False, uncertainty=uncertainty)
         if not self._unknown:
             values = self._estimate_arrays(volume, known)
             if not uncertainty:
@@ -365,88 +405,6 @@ class Estimator(torch.nn.Module):
                 signals.reshape(-1, signals.shape[-1]), known, values
             )
         return self._named(volume, known, project=True, uncertainty=uncertainty)
-
-    def forward(
-        self,
-        volume: Any,
-        known: Any = None,
-        *,
-        uncertainty: bool = False,
-        execution: Any = None,
-    ) -> Any:
-        """Alias of :meth:`map`."""
-        return self.map(volume, known, uncertainty=uncertainty, execution=execution)
-
-    def uncertainty_of(self, volume: Any, known: Any = None) -> Any:
-        """Estimate map uncertainty in the units of each tissue parameter.
-
-        For :class:`~blochsim.estimators.PERK`, this is a learned estimate of
-        total error incorporating the training prior and noise, expressed as a
-        standard deviation under a Gaussian error assumption. This differs from a
-        variance bound based only on the signal sensitivity (see
-        :func:`~blochsim.optim.crlb`).
-
-        Parameters
-        ----------
-        volume : array-like
-            Measurement ``(..., contrasts)``, as for :meth:`map`.
-        known : mapping or torch.Tensor, default=None
-            Measured maps, as for :meth:`map`.
-
-        Returns
-        -------
-        dict or torch.Tensor
-            One uncertainty per unknown, shaped like the maps.
-
-        Raises
-        ------
-        NotImplementedError
-            If the method states no uncertainty (:class:`~blochsim.estimators.DictionaryMatcher`,
-            :class:`~blochsim.estimators.LookupTable`).
-        """
-        _, spread = self.map(volume, known, uncertainty=True)
-        return spread
-
-    def from_coefficients(
-        self, coefficients: Any, known: Mapping[str, Any] | None = None
-    ) -> dict[str, torch.Tensor]:
-        """Estimate parameters from previously projected subspace coefficients.
-
-        Use this when the data already occupy the estimator's temporal basis, so
-        the input does not require the projection performed by :meth:`map`.
-
-        Parameters
-        ----------
-        coefficients : array-like
-            Subspace coefficients ``(..., rank)``; leading axes are voxel axes.
-        known : mapping, default=None
-            Measured maps, as for :meth:`map`.
-
-        Returns
-        -------
-        dict
-            ``{name: map}``, shaped like ``coefficients`` without its last
-            axis.
-
-        Raises
-        ------
-        RuntimeError
-            If the estimator is unfitted or has no :attr:`subspace`.
-        ValueError
-            If the last axis is not the basis rank.
-        """
-        if self._subspace is None:
-            raise RuntimeError(
-                "this estimator has no subspace, so there are no coefficients "
-                "to read; state a rank when it is fitted"
-            )
-        values = torch.as_tensor(coefficients)
-        if values.shape[-1] != self._subspace.rank:
-            raise ValueError(
-                f"the basis has rank {self._subspace.rank}, "
-                f"got {values.shape[-1]} coefficients"
-            )
-        return self._named(values, known, project=False)
 
     def _named(
         self,

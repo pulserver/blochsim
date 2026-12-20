@@ -14,7 +14,7 @@ from blochsim.models import (
     SPGRModel,
     bSSFPModel,
 )
-from blochsim.sequence import AdcRole
+from blochsim.sequence._description import AdcRole
 
 DEVICES = [
     "cpu",
@@ -52,7 +52,7 @@ def test_mprage_recording_all_returns_every_shot_of_the_train(device) -> None:
 def test_recording_all_keeps_the_mprage_adc_roles() -> None:
     """Which shots are acquired is ``sampled``, not ``record``."""
     sequence = MPRAGEModel(TI=500.0, flip=5.0, TR=5.0, nshots=8, reference=3)
-    readouts = sequence.describe(**sequence.protocol).adc_events
+    readouts = sequence._describe(**sequence.protocol).adc_events
 
     assert [event.is_echo for event in readouts] == [i == 3 for i in range(8)]
     assert [event.adc_role is AdcRole.SINGLE for event in readouts] == [
@@ -67,8 +67,8 @@ def test_mpnrage_is_mprage_sampling_every_shot_from_the_first(device) -> None:
         TI=300.0, flip=6.0, TR=8.0, nshots=33, reference=0, sampled="all"
     )
     T1 = torch.tensor([800.0, 1400.0, 4000.0], device=device)
-    readouts = sequence.describe(**sequence.protocol).adc_events
-    single = sequence.bind(sampled="reference")(T1=T1)
+    readouts = sequence._describe(**sequence.protocol).adc_events
+    single = sequence._bind(sampled="reference")(T1=T1)
 
     assert len(readouts) == 33
     assert len({event.adc_role for event in readouts}) == 1
@@ -79,7 +79,7 @@ def test_mpnrage_is_mprage_sampling_every_shot_from_the_first(device) -> None:
 @pytest.mark.parametrize("nshots", [7, 8])
 def test_nshots_counts_every_excitation_of_an_mprage_block(nshots) -> None:
     sequence = MPRAGEModel(TI=500.0, flip=5.0, TR=5.0, nshots=nshots)
-    readouts = sequence.describe(**sequence.protocol).adc_events
+    readouts = sequence._describe(**sequence.protocol).adc_events
 
     assert len(readouts) == nshots
     assert [event.is_echo for event in readouts].index(True) == nshots // 2
@@ -89,7 +89,7 @@ def test_nshots_counts_every_excitation_of_an_mprage_block(nshots) -> None:
 def test_nshots_counts_every_excitation_of_an_mp2rage_block(nshots) -> None:
     protocol = dict(TI=(700.0, 2500.0), flip=4.0, TR=7.0, TRinv=5000.0, nshots=nshots)
     sequence = MP2RAGETrainModel(**protocol)
-    readouts = sequence.describe(**protocol).adc_events
+    readouts = sequence._describe(**protocol).adc_events
     flagged = [index for index, event in enumerate(readouts) if event.is_echo]
 
     assert len(readouts) == 2 * nshots
@@ -232,8 +232,8 @@ def test_execution_setting_is_not_a_closed_form_protocol_argument(
 ) -> None:
     expected = sequence(**tissue)
     torch.testing.assert_close(sequence(**tissue, execution=execution), expected)
-    torch.testing.assert_close(sequence.bind(execution=execution)(**tissue), expected)
-    signal, derivative = sequence.jacobian("T1", **tissue, execution=execution)
-    expected_signal, expected_derivative = sequence.jacobian("T1", **tissue)
+    torch.testing.assert_close(sequence._bind(execution=execution)(**tissue), expected)
+    signal, derivative = sequence(diff="T1", **tissue, execution=execution)
+    expected_signal, expected_derivative = sequence(diff="T1", **tissue)
     torch.testing.assert_close(signal, expected_signal)
     torch.testing.assert_close(derivative, expected_derivative)

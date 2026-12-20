@@ -16,10 +16,15 @@ import pypulseq as pp
 import pytest
 import torch
 
-from blochsim import SignalModel
+from blochsim import EPGModel
 from blochsim.models import SPGRModel
 from blochsim.operators import Excitation, SampleThenSpoil
-from blochsim.sequence import AdcRole, EventType, RfUse, SequenceDescription
+from blochsim.sequence._description import (
+    AdcRole,
+    EventType,
+    RfUse,
+    SequenceDescription,
+)
 
 FLIP_DEG = 30.0
 TR_S = 20e-3
@@ -164,17 +169,20 @@ def test_the_echo_sits_where_the_trajectory_crosses_zero(gradient_echo):
 def test_the_steady_state_is_the_spoiled_gradient_echo_closed_form(gradient_echo):
     """What the file plays, against a formula that has never seen a file."""
 
-    class Gre(SignalModel):
+    class Gre(EPGModel):
         handlers = replace(
-            SignalModel.handlers, excitation=Excitation, readout=SampleThenSpoil
+            EPGModel.handlers, excitation=Excitation, readout=SampleThenSpoil
         )
         states = 1
+
+        def layout(self, **protocol):
+            raise NotImplementedError("imported or internal test model")
 
     _sequence, described = gradient_echo
     echo_time_ms = 1e-3 * (
         described.events[2].timestamp_us - described.events[0].timestamp_us
     )
-    played = Gre(described, states=1, repetitions=400)(
+    played = Gre.from_pulseq(_sequence, states=1, repetitions=400)(
         T1=torch.tensor([830.0]), T2=torch.tensor([80.0]), M0=1.0
     )
     closed = SPGRModel(flip=FLIP_DEG, TR=TR_S * 1e3, TE=echo_time_ms)(
@@ -205,11 +213,14 @@ def test_recording_echoes_keeps_the_central_readout_alone(tmp_path):
     path = tmp_path / "two.seq"
     _gradient_echo(path, readouts=2)
 
-    class Gre(SignalModel):
+    class Gre(EPGModel):
         handlers = replace(
-            SignalModel.handlers, excitation=Excitation, readout=SampleThenSpoil
+            EPGModel.handlers, excitation=Excitation, readout=SampleThenSpoil
         )
         states = 1
+
+        def layout(self, **protocol):
+            raise NotImplementedError("imported or internal test model")
 
     played = Gre(SequenceDescription.from_pulseq(path), states=1)
     tissue = dict(T1=torch.tensor([830.0]), T2=torch.tensor([80.0]), M0=1.0)
@@ -307,11 +318,14 @@ def test_a_slice_selective_pulse_from_a_file_excites_only_its_slice(tmp_path):
     path = tmp_path / "selective.seq"
     _slice_selective(path)
 
-    class Gre(SignalModel):
+    class Gre(EPGModel):
         handlers = replace(
-            SignalModel.handlers, excitation=Excitation, readout=SampleThenSpoil
+            EPGModel.handlers, excitation=Excitation, readout=SampleThenSpoil
         )
         states = 1
+
+        def layout(self, **protocol):
+            raise NotImplementedError("imported or internal test model")
 
     tissue = dict(T1=torch.tensor([830.0]), T2=torch.tensor([80.0]), M0=1.0)
     played = Gre(SequenceDescription.from_pulseq(path), states=1)
@@ -363,9 +377,10 @@ def test_the_echo_timestamp_is_the_centre_of_its_dwell(tmp_path):
 def test_wait_handler_receives_each_non_rf_non_adc_block(gradient_echo):
     from dataclasses import replace
 
-    from blochsim import EventHandlers, SignalModel
-    from blochsim.operators import Sample, SequenceOperator, SpoilTransverse, Wait
-    from blochsim.sequence import EventAction
+    from blochsim import EventHandlers
+    from blochsim.operators import Sample, SpoilTransverse, Wait
+    from blochsim.sequence._description import EventAction
+    from blochsim.sequence._operators import _CompositeOperator as SequenceOperator
 
     sequence, description = gradient_echo
     intervals = []
@@ -375,8 +390,11 @@ def test_wait_handler_receives_each_non_rf_non_adc_block(gradient_echo):
             intervals.append(duration_s)
             super().__init__(SpoilTransverse(), Wait(duration_s))
 
-    class GRE(SignalModel):
+    class GRE(EPGModel):
         handlers = EventHandlers(readout=Sample, wait=SpoilingWait)
+
+        def layout(self, **protocol):
+            raise NotImplementedError("imported or internal test model")
 
     model = GRE(description)
     assert intervals == pytest.approx(
@@ -384,7 +402,7 @@ def test_wait_handler_receives_each_non_rf_non_adc_block(gradient_echo):
     )
     markers = [
         event
-        for event in model.describe().events
+        for event in model._describe().events
         if event.action == EventAction.SPOIL_AFTER
     ]
     assert len(markers) == 2

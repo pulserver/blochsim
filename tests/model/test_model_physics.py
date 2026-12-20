@@ -13,16 +13,17 @@ import pytest
 import torch
 
 from blochsim import EventHandlers
-from blochsim._model import SignalModel
+from blochsim._model import EPGModel
 from blochsim.operators import (
     CrushedRefocusing,
     Excitation,
     IdealInversion,
     SampleThenShift,
 )
-from blochsim.sequence import EpgEngine, TissueProperties, _accelerators
+from blochsim.sequence import _accelerators
 from blochsim.sequence._builders import mrf_description
 from blochsim.sequence._parameters import FLOAT_NAMES, TISSUE_NAMES
+from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
 FLIP = torch.linspace(5.0, 60.0, 24)
 T1 = torch.tensor([600.0, 1000.0, 1400.0])
@@ -30,7 +31,7 @@ T2 = torch.tensor([40.0, 80.0, 120.0])
 BOUND = torch.tensor([0.05, 0.10, 0.15])
 
 
-class Anything(SignalModel):
+class Anything(EPGModel):
     """A model over the whole tissue: whatever is named is what is carried."""
 
     properties = {
@@ -48,9 +49,12 @@ class Anything(SignalModel):
     )
     states = 8
 
-    def describe(self, *, flip, TR):
+    def _describe(self, *, flip, TR):
         """Return an unbalanced SSFP train at the flip angles given."""
         return mrf_description(torch.deg2rad(torch.as_tensor(flip)), TR * 1e-3)
+
+    def layout(self, **protocol):
+        raise NotImplementedError("imported or internal test model")
 
 
 SEQUENCE = {"flip": FLIP, "TR": 10.0}
@@ -83,9 +87,7 @@ def test_the_pool_genuinely_moves_the_answer() -> None:
 
 def test_a_pool_parameter_carries_a_real_derivative() -> None:
     """A physics a model can reach but not differentiate is half reachable."""
-    _, jacobian = Anything(**SEQUENCE).jacobian(
-        "bound_fraction", T1=T1, T2=T2, **POOLED
-    )
+    _, jacobian = Anything(**SEQUENCE)(diff="bound_fraction", T1=T1, T2=T2, **POOLED)
     assert float(jacobian.abs().max()) > 0.0
 
 
@@ -110,7 +112,7 @@ def asked(monkeypatch):
     return seen
 
 
-class Relaxation(SignalModel):
+class Relaxation(EPGModel):
     """T1 and T2 over an unbalanced train."""
 
     properties = {"T1": "t1_ms", "T2": "t2_ms"}
@@ -122,9 +124,12 @@ class Relaxation(SignalModel):
     )
     states = 8
 
-    def describe(self, *, flip, TR):
+    def _describe(self, *, flip, TR):
         """Return an unbalanced SSFP train at the flip angles given."""
         return mrf_description(torch.deg2rad(torch.as_tensor(flip)), TR * 1e-3)
+
+    def layout(self, **protocol):
+        raise NotImplementedError("imported or internal test model")
 
 
 def test_a_cost_on_the_sequence_alone_leaves_the_tissue_unwanted(asked) -> None:

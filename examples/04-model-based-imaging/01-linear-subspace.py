@@ -347,7 +347,7 @@ coefficients = least_squares(
     solver="CG",
     max_iter=40,
 )
-linear = mapping.from_coefficients(coefficients[0][:, 0].movedim(0, -1))["T2"]
+linear = mapping(coefficients[0][:, 0].movedim(0, -1), coefficients=True)["T2"]
 
 # sphinx_gallery_start_ignore
 report("iterative subspace", clock() - started, linear)

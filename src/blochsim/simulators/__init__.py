@@ -74,7 +74,7 @@ def _simulate(
     given = {name: value for name, value in values.items() if value is not None}
     if diff is None:
         return acquisition(**given)
-    return acquisition.jacobian(diff, **given)
+    return acquisition(diff=diff, **given)
 
 
 def asl_sim(

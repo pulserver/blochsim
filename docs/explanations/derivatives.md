@@ -51,7 +51,7 @@ For a real-valued illustrative echo, consider the squared error $L=(s-s_0)^2$. R
 ### Derivatives in code
 
 ```python
-signal, dT2 = fse.jacobian("T2", flip=flip, T1=830.0, T2=80.0, B1=0.7)
+signal, dT2 = fse(diff="T2", flip=flip, T1=830.0, T2=80.0, B1=0.7)
 dT2.abs()
 ```
 
@@ -86,7 +86,7 @@ signal. {func}`~blochsim.optim.crlb` returns the diagonal of $F^{-1}$. A design 
 
 
 ```{note}
-API: {meth}`~blochsim.SignalModel.jacobian`, {func}`~blochsim.optim.crlb`.
+API: {meth}`~blochsim.SignalModel.__call__`, {func}`~blochsim.optim.crlb`.
 ```
 
 ```{tip}

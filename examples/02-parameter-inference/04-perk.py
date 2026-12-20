@@ -263,7 +263,7 @@ prior = torch.Generator().manual_seed(11)
 # -------------
 #
 # The simulated fingerprints lie close to a low-dimensional linear subspace.
-# ``Subspace.fit`` estimates an orthonormal basis; one minus the retained energy
+# ``Subspace`` estimates an orthonormal basis; one minus the retained energy
 # is the relative squared projection error on the training signals.
 training_T1 = log_uniform(*T1_RANGE, SAMPLES)
 training_T2 = log_uniform(*T2_RANGE, SAMPLES)
@@ -273,7 +273,7 @@ RANK = 4
 
 # sphinx_gallery_start_ignore
 ranks = (1, 2, 3, 4, 6, 8, 12, 16, 24, 32)
-outside = [1 - Subspace.fit(training_signals, rank).retained_energy for rank in ranks]
+outside = [1 - Subspace(training_signals, rank).retained_energy for rank in ranks]
 noise_energy = (
     NOISE_STD**2 * CONTRASTS / float(training_signals.square().sum(-1).mean())
 )
@@ -472,7 +472,7 @@ maps, spread = perk(measured, uncertainty=True)
 # The bound is on the variance of locally unbiased estimators under this
 # measurement model; a biased regression's learned error is a different
 # quantity.
-_signal, sensitivity = simulator.jacobian(["T1", "T2", "M0"], **truth, M0=density)
+_signal, sensitivity = simulator(diff=["T1", "T2", "M0"], **truth, M0=density)
 sensitivity = sensitivity.real
 floor = crlb(sensitivity, noise_variance=NOISE_STD**2, singular="infinite")
 bound = {"T1": floor[:, 0].sqrt(), "T2": floor[:, 1].sqrt()}

@@ -6,15 +6,6 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim.sequence import (
-    AdcRole,
-    EventType,
-    RfDefinition,
-    RfMode,
-    RfShape,
-    RfUse,
-    SequenceEvent,
-)
 from blochsim.sequence._builders import (
     fse_description,
     mpnrage_description,
@@ -22,7 +13,16 @@ from blochsim.sequence._builders import (
     mrf_description,
     spgr_description,
 )
-from blochsim.sequence._description import decompress_shape
+from blochsim.sequence._description import (
+    AdcRole,
+    EventType,
+    RfDefinition,
+    RfMode,
+    RfShape,
+    RfUse,
+    SequenceEvent,
+    decompress_shape,
+)
 
 
 def test_event_constructors_keep_seqdesc_field_order() -> None:

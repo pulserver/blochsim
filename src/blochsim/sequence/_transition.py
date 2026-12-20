@@ -30,7 +30,7 @@ about 1e-8, which is far below what float32 states resolve.
 from __future__ import annotations
 
 __all__ = [
-    "ExactSliceProfile",
+    "SliceProfile",
     "SliceTables",
     "TransitionTable",
     "carrier_ramp",
@@ -192,8 +192,8 @@ def compose_spinor(
     Examples
     --------
     >>> import torch
-    >>> from blochsim.sequence import compose_spinor
-    >>> a, b = compose_spinor(torch.full((100,), torch.pi / 200 + 0j), torch.zeros(1))
+    >>> from blochsim.pulses import SpinorRotation
+    >>> a, b = SpinorRotation(torch.full((100,), torch.pi / 200 + 0j))(torch.zeros(1))
     >>> round(float(abs(b[0]) ** 2), 6)  # a 90-degree pulse: |b|^2 = 1/2
     0.5
     """
@@ -838,7 +838,7 @@ def transition_table(
 
 
 @dataclass(frozen=True)
-class ExactSliceProfile:
+class SliceProfile:
     """Slice-profile integration settings for shaped RF pulses.
 
     Pass as ``across_slice=`` to a :class:`~blochsim.SignalModel`.
@@ -861,8 +861,8 @@ class ExactSliceProfile:
 
     Examples
     --------
-    >>> from blochsim.sequence import integrate_slice_profile
-    >>> profile = integrate_slice_profile(11)
+    >>> from blochsim.pulses import SliceProfile
+    >>> profile = SliceProfile(points=11)
     >>> profile.positions().shape
     torch.Size([11])
     """
@@ -898,7 +898,7 @@ def integrate_slice_profile(
     extent: float = 2.0,
     bins: int = 64,
     theta_max: float = 2.0 * torch.pi,
-) -> ExactSliceProfile:
+) -> SliceProfile:
     """Configure numerical integration of the RF rotation over the slice profile.
 
     The magnetization response to a shaped RF pulse generally depends
@@ -923,42 +923,41 @@ def integrate_slice_profile(
 
     Returns
     -------
-    ExactSliceProfile
+    SliceProfile
         The request, resolved against the sequence's RF definition at
         simulation time.
 
     Examples
     --------
     >>> import numpy as np
-    >>> from blochsim.sequence import integrate_slice_profile, rf_definition
+    >>> from blochsim.sequence._transition import integrate_slice_profile
+    >>> from blochsim.sequence._description import rf_definition
     >>> from blochsim.models import FSEModel
     >>> pulse = rf_definition(np.hanning(200), dwell_s=1e-5, bandwidth_hz=2000.0)
     >>> sequence = FSEModel(
     ...     flip=[150.0] * 4, ESP=5.0, pulse=pulse, across_slice=integrate_slice_profile(11)
     ... )
     """
-    return ExactSliceProfile(
-        points=points, extent=extent, bins=bins, theta_max=theta_max
-    )
+    return SliceProfile(points=points, extent=extent, bins=bins, theta_max=theta_max)
 
 
-def across_the_slice(asked: Any) -> ExactSliceProfile | None:
+def across_the_slice(asked: Any) -> SliceProfile | None:
     """Resolve the slice integration specification for a shaped RF pulse.
 
     An integer specifies the number of sample positions. An existing
-    :class:`ExactSliceProfile` specifies the positions, slice extent and
+    :class:`SliceProfile` specifies the positions, slice extent and
     interpolation resolution; use :func:`integrate_slice_profile` to construct
     one. Arrays of flip-angle scale factors are not accepted: a shaped-pulse
     Bloch response is not generally proportional to the applied RF amplitude.
 
     Parameters
     ----------
-    asked : int, ExactSliceProfile or None
+    asked : int, SliceProfile or None
         A number of positions, a profile, or ``None`` for no slice profile.
 
     Returns
     -------
-    ExactSliceProfile or None
+    SliceProfile or None
         ``asked`` as a profile; ``None`` stays ``None``.
 
     Raises
@@ -966,7 +965,7 @@ def across_the_slice(asked: Any) -> ExactSliceProfile | None:
     TypeError
         If ``asked`` is neither a count nor a profile.
     """
-    if asked is None or isinstance(asked, ExactSliceProfile):
+    if asked is None or isinstance(asked, SliceProfile):
         return asked
     if isinstance(asked, bool) or not isinstance(asked, int):
         raise TypeError(

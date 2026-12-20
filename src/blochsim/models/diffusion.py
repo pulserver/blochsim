@@ -10,14 +10,14 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import SignalModel
+from .._model import ClosedFormModel
 
 #: The six unique entries of a diffusion tensor, in the order the b-matrix
 #: weights them.
 TENSOR = ("Dxx", "Dyy", "Dzz", "Dxy", "Dxz", "Dyz")
 
 
-class DiffusionModel(SignalModel):
+class DiffusionModel(ClosedFormModel):
     """Analytic Gaussian-diffusion signal attenuation.
 
     For isotropic diffusion, the model is ``M0 exp(-b D)`` [1]_. With
@@ -70,7 +70,7 @@ class DiffusionModel(SignalModel):
         **dict.fromkeys(TENSOR),
     }
 
-    def evaluate(
+    def _evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -84,7 +84,7 @@ class DiffusionModel(SignalModel):
         ValueError
             If ``directions`` is not one row of three per b-value.
         """
-        held = self.with_contrast_axis(properties, b)
+        held = self._with_contrast_axis(properties, b)
         # 1 s/mm^2 times 1 um^2/ms is 1e-3.
         weight = b * 1e-3
         if directions is None:

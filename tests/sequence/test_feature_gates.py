@@ -14,7 +14,7 @@ from dataclasses import replace
 import pytest
 import torch
 
-from blochsim.sequence import EpgEngine, TissueProperties, _epg_gpu
+from blochsim.sequence import _epg_gpu
 from blochsim.sequence._builders import fse_description
 from blochsim.sequence._epg_gpu import _feature_flags
 from blochsim.sequence._parameters import (
@@ -24,6 +24,7 @@ from blochsim.sequence._parameters import (
     at_identity,
     features_of,
 )
+from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
 ECHOES = 8
 STATES = 8

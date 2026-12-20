@@ -11,13 +11,12 @@ import numpy.typing as npt
 import torch
 
 from .. import EventHandlers
-from .._model import SignalModel
-from ..operators import Excitation, IdealInversion, SampleThenSpoil
-from ..sequence import AdcRole
+from .._model import ClosedFormModel, EPGModel
+from ..operators import AdcRole, Excitation, IdealInversion, SampleThenSpoil
 from .mprage import reference_shot, shot_count
 
 
-class MP2RAGETrainModel(SignalModel):
+class MP2RAGETrainModel(EPGModel):
     """Event-based MP2RAGE with two spoiled gradient-echo blocks.
 
     An inversion is followed by two spoiled gradient-echo blocks, with an
@@ -131,7 +130,7 @@ class MP2RAGETrainModel(SignalModel):
             the second block does not fit inside ``TRinv``.
         """
         angle = torch.deg2rad(_shared_or_two(torch.as_tensor(flip)))
-        turn = torch.deg2rad(_shared_or_two(self.per_event(phases, angle)))
+        turn = torch.deg2rad(_shared_or_two(self._per_event(phases, angle)))
         shots = shot_count(nshots)
         before = reference_shot(reference, shots)
         after = shots - before
@@ -169,7 +168,7 @@ class MP2RAGETrainModel(SignalModel):
         return parts
 
 
-class MP2RAGEModel(SignalModel):
+class MP2RAGEModel(ClosedFormModel):
     """Closed-form MP2RAGE steady-state signal at the two reference shots.
 
     An inversion is followed by two spoiled gradient-echo blocks, with an
@@ -244,29 +243,9 @@ class MP2RAGEModel(SignalModel):
         "B1": "b1",
         "inv_efficiency": "inversion_efficiency",
     }
-    states = 1
-    repetitions = "auto"
-    record = "acquired"
+    _setting_error = "use MP2RAGETrainModel for event-based simulation settings"
 
-    def _invoke(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        if (
-            sequence.get("repetitions", self.repetitions) != "auto"
-            or sequence.get("record", self.record) not in ("acquired", "echo")
-            or sequence.get("states", self.states) != 1
-            or self.rf_definitions != SignalModel.rf_definitions
-            or self.shims
-            or self.across_slice is not None
-            or sequence.get("across_slice") is not None
-            or self.slice_position_m is not None
-            or self.voxel_size_m is not None
-            or self.crusher_dephasing_rad != 0.0
-        ):
-            raise ValueError(
-                "use MP2RAGETrainModel for event-based simulation settings"
-            )
-        return super()._invoke(properties, **sequence)
-
-    def evaluate(
+    def _evaluate(
         self,
         properties: Mapping[str, Any],
         *,

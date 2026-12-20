@@ -4,6 +4,12 @@ import os
 from pathlib import Path
 
 REDIRECTS = {
+    "api/sim": "api/simulators",
+    **{
+        f"api/{name}": "api/extensions"
+        for name in ("operators", "sequence", "magnetization")
+    },
+    **{f"api/{name}": "api/applications" for name in ("estimators", "optim", "trains")},
     "developer-guide/internals/capabilities": "developer-guide/capabilities",
     "developer-guide/internals/description": "technical-reference/description",
     "developer-guide/internals/epg": "technical-reference/epg",

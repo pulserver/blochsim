@@ -10,7 +10,7 @@ import torch
 __all__ = ["EPGMagnetization"]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, init=False)
 class EPGMagnetization:
     """EPG magnetization at an operator boundary.
 
@@ -24,6 +24,19 @@ class EPGMagnetization:
 
     Custom operators return a new state rather than mutating its tensors in
     place, so that automatic differentiation can trace the operation.
+
+    Parameters
+    ----------
+    m0 : float or torch.Tensor, default=1.0
+        Equilibrium magnetization for each voxel.
+    states : int, default=1
+        Number of retained configuration orders.
+    Fplus, Fminus, Z : torch.Tensor, default=None
+        Explicit configuration states instead of equilibrium initialization.
+    pool_names : tuple of str, default=('water',)
+        Names of represented pools.
+    slice_positions : torch.Tensor, default=None
+        Slice positions.
 
     Attributes
     ----------
@@ -40,7 +53,7 @@ class EPGMagnetization:
     Examples
     --------
     >>> from blochsim.magnetization import EPGMagnetization
-    >>> EPGMagnetization.equilibrium(states=4).Z
+    >>> EPGMagnetization(states=4).Z
     tensor([1.+0.j, 0.+0.j, 0.+0.j, 0.+0.j])
     """
 
@@ -51,30 +64,37 @@ class EPGMagnetization:
     slice_positions: torch.Tensor | None = None
     _context: Any = field(default=None, repr=False, compare=False, kw_only=True)
 
-    @classmethod
-    def equilibrium(cls, m0: Any = 1.0, *, states: int = 1) -> EPGMagnetization:
-        """Initialize a state at thermal equilibrium.
-
-        Parameters
-        ----------
-        m0 : float or torch.Tensor, default=1.0
-            Equilibrium magnetization for each voxel.
-        states : int, default=1
-            Number of retained configuration orders.
-
-        Returns
-        -------
-        EPGMagnetization
-            State at thermal equilibrium.
-        """
-        if not isinstance(states, int) or states < 1:
-            raise ValueError("states must be a positive integer")
-        value = torch.as_tensor(m0)
-        if not value.is_floating_point():
-            value = value.to(torch.get_default_dtype())
-        value = value.to(
-            torch.complex128 if value.dtype == torch.float64 else torch.complex64
-        )
-        zero = value.new_zeros((*value.shape, states))
-        z = torch.cat((value[..., None], zero[..., 1:]), dim=-1)
-        return cls(zero, zero, z)
+    def __init__(
+        self,
+        Fplus: torch.Tensor | None = None,
+        Fminus: torch.Tensor | None = None,
+        Z: torch.Tensor | None = None,
+        pool_names: tuple[str, ...] = ("water",),
+        slice_positions: torch.Tensor | None = None,
+        *,
+        m0: Any = 1.0,
+        states: int = 1,
+        _context: Any = None,
+    ):
+        if Fplus is None and Fminus is None and Z is None:
+            if not isinstance(states, int) or states < 1:
+                raise ValueError("states must be a positive integer")
+            value = torch.as_tensor(m0)
+            if not value.is_floating_point():
+                value = value.to(torch.get_default_dtype())
+            value = value.to(
+                torch.complex128 if value.dtype == torch.float64 else torch.complex64
+            )
+            Fplus = Fminus = value.new_zeros((*value.shape, states))
+            Z = torch.cat((value[..., None], Fplus[..., 1:]), dim=-1)
+        elif Fplus is None or Fminus is None or Z is None:
+            raise ValueError("provide all three magnetization tensors or none")
+        for name, value in (
+            ("Fplus", Fplus),
+            ("Fminus", Fminus),
+            ("Z", Z),
+            ("pool_names", pool_names),
+            ("slice_positions", slice_positions),
+            ("_context", _context),
+        ):
+            object.__setattr__(self, name, value)
