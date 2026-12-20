@@ -241,13 +241,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -485,7 +480,7 @@
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.Operator"><code class="docutils literal notranslate"><span class="pre">Operator</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.Operator.__matmul__"><code class="docutils literal notranslate"><span class="pre">Operator.__matmul__()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.Operator.apply"><code class="docutils literal notranslate"><span class="pre">Operator.apply()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.Operator.__call__"><code class="docutils literal notranslate"><span class="pre">Operator.__call__()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-operators-operator">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.operators.Operator</span></code></a></li>
@@ -505,14 +500,24 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="blochsim.operators.Operator">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.operators.</span></span><span class="sig-name descname"><span class="pre">Operator</span></span><a class="reference internal" href="../_modules/blochsim/sequence/_operators.html#Operator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.operators.Operator" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Base class for a timed operation.</p>
+<dd><p>Base class for a timed operation.</p>
 <p>The expression <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">&#64;</span> <span class="pre">b</span></code> plays the two operators in order. Subclasses
 may specify how long they occupy the acquisition timeline, in seconds.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>*parts</strong> (<a class="reference internal" href="#blochsim.operators.Operator" title="blochsim.operators.Operator"><em>Operator</em></a><em> or </em><em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference internal" href="#blochsim.operators.Operator" title="blochsim.operators.Operator"><em>Operator</em></a><em>)</em>) – Operations composed in order, or placed at offsets in seconds.</p></li>
+<li><p><strong>duration_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Explicit duration of the composition; otherwise the duration of its last part.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Attributes<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>duration_s</strong> (<em>float</em>) – Time occupied by this operation in seconds.</p>
+</dd>
+</dl>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">Operator</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">NoOp</span><span class="p">(</span><span class="n">Operator</span><span class="p">):</span>
-<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">magnetization</span><span class="p">,</span> <span class="n">tissue</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">magnetization</span><span class="p">,</span> <span class="n">tissue</span><span class="p">):</span>
 <span class="gp">... </span>        <span class="k">return</span> <span class="n">magnetization</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">NoOp</span><span class="p">()</span><span class="o">.</span><span class="n">duration_s</span>
 <span class="go">0.0</span>
@@ -525,8 +530,8 @@ may specify how long they occupy the acquisition timeline, in seconds.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="blochsim.operators.Operator.apply">
-<span class="sig-name descname"><span class="pre">apply</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_operators.html#Operator.apply"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.operators.Operator.apply" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="blochsim.operators.Operator.__call__">
+<span class="sig-name descname"><span class="pre">__call__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_operators.html#Operator.__call__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.operators.Operator.__call__" title="Link to this definition">#</a></dt>
 <dd><p>Transform magnetization using public tissue parameters.</p>
 <p>Subclasses can implement arbitrary differentiable PyTorch operations.
 Return a new state of the same shape. If this operator has a nonzero
@@ -591,7 +596,7 @@ duration, it is responsible for evolution during that duration.</p>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.Operator"><code class="docutils literal notranslate"><span class="pre">Operator</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.Operator.__matmul__"><code class="docutils literal notranslate"><span class="pre">Operator.__matmul__()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.Operator.apply"><code class="docutils literal notranslate"><span class="pre">Operator.apply()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.Operator.__call__"><code class="docutils literal notranslate"><span class="pre">Operator.__call__()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-operators-operator">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.operators.Operator</span></code></a></li>

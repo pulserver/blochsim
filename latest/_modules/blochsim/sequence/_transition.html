@@ -242,13 +242,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -454,7 +449,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">"ExactSliceProfile"</span><span class="p">,</span>
+    <span class="s2">"SliceProfile"</span><span class="p">,</span>
     <span class="s2">"SliceTables"</span><span class="p">,</span>
     <span class="s2">"TransitionTable"</span><span class="p">,</span>
     <span class="s2">"carrier_ramp"</span><span class="p">,</span>
@@ -585,8 +580,6 @@
         <span class="k">return</span> <span class="n">blend</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">slope_a</span><span class="p">),</span> <span class="n">blend</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">b</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">slope_b</span><span class="p">)</span>
 
 
-<div class="viewcode-block" id="compose_spinor">
-<a class="viewcode-back" href="../../../generated/blochsim.sequence.compose_spinor.html#blochsim.sequence.compose_spinor">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">compose_spinor</span><span class="p">(</span>
     <span class="n">drive</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">turn_z</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]:</span>
@@ -618,8 +611,8 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; import torch</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import compose_spinor</span>
-<span class="sd">    &gt;&gt;&gt; a, b = compose_spinor(torch.full((100,), torch.pi / 200 + 0j), torch.zeros(1))</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.pulses import SpinorRotation</span>
+<span class="sd">    &gt;&gt;&gt; a, b = SpinorRotation(torch.full((100,), torch.pi / 200 + 0j))(torch.zeros(1))</span>
 <span class="sd">    &gt;&gt;&gt; round(float(abs(b[0]) ** 2), 6)  # a 90-degree pulse: |b|^2 = 1/2</span>
 <span class="sd">    0.5</span>
 <span class="sd">    """</span>
@@ -663,8 +656,7 @@
         <span class="n">step_a</span> <span class="o">=</span> <span class="n">cosine</span> <span class="o">-</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">turn</span> <span class="o">*</span> <span class="n">scale</span>
         <span class="n">step_b</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="p">(</span><span class="n">turn_x</span> <span class="o">-</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">turn_y</span><span class="p">)</span> <span class="o">*</span> <span class="n">scale</span>
         <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">step_a</span> <span class="o">*</span> <span class="n">a</span> <span class="o">-</span> <span class="n">step_b</span> <span class="o">*</span> <span class="n">b</span><span class="o">.</span><span class="n">conj</span><span class="p">(),</span> <span class="n">step_b</span> <span class="o">*</span> <span class="n">a</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span> <span class="o">+</span> <span class="n">step_a</span> <span class="o">*</span> <span class="n">b</span>
-    <span class="k">return</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span></div>
-
+    <span class="k">return</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_carries_derivatives</span><span class="p">(</span><span class="n">tensor</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
@@ -1264,10 +1256,10 @@
     <span class="p">)</span>
 
 
-<div class="viewcode-block" id="ExactSliceProfile">
-<a class="viewcode-back" href="../../../generated/blochsim.sequence.ExactSliceProfile.html#blochsim.sequence.ExactSliceProfile">[docs]</a>
+<div class="viewcode-block" id="SliceProfile">
+<a class="viewcode-back" href="../../../generated/blochsim.pulses.SliceProfile.html#blochsim.pulses.SliceProfile">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">ExactSliceProfile</span><span class="p">:</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SliceProfile</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Slice-profile integration settings for shaped RF pulses.</span>
 
 <span class="sd">    Pass as ``across_slice=`` to a :class:`~blochsim.SignalModel`.</span>
@@ -1290,8 +1282,8 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import integrate_slice_profile</span>
-<span class="sd">    &gt;&gt;&gt; profile = integrate_slice_profile(11)</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.pulses import SliceProfile</span>
+<span class="sd">    &gt;&gt;&gt; profile = SliceProfile(points=11)</span>
 <span class="sd">    &gt;&gt;&gt; profile.positions().shape</span>
 <span class="sd">    torch.Size([11])</span>
 <span class="sd">    """</span>
@@ -1301,8 +1293,8 @@
     <span class="n">bins</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">64</span>
     <span class="n">theta_max</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span>
 
-<div class="viewcode-block" id="ExactSliceProfile.positions">
-<a class="viewcode-back" href="../../../generated/blochsim.sequence.ExactSliceProfile.html#blochsim.sequence.ExactSliceProfile.positions">[docs]</a>
+<div class="viewcode-block" id="SliceProfile.positions">
+<a class="viewcode-back" href="../../../generated/blochsim.pulses.SliceProfile.html#blochsim.pulses.SliceProfile.positions">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">positions</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the sampled slice positions, ``(points,)`` float64, in slice thicknesses.</span>
 
@@ -1325,15 +1317,13 @@
 
 
 
-<div class="viewcode-block" id="integrate_slice_profile">
-<a class="viewcode-back" href="../../../generated/blochsim.sequence.integrate_slice_profile.html#blochsim.sequence.integrate_slice_profile">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">integrate_slice_profile</span><span class="p">(</span>
     <span class="n">points</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">=</span> <span class="mi">21</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">extent</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.0</span><span class="p">,</span>
     <span class="n">bins</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">64</span><span class="p">,</span>
     <span class="n">theta_max</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ExactSliceProfile</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SliceProfile</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Configure numerical integration of the RF rotation over the slice profile.</span>
 
 <span class="sd">    The magnetization response to a shaped RF pulse generally depends</span>
@@ -1358,43 +1348,41 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    ExactSliceProfile</span>
+<span class="sd">    SliceProfile</span>
 <span class="sd">        The request, resolved against the sequence's RF definition at</span>
 <span class="sd">        simulation time.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; import numpy as np</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import integrate_slice_profile, rf_definition</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence._transition import integrate_slice_profile</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence._description import rf_definition</span>
 <span class="sd">    &gt;&gt;&gt; from blochsim.models import FSEModel</span>
 <span class="sd">    &gt;&gt;&gt; pulse = rf_definition(np.hanning(200), dwell_s=1e-5, bandwidth_hz=2000.0)</span>
 <span class="sd">    &gt;&gt;&gt; sequence = FSEModel(</span>
 <span class="sd">    ...     flip=[150.0] * 4, ESP=5.0, pulse=pulse, across_slice=integrate_slice_profile(11)</span>
 <span class="sd">    ... )</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">ExactSliceProfile</span><span class="p">(</span>
-        <span class="n">points</span><span class="o">=</span><span class="n">points</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="n">extent</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="n">bins</span><span class="p">,</span> <span class="n">theta_max</span><span class="o">=</span><span class="n">theta_max</span>
-    <span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">SliceProfile</span><span class="p">(</span><span class="n">points</span><span class="o">=</span><span class="n">points</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="n">extent</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="n">bins</span><span class="p">,</span> <span class="n">theta_max</span><span class="o">=</span><span class="n">theta_max</span><span class="p">)</span>
 
 
-
-<span class="k">def</span><span class="w"> </span><span class="nf">across_the_slice</span><span class="p">(</span><span class="n">asked</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ExactSliceProfile</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">across_the_slice</span><span class="p">(</span><span class="n">asked</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SliceProfile</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Resolve the slice integration specification for a shaped RF pulse.</span>
 
 <span class="sd">    An integer specifies the number of sample positions. An existing</span>
-<span class="sd">    :class:`ExactSliceProfile` specifies the positions, slice extent and</span>
+<span class="sd">    :class:`SliceProfile` specifies the positions, slice extent and</span>
 <span class="sd">    interpolation resolution; use :func:`integrate_slice_profile` to construct</span>
 <span class="sd">    one. Arrays of flip-angle scale factors are not accepted: a shaped-pulse</span>
 <span class="sd">    Bloch response is not generally proportional to the applied RF amplitude.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    asked : int, ExactSliceProfile or None</span>
+<span class="sd">    asked : int, SliceProfile or None</span>
 <span class="sd">        A number of positions, a profile, or ``None`` for no slice profile.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    ExactSliceProfile or None</span>
+<span class="sd">    SliceProfile or None</span>
 <span class="sd">        ``asked`` as a profile; ``None`` stays ``None``.</span>
 
 <span class="sd">    Raises</span>
@@ -1402,7 +1390,7 @@
 <span class="sd">    TypeError</span>
 <span class="sd">        If ``asked`` is neither a count nor a profile.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">asked</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">asked</span><span class="p">,</span> <span class="n">ExactSliceProfile</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">asked</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">asked</span><span class="p">,</span> <span class="n">SliceProfile</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">asked</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">asked</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">asked</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>

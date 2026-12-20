@@ -242,13 +242,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -432,14 +427,13 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..</span><span class="w"> </span><span class="kn">import</span> <span class="n">EventHandlers</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalModel</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">CrushedRefocusing</span><span class="p">,</span> <span class="n">Excitation</span><span class="p">,</span> <span class="n">Sample</span><span class="p">,</span> <span class="n">ShiftOrder</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">EventAction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">EPGModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">CrushedRefocusing</span><span class="p">,</span> <span class="n">EventAction</span><span class="p">,</span> <span class="n">Excitation</span><span class="p">,</span> <span class="n">Sample</span><span class="p">,</span> <span class="n">ShiftOrder</span>
 
 
 <div class="viewcode-block" id="StimulatedEchoModel">
 <a class="viewcode-back" href="../../../generated/blochsim.models.StimulatedEchoModel.html#blochsim.models.StimulatedEchoModel">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">StimulatedEchoModel</span><span class="p">(</span><span class="n">SignalModel</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">StimulatedEchoModel</span><span class="p">(</span><span class="n">EPGModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Three-pulse sequence with spin-echo and stimulated-echo readouts.</span>
 
 <span class="sd">    The second pulse, at TE/2 after the first, produces a spin echo at TE</span>

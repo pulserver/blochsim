@@ -245,13 +245,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -489,7 +484,7 @@
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-descriptions">Sequence descriptions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#excitation-of-a-fast-spin-echo">Excitation of a fast spin echo</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#descriptions-in-code">Descriptions in code</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#import-a-sequence">Import a sequence</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pulseq-blocks-and-events">Pulseq blocks and events</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#event-classification">Event classification</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rf-shapes">RF shapes</a></li>
@@ -535,27 +530,18 @@
 \[\alpha = 2\pi \, |a| \int_0^{\tau} e(t)\,\mathrm{d}t = 2\pi \times 250\ \text{Hz} \times 1\ \text{ms} = \frac{\pi}{2},\]</div>
 <p>where <span class="math notranslate nohighlight">\(a\)</span> is the RF amplitude in Hz, <span class="math notranslate nohighlight">\(e(t)\)</span> the dimensionless envelope (unity for this rectangle) and <span class="math notranslate nohighlight">\(\tau\)</span> the duration. BlochSim timestamps the RF event at the pulse’s isocentre (0.5 ms for this pulse). If a readout is centred at 5 ms, the elapsed time between the two event centres is 4.5 ms. The handler supplies the corresponding RF rotation and free-evolution operators. Timestamps are stored in microseconds, while the simulation operators use seconds and radians.</p>
 </section>
-<section id="descriptions-in-code">
-<h2>Descriptions in code<a class="headerlink" href="#descriptions-in-code" title="Link to this heading">#</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">SequenceDescription</span>
+<section id="import-a-sequence">
+<h2>Import a sequence<a class="headerlink" href="#import-a-sequence" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSEModel</span>
 
-<span class="n">description</span> <span class="o">=</span> <span class="n">fse</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="n">flip</span><span class="p">,</span> <span class="n">ESP</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">3000.0</span><span class="p">)</span>
-<span class="nb">len</span><span class="p">(</span><span class="n">description</span><span class="o">.</span><span class="n">events</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">description</span><span class="o">.</span><span class="n">adc_events</span><span class="p">)</span>
-
-<span class="n">scanned</span> <span class="o">=</span> <span class="n">FSEModel</span><span class="p">(</span><span class="n">SequenceDescription</span><span class="o">.</span><span class="n">from_pulseq</span><span class="p">(</span><span class="s2">"fse.seq"</span><span class="p">),</span> <span class="n">states</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
-<span class="n">scanned</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">FSEModel</span><span class="o">.</span><span class="n">from_pulseq</span><span class="p">(</span><span class="s2">"fse.seq"</span><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">,</span> <span class="n">return_result</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">signal</span><span class="p">,</span> <span class="n">times_us</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">signal</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">time_us</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(25, 8)
-tensor([0.839, 0.776, 0.717, 0.663, 0.613, 0.567, 0.524, 0.484])
-</pre></div>
-</div>
-<ul class="simple">
-<li><p><a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.describe" title="blochsim.SignalModel.describe"><code class="xref py py-meth docutils literal notranslate"><span class="pre">describe()</span></code></a> returns the RF pulses, waits and ADC windows with their timestamps. The eight ADC windows correspond to the eight echoes.</p></li>
-<li><p><a class="reference internal" href="../generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription.from_pulseq" title="blochsim.sequence.SequenceDescription.from_pulseq"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pulseq()</span></code></a> reads the flip angles and timing from a Pulseq file. Pass the description to the concrete model constructor, then evaluate the model with tissue parameters.</p></li>
-<li><p>The gallery’s Pulseq file specifies a different refocusing train, so its echoes differ
-from the 180° train above.</p></li>
-</ul>
+<p>The concrete model interprets the RF, ADC and wait blocks using its handlers.
+The result includes the sample timestamps; the ordinary model call returns
+the signal directly. The imported description is an implementation detail.</p>
 </section>
 <section id="pulseq-blocks-and-events">
 <h2>Pulseq blocks and events<a class="headerlink" href="#pulseq-blocks-and-events" title="Link to this heading">#</a></h2>
@@ -580,13 +566,13 @@ coordinate <span class="math notranslate nohighlight">\(k_x\)</span> at every AD
 <p>Event timestamps are measured relative to the beginning of the selected repetition. Its duration is the sum of the corresponding block durations.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>API: <a class="reference internal" href="../generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription.from_pulseq" title="blochsim.sequence.SequenceDescription.from_pulseq"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pulseq()</span></code></a>, <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalModel</span></code></a>.</p>
+<p>API: <a class="reference internal" href="../generated/blochsim.EPGModel.html#blochsim.EPGModel.from_pulseq" title="blochsim.EPGModel.from_pulseq"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pulseq()</span></code></a>, <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalModel</span></code></a>.</p>
 </div>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>Gallery:</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/06-description-based-simulation.html"><span class="doc">6. Description-based simulation</span></a>: a description inspected, then simulated from a Pulseq file and through two sets of handlers.</p></li>
+<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/06-description-based-simulation.html"><span class="doc">6. Description-based simulation</span></a>: simulate a concrete model from a Pulseq file and examine the echo signal.</p></li>
 <li><p><a class="reference internal" href="../generated/autoexamples/01-framework/05-advanced-physics.html"><span class="doc">5. Advanced physics</span></a>: a shaped pulse from an RF definition, integrated across the slice.</p></li>
 </ul>
 </div>
@@ -643,7 +629,7 @@ coordinate <span class="math notranslate nohighlight">\(k_x\)</span> at every AD
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequence-descriptions">Sequence descriptions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#excitation-of-a-fast-spin-echo">Excitation of a fast spin echo</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#descriptions-in-code">Descriptions in code</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#import-a-sequence">Import a sequence</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pulseq-blocks-and-events">Pulseq blocks and events</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#event-classification">Event classification</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rf-shapes">RF shapes</a></li>

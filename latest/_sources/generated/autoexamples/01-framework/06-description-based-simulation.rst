@@ -55,34 +55,48 @@ adds a custom preparation and readout.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-58
+.. GENERATED FROM PYTHON SOURCE LINES 48-54
 
-Sequence description
---------------------
+Pulseq import
+-------------
 
-A :class:`~blochsim.sequence.SequenceDescription` lists the RF pulses,
-ADC windows and waits in a repetition, together with their timestamps
-and relevant parameters. It is the input to event-based simulation.
+A reduced event stream contains RF, ADC and wait blocks with timestamps.
+The concrete EPG model imports those events and interprets them using its
+own event handlers.
 
-A model's ``describe`` method generates this description from its
-layout and acquisition parameters. For example, inspect the 60-degree
-FSE train from Lesson 1:
-
-.. GENERATED FROM PYTHON SOURCE LINES 58-77
+.. GENERATED FROM PYTHON SOURCE LINES 54-58
 
 .. code-block:: Python
 
     import torch
 
-    from blochsim.models import FSEModel
-    from blochsim.sequence import SequenceDescription
+    from blochsim.models import FSEModel, MRFModel
 
-    fse = FSEModel(ESP=5.0, TR=3000.0)
-    flip = torch.full((48,), 60.0)
 
-    description = fse.describe(flip=flip, ESP=5.0, TR=3000.0)
-    print(f"{len(description.events)} events, {len(description.adc_events)} readouts")
 
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 59-63
+
+Import the Pulseq file into the concrete model. FSE handlers represent
+crusher gradients around refocusing pulses; MRF handlers represent
+unbalanced readouts. Identical event timings can therefore give different
+signals.
+
+.. GENERATED FROM PYTHON SOURCE LINES 63-79
+
+.. code-block:: Python
+
+    from_file = FSEModel.from_pulseq(SEQ_FILE, states=20)
+    file_signal = from_file(T1=1000.0, T2=torch.tensor([80.0, 110.0]))
+    other = MRFModel.from_pulseq(SEQ_FILE, states=20)(T1=1000.0, T2=80.0)
+    print(f"FSE versus MRF handler difference: {(file_signal[0] - other).abs().max():.3g}")
+
+    result = from_file(T1=1000.0, T2=torch.tensor([80.0, 110.0]), return_result=True)
+    print(result.signal.shape)
 
 
 
@@ -97,128 +111,20 @@ FSE train from Lesson 1:
 
  .. code-block:: none
 
-    145 events, 48 readouts
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 78-90
-
-The first 30 ms show the excitation and the refocusing pulses centred
-between readouts. The description includes RF and readout timings and the RF
-definitions, but not a full gradient waveform. Pulseq import uses gradient
-information to locate readout centres and determine slice-selection
-gradients; EPG dephasing is specified separately.
-
-Simulation from a description
------------------------------
-
-Pass the description to the concrete model constructor to initialize it from an existing
-description in place of its layout. Supply tissue properties and simulation
-settings when evaluating the model:
-
-.. GENERATED FROM PYTHON SOURCE LINES 90-93
-
-.. code-block:: Python
-
-    from_events = FSEModel(description, states=193, T1=1000.0, T2=80.0)
-    signal = from_events()
-
-
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 94-99
-
-The model's event handlers still determine the idealized dephasing
-associated with RF pulses and readouts. For example, ``FSEModel``
-includes crushers around refocusing pulses. In contrast,
-:class:`~blochsim.models.MRFModel` includes a unit EPG shift after each
-readout. Compare signals using the same imported timings:
-
-.. GENERATED FROM PYTHON SOURCE LINES 99-122
-
-.. code-block:: Python
-
-    from blochsim.models import MRFModel
-
-    as_mrf = MRFModel(description, states=193, T1=1000.0, T2=80.0)
-    wrong = as_mrf()
-
-
-
-
-
-.. image-sg:: /generated/autoexamples/01-framework/images/sphx_glr_06-description-based-simulation_002.png
-   :alt: 06 description based simulation
-   :srcset: /generated/autoexamples/01-framework/images/sphx_glr_06-description-based-simulation_002.png
-   :class: sphx-glr-single-img
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 123-144
-
-The layout and description-based FSE signals agree exactly for this example. The
-description also stores the total repetition duration, including recovery
-after the last echo. The MRF readout applies an additional gradient shift;
-with those handlers the same RF and ADC timings no longer describe the
-CPMG echo train. The simulator class therefore matters when interpreting
-an imported description.
-
-Scanner stream
---------------
-
-During acquisition, Pulserver can stream a description of the running
-sequence with the raw data. :func:`~blochsim.sequence.read_mrd_description`
-reads it from MRD, and the model constructor uses its
-handlers. This lets a reconstruction use the exported RF and ADC timings
-while still relying on the modeled dephasing assumptions.
-
-Pulseq file
------------
-
-``from_pulseq`` reads the description from a ``.seq`` file, parsed by
-pypulseq. The file below is a short FSE:
-
-.. GENERATED FROM PYTHON SOURCE LINES 144-170
-
-.. code-block:: Python
-
-    from_file = FSEModel(SequenceDescription.from_pulseq(SEQ_FILE), states=20)
-    file_signal = from_file(T1=1000.0, T2=torch.tensor([80.0, 110.0]))
-
-
-
-
-
-.. image-sg:: /generated/autoexamples/01-framework/images/sphx_glr_06-description-based-simulation_003.png
-   :alt: 06 description based simulation
-   :srcset: /generated/autoexamples/01-framework/images/sphx_glr_06-description-based-simulation_003.png
-   :class: sphx-glr-single-img
-
-
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
     calculate_kspace: the tuple return value is deprecated and will be replaced by a dict in a future release. Call calculate_kspace(..., output_as_dict=True) to opt in to the new output now.
-    8 echoes, 6.3 ms apart
+    calculate_kspace: the tuple return value is deprecated and will be replaced by a dict in a future release. Call calculate_kspace(..., output_as_dict=True) to opt in to the new output now.
+    FSE versus MRF handler difference: 0.737
+    torch.Size([2, 8])
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 171-186
+.. GENERATED FROM PYTHON SOURCE LINES 80-94
 
 The importer reads the echo timings, refocusing angles and RF shapes from
 the file. The ``TRSize`` definition specifies the number of blocks per
 repetition. Each readout is reduced to the acquired sample nearest the
-k-space centre, which is the echo centre for this FSE file. The time axis
-is relative to the excitation centre. The EPG model does not reconstruct
+k-space centre, which is the echo centre for this FSE file. The EPG model does not reconstruct
 the whole readout waveform or validate scanner gradients.
 
 Exercise
@@ -233,7 +139,7 @@ different dephasing assumptions.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.803 seconds)
+   **Total running time of the script:** (0 minutes 0.406 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_06-description-based-simulation.py:

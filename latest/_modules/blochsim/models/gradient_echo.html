@@ -242,13 +242,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -434,7 +429,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClosedFormModel</span>
 
 <span class="c1">#: The proton gyromagnetic ratio over 2 pi, in Hz/T.</span>
 <span class="n">GAMMA_BAR_HZ_PER_T</span> <span class="o">=</span> <span class="mf">42.57747892e6</span>
@@ -538,7 +533,7 @@
 
 <div class="viewcode-block" id="MultiGradientEchoModel">
 <a class="viewcode-back" href="../../../generated/blochsim.models.MultiGradientEchoModel.html#blochsim.models.MultiGradientEchoModel">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">MultiGradientEchoModel</span><span class="p">(</span><span class="n">SignalModel</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MultiGradientEchoModel</span><span class="p">(</span><span class="n">ClosedFormModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Analytic water–fat signal model with optional inversion recovery.</span>
 
 <span class="sd">    The fat signal is a weighted sum of spectral peaks at fixed chemical shifts</span>
@@ -638,9 +633,7 @@
         <span class="s2">"fat_inv_efficiency"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">}</span>
 
-<div class="viewcode-block" id="MultiGradientEchoModel.evaluate">
-<a class="viewcode-back" href="../../../generated/blochsim.models.MultiGradientEchoModel.html#blochsim.models.MultiGradientEchoModel.evaluate">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
         <span class="o">*</span><span class="p">,</span>
@@ -656,11 +649,11 @@
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">recovery</span><span class="si">}</span><span class="s2"> take effect only with an inversion time TI"</span>
                 <span class="p">)</span>
-            <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">TE</span><span class="p">)</span>
+            <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">TE</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">_water_and_fat</span><span class="p">(</span><span class="n">held</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">TE</span><span class="p">,</span> <span class="n">field_strength</span><span class="p">,</span> <span class="n">fat_spectrum</span><span class="p">)</span>
         <span class="k">if</span> <span class="s2">"T1"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">properties</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"an inversion time TI needs the tissue's T1"</span><span class="p">)</span>
-        <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">TI</span><span class="p">,</span> <span class="n">TE</span><span class="p">)</span>
+        <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">TI</span><span class="p">,</span> <span class="n">TE</span><span class="p">)</span>
         <span class="n">inversion_s</span> <span class="o">=</span> <span class="n">TI</span> <span class="o">*</span> <span class="mf">1e-3</span>
         <span class="n">water_rate</span> <span class="o">=</span> <span class="mf">1e3</span> <span class="o">/</span> <span class="n">held</span><span class="p">[</span><span class="s2">"T1"</span><span class="p">]</span>
         <span class="n">fat_rate</span> <span class="o">=</span> <span class="mf">1e3</span> <span class="o">/</span> <span class="n">held</span><span class="p">[</span><span class="s2">"fat_T1"</span><span class="p">]</span> <span class="k">if</span> <span class="s2">"fat_T1"</span> <span class="ow">in</span> <span class="n">held</span> <span class="k">else</span> <span class="n">water_rate</span>
@@ -669,7 +662,6 @@
         <span class="n">water</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">efficiency</span><span class="p">)</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">water_rate</span> <span class="o">*</span> <span class="n">inversion_s</span><span class="p">)</span>
         <span class="n">fat</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">fat_efficiency</span><span class="p">)</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">fat_rate</span> <span class="o">*</span> <span class="n">inversion_s</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">_water_and_fat</span><span class="p">(</span><span class="n">held</span><span class="p">,</span> <span class="n">water</span><span class="p">,</span> <span class="n">fat</span><span class="p">,</span> <span class="n">TE</span><span class="p">,</span> <span class="n">field_strength</span><span class="p">,</span> <span class="n">fat_spectrum</span><span class="p">)</span></div>
-</div>
 
 
 

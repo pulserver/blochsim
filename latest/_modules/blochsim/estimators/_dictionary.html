@@ -242,13 +242,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -489,7 +484,7 @@
 <span class="sd">        Number of candidates retained by :meth:`match`; the first is the best match.</span>
 <span class="sd">    groups : int, default=None</span>
 <span class="sd">        Cluster the dictionary into this many groups and score their</span>
-<span class="sd">        representatives first [1]_. See :attr:`grouping`.</span>
+<span class="sd">        representatives first [1]_. See ``grouping``.</span>
 <span class="sd">    prune : float, default=5e-3</span>
 <span class="sd">        Consider groups whose representative score is within this fraction of the</span>
 <span class="sd">        best group score. Larger values reduce the risk of excluding a match.</span>
@@ -499,6 +494,19 @@
 <span class="sd">    refine : bool, default=True</span>
 <span class="sd">        With ``coarse``, search around the coarse winner; ``False`` returns the</span>
 <span class="sd">        coarse lattice's best atoms. May be set between calls.</span>
+<span class="sd">    **training</span>
+<span class="sd">        Training arguments as accepted by fit; omit to train later.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    unknown, known : tuple of str</span>
+<span class="sd">        Estimated and independently measured parameter names.</span>
+<span class="sd">    subspace : Subspace or None</span>
+<span class="sd">        Temporal basis used for matching.</span>
+<span class="sd">    grouping, lattice : object or None</span>
+<span class="sd">        Optional grouped or coarse-lattice search structure.</span>
+<span class="sd">    trained : bool</span>
+<span class="sd">        Whether a dictionary is available.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -511,7 +519,7 @@
 <span class="sd">    A subspace rank supplied to :meth:`fit` compresses the dictionary to</span>
 <span class="sd">    shape ``(atoms, rank)`` before grouping. The estimator also returns an</span>
 <span class="sd">    ``M0`` map, derived from the match scores and the norms of the selected atoms.</span>
-<span class="sd">    The ``execution`` argument to :meth:`map` controls device placement and</span>
+<span class="sd">    The ``execution`` argument to the estimator call controls device placement and</span>
 <span class="sd">    streaming of the measured volume.</span>
 
 <span class="sd">    References</span>
@@ -547,6 +555,7 @@
         <span class="n">prune</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5e-3</span><span class="p">,</span>
         <span class="n">coarse</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">refine</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">training</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">acquisition</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">query_chunk_size</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">dictionary_chunk_size</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
@@ -578,6 +587,10 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_replicas</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">DictionaryMatcher</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="k">if</span> <span class="n">dictionary</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_adopt</span><span class="p">(</span><span class="n">dictionary</span><span class="p">,</span> <span class="n">parameters</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">training</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">dictionary</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"give a dictionary or training arguments, not both"</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">parameters</span><span class="o">=</span><span class="n">parameters</span><span class="p">,</span> <span class="o">**</span><span class="n">training</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">fitted</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>

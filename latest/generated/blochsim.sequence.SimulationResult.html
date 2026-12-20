@@ -241,13 +241,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -483,14 +478,8 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.SimulationResult"><code class="docutils literal notranslate"><span class="pre">SimulationResult</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.SimulationResult.signal"><code class="docutils literal notranslate"><span class="pre">SimulationResult.signal</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.SimulationResult.time_us"><code class="docutils literal notranslate"><span class="pre">SimulationResult.time_us</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.SimulationResult.event_index"><code class="docutils literal notranslate"><span class="pre">SimulationResult.event_index</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.SimulationResult.repetition"><code class="docutils literal notranslate"><span class="pre">SimulationResult.repetition</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.SimulationResult.echo"><code class="docutils literal notranslate"><span class="pre">SimulationResult.echo</span></code></a></li>
-</ul>
-</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.SimulationResult"><code class="docutils literal notranslate"><span class="pre">SimulationResult</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-sequence-simulationresult">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.SimulationResult</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -507,78 +496,37 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="blochsim.sequence.SimulationResult">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">SimulationResult</span></span><a class="reference internal" href="../_modules/blochsim/sequence/_simulation.html#SimulationResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.SimulationResult" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Samples and acquisition metadata from an EPG simulation.</p>
+<dd><p>Samples and acquisition metadata from an EPG simulation.</p>
 <p>The time, event, repetition and echo index of each signal sample locate
 the recorded ADC event within the simulated sequence.</p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="blochsim.sequence.SimulationResult.signal">
-<span class="sig-name descname"><span class="pre">signal</span></span><a class="headerlink" href="#blochsim.sequence.SimulationResult.signal" title="Link to this definition">#</a></dt>
-<dd><p>Complex signal, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">samples)</span></code>.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
+<dt class="field-odd">Attributes<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>signal</strong> (<em>torch.Tensor</em>) – Complex signal, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">samples)</span></code>.</p></li>
+<li><p><strong>time_us</strong> (<em>torch.Tensor</em>) – Sample timestamps in microseconds.</p></li>
+<li><p><strong>event_index</strong> (<em>torch.Tensor</em>) – Event index for each sample.</p></li>
+<li><p><strong>repetition</strong> (<em>torch.Tensor</em>) – Repetition index for each sample.</p></li>
+<li><p><strong>echo</strong> (<em>torch.Tensor</em>) – Echo index for each sample within its repetition.</p></li>
+</ul>
 </dd>
 </dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="blochsim.sequence.SimulationResult.time_us">
-<span class="sig-name descname"><span class="pre">time_us</span></span><a class="headerlink" href="#blochsim.sequence.SimulationResult.time_us" title="Link to this definition">#</a></dt>
-<dd><p>Sample timestamps in microseconds.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="blochsim.sequence.SimulationResult.event_index">
-<span class="sig-name descname"><span class="pre">event_index</span></span><a class="headerlink" href="#blochsim.sequence.SimulationResult.event_index" title="Link to this definition">#</a></dt>
-<dd><p>Event index for each sample.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="blochsim.sequence.SimulationResult.repetition">
-<span class="sig-name descname"><span class="pre">repetition</span></span><a class="headerlink" href="#blochsim.sequence.SimulationResult.repetition" title="Link to this definition">#</a></dt>
-<dd><p>Repetition index for each sample.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="blochsim.sequence.SimulationResult.echo">
-<span class="sig-name descname"><span class="pre">echo</span></span><a class="headerlink" href="#blochsim.sequence.SimulationResult.echo" title="Link to this definition">#</a></dt>
-<dd><p>Echo index for each sample within its repetition.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
-</dd>
-</dl>
-</dd></dl>
-
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">EpgEngine</span><span class="p">,</span> <span class="n">TissueProperties</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSEModel</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">description</span> <span class="o">=</span> <span class="n">FSEModel</span><span class="p">()</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="p">[</span><span class="mf">150.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">,</span> <span class="n">ESP</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">tissue</span> <span class="o">=</span> <span class="n">TissueProperties</span><span class="p">(</span><span class="n">t1_ms</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">t2_ms</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">result</span> <span class="o">=</span> <span class="n">EpgEngine</span><span class="p">()</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">description</span><span class="p">,</span> <span class="n">tissue</span><span class="p">)</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSEModel</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">FSEModel</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="p">[</span><span class="mf">150.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">,</span> <span class="n">ESP</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">result</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">,</span> <span class="n">return_result</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">result</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">shape</span>
 <span class="go">torch.Size([4])</span>
 </pre></div>
 </div>
 </dd></dl>
 
-<span class="target" id="sphx-glr-backref-blochsim-sequence-simulationresult"></span></section>
+<section id="examples-using-blochsim-sequence-simulationresult">
+<span id="sphx-glr-backref-blochsim-sequence-simulationresult"></span><h2>Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.SimulationResult</span></code><a class="headerlink" href="#examples-using-blochsim-sequence-simulationresult" title="Link to this heading">#</a></h2>
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="In Lesson 3, we generated sequence events from the acquisition parameters of a signal model. The same events can be imported from a Pulseq file or a sequence description exported by the scanner. This lesson demonstrates how to evaluate a signal model using imported event timings."><img alt="" src="../_images/sphx_glr_06-description-based-simulation_thumb.png" />
+<p><a class="reference internal" href="autoexamples/01-framework/06-description-based-simulation.html"><span class="doc">6. Description-based simulation</span></a></p>
+  <div class="sphx-glr-thumbnail-title">6. Description-based simulation</div>
+</div></div></section>
+</section>
 
 
                 </article>
@@ -609,14 +557,8 @@ the recorded ADC event within the simulated sequence.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.SimulationResult"><code class="docutils literal notranslate"><span class="pre">SimulationResult</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.SimulationResult.signal"><code class="docutils literal notranslate"><span class="pre">SimulationResult.signal</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.SimulationResult.time_us"><code class="docutils literal notranslate"><span class="pre">SimulationResult.time_us</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.SimulationResult.event_index"><code class="docutils literal notranslate"><span class="pre">SimulationResult.event_index</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.SimulationResult.repetition"><code class="docutils literal notranslate"><span class="pre">SimulationResult.repetition</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.SimulationResult.echo"><code class="docutils literal notranslate"><span class="pre">SimulationResult.echo</span></code></a></li>
-</ul>
-</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.SimulationResult"><code class="docutils literal notranslate"><span class="pre">SimulationResult</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-sequence-simulationresult">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.SimulationResult</span></code></a></li>
 </ul>
   </nav></div>
 

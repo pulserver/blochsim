@@ -151,10 +151,10 @@ density:
 .. code-block:: Python
 
     TE = torch.linspace(10.0, 150.0, ECHOES)
-    simulator = MultiEchoModel(TE=TE)
+    simulator = MultiEchoModel(TE=TE.to(device))
 
     images = (
-        torch.as_tensor(simulator.to(device)(T2=T2_true)).to(torch.complex64)
+        torch.as_tensor(simulator(T2=T2_true)).to(torch.complex64)
         * M0_true.to(torch.complex64)[..., None]
     )
 
@@ -293,7 +293,7 @@ prevents out-of-range iterates but does not guarantee identifiability.
 
 .. code-block:: Python
 
-    operator = ModelOperator(simulator.to(device), "T2", bounds={"T2": (20.0, 400.0)})
+    operator = ModelOperator(simulator, "T2", bounds={"T2": (20.0, 400.0)})
 
 
 
@@ -359,7 +359,7 @@ encoding Jacobian.
 
  .. code-block:: none
 
-    model-based            4.1s   T2 error  11.6 ms ( 9.4%)
+    model-based            3.0s   T2 error  11.6 ms ( 9.4%)
 
     tensor([[100.6599, 100.7362, 101.6446,  ..., 101.3332, 102.0920,  98.8412],
             [100.9760,  98.9134,  97.5945,  ..., 101.4106,  98.1081,  95.5713],
@@ -401,10 +401,10 @@ on problem size and hardware.
  .. code-block:: none
 
     per conjugate-gradient step, 3 channels solved for:
-      model    J  v      3.4 ms
-      model    J^H v     1.4 ms
-      encoding A         1.0 ms
-      encoding A^H       1.0 ms
+      model    J  v      2.4 ms
+      model    J^H v     1.0 ms
+      encoding A         0.8 ms
+      encoding A^H       0.8 ms
     the Jacobian this avoids holding: 1.7 MiB, against 0.6 MiB for a signal
 
 
@@ -441,7 +441,7 @@ using a common display scale [2]_.
 Alternative signal model
 ------------------------
 
-Replace the :class:`~blochsim.SignalModel` to reconstruct other tissue
+Replace the :class:`~blochsim.EPGModel` to reconstruct other tissue
 properties, for example water and fat fractions, T2* and B0, or T1 from
 a Look-Locker acquisition. The ModelOperator interface and reconstruction
 method are reusable, provided the encoding and parameterization are
@@ -459,7 +459,7 @@ References
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 5.104 seconds)
+   **Total running time of the script:** (0 minutes 3.801 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_04-model-based-imaging_02-nonlinear-inversion.py:

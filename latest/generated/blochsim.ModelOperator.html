@@ -241,13 +241,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -484,12 +479,10 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator"><code class="docutils literal notranslate"><span class="pre">ModelOperator</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.channels"><code class="docutils literal notranslate"><span class="pre">ModelOperator.channels</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.names"><code class="docutils literal notranslate"><span class="pre">ModelOperator.names</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.split"><code class="docutils literal notranslate"><span class="pre">ModelOperator.split()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.initial"><code class="docutils literal notranslate"><span class="pre">ModelOperator.initial()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.select"><code class="docutils literal notranslate"><span class="pre">ModelOperator.select()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.forward"><code class="docutils literal notranslate"><span class="pre">ModelOperator.forward()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.__call__"><code class="docutils literal notranslate"><span class="pre">ModelOperator.__call__()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.A"><code class="docutils literal notranslate"><span class="pre">ModelOperator.A()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.A_jvp"><code class="docutils literal notranslate"><span class="pre">ModelOperator.A_jvp()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.A_vjp"><code class="docutils literal notranslate"><span class="pre">ModelOperator.A_vjp()</span></code></a></li>
@@ -514,8 +507,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="blochsim.ModelOperator">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.</span></span><span class="sig-name descname"><span class="pre">ModelOperator</span></span><a class="reference internal" href="../_modules/blochsim/_operator.html#ModelOperator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.ModelOperator" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module" title="(in PyTorch v2.16)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></a></p>
-<p>Nonlinear MRI signal model for voxelwise parameter maps.</p>
+<dd><p>Nonlinear MRI signal model for voxelwise parameter maps.</p>
 <p>The last axis contains unknown parameter and optional amplitude channels.
 Each voxel’s prediction is a contrast series: input shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>,
 output shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>. Each leading dimension indexes voxels.
@@ -538,8 +530,16 @@ subspace coefficients instead of individual contrasts.</p></li>
 available CUDA devices and returns the result to the device of the maps.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If nothing is unknown, a bound or scale names a property that is not
+<dt class="field-even">Attributes<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>channels</strong> (<em>int</em>) – Number of parameter channels.</p></li>
+<li><p><strong>names</strong> (<em>tuple of str</em>) – Parameter channel names in input order.</p></li>
+<li><p><strong>acquisition</strong> (<em>SignalModel</em>) – Underlying signal model.</p></li>
+<li><p><strong>subspace</strong> (<em>Subspace or None</em>) – Optional temporal basis.</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If nothing is unknown, a bound or scale names a property that is not
     unknown, a bound is not increasing, or a scale is not positive.</p>
 </dd>
 </dl>
@@ -560,48 +560,6 @@ constraint then holds exactly at every iterate.</p>
 <span class="n">images</span> <span class="o">=</span> <span class="n">operator</span><span class="o">.</span><span class="n">A</span><span class="p">(</span><span class="n">maps</span><span class="p">)</span>          <span class="c1"># (128, 128, echoes), complex</span>
 </pre></div>
 </div>
-<p class="rubric">Methods</p>
-<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.ModelOperator.A" title="blochsim.ModelOperator.A"><code class="xref py py-obj docutils literal notranslate"><span class="pre">A</span></code></a></p></td>
-<td><p>The name a reconstruction knows the forward operator by.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#blochsim.ModelOperator.A_jvp" title="blochsim.ModelOperator.A_jvp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">A_jvp</span></code></a></p></td>
-<td><p>Evaluate the Jacobian-vector product <code class="docutils literal notranslate"><span class="pre">J</span> <span class="pre">d</span></code> by forward-mode differentiation.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.ModelOperator.A_vjp" title="blochsim.ModelOperator.A_vjp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">A_vjp</span></code></a></p></td>
-<td><p>Evaluate the adjoint Jacobian-vector product by reverse-mode differentiation.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#blochsim.ModelOperator.initial" title="blochsim.ModelOperator.initial"><code class="xref py py-obj docutils literal notranslate"><span class="pre">initial</span></code></a></p></td>
-<td><p>Initialize the optimization variables from physical parameter values.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.ModelOperator.jacobian" title="blochsim.ModelOperator.jacobian"><code class="xref py py-obj docutils literal notranslate"><span class="pre">jacobian</span></code></a></p></td>
-<td><p>Evaluate the voxelwise Jacobian explicitly.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#blochsim.ModelOperator.physics" title="blochsim.ModelOperator.physics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">physics</span></code></a></p></td>
-<td><p>Wrap the operator as a <code class="docutils literal notranslate"><span class="pre">deepinv.physics.Physics</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.ModelOperator.select" title="blochsim.ModelOperator.select"><code class="xref py py-obj docutils literal notranslate"><span class="pre">select</span></code></a></p></td>
-<td><p>Restrict the operator to a subset of the voxels.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#blochsim.ModelOperator.split" title="blochsim.ModelOperator.split"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split</span></code></a></p></td>
-<td><p>Transform the optimization variables to physical tissue parameters.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<dl class="py property">
-<dt class="sig sig-object py" id="blochsim.ModelOperator.channels">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">channels</span></span><a class="headerlink" href="#blochsim.ModelOperator.channels" title="Link to this definition">#</a></dt>
-<dd><p>Number of map channels of <code class="docutils literal notranslate"><span class="pre">x</span></code>.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="blochsim.ModelOperator.names">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">names</span></span><a class="headerlink" href="#blochsim.ModelOperator.names" title="Link to this definition">#</a></dt>
-<dd><p>Channel names of <code class="docutils literal notranslate"><span class="pre">x</span></code>, in order.</p>
-</dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="blochsim.ModelOperator.split">
 <span class="sig-name descname"><span class="pre">split</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_operator.html#ModelOperator.split"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.ModelOperator.split" title="Link to this definition">#</a></dt>
@@ -667,15 +625,15 @@ bound values are unchanged.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="blochsim.ModelOperator.forward">
-<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_operator.html#ModelOperator.forward"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.ModelOperator.forward" title="Link to this definition">#</a></dt>
-<dd><p>Evaluate the model for the supplied parameter maps.</p>
+<dt class="sig sig-object py" id="blochsim.ModelOperator.__call__">
+<span class="sig-name descname"><span class="pre">__call__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_operator.html#ModelOperator.__call__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.ModelOperator.__call__" title="Link to this definition">#</a></dt>
+<dd><p>Evaluate the model over parameter maps.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>x</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">channels)</span></code>.</p>
+<dd class="field-odd"><p><strong>x</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Parameter maps with the channel axis last.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>, complex.</p>
+<dd class="field-even"><p>Signal with the contrast or subspace axis last.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
@@ -822,12 +780,10 @@ bartorch’s <code class="docutils literal notranslate"><span class="pre">nlop.i
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator"><code class="docutils literal notranslate"><span class="pre">ModelOperator</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.channels"><code class="docutils literal notranslate"><span class="pre">ModelOperator.channels</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.names"><code class="docutils literal notranslate"><span class="pre">ModelOperator.names</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.split"><code class="docutils literal notranslate"><span class="pre">ModelOperator.split()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.initial"><code class="docutils literal notranslate"><span class="pre">ModelOperator.initial()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.select"><code class="docutils literal notranslate"><span class="pre">ModelOperator.select()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.forward"><code class="docutils literal notranslate"><span class="pre">ModelOperator.forward()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.__call__"><code class="docutils literal notranslate"><span class="pre">ModelOperator.__call__()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.A"><code class="docutils literal notranslate"><span class="pre">ModelOperator.A()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.A_jvp"><code class="docutils literal notranslate"><span class="pre">ModelOperator.A_jvp()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.ModelOperator.A_vjp"><code class="docutils literal notranslate"><span class="pre">ModelOperator.A_vjp()</span></code></a></li>

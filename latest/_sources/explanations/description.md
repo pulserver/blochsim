@@ -30,27 +30,19 @@ $$
 
 where $a$ is the RF amplitude in Hz, $e(t)$ the dimensionless envelope (unity for this rectangle) and $\tau$ the duration. BlochSim timestamps the RF event at the pulse's isocentre (0.5 ms for this pulse). If a readout is centred at 5 ms, the elapsed time between the two event centres is 4.5 ms. The handler supplies the corresponding RF rotation and free-evolution operators. Timestamps are stored in microseconds, while the simulation operators use seconds and radians.
 
-## Descriptions in code
+## Import a sequence
 
 ```python
-from blochsim.sequence import SequenceDescription
+from blochsim.models import FSEModel
 
-description = fse.describe(flip=flip, ESP=10.0, TR=3000.0)
-len(description.events), len(description.adc_events)
-
-scanned = FSEModel(SequenceDescription.from_pulseq("fse.seq"), states=20)
-scanned(T1=830.0, T2=80.0)
+model = FSEModel.from_pulseq("fse.seq", states=20)
+result = model(T1=830.0, T2=80.0, return_result=True)
+signal, times_us = result.signal, result.time_us
 ```
 
-```text
-(25, 8)
-tensor([0.839, 0.776, 0.717, 0.663, 0.613, 0.567, 0.524, 0.484])
-```
-
-- {meth}`~blochsim.SignalModel.describe` returns the RF pulses, waits and ADC windows with their timestamps. The eight ADC windows correspond to the eight echoes.
-- {meth}`~blochsim.sequence.SequenceDescription.from_pulseq` reads the flip angles and timing from a Pulseq file. Pass the description to the concrete model constructor, then evaluate the model with tissue parameters.
-- The gallery's Pulseq file specifies a different refocusing train, so its echoes differ
-  from the 180° train above.
+The concrete model interprets the RF, ADC and wait blocks using its handlers.
+The result includes the sample timestamps; the ordinary model call returns
+the signal directly. The imported description is an implementation detail.
 
 ## Pulseq blocks and events
 
@@ -77,12 +69,12 @@ Event timestamps are measured relative to the beginning of the selected repetiti
 
 
 ```{note}
-API: {meth}`~blochsim.sequence.SequenceDescription.from_pulseq`, {class}`~blochsim.SignalModel`.
+API: {meth}`~blochsim.EPGModel.from_pulseq`, {class}`~blochsim.SignalModel`.
 ```
 
 ```{tip}
 Gallery:
 
-- {doc}`../generated/autoexamples/01-framework/06-description-based-simulation`: a description inspected, then simulated from a Pulseq file and through two sets of handlers.
+- {doc}`../generated/autoexamples/01-framework/06-description-based-simulation`: simulate a concrete model from a Pulseq file and examine the echo signal.
 - {doc}`../generated/autoexamples/01-framework/05-advanced-physics`: a shaped pulse from an RF definition, integrated across the slice.
 ```

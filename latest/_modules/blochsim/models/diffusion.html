@@ -242,13 +242,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -434,7 +429,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClosedFormModel</span>
 
 <span class="c1">#: The six unique entries of a diffusion tensor, in the order the b-matrix</span>
 <span class="c1">#: weights them.</span>
@@ -443,7 +438,7 @@
 
 <div class="viewcode-block" id="DiffusionModel">
 <a class="viewcode-back" href="../../../generated/blochsim.models.DiffusionModel.html#blochsim.models.DiffusionModel">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">DiffusionModel</span><span class="p">(</span><span class="n">SignalModel</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">DiffusionModel</span><span class="p">(</span><span class="n">ClosedFormModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Analytic Gaussian-diffusion signal attenuation.</span>
 
 <span class="sd">    For isotropic diffusion, the model is ``M0 exp(-b D)`` [1]_. With</span>
@@ -496,9 +491,7 @@
         <span class="o">**</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">TENSOR</span><span class="p">),</span>
     <span class="p">}</span>
 
-<div class="viewcode-block" id="DiffusionModel.evaluate">
-<a class="viewcode-back" href="../../../generated/blochsim.models.DiffusionModel.html#blochsim.models.DiffusionModel.evaluate">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
         <span class="o">*</span><span class="p">,</span>
@@ -512,7 +505,7 @@
 <span class="sd">        ValueError</span>
 <span class="sd">            If ``directions`` is not one row of three per b-value.</span>
 <span class="sd">        """</span>
-        <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+        <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
         <span class="c1"># 1 s/mm^2 times 1 um^2/ms is 1e-3.</span>
         <span class="n">weight</span> <span class="o">=</span> <span class="n">b</span> <span class="o">*</span> <span class="mf">1e-3</span>
         <span class="k">if</span> <span class="n">directions</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -531,7 +524,6 @@
                 <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">column</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">TENSOR</span><span class="p">,</span> <span class="n">columns</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
             <span class="p">)</span>
         <span class="k">return</span> <span class="n">held</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"M0"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">exponent</span><span class="p">)</span></div>
-</div>
 
 </pre></div>
 

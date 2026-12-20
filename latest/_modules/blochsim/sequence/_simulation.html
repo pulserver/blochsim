@@ -242,13 +242,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -430,7 +425,6 @@
     <span class="s2">"EpgEngine"</span><span class="p">,</span>
     <span class="s2">"SimulationResult"</span><span class="p">,</span>
     <span class="s2">"TissueProperties"</span><span class="p">,</span>
-    <span class="s2">"simulate_subspace"</span><span class="p">,</span>
 <span class="p">]</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">replace</span>
@@ -439,7 +433,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch.autograd.forward_ad</span><span class="w"> </span><span class="kn">import</span> <span class="n">unpack_dual</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.._subspace</span><span class="w"> </span><span class="kn">import</span> <span class="n">Subspace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._absorption</span><span class="w"> </span><span class="kn">import</span> <span class="n">spectral_lineshape</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._accelerators</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">event_offsets</span><span class="p">,</span>
@@ -463,7 +456,7 @@
     <span class="n">features_of</span><span class="p">,</span>
     <span class="n">wants_bound_pool</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">._transition</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExactSliceProfile</span><span class="p">,</span> <span class="n">across_the_slice</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._transition</span><span class="w"> </span><span class="kn">import</span> <span class="n">SliceProfile</span><span class="p">,</span> <span class="n">across_the_slice</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._transmit</span><span class="w"> </span><span class="kn">import</span> <span class="n">shim_rows</span><span class="p">,</span> <span class="n">transmit_field</span>
 
 <span class="n">RecordMode</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"all"</span><span class="p">,</span> <span class="s2">"acquired"</span><span class="p">,</span> <span class="s2">"echo"</span><span class="p">]</span>
@@ -573,8 +566,6 @@
     <span class="k">return</span> <span class="mf">1e-3</span> <span class="o">*</span> <span class="n">value</span>
 
 
-<div class="viewcode-block" id="TissueProperties">
-<a class="viewcode-back" href="../../../generated/blochsim.sequence.TissueProperties.html#blochsim.sequence.TissueProperties">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">TissueProperties</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Tissue and transmit-field parameters for an EPG simulation.</span>
@@ -671,7 +662,7 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; import torch</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import TissueProperties</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence._simulation import TissueProperties</span>
 <span class="sd">    &gt;&gt;&gt; tissue = TissueProperties(t1_ms=1000.0, t2_ms=torch.linspace(20.0, 200.0, 50))</span>
 <span class="sd">    """</span>
 
@@ -708,8 +699,7 @@
     <span class="n">t2_pool_e_ms</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">100.0</span>
     <span class="n">pool_e_shift_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span>
     <span class="n">t2_prime_ms</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)</span>
-    <span class="n">t2_bound_ms</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">BOUND_T2_MS</span></div>
-
+    <span class="n">t2_bound_ms</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">BOUND_T2_MS</span>
 
 
 <div class="viewcode-block" id="SimulationResult">
@@ -736,11 +726,9 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import EpgEngine, TissueProperties</span>
 <span class="sd">    &gt;&gt;&gt; from blochsim.models import FSEModel</span>
-<span class="sd">    &gt;&gt;&gt; description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)</span>
-<span class="sd">    &gt;&gt;&gt; tissue = TissueProperties(t1_ms=1000.0, t2_ms=80.0)</span>
-<span class="sd">    &gt;&gt;&gt; result = EpgEngine().simulate(description, tissue)</span>
+<span class="sd">    &gt;&gt;&gt; model = FSEModel(flip=[150.0] * 4, ESP=5.0)</span>
+<span class="sd">    &gt;&gt;&gt; result = model(T1=1000.0, T2=80.0, return_result=True)</span>
 <span class="sd">    &gt;&gt;&gt; result.signal.shape</span>
 <span class="sd">    torch.Size([4])</span>
 <span class="sd">    """</span>
@@ -753,8 +741,6 @@
 
 
 
-<div class="viewcode-block" id="EpgEngine">
-<a class="viewcode-back" href="../../../generated/blochsim.sequence.EpgEngine.html#blochsim.sequence.EpgEngine">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">EpgEngine</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Simulate a :class:`SequenceDescription` with the fused EPG kernels.</span>
 
@@ -766,16 +752,14 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import EpgEngine, TissueProperties</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.sequence._simulation import EpgEngine, TissueProperties</span>
 <span class="sd">    &gt;&gt;&gt; from blochsim.models import FSEModel</span>
-<span class="sd">    &gt;&gt;&gt; description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)</span>
+<span class="sd">    &gt;&gt;&gt; description = FSEModel()._describe(flip=[150.0] * 4, ESP=5.0)</span>
 <span class="sd">    &gt;&gt;&gt; tissue = TissueProperties(t1_ms=1000.0, t2_ms=80.0)</span>
 <span class="sd">    &gt;&gt;&gt; EpgEngine().simulate(description, tissue).signal.shape</span>
 <span class="sd">    torch.Size([4])</span>
 <span class="sd">    """</span>
 
-<div class="viewcode-block" id="EpgEngine.shifts_per_repetition">
-<a class="viewcode-back" href="../../../generated/blochsim.sequence.EpgEngine.html#blochsim.sequence.EpgEngine.shifts_per_repetition">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">shifts_per_repetition</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">description</span><span class="p">:</span> <span class="n">SequenceDescription</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Count the EPG configuration-order shifts in one repetition.</span>
 
@@ -794,9 +778,9 @@
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
-<span class="sd">        &gt;&gt;&gt; from blochsim.sequence import EpgEngine, TissueProperties</span>
+<span class="sd">        &gt;&gt;&gt; from blochsim.sequence._simulation import EpgEngine, TissueProperties</span>
 <span class="sd">        &gt;&gt;&gt; from blochsim.models import FSEModel</span>
-<span class="sd">        &gt;&gt;&gt; description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)</span>
+<span class="sd">        &gt;&gt;&gt; description = FSEModel()._describe(flip=[150.0] * 4, ESP=5.0)</span>
 <span class="sd">        &gt;&gt;&gt; EpgEngine().shifts_per_repetition(description)</span>
 <span class="sd">        8</span>
 <span class="sd">        """</span>
@@ -804,8 +788,7 @@
         <span class="n">winding</span> <span class="o">|=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">SHIFT_AFTER</span>
         <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span>
             <span class="nb">bin</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">action</span> <span class="o">&amp;</span> <span class="n">winding</span><span class="p">))</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"1"</span><span class="p">)</span> <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">description</span><span class="o">.</span><span class="n">events</span>
-        <span class="p">)</span></div>
-
+        <span class="p">)</span>
 
     <span class="c1"># How many playings the settled route asks for. Five is enough to remove</span>
     <span class="c1"># two modes and to compare the two, so a train that arrives on its own and</span>
@@ -869,8 +852,6 @@
             <span class="n">echo</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">echo</span><span class="p">[</span><span class="n">first</span><span class="p">],</span>
         <span class="p">)</span>
 
-<div class="viewcode-block" id="EpgEngine.simulate">
-<a class="viewcode-back" href="../../../generated/blochsim.sequence.EpgEngine.html#blochsim.sequence.EpgEngine.simulate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">description</span><span class="p">:</span> <span class="n">SequenceDescription</span><span class="p">,</span>
@@ -879,7 +860,7 @@
         <span class="n">repetitions</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
         <span class="n">record</span><span class="p">:</span> <span class="n">RecordMode</span> <span class="o">=</span> <span class="s2">"all"</span><span class="p">,</span>
         <span class="n">nstates</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">across_slice</span><span class="p">:</span> <span class="n">ExactSliceProfile</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">across_slice</span><span class="p">:</span> <span class="n">SliceProfile</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">rf_raster_time_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">device</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">lineshape</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"carrier"</span><span class="p">,</span>
@@ -903,7 +884,7 @@
 <span class="sd">        nstates : int, default=None</span>
 <span class="sd">            Number of EPG configuration orders retained. ``None`` selects the</span>
 <span class="sd">            count based on the dephasing actions in the description.</span>
-<span class="sd">        across_slice : ExactSliceProfile, default=None</span>
+<span class="sd">        across_slice : SliceProfile, default=None</span>
 <span class="sd">            Positions across the slice at which shaped pulses are integrated.</span>
 <span class="sd">            ``None`` uses the slice centre.</span>
 <span class="sd">        rf_raster_time_s : float, default=None</span>
@@ -934,9 +915,9 @@
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
-<span class="sd">        &gt;&gt;&gt; from blochsim.sequence import EpgEngine, TissueProperties</span>
+<span class="sd">        &gt;&gt;&gt; from blochsim.sequence._simulation import EpgEngine, TissueProperties</span>
 <span class="sd">        &gt;&gt;&gt; from blochsim.models import FSEModel</span>
-<span class="sd">        &gt;&gt;&gt; description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)</span>
+<span class="sd">        &gt;&gt;&gt; description = FSEModel()._describe(flip=[150.0] * 4, ESP=5.0)</span>
 <span class="sd">        &gt;&gt;&gt; tissue = TissueProperties(t1_ms=1000.0, t2_ms=80.0)</span>
 <span class="sd">        &gt;&gt;&gt; EpgEngine().simulate(description, tissue, repetitions=3).signal.shape</span>
 <span class="sd">        torch.Size([4])</span>
@@ -1055,68 +1036,7 @@
             <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"no fused EPG kernel is available for a tissue on </span><span class="si">{</span><span class="n">where</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
-        <span class="k">return</span> <span class="n">SimulationResult</span><span class="p">(</span><span class="o">*</span><span class="n">accelerated</span><span class="p">)</span></div>
-</div>
-
-
-
-<div class="viewcode-block" id="simulate_subspace">
-<a class="viewcode-back" href="../../../generated/blochsim.sequence.simulate_subspace.html#blochsim.sequence.simulate_subspace">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">simulate_subspace</span><span class="p">(</span>
-    <span class="n">description</span><span class="p">:</span> <span class="n">SequenceDescription</span><span class="p">,</span>
-    <span class="n">tissue</span><span class="p">:</span> <span class="n">TissueProperties</span><span class="p">,</span>
-    <span class="o">*</span><span class="p">,</span>
-    <span class="n">rank</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-    <span class="n">repetitions</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
-    <span class="n">record</span><span class="p">:</span> <span class="n">RecordMode</span> <span class="o">=</span> <span class="s2">"all"</span><span class="p">,</span>
-    <span class="n">nstates</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">across_slice</span><span class="p">:</span> <span class="n">ExactSliceProfile</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">rf_raster_time_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">device</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">lineshape</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"carrier"</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Subspace</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Simulate a dictionary and return its leading temporal basis.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    description : SequenceDescription</span>
-<span class="sd">        The sequence.</span>
-<span class="sd">    tissue : TissueProperties</span>
-<span class="sd">        One atom of the dictionary per voxel.</span>
-<span class="sd">    rank : int</span>
-<span class="sd">        Number of retained temporal basis vectors.</span>
-<span class="sd">    repetitions, record, nstates, across_slice, rf_raster_time_s, device, lineshape</span>
-<span class="sd">        As for :meth:`EpgEngine.simulate`.</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    Subspace</span>
-<span class="sd">        The basis, with the dictionary and the simulation it was fitted to.</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; import torch</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.sequence import TissueProperties, simulate_subspace</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.models import FSEModel</span>
-<span class="sd">    &gt;&gt;&gt; description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)</span>
-<span class="sd">    &gt;&gt;&gt; tissue = TissueProperties(t1_ms=1000.0, t2_ms=torch.linspace(20.0, 200.0, 50))</span>
-<span class="sd">    &gt;&gt;&gt; simulate_subspace(description, tissue, rank=2).basis.shape</span>
-<span class="sd">    torch.Size([4, 2])</span>
-<span class="sd">    """</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="n">EpgEngine</span><span class="p">()</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span>
-        <span class="n">description</span><span class="p">,</span>
-        <span class="n">tissue</span><span class="p">,</span>
-        <span class="n">repetitions</span><span class="o">=</span><span class="n">repetitions</span><span class="p">,</span>
-        <span class="n">record</span><span class="o">=</span><span class="n">record</span><span class="p">,</span>
-        <span class="n">nstates</span><span class="o">=</span><span class="n">nstates</span><span class="p">,</span>
-        <span class="n">across_slice</span><span class="o">=</span><span class="n">across_slice</span><span class="p">,</span>
-        <span class="n">rf_raster_time_s</span><span class="o">=</span><span class="n">rf_raster_time_s</span><span class="p">,</span>
-        <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span>
-        <span class="n">lineshape</span><span class="o">=</span><span class="n">lineshape</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">fitted</span> <span class="o">=</span> <span class="n">Subspace</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">signal</span><span class="p">,</span> <span class="n">rank</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="n">fitted</span><span class="p">,</span> <span class="n">dictionary</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">signal</span><span class="p">,</span> <span class="n">simulation</span><span class="o">=</span><span class="n">result</span><span class="p">)</span></div>
-
+        <span class="k">return</span> <span class="n">SimulationResult</span><span class="p">(</span><span class="o">*</span><span class="n">accelerated</span><span class="p">)</span>
 
 
 <span class="c1"># %% private module subroutines</span>

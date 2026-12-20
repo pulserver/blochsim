@@ -241,13 +241,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -483,11 +478,7 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.SampledRFPulse"><code class="docutils literal notranslate"><span class="pre">SampledRFPulse</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.SampledRFPulse.__matmul__"><code class="docutils literal notranslate"><span class="pre">SampledRFPulse.__matmul__()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.SampledRFPulse.apply"><code class="docutils literal notranslate"><span class="pre">SampledRFPulse.apply()</span></code></a></li>
-</ul>
-</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.SampledRFPulse"><code class="docutils literal notranslate"><span class="pre">SampledRFPulse</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -504,8 +495,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="blochsim.operators.SampledRFPulse">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.operators.</span></span><span class="sig-name descname"><span class="pre">SampledRFPulse</span></span><a class="reference internal" href="../_modules/blochsim/sequence/_operators.html#SampledRFPulse"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.operators.SampledRFPulse" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">_NativeOperator</span></code></p>
-<p>Approximate a shaped pulse by instantaneous rotations between free-evolution intervals.</p>
+<dd><p>Approximate a shaped pulse by instantaneous rotations between free-evolution intervals.</p>
 <p>A sample’s integrated RF field determines the rotation at the centre of its
 dwell. Relaxation, precession and exchange evolve between instantaneous
 rotations (hard-pulse approximation). Complex samples specify both
@@ -532,35 +522,6 @@ semisolid pool. Non-zero requires a single offset.</p></li>
 <span class="go">0.002</span>
 </pre></div>
 </div>
-<dl class="py method">
-<dt class="sig sig-object py" id="blochsim.operators.SampledRFPulse.__matmul__">
-<span class="sig-name descname"><span class="pre">__matmul__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#blochsim.operators.SampledRFPulse.__matmul__" title="Link to this definition">#</a></dt>
-<dd><p>Play this operator followed by another.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="blochsim.operators.SampledRFPulse.apply">
-<span class="sig-name descname"><span class="pre">apply</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#blochsim.operators.SampledRFPulse.apply" title="Link to this definition">#</a></dt>
-<dd><p>Apply the operation eagerly to the state, including its duration.</p>
-<p>This path calls the native state-boundary kernels. ADCs do not collect
-signals when applying an operator directly. Supply T1 and T2 in ms
-and any additional supported public tissue parameters.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>magnetization</strong> (<a class="reference internal" href="blochsim.magnetization.EPGMagnetization.html#blochsim.magnetization.EPGMagnetization" title="blochsim.magnetization.EPGMagnetization"><em>EPGMagnetization</em></a>) – State at the start of the operation.</p></li>
-<li><p><strong>tissue</strong> (<em>mapping</em>) – Public tissue parameter names mapped to PyTorch tensors.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>State after applying the operation, including its duration.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="blochsim.magnetization.EPGMagnetization.html#blochsim.magnetization.EPGMagnetization" title="blochsim.magnetization.EPGMagnetization">EPGMagnetization</a></p>
-</dd>
-</dl>
-</dd></dl>
-
 </dd></dl>
 
 <span class="target" id="sphx-glr-backref-blochsim-operators-sampledrfpulse"></span></section>
@@ -594,11 +555,7 @@ and any additional supported public tissue parameters.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.SampledRFPulse"><code class="docutils literal notranslate"><span class="pre">SampledRFPulse</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.SampledRFPulse.__matmul__"><code class="docutils literal notranslate"><span class="pre">SampledRFPulse.__matmul__()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.SampledRFPulse.apply"><code class="docutils literal notranslate"><span class="pre">SampledRFPulse.apply()</span></code></a></li>
-</ul>
-</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.operators.SampledRFPulse"><code class="docutils literal notranslate"><span class="pre">SampledRFPulse</span></code></a></li>
 </ul>
   </nav></div>
 

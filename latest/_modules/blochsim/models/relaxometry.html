@@ -242,13 +242,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -438,12 +433,12 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClosedFormModel</span>
 
 
 <div class="viewcode-block" id="InversionRecoveryModel">
 <a class="viewcode-back" href="../../../generated/blochsim.models.InversionRecoveryModel.html#blochsim.models.InversionRecoveryModel">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">InversionRecoveryModel</span><span class="p">(</span><span class="n">SignalModel</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">InversionRecoveryModel</span><span class="p">(</span><span class="n">ClosedFormModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Analytic inversion-recovery signal for T1 relaxometry.</span>
 
 <span class="sd">    An inversion is followed by a delay ``TI`` and a readout that eliminates</span>
@@ -490,9 +485,7 @@
         <span class="s2">"offset"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">}</span>
 
-<div class="viewcode-block" id="InversionRecoveryModel.evaluate">
-<a class="viewcode-back" href="../../../generated/blochsim.models.InversionRecoveryModel.html#blochsim.models.InversionRecoveryModel.evaluate">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
         <span class="o">*</span><span class="p">,</span>
@@ -500,7 +493,7 @@
         <span class="n">TR</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the longitudinal magnetization at each inversion time."""</span>
-        <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">TI</span><span class="p">,</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">TR</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">TR</span><span class="p">)</span>
+        <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">TI</span><span class="p">,</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">TR</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">TR</span><span class="p">)</span>
         <span class="n">rate</span> <span class="o">=</span> <span class="mf">1e3</span> <span class="o">/</span> <span class="n">held</span><span class="p">[</span><span class="s2">"T1"</span><span class="p">]</span>
         <span class="n">efficiency</span> <span class="o">=</span> <span class="n">held</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"inv_efficiency"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
 
@@ -509,13 +502,12 @@
         <span class="n">standing</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="n">TR</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">torch</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">rate</span> <span class="o">*</span> <span class="p">(</span><span class="n">TR</span> <span class="o">-</span> <span class="n">TI</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1e-3</span><span class="p">)</span>
         <span class="n">recovered</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">efficiency</span> <span class="o">*</span> <span class="n">standing</span><span class="p">)</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">rate</span> <span class="o">*</span> <span class="n">TI</span> <span class="o">*</span> <span class="mf">1e-3</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">held</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"M0"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">recovered</span> <span class="o">+</span> <span class="n">held</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"offset"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span></div>
-</div>
 
 
 
 <div class="viewcode-block" id="MultiEchoModel">
 <a class="viewcode-back" href="../../../generated/blochsim.models.MultiEchoModel.html#blochsim.models.MultiEchoModel">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">MultiEchoModel</span><span class="p">(</span><span class="n">SignalModel</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MultiEchoModel</span><span class="p">(</span><span class="n">ClosedFormModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Multi-echo T2 relaxometry, in closed form.</span>
 
 <span class="sd">    Monoexponential transverse decay ``M0 exp(-TE / T2) + offset``, one real</span>
@@ -554,25 +546,22 @@
         <span class="s2">"offset"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">}</span>
 
-<div class="viewcode-block" id="MultiEchoModel.evaluate">
-<a class="viewcode-back" href="../../../generated/blochsim.models.MultiEchoModel.html#blochsim.models.MultiEchoModel.evaluate">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">TE</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the transverse magnetization at each echo time."""</span>
-        <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">TE</span><span class="p">)</span>
+        <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">TE</span><span class="p">)</span>
         <span class="n">decay</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mf">1e3</span> <span class="o">/</span> <span class="n">held</span><span class="p">[</span><span class="s2">"T2"</span><span class="p">]</span> <span class="o">*</span> <span class="n">TE</span> <span class="o">*</span> <span class="mf">1e-3</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">held</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"M0"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">decay</span> <span class="o">+</span> <span class="n">held</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"offset"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span></div>
-</div>
 
 
 
 <div class="viewcode-block" id="DoubleAngleModel">
 <a class="viewcode-back" href="../../../generated/blochsim.models.DoubleAngleModel.html#blochsim.models.DoubleAngleModel">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">DoubleAngleModel</span><span class="p">(</span><span class="n">SignalModel</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">DoubleAngleModel</span><span class="p">(</span><span class="n">ClosedFormModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Analytic signal model for double-angle transmit-field mapping.</span>
 
 <span class="sd">    For a fully relaxed spin system the real signal at nominal flip angle a is</span>
@@ -608,19 +597,16 @@
         <span class="s2">"M0"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">}</span>
 
-<div class="viewcode-block" id="DoubleAngleModel.evaluate">
-<a class="viewcode-back" href="../../../generated/blochsim.models.DoubleAngleModel.html#blochsim.models.DoubleAngleModel.evaluate">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">flip</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the transverse magnetization each flip angle produces."""</span>
-        <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">flip</span><span class="p">)</span>
+        <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">flip</span><span class="p">)</span>
         <span class="n">turned</span> <span class="o">=</span> <span class="n">held</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"B1"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mf">180.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">flip</span>
         <span class="k">return</span> <span class="n">held</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"M0"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">turned</span><span class="p">)</span></div>
-</div>
 
 </pre></div>
 

@@ -245,13 +245,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Technical reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
@@ -518,7 +513,7 @@
   <section class="tex2jax_ignore mathjax_ignore" id="kernels">
 <h1>Kernels<a class="headerlink" href="#kernels" title="Link to this heading">#</a></h1>
 <p>This page specifies the packed representation of a
-<a class="reference internal" href="../generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceDescription</span></code></a> and the fused CPU and CUDA
+the internal event representation and the fused CPU and CUDA
 kernels that evaluate it.</p>
 <p>Related concepts: <a class="reference internal" href="../explanations/epg.html"><span class="doc">Extended phase graphs</span></a>,
 <a class="reference internal" href="../explanations/derivatives.html"><span class="doc">Derivatives</span></a>, <a class="reference internal" href="../explanations/execution.html"><span class="doc">Execution</span></a>.</p>
@@ -538,13 +533,13 @@ kernels that evaluate it.</p>
 ABI shared by the dispatch, the C++ extension and the CUDA kernels).</p>
 <section id="events-and-action-words">
 <h3>Events and action words<a class="headerlink" href="#events-and-action-words" title="Link to this heading">#</a></h3>
-<p>The supported event kinds are WAIT, RF and ADC. Gradient-induced configuration-state shifts <a class="footnote-reference brackets" href="#id5" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> and spoiling are associated with events via the <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.EventAction</span></code> bit mask. <code class="docutils literal notranslate"><span class="pre">CRUSH_BEFORE</span></code> and <code class="docutils literal notranslate"><span class="pre">CRUSH_AFTER</span></code> apply the refocusing crushers, <code class="docutils literal notranslate"><span class="pre">SHIFT_AFTER</span></code> shifts by one order after a readout, and <code class="docutils literal notranslate"><span class="pre">SPOIL_AFTER</span></code> implements ideal spoiling. These actions are defined by the signal model rather than inferred from arbitrary gradient moments in a Pulseq file.</p>
+<p>The supported event kinds are WAIT, RF and ADC. Gradient-induced configuration-state shifts <a class="footnote-reference brackets" href="#id5" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> and spoiling are associated with events via the <code class="docutils literal notranslate"><span class="pre">blochsim.operators.EventAction</span></code> bit mask. <code class="docutils literal notranslate"><span class="pre">CRUSH_BEFORE</span></code> and <code class="docutils literal notranslate"><span class="pre">CRUSH_AFTER</span></code> apply the refocusing crushers, <code class="docutils literal notranslate"><span class="pre">SHIFT_AFTER</span></code> shifts by one order after a readout, and <code class="docutils literal notranslate"><span class="pre">SPOIL_AFTER</span></code> implements ideal spoiling. These actions are defined by the signal model rather than inferred from arbitrary gradient moments in a Pulseq file.</p>
 <figure class="align-default" id="id8">
 <a class="reference internal image-reference" href="../_images/event_stream.png"><img alt="A timeline of RF, ADC and wait events for a four-echo refocused train." src="../_images/event_stream.png" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Event description of a four-echo refocused train generated by
-<a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.describe" title="blochsim.SignalModel.describe"><code class="xref py py-meth docutils literal notranslate"><span class="pre">describe()</span></code></a>. The refocusing events include crusher
+<a class="reference internal" href="../generated/blochsim.EPGModel.html#blochsim.EPGModel.layout" title="blochsim.EPGModel.layout"><code class="xref py py-meth docutils literal notranslate"><span class="pre">layout()</span></code></a>. The refocusing events include crusher
 actions before and after each RF pulse. ADC role and echo flags allow
 reconstruction to select samples directly.</span><a class="headerlink" href="#id8" title="Link to this image">#</a></p>
 </figcaption>

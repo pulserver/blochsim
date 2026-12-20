@@ -108,7 +108,7 @@ bounds.
 
     def rows(simulator, **design):
         present = [name for name in JOINT if name in simulator.exposes]
-        _, jacobian = simulator.jacobian(present, **design)
+        _, jacobian = simulator(diff=present, **design)
         placed = jacobian.new_zeros(jacobian.shape[:-2] + (len(JOINT), jacobian.shape[-1]))
         where = torch.tensor([JOINT.index(name) for name in present])
         return placed.index_copy(-2, where, jacobian)
@@ -206,7 +206,7 @@ value itself:
 
     start              sigma(T1)/T1 = 11.9%, 13.8%   sigma(T2)/T2 = 10.5%, 12.4%
     designed           sigma(T1)/T1 = 8.5%, 9.9%   sigma(T2)/T2 = 7.5%, 9.3%
-    designed in 1.2 s
+    designed in 0.9 s
 
 
 
@@ -291,25 +291,26 @@ Fit the same four parameters for each protocol with bartorch's voxelwise
 Levenberg-Marquardt solver, :func:`~bartorch.apps.mobafit`, using identical
 initialization.
 
-.. GENERATED FROM PYTHON SOURCE LINES 317-344
+.. GENERATED FROM PYTHON SOURCE LINES 317-345
 
 .. code-block:: Python
 
     from bartorch import apps, nlop
 
-    from blochsim import ModelOperator, SignalModel
+    from blochsim import ModelOperator, ClosedFormModel
 
 
-    class JointRelaxometry(SignalModel):
+    class JointRelaxometry(ClosedFormModel):
         """Both blocks at fixed flip angles, as one signal model."""
 
         properties = ("T1", "T2", "M0", "B0")
 
         def __init__(self, spgr_flip, ssfp_flip):
+            super().__init__()
             self.spoiled = SPGRModel(TE=2.0, TR=6.0, flip=spgr_flip)
             self.balanced = bSSFPModel(TE=2.5, TR=5.0, flip=ssfp_flip)
 
-        def evaluate(self, properties, **sequence):
+        def _evaluate(self, properties, **sequence):
             T1, T2 = properties["T1"], properties["T2"]
             M0 = properties.get("M0", 1.0)
             B0 = properties.get("B0", 0.0)
@@ -329,13 +330,13 @@ initialization.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 345-348
+.. GENERATED FROM PYTHON SOURCE LINES 346-349
 
 The noise is independent in the real and imaginary channels, each at the
 standard deviation the bound was computed with. Simulate the slice with the
 designed protocol, add the noise and fit every voxel:
 
-.. GENERATED FROM PYTHON SOURCE LINES 348-395
+.. GENERATED FROM PYTHON SOURCE LINES 349-396
 
 .. code-block:: Python
 
@@ -377,12 +378,12 @@ designed protocol, add the noise and fit every voxel:
 
  .. code-block:: none
 
-    38980 joint fits in 2.4 s
+    38980 joint fits in 1.8 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 396-402
+.. GENERATED FROM PYTHON SOURCE LINES 397-403
 
 Predicted precision
 -------------------
@@ -391,7 +392,7 @@ The design bound was computed for two tissues. Evaluated at the relaxation
 times of each voxel, it gives a map of the predicted precision, against which
 the measured error is compared:
 
-.. GENERATED FROM PYTHON SOURCE LINES 402-430
+.. GENERATED FROM PYTHON SOURCE LINES 403-438
 
 .. code-block:: Python
 
@@ -400,7 +401,14 @@ the measured error is compared:
     def predicted_sigma(spgr_flip, ssfp_flip):
         """Relative standard deviation the bound allows, voxel by voxel."""
         at_voxel = tuple(
-            sequence.bind(T1=truth["T1"], M0=1.0, B0=0.0, **{name: truth["T2"]})
+            type(sequence)(
+                **sequence.protocol,
+                **sequence.bound,
+                T1=truth["T1"],
+                M0=1.0,
+                B0=0.0,
+                **{name: truth["T2"]},
+            )
             for sequence, name in (
                 (SPGRModel(TE=2.0, TR=6.0), "T2star"),
                 (bSSFPModel(TE=2.5, TR=5.0), "T2"),
@@ -424,7 +432,7 @@ the measured error is compared:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 431-436
+.. GENERATED FROM PYTHON SOURCE LINES 439-444
 
 Compare the root-mean-square estimation errors with the root mean of the
 predicted variance bounds. The bound assumes locally unbiased estimates and
@@ -432,7 +440,7 @@ the specified Gaussian model; a finite sample of a nonlinear, bounded fit can
 differ from it. This comparison checks the trend in precision for this
 simulation, not a guarantee of attaining the bound.
 
-.. GENERATED FROM PYTHON SOURCE LINES 436-455
+.. GENERATED FROM PYTHON SOURCE LINES 444-463
 
 
 
@@ -451,7 +459,7 @@ simulation, not a guarantee of attaining the bound.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 456-461
+.. GENERATED FROM PYTHON SOURCE LINES 464-469
 
 Maps
 ----
@@ -459,7 +467,7 @@ Maps
 Compare the estimated parameter maps and their absolute errors using shared
 windows for each parameter.
 
-.. GENERATED FROM PYTHON SOURCE LINES 461-493
+.. GENERATED FROM PYTHON SOURCE LINES 469-501
 
 
 
@@ -485,7 +493,7 @@ windows for each parameter.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 494-502
+.. GENERATED FROM PYTHON SOURCE LINES 502-510
 
 References
 ----------
@@ -499,7 +507,7 @@ References
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 6.301 seconds)
+   **Total running time of the script:** (0 minutes 4.839 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_02-joint-relaxometry.py:

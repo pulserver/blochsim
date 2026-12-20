@@ -242,13 +242,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -429,7 +424,6 @@
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Subspace"</span><span class="p">]</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
@@ -441,29 +435,44 @@
 
 <div class="viewcode-block" id="Subspace">
 <a class="viewcode-back" href="../../generated/blochsim.Subspace.html#blochsim.Subspace">[docs]</a>
-<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Subspace</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Orthonormal temporal basis for subspace reconstruction.</span>
 
 <span class="sd">    Compute the leading left singular vectors of a simulated signal dictionary</span>
-<span class="sd">    with :meth:`fit`. Each signal then has a representation in a smaller set</span>
+<span class="sd">    at construction. Each signal then has a representation in a smaller set</span>
 <span class="sd">    of coefficient images instead of one image per contrast. :meth:`project`</span>
 <span class="sd">    maps contrasts to coefficients and :meth:`expand` reconstructs the signal</span>
 <span class="sd">    from those coefficients. Instances are immutable.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
+<span class="sd">    signals : torch.Tensor</span>
+<span class="sd">        Signals of shape (..., contrasts).</span>
+<span class="sd">    rank : int, default=None</span>
+<span class="sd">        Fixed retained rank.</span>
+<span class="sd">    tolerance : float, default=None</span>
+<span class="sd">        Target relative Frobenius residual, instead of a fixed rank.</span>
+<span class="sd">    max_rank : int, default=None</span>
+<span class="sd">        Maximum rank for a tolerance-driven fit.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
 <span class="sd">    basis : torch.Tensor</span>
-<span class="sd">        Orthonormal basis of shape ``(contrasts, rank)``; complex when the</span>
-<span class="sd">        signals are.</span>
-<span class="sd">    singular_values : torch.Tensor</span>
-<span class="sd">        All singular values for an exact decomposition, or the estimated leading</span>
-<span class="sd">        singular values for a randomized decomposition.</span>
-<span class="sd">    dictionary : torch.Tensor, default=None</span>
-<span class="sd">        Signals the basis was fitted to, of shape ``(atoms, contrasts)``. Set</span>
-<span class="sd">        by ``blochsim.sequence.simulate_subspace``, not by :meth:`fit`.</span>
-<span class="sd">    simulation : SimulationResult, default=None</span>
-<span class="sd">        Simulation result used to construct the dictionary, including sample labels. Set by ``blochsim.sequence.simulate_subspace``.</span>
+<span class="sd">        Orthonormal basis of shape (contrasts, rank).</span>
+<span class="sd">    singular_values : torch.Tensor or None</span>
+<span class="sd">        Singular values of the decomposition. None for an imported basis</span>
+<span class="sd">        without a singular-value spectrum.</span>
+<span class="sd">    rank : int</span>
+<span class="sd">        Number of retained basis vectors.</span>
+<span class="sd">    contrasts : int</span>
+<span class="sd">        Number of contrasts in the original signals.</span>
+<span class="sd">    retained_energy : float or None</span>
+<span class="sd">        Fraction of squared signal norm captured by the basis, or None</span>
+<span class="sd">        when importing a basis without singular values.</span>
+<span class="sd">    basis_transposed : torch.Tensor</span>
+<span class="sd">        Hermitian transpose of the basis, in MRI-NUFFT convention.</span>
+<span class="sd">        For BART and bartorch use basis.mT instead.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -473,15 +482,13 @@
 <span class="sd">    &gt;&gt;&gt; signals = FSEModel(flip=[150.0] * 8, ESP=10.0)(</span>
 <span class="sd">    ...     T1=1000.0, T2=torch.linspace(20.0, 200.0, 50)</span>
 <span class="sd">    ... )</span>
-<span class="sd">    &gt;&gt;&gt; subspace = Subspace.fit(signals, rank=3)</span>
+<span class="sd">    &gt;&gt;&gt; subspace = Subspace(signals, rank=3)</span>
 <span class="sd">    &gt;&gt;&gt; subspace.project(signals).shape</span>
 <span class="sd">    torch.Size([50, 3])</span>
 <span class="sd">    """</span>
 
     <span class="n">basis</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
-    <span class="n">singular_values</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
-    <span class="n">dictionary</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">simulation</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">singular_values</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="n">_total_energy</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">compare</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
     <span class="nd">@property</span>
@@ -495,13 +502,15 @@
         <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">basis</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">retained_energy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">retained_energy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Fraction of total squared signal norm captured by the retained basis.</span>
 
 <span class="sd">        One minus this fraction is the relative squared projection error of the</span>
 <span class="sd">        training signals. For a randomized fit, this is a conservative estimate</span>
 <span class="sd">        from the singular values of the projected dictionary.</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">singular_values</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
         <span class="n">energy</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">singular_values</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">square</span><span class="p">()</span>
         <span class="n">total</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span>
             <span class="n">energy</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_total_energy</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_total_energy</span>
@@ -566,17 +575,14 @@
         <span class="k">return</span> <span class="n">coefficients</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">dtype</span><span class="p">)</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">basis</span><span class="o">.</span><span class="n">mT</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">dtype</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">coefficients</span><span class="o">.</span><span class="n">device</span><span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="Subspace.fit">
-<a class="viewcode-back" href="../../generated/blochsim.Subspace.html#blochsim.Subspace.fit">[docs]</a>
-    <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span>
-        <span class="bp">cls</span><span class="p">,</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
         <span class="n">signals</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
         <span class="n">rank</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">max_rank</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Subspace</span><span class="p">:</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Fit the principal temporal subspace using singular value decomposition.</span>
 
 <span class="sd">        The basis comprises the first ``rank`` left singular vectors of the matrix</span>
@@ -619,7 +625,9 @@
             <span class="p">)</span>
             <span class="k">if</span> <span class="n">cap</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"max_rank and signal dimensions must be positive"</span><span class="p">)</span>
-            <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_fit_tolerance</span><span class="p">(</span><span class="n">flat</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">,</span> <span class="n">cap</span><span class="p">)</span>
+            <span class="n">basis</span><span class="p">,</span> <span class="n">singular_values</span><span class="p">,</span> <span class="n">total</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fit_tolerance</span><span class="p">(</span><span class="n">flat</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">,</span> <span class="n">cap</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_set</span><span class="p">(</span><span class="n">basis</span><span class="p">,</span> <span class="n">singular_values</span><span class="p">,</span> <span class="n">total</span><span class="p">)</span>
+            <span class="k">return</span>
         <span class="k">if</span> <span class="n">max_rank</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">rank</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"specify rank, or tolerance with an optional max_rank"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">rank</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
@@ -629,11 +637,12 @@
                 <span class="sa">f</span><span class="s2">"rank=</span><span class="si">{</span><span class="n">rank</span><span class="si">}</span><span class="s2"> exceeds the signals' dimensions </span><span class="si">{</span><span class="nb">tuple</span><span class="p">(</span><span class="n">flat</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
         <span class="n">basis</span><span class="p">,</span> <span class="n">singular_values</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">svd</span><span class="p">(</span><span class="n">flat</span><span class="o">.</span><span class="n">mT</span><span class="p">,</span> <span class="n">full_matrices</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">basis</span><span class="o">=</span><span class="n">basis</span><span class="p">[:,</span> <span class="p">:</span><span class="n">rank</span><span class="p">],</span> <span class="n">singular_values</span><span class="o">=</span><span class="n">singular_values</span><span class="p">)</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_set</span><span class="p">(</span><span class="n">basis</span><span class="p">[:,</span> <span class="p">:</span><span class="n">rank</span><span class="p">],</span> <span class="n">singular_values</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
 
-
-    <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_fit_tolerance</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">flat</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">cap</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Subspace</span><span class="p">:</span>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_fit_tolerance</span><span class="p">(</span>
+        <span class="n">flat</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">cap</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Fit row signals without storing the full left singular vectors."""</span>
         <span class="k">if</span> <span class="nb">min</span><span class="p">(</span><span class="n">flat</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">cap</span><span class="p">:</span>
             <span class="n">_</span><span class="p">,</span> <span class="n">singular_values</span><span class="p">,</span> <span class="n">vh</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">svd</span><span class="p">(</span><span class="n">flat</span><span class="p">,</span> <span class="n">full_matrices</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
@@ -658,11 +667,49 @@
         <span class="p">)</span> <span class="o">/</span> <span class="n">total</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mf">1e-300</span><span class="p">)</span>
         <span class="n">rank</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">residual</span> <span class="o">&gt;</span> <span class="n">tolerance</span><span class="o">**</span><span class="mi">2</span><span class="p">))</span> <span class="o">+</span> <span class="mi">1</span>
         <span class="n">rank</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">rank</span><span class="p">,</span> <span class="n">cap</span><span class="p">,</span> <span class="n">singular_values</span><span class="o">.</span><span class="n">numel</span><span class="p">()))</span>
-        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
-            <span class="n">basis</span><span class="o">=</span><span class="n">vh</span><span class="p">[:</span><span class="n">rank</span><span class="p">]</span><span class="o">.</span><span class="n">mT</span><span class="p">,</span>
-            <span class="n">singular_values</span><span class="o">=</span><span class="n">singular_values</span><span class="p">,</span>
-            <span class="n">_total_energy</span><span class="o">=</span><span class="n">total</span><span class="p">,</span>
-        <span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">vh</span><span class="p">[:</span><span class="n">rank</span><span class="p">]</span><span class="o">.</span><span class="n">mT</span><span class="p">,</span> <span class="n">singular_values</span><span class="p">,</span> <span class="n">total</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_set</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">basis</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span>
+        <span class="n">singular_values</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">total_energy</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"basis"</span><span class="p">,</span> <span class="n">basis</span><span class="p">)</span>
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"singular_values"</span><span class="p">,</span> <span class="n">singular_values</span><span class="p">)</span>
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_total_energy"</span><span class="p">,</span> <span class="n">total_energy</span><span class="p">)</span>
+
+<div class="viewcode-block" id="Subspace.from_basis">
+<a class="viewcode-back" href="../../generated/blochsim.Subspace.html#blochsim.Subspace.from_basis">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_basis</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span> <span class="n">basis</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">singular_values</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Subspace</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Import an existing orthonormal temporal basis.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        basis : torch.Tensor</span>
+<span class="sd">            Orthonormal matrix of shape (contrasts, rank).</span>
+<span class="sd">        singular_values : torch.Tensor, default=None</span>
+<span class="sd">            Full singular-value spectrum, when available.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Subspace</span>
+<span class="sd">            Subspace with the supplied basis.</span>
+<span class="sd">        """</span>
+        <span class="n">basis</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">basis</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">basis</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">basis</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">basis</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"basis must have shape (contrasts, rank)"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">singular_values</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">singular_values</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">singular_values</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">singular_values</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">singular_values</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">basis</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"singular values must include all retained directions"</span><span class="p">)</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="nb">object</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">_set</span><span class="p">(</span><span class="n">basis</span><span class="p">,</span> <span class="n">singular_values</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">result</span></div>
+</div>
 
 </pre></div>
 

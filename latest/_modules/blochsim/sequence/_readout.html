@@ -242,13 +242,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -538,7 +533,7 @@
 <span class="sd">    ----------</span>
 <span class="sd">    basis : torch.Tensor</span>
 <span class="sd">        Complex sample-by-rank basis. Reconstruct the modulation as</span>
-<span class="sd">        ``coefficients(indices) @ basis.mT``.</span>
+<span class="sd">        ``modulation(indices) @ modulation.basis.mT``.</span>
 <span class="sd">    rank : int</span>
 <span class="sd">        Number of retained basis directions.</span>
 
@@ -559,7 +554,7 @@
 <span class="sd">    ...     torch.tensor([0.08]), torch.tensor([float("inf")]),</span>
 <span class="sd">    ...     torch.tensor([50.]),</span>
 <span class="sd">    ... )</span>
-<span class="sd">    &gt;&gt;&gt; (modulation.coefficients(torch.tensor([0])) @ modulation.basis.mT).shape</span>
+<span class="sd">    &gt;&gt;&gt; (modulation(torch.tensor([0])) @ modulation.basis.mT).shape</span>
 <span class="sd">    torch.Size([1, 2])</span>
 <span class="sd">    """</span>
 
@@ -661,9 +656,9 @@
                     <span class="n">kernels</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">frequencies</span><span class="p">)</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">basis</span><span class="o">.</span><span class="n">conj</span><span class="p">()</span>
                 <span class="p">)</span>
 
-<div class="viewcode-block" id="ReadoutModulation.coefficients">
-<a class="viewcode-back" href="../../../generated/blochsim.sequence.ReadoutModulation.html#blochsim.sequence.ReadoutModulation.coefficients">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">coefficients</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">indices</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+<div class="viewcode-block" id="ReadoutModulation.__call__">
+<a class="viewcode-back" href="../../../generated/blochsim.sequence.ReadoutModulation.html#blochsim.sequence.ReadoutModulation.__call__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">indices</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the modulation coefficients of selected entries.</span>
 
 <span class="sd">        Parameters</span>

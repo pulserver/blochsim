@@ -8,140 +8,71 @@ object lists as tables, each entry linking the stub this page writes;
 writing them here keeps them out of the toctree the sidebar is built
 from.
 
-.. currentmodule:: blochsim.estimators
-
-.. autosummary::
-   :toctree: generated
-   :nosignatures:
-
-   DictionaryMatcher
-   LookupTable
-   PERK
-
-.. currentmodule:: blochsim.magnetization
-
-.. autosummary::
-   :toctree: generated
-   :nosignatures:
-
-   EPGMagnetization
-
 .. currentmodule:: blochsim
 
 .. autosummary::
    :toctree: generated
    :nosignatures:
 
-   SignalModel
-   EventHandlers
-   ModelOperator
    Subspace
-   cuda_available
-
-.. currentmodule:: blochsim.operators
-
-.. autosummary::
-   :toctree: generated
-   :nosignatures:
-
-   Operator
-   SequenceOperator
-   Excitation
-   CrushedRefocusing
-   Refocusing
-   IdealInversion
-   OffResonancePulse
-   SampledRFPulse
-   Sample
-   Wait
-   ShiftOrder
-   SpoilTransverse
-   SampleThenWait
-   SampleThenShift
-   ShiftThenSample
-   SampleThenSpoil
-   SampleEchoCenter
-
-.. currentmodule:: blochsim.optim
+   estimators.DictionaryMatcher
+   estimators.LookupTable
+   estimators.PERK
+   optim.Bounded
+   optim.SequenceDesign
+   optim.crlb
+   trains.prescribed_flips
+   trains.effective_te
+   trains.busse_flips
+   trains.busse_centre_echo
+   ModelOperator
+   sequence.ReadoutModulation
 
 .. autosummary::
    :toctree: generated
    :nosignatures:
 
-   Bounded
-   SequenceDesign
-   crlb
-
-.. currentmodule:: blochsim.sequence
-
-.. autosummary::
-   :toctree: generated
-   :nosignatures:
-
-   rf_definition
-   ShimDefinition
-   compose_spinor
-   SequenceDescription
-   read_mrd_description
-   SequenceEvent
-   RfDefinition
-   RfShape
-   TissueProperties
-   ideal_rf_definition
-   integrate_slice_profile
-   ExactSliceProfile
-   EpgEngine
-   ReadoutModulation
-   SimulationResult
-   pack_description
-   simulate_subspace
-   execution_device
+   EventHandlers
+   operators.Operator
+   operators.Excitation
+   operators.CrushedRefocusing
+   operators.Refocusing
+   operators.IdealInversion
+   operators.OffResonancePulse
+   operators.SampledRFPulse
+   operators.Sample
+   operators.Wait
+   operators.ShiftOrder
+   operators.SpoilTransverse
+   operators.SampleThenWait
+   operators.SampleThenShift
+   operators.ShiftThenSample
+   operators.SampleThenSpoil
+   operators.SampleEchoCenter
+   magnetization.EPGMagnetization
+   pulses.RFWaveform
+   pulses.ShimDefinition
+   pulses.SpinorRotation
+   pulses.SliceProfile
 
 .. autosummary::
    :toctree: generated
    :nosignatures:
    :template: autosummary/enum.rst
 
-   EventType
-   RfUse
-   RfMode
-   AdcRole
-   EventAction
-
-.. currentmodule:: blochsim.simulators
+   operators.AdcRole
+   operators.RfUse
+   operators.EventAction
 
 .. autosummary::
    :toctree: generated
    :nosignatures:
 
-   asl_sim
-   bssfp_sim
-   bssfp_train_sim
-   cest_sim
-   diffusion_sim
-   double_angle_sim
-   fmssfp_sim
-   fse_sim
-   hsfp_sim
-   hyperecho_sim
-   inversion_recovery_sim
-   irbssfp_sim
-   look_locker_sim
-   lorentzian_sim
-   molli_sim
-   mp2rage_sim
-   mp2rage_train_sim
-   mprage_sim
-   mrf_sim
-   multi_echo_sim
-   multi_gradient_echo_sim
-   spgr_sim
-   spgr_train_sim
-   spin_echo_sim
-   stimulated_echo_sim
-   mpnrage_sim
-
-.. currentmodule:: blochsim
+   SignalModel
+   EPGModel
+   ClosedFormModel
+   sequence.SimulationResult
+   cuda_available
 
 .. autosummary::
    :toctree: generated
@@ -172,15 +103,30 @@ from.
    models.DiffusionModel
    models.CESTModel
    models.LorentzianModel
-
-.. currentmodule:: blochsim.trains
-
-.. autosummary::
-   :toctree: generated
-   :nosignatures:
-
-   prescribed_flips
-   effective_te
-   busse_flips
-   busse_centre_echo
+   simulators.asl_sim
+   simulators.bssfp_sim
+   simulators.bssfp_train_sim
+   simulators.cest_sim
+   simulators.diffusion_sim
+   simulators.double_angle_sim
+   simulators.fmssfp_sim
+   simulators.fse_sim
+   simulators.hsfp_sim
+   simulators.hyperecho_sim
+   simulators.inversion_recovery_sim
+   simulators.irbssfp_sim
+   simulators.look_locker_sim
+   simulators.lorentzian_sim
+   simulators.molli_sim
+   simulators.mp2rage_sim
+   simulators.mp2rage_train_sim
+   simulators.mprage_sim
+   simulators.mrf_sim
+   simulators.multi_echo_sim
+   simulators.multi_gradient_echo_sim
+   simulators.spgr_sim
+   simulators.spgr_train_sim
+   simulators.spin_echo_sim
+   simulators.stimulated_echo_sim
+   simulators.mpnrage_sim
 

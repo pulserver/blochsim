@@ -241,13 +241,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -484,9 +479,7 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.ReadoutModulation"><code class="docutils literal notranslate"><span class="pre">ReadoutModulation</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.ReadoutModulation.basis"><code class="docutils literal notranslate"><span class="pre">ReadoutModulation.basis</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.ReadoutModulation.rank"><code class="docutils literal notranslate"><span class="pre">ReadoutModulation.rank</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.ReadoutModulation.coefficients"><code class="docutils literal notranslate"><span class="pre">ReadoutModulation.coefficients()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.ReadoutModulation.__call__"><code class="docutils literal notranslate"><span class="pre">ReadoutModulation.__call__()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -505,8 +498,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="blochsim.sequence.ReadoutModulation">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.sequence.</span></span><span class="sig-name descname"><span class="pre">ReadoutModulation</span></span><a class="reference internal" href="../_modules/blochsim/sequence/_readout.html#ReadoutModulation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.ReadoutModulation" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Low-rank transverse evolution during a set of ADC sampling intervals.</p>
+<dd><p>Low-rank transverse evolution during a set of ADC sampling intervals.</p>
 <p>Model transverse relaxation relative to an echo, reversible dephasing
 relative to a refocused coherence, and bulk off-resonance. The basis is
 fitted in bounded-memory blocks and the coefficients tabulated in
@@ -531,30 +523,14 @@ restore decay already included in the echo’s magnetization.</p></li>
 at 512, so this is not a guaranteed bound in all cases.</p></li>
 </ul>
 </dd>
-</dl>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="blochsim.sequence.ReadoutModulation.basis">
-<span class="sig-name descname"><span class="pre">basis</span></span><a class="headerlink" href="#blochsim.sequence.ReadoutModulation.basis" title="Link to this definition">#</a></dt>
-<dd><p>Complex sample-by-rank basis. Reconstruct the modulation as
-<code class="docutils literal notranslate"><span class="pre">coefficients(indices)</span> <span class="pre">&#64;</span> <span class="pre">basis.mT</span></code>.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
+<dt class="field-even">Attributes<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>basis</strong> (<em>torch.Tensor</em>) – Complex sample-by-rank basis. Reconstruct the modulation as
+<code class="docutils literal notranslate"><span class="pre">modulation(indices)</span> <span class="pre">&#64;</span> <span class="pre">modulation.basis.mT</span></code>.</p></li>
+<li><p><strong>rank</strong> (<em>int</em>) – Number of retained basis directions.</p></li>
+</ul>
 </dd>
 </dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="blochsim.sequence.ReadoutModulation.rank">
-<span class="sig-name descname"><span class="pre">rank</span></span><a class="headerlink" href="#blochsim.sequence.ReadoutModulation.rank" title="Link to this definition">#</a></dt>
-<dd><p>Number of retained basis directions.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
-</dd>
-</dl>
-</dd></dl>
-
 <p class="rubric">Notes</p>
 <p>The three time arrays have identical, nonempty 1D shapes. The three
 tissue tensors have identical 1D shapes and share a device.</p>
@@ -568,22 +544,13 @@ grids and rank selection; it is not differentiable.</p>
 <span class="gp">... </span>    <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mf">0.08</span><span class="p">]),</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)]),</span>
 <span class="gp">... </span>    <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mf">50.</span><span class="p">]),</span>
 <span class="gp">... </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">modulation</span><span class="o">.</span><span class="n">coefficients</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mi">0</span><span class="p">]))</span> <span class="o">@</span> <span class="n">modulation</span><span class="o">.</span><span class="n">basis</span><span class="o">.</span><span class="n">mT</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">modulation</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mi">0</span><span class="p">]))</span> <span class="o">@</span> <span class="n">modulation</span><span class="o">.</span><span class="n">basis</span><span class="o">.</span><span class="n">mT</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
 <span class="go">torch.Size([1, 2])</span>
 </pre></div>
 </div>
-<p class="rubric">Methods</p>
-<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.sequence.ReadoutModulation.coefficients" title="blochsim.sequence.ReadoutModulation.coefficients"><code class="xref py py-obj docutils literal notranslate"><span class="pre">coefficients</span></code></a></p></td>
-<td><p>Return the modulation coefficients of selected entries.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
 <dl class="py method">
-<dt class="sig sig-object py" id="blochsim.sequence.ReadoutModulation.coefficients">
-<span class="sig-name descname"><span class="pre">coefficients</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_readout.html#ReadoutModulation.coefficients"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.ReadoutModulation.coefficients" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="blochsim.sequence.ReadoutModulation.__call__">
+<span class="sig-name descname"><span class="pre">__call__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/sequence/_readout.html#ReadoutModulation.__call__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.sequence.ReadoutModulation.__call__" title="Link to this definition">#</a></dt>
 <dd><p>Return the modulation coefficients of selected entries.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -632,9 +599,7 @@ grids and rank selection; it is not differentiable.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.ReadoutModulation"><code class="docutils literal notranslate"><span class="pre">ReadoutModulation</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.ReadoutModulation.basis"><code class="docutils literal notranslate"><span class="pre">ReadoutModulation.basis</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.ReadoutModulation.rank"><code class="docutils literal notranslate"><span class="pre">ReadoutModulation.rank</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.ReadoutModulation.coefficients"><code class="docutils literal notranslate"><span class="pre">ReadoutModulation.coefficients()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.sequence.ReadoutModulation.__call__"><code class="docutils literal notranslate"><span class="pre">ReadoutModulation.__call__()</span></code></a></li>
 </ul>
 </li>
 </ul>

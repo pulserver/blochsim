@@ -242,13 +242,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -434,7 +429,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClosedFormModel</span><span class="p">,</span> <span class="n">EPGModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">OffResonancePulse</span><span class="p">,</span> <span class="n">SampledRFPulse</span><span class="p">,</span> <span class="n">SpoilTransverse</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._pulses</span><span class="w"> </span><span class="kn">import</span> <span class="n">sample_count</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.gradient_echo</span><span class="w"> </span><span class="kn">import</span> <span class="n">GAMMA_BAR_HZ_PER_T</span>
@@ -442,7 +437,7 @@
 
 <div class="viewcode-block" id="LorentzianModel">
 <a class="viewcode-back" href="../../../generated/blochsim.models.LorentzianModel.html#blochsim.models.LorentzianModel">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">LorentzianModel</span><span class="p">(</span><span class="n">SignalModel</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">LorentzianModel</span><span class="p">(</span><span class="n">ClosedFormModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Lorentzian model of a chemical exchange saturation transfer (CEST) Z-spectrum.</span>
 
 <span class="sd">    The model represents the water signal as the superposition of Lorentzian</span>
@@ -516,16 +511,14 @@
         <span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">**</span><span class="n">values</span><span class="p">)</span>
 
-<div class="viewcode-block" id="LorentzianModel.evaluate">
-<a class="viewcode-back" href="../../../generated/blochsim.models.LorentzianModel.html#blochsim.models.LorentzianModel.evaluate">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">offsets</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the saturated water signal at each offset."""</span>
-        <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">offsets</span><span class="p">)</span>
+        <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">offsets</span><span class="p">)</span>
         <span class="n">remaining</span> <span class="o">=</span> <span class="mf">1.0</span>
         <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pools</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
             <span class="n">amplitude</span> <span class="o">=</span> <span class="n">held</span><span class="p">[</span><span class="sa">f</span><span class="s2">"pool</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">_amplitude"</span><span class="p">]</span>
@@ -533,13 +526,12 @@
             <span class="n">distance</span> <span class="o">=</span> <span class="n">offsets</span> <span class="o">-</span> <span class="n">held</span><span class="p">[</span><span class="sa">f</span><span class="s2">"pool</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">_shift"</span><span class="p">]</span>
             <span class="n">remaining</span> <span class="o">=</span> <span class="n">remaining</span> <span class="o">-</span> <span class="n">amplitude</span> <span class="o">*</span> <span class="n">half</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="p">(</span><span class="n">half</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">distance</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">held</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"M0"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">remaining</span></div>
-</div>
 
 
 
 <div class="viewcode-block" id="CESTModel">
 <a class="viewcode-back" href="../../../generated/blochsim.models.CESTModel.html#blochsim.models.CESTModel">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">CESTModel</span><span class="p">(</span><span class="n">SignalModel</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">CESTModel</span><span class="p">(</span><span class="n">EPGModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Simulate a CEST Z-spectrum using the Bloch–McConnell equations.</span>
 
 <span class="sd">    Each saturation frequency is simulated from equilibrium with a train of</span>
@@ -681,13 +673,11 @@
         <span class="k">return</span> <span class="n">parts</span></div>
 
 
-<div class="viewcode-block" id="CESTModel.evaluate">
-<a class="viewcode-back" href="../../../generated/blochsim.models.CESTModel.html#blochsim.models.CESTModel.evaluate">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the longitudinal magnetization, offsets last."""</span>
         <span class="c1"># One train per offset, each read once: (offsets, voxels) or, for a</span>
         <span class="c1"># single voxel, (offsets,).</span>
-        <span class="n">signal</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="n">sequence</span><span class="p">)[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">movedim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">signal</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="n">sequence</span><span class="p">)[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">movedim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
         <span class="c1"># The read is a pi/2 pulse, which the transmit field scales and turns</span>
         <span class="c1"># like every other, so it lays Mz along -i exp(i phase) sin(b1 pi/2).</span>
         <span class="n">tissue</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tissue</span><span class="p">(</span><span class="n">properties</span><span class="p">)</span>
@@ -698,7 +688,6 @@
         <span class="k">if</span> <span class="n">batch</span><span class="p">:</span>
             <span class="n">read</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="n">read</span><span class="p">,</span> <span class="n">batch</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
         <span class="k">return</span> <span class="p">(</span><span class="n">signal</span> <span class="o">/</span> <span class="n">read</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">signal</span><span class="o">.</span><span class="n">dtype</span><span class="p">))</span><span class="o">.</span><span class="n">real</span></div>
-</div>
 
 </pre></div>
 

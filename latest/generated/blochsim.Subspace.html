@@ -243,13 +243,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -486,15 +481,12 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace"><code class="docutils literal notranslate"><span class="pre">Subspace</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.rank"><code class="docutils literal notranslate"><span class="pre">Subspace.rank</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.contrasts"><code class="docutils literal notranslate"><span class="pre">Subspace.contrasts</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.retained_energy"><code class="docutils literal notranslate"><span class="pre">Subspace.retained_energy</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.basis_transposed"><code class="docutils literal notranslate"><span class="pre">Subspace.basis_transposed</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.project"><code class="docutils literal notranslate"><span class="pre">Subspace.project()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.expand"><code class="docutils literal notranslate"><span class="pre">Subspace.expand()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.fit"><code class="docutils literal notranslate"><span class="pre">Subspace.fit()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.from_basis"><code class="docutils literal notranslate"><span class="pre">Subspace.from_basis()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-subspace">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.Subspace</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -511,23 +503,32 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="blochsim.Subspace">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.</span></span><span class="sig-name descname"><span class="pre">Subspace</span></span><a class="reference internal" href="../_modules/blochsim/_subspace.html#Subspace"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.Subspace" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Orthonormal temporal basis for subspace reconstruction.</p>
+<dd><p>Orthonormal temporal basis for subspace reconstruction.</p>
 <p>Compute the leading left singular vectors of a simulated signal dictionary
-with <a class="reference internal" href="#blochsim.Subspace.fit" title="blochsim.Subspace.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fit()</span></code></a>. Each signal then has a representation in a smaller set
+at construction. Each signal then has a representation in a smaller set
 of coefficient images instead of one image per contrast. <a class="reference internal" href="#blochsim.Subspace.project" title="blochsim.Subspace.project"><code class="xref py py-meth docutils literal notranslate"><span class="pre">project()</span></code></a>
 maps contrasts to coefficients and <a class="reference internal" href="#blochsim.Subspace.expand" title="blochsim.Subspace.expand"><code class="xref py py-meth docutils literal notranslate"><span class="pre">expand()</span></code></a> reconstructs the signal
 from those coefficients. Instances are immutable.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>basis</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Orthonormal basis of shape <code class="docutils literal notranslate"><span class="pre">(contrasts,</span> <span class="pre">rank)</span></code>; complex when the
-signals are.</p></li>
-<li><p><strong>singular_values</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – All singular values for an exact decomposition, or the estimated leading
-singular values for a randomized decomposition.</p></li>
-<li><p><strong>dictionary</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=None</em>) – Signals the basis was fitted to, of shape <code class="docutils literal notranslate"><span class="pre">(atoms,</span> <span class="pre">contrasts)</span></code>. Set
-by <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.simulate_subspace</span></code>, not by <a class="reference internal" href="#blochsim.Subspace.fit" title="blochsim.Subspace.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fit()</span></code></a>.</p></li>
-<li><p><strong>simulation</strong> (<a class="reference internal" href="blochsim.sequence.SimulationResult.html#blochsim.sequence.SimulationResult" title="blochsim.sequence.SimulationResult"><em>SimulationResult</em></a><em>, </em><em>default=None</em>) – Simulation result used to construct the dictionary, including sample labels. Set by <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.simulate_subspace</span></code>.</p></li>
+<li><p><strong>signals</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Signals of shape (…, contrasts).</p></li>
+<li><p><strong>rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Fixed retained rank.</p></li>
+<li><p><strong>tolerance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Target relative Frobenius residual, instead of a fixed rank.</p></li>
+<li><p><strong>max_rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Maximum rank for a tolerance-driven fit.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Attributes<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>basis</strong> (<em>torch.Tensor</em>) – Orthonormal basis of shape (contrasts, rank).</p></li>
+<li><p><strong>singular_values</strong> (<em>torch.Tensor or None</em>) – Singular values of the decomposition. None for an imported basis
+without a singular-value spectrum.</p></li>
+<li><p><strong>rank</strong> (<em>int</em>) – Number of retained basis vectors.</p></li>
+<li><p><strong>contrasts</strong> (<em>int</em>) – Number of contrasts in the original signals.</p></li>
+<li><p><strong>retained_energy</strong> (<em>float or None</em>) – Fraction of squared signal norm captured by the basis, or None
+when importing a basis without singular values.</p></li>
+<li><p><strong>basis_transposed</strong> (<em>torch.Tensor</em>) – Hermitian transpose of the basis, in MRI-NUFFT convention.
+For BART and bartorch use basis.mT instead.</p></li>
 </ul>
 </dd>
 </dl>
@@ -538,59 +539,11 @@ by <code class="docutils literal notranslate"><span class="pre">blochsim.sequenc
 <span class="gp">&gt;&gt;&gt; </span><span class="n">signals</span> <span class="o">=</span> <span class="n">FSEModel</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="p">[</span><span class="mf">150.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">8</span><span class="p">,</span> <span class="n">ESP</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)(</span>
 <span class="gp">... </span>    <span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">200.0</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
 <span class="gp">... </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">subspace</span> <span class="o">=</span> <span class="n">Subspace</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">signals</span><span class="p">,</span> <span class="n">rank</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">subspace</span> <span class="o">=</span> <span class="n">Subspace</span><span class="p">(</span><span class="n">signals</span><span class="p">,</span> <span class="n">rank</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">subspace</span><span class="o">.</span><span class="n">project</span><span class="p">(</span><span class="n">signals</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
 <span class="go">torch.Size([50, 3])</span>
 </pre></div>
 </div>
-<p class="rubric">Methods</p>
-<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.Subspace.expand" title="blochsim.Subspace.expand"><code class="xref py py-obj docutils literal notranslate"><span class="pre">expand</span></code></a></p></td>
-<td><p>Expand coefficients to contrasts, giving <code class="docutils literal notranslate"><span class="pre">coefficients</span> <span class="pre">&#64;</span> <span class="pre">basis.mT</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#blochsim.Subspace.fit" title="blochsim.Subspace.fit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit</span></code></a></p></td>
-<td><p>Fit the principal temporal subspace using singular value decomposition.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.Subspace.project" title="blochsim.Subspace.project"><code class="xref py py-obj docutils literal notranslate"><span class="pre">project</span></code></a></p></td>
-<td><p>Project <code class="docutils literal notranslate"><span class="pre">signals</span></code> onto the basis, giving <code class="docutils literal notranslate"><span class="pre">signals</span> <span class="pre">&#64;</span> <span class="pre">basis.conj()</span></code>.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<dl class="py property">
-<dt class="sig sig-object py" id="blochsim.Subspace.rank">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">rank</span></span><a class="headerlink" href="#blochsim.Subspace.rank" title="Link to this definition">#</a></dt>
-<dd><p>Number of retained basis vectors.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="blochsim.Subspace.contrasts">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">contrasts</span></span><a class="headerlink" href="#blochsim.Subspace.contrasts" title="Link to this definition">#</a></dt>
-<dd><p>Number of contrasts, the length of the time axis the basis spans.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="blochsim.Subspace.retained_energy">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">retained_energy</span></span><a class="headerlink" href="#blochsim.Subspace.retained_energy" title="Link to this definition">#</a></dt>
-<dd><p>Fraction of total squared signal norm captured by the retained basis.</p>
-<p>One minus this fraction is the relative squared projection error of the
-training signals. For a randomized fit, this is a conservative estimate
-from the singular values of the projected dictionary.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="blochsim.Subspace.basis_transposed">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">basis_transposed</span></span><a class="headerlink" href="#blochsim.Subspace.basis_transposed" title="Link to this definition">#</a></dt>
-<dd><p>Hermitian transpose of the basis, shape <code class="docutils literal notranslate"><span class="pre">(rank,</span> <span class="pre">contrasts)</span></code>.</p>
-<p>This is the convention used by MRI-NUFFT’s <code class="docutils literal notranslate"><span class="pre">MRISubspace</span></code>. Its expansion
-uses <code class="docutils literal notranslate"><span class="pre">image_t</span> <span class="pre">=</span> <span class="pre">sum_k</span> <span class="pre">conj(modes[k,</span> <span class="pre">t])</span> <span class="pre">c_k</span></code>, and its projection uses
-<code class="docutils literal notranslate"><span class="pre">c_k</span> <span class="pre">=</span> <span class="pre">sum_t</span> <span class="pre">modes[k,</span> <span class="pre">t]</span> <span class="pre">image_t</span></code>, consistent with <a class="reference internal" href="#blochsim.Subspace.expand" title="blochsim.Subspace.expand"><code class="xref py py-meth docutils literal notranslate"><span class="pre">expand()</span></code></a> and
-<a class="reference internal" href="#blochsim.Subspace.project" title="blochsim.Subspace.project"><code class="xref py py-meth docutils literal notranslate"><span class="pre">project()</span></code></a>. BART’s <code class="docutils literal notranslate"><span class="pre">pics</span> <span class="pre">-B</span></code> and bartorch’s <code class="docutils literal notranslate"><span class="pre">basis=</span></code> contract
-without conjugation, <code class="docutils literal notranslate"><span class="pre">image_t</span> <span class="pre">=</span> <span class="pre">sum_k</span> <span class="pre">B[k,</span> <span class="pre">t]</span> <span class="pre">c_k</span></code>; pass <code class="docutils literal notranslate"><span class="pre">basis.mT</span></code>
-to them instead. The two conventions agree for real bases.</p>
-</dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="blochsim.Subspace.project">
 <span class="sig-name descname"><span class="pre">project</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_subspace.html#Subspace.project"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.Subspace.project" title="Link to this definition">#</a></dt>
@@ -631,40 +584,37 @@ span of the basis.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="blochsim.Subspace.fit">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">fit</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_subspace.html#Subspace.fit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.Subspace.fit" title="Link to this definition">#</a></dt>
-<dd><p>Fit the principal temporal subspace using singular value decomposition.</p>
-<p>The basis comprises the first <code class="docutils literal notranslate"><span class="pre">rank</span></code> left singular vectors of the matrix
-whose columns contain the individual signals. The data are not centred.
-Specify either a fixed rank or a target relative Frobenius residual.
-A tolerance-driven fit with a small rank cap uses randomized SVD to
-avoid decomposing the full dictionary.</p>
+<dt class="sig sig-object py" id="blochsim.Subspace.from_basis">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_basis</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_subspace.html#Subspace.from_basis"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.Subspace.from_basis" title="Link to this definition">#</a></dt>
+<dd><p>Import an existing orthonormal temporal basis.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>signals</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Signals of shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>; leading axes are flattened
-into atoms.</p></li>
-<li><p><strong>rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Number of directions to keep. Required for a fixed-rank fit.</p></li>
-<li><p><strong>tolerance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Relative Frobenius residual to target, used instead of <code class="docutils literal notranslate"><span class="pre">rank</span></code>.</p></li>
-<li><p><strong>max_rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Maximum retained rank; None uses the available rank.
-The tolerance may remain unmet at the cap.</p></li>
+<li><p><strong>basis</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Orthonormal matrix of shape (contrasts, rank).</p></li>
+<li><p><strong>singular_values</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=None</em>) – Full singular-value spectrum, when available.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The fitted basis.</p>
+<dd class="field-even"><p>Subspace with the supplied basis.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#blochsim.Subspace" title="blochsim.Subspace">Subspace</a></p>
-</dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the rank or tolerance selection is invalid.</p>
 </dd>
 </dl>
 </dd></dl>
 
 </dd></dl>
 
-<span class="target" id="sphx-glr-backref-blochsim-subspace"></span></section>
+<section id="examples-using-blochsim-subspace">
+<span id="sphx-glr-backref-blochsim-subspace"></span><h2>Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.Subspace</span></code><a class="headerlink" href="#examples-using-blochsim-subspace" title="Link to this heading">#</a></h2>
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="This example estimates T1, T2 and proton density from synthetic magnetic resonance fingerprinting (MRF) signals using dictionary matching. It compares a full dictionary with temporal compression and dictionary clustering. Compression reduces the length of the inner products; clustering reduces the number of atoms compared."><img alt="" src="../_images/sphx_glr_01-dictionary-matching_thumb.png" />
+<p><a class="reference internal" href="autoexamples/02-parameter-inference/01-dictionary-matching.html"><span class="doc">Dictionary matching</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Dictionary matching</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Parameter estimation via regression with kernels (PERK) learns a mapping from simulated signals to tissue parameters. In this example we train on random draws from a prior, fit ridge regression in a random Fourier feature space, and compare the resulting T1, T2 and proton density maps with dictionary matching. Increasing the number of features trades computational cost for model capacity. The reported uncertainty is compared with a Cramér-Rao bound."><img alt="" src="../_images/sphx_glr_04-perk_thumb.png" />
+<p><a class="reference internal" href="autoexamples/02-parameter-inference/04-perk.html"><span class="doc">PERK: kernel ridge regression</span></a></p>
+  <div class="sphx-glr-thumbnail-title">PERK: kernel ridge regression</div>
+</div></div></section>
+</section>
 
 
                 </article>
@@ -696,15 +646,12 @@ The tolerance may remain unmet at the cap.</p></li>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace"><code class="docutils literal notranslate"><span class="pre">Subspace</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.rank"><code class="docutils literal notranslate"><span class="pre">Subspace.rank</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.contrasts"><code class="docutils literal notranslate"><span class="pre">Subspace.contrasts</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.retained_energy"><code class="docutils literal notranslate"><span class="pre">Subspace.retained_energy</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.basis_transposed"><code class="docutils literal notranslate"><span class="pre">Subspace.basis_transposed</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.project"><code class="docutils literal notranslate"><span class="pre">Subspace.project()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.expand"><code class="docutils literal notranslate"><span class="pre">Subspace.expand()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.fit"><code class="docutils literal notranslate"><span class="pre">Subspace.fit()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.Subspace.from_basis"><code class="docutils literal notranslate"><span class="pre">Subspace.from_basis()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-subspace">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.Subspace</span></code></a></li>
 </ul>
   </nav></div>
 

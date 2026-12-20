@@ -259,7 +259,7 @@ def fitted(unknown):
         fixed["offset"] = FLOOR
     problem = nlop.SignalModel(
         ModelOperator(
-            simulator.bind(**fixed),
+            type(simulator)(**{**simulator.protocol, **simulator.bound, **fixed}),
             *unknown,
             bounds={name: BOUNDS[name] for name in unknown},
             amplitude=False,
@@ -303,7 +303,9 @@ print(
 # normalized shape. The first dictionary assumes zero offset.
 T2_GRID = torch.logspace(1.0, np.log10(500.0), 400)
 
-match = DictionaryMatcher(simulator.bind(M0=1.0, offset=0.0)).fit(T2=T2_GRID, seed=0)
+match = DictionaryMatcher(
+    type(simulator)(**simulator.protocol, **simulator.bound, M0=1.0, offset=0.0)
+).fit(T2=T2_GRID, seed=0)
 
 # %%
 # The second dictionary samples the offset relative to unit proton density,
@@ -312,22 +314,26 @@ match = DictionaryMatcher(simulator.bind(M0=1.0, offset=0.0)).fit(T2=T2_GRID, se
 offsets = torch.linspace(0.0, 0.15, 40)
 grid_t2, grid_offset = torch.meshgrid(T2_GRID, offsets, indexing="ij")
 
-wide = DictionaryMatcher(simulator.bind(M0=1.0)).fit(
-    T2=grid_t2.reshape(-1), offset=grid_offset.reshape(-1), seed=0
-)
+wide = DictionaryMatcher(
+    type(simulator)(**simulator.protocol, **simulator.bound, M0=1.0)
+).fit(T2=grid_t2.reshape(-1), offset=grid_offset.reshape(-1), seed=0)
 
 
 # sphinx_gallery_start_ignore
 def matched(floors):
     """Fit a matcher over T2, and over this many values of the offset."""
     if floors == 1:
-        problem = DictionaryMatcher(simulator.bind(M0=1.0, offset=0.0))
+        problem = DictionaryMatcher(
+            type(simulator)(**simulator.protocol, **simulator.bound, M0=1.0, offset=0.0)
+        )
         ranges = {"T2": T2_GRID}
         atoms = T2_GRID.numel()
     else:
         offsets = torch.linspace(0.0, 0.15, floors)
         grid_t2, grid_offset = torch.meshgrid(T2_GRID, offsets, indexing="ij")
-        problem = DictionaryMatcher(simulator.bind(M0=1.0))
+        problem = DictionaryMatcher(
+            type(simulator)(**simulator.protocol, **simulator.bound, M0=1.0)
+        )
         ranges = {
             "T2": grid_t2.reshape(-1),
             "offset": grid_offset.reshape(-1),

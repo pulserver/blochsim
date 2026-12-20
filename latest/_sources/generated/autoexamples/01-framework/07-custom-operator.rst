@@ -100,10 +100,10 @@ are not inherently spoiling the desired echo.
 
     import torch
 
-    from blochsim.operators import Wait, SpoilTransverse, SequenceOperator
+    from blochsim.operators import Wait, SpoilTransverse, Operator
 
 
-    class T2Preparation(SequenceOperator):
+    class T2Preparation(Operator):
         """A T2 preparation followed by ideal spoiling."""
 
         def __init__(self, echo_time_s, *, spoil_s=2e-3):
@@ -140,13 +140,13 @@ preparation parameters:
 
 .. code-block:: Python
 
-    from blochsim import SignalModel
+    from blochsim import EPGModel
 
 
     SPOIL_S = 2e-3
 
 
-    class T2PreparedFSE(SignalModel):
+    class T2PreparedFSE(EPGModel):
         properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
         handlers = EventHandlers(
             excitation=Excitation,
@@ -252,7 +252,7 @@ the finite echo times and gradient durations of a scanner acquisition.
     from blochsim.operators import ShiftOrder, Sample
 
 
-    class DualReadout(SequenceOperator):
+    class DualReadout(Operator):
         """Sample before and after a configuration-order shift."""
 
         def __init__(self, phase_rad=0.0, *, duration_s=0.0, role=None, is_echo=True):
@@ -283,7 +283,7 @@ recovery interval:
     FLIP, TR, REPETITIONS = 30.0, 20.0, 64
 
 
-    class DESS(SignalModel):
+    class DESS(EPGModel):
         properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
         handlers = EventHandlers(excitation=Excitation, readout=DualReadout)
         states = 24
@@ -436,7 +436,7 @@ parameter is declared by the model rather than by the native engine.
 
 
     class Attenuation(Operator):
-        def apply(self, magnetization, tissue):
+        def __call__(self, magnetization, tissue):
             factor = tissue["attenuation"][..., None]
             return replace(
                 magnetization,
@@ -445,12 +445,12 @@ parameter is declared by the model rather than by the native engine.
             )
 
 
-    class AttenuatedSample(SequenceOperator):
+    class AttenuatedSample(Operator):
         def __init__(self):
             super().__init__(Attenuation(), Sample())
 
 
-    class AttenuatedGRE(SignalModel):
+    class AttenuatedGRE(EPGModel):
         properties = ("T1", "T2", "attenuation")
         handlers = EventHandlers(readout=AttenuatedSample)
         states = 1
@@ -463,8 +463,8 @@ parameter is declared by the model rather than by the native engine.
             ]
 
 
-    signal, jacobian = AttenuatedGRE(TE=20.0).jacobian(
-        "attenuation", T1=1000.0, T2=80.0, attenuation=torch.tensor([0.5, 1.0])
+    signal, jacobian = AttenuatedGRE(TE=20.0)(
+        diff="attenuation", T1=1000.0, T2=80.0, attenuation=torch.tensor([0.5, 1.0])
     )
     print(signal.abs())
     print(jacobian.abs())
@@ -490,13 +490,13 @@ parameter is declared by the model rather than by the native engine.
 The amplitude is the attenuation factor times exp(-TE/T2); its derivative
 with respect to the factor is exp(-TE/T2). The native-only compositions above
 use the fused engine. Mixed graphs pass the full magnetization state between
-native segments and custom PyTorch operations. See :doc:`/api/magnetization` for the
+native segments and custom PyTorch operations. See :doc:`/api/extensions` for the
 supported physical effects and execution settings.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.324 seconds)
+   **Total running time of the script:** (0 minutes 0.265 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_07-custom-operator.py:

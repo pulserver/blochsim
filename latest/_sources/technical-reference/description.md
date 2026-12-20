@@ -1,7 +1,7 @@
 # Sequence description: reading rules
 
 This page specifies the conversion of Pulseq sequences and MRD streams into a
-{class}`~blochsim.sequence.SequenceDescription`. The
+the internal event representation. The
 {doc}`../explanations/description` explains how signal models use this representation.
 
 ## Events
@@ -50,11 +50,10 @@ The required `TRSize` definition gives the number of blocks in one repetition; t
 
 ```python
 from blochsim.models import FSEModel
-from blochsim.sequence import SequenceDescription
 
 # Evaluate using the tissue parameters. The imported description supplies
 # the echo spacing, train length, refocusing angles and RF waveforms.
-train = FSEModel(SequenceDescription.from_pulseq("fse.seq"), states=20)
+train = FSEModel.from_pulseq("fse.seq", states=20)
 signal = train(T1=830.0, T2=80.0)
 ```
 
@@ -79,7 +78,7 @@ The two sources normalise differently:
 
 | Source | Envelope | Event amplitude |
 | --- | --- | --- |
-| Pulseq file, {func}`~blochsim.sequence.rf_definition` | integral $1/(2\pi)$ s | flip angle in radians |
+| Pulseq file, {class}`~blochsim.pulses.RFWaveform` | integral $1/(2\pi)$ s | flip angle in radians |
 | MRD stream | peak of one | Hz |
 
 For an RF pulse with slice-select gradient $G$, the assigned bandwidth is
@@ -145,7 +144,7 @@ bit-cast; float64 values occupy two words in low-word-first order.
   shapes whether each is given and its uncompressed and stored sample counts,
   then the samples of those given.
 
-{func}`~blochsim.sequence.read_mrd_description` skips physiological waveforms
+{meth}`~blochsim.EPGModel.from_mrd` skips physiological waveforms
 and returns the XML header and descriptions in execution order, leaving the
 stream positioned at the first acquisition. The internal function
 `blochsim.sequence._mrd.description_from_waveforms` extracts descriptions from
@@ -169,11 +168,10 @@ pulses and samples (see {doc}`../explanations/signal-model`):
 
 ```python
 from blochsim.models import FSEModel, MRFModel
-from blochsim.sequence import SequenceDescription
 
 # The same file, read as a refocused train and as an unbalanced one.
-refocused = FSEModel(SequenceDescription.from_pulseq("scan.seq"))
-unbalanced = MRFModel(SequenceDescription.from_pulseq("scan.seq"))
+refocused = FSEModel.from_pulseq("scan.seq")
+unbalanced = MRFModel.from_pulseq("scan.seq")
 ```
 
 Arbitrary gradient moments are not represented in an imported description.

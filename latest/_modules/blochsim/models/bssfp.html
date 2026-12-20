@@ -242,13 +242,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -434,12 +429,12 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClosedFormModel</span>
 
 
 <div class="viewcode-block" id="bSSFPModel">
 <a class="viewcode-back" href="../../../generated/blochsim.models.bSSFPModel.html#blochsim.models.bSSFPModel">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">bSSFPModel</span><span class="p">(</span><span class="n">SignalModel</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">bSSFPModel</span><span class="p">(</span><span class="n">ClosedFormModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Analytic complex steady-state signal of balanced SSFP (bSSFP).</span>
 
 <span class="sd">    The steady-state transverse magnetization depends on the phase accrued</span>
@@ -503,9 +498,7 @@
         <span class="s2">"chemshift"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">}</span>
 
-<div class="viewcode-block" id="bSSFPModel.evaluate">
-<a class="viewcode-back" href="../../../generated/blochsim.models.bSSFPModel.html#blochsim.models.bSSFPModel.evaluate">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
         <span class="o">*</span><span class="p">,</span>
@@ -517,7 +510,7 @@
 <span class="w">        </span><span class="sd">"""Return the transverse magnetization a TE after the excitation."""</span>
         <span class="k">if</span> <span class="n">TE</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">TE</span> <span class="o">=</span> <span class="n">TR</span> <span class="o">/</span> <span class="mi">2</span>
-        <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">flip</span><span class="p">,</span> <span class="n">TR</span><span class="p">,</span> <span class="n">TE</span><span class="p">,</span> <span class="n">phase_inc</span><span class="p">)</span>
+        <span class="n">held</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_with_contrast_axis</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">flip</span><span class="p">,</span> <span class="n">TR</span><span class="p">,</span> <span class="n">TE</span><span class="p">,</span> <span class="n">phase_inc</span><span class="p">)</span>
         <span class="n">radians</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mf">180.0</span>
         <span class="n">angle</span> <span class="o">=</span> <span class="n">radians</span> <span class="o">*</span> <span class="n">flip</span> <span class="o">*</span> <span class="n">held</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"B1"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
         <span class="n">cycling</span> <span class="o">=</span> <span class="n">radians</span> <span class="o">*</span> <span class="n">phase_inc</span>
@@ -545,7 +538,6 @@
         <span class="n">across</span> <span class="o">=</span> <span class="n">density</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">recovery</span><span class="p">)</span> <span class="o">*</span> <span class="n">sin_a</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">decay</span> <span class="o">*</span> <span class="n">cos_t</span><span class="p">)</span> <span class="o">/</span> <span class="n">den</span>
 
         <span class="k">return</span> <span class="p">(</span><span class="n">along</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">across</span><span class="p">)</span> <span class="o">*</span> <span class="n">turn</span></div>
-</div>
 
 </pre></div>
 

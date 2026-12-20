@@ -118,7 +118,7 @@ plt.show()
 # Model-based T2 fitting, as well as Cramér-Rao bound analysis, needs the
 # derivative of the signal with respect to T2. ``jacobian`` returns the signal
 # and its derivatives with respect to the named properties:
-signal, dT2 = fse.jacobian("T2", flip=flip, T1=1000.0, T2=T2)
+signal, dT2 = fse(diff="T2", flip=flip, T1=1000.0, T2=T2)
 
 # %%
 # The derivative is computed in forward mode alongside the signal, not by
@@ -182,9 +182,9 @@ for states in (10, 24, 48, 64, 96, 128):
 on_cpu = fse(flip=flip, T1=1000.0, T2=T2, execution="cpu")
 
 # %%
-# To use a particular GPU, move the model and its tensor inputs to that device
-# (for example, ``fse.to("cuda")``). See the user guide for installation of the
-# optional GPU kernels.
+# To use a particular GPU, select it with ``execution="cuda:0"`` or
+# supply tensor inputs on that device. See the user guide for installation of
+# the optional GPU kernels.
 
 # %%
 # Reuse the model when evaluating different tissues with the same protocol.
@@ -193,7 +193,7 @@ on_cpu = fse(flip=flip, T1=1000.0, T2=T2, execution="cpu")
 #
 # Use the model’s Jacobian method to return the signal and its derivative:
 
-signal, dT2 = FSEModel().jacobian("T2", flip=flip, ESP=5.0, TR=3000.0, T1=1000.0, T2=T2)
+signal, dT2 = FSEModel()(diff="T2", flip=flip, ESP=5.0, TR=3000.0, T1=1000.0, T2=T2)
 
 # %%
 # Exercise

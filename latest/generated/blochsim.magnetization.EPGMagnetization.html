@@ -241,13 +241,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -483,12 +478,8 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.magnetization.EPGMagnetization"><code class="docutils literal notranslate"><span class="pre">EPGMagnetization</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.magnetization.EPGMagnetization.pool_names"><code class="docutils literal notranslate"><span class="pre">EPGMagnetization.pool_names</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.magnetization.EPGMagnetization.slice_positions"><code class="docutils literal notranslate"><span class="pre">EPGMagnetization.slice_positions</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.magnetization.EPGMagnetization.equilibrium"><code class="docutils literal notranslate"><span class="pre">EPGMagnetization.equilibrium()</span></code></a></li>
-</ul>
-</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.magnetization.EPGMagnetization"><code class="docutils literal notranslate"><span class="pre">EPGMagnetization</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-magnetization-epgmagnetization">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.magnetization.EPGMagnetization</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -505,8 +496,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="blochsim.magnetization.EPGMagnetization">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.magnetization.</span></span><span class="sig-name descname"><span class="pre">EPGMagnetization</span></span><a class="reference internal" href="../_modules/blochsim/magnetization.html#EPGMagnetization"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.magnetization.EPGMagnetization" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>EPG magnetization at an operator boundary.</p>
+<dd><p>EPG magnetization at an operator boundary.</p>
 <p>The three complex tensors have shape <code class="docutils literal notranslate"><span class="pre">(*voxel_shape,</span> <span class="pre">states)</span></code>. The
 final axis is the nonnegative configuration order. Multiple exchanging
 pools add a pool axis before the order axis, and slice integration adds
@@ -516,80 +506,44 @@ the longitudinal magnetization. The state includes the equilibrium
 magnetization scale.</p>
 <p>Custom operators return a new state rather than mutating its tensors in
 place, so that automatic differentiation can trace the operation.</p>
-<dl class="py attribute">
-<dt class="sig sig-object py">
-<span class="sig-name descname"><span class="pre">Fplus,</span> <span class="pre">Fminus,</span> <span class="pre">Z</span></span></dt>
-<dd><p>Positive and negative transverse and longitudinal configuration states.
-The final semisolid pool, if present, has zero transverse states.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="blochsim.magnetization.EPGMagnetization.pool_names">
-<span class="sig-name descname"><span class="pre">pool_names</span></span><a class="headerlink" href="#blochsim.magnetization.EPGMagnetization.pool_names" title="Link to this definition">#</a></dt>
-<dd><p>Pool labels in native order: water, b through e, and bound if present.
-The pool axis is omitted when only water is present.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> of <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="blochsim.magnetization.EPGMagnetization.slice_positions">
-<span class="sig-name descname"><span class="pre">slice_positions</span></span><a class="headerlink" href="#blochsim.magnetization.EPGMagnetization.slice_positions" title="Link to this definition">#</a></dt>
-<dd><p>Slice positions in units of slice thickness, or None without a slice
-position axis.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a> or None</p>
-</dd>
-</dl>
-</dd></dl>
-
-<p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.magnetization</span><span class="w"> </span><span class="kn">import</span> <span class="n">EPGMagnetization</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">EPGMagnetization</span><span class="o">.</span><span class="n">equilibrium</span><span class="p">(</span><span class="n">states</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">Z</span>
-<span class="go">tensor([1.+0.j, 0.+0.j, 0.+0.j, 0.+0.j])</span>
-</pre></div>
-</div>
-<p class="rubric">Methods</p>
-<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.magnetization.EPGMagnetization.equilibrium" title="blochsim.magnetization.EPGMagnetization.equilibrium"><code class="xref py py-obj docutils literal notranslate"><span class="pre">equilibrium</span></code></a></p></td>
-<td><p>Initialize a state at thermal equilibrium.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<dl class="py method">
-<dt class="sig sig-object py" id="blochsim.magnetization.EPGMagnetization.equilibrium">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">equilibrium</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/magnetization.html#EPGMagnetization.equilibrium"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.magnetization.EPGMagnetization.equilibrium" title="Link to this definition">#</a></dt>
-<dd><p>Initialize a state at thermal equilibrium.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>m0</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=1.0</em>) – Equilibrium magnetization for each voxel.</p></li>
 <li><p><strong>states</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=1</em>) – Number of retained configuration orders.</p></li>
+<li><p><strong>Fplus</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=None</em>) – Explicit configuration states instead of equilibrium initialization.</p></li>
+<li><p><strong>Fminus</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=None</em>) – Explicit configuration states instead of equilibrium initialization.</p></li>
+<li><p><strong>Z</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=None</em>) – Explicit configuration states instead of equilibrium initialization.</p></li>
+<li><p><strong>pool_names</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Names of represented pools; None selects the water pool.</p></li>
+<li><p><strong>slice_positions</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=None</em>) – Slice positions.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>State at thermal equilibrium.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#blochsim.magnetization.EPGMagnetization" title="blochsim.magnetization.EPGMagnetization">EPGMagnetization</a></p>
+<dt class="field-even">Attributes<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>Fplus, Fminus, Z</strong> (<em>torch.Tensor</em>) – Positive and negative transverse and longitudinal configuration states.
+The final semisolid pool, if present, has zero transverse states.</p></li>
+<li><p><strong>pool_names</strong> (<em>tuple of str</em>) – Pool labels in native order: water, b through e, and bound if present.
+The pool axis is omitted when only water is present.</p></li>
+<li><p><strong>slice_positions</strong> (<em>torch.Tensor or None</em>) – Slice positions in units of slice thickness, or None without a slice
+position axis.</p></li>
+</ul>
 </dd>
 </dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.magnetization</span><span class="w"> </span><span class="kn">import</span> <span class="n">EPGMagnetization</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">EPGMagnetization</span><span class="p">(</span><span class="n">states</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">Z</span>
+<span class="go">tensor([1.+0.j, 0.+0.j, 0.+0.j, 0.+0.j])</span>
+</pre></div>
+</div>
 </dd></dl>
 
-</dd></dl>
-
-<span class="target" id="sphx-glr-backref-blochsim-magnetization-epgmagnetization"></span></section>
+<section id="examples-using-blochsim-magnetization-epgmagnetization">
+<span id="sphx-glr-backref-blochsim-magnetization-epgmagnetization"></span><h2>Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.magnetization.EPGMagnetization</span></code><a class="headerlink" href="#examples-using-blochsim-magnetization-epgmagnetization" title="Link to this heading">#</a></h2>
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Lesson 1 introduced a built-in signal model. Here we construct a spin echo using the physical operators in blochsim.operators, then evaluate it as a signal model."><img alt="" src="../_images/sphx_glr_02-sequence-operators_thumb.png" />
+<p><a class="reference internal" href="autoexamples/01-framework/02-sequence-operators.html"><span class="doc">2. Physical operators</span></a></p>
+  <div class="sphx-glr-thumbnail-title">2. Physical operators</div>
+</div></div></section>
+</section>
 
 
                 </article>
@@ -620,12 +574,8 @@ position axis.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.magnetization.EPGMagnetization"><code class="docutils literal notranslate"><span class="pre">EPGMagnetization</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.magnetization.EPGMagnetization.pool_names"><code class="docutils literal notranslate"><span class="pre">EPGMagnetization.pool_names</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.magnetization.EPGMagnetization.slice_positions"><code class="docutils literal notranslate"><span class="pre">EPGMagnetization.slice_positions</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.magnetization.EPGMagnetization.equilibrium"><code class="docutils literal notranslate"><span class="pre">EPGMagnetization.equilibrium()</span></code></a></li>
-</ul>
-</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.magnetization.EPGMagnetization"><code class="docutils literal notranslate"><span class="pre">EPGMagnetization</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-magnetization-epgmagnetization">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.magnetization.EPGMagnetization</span></code></a></li>
 </ul>
   </nav></div>
 

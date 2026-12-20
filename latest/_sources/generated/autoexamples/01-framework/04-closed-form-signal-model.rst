@@ -31,7 +31,7 @@ the spin-echo equation used by :class:`~blochsim.models.SpinEchoModel`.
 **Learning objectives**
 
 - Implement an analytical signal equation in ``evaluate``.
-- Use ``with_contrast_axis`` to broadcast tissue and acquisition parameters.
+- Use ``_with_contrast_axis`` to broadcast tissue and acquisition parameters.
 - Compare the custom model with the built-in model.
 - Calculate derivatives for parameter estimation.
 
@@ -87,25 +87,29 @@ public name to ``None``: analytical models do not require fields from
 the event-based simulation kernels.
 
 The framework supplies the parameters as tensors.
-``with_contrast_axis`` appends an axis to the tissue tensors when the
+Append an axis to the tissue tensors when the
 protocol contains vector-valued parameters, allowing tissue and echo-time
 dimensions to broadcast independently.
 
-.. GENERATED FROM PYTHON SOURCE LINES 74-101
+.. GENERATED FROM PYTHON SOURCE LINES 74-105
 
 .. code-block:: Python
 
     import torch
 
-    from blochsim import SignalModel
+    from blochsim import ClosedFormModel
 
 
-    class SpinEcho(SignalModel):
+    class SpinEcho(ClosedFormModel):
         properties = {"T1": None, "T2": None, "M0": None, "inv_efficiency": None}
 
-        def evaluate(self, properties, *, TE, TR, TI=None):
+        def _evaluate(self, properties, *, TE, TR, TI=None):
             timings = (TE, TR) if TI is None else (TE, TR, TI)
-            held = self.with_contrast_axis(properties, *timings)
+            held = (
+                {name: value[..., None] for name, value in properties.items()}
+                if any(t.ndim for t in timings)
+                else properties
+            )
             rate = 1e3 / held["T1"]  # 1/s
             echo_s, repetition_s = TE * 1e-3, TR * 1e-3
             recovered = (
@@ -129,13 +133,13 @@ dimensions to broadcast independently.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 102-105
+.. GENERATED FROM PYTHON SOURCE LINES 106-109
 
 Compare the custom implementation with the built-in model for two tissues
 and four echo times, with and without inversion preparation. Both use the
 same signal equation.
 
-.. GENERATED FROM PYTHON SOURCE LINES 105-114
+.. GENERATED FROM PYTHON SOURCE LINES 109-118
 
 .. code-block:: Python
 
@@ -162,10 +166,10 @@ same signal equation.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 115-123
+.. GENERATED FROM PYTHON SOURCE LINES 119-127
 
 The output has one row per tissue and one column per echo time: the
-contrast axis ``with_contrast_axis`` added.
+contrast axis ``_with_contrast_axis`` added.
 
 Derivatives
 -----------
@@ -173,13 +177,13 @@ Derivatives
 Since the expression uses differentiable PyTorch operations, use
 ``jacobian`` to obtain the T1 and T2 derivatives at TR = 2 s:
 
-.. GENERATED FROM PYTHON SOURCE LINES 123-137
+.. GENERATED FROM PYTHON SOURCE LINES 127-141
 
 .. code-block:: Python
 
     TE_dense = torch.linspace(5.0, 200.0, 80)
     model = SpinEcho(TE=TE_dense, TR=2000.0)
-    signal, (dT1, dT2) = model.jacobian(("T1", "T2"), T1=1000.0, T2=80.0)
+    signal, (dT1, dT2) = model(diff=("T1", "T2"), T1=1000.0, T2=80.0)
 
 
 
@@ -194,7 +198,7 @@ Since the expression uses differentiable PyTorch operations, use
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 138-157
+.. GENERATED FROM PYTHON SOURCE LINES 142-161
 
 At fixed initial amplitude, monoexponential decay has greatest absolute
 T2 sensitivity at TE = T2. The finite-TR recovery term also depends on TE;
@@ -212,14 +216,14 @@ Exercise
 
 Implement a closed-form spin-echo signal model with partial longitudinal
 recovery and optional inversion preparation. Declare T1, T2, M0 and
-inv_efficiency as properties. Use ``with_contrast_axis`` to evaluate
+inv_efficiency as properties. Use ``_with_contrast_axis`` to evaluate
 multiple echo times and tissues independently. Compare with SpinEchoModel
 with and without TI, then plot the T1 and T2 derivatives versus TE.
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.081 seconds)
+   **Total running time of the script:** (0 minutes 0.065 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_04-closed-form-signal-model.py:

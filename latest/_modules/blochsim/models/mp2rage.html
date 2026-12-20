@@ -242,13 +242,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -435,15 +430,14 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..</span><span class="w"> </span><span class="kn">import</span> <span class="n">EventHandlers</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalModel</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">Excitation</span><span class="p">,</span> <span class="n">IdealInversion</span><span class="p">,</span> <span class="n">SampleThenSpoil</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">AdcRole</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClosedFormModel</span><span class="p">,</span> <span class="n">EPGModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">AdcRole</span><span class="p">,</span> <span class="n">Excitation</span><span class="p">,</span> <span class="n">IdealInversion</span><span class="p">,</span> <span class="n">SampleThenSpoil</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.mprage</span><span class="w"> </span><span class="kn">import</span> <span class="n">reference_shot</span><span class="p">,</span> <span class="n">shot_count</span>
 
 
 <div class="viewcode-block" id="MP2RAGETrainModel">
 <a class="viewcode-back" href="../../../generated/blochsim.models.MP2RAGETrainModel.html#blochsim.models.MP2RAGETrainModel">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">MP2RAGETrainModel</span><span class="p">(</span><span class="n">SignalModel</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MP2RAGETrainModel</span><span class="p">(</span><span class="n">EPGModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Event-based MP2RAGE with two spoiled gradient-echo blocks.</span>
 
 <span class="sd">    An inversion is followed by two spoiled gradient-echo blocks, with an</span>
@@ -559,7 +553,7 @@
 <span class="sd">            the second block does not fit inside ``TRinv``.</span>
 <span class="sd">        """</span>
         <span class="n">angle</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="n">_shared_or_two</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">flip</span><span class="p">)))</span>
-        <span class="n">turn</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="n">_shared_or_two</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">per_event</span><span class="p">(</span><span class="n">phases</span><span class="p">,</span> <span class="n">angle</span><span class="p">)))</span>
+        <span class="n">turn</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="n">_shared_or_two</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_per_event</span><span class="p">(</span><span class="n">phases</span><span class="p">,</span> <span class="n">angle</span><span class="p">)))</span>
         <span class="n">shots</span> <span class="o">=</span> <span class="n">shot_count</span><span class="p">(</span><span class="n">nshots</span><span class="p">)</span>
         <span class="n">before</span> <span class="o">=</span> <span class="n">reference_shot</span><span class="p">(</span><span class="n">reference</span><span class="p">,</span> <span class="n">shots</span><span class="p">)</span>
         <span class="n">after</span> <span class="o">=</span> <span class="n">shots</span> <span class="o">-</span> <span class="n">before</span>
@@ -601,7 +595,7 @@
 
 <div class="viewcode-block" id="MP2RAGEModel">
 <a class="viewcode-back" href="../../../generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">MP2RAGEModel</span><span class="p">(</span><span class="n">SignalModel</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MP2RAGEModel</span><span class="p">(</span><span class="n">ClosedFormModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Closed-form MP2RAGE steady-state signal at the two reference shots.</span>
 
 <span class="sd">    An inversion is followed by two spoiled gradient-echo blocks, with an</span>
@@ -676,31 +670,9 @@
         <span class="s2">"B1"</span><span class="p">:</span> <span class="s2">"b1"</span><span class="p">,</span>
         <span class="s2">"inv_efficiency"</span><span class="p">:</span> <span class="s2">"inversion_efficiency"</span><span class="p">,</span>
     <span class="p">}</span>
-    <span class="n">states</span> <span class="o">=</span> <span class="mi">1</span>
-    <span class="n">repetitions</span> <span class="o">=</span> <span class="s2">"auto"</span>
-    <span class="n">record</span> <span class="o">=</span> <span class="s2">"acquired"</span>
+    <span class="n">_setting_error</span> <span class="o">=</span> <span class="s2">"use MP2RAGETrainModel for event-based simulation settings"</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_invoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
-        <span class="k">if</span> <span class="p">(</span>
-            <span class="n">sequence</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"repetitions"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">repetitions</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"auto"</span>
-            <span class="ow">or</span> <span class="n">sequence</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"record"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">record</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"acquired"</span><span class="p">,</span> <span class="s2">"echo"</span><span class="p">)</span>
-            <span class="ow">or</span> <span class="n">sequence</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"states"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span>
-            <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">rf_definitions</span> <span class="o">!=</span> <span class="n">SignalModel</span><span class="o">.</span><span class="n">rf_definitions</span>
-            <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">shims</span>
-            <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">across_slice</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="ow">or</span> <span class="n">sequence</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"across_slice"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">slice_position_m</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">voxel_size_m</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">crusher_dephasing_rad</span> <span class="o">!=</span> <span class="mf">0.0</span>
-        <span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"use MP2RAGETrainModel for event-based simulation settings"</span>
-            <span class="p">)</span>
-        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_invoke</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="n">sequence</span><span class="p">)</span>
-
-<div class="viewcode-block" id="MP2RAGEModel.evaluate">
-<a class="viewcode-back" href="../../../generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.evaluate">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
         <span class="o">*</span><span class="p">,</span>
@@ -775,7 +747,6 @@
         <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">is_tensor</span><span class="p">(</span><span class="n">density</span><span class="p">):</span>
             <span class="n">density</span> <span class="o">=</span> <span class="n">density</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>
         <span class="k">return</span> <span class="n">density</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">stack</span><span class="p">((</span><span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">),</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span></div>
-</div>
 
 
 

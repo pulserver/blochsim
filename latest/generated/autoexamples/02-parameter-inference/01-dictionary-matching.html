@@ -243,13 +243,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -532,7 +527,7 @@ a full dictionary with temporal compression and dictionary clustering. Compressi
         <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="w">
 </span><span class="w">
-</span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <span class="n">Subspace</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.Subspace.html#blochsim.Subspace" title="blochsim.Subspace"><span class="n">Subspace</span></a><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">estimators</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim-estimators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher" title="blochsim.estimators.DictionaryMatcher"><span class="n">DictionaryMatcher</span></a><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">models</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim-models sphx-glr-backref-type-py-class reference internal" href="../../blochsim.models.MRFModel.html#blochsim.models.MRFModel" title="blochsim.models.MRFModel"><span class="n">MRFModel</span></a><span class="w">
 </span></pre></div></div>
@@ -550,25 +545,28 @@ The resulting maps are the reference for this experiment.</p>
 Downloading phantom_1.0mm_normal_bck: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_bck: 1.00kB [00:00, 4.34kB/s]
+Downloading phantom_1.0mm_normal_bck: 1.00kB [00:00, 4.64kB/s]
 
 
-Downloading phantom_1.0mm_normal_bck: 173kB [00:00, 601kB/s]
+Downloading phantom_1.0mm_normal_bck: 40.1kB [00:00, 141kB/s]
 
 
-Downloading phantom_1.0mm_normal_bck: 746kB [00:00, 2.32MB/s]
+Downloading phantom_1.0mm_normal_bck: 181kB [00:00, 511kB/s]
 
 
-Downloading phantom_1.0mm_normal_bck: 1.03MB [00:00, 1.79MB/s]
+Downloading phantom_1.0mm_normal_bck: 460kB [00:00, 1.09MB/s]
 
 
-Downloading phantom_1.0mm_normal_bck: 1.50MB [00:00, 1.94MB/s]
+Downloading phantom_1.0mm_normal_bck: 1.00MB [00:00, 2.12MB/s]
 
 
-Downloading phantom_1.0mm_normal_bck: 1.75MB [00:01, 2.04MB/s]
+Downloading phantom_1.0mm_normal_bck: 1.50MB [00:00, 2.22MB/s]
 
 
-Downloading phantom_1.0mm_normal_bck: 2.00MB [00:01, 2.11MB/s]
+Downloading phantom_1.0mm_normal_bck: 1.75MB [00:01, 2.25MB/s]
+
+
+Downloading phantom_1.0mm_normal_bck: 2.00MB [00:01, 2.27MB/s]
 
 
 
@@ -579,169 +577,199 @@ Downloading tissues:  10%|█         | 1/10 [00:01&lt;00:17,  1.90s/it]
 Downloading phantom_1.0mm_normal_csf: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_csf: 1.00kB [00:00, 6.75kB/s]
+Downloading phantom_1.0mm_normal_csf: 1.00kB [00:00, 6.37kB/s]
 
 
-Downloading phantom_1.0mm_normal_csf: 173kB [00:00, 819kB/s]
+Downloading phantom_1.0mm_normal_csf: 40.1kB [00:00, 165kB/s]
+
+
+Downloading phantom_1.0mm_normal_csf: 181kB [00:00, 563kB/s]
+
+
+Downloading phantom_1.0mm_normal_csf: 544kB [00:00, 1.41MB/s]
 
 
 
 
-Downloading tissues:  20%|██        | 2/10 [00:02&lt;00:09,  1.23s/it]
+Downloading tissues:  20%|██        | 2/10 [00:02&lt;00:11,  1.40s/it]
 
 
 Downloading phantom_1.0mm_normal_gry: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_gry: 1.00kB [00:00, 7.01kB/s]
+Downloading phantom_1.0mm_normal_gry: 1.00kB [00:00, 7.58kB/s]
 
 
-Downloading phantom_1.0mm_normal_gry: 204kB [00:00, 953kB/s]
+Downloading phantom_1.0mm_normal_gry: 40.1kB [00:00, 179kB/s]
 
 
-Downloading phantom_1.0mm_normal_gry: 769kB [00:00, 2.61MB/s]
+Downloading phantom_1.0mm_normal_gry: 181kB [00:00, 590kB/s]
+
+
+Downloading phantom_1.0mm_normal_gry: 529kB [00:00, 1.52MB/s]
 
 
 
 
-Downloading tissues:  30%|███       | 3/10 [00:03&lt;00:07,  1.07s/it]
+Downloading tissues:  30%|███       | 3/10 [00:04&lt;00:08,  1.25s/it]
 
 
 Downloading phantom_1.0mm_normal_wht: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_wht: 1.00kB [00:00, 6.38kB/s]
+Downloading phantom_1.0mm_normal_wht: 1.00kB [00:00, 6.78kB/s]
 
 
-Downloading phantom_1.0mm_normal_wht: 168kB [00:00, 752kB/s]
+Downloading phantom_1.0mm_normal_wht: 40.1kB [00:00, 168kB/s]
+
+
+Downloading phantom_1.0mm_normal_wht: 184kB [00:00, 574kB/s]
 
 
 
 
-Downloading tissues:  40%|████      | 4/10 [00:04&lt;00:05,  1.12it/s]
+Downloading tissues:  40%|████      | 4/10 [00:04&lt;00:06,  1.14s/it]
 
 
 Downloading phantom_1.0mm_normal_fat: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_fat: 1.00kB [00:00, 8.64kB/s]
+Downloading phantom_1.0mm_normal_fat: 1.00kB [00:00, 9.58kB/s]
 
 
-Downloading phantom_1.0mm_normal_fat: 165kB [00:00, 794kB/s]
+Downloading phantom_1.0mm_normal_fat: 40.1kB [00:00, 196kB/s]
+
+
+Downloading phantom_1.0mm_normal_fat: 176kB [00:00, 601kB/s]
+
+
+Downloading phantom_1.0mm_normal_fat: 482kB [00:00, 1.45MB/s]
 
 
 
 
-Downloading tissues:  50%|█████     | 5/10 [00:04&lt;00:04,  1.17it/s]
+Downloading tissues:  50%|█████     | 5/10 [00:05&lt;00:05,  1.09s/it]
 
 
 Downloading phantom_1.0mm_normal_m-s: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_m-s: 1.00kB [00:00, 6.15kB/s]
+Downloading phantom_1.0mm_normal_m-s: 1.00kB [00:00, 5.78kB/s]
 
 
-Downloading phantom_1.0mm_normal_m-s: 196kB [00:00, 920kB/s]
+Downloading phantom_1.0mm_normal_m-s: 40.1kB [00:00, 156kB/s]
 
 
-Downloading phantom_1.0mm_normal_m-s: 769kB [00:00, 2.16MB/s]
+Downloading phantom_1.0mm_normal_m-s: 181kB [00:00, 541kB/s]
 
 
-Downloading phantom_1.0mm_normal_m-s: 1.25MB [00:00, 2.76MB/s]
+Downloading phantom_1.0mm_normal_m-s: 468kB [00:00, 1.15MB/s]
 
 
-Downloading phantom_1.0mm_normal_m-s: 1.75MB [00:00, 3.18MB/s]
+Downloading phantom_1.0mm_normal_m-s: 1.37MB [00:00, 3.45MB/s]
 
 
-Downloading phantom_1.0mm_normal_m-s: 2.25MB [00:00, 3.41MB/s]
+Downloading phantom_1.0mm_normal_m-s: 1.75MB [00:00, 3.43MB/s]
+
+
+Downloading phantom_1.0mm_normal_m-s: 2.25MB [00:00, 3.44MB/s]
+
+
+Downloading phantom_1.0mm_normal_m-s: 2.67MB [00:01, 3.68MB/s]
 
 
 
 
-Downloading tissues:  60%|██████    | 6/10 [00:06&lt;00:03,  1.00it/s]
+Downloading tissues:  60%|██████    | 6/10 [00:07&lt;00:05,  1.25s/it]
 
 
 Downloading phantom_1.0mm_normal_skn: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_skn: 1.00kB [00:00, 5.46kB/s]
+Downloading phantom_1.0mm_normal_skn: 1.00kB [00:00, 5.39kB/s]
 
 
-Downloading phantom_1.0mm_normal_skn: 188kB [00:00, 771kB/s]
+Downloading phantom_1.0mm_normal_skn: 40.1kB [00:00, 152kB/s]
 
 
-Downloading phantom_1.0mm_normal_skn: 769kB [00:00, 2.07MB/s]
+Downloading phantom_1.0mm_normal_skn: 181kB [00:00, 536kB/s]
 
 
-Downloading phantom_1.0mm_normal_skn: 1.25MB [00:00, 2.72MB/s]
+Downloading phantom_1.0mm_normal_skn: 521kB [00:00, 1.40MB/s]
 
 
-Downloading phantom_1.0mm_normal_skn: 1.75MB [00:00, 3.09MB/s]
+Downloading phantom_1.0mm_normal_skn: 1.25MB [00:00, 2.82MB/s]
 
 
-Downloading phantom_1.0mm_normal_skn: 2.25MB [00:00, 3.27MB/s]
+Downloading phantom_1.0mm_normal_skn: 1.75MB [00:00, 3.18MB/s]
 
 
-Downloading phantom_1.0mm_normal_skn: 2.57MB [00:01, 3.21MB/s]
+Downloading phantom_1.0mm_normal_skn: 2.25MB [00:01, 3.34MB/s]
 
 
-Downloading phantom_1.0mm_normal_skn: 2.87MB [00:01, 3.08MB/s]
+Downloading phantom_1.0mm_normal_skn: 2.75MB [00:01, 3.02MB/s]
 
 
 
 
-Downloading tissues:  70%|███████   | 7/10 [00:07&lt;00:03,  1.17s/it]
+Downloading tissues:  70%|███████   | 7/10 [00:09&lt;00:04,  1.42s/it]
 
 
 Downloading phantom_1.0mm_normal_skl: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_skl: 1.00kB [00:00, 5.63kB/s]
+Downloading phantom_1.0mm_normal_skl: 1.00kB [00:00, 5.78kB/s]
 
 
-Downloading phantom_1.0mm_normal_skl: 167kB [00:00, 699kB/s]
+Downloading phantom_1.0mm_normal_skl: 40.1kB [00:00, 159kB/s]
+
+
+Downloading phantom_1.0mm_normal_skl: 182kB [00:00, 557kB/s]
+
+
+Downloading phantom_1.0mm_normal_skl: 521kB [00:00, 1.43MB/s]
 
 
 
 
-Downloading tissues:  80%|████████  | 8/10 [00:08&lt;00:02,  1.06s/it]
+Downloading tissues:  80%|████████  | 8/10 [00:10&lt;00:02,  1.30s/it]
 
 
 Downloading phantom_1.0mm_normal_gli: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_gli: 1.00kB [00:00, 5.45kB/s]
+Downloading phantom_1.0mm_normal_gli: 1.00kB [00:00, 5.97kB/s]
 
 
 
 
-Downloading tissues:  90%|█████████ | 9/10 [00:09&lt;00:00,  1.08it/s]
+Downloading tissues:  90%|█████████ | 9/10 [00:11&lt;00:01,  1.12s/it]
 
 
 Downloading phantom_1.0mm_normal_mit: 0.00B [00:00, ?B/s]
 
 
-Downloading phantom_1.0mm_normal_mit: 1.00kB [00:00, 5.85kB/s]
+Downloading phantom_1.0mm_normal_mit: 1.00kB [00:00, 5.84kB/s]
 
 
-Downloading phantom_1.0mm_normal_mit: 173kB [00:00, 760kB/s]
+Downloading phantom_1.0mm_normal_mit: 40.1kB [00:00, 158kB/s]
 
 
-Downloading phantom_1.0mm_normal_mit: 513kB [00:00, 1.78MB/s]
+Downloading phantom_1.0mm_normal_mit: 173kB [00:00, 568kB/s]
 
 
-Downloading phantom_1.0mm_normal_mit: 1.00MB [00:00, 2.41MB/s]
+Downloading phantom_1.0mm_normal_mit: 476kB [00:00, 1.26MB/s]
 
 
-Downloading phantom_1.0mm_normal_mit: 1.50MB [00:00, 2.78MB/s]
+Downloading phantom_1.0mm_normal_mit: 1.25MB [00:00, 2.85MB/s]
 
 
-Downloading phantom_1.0mm_normal_mit: 2.00MB [00:00, 3.00MB/s]
+Downloading phantom_1.0mm_normal_mit: 1.75MB [00:00, 2.99MB/s]
 
 
 
 
-Downloading tissues: 100%|██████████| 10/10 [00:10&lt;00:00,  1.05s/it]
+Downloading tissues: 100%|██████████| 10/10 [00:12&lt;00:00,  1.22s/it]
 </pre></div>
 </div>
 </section>
@@ -804,7 +832,7 @@ samples near the upper end of each linear interval.</p>
 <section id="subspace-rank">
 <h2>Subspace rank<a class="headerlink" href="#subspace-rank" title="Link to this heading">#</a></h2>
 <p>The simulated fingerprints lie close to a low-dimensional linear subspace.
-<code class="docutils literal notranslate"><span class="pre">Subspace.fit</span></code> estimates an orthonormal basis; one minus the retained energy
+<code class="docutils literal notranslate"><span class="pre">Subspace</span></code> estimates an orthonormal basis; one minus the retained energy
 is the relative squared projection error on the training signals.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">training_signals</span></a><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="p">(</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-blochsim-estimators sphx-glr-backref-type-py-class reference internal" href="../../blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher" title="blochsim.estimators.DictionaryMatcher"><span class="n">DictionaryMatcher</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim-models sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.models.MRFModel.html#blochsim.models.MRFModel" title="blochsim.models.MRFModel"><span class="n">simulator</span></a><span class="p">)</span><span class="w">
@@ -838,7 +866,7 @@ the selected atom and fits the signal scale M0.</p>
 </span>    <span class="n">T1</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">grid_t1</span></a><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">grid_t2</span></a><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span><span class="w">
-</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">maps</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-estimators sphx-glr-backref-type-py-method reference internal" href="../../blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher.map" title="blochsim.estimators.DictionaryMatcher.map"><span class="n">full</span><span class="o">.</span><span class="n">map</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">measured</span></a><span class="p">)</span>  <span class="c1"># {&quot;T1&quot;: ..., &quot;T2&quot;: ..., &quot;M0&quot;: ...}</span><span class="w">
+</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">maps</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-estimators sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher" title="blochsim.estimators.DictionaryMatcher"><span class="n">full</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">measured</span></a><span class="p">)</span>  <span class="c1"># {&quot;T1&quot;: ..., &quot;T2&quot;: ..., &quot;M0&quot;: ...}</span><span class="w">
 </span></pre></div></div>
 </section>
 <section id="matching-in-the-subspace">
@@ -878,8 +906,8 @@ Errors are median relative errors over the brain mask. The results describe
 this particular simulated experiment, not universal performance rankings.</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>method                         train     map     model      peak      T1      T2      M0
 ----------------------------------------------------------------------------------------
-match, 400 contrasts            6.7s   6.35s 122.3 MiB        --    0.6%    1.6%    0.4%
-match, rank 4                   0.9s   2.94s   1.4 MiB        --    0.6%    1.6%    0.4%
+match, 400 contrasts            6.4s   5.88s 122.3 MiB        --    0.6%    1.6%    0.4%
+match, rank 4                   0.9s   2.91s   1.4 MiB        --    0.6%    1.6%    0.4%
 match, rank 4 + groups          0.9s   0.10s   1.4 MiB        --    0.6%    1.6%    0.4%
 </pre></div>
 </div>
@@ -892,7 +920,7 @@ windows for each parameter.</p>
 <li><img src="../../../_images/sphx_glr_01-dictionary-matching_004.png" srcset="../../../_images/sphx_glr_01-dictionary-matching_004.png" alt="truth, full, rank 4, + groups" class = "sphx-glr-multi-img"/></li>
 <li><img src="../../../_images/sphx_glr_01-dictionary-matching_005.png" srcset="../../../_images/sphx_glr_01-dictionary-matching_005.png" alt="Δ full, Δ rank 4, Δ + groups" class = "sphx-glr-multi-img"/></li>
 </ul>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 53.373 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 52.450 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-02-parameter-inference-01-dictionary-matching-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/02-parameter-inference/01-dictionary-matching.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo1.svg" style="width: 150px;" />

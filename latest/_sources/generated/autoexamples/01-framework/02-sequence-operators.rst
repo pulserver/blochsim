@@ -23,16 +23,16 @@
 =====================
 
 Lesson 1 introduced a built-in signal model. Here we construct a spin echo
-using the physical operators in :doc:`blochsim.operators </api/operators>`,
+using the physical operators in :doc:`blochsim.operators </api/extensions>`,
 then evaluate it as a signal model.
 
 **Learning objectives**
 
 - Create RF pulses, waits, gradient shifts and ADC samples in SI units.
 - Schedule events using durations or explicit time offsets.
-- Combine operators with ``@`` and :class:`~blochsim.operators.SequenceOperator`.
+- Combine operators with ``@`` and :class:`~blochsim.operators.Operator`.
 - Select event handlers for different readout and dephasing assumptions.
-- Evaluate a sequence of operators using :class:`~blochsim.SignalModel`.
+- Evaluate a sequence of operators using :class:`~blochsim.EPGModel`.
 
 Previous: :doc:`01-first-simulation`. Next: :doc:`03-custom-signal-model`,
 where we define reusable FSE and saturation recovery models.
@@ -54,7 +54,7 @@ where we define reusable FSE and saturation recovery models.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-70
+.. GENERATED FROM PYTHON SOURCE LINES 40-69
 
 Operators
 ---------
@@ -80,21 +80,21 @@ supplied (Lesson 5):
 - :class:`~blochsim.operators.Sample`: one sample of the transverse
   magnetization, demodulated by a phase.
 
-:meth:`~blochsim.sequence.SequenceDescription.from_operators` produces a
-description of the timed operations for inspection. An operator without an
+:class:`~blochsim.operators.Operator` accepts timed operations. An operator without an
 explicit offset begins at the end of the preceding operator. To place an
 operator at a prescribed time, use an ``(offset_s, operator)`` pair.
 For a spin echo at TE = 40 ms, place the 90-degree excitation at time zero,
 the refocusing pulse at TE/2 and the signal sample at TE:
 
-.. GENERATED FROM PYTHON SOURCE LINES 70-87
+.. GENERATED FROM PYTHON SOURCE LINES 69-84
 
 .. code-block:: Python
 
     import math
 
-    from blochsim.operators import Sample, Excitation, CrushedRefocusing
-    from blochsim.sequence import SequenceDescription
+    from blochsim.operators import Operator, Sample, Excitation, CrushedRefocusing
+    from blochsim.magnetization import EPGMagnetization
+    import torch
 
     TE_S = 40e-3
     spin_echo = [
@@ -102,11 +102,8 @@ the refocusing pulse at TE/2 and the signal sample at TE:
         (TE_S / 2, CrushedRefocusing(math.pi)),
         (TE_S, Sample()),
     ]
-    description = SequenceDescription.from_operators(*spin_echo)
-    for event in description.events:
-        print(
-            f"{event.type.name:4s} {event.timestamp_us / 1e3:5.1f} ms  {event.action.name}"
-        )
+    spin_echo = Operator(*spin_echo)
+    print(f"duration: {spin_echo.duration_s * 1e3:.1f} ms")
 
 
 
@@ -116,14 +113,12 @@ the refocusing pulse at TE/2 and the signal sample at TE:
 
  .. code-block:: none
 
-    RF     0.0 ms  NONE
-    RF    20.0 ms  CRUSH_BEFORE|CRUSH_AFTER
-    ADC   40.0 ms  NONE
+    duration: 40.0 ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-100
+.. GENERATED FROM PYTHON SOURCE LINES 85-97
 
 The flags ``CRUSH_BEFORE | CRUSH_AFTER`` associate EPG gradient shifts
 with the refocusing pulse. They do not represent separately timed gradient
@@ -133,19 +128,19 @@ Composition
 -----------
 
 The expression ``a @ b`` combines two consecutive operators.
-:class:`~blochsim.operators.SequenceOperator` combines several operators
+:class:`~blochsim.operators.Operator` combines several operators
 with optional time offsets into one module. For example,
 :class:`~blochsim.operators.SampleThenSpoil` combines signal sampling, ideal spoiling
 and recovery until the end of the repetition:
 
-.. GENERATED FROM PYTHON SOURCE LINES 100-119
+.. GENERATED FROM PYTHON SOURCE LINES 97-118
 
 .. code-block:: Python
 
-    from blochsim.operators import Wait, SpoilTransverse, SampleThenSpoil, SequenceOperator
+    from blochsim.operators import Wait, SpoilTransverse, SampleThenSpoil, Operator
 
 
-    class SpoiledReadout(SequenceOperator):
+    class SpoiledReadout(Operator):
         """Sample, spoil, and wait."""
 
         def __init__(self, phase_rad=0.0, *, duration_s=0.0):
@@ -157,9 +152,11 @@ and recovery until the end of the repetition:
             )
 
 
-    ours = SequenceDescription.from_operators(SpoiledReadout(duration_s=5e-3)).events
-    shipped = SequenceDescription.from_operators(SampleThenSpoil(duration_s=5e-3)).events
-    print(ours == shipped)
+    state = EPGMagnetization(states=2)
+    tissue = {"T1": torch.tensor(1000.0), "T2": torch.tensor(80.0)}
+    ours = SpoiledReadout(duration_s=5e-3)(state, tissue)
+    shipped = SampleThenSpoil(duration_s=5e-3)(state, tissue)
+    print(torch.allclose(ours.Z, shipped.Z))
 
 
 
@@ -174,7 +171,7 @@ and recovery until the end of the repetition:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 120-145
+.. GENERATED FROM PYTHON SOURCE LINES 119-144
 
 Readouts and event handlers
 ---------------------------
@@ -202,7 +199,7 @@ distinguishes the two unbalanced steady-state signals:
 An event handler associates an RF or ADC role with an operator class.
 Specify the operations required for the acquisition explicitly:
 
-.. GENERATED FROM PYTHON SOURCE LINES 145-155
+.. GENERATED FROM PYTHON SOURCE LINES 144-154
 
 .. code-block:: Python
 
@@ -229,7 +226,7 @@ Specify the operations required for the acquisition explicitly:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 156-166
+.. GENERATED FROM PYTHON SOURCE LINES 155-165
 
 The same handler mapping can be used in a synthetic layout and when
 interpreting reduced RF and ADC descriptions from Pulseq or MRD. The
@@ -238,20 +235,20 @@ operators specify idealized EPG actions rather than gradient waveforms.
 Simulation
 ----------
 
-To simulate operators, a :class:`~blochsim.SignalModel` subclass returns them
+To simulate operators, a :class:`~blochsim.EPGModel` subclass returns them
 from ``layout``. Its keyword arguments are the sequence parameters, here TE
 in milliseconds:
 
-.. GENERATED FROM PYTHON SOURCE LINES 166-196
+.. GENERATED FROM PYTHON SOURCE LINES 165-195
 
 .. code-block:: Python
 
     import torch
 
-    from blochsim import SignalModel
+    from blochsim import EPGModel
 
 
-    class SpinEcho(SignalModel):
+    class SpinEcho(EPGModel):
         def layout(self, *, TE):
             echo_s = TE * 1e-3
             return [
@@ -285,14 +282,14 @@ in milliseconds:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 197-201
+.. GENERATED FROM PYTHON SOURCE LINES 196-200
 
 With ideal pulses, the spin-echo amplitude is exp(-TE/T2). At B1 = 0.7,
 nominal excitation and refocusing angles of 90 and 180 degrees become
 63 and 126 degrees. The spin-echo amplitude is then
 sin(63°) sin²(63°) exp(-TE/T2) for the modeled single echo.
 
-.. GENERATED FROM PYTHON SOURCE LINES 201-205
+.. GENERATED FROM PYTHON SOURCE LINES 200-204
 
 .. code-block:: Python
 
@@ -313,14 +310,14 @@ sin(63°) sin²(63°) exp(-TE/T2) for the modeled single echo.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 206-220
+.. GENERATED FROM PYTHON SOURCE LINES 205-219
 
 This model describes one echo starting from equilibrium. It does not include
 a repetition duration or define new handlers for imported events. Lesson 3
 introduces these features. For the physical assumptions, see the
 :doc:`signal model </explanations/signal-model>` and
 :doc:`EPG </explanations/epg>` explanations; the
-:doc:`sequence API </api/sequence>` lists the available operators.
+:doc:`sequence API </api/extensions>` lists the available operators.
 
 Exercise
 --------
@@ -333,7 +330,7 @@ readout and compare it with ``SampleThenSpoil``. Inspect the handler mapping.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.095 seconds)
+   **Total running time of the script:** (0 minutes 0.077 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_02-sequence-operators.py:

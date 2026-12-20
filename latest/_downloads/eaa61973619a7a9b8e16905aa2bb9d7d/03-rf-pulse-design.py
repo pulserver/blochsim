@@ -69,10 +69,10 @@ start = sinc / sinc.sum() * (math.pi / 2)
 # --------------
 #
 # Simulate every spin at five transmit scalings, from 0.8 to 1.2 of nominal.
-# ``compose_spinor`` multiplies the rotations of all samples into one spinor
+# ``SpinorRotation`` multiplies the rotations of all samples into one spinor
 # ``(a, b)`` per spin, and the transverse magnetization after a pulse applied
 # to magnetization along +z is ``2 conj(a) b``:
-from blochsim.sequence import compose_spinor
+from blochsim.pulses import SpinorRotation
 
 B1 = torch.tensor([0.8, 0.9, 1.0, 1.1, 1.2], dtype=torch.float64)
 
@@ -80,7 +80,7 @@ B1 = torch.tensor([0.8, 0.9, 1.0, 1.1, 1.2], dtype=torch.float64)
 def excited(real, imag):
     """|Mxy| after the pulse, shape (B1, x)."""
     drive = (real + 1j * imag)[:, None, None] * B1[None, :, None]
-    a, b = compose_spinor(drive, turn.expand(len(B1), -1))
+    a, b = SpinorRotation(drive)(turn.expand(len(B1), -1))
     return (2 * a.conj() * b).abs()
 
 

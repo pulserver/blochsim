@@ -242,13 +242,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -453,30 +448,48 @@
 <span class="sd">    The expression ``a @ b`` plays the two operators in order. Subclasses</span>
 <span class="sd">    may specify how long they occupy the acquisition timeline, in seconds.</span>
 
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    *parts : Operator or (float, Operator)</span>
+<span class="sd">        Operations composed in order, or placed at offsets in seconds.</span>
+<span class="sd">    duration_s : float, default=None</span>
+<span class="sd">        Explicit duration of the composition; otherwise the duration of its last part.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    duration_s : float</span>
+<span class="sd">        Time occupied by this operation in seconds.</span>
+
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from blochsim.operators import Operator</span>
 <span class="sd">    &gt;&gt;&gt; class NoOp(Operator):</span>
-<span class="sd">    ...     def apply(self, magnetization, tissue):</span>
+<span class="sd">    ...     def __call__(self, magnetization, tissue):</span>
 <span class="sd">    ...         return magnetization</span>
 <span class="sd">    &gt;&gt;&gt; NoOp().duration_s</span>
 <span class="sd">    0.0</span>
 <span class="sd">    """</span>
 
     <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">_composition</span><span class="p">:</span> <span class="n">Operator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">parts</span><span class="p">:</span> <span class="n">Operator</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Operator</span><span class="p">],</span> <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">parts</span> <span class="ow">or</span> <span class="n">duration_s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_composition</span> <span class="o">=</span> <span class="n">_CompositeOperator</span><span class="p">(</span><span class="o">*</span><span class="n">parts</span><span class="p">,</span> <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">duration_s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_composition</span><span class="o">.</span><span class="n">duration_s</span>
 
 <div class="viewcode-block" id="Operator.__matmul__">
 <a class="viewcode-back" href="../../../generated/blochsim.operators.Operator.html#blochsim.operators.Operator.__matmul__">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__matmul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Operator</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceOperator</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__matmul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Operator</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Play this operator followed by another."""</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">Operator</span><span class="p">):</span>
             <span class="k">return</span> <span class="bp">NotImplemented</span>
-        <span class="k">return</span> <span class="n">SequenceOperator</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">_CompositeOperator</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="Operator.apply">
-<a class="viewcode-back" href="../../../generated/blochsim.operators.Operator.html#blochsim.operators.Operator.apply">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span>
+<div class="viewcode-block" id="Operator.__call__">
+<a class="viewcode-back" href="../../../generated/blochsim.operators.Operator.html#blochsim.operators.Operator.__call__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">magnetization</span><span class="p">:</span> <span class="n">EPGMagnetization</span><span class="p">,</span> <span class="n">tissue</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EPGMagnetization</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Transform magnetization using public tissue parameters.</span>
@@ -497,11 +510,15 @@
 <span class="sd">        EPGMagnetization</span>
 <span class="sd">            Updated configuration states.</span>
 <span class="sd">        """</span>
-        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s2">"implement apply() or compose native operators"</span><span class="p">)</span></div>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_composition</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_composition</span><span class="p">(</span><span class="n">magnetization</span><span class="p">,</span> <span class="n">tissue</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s2">"implement __call__() or compose native operators"</span><span class="p">)</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_emit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Lower to native events."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_composition</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__call__</span> <span class="ow">is</span> <span class="n">Operator</span><span class="o">.</span><span class="fm">__call__</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_composition</span><span class="o">.</span><span class="n">_emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">)</span>
         <span class="k">raise</span> <span class="n">_CustomOperator</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> cannot lower to native events"</span><span class="p">)</span></div>
 
 
@@ -513,7 +530,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_native_events</span> <span class="o">=</span> <span class="n">emit</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">duration_s</span> <span class="o">=</span> <span class="n">duration_s</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">magnetization</span><span class="p">:</span> <span class="n">EPGMagnetization</span><span class="p">,</span> <span class="n">tissue</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EPGMagnetization</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Apply the operation eagerly to the state, including its duration.</span>
@@ -539,14 +556,12 @@
         <span class="k">return</span> <span class="n">apply_to_state</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">magnetization</span><span class="p">,</span> <span class="n">tissue</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_emit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">apply</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">_NativeOperator</span><span class="o">.</span><span class="n">apply</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="n">_CustomOperator</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> overrides apply()"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__call__</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">_NativeOperator</span><span class="o">.</span><span class="fm">__call__</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">_CustomOperator</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> overrides __call__()"</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_native_events</span><span class="p">(</span><span class="n">start_s</span><span class="p">)</span>
 
 
-<div class="viewcode-block" id="SequenceOperator">
-<a class="viewcode-back" href="../../../generated/blochsim.operators.SequenceOperator.html#blochsim.operators.SequenceOperator">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">SequenceOperator</span><span class="p">(</span><span class="n">Operator</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_CompositeOperator</span><span class="p">(</span><span class="n">Operator</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Play operators consecutively or at prescribed offsets.</span>
 
 <span class="sd">    Parameters</span>
@@ -560,8 +575,8 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; from blochsim.operators import Excitation, Sample, SequenceOperator</span>
-<span class="sd">    &gt;&gt;&gt; repetition = SequenceOperator(Excitation(0.5), (2e-3, Sample()), duration_s=5e-3)</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.operators import Excitation, Sample, Operator</span>
+<span class="sd">    &gt;&gt;&gt; repetition = Operator(Excitation(0.5), (2e-3, Sample()), duration_s=5e-3)</span>
 <span class="sd">    &gt;&gt;&gt; repetition.duration_s</span>
 <span class="sd">    0.005</span>
 <span class="sd">    """</span>
@@ -572,13 +587,11 @@
         <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">parts</span><span class="p">:</span>
             <span class="n">offset</span><span class="p">,</span> <span class="n">operator</span> <span class="o">=</span> <span class="n">part</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="k">else</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">part</span><span class="p">)</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">operator</span><span class="p">,</span> <span class="n">Operator</span><span class="p">):</span>
-                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"SequenceOperator parts must be Operator instances"</span><span class="p">)</span>
+                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"_CompositeOperator parts must be Operator instances"</span><span class="p">)</span>
             <span class="n">cursor</span> <span class="o">=</span> <span class="p">(</span><span class="n">cursor</span> <span class="k">if</span> <span class="n">offset</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">offset</span><span class="p">)</span> <span class="o">+</span> <span class="n">operator</span><span class="o">.</span><span class="n">duration_s</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">duration_s</span> <span class="o">=</span> <span class="n">cursor</span> <span class="k">if</span> <span class="n">duration_s</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">duration_s</span>
 
-<div class="viewcode-block" id="SequenceOperator.apply">
-<a class="viewcode-back" href="../../../generated/blochsim.operators.SequenceOperator.html#blochsim.operators.SequenceOperator.apply">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">magnetization</span><span class="p">:</span> <span class="n">EPGMagnetization</span><span class="p">,</span> <span class="n">tissue</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EPGMagnetization</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Apply the operation eagerly to the state, including its duration.</span>
@@ -601,14 +614,12 @@
 <span class="sd">        """</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">._custom</span><span class="w"> </span><span class="kn">import</span> <span class="n">apply_to_state</span>
 
-        <span class="k">return</span> <span class="n">apply_to_state</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">magnetization</span><span class="p">,</span> <span class="n">tissue</span><span class="p">)</span></div>
-
+        <span class="k">return</span> <span class="n">apply_to_state</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">magnetization</span><span class="p">,</span> <span class="n">tissue</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_emit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">apply</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">SequenceOperator</span><span class="o">.</span><span class="n">apply</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="n">_CustomOperator</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> overrides apply()"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">_arrange_operators</span><span class="p">(</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">parts</span><span class="p">,</span> <span class="n">start_s</span><span class="o">=</span><span class="n">start_s</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span></div>
-
+        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__call__</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">_CompositeOperator</span><span class="o">.</span><span class="fm">__call__</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">_CustomOperator</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> overrides __call__()"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">_arrange_operators</span><span class="p">(</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">parts</span><span class="p">,</span> <span class="n">start_s</span><span class="o">=</span><span class="n">start_s</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_arrange_operators</span><span class="p">(</span>
@@ -1187,7 +1198,7 @@
 
 <div class="viewcode-block" id="SampleThenWait">
 <a class="viewcode-back" href="../../../generated/blochsim.operators.SampleThenWait.html#blochsim.operators.SampleThenWait">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">SampleThenWait</span><span class="p">(</span><span class="n">SequenceOperator</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SampleThenWait</span><span class="p">(</span><span class="n">_CompositeOperator</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Sample the transverse magnetization, then allow free evolution.</span>
 
 <span class="sd">    No EPG order shift or spoiling is applied after the ADC; the gradient</span>
@@ -1229,7 +1240,7 @@
 
 <div class="viewcode-block" id="SampleThenShift">
 <a class="viewcode-back" href="../../../generated/blochsim.operators.SampleThenShift.html#blochsim.operators.SampleThenShift">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">SampleThenShift</span><span class="p">(</span><span class="n">SequenceOperator</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SampleThenShift</span><span class="p">(</span><span class="n">_CompositeOperator</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Sample, shift the EPG configuration orders, then wait.</span>
 
 <span class="sd">    ADC precedes the EPG order shift, so it samples the current transverse</span>
@@ -1272,7 +1283,7 @@
 
 <div class="viewcode-block" id="ShiftThenSample">
 <a class="viewcode-back" href="../../../generated/blochsim.operators.ShiftThenSample.html#blochsim.operators.ShiftThenSample">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">ShiftThenSample</span><span class="p">(</span><span class="n">SequenceOperator</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ShiftThenSample</span><span class="p">(</span><span class="n">_CompositeOperator</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Shift the EPG configuration orders, sample, then wait.</span>
 
 <span class="sd">    The EPG order shift precedes the ADC, which samples the refocused</span>
@@ -1315,7 +1326,7 @@
 
 <div class="viewcode-block" id="SampleThenSpoil">
 <a class="viewcode-back" href="../../../generated/blochsim.operators.SampleThenSpoil.html#blochsim.operators.SampleThenSpoil">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">SampleThenSpoil</span><span class="p">(</span><span class="n">SequenceOperator</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SampleThenSpoil</span><span class="p">(</span><span class="n">_CompositeOperator</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Sample the transverse magnetization, apply ideal spoiling and wait.</span>
 
 <span class="sd">    Parameters</span>
@@ -1355,7 +1366,7 @@
 
 <div class="viewcode-block" id="SampleEchoCenter">
 <a class="viewcode-back" href="../../../generated/blochsim.operators.SampleEchoCenter.html#blochsim.operators.SampleEchoCenter">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">SampleEchoCenter</span><span class="p">(</span><span class="n">SequenceOperator</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SampleEchoCenter</span><span class="p">(</span><span class="n">_CompositeOperator</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Sample a spin echo at its centre, followed by a wait.</span>
 
 <span class="sd">    The readout itself applies no EPG order shift; the refocusing modules</span>

@@ -177,7 +177,7 @@ Transmit array and RF shim
 With parallel transmission, the effective RF field in a voxel is the
 complex sum of the individual transmit fields. Supply the channel-wise
 magnitude and phase as ``B1`` and ``B1phase``. A
-:class:`~blochsim.sequence.ShimDefinition` specifies the complex drive
+:class:`~blochsim.pulses.ShimDefinition` specifies the complex drive
 weights of the transmit channels.
 
 Take four channels whose sensitivities are a quarter turn apart in phase.
@@ -192,7 +192,7 @@ property ``B1phase`` and shim phases are in radians.
     import math
 
     import blochsim
-    from blochsim.sequence import ShimDefinition
+    from blochsim.pulses import ShimDefinition
     from blochsim.models import FSEModel
 
     CHANNELS, VOXELS = 4, 3
@@ -266,7 +266,7 @@ slice-selective 90-degree SLR pulse designed for a 5 mm slice:
 .. code-block:: Python
 
     waveform = np.load(DATA / "slr90.npz")
-    excitation = blochsim.sequence.rf_definition(
+    excitation = blochsim.pulses.RFWaveform(
         waveform["samples"],
         dwell_s=float(waveform["dwell_s"]),
         bandwidth_hz=float(waveform["bandwidth_hz"]),
@@ -658,7 +658,7 @@ baseline signal.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.137 seconds)
+   **Total running time of the script:** (0 minutes 1.701 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_05-advanced-physics.py:

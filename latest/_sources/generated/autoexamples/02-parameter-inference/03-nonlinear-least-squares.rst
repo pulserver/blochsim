@@ -218,13 +218,15 @@ Normalize the atom and data signals before matching. The common positive scale
 is eliminated, but the ratio of the additive offset to M0 still affects the
 normalized shape. The first dictionary assumes zero offset.
 
-.. GENERATED FROM PYTHON SOURCE LINES 304-308
+.. GENERATED FROM PYTHON SOURCE LINES 304-310
 
 .. code-block:: Python
 
     T2_GRID = torch.logspace(1.0, np.log10(500.0), 400)
 
-    match = DictionaryMatcher(simulator.bind(M0=1.0, offset=0.0)).fit(T2=T2_GRID, seed=0)
+    match = DictionaryMatcher(
+        type(simulator)(**simulator.protocol, **simulator.bound, M0=1.0, offset=0.0)
+    ).fit(T2=T2_GRID, seed=0)
 
 
 
@@ -233,22 +235,22 @@ normalized shape. The first dictionary assumes zero offset.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 309-312
+.. GENERATED FROM PYTHON SOURCE LINES 311-314
 
 The second dictionary samples the offset relative to unit proton density,
 with 400 T2 values and 40 relative offset values. Scaling the selected atom
 then accounts for the amplitude.
 
-.. GENERATED FROM PYTHON SOURCE LINES 312-347
+.. GENERATED FROM PYTHON SOURCE LINES 314-353
 
 .. code-block:: Python
 
     offsets = torch.linspace(0.0, 0.15, 40)
     grid_t2, grid_offset = torch.meshgrid(T2_GRID, offsets, indexing="ij")
 
-    wide = DictionaryMatcher(simulator.bind(M0=1.0)).fit(
-        T2=grid_t2.reshape(-1), offset=grid_offset.reshape(-1), seed=0
-    )
+    wide = DictionaryMatcher(
+        type(simulator)(**simulator.protocol, **simulator.bound, M0=1.0)
+    ).fit(T2=grid_t2.reshape(-1), offset=grid_offset.reshape(-1), seed=0)
 
 
 
@@ -259,7 +261,7 @@ then accounts for the amplitude.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 348-355
+.. GENERATED FROM PYTHON SOURCE LINES 354-361
 
 Cost and accuracy
 -----------------
@@ -269,7 +271,7 @@ stored tensor memory and, when CUDA is available, peak allocated GPU memory.
 Errors are median relative errors over the brain mask. The results describe
 this particular simulated experiment, not universal performance rankings.
 
-.. GENERATED FROM PYTHON SOURCE LINES 355-393
+.. GENERATED FROM PYTHON SOURCE LINES 361-399
 
 
 
@@ -283,17 +285,17 @@ this particular simulated experiment, not universal performance rankings.
     method                           atoms   train     map     model      peak      T2
     ----------------------------------------------------------------------------------
     match, T2 only                     400    0.0s   0.01s   0.1 MiB        --   17.9%
-    match, T2 x 10 offsets            4000    0.0s   0.18s   0.5 MiB        --    1.8%
-    match, T2 x 20 offsets            8000    0.0s   0.35s   1.1 MiB        --    1.8%
-    match, T2 x 40 offsets           16000    0.0s   0.69s   2.1 MiB        --    1.8%
-    match, T2 x 80 offsets           32000    0.0s   1.40s   4.3 MiB        --    1.7%
-    fit, T2 + M0, floor known           --    0.0s   0.51s   0.0 MiB        --    0.6%
-    fit, T2 + M0 + offset               --    0.0s   0.84s   0.0 MiB        --    1.8%
+    match, T2 x 10 offsets            4000    0.0s   0.14s   0.5 MiB        --    1.8%
+    match, T2 x 20 offsets            8000    0.0s   0.29s   1.1 MiB        --    1.8%
+    match, T2 x 40 offsets           16000    0.0s   0.58s   2.1 MiB        --    1.8%
+    match, T2 x 80 offsets           32000    0.0s   1.14s   4.3 MiB        --    1.7%
+    fit, T2 + M0, floor known           --    0.0s   0.38s   0.0 MiB        --    0.6%
+    fit, T2 + M0 + offset               --    0.0s   0.63s   0.0 MiB        --    1.8%
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 394-404
+.. GENERATED FROM PYTHON SOURCE LINES 400-410
 
 Interpretation
 --------------
@@ -306,7 +308,7 @@ signal and derivatives. It avoids a stored dictionary but may take more time
 and depend on the starting point. The trade-off depends on the parameter
 ranges, grid resolution, and hardware.
 
-.. GENERATED FROM PYTHON SOURCE LINES 404-433
+.. GENERATED FROM PYTHON SOURCE LINES 410-439
 
 
 
@@ -320,7 +322,7 @@ ranges, grid resolution, and hardware.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 434-439
+.. GENERATED FROM PYTHON SOURCE LINES 440-445
 
 Maps
 ----
@@ -328,7 +330,7 @@ Maps
 Compare the estimated parameter maps and their absolute errors using shared
 windows for each parameter.
 
-.. GENERATED FROM PYTHON SOURCE LINES 439-462
+.. GENERATED FROM PYTHON SOURCE LINES 445-468
 
 
 
@@ -342,7 +344,7 @@ windows for each parameter.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 463-474
+.. GENERATED FROM PYTHON SOURCE LINES 469-480
 
 Limits
 ------
@@ -359,7 +361,7 @@ inside the model, so the constraint holds at every iterate.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 15.708 seconds)
+   **Total running time of the script:** (0 minutes 12.279 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_03-nonlinear-least-squares.py:

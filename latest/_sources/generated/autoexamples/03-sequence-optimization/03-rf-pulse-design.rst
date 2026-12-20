@@ -101,7 +101,7 @@ Transmit field
 --------------
 
 Simulate every spin at five transmit scalings, from 0.8 to 1.2 of nominal.
-``compose_spinor`` multiplies the rotations of all samples into one spinor
+``SpinorRotation`` multiplies the rotations of all samples into one spinor
 ``(a, b)`` per spin, and the transverse magnetization after a pulse applied
 to magnetization along +z is ``2 conj(a) b``:
 
@@ -109,7 +109,7 @@ to magnetization along +z is ``2 conj(a) b``:
 
 .. code-block:: Python
 
-    from blochsim.sequence import compose_spinor
+    from blochsim.pulses import SpinorRotation
 
     B1 = torch.tensor([0.8, 0.9, 1.0, 1.1, 1.2], dtype=torch.float64)
 
@@ -117,7 +117,7 @@ to magnetization along +z is ``2 conj(a) b``:
     def excited(real, imag):
         """|Mxy| after the pulse, shape (B1, x)."""
         drive = (real + 1j * imag)[:, None, None] * B1[None, :, None]
-        a, b = compose_spinor(drive, turn.expand(len(B1), -1))
+        a, b = SpinorRotation(drive)(turn.expand(len(B1), -1))
         return (2 * a.conj() * b).abs()
 
 
@@ -232,7 +232,7 @@ uniformity or a scanner-ready waveform.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 6.340 seconds)
+   **Total running time of the script:** (0 minutes 4.654 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_03-rf-pulse-design.py:

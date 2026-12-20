@@ -218,25 +218,29 @@ matching compares the two-component signals; the lookup table interpolates
 T1 from the scalar unified value. The latter is defined only on the retained
 monotonic branch.
 
-.. GENERATED FROM PYTHON SOURCE LINES 283-290
+.. GENERATED FROM PYTHON SOURCE LINES 283-294
 
 .. code-block:: Python
 
     grid = torch.linspace(50.0, 6000.0, 60)
 
-    lookup = LookupTable(simulator.bind(M0=1.0), combine=unified).fit(T1=grid, seed=0)
-    maps = lookup.map(measured)  # {"T1": ...}, one value per voxel
+    lookup = LookupTable(
+        type(simulator)(**simulator.protocol, **simulator.bound, M0=1.0), combine=unified
+    ).fit(T1=grid, seed=0)
+    maps = lookup(measured)  # {"T1": ...}, one value per voxel
 
-    match = DictionaryMatcher(simulator.bind(M0=1.0)).fit(T1=grid, seed=0)
-
-
-
-
-
-
+    match = DictionaryMatcher(
+        type(simulator)(**simulator.protocol, **simulator.bound, M0=1.0)
+    ).fit(T1=grid, seed=0)
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 291-296
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 295-300
 
 Table size
 ----------
@@ -244,7 +248,7 @@ Table size
 Sweeping the number of grid points separates the method from the sampling.
 Times are the best of three passes over the slice.
 
-.. GENERATED FROM PYTHON SOURCE LINES 296-357
+.. GENERATED FROM PYTHON SOURCE LINES 300-361
 
 
 
@@ -263,18 +267,18 @@ Times are the best of three passes over the slice.
      points     match     table     match     table
                 error     error      time      time
     -----------------------------------------------
-         30     7.93%     0.88%     1.5ms     0.5ms
-         60     3.29%     0.75%     1.9ms     0.4ms
-        120     0.78%     0.71%     2.8ms     0.5ms
-        250     0.80%     0.71%     4.8ms     0.6ms
-        500     0.62%     0.71%     8.2ms     0.7ms
-       1000     0.66%     0.71%    16.5ms     0.6ms
-       2000     0.71%     0.71%    71.5ms     0.8ms
+         30     7.93%     0.88%     1.2ms     0.4ms
+         60     3.29%     0.75%     1.5ms     0.4ms
+        120     0.78%     0.71%     2.2ms     0.4ms
+        250     0.80%     0.71%     3.7ms     0.5ms
+        500     0.62%     0.71%     6.9ms     0.5ms
+       1000     0.66%     0.71%    12.3ms     0.6ms
+       2000     0.71%     0.71%    36.3ms     0.6ms
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 358-369
+.. GENERATED FROM PYTHON SOURCE LINES 362-373
 
 A coarse dictionary introduces discretization error in addition to the noise.
 Lookup interpolation reduces this error when the signal curve is smooth and
@@ -288,7 +292,7 @@ Maps
 Use 60 samples for the table and 2,000 for the dictionary to illustrate the
 relative accuracy at different discretizations.
 
-.. GENERATED FROM PYTHON SOURCE LINES 369-387
+.. GENERATED FROM PYTHON SOURCE LINES 373-391
 
 
 
@@ -303,13 +307,13 @@ relative accuracy at different discretizations.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 388-391
+.. GENERATED FROM PYTHON SOURCE LINES 392-395
 
 The lookup estimates T1 from the scale-invariant combination. Given T1, fit
 the proton density by a least-squares scale factor between the predicted pair
 and the measured pair. Use the same calculation for the comparison.
 
-.. GENERATED FROM PYTHON SOURCE LINES 391-480
+.. GENERATED FROM PYTHON SOURCE LINES 395-484
 
 .. code-block:: Python
 
@@ -349,8 +353,8 @@ and the measured pair. Use the same calculation for the comparison.
 
     method                      train      map     model      peak      T1      M0
     ------------------------------------------------------------------------------
-    lookup, 60 points           0.00s    0.5ms  0.00 MiB        --   0.75%   0.46%
-    match, 2000 atoms           0.00s   72.2ms  0.05 MiB        --   0.71%   0.45%
+    lookup, 60 points           0.00s    0.4ms  0.00 MiB        --   0.75%   0.46%
+    match, 2000 atoms           0.00s   35.9ms  0.05 MiB        --   0.71%   0.45%
 
 
 
@@ -358,7 +362,7 @@ and the measured pair. Use the same calculation for the comparison.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.070 seconds)
+   **Total running time of the script:** (0 minutes 1.494 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_02-lookup-table.py:

@@ -242,13 +242,8 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/operators.html">Operators</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/magnetization.html">Magnetization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../api/trains.html">Refocusing trains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/extensions.html">Custom extensions</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -473,7 +468,7 @@
 <span class="sd">    &gt;&gt;&gt; design = SequenceDesign(</span>
 <span class="sd">    ...     lambda flip: (flip**2).sum(), flip=Bounded(torch.full((4,), 30.0), 1.0, 90.0)</span>
 <span class="sd">    ... )</span>
-<span class="sd">    &gt;&gt;&gt; design.values()["flip"].shape</span>
+<span class="sd">    &gt;&gt;&gt; design.values["flip"].shape</span>
 <span class="sd">    torch.Size([4])</span>
 <span class="sd">    """</span>
 
@@ -516,6 +511,11 @@
 <span class="sd">        Initial parameter values, passed to the objective by keyword.</span>
 <span class="sd">        :class:`Bounded` specifies bounds; bare arrays are unbounded.</span>
 
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    values : mapping</span>
+<span class="sd">        Current differentiable, constrained parameter values.</span>
+
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
@@ -551,8 +551,7 @@
             <span class="n">raw</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="n">_unconstrained</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">limits</span><span class="p">))</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">raw</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">ParameterDict</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
 
-<div class="viewcode-block" id="SequenceDesign.values">
-<a class="viewcode-back" href="../../../generated/blochsim.optim.SequenceDesign.html#blochsim.optim.SequenceDesign.values">[docs]</a>
+    <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">values</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return the parameters as passed to the cost, inside their limits.</span>
 
@@ -564,11 +563,21 @@
         <span class="k">return</span> <span class="p">{</span>
             <span class="n">name</span><span class="p">:</span> <span class="n">_constrained</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_limits</span><span class="p">[</span><span class="n">name</span><span class="p">])</span>
             <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">raw</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-        <span class="p">}</span></div>
+        <span class="p">}</span>
+
+<div class="viewcode-block" id="SequenceDesign.__call__">
+<a class="viewcode-back" href="../../../generated/blochsim.optim.SequenceDesign.html#blochsim.optim.SequenceDesign.__call__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Evaluate the differentiable cost at the current parameters.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        torch.Tensor</span>
+<span class="sd">            Scalar objective.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__call__</span><span class="p">()</span></div>
 
 
-<div class="viewcode-block" id="SequenceDesign.forward">
-<a class="viewcode-back" href="../../../generated/blochsim.optim.SequenceDesign.html#blochsim.optim.SequenceDesign.forward">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Evaluate the cost at the current parameters.</span>
 
@@ -582,11 +591,10 @@
 <span class="sd">        ValueError</span>
 <span class="sd">            If the cost does not return one number.</span>
 <span class="sd">        """</span>
-        <span class="n">loss</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cost</span><span class="p">(</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cost</span><span class="p">(</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">loss</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a design cost must return one number"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">loss</span></div>
-
+        <span class="k">return</span> <span class="n">loss</span>
 
 <div class="viewcode-block" id="SequenceDesign.minimize">
 <a class="viewcode-back" href="../../../generated/blochsim.optim.SequenceDesign.html#blochsim.optim.SequenceDesign.minimize">[docs]</a>
@@ -643,11 +651,11 @@
             <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
             <span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">loss</span><span class="o">.</span><span class="n">detach</span><span class="p">())</span>
             <span class="k">if</span> <span class="n">callback</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">callback</span><span class="p">(</span>
-                <span class="n">step</span><span class="p">,</span> <span class="n">_detached</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span> <span class="n">loss</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span>
+                <span class="n">step</span><span class="p">,</span> <span class="n">_detached</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">),</span> <span class="n">loss</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span>
             <span class="p">):</span>
                 <span class="k">break</span>
         <span class="k">return</span> <span class="n">SequenceOptimization</span><span class="p">(</span>
-            <span class="n">parameters</span><span class="o">=</span><span class="n">_detached</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span> <span class="n">loss</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">history</span><span class="p">)</span>
+            <span class="n">parameters</span><span class="o">=</span><span class="n">_detached</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">),</span> <span class="n">loss</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">history</span><span class="p">)</span>
         <span class="p">)</span></div>
 </div>
 
@@ -692,7 +700,7 @@
 <span class="sd">    &gt;&gt;&gt; from blochsim.optim import crlb</span>
 <span class="sd">    &gt;&gt;&gt; from blochsim.models import FSEModel</span>
 <span class="sd">    &gt;&gt;&gt; sequence = FSEModel(flip=[150.0] * 8, ESP=10.0)</span>
-<span class="sd">    &gt;&gt;&gt; _, jacobian = sequence.jacobian(("T2", "M0"), T1=1000.0, T2=80.0, M0=1.0)</span>
+<span class="sd">    &gt;&gt;&gt; _, jacobian = sequence(diff=("T2", "M0"), T1=1000.0, T2=80.0, M0=1.0)</span>
 <span class="sd">    &gt;&gt;&gt; crlb(jacobian, noise_variance=1e-4).shape</span>
 <span class="sd">    torch.Size([2])</span>
 <span class="sd">    """</span>

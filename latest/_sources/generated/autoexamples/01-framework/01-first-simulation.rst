@@ -175,7 +175,7 @@ and its derivatives with respect to the named properties:
 
 .. code-block:: Python
 
-    signal, dT2 = fse.jacobian("T2", flip=flip, T1=1000.0, T2=T2)
+    signal, dT2 = fse(diff="T2", flip=flip, T1=1000.0, T2=T2)
 
 
 
@@ -298,9 +298,9 @@ device. Select ``"cpu"`` or a specific device to override this behavior:
 
 .. GENERATED FROM PYTHON SOURCE LINES 185-188
 
-To use a particular GPU, move the model and its tensor inputs to that device
-(for example, ``fse.to("cuda")``). See the user guide for installation of the
-optional GPU kernels.
+To use a particular GPU, select it with ``execution="cuda:0"`` or
+supply tensor inputs on that device. See the user guide for installation of
+the optional GPU kernels.
 
 .. GENERATED FROM PYTHON SOURCE LINES 190-195
 
@@ -315,7 +315,7 @@ Use the model’s Jacobian method to return the signal and its derivative:
 .. code-block:: Python
 
 
-    signal, dT2 = FSEModel().jacobian("T2", flip=flip, ESP=5.0, TR=3000.0, T1=1000.0, T2=T2)
+    signal, dT2 = FSEModel()(diff="T2", flip=flip, ESP=5.0, TR=3000.0, T1=1000.0, T2=T2)
 
 
 
@@ -337,7 +337,7 @@ convergence with respect to the number of EPG orders.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.599 seconds)
+   **Total running time of the script:** (0 minutes 1.203 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_01-first-simulation.py:
