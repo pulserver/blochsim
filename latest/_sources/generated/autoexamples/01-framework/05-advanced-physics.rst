@@ -65,7 +65,7 @@ The test sequence is an inversion-prepared fingerprinting train: 400
 repetitions at TR = 10 ms, with a flip angle that rises from 5 to 55 degrees
 and falls back. The changing flip angles reveal several physical effects on the signal.
 For mechanisms that depend on the steady-state family, we change the
-readout preset.
+readout handler.
 
 .. GENERATED FROM PYTHON SOURCE LINES 53-63
 
@@ -339,13 +339,13 @@ that is.
 Five properties describe an exchanging free pool and three a bound pool. The
 values below are the white matter model of Malik et al. (Magn. Reson. Med.
 2018), on a spoiled gradient echo train driven to steady state. Changing the
-preset of a simulator (lesson 2) is a one-line subclass:
+readout handler changes the dephasing assumption of the model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 262-286
+.. GENERATED FROM PYTHON SOURCE LINES 262-291
 
 .. code-block:: Python
 
-    from blochsim.sequence import SPOILED_OPERATORS
+
 
     REPETITIONS, SPOILING_STEP = 200, 117.0
     index = np.arange(REPETITIONS)
@@ -354,8 +354,13 @@ preset of a simulator (lesson 2) is a one-line subclass:
     BOUND = dict(bound_exchange=4.3, bound_T1=779.0)
 
 
+    from dataclasses import replace
+
+    from blochsim.sequence import refocusing, sample_then_spoil, sample_then_wait
+
+
     class SpoiledMRF(MRFModel):
-        operators = SPOILED_OPERATORS
+        handlers = replace(MRFModel.handlers, readout=sample_then_spoil)
 
 
     spoiled = SpoiledMRF(
@@ -376,12 +381,12 @@ preset of a simulator (lesson 2) is a one-line subclass:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 287-289
+.. GENERATED FROM PYTHON SOURCE LINES 292-294
 
 A pool fraction is a tissue property, so sweeping it is one call over many
 voxels. At a fraction of zero both must return the one-pool signal:
 
-.. GENERATED FROM PYTHON SOURCE LINES 289-327
+.. GENERATED FROM PYTHON SOURCE LINES 294-332
 
 .. code-block:: Python
 
@@ -411,7 +416,7 @@ voxels. At a fraction of zero both must return the one-pool signal:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 328-336
+.. GENERATED FROM PYTHON SOURCE LINES 333-341
 
 With these chosen parameters, the secondary free pool increases the
 measured signal and the semisolid pool decreases it. Both changes depend
@@ -422,7 +427,7 @@ observable magnetization through exchange and saturation.
 Both free-pool exchange and semisolid magnetization transfer can be
 included in the same model evaluation:
 
-.. GENERATED FROM PYTHON SOURCE LINES 336-344
+.. GENERATED FROM PYTHON SOURCE LINES 341-349
 
 .. code-block:: Python
 
@@ -444,7 +449,7 @@ included in the same model evaluation:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 345-354
+.. GENERATED FROM PYTHON SOURCE LINES 350-359
 
 Off resonance
 -------------
@@ -456,15 +461,16 @@ train develops a periodic frequency response. This difference is specific
 to the readout and timing assumptions, not a general absence of B0 effects
 in unbalanced acquisitions.
 
-.. GENERATED FROM PYTHON SOURCE LINES 354-375
+.. GENERATED FROM PYTHON SOURCE LINES 359-381
 
 .. code-block:: Python
 
-    from blochsim.sequence import BALANCED_OPERATORS
 
 
     class BalancedMRF(MRFModel):
-        operators = BALANCED_OPERATORS
+        handlers = replace(
+            MRFModel.handlers, refocusing=refocusing, readout=sample_then_wait
+        )
 
 
     offsets_hz = torch.linspace(-150.0, 150.0, 121)
@@ -485,7 +491,7 @@ in unbalanced acquisitions.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 376-386
+.. GENERATED FROM PYTHON SOURCE LINES 382-392
 
 The signal repeats every 1 / TR = 100 Hz, with the dotted lines at the band
 centres.
@@ -498,7 +504,7 @@ magnetization (unity is perfect inversion). The effect on contrast is
 strongest near the beginning of this inversion-prepared train and diminishes
 as the preceding inversion becomes less influential.
 
-.. GENERATED FROM PYTHON SOURCE LINES 386-406
+.. GENERATED FROM PYTHON SOURCE LINES 392-412
 
 .. code-block:: Python
 
@@ -525,7 +531,7 @@ as the preceding inversion becomes less influential.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 407-417
+.. GENERATED FROM PYTHON SOURCE LINES 413-423
 
 Diffusion and flow
 ------------------
@@ -538,7 +544,7 @@ scale, the diffusion and gradient-induced flow phase terms are inactive;
 flow washout can still occur if a voxel length is specified. Specify ``D``
 in µm²/ms and velocity ``v`` in m/s.
 
-.. GENERATED FROM PYTHON SOURCE LINES 417-430
+.. GENERATED FROM PYTHON SOURCE LINES 423-436
 
 .. code-block:: Python
 
@@ -562,13 +568,13 @@ in µm²/ms and velocity ``v`` in m/s.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 431-434
+.. GENERATED FROM PYTHON SOURCE LINES 437-440
 
 Diffusion causes relatively small changes for this gradient schedule.
 The plot shows the difference from the zero-diffusion signal, normalized
 by its peak amplitude. Flow produces a larger change for these parameters.
 
-.. GENERATED FROM PYTHON SOURCE LINES 434-465
+.. GENERATED FROM PYTHON SOURCE LINES 440-471
 
 
 
@@ -589,7 +595,7 @@ by its peak amplitude. Flow produces a larger change for these parameters.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 466-478
+.. GENERATED FROM PYTHON SOURCE LINES 472-484
 
 Diffusion attenuates coherence pathways with nonzero spatial wavenumber.
 Flow changes the phase of those pathways and replaces some of the
@@ -604,7 +610,7 @@ these parameters explicitly produces the same result as leaving them out.
 The dispatcher can avoid unnecessary computation for inactive physics when
 the path permits it.
 
-.. GENERATED FROM PYTHON SOURCE LINES 478-491
+.. GENERATED FROM PYTHON SOURCE LINES 484-497
 
 .. code-block:: Python
 
@@ -634,7 +640,7 @@ the path permits it.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 492-506
+.. GENERATED FROM PYTHON SOURCE LINES 498-512
 
 The kernels already support up to four additional exchanging free pools and
 one semisolid pool. Physics beyond the implemented model, such as arbitrary
@@ -654,7 +660,7 @@ baseline signal.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.940 seconds)
+   **Total running time of the script:** (0 minutes 1.968 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_05-advanced-physics.py:

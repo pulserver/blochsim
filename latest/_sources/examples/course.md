@@ -5,7 +5,7 @@ Start with a built-in signal model, then learn the operators and signal-model in
 | Lesson | Contents |
 | --- | --- |
 | {doc}`1. Evaluating a signal model </generated/autoexamples/01-framework/01-first-simulation>` | Signal evaluation, tissue derivatives and EPG convergence |
-| {doc}`2. Sequence operators </generated/autoexamples/01-framework/02-sequence-operators>` | Operators, timing, composition and presets; a spin echo built from them |
+| {doc}`2. Sequence operators </generated/autoexamples/01-framework/02-sequence-operators>` | Operators, timing, composition and event handlers; a spin echo built from them |
 | {doc}`3. Custom signal model </generated/autoexamples/01-framework/03-custom-signal-model>` | Implement FSE and saturation recovery signal models |
 | {doc}`4. Closed-form signal model </generated/autoexamples/01-framework/04-closed-form-signal-model>` | Implement an analytical spin-echo model |
 | {doc}`5. Advanced physics </generated/autoexamples/01-framework/05-advanced-physics>` | B1, transmit arrays, shaped pulses, exchange, off resonance, diffusion and flow |

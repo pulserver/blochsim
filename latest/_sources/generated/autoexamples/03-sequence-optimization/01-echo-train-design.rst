@@ -543,7 +543,7 @@ Start from the prescription of the abstract in [2]_: a 45-echo train at
 
  .. code-block:: none
 
-    a whole protocol designed in 1.09 s, 27.2 ms per iteration
+    a whole protocol designed in 1.07 s, 26.7 ms per iteration
 
 
 
@@ -623,7 +623,7 @@ rounding and assigning lines to shots may change the result.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.050 seconds)
+   **Total running time of the script:** (0 minutes 2.033 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_01-echo-train-design.py:

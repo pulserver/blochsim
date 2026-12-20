@@ -200,7 +200,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -520,8 +520,8 @@ its end time.</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">Excitation</span><span class="p">,</span> <span class="n">AdcSample</span><span class="p">,</span> <span class="n">arrange_operators</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">events</span><span class="p">,</span> <span class="n">duration_s</span> <span class="o">=</span> <span class="n">arrange_operators</span><span class="p">(</span><span class="n">Excitation</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span> <span class="p">(</span><span class="mf">2e-3</span><span class="p">,</span> <span class="n">AdcSample</span><span class="p">()))</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">excitation</span><span class="p">,</span> <span class="n">sample</span><span class="p">,</span> <span class="n">arrange_operators</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">events</span><span class="p">,</span> <span class="n">duration_s</span> <span class="o">=</span> <span class="n">arrange_operators</span><span class="p">(</span><span class="n">excitation</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span> <span class="p">(</span><span class="mf">2e-3</span><span class="p">,</span> <span class="n">sample</span><span class="p">()))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">events</span><span class="p">),</span> <span class="n">duration_s</span>
 <span class="go">(2, 0.002)</span>
 </pre></div>
@@ -531,8 +531,8 @@ its end time.</p>
 <section id="examples-using-blochsim-sequence-arrange-operators">
 <span id="sphx-glr-backref-blochsim-sequence-arrange-operators"></span><h2>Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.arrange_operators</span></code><a class="headerlink" href="#examples-using-blochsim-sequence-arrange-operators" title="Link to this heading">#</a></h2>
 <div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Lesson 1 introduced a built-in signal model. Here we construct a spin echo using the sequence operators in blochsim.sequence, then evaluate it as a signal model."><img alt="" src="../_images/sphx_glr_02-sequence-operators_thumb.png" />
-<p><a class="reference internal" href="autoexamples/01-framework/02-sequence-operators.html"><span class="doc">2. Sequence operators</span></a></p>
-  <div class="sphx-glr-thumbnail-title">2. Sequence operators</div>
+<p><a class="reference internal" href="autoexamples/01-framework/02-sequence-operators.html"><span class="doc">2. Sequence handlers</span></a></p>
+  <div class="sphx-glr-thumbnail-title">2. Sequence handlers</div>
 </div></div></section>
 </section>
 

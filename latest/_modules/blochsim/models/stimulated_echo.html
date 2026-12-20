@@ -201,7 +201,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -430,7 +430,14 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalModel</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">REFOCUSED_OPERATORS</span><span class="p">,</span> <span class="n">AdcSample</span><span class="p">,</span> <span class="n">DephasingGradient</span><span class="p">,</span> <span class="n">EventAction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..sequence</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">EventAction</span><span class="p">,</span>
+    <span class="n">EventHandlers</span><span class="p">,</span>
+    <span class="n">crushed_refocusing</span><span class="p">,</span>
+    <span class="n">excitation</span><span class="p">,</span>
+    <span class="n">sample</span><span class="p">,</span>
+    <span class="n">shift_order</span><span class="p">,</span>
+<span class="p">)</span>
 
 
 <div class="viewcode-block" id="StimulatedEchoModel">
@@ -502,8 +509,11 @@
         <span class="s2">"B1"</span><span class="p">:</span> <span class="s2">"b1"</span><span class="p">,</span>
         <span class="s2">"B0"</span><span class="p">:</span> <span class="s2">"b0_hz"</span><span class="p">,</span>
     <span class="p">}</span>
-    <span class="n">operators</span> <span class="o">=</span> <span class="n">REFOCUSED_OPERATORS</span>
+    <span class="n">handlers</span> <span class="o">=</span> <span class="n">EventHandlers</span><span class="p">(</span>
+        <span class="n">excitation</span><span class="o">=</span><span class="n">excitation</span><span class="p">,</span> <span class="n">refocusing</span><span class="o">=</span><span class="n">crushed_refocusing</span><span class="p">,</span> <span class="n">readout</span><span class="o">=</span><span class="n">sample</span>
+    <span class="p">)</span>
     <span class="c1"># One order either side of the second pulse and one after the third.</span>
+    <span class="n">_import_requires_handlers</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="n">states</span> <span class="o">=</span> <span class="mi">4</span>
 
 <div class="viewcode-block" id="StimulatedEchoModel.layout">
@@ -536,13 +546,14 @@
                 <span class="s2">"pulse follows the spin echo"</span>
             <span class="p">)</span>
         <span class="n">echo_s</span><span class="p">,</span> <span class="n">mixing_s</span> <span class="o">=</span> <span class="mf">1e-3</span> <span class="o">*</span> <span class="n">TE</span><span class="p">,</span> <span class="mf">1e-3</span> <span class="o">*</span> <span class="n">TM</span>
+        <span class="c1"># The two ADC samples do not share one gradient policy.</span>
         <span class="k">return</span> <span class="p">[</span>
-            <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">operators</span><span class="o">.</span><span class="n">excitation</span><span class="p">(</span><span class="n">angles</span><span class="p">[</span><span class="mi">0</span><span class="p">])),</span>
-            <span class="p">(</span><span class="n">echo_s</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">operators</span><span class="o">.</span><span class="n">refocusing</span><span class="p">(</span><span class="n">angles</span><span class="p">[</span><span class="mi">1</span><span class="p">])),</span>
-            <span class="p">(</span><span class="n">echo_s</span><span class="p">,</span> <span class="n">AdcSample</span><span class="p">(</span><span class="n">action</span><span class="o">=</span><span class="n">EventAction</span><span class="o">.</span><span class="n">SPOIL_AFTER</span><span class="p">)),</span>
-            <span class="p">(</span><span class="n">echo_s</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">mixing_s</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">operators</span><span class="o">.</span><span class="n">excitation</span><span class="p">(</span><span class="n">angles</span><span class="p">[</span><span class="mi">2</span><span class="p">])),</span>
-            <span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">echo_s</span> <span class="o">/</span> <span class="mi">4</span> <span class="o">+</span> <span class="n">mixing_s</span><span class="p">,</span> <span class="n">DephasingGradient</span><span class="p">()),</span>
-            <span class="p">(</span><span class="n">echo_s</span> <span class="o">+</span> <span class="n">mixing_s</span><span class="p">,</span> <span class="n">AdcSample</span><span class="p">()),</span>
+            <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">excitation</span><span class="p">(</span><span class="n">angles</span><span class="p">[</span><span class="mi">0</span><span class="p">])),</span>
+            <span class="p">(</span><span class="n">echo_s</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">refocusing</span><span class="p">(</span><span class="n">angles</span><span class="p">[</span><span class="mi">1</span><span class="p">])),</span>
+            <span class="p">(</span><span class="n">echo_s</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">readout</span><span class="p">(</span><span class="n">action</span><span class="o">=</span><span class="n">EventAction</span><span class="o">.</span><span class="n">SPOIL_AFTER</span><span class="p">)),</span>
+            <span class="p">(</span><span class="n">echo_s</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">mixing_s</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">excitation</span><span class="p">(</span><span class="n">angles</span><span class="p">[</span><span class="mi">2</span><span class="p">])),</span>
+            <span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">echo_s</span> <span class="o">/</span> <span class="mi">4</span> <span class="o">+</span> <span class="n">mixing_s</span><span class="p">,</span> <span class="n">shift_order</span><span class="p">()),</span>
+            <span class="p">(</span><span class="n">echo_s</span> <span class="o">+</span> <span class="n">mixing_s</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">readout</span><span class="p">()),</span>
         <span class="p">]</span></div>
 </div>
 

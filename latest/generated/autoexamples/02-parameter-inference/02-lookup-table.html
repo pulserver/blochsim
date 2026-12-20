@@ -202,7 +202,7 @@
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -613,12 +613,12 @@ Times are the best of three passes over the slice.</p>
             error     error      time      time
 -----------------------------------------------
      30     7.93%     0.88%     1.3ms     0.4ms
-     60     3.29%     0.75%     1.6ms     0.5ms
+     60     3.29%     0.75%     1.7ms     0.4ms
     120     0.78%     0.71%     2.3ms     0.5ms
-    250     0.80%     0.71%     4.0ms     0.5ms
-    500     0.62%     0.71%     8.6ms     0.6ms
-   1000     0.66%     0.71%    17.8ms     0.6ms
-   2000     0.71%     0.71%    51.1ms     0.7ms
+    250     0.80%     0.71%     3.8ms     0.5ms
+    500     0.62%     0.71%     8.3ms     0.6ms
+   1000     0.66%     0.71%    16.7ms     0.6ms
+   2000     0.71%     0.71%    50.5ms     0.7ms
 </pre></div>
 </div>
 <p>A coarse dictionary introduces discretization error in addition to the noise.
@@ -648,11 +648,11 @@ and the measured pair. Use the same calculation for the comparison.</p>
 </ul>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>method                      train      map     model      peak      T1      M0
 ------------------------------------------------------------------------------
-lookup, 60 points           0.00s    0.4ms  0.00 MiB        --   0.75%   0.46%
-match, 2000 atoms           0.00s   51.5ms  0.05 MiB        --   0.71%   0.45%
+lookup, 60 points           0.00s    0.5ms  0.00 MiB        --   0.75%   0.46%
+match, 2000 atoms           0.00s   49.5ms  0.05 MiB        --   0.71%   0.45%
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.684 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.668 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-02-parameter-inference-02-lookup-table-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/02-parameter-inference/02-lookup-table.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo1.svg" style="width: 150px;" />

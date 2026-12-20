@@ -314,10 +314,10 @@ this particular simulated experiment, not universal performance rankings.
 
     method                       train     map     model      peak      T1      T2
     ------------------------------------------------------------------------------
-    match, rank 4                 1.0s   2.59s   1.4 MiB        --    0.6%    1.6%
+    match, rank 4                 1.0s   2.64s   1.4 MiB        --    0.6%    1.6%
     PERK, 500 features            1.3s   0.04s   0.0 MiB        --    1.1%    3.7%
-    PERK, 1000 features           1.8s   0.05s   0.1 MiB        --    0.9%    5.8%
-    PERK, 4000 features           9.6s   0.11s   0.4 MiB        --    0.8%    6.6%
+    PERK, 1000 features           1.7s   0.05s   0.1 MiB        --    0.9%    5.8%
+    PERK, 4000 features           9.6s   0.12s   0.4 MiB        --    0.8%    6.6%
 
 
 
@@ -434,7 +434,7 @@ distribution. Repeated acquisitions alone do not measure estimation bias.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 30.302 seconds)
+   **Total running time of the script:** (0 minutes 30.076 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_04-perk.py:

@@ -264,12 +264,12 @@ Times are the best of three passes over the slice.
                 error     error      time      time
     -----------------------------------------------
          30     7.93%     0.88%     1.3ms     0.4ms
-         60     3.29%     0.75%     1.6ms     0.5ms
+         60     3.29%     0.75%     1.7ms     0.4ms
         120     0.78%     0.71%     2.3ms     0.5ms
-        250     0.80%     0.71%     4.0ms     0.5ms
-        500     0.62%     0.71%     8.6ms     0.6ms
-       1000     0.66%     0.71%    17.8ms     0.6ms
-       2000     0.71%     0.71%    51.1ms     0.7ms
+        250     0.80%     0.71%     3.8ms     0.5ms
+        500     0.62%     0.71%     8.3ms     0.6ms
+       1000     0.66%     0.71%    16.7ms     0.6ms
+       2000     0.71%     0.71%    50.5ms     0.7ms
 
 
 
@@ -349,8 +349,8 @@ and the measured pair. Use the same calculation for the comparison.
 
     method                      train      map     model      peak      T1      M0
     ------------------------------------------------------------------------------
-    lookup, 60 points           0.00s    0.4ms  0.00 MiB        --   0.75%   0.46%
-    match, 2000 atoms           0.00s   51.5ms  0.05 MiB        --   0.71%   0.45%
+    lookup, 60 points           0.00s    0.5ms  0.00 MiB        --   0.75%   0.46%
+    match, 2000 atoms           0.00s   49.5ms  0.05 MiB        --   0.71%   0.45%
 
 
 
@@ -358,7 +358,7 @@ and the measured pair. Use the same calculation for the comparison.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.684 seconds)
+   **Total running time of the script:** (0 minutes 1.668 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_02-lookup-table.py:

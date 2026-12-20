@@ -48,20 +48,21 @@ from.
    :nosignatures:
 
    SequenceModule
-   Excitation
-   Refocusing
-   Inversion
-   Saturation
-   SampledPulse
-   AdcSample
-   Delay
-   DephasingGradient
-   Spoil
-   bSSFPSample
-   FISPSample
-   PSIFSample
-   SPGRSample
-   FSESample
+   excitation
+   crushed_refocusing
+   refocusing
+   ideal_inversion
+   off_resonance_pulse
+   sampled_rf_pulse
+   sample
+   wait
+   shift_order
+   spoil_transverse
+   sample_then_wait
+   sample_then_shift
+   shift_then_sample
+   sample_then_spoil
+   sample_echo_center
    rf_definition
    ShimDefinition
    compose_spinor
@@ -74,11 +75,9 @@ from.
    ideal_rf_definition
    integrate_slice_profile
    ExactSliceProfile
+   EventHandlers
    arrange_operators
    combine_operators
-   register_operator
-   operator
-   operator_names
    EpgEngine
    SimulationResult
    pack_description

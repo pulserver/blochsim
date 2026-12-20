@@ -90,13 +90,13 @@ A description comes from the layout, a Pulseq file or an MRD stream. The model a
 
 ### Properties and operators
 
-The `properties` mapping declares the model's tissue parameters; `tissue_defaults` specifies default property values. The `operators` attribute selects a preset: `SPOILED_OPERATORS`, `UNBALANCED_OPERATORS`, `BALANCED_OPERATORS` or `REFOCUSED_OPERATORS`. Use `dataclasses.replace` on a preset to override individual handlers, either on a class or a model instance.
+The `properties` mapping declares the model's tissue parameters; `tissue_defaults` specifies default property values. The `handlers` attribute declares an `EventHandlers` mapping of RF and ADC roles to operator factories. Assign individual operators to describe the physical assumptions of the sequence; use `dataclasses.replace` to customize one handler on a class or instance.
 
-RF events are dispatched according to their use tags (`excitation`, `refocusing`, `inversion`, `saturation`, `preparation` or `other`); an untagged pulse uses the excitation handler. ADC events use `readout`, and intervals between events use `delay`. The built-in readout operators `SPGRSample`, `FISPSample`, `bSSFPSample` and `FSESample` implement the corresponding spoiling and refocusing conventions.
+RF events are dispatched according to their use tags (`excitation`, `refocusing`, `inversion`, `saturation`, `preparation` or `other`); an untagged pulse uses the excitation handler. ADC events use `readout`, and intervals between events use `delay`. The built-in readout operators `sample_then_spoil`, `sample_then_shift`, `sample_then_wait` and `sample_echo_center` implement the corresponding spoiling and refocusing conventions.
 
 ### Layout
 
-The `layout` method accepts sequence parameters in milliseconds and degrees and returns timed operators in seconds and radians, normally using `self.operators`. The FSE layout, for example, places the excitation first, followed by refocusing pulses separated by ESP and readouts at the echo times.
+The `layout` method accepts sequence parameters in milliseconds and degrees and returns timed operators in seconds and radians, normally using `self.handlers`. The FSE layout, for example, places the excitation first, followed by refocusing pulses separated by ESP and readouts at the echo times.
 
 BlochSim can reuse the packed event structure when the layout depends affinely on the protocol values ({doc}`execution`).
 
@@ -110,7 +110,7 @@ API: {class}`~blochsim.SignalModel`, {func}`~blochsim.simulate`, {func}`~blochsi
 Gallery:
 
 - {doc}`../generated/autoexamples/01-framework/01-first-simulation`: simulation of three tissues using a built-in model.
-- {doc}`../generated/autoexamples/01-framework/02-sequence-operators`: operators, presets and a spin echo built from them.
+- {doc}`../generated/autoexamples/01-framework/02-sequence-operators`: operators, event handlers and a spin echo built from them.
 - {doc}`../generated/autoexamples/01-framework/03-custom-signal-model`: implementation of an FSE signal model and validation of a saturation-recovery model.
 - {doc}`../generated/autoexamples/01-framework/04-closed-form-signal-model`: comparison of custom and built-in analytical spin-echo models.
 - {doc}`../generated/autoexamples/01-framework/06-description-based-simulation`: one description, two sets of handlers.

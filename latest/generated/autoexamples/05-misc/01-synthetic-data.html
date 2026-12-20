@@ -202,7 +202,7 @@
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -581,37 +581,26 @@ the home directory.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.PosixPath" title="pathlib.PosixPath"><span class="n">CACHE</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-method reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path.home" title="pathlib.Path.home"><span class="n">Path</span><span class="o">.</span><span class="n">home</span></a><span class="p">(</span><span class="p">)</span> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">.cache</span><span class="s2">&quot;</span> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">blochsim</span><span class="s2">&quot;</span> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">ixi-tiny</span><span class="s2">&quot;</span><span class="w">
 </span><span class="n">subject</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-utils-data sphx-glr-backref-type-py-class reference external" href="https://docs.pytorch.org/docs/stable/utils/data.html#torch.utils.data.Dataset" title="torch.utils.data.Dataset"><span class="n">tio</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">IXITiny</span></a><span class="p">(</span><span class="nb">str</span><span class="p">(</span><a class="sphx-glr-backref-module-pathlib sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.PosixPath" title="pathlib.PosixPath"><span class="n">CACHE</span></a><span class="p">)</span><span class="p">,</span> <span class="n">download</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Downloading https://www.dropbox.com/s/ogxjwjxdv5mieah/ixi_tiny.zip?dl=1 to /tmp/tmpkz8zcejx.zip
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Downloading https://www.dropbox.com/s/ogxjwjxdv5mieah/ixi_tiny.zip?dl=1 to /tmp/tmp92sioyo1.zip
 
 0it [00:00, ?it/s]
   0%|          | 0/233926107 [00:01&lt;?, ?it/s]
-  4%|▎         | 8765440/233926107 [00:01&lt;00:02, 87629621.46it/s]
-  8%|▊         | 18743296/233926107 [00:02&lt;00:02, 94199471.07it/s]
- 12%|█▏        | 28590080/233926107 [00:02&lt;00:02, 96130074.56it/s]
- 16%|█▌        | 36904960/233926107 [00:02&lt;00:02, 86942437.76it/s]
- 19%|█▉        | 44900352/233926107 [00:02&lt;00:02, 81368733.72it/s]
- 22%|██▏       | 52625408/233926107 [00:02&lt;00:02, 78918109.49it/s]
- 26%|██▌       | 60850176/233926107 [00:02&lt;00:02, 76632847.07it/s]
- 31%|███       | 71368704/233926107 [00:02&lt;00:01, 81728979.15it/s]
- 34%|███▍      | 79790080/233926107 [00:02&lt;00:01, 80584751.94it/s]
- 38%|███▊      | 88211456/233926107 [00:02&lt;00:01, 81106617.56it/s]
- 41%|████▏     | 96632832/233926107 [00:03&lt;00:01, 80682907.85it/s]
- 46%|████▌     | 106725376/233926107 [00:03&lt;00:01, 86560724.49it/s]
- 49%|████▉     | 115589120/233926107 [00:03&lt;00:01, 83777376.43it/s]
- 53%|█████▎    | 124010496/233926107 [00:03&lt;00:01, 83881697.67it/s]
- 57%|█████▋    | 132759552/233926107 [00:03&lt;00:01, 84930552.44it/s]
- 60%|██████    | 141262848/233926107 [00:03&lt;00:01, 81899303.50it/s]
- 64%|██████▍   | 149995520/233926107 [00:03&lt;00:01, 83234927.28it/s]
- 68%|██████▊   | 159793152/233926107 [00:03&lt;00:00, 83821828.73it/s]
- 72%|███████▏  | 168361984/233926107 [00:03&lt;00:00, 84212863.15it/s]
- 76%|███████▌  | 177651712/233926107 [00:03&lt;00:00, 86095824.06it/s]
- 80%|████████  | 187170816/233926107 [00:04&lt;00:00, 86260884.68it/s]
- 84%|████████▍ | 196968448/233926107 [00:04&lt;00:00, 89628269.39it/s]
- 88%|████████▊ | 205955072/233926107 [00:04&lt;00:00, 89010697.03it/s]
- 92%|█████████▏| 214876160/233926107 [00:04&lt;00:00, 77402144.39it/s]
- 96%|█████████▌| 225026048/233926107 [00:04&lt;00:00, 83814937.04it/s]
-100%|█████████▉| 233676800/233926107 [00:04&lt;00:00, 83192685.09it/s]
-233930752it [00:05, 40685940.49it/s]
+  1%|          | 1761280/233926107 [00:01&lt;00:13, 17612396.88it/s]
+  7%|▋         | 16785408/233926107 [00:01&lt;00:02, 92908823.93it/s]
+ 16%|█▌        | 37756928/233926107 [00:01&lt;00:01, 140704440.91it/s]
+ 24%|██▍       | 56795136/233926107 [00:01&lt;00:01, 159738269.69it/s]
+ 32%|███▏      | 75816960/233926107 [00:02&lt;00:00, 170510670.92it/s]
+ 41%|████      | 96477184/233926107 [00:02&lt;00:00, 181905767.64it/s]
+ 49%|████▊     | 113967104/233926107 [00:02&lt;00:00, 176098569.32it/s]
+ 56%|█████▌    | 131129344/233926107 [00:02&lt;00:00, 168348792.33it/s]
+ 63%|██████▎   | 147718144/233926107 [00:02&lt;00:00, 161077850.47it/s]
+ 70%|██████▉   | 163700736/233926107 [00:02&lt;00:00, 139269760.15it/s]
+ 76%|███████▌  | 177995776/233926107 [00:02&lt;00:00, 136432441.83it/s]
+ 82%|████████▏ | 191873024/233926107 [00:03&lt;00:00, 88798372.76it/s]
+ 88%|████████▊ | 204931072/233926107 [00:03&lt;00:00, 96832190.67it/s]
+ 94%|█████████▍| 219430912/233926107 [00:03&lt;00:00, 107489848.31it/s]
+ 99%|█████████▉| 232292352/233926107 [00:03&lt;00:00, 111376732.25it/s]
+233930752it [00:04, 52285211.03it/s]
 </pre></div>
 </div>
 </section>
@@ -732,7 +721,7 @@ it is not a scanner gradient waveform or a validated hardware acceleration.</p>
 </span>    <span class="k">for</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">frame</span></a> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">FRAMES</span></a><span class="p">)</span><span class="w">
 </span><span class="p">]</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>400 arms built in 20.8s
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>400 arms built in 20.4s
 </pre></div>
 </div>
 <p>The forward transform takes the coil-weighted image of each frame to k-space:</p>
@@ -742,7 +731,7 @@ it is not a scanner gradient waveform or a validated hardware acceleration.</p>
 </span>    <span class="p">[</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">arms</span></a><span class="p">[</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">frame</span></a><span class="p">]</span><span class="o">.</span><span class="n">op</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">coil_series</span></a><span class="p">[</span><span class="p">:</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">frame</span></a><span class="p">]</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">frame</span></a> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">FRAMES</span></a><span class="p">)</span><span class="p">]</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../../_images/sphx_glr_01-synthetic-data_002.png" srcset="../../../_images/sphx_glr_01-synthetic-data_002.png" alt="coil 0, coil 1, coil 2, coil 3, 3 of 400 arms" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>forward NUFFT 2.1s -&gt; (400, 8, 768)
+<img src="../../../_images/sphx_glr_01-synthetic-data_002.png" srcset="../../../_images/sphx_glr_01-synthetic-data_002.png" alt="coil 0, coil 1, coil 2, coil 3, 3 of 400 arms" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>forward NUFFT 2.2s -&gt; (400, 8, 768)
 </pre></div>
 </div>
 <p>The figure shows four of the eight coil sensitivities and three of the arms.</p>
@@ -761,7 +750,7 @@ the receive sensitivities would ordinarily be estimated.</p>
 </span>    <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">weights</span></a><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">square</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="mf">1e-6</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>adjoint and combine 2.3s
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>adjoint and combine 2.2s
 </pre></div>
 </div>
 </section>
@@ -836,7 +825,7 @@ schedule read from a matfile;</p></li>
 Magn Reson Med 93(2):490-506 (2025).</p>
 </aside>
 </aside>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (3 minutes 6.228 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (2 minutes 51.839 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-05-misc-01-synthetic-data-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/05-misc/01-synthetic-data.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo4.svg" style="width: 150px;" />

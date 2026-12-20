@@ -201,7 +201,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -433,7 +433,12 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalModel</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">REFOCUSED_OPERATORS</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..sequence</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">EventHandlers</span><span class="p">,</span>
+    <span class="n">crushed_refocusing</span><span class="p">,</span>
+    <span class="n">excitation</span><span class="p">,</span>
+    <span class="n">sample_echo_center</span><span class="p">,</span>
+<span class="p">)</span>
 
 
 <div class="viewcode-block" id="FSEModel">
@@ -494,7 +499,9 @@
 <span class="sd">    """</span>
 
     <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"T1"</span><span class="p">:</span> <span class="s2">"t1_ms"</span><span class="p">,</span> <span class="s2">"T2"</span><span class="p">:</span> <span class="s2">"t2_ms"</span><span class="p">,</span> <span class="s2">"M0"</span><span class="p">:</span> <span class="s2">"m0"</span><span class="p">,</span> <span class="s2">"B1"</span><span class="p">:</span> <span class="s2">"b1"</span><span class="p">}</span>
-    <span class="n">operators</span> <span class="o">=</span> <span class="n">REFOCUSED_OPERATORS</span>
+    <span class="n">handlers</span> <span class="o">=</span> <span class="n">EventHandlers</span><span class="p">(</span>
+        <span class="n">excitation</span><span class="o">=</span><span class="n">excitation</span><span class="p">,</span> <span class="n">refocusing</span><span class="o">=</span><span class="n">crushed_refocusing</span><span class="p">,</span> <span class="n">readout</span><span class="o">=</span><span class="n">sample_echo_center</span>
+    <span class="p">)</span>
     <span class="n">states</span> <span class="o">=</span> <span class="mi">10</span>
     <span class="c1"># The first playing leaves the longitudinal magnetization the TR recovers</span>
     <span class="c1"># to, and the second, which is recorded, starts from it. A 90 degree</span>
@@ -537,7 +544,7 @@
         <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span>
             <span class="p">(</span>
                 <span class="mf">0.0</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">operators</span><span class="o">.</span><span class="n">excitation</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">excitation</span><span class="p">(</span>
                     <span class="n">torch</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mf">180.0</span> <span class="o">*</span> <span class="n">exc_flip</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mf">180.0</span> <span class="o">*</span> <span class="n">exc_phase</span>
                 <span class="p">),</span>
             <span class="p">)</span>
@@ -547,10 +554,10 @@
             <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
                 <span class="p">(</span>
                     <span class="n">echo_s</span> <span class="o">-</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">spacing_s</span><span class="p">,</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">operators</span><span class="o">.</span><span class="n">refocusing</span><span class="p">(</span><span class="n">angles</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">index</span><span class="p">],</span> <span class="n">turns</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">index</span><span class="p">]),</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">refocusing</span><span class="p">(</span><span class="n">angles</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">index</span><span class="p">],</span> <span class="n">turns</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">index</span><span class="p">]),</span>
                 <span class="p">)</span>
             <span class="p">)</span>
-            <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">echo_s</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">operators</span><span class="o">.</span><span class="n">readout</span><span class="p">(</span><span class="n">demodulation</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">index</span><span class="p">])))</span>
+            <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">echo_s</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">readout</span><span class="p">(</span><span class="n">demodulation</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">index</span><span class="p">])))</span>
         <span class="k">return</span> <span class="n">parts</span>
 
 <div class="viewcode-block" id="FSEModel.repetition_s">

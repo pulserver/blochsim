@@ -36,12 +36,21 @@ signal models without modifying the simulation kernels.
 
 Previous: :doc:`06-description-based-simulation`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 20-23
+.. GENERATED FROM PYTHON SOURCE LINES 20-32
 
 .. code-block:: Python
 
 
     from dataclasses import replace
+    from blochsim.sequence import refocusing
+    from blochsim.sequence import (
+        EventHandlers,
+        crushed_refocusing,
+        excitation,
+        ideal_inversion,
+        sample_echo_center,
+        sample_then_shift,
+    )
 
 
 
@@ -50,7 +59,7 @@ Previous: :doc:`06-description-based-simulation`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-29
+.. GENERATED FROM PYTHON SOURCE LINES 33-38
 
 .. colab-link::
    :needs_gpu: 0
@@ -58,7 +67,7 @@ Previous: :doc:`06-description-based-simulation`.
    !pip install blochsim matplotlib
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-40
+.. GENERATED FROM PYTHON SOURCE LINES 38-49
 
 
 
@@ -67,7 +76,7 @@ Previous: :doc:`06-description-based-simulation`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-56
+.. GENERATED FROM PYTHON SOURCE LINES 50-65
 
 Preparation
 -----------
@@ -79,32 +88,32 @@ transverse magnetization back along the longitudinal axis at TE_prep.
 Spoiling removes residual transverse coherence.
 
 Compose the preparation from existing operators using ``@``. This ideal
-example uses an uncrushed refocusing pulse (``crushed=False``) and models
+example uses a refocusing pulse without crushers and models
 only RF rotations and free precession before the final spoiler. In an
 actual spin-echo preparation, matched crushers around a 180-degree pulse
 preserve the desired spin echo while suppressing unwanted pathways; they
 are not inherently spoiling the desired echo.
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-75
+.. GENERATED FROM PYTHON SOURCE LINES 65-84
 
 .. code-block:: Python
 
     import torch
 
-    from blochsim.sequence import Delay, Excitation, Refocusing, Spoil
+    from blochsim.sequence import wait, spoil_transverse
 
 
     def t2_preparation(echo_time_s, *, spoil_s=2e-3):
         """A T2 preparation of duration ``echo_time_s``, then a spoiler."""
         half = 0.5 * echo_time_s
         return (
-            Excitation(0.5 * torch.pi)
-            @ Delay(half)
-            @ Refocusing(torch.pi, 0.5 * torch.pi, crushed=False)
-            @ Delay(half)
-            @ Excitation(-0.5 * torch.pi)
-            @ Delay(spoil_s)
-            @ Spoil()
+            excitation(0.5 * torch.pi)
+            @ wait(half)
+            @ refocusing(torch.pi, 0.5 * torch.pi)
+            @ wait(half)
+            @ excitation(-0.5 * torch.pi)
+            @ wait(spoil_s)
+            @ spoil_transverse()
         )
 
 
@@ -115,7 +124,7 @@ are not inherently spoiling the desired echo.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 76-83
+.. GENERATED FROM PYTHON SOURCE LINES 85-92
 
 Preparation in a sequence
 -------------------------
@@ -125,19 +134,24 @@ The subsequent echo train starts from the prepared longitudinal
 magnetization. We extend the FSE model from Lesson 3 with the additional
 preparation parameters:
 
-.. GENERATED FROM PYTHON SOURCE LINES 83-111
+.. GENERATED FROM PYTHON SOURCE LINES 92-123
 
 .. code-block:: Python
 
     from blochsim import SignalModel
-    from blochsim.sequence import REFOCUSED_OPERATORS
+
 
     SPOIL_S = 2e-3
 
 
     class T2PreparedFSE(SignalModel):
         properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
-        operators = REFOCUSED_OPERATORS
+        handlers = EventHandlers(
+            excitation=excitation,
+            refocusing=crushed_refocusing,
+            readout=sample_echo_center,
+            inversion=ideal_inversion,
+        )
         states = 8
 
         def layout(self, *, TE_prep, ESP, ETL):
@@ -146,14 +160,12 @@ preparation parameters:
             spacing_s = ESP * 1e-3
             parts = [
                 t2_preparation(prep_s, spoil_s=SPOIL_S),
-                (start_s, self.operators.excitation(0.5 * torch.pi, 0.5 * torch.pi)),
+                (start_s, self.handlers.excitation(0.5 * torch.pi, 0.5 * torch.pi)),
             ]
             for index in range(ETL):
                 echo_s = start_s + (index + 1) * spacing_s
-                parts.append(
-                    (echo_s - 0.5 * spacing_s, self.operators.refocusing(torch.pi))
-                )
-                parts.append((echo_s, self.operators.readout()))
+                parts.append((echo_s - 0.5 * spacing_s, self.handlers.refocusing(torch.pi)))
+                parts.append((echo_s, self.handlers.readout()))
             return parts
 
 
@@ -164,7 +176,7 @@ preparation parameters:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 112-117
+.. GENERATED FROM PYTHON SOURCE LINES 124-129
 
 Contrast weighting
 ------------------
@@ -172,7 +184,7 @@ Contrast weighting
 Vary the preparation duration TE_prep and compare attenuation of the first
 echo with the ideal factor exp(-TE_prep/T2). Times are in milliseconds:
 
-.. GENERATED FROM PYTHON SOURCE LINES 117-149
+.. GENERATED FROM PYTHON SOURCE LINES 129-161
 
 .. code-block:: Python
 
@@ -209,15 +221,15 @@ echo with the ideal factor exp(-TE_prep/T2). Times are in milliseconds:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 150-169
+.. GENERATED FROM PYTHON SOURCE LINES 162-181
 
 The result differs slightly from the ideal exponential because the
 operator includes a finite delay after the tip-up pulse. During that delay,
 longitudinal recovery partly offsets the preparation's attenuation, especially
 for longer preparation times.
 
-AdcSample
----------
+Signal sampling
+---------------
 
 The readout operators distinguish the FID-like and echo-like coherence
 pathways in an unbalanced steady-state train. Sampling before an EPG
@@ -226,26 +238,21 @@ after the shift selects a different order that may include coherences
 generated by earlier RF pulses. These signals have different relaxation
 weighting.
 
-blochsim ships these as :func:`~blochsim.sequence.FISPSample` and
-:func:`~blochsim.sequence.PSIFSample`. Recording both gives an idealized double-echo steady-state (DESS) model,
+blochsim ships these as :func:`~blochsim.sequence.sample_then_shift` and
+:func:`~blochsim.sequence.shift_then_sample`. Recording both gives an idealized double-echo steady-state (DESS) model,
 with one instantaneous EPG shift between the samples. This does not model
 the finite echo times and gradient durations of a scanner acquisition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 169-182
+.. GENERATED FROM PYTHON SOURCE LINES 181-189
 
 .. code-block:: Python
 
-    from blochsim.sequence import DephasingGradient, AdcSample
+    from blochsim.sequence import shift_order, sample
 
 
     def dess_readout(phase_rad=0.0, *, duration_s=0.0):
         """Two samples, with the winding between them, then a wait."""
-        return (
-            AdcSample(phase_rad)
-            @ DephasingGradient()
-            @ AdcSample(phase_rad)
-            @ Delay(duration_s)
-        )
+        return sample(phase_rad) @ shift_order() @ sample(phase_rad) @ wait(duration_s)
 
 
 
@@ -255,31 +262,30 @@ the finite echo times and gradient durations of a scanner acquisition.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 183-186
+.. GENERATED FROM PYTHON SOURCE LINES 190-193
 
-Replace the readout in the operator preset with the custom DESS readout.
+Use the custom DESS operator as the readout handler.
 Each repetition contains an excitation, the two samples and the remaining
 recovery interval:
 
-.. GENERATED FROM PYTHON SOURCE LINES 186-204
+.. GENERATED FROM PYTHON SOURCE LINES 193-210
 
 .. code-block:: Python
 
-    from blochsim.sequence import UNBALANCED_OPERATORS
+
 
     FLIP, TR, REPETITIONS = 30.0, 20.0, 64
 
 
     class DESS(SignalModel):
         properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
-        operators = UNBALANCED_OPERATORS
-        operators = replace(SignalModel.operators, readout=dess_readout)
+        handlers = EventHandlers(excitation=excitation, readout=dess_readout)
         states = 24
 
         def layout(self, *, flip, TR):
             return [
-                self.operators.excitation(torch.deg2rad(torch.as_tensor(flip))),
-                self.operators.readout(duration_s=TR * 1e-3),
+                self.handlers.excitation(torch.deg2rad(torch.as_tensor(flip))),
+                self.handlers.readout(duration_s=TR * 1e-3),
             ]
 
 
@@ -290,25 +296,25 @@ recovery interval:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 205-208
+.. GENERATED FROM PYTHON SOURCE LINES 211-214
 
 Compare the two samples with the corresponding FISP and PSIF signals.
 The three models use the same excitation and timing; they differ only
 in their choice of readout handler:
 
-.. GENERATED FROM PYTHON SOURCE LINES 208-229
+.. GENERATED FROM PYTHON SOURCE LINES 214-239
 
 .. code-block:: Python
 
-    from blochsim.sequence import FISPSample, PSIFSample
+    from blochsim.sequence import shift_then_sample
 
 
     class SSFPFid(DESS):
-        operators = replace(DESS.operators, readout=FISPSample)
+        handlers = replace(DESS.handlers, readout=sample_then_shift)
 
 
     class SSFPEcho(DESS):
-        operators = replace(DESS.operators, readout=PSIFSample)
+        handlers = replace(DESS.handlers, readout=shift_then_sample)
 
 
     def played(sequence, T1=1000.0):
@@ -318,8 +324,12 @@ in their choice of readout handler:
 
     both = played(DESS)
     fid, echo = both[..., 0::2], both[..., 1::2]
-    print(f"first sample against FISPSample:   {(fid - played(SSFPFid)).abs().max():.1e}")
-    print(f"second sample against PSIFSample: {(echo - played(SSFPEcho)).abs().max():.1e}")
+    print(
+        f"first sample against sample_then_shift:   {(fid - played(SSFPFid)).abs().max():.1e}"
+    )
+    print(
+        f"second sample against shift_then_sample: {(echo - played(SSFPEcho)).abs().max():.1e}"
+    )
 
 
 
@@ -329,13 +339,13 @@ in their choice of readout handler:
 
  .. code-block:: none
 
-    first sample against FISPSample:   0.0e+00
-    second sample against PSIFSample: 0.0e+00
+    first sample against sample_then_shift:   0.0e+00
+    second sample against shift_then_sample: 0.0e+00
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 230-236
+.. GENERATED FROM PYTHON SOURCE LINES 240-246
 
 Both samples agree exactly with the corresponding single-sample sequences.
 
@@ -344,7 +354,7 @@ with extended transverse evolution. Its magnitude relative to the FID-like
 signal provides T2-sensitive contrast, but depends on T1, flip angle, TR
 and other modeled physics. Compute the ratio over T2 for three T1 values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 236-260
+.. GENERATED FROM PYTHON SOURCE LINES 246-270
 
 .. code-block:: Python
 
@@ -372,7 +382,7 @@ and other modeled physics. Compute the ratio over T2 for three T1 values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 261-288
+.. GENERATED FROM PYTHON SOURCE LINES 271-298
 
 In this sweep the ratio increases with T2, with a weaker but nonzero T1
 dependence. Quantitative DESS fitting must account for the actual sequence
@@ -405,7 +415,7 @@ and compare its samples with the built-in FISP and PSIF readouts.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.292 seconds)
+   **Total running time of the script:** (0 minutes 0.289 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_07-custom-operator.py:

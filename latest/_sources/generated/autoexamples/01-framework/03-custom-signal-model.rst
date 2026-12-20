@@ -46,7 +46,7 @@ where we define a signal model directly from an analytical expression.
    !pip install blochsim matplotlib
    !wget --quiet --no-clobber https://raw.githubusercontent.com/pulserver/blochsim/main/docs/figure_style.py
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-41
+.. GENERATED FROM PYTHON SOURCE LINES 29-49
 
 
 
@@ -55,7 +55,7 @@ where we define a signal model directly from an analytical expression.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 42-85
+.. GENERATED FROM PYTHON SOURCE LINES 50-93
 
 Class attributes
 ----------------
@@ -87,7 +87,7 @@ n occurs at n × ESP, and the corresponding refocusing pulse is centered
 at (n − 1/2) × ESP (n starts at 1).
 
 Here we model the echo amplitudes, not the imaging gradients or spatial
-encoding. ``REFOCUSED_OPERATORS`` includes EPG shifts representing the
+encoding. ``crushed_refocusing`` applies EPG shifts representing the
 crushers around each refocusing pulse. The readout samples the echo without
 introducing a gradient shift. The layout uses ``(offset_s, operator)``
 pairs to specify the pulse and readout times explicitly.
@@ -101,19 +101,23 @@ not reach a steady state for imperfect excitation or residual pathways.
 Use ``repetitions="auto"`` or check convergence when that is important.
 ``per_event`` broadcasts a scalar phase to one value per refocusing pulse.
 
-.. GENERATED FROM PYTHON SOURCE LINES 85-124
+.. GENERATED FROM PYTHON SOURCE LINES 93-136
 
 .. code-block:: Python
 
     import torch
 
     from blochsim import SignalModel
-    from blochsim.sequence import REFOCUSED_OPERATORS
 
 
     class FastSpinEcho(SignalModel):
         properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
-        operators = REFOCUSED_OPERATORS
+        handlers = EventHandlers(
+            excitation=excitation,
+            refocusing=crushed_refocusing,
+            readout=sample_echo_center,
+            inversion=ideal_inversion,
+        )
         states = 10
         repetitions = 2
 
@@ -124,7 +128,7 @@ Use ``repetitions="auto"`` or check convergence when that is important.
             parts = [
                 (
                     0.0,
-                    self.operators.excitation(
+                    self.handlers.excitation(
                         torch.pi / 180.0 * exc_flip, torch.pi / 180.0 * exc_phase
                     ),
                 )
@@ -134,10 +138,10 @@ Use ``repetitions="auto"`` or check convergence when that is important.
                 parts.append(
                     (
                         echo_s - 0.5 * spacing_s,
-                        self.operators.refocusing(angles[index], turns[index]),
+                        self.handlers.refocusing(angles[index], turns[index]),
                     )
                 )
-                parts.append((echo_s, self.operators.readout(turns[index])))
+                parts.append((echo_s, self.handlers.readout(turns[index])))
             return parts
 
         def repetition_s(self, played_s, **protocol):
@@ -151,13 +155,13 @@ Use ``repetitions="auto"`` or check convergence when that is important.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 125-128
+.. GENERATED FROM PYTHON SOURCE LINES 137-140
 
 The built-in :class:`~blochsim.models.FSEModel` also supports echo trains
 with different repetition times. Compare the two models at B1 = 0.7, with
 nominal 180-degree refocusing pulses reduced to 126 degrees:
 
-.. GENERATED FROM PYTHON SOURCE LINES 128-136
+.. GENERATED FROM PYTHON SOURCE LINES 140-148
 
 .. code-block:: Python
 
@@ -182,7 +186,7 @@ nominal 180-degree refocusing pulses reduced to 126 degrees:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 137-142
+.. GENERATED FROM PYTHON SOURCE LINES 149-154
 
 With one repetition, the initial magnetization is at equilibrium rather
 than recovering after a previous echo train. In this example the first
@@ -190,7 +194,7 @@ train has a larger echo amplitude. The effect of previous repetitions
 generally grows as TR shortens relative to T1; it also depends on excitation
 and the retained coherence pathways.
 
-.. GENERATED FROM PYTHON SOURCE LINES 142-157
+.. GENERATED FROM PYTHON SOURCE LINES 154-169
 
 .. code-block:: Python
 
@@ -209,7 +213,7 @@ and the retained coherence pathways.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 158-178
+.. GENERATED FROM PYTHON SOURCE LINES 170-190
 
 Saturation recovery
 -------------------
@@ -226,31 +230,41 @@ and an instantaneous readout, the signal is
 
 which serves as the reference for the simulation.
 
-Select ``SPOILED_OPERATORS`` for the spoiled readout. Build the saturation
-preparation with a 90-degree RF pulse and :func:`~blochsim.sequence.Spoil`.
+Use ``sample_then_spoil`` as the readout handler. Build the saturation
+preparation with a 90-degree RF pulse and :func:`~blochsim.sequence.spoil_transverse`.
 Ideal spoiling after preparation and readout removes transverse coherence.
 One EPG order is therefore sufficient. In this instantaneous-readout model,
 the signal is independent of T2, so T2 need not be an estimation parameter.
 
-.. GENERATED FROM PYTHON SOURCE LINES 178-196
+.. GENERATED FROM PYTHON SOURCE LINES 190-218
 
 .. code-block:: Python
 
-    from blochsim.sequence import SPOILED_OPERATORS, Delay, Spoil
+    from blochsim.sequence import wait, spoil_transverse
 
 
     class SaturationRecovery(SignalModel):
         properties = {"T1": "t1_ms", "M0": "m0", "B1": "b1"}
         tissue_defaults = {"T2": 100.0}
-        operators = SPOILED_OPERATORS
+        handlers = EventHandlers(
+            excitation=excitation,
+            refocusing=crushed_refocusing,
+            readout=sample_then_spoil,
+            preparation=excitation,
+            inversion=ideal_inversion,
+        )
         states = 1
 
         def layout(self, *, TS, flip):
             angle = torch.deg2rad(torch.as_tensor(flip))
             parts = []
             for wait_s in torch.as_tensor(TS) * 1e-3:
-                parts += [self.operators.preparation(torch.pi / 2), Spoil(), Delay(wait_s)]
-                parts += [self.operators.excitation(angle), self.operators.readout()]
+                parts += [
+                    self.handlers.preparation(torch.pi / 2),
+                    spoil_transverse(),
+                    wait(wait_s),
+                ]
+                parts += [self.handlers.excitation(angle), self.handlers.readout()]
             return parts
 
 
@@ -261,7 +275,7 @@ the signal is independent of T2, so T2 need not be an estimation parameter.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 197-205
+.. GENERATED FROM PYTHON SOURCE LINES 219-227
 
 Operators without explicit offsets are scheduled consecutively.
 The saturation time TS is the delay from the end of the preparation to
@@ -272,7 +286,7 @@ Simulation
 
 Evaluate the custom signal model for three T1 values:
 
-.. GENERATED FROM PYTHON SOURCE LINES 205-227
+.. GENERATED FROM PYTHON SOURCE LINES 227-249
 
 .. code-block:: Python
 
@@ -306,7 +320,7 @@ Evaluate the custom signal model for three T1 values:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 228-237
+.. GENERATED FROM PYTHON SOURCE LINES 250-259
 
 The agreement with the analytical signal equation is within single-precision
 numerical accuracy for these inputs.
@@ -318,7 +332,7 @@ Use ``describe`` to inspect the events and timestamps generated by the
 layout. It returns a :class:`~blochsim.sequence.SequenceDescription`.
 Plot the description to check the event timing:
 
-.. GENERATED FROM PYTHON SOURCE LINES 237-247
+.. GENERATED FROM PYTHON SOURCE LINES 259-269
 
 .. code-block:: Python
 
@@ -337,7 +351,7 @@ Plot the description to check the event timing:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 248-257
+.. GENERATED FROM PYTHON SOURCE LINES 270-279
 
 Three blocks, each with a saturation pulse, a wait of increasing length, a
 10-degree excitation and a readout. Lesson 6 reads the same kind of object
@@ -349,7 +363,7 @@ Derivatives
 ``jacobian`` works on the new class without additional code. The derivative
 with respect to T1 is what a T1 fit requires:
 
-.. GENERATED FROM PYTHON SOURCE LINES 257-259
+.. GENERATED FROM PYTHON SOURCE LINES 279-281
 
 .. code-block:: Python
 
@@ -362,13 +376,13 @@ with respect to T1 is what a T1 fit requires:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 260-263
+.. GENERATED FROM PYTHON SOURCE LINES 282-285
 
 Sequence parameters are PyTorch tensors, so derivatives with respect to them
 are obtained by reverse-mode autodiff (``backward``). Here, the gradient of
 the summed signal with respect to each saturation time:
 
-.. GENERATED FROM PYTHON SOURCE LINES 263-277
+.. GENERATED FROM PYTHON SOURCE LINES 285-299
 
 .. code-block:: Python
 
@@ -389,7 +403,7 @@ the summed signal with respect to each saturation time:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 278-287
+.. GENERATED FROM PYTHON SOURCE LINES 300-309
 
 Sequence optimization uses derivatives like these to optimize acquisition
 parameters, as shown in the sequence optimization lessons.
@@ -401,7 +415,7 @@ The event-based framework also models transmit-field errors without changing
 the class. At B1 = 0.8, the saturation pulse rotates longitudinal
 magnetization by only 72 degrees, so saturation is incomplete:
 
-.. GENERATED FROM PYTHON SOURCE LINES 287-299
+.. GENERATED FROM PYTHON SOURCE LINES 309-321
 
 .. code-block:: Python
 
@@ -421,7 +435,7 @@ magnetization by only 72 degrees, so saturation is incomplete:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 300-318
+.. GENERATED FROM PYTHON SOURCE LINES 322-340
 
 At short saturation times, the residual longitudinal magnetization raises
 the signal relative to perfect saturation. At long times, the reduced
@@ -432,12 +446,12 @@ Exercise
 --------
 
 Define an FSE signal model with T1, T2, M0 and B1 as properties,
-``REFOCUSED_OPERATORS``, 10 EPG orders and two repetitions. Schedule
+crushed refocusing and echo-centre sampling, 10 EPG orders and two repetitions. Schedule
 the refocusing pulses and echo samples from ESP, set the repetition
 duration from TR, and compare with FSEModel at B1 = 0.7.
 
 Define a saturation recovery model with T1, M0 and B1 as properties.
-Use ``SPOILED_OPERATORS`` and one EPG order. For each saturation time,
+Use a spoiled readout and one EPG order. For each saturation time,
 combine a 90-degree preparation, a spoiler, recovery, excitation and
 spoiled readout. Compare with the analytical signal equation and
 calculate the derivatives with respect to T1 and TS.
@@ -445,7 +459,7 @@ calculate the derivatives with respect to T1 and TS.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.545 seconds)
+   **Total running time of the script:** (0 minutes 0.553 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_03-custom-signal-model.py:

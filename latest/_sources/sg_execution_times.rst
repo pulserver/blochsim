@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**05:36.075** total execution time for 21 files **from all galleries**:
+**05:15.002** total execution time for 21 files **from all galleries**:
 
 .. container::
 
@@ -33,65 +33,65 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_generated_autoexamples_05-misc_01-synthetic-data.py` (``../examples/05-misc/01-synthetic-data.py``)
-     - 03:06.228
+     - 02:51.839
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_02-parameter-inference_01-dictionary-matching.py` (``../examples/02-parameter-inference/01-dictionary-matching.py``)
-     - 01:08.628
+     - 01:02.503
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_02-parameter-inference_04-perk.py` (``../examples/02-parameter-inference/04-perk.py``)
-     - 00:30.302
+     - 00:30.076
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_02-parameter-inference_03-nonlinear-least-squares.py` (``../examples/02-parameter-inference/03-nonlinear-least-squares.py``)
-     - 00:15.373
+     - 00:15.365
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_03-sequence-optimization_03-rf-pulse-design.py` (``../examples/03-sequence-optimization/03-rf-pulse-design.py``)
-     - 00:06.066
+     - 00:06.155
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_03-sequence-optimization_02-joint-relaxometry.py` (``../examples/03-sequence-optimization/02-joint-relaxometry.py``)
-     - 00:05.564
+     - 00:05.535
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_04-model-based-imaging_02-nonlinear-inversion.py` (``../examples/04-model-based-imaging/02-nonlinear-inversion.py``)
-     - 00:04.569
+     - 00:04.441
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_06-sequences_03-water-fat-diffusion-perfusion-exchange.py` (``../examples/06-sequences/03-water-fat-diffusion-perfusion-exchange.py``)
-     - 00:04.379
+     - 00:04.209
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_06-sequences_01-t1-mapping.py` (``../examples/06-sequences/01-t1-mapping.py``)
-     - 00:03.819
+     - 00:03.696
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_03-sequence-optimization_01-echo-train-design.py` (``../examples/03-sequence-optimization/01-echo-train-design.py``)
-     - 00:02.050
+     - 00:02.033
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_01-framework_05-advanced-physics.py` (``../examples/01-framework/05-advanced-physics.py``)
-     - 00:01.940
+     - 00:01.968
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_04-model-based-imaging_01-linear-subspace.py` (``../examples/04-model-based-imaging/01-linear-subspace.py``)
-     - 00:01.752
+     - 00:01.759
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_02-parameter-inference_02-lookup-table.py` (``../examples/02-parameter-inference/02-lookup-table.py``)
-     - 00:01.684
+     - 00:01.668
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_01-framework_01-first-simulation.py` (``../examples/01-framework/01-first-simulation.py``)
-     - 00:01.392
+     - 00:01.397
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_01-framework_06-description-based-simulation.py` (``../examples/01-framework/06-description-based-simulation.py``)
-     - 00:00.766
+     - 00:00.791
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_01-framework_03-custom-signal-model.py` (``../examples/01-framework/03-custom-signal-model.py``)
-     - 00:00.545
+     - 00:00.553
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_01-framework_07-custom-operator.py` (``../examples/01-framework/07-custom-operator.py``)
-     - 00:00.292
+     - 00:00.289
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_06-sequences_02-steady-states-and-echo-trains.py` (``../examples/06-sequences/02-steady-states-and-echo-trains.py``)
      - 00:00.288
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_03-sequence-optimization_04-prescribed-trains.py` (``../examples/03-sequence-optimization/04-prescribed-trains.py``)
-     - 00:00.281
+     - 00:00.280
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_01-framework_02-sequence-operators.py` (``../examples/01-framework/02-sequence-operators.py``)
      - 00:00.083
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_01-framework_04-closed-form-signal-model.py` (``../examples/01-framework/04-closed-form-signal-model.py``)
-     - 00:00.074
+     - 00:00.075
      - 0.0

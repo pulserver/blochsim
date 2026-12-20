@@ -200,7 +200,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -593,7 +593,7 @@ NeuroImage 49.2 (2010), pp. 1271-1281.
 <td><p>Return the <a class="reference internal" href="blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceDescription</span></code></a> of a protocol.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#blochsim.models.MP2RAGEModel.evaluate" title="blochsim.models.MP2RAGEModel.evaluate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate</span></code></a></p></td>
-<td><p>Return the two sampled shots of the steady state, in closed form.</p></td>
+<td><p>Use the closed form only for its declared ideal-spoiling model.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#blochsim.models.MP2RAGEModel.from_description" title="blochsim.models.MP2RAGEModel.from_description"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_description</span></code></a></p></td>
 <td><p>Initialize a signal model from an existing sequence description.</p></td>
@@ -628,9 +628,9 @@ NeuroImage 49.2 (2010), pp. 1271-1281.
 <dl class="py method">
 <dt class="sig sig-object py" id="blochsim.models.MP2RAGEModel.evaluate">
 <span class="sig-name descname"><span class="pre">evaluate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/models/mp2rage.html#MP2RAGEModel.evaluate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.models.MP2RAGEModel.evaluate" title="Link to this definition">#</a></dt>
-<dd><p>Return the two sampled shots of the steady state, in closed form.</p>
-<p>Recording <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code> or specifying a fixed number of repetitions uses the
-event-based model defined by <a class="reference internal" href="#blochsim.models.MP2RAGEModel.layout" title="blochsim.models.MP2RAGEModel.layout"><code class="xref py py-meth docutils literal notranslate"><span class="pre">layout()</span></code></a> instead.</p>
+<dd><p>Use the closed form only for its declared ideal-spoiling model.</p>
+<p>Custom event handlers, RF resources, slice profiles or extra tissue
+properties require the event-based simulation.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -733,7 +733,7 @@ subclass whose handlers accurately describe the acquisition.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>description</strong> (<a class="reference internal" href="blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><em>SequenceDescription</em></a>) – Description decoded from an MRD stream or exported from a Pulseq
 design.</p></li>
-<li><p><strong>operators</strong> (<em>EventOperators</em><em>, </em><em>default=None</em>) – Handler policy; defaults to the class declaration.</p></li>
+<li><p><strong>handlers</strong> (<a class="reference internal" href="blochsim.sequence.EventHandlers.html#blochsim.sequence.EventHandlers" title="blochsim.sequence.EventHandlers"><em>EventHandlers</em></a><em>, </em><em>default=None</em>) – Handler policy; defaults to the class declaration.</p></li>
 <li><p><strong>properties</strong> (<em>sequence</em><em> or </em><em>mapping</em><em>, </em><em>default=None</em>) – Tissue property names and optional native aliases.</p></li>
 <li><p><strong>tissue_defaults</strong> (<em>mapping</em><em>, </em><em>default=None</em>) – Default tissue values keyed by public names.</p></li>
 <li><p><strong>rf_definitions</strong> (<em>mapping</em><em>, </em><em>default=None</em>) – RF resources overriding the imported definitions by ID.</p></li>

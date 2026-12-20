@@ -69,7 +69,7 @@ models, inspect event descriptions, and extend the EPG operator library.
 
 .. raw:: html
 
-      <div class="sphx-glr-thumbnail-title">2. Sequence operators</div>
+      <div class="sphx-glr-thumbnail-title">2. Sequence handlers</div>
     </div>
 
 

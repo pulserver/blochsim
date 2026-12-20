@@ -202,7 +202,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -547,83 +547,89 @@ from.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.SequenceModule.html#blochsim.sequence.SequenceModule" title="blochsim.sequence.SequenceModule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SequenceModule</span></code></a></p></td>
 <td><p>Composable sequence module with event generation and duration.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.Excitation.html#blochsim.sequence.Excitation" title="blochsim.sequence.Excitation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Excitation</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.excitation.html#blochsim.sequence.excitation" title="blochsim.sequence.excitation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">excitation</span></code></a></p></td>
 <td><p>Construct an RF excitation event.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.Refocusing.html#blochsim.sequence.Refocusing" title="blochsim.sequence.Refocusing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Refocusing</span></code></a></p></td>
-<td><p>Construct a refocusing RF event, with optional crusher gradients.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.crushed_refocusing.html#blochsim.sequence.crushed_refocusing" title="blochsim.sequence.crushed_refocusing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">crushed_refocusing</span></code></a></p></td>
+<td><p>Construct a refocusing RF event between two idealized crusher gradients.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.Inversion.html#blochsim.sequence.Inversion" title="blochsim.sequence.Inversion"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Inversion</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.refocusing.html#blochsim.sequence.refocusing" title="blochsim.sequence.refocusing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">refocusing</span></code></a></p></td>
+<td><p>Construct a refocusing RF event without crushers.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.ideal_inversion.html#blochsim.sequence.ideal_inversion" title="blochsim.sequence.ideal_inversion"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ideal_inversion</span></code></a></p></td>
 <td><p>Construct an ideal inversion event.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.Saturation.html#blochsim.sequence.Saturation" title="blochsim.sequence.Saturation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Saturation</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.off_resonance_pulse.html#blochsim.sequence.off_resonance_pulse" title="blochsim.sequence.off_resonance_pulse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">off_resonance_pulse</span></code></a></p></td>
 <td><p>Construct an off-resonance RF saturation event.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.SampledPulse.html#blochsim.sequence.SampledPulse" title="blochsim.sequence.SampledPulse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SampledPulse</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.sampled_rf_pulse.html#blochsim.sequence.sampled_rf_pulse" title="blochsim.sequence.sampled_rf_pulse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sampled_rf_pulse</span></code></a></p></td>
 <td><p>Approximate a shaped pulse by instantaneous rotations between free-evolution intervals.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.AdcSample.html#blochsim.sequence.AdcSample" title="blochsim.sequence.AdcSample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AdcSample</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.sample.html#blochsim.sequence.sample" title="blochsim.sequence.sample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sample</span></code></a></p></td>
 <td><p>Sample the transverse magnetization.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.Delay.html#blochsim.sequence.Delay" title="blochsim.sequence.Delay"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Delay</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.wait.html#blochsim.sequence.wait" title="blochsim.sequence.wait"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wait</span></code></a></p></td>
 <td><p>Free-evolution interval, optionally preceded by a dephasing action.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.DephasingGradient.html#blochsim.sequence.DephasingGradient" title="blochsim.sequence.DephasingGradient"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DephasingGradient</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.shift_order.html#blochsim.sequence.shift_order" title="blochsim.sequence.shift_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shift_order</span></code></a></p></td>
 <td><p>Instantaneous EPG gradient-induced coherence shift.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.Spoil.html#blochsim.sequence.Spoil" title="blochsim.sequence.Spoil"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Spoil</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.spoil_transverse.html#blochsim.sequence.spoil_transverse" title="blochsim.sequence.spoil_transverse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spoil_transverse</span></code></a></p></td>
 <td><p>Instantaneous ideal transverse spoiling.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.bSSFPSample.html#blochsim.sequence.bSSFPSample" title="blochsim.sequence.bSSFPSample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bSSFPSample</span></code></a></p></td>
-<td><p>Sample a balanced SSFP signal, followed by a free-evolution interval.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.sample_then_wait.html#blochsim.sequence.sample_then_wait" title="blochsim.sequence.sample_then_wait"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sample_then_wait</span></code></a></p></td>
+<td><p>Sample the transverse magnetization, then allow free evolution.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.FISPSample.html#blochsim.sequence.FISPSample" title="blochsim.sequence.FISPSample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FISPSample</span></code></a></p></td>
-<td><p>Sample a FISP signal, followed by an unbalanced gradient and delay.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.sample_then_shift.html#blochsim.sequence.sample_then_shift" title="blochsim.sequence.sample_then_shift"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sample_then_shift</span></code></a></p></td>
+<td><p>Sample a FISP signal, followed by an EPG configuration-order shift and delay.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.PSIFSample.html#blochsim.sequence.PSIFSample" title="blochsim.sequence.PSIFSample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PSIFSample</span></code></a></p></td>
-<td><p>Sample a PSIF signal after an unbalanced gradient.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.shift_then_sample.html#blochsim.sequence.shift_then_sample" title="blochsim.sequence.shift_then_sample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shift_then_sample</span></code></a></p></td>
+<td><p>Sample a PSIF signal after an EPG configuration-order shift.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.SPGRSample.html#blochsim.sequence.SPGRSample" title="blochsim.sequence.SPGRSample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SPGRSample</span></code></a></p></td>
-<td><p>Spoiled gradient-echo readout: a sample, then ideal transverse spoiling.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.sample_then_spoil.html#blochsim.sequence.sample_then_spoil" title="blochsim.sequence.sample_then_spoil"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sample_then_spoil</span></code></a></p></td>
+<td><p>Sample the transverse magnetization, apply ideal spoiling and wait.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.FSESample.html#blochsim.sequence.FSESample" title="blochsim.sequence.FSESample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FSESample</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.sample_echo_center.html#blochsim.sequence.sample_echo_center" title="blochsim.sequence.sample_echo_center"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sample_echo_center</span></code></a></p></td>
 <td><p>Sample a spin echo at its centre, followed by a delay.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.rf_definition.html#blochsim.sequence.rf_definition" title="blochsim.sequence.rf_definition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rf_definition</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.rf_definition.html#blochsim.sequence.rf_definition" title="blochsim.sequence.rf_definition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rf_definition</span></code></a></p></td>
 <td><p>Construct a normalized RF definition from a sampled complex envelope.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.ShimDefinition.html#blochsim.sequence.ShimDefinition" title="blochsim.sequence.ShimDefinition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ShimDefinition</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.ShimDefinition.html#blochsim.sequence.ShimDefinition" title="blochsim.sequence.ShimDefinition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ShimDefinition</span></code></a></p></td>
 <td><p>Static parallel-transmit shim.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.compose_spinor.html#blochsim.sequence.compose_spinor" title="blochsim.sequence.compose_spinor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compose_spinor</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.compose_spinor.html#blochsim.sequence.compose_spinor" title="blochsim.sequence.compose_spinor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compose_spinor</span></code></a></p></td>
 <td><p>Return the Cayley-Klein pair of a shaped pulse, composed over its samples.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SequenceDescription</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SequenceDescription</span></code></a></p></td>
 <td><p>Event stream and RF resources for one repetition of a sequence.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.read_mrd_description.html#blochsim.sequence.read_mrd_description" title="blochsim.sequence.read_mrd_description"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_mrd_description</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.read_mrd_description.html#blochsim.sequence.read_mrd_description" title="blochsim.sequence.read_mrd_description"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_mrd_description</span></code></a></p></td>
 <td><p>Read the sequence-description waveforms at the start of an MRD stream.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.SequenceEvent.html#blochsim.sequence.SequenceEvent" title="blochsim.sequence.SequenceEvent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SequenceEvent</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.SequenceEvent.html#blochsim.sequence.SequenceEvent" title="blochsim.sequence.SequenceEvent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SequenceEvent</span></code></a></p></td>
 <td><p>One wait, RF or ADC event in an EPG sequence description.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition" title="blochsim.sequence.RfDefinition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RfDefinition</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.RfDefinition.html#blochsim.sequence.RfDefinition" title="blochsim.sequence.RfDefinition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RfDefinition</span></code></a></p></td>
 <td><p>RF definition referenced by RF events.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.RfShape.html#blochsim.sequence.RfShape" title="blochsim.sequence.RfShape"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RfShape</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.RfShape.html#blochsim.sequence.RfShape" title="blochsim.sequence.RfShape"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RfShape</span></code></a></p></td>
 <td><p>One Pulseq derivative/run-length encoded shape.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.TissueProperties.html#blochsim.sequence.TissueProperties" title="blochsim.sequence.TissueProperties"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TissueProperties</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.TissueProperties.html#blochsim.sequence.TissueProperties" title="blochsim.sequence.TissueProperties"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TissueProperties</span></code></a></p></td>
 <td><p>Tissue and transmit-field parameters for an EPG simulation.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.ideal_rf_definition.html#blochsim.sequence.ideal_rf_definition" title="blochsim.sequence.ideal_rf_definition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ideal_rf_definition</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.ideal_rf_definition.html#blochsim.sequence.ideal_rf_definition" title="blochsim.sequence.ideal_rf_definition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ideal_rf_definition</span></code></a></p></td>
 <td><p>Construct the RF definition for an instantaneous, nonselective rotation.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.integrate_slice_profile.html#blochsim.sequence.integrate_slice_profile" title="blochsim.sequence.integrate_slice_profile"><code class="xref py py-obj docutils literal notranslate"><span class="pre">integrate_slice_profile</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.integrate_slice_profile.html#blochsim.sequence.integrate_slice_profile" title="blochsim.sequence.integrate_slice_profile"><code class="xref py py-obj docutils literal notranslate"><span class="pre">integrate_slice_profile</span></code></a></p></td>
 <td><p>Configure numerical integration of the RF rotation over the slice profile.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.ExactSliceProfile.html#blochsim.sequence.ExactSliceProfile" title="blochsim.sequence.ExactSliceProfile"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ExactSliceProfile</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.ExactSliceProfile.html#blochsim.sequence.ExactSliceProfile" title="blochsim.sequence.ExactSliceProfile"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ExactSliceProfile</span></code></a></p></td>
 <td><p>Slice-profile integration settings for shaped RF pulses.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.EventHandlers.html#blochsim.sequence.EventHandlers" title="blochsim.sequence.EventHandlers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EventHandlers</span></code></a></p></td>
+<td><p>Operator factories used to interpret RF and ADC roles in a signal model.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.arrange_operators.html#blochsim.sequence.arrange_operators" title="blochsim.sequence.arrange_operators"><code class="xref py py-obj docutils literal notranslate"><span class="pre">arrange_operators</span></code></a></p></td>
 <td><p>Resolve the sequence modules into timestamped events.</p></td>
@@ -631,28 +637,19 @@ from.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.combine_operators.html#blochsim.sequence.combine_operators" title="blochsim.sequence.combine_operators"><code class="xref py py-obj docutils literal notranslate"><span class="pre">combine_operators</span></code></a></p></td>
 <td><p>Compose several sequence modules into a single module.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.register_operator.html#blochsim.sequence.register_operator" title="blochsim.sequence.register_operator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_operator</span></code></a></p></td>
-<td><p>Register an operator factory under a name.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.operator.html#blochsim.sequence.operator" title="blochsim.sequence.operator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">operator</span></code></a></p></td>
-<td><p>Return the registered operator factory for a name.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.operator_names.html#blochsim.sequence.operator_names" title="blochsim.sequence.operator_names"><code class="xref py py-obj docutils literal notranslate"><span class="pre">operator_names</span></code></a></p></td>
-<td><p>Return every registered operator name, in registration order.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.EpgEngine.html#blochsim.sequence.EpgEngine" title="blochsim.sequence.EpgEngine"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EpgEngine</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.EpgEngine.html#blochsim.sequence.EpgEngine" title="blochsim.sequence.EpgEngine"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EpgEngine</span></code></a></p></td>
 <td><p>Simulate a <a class="reference internal" href="generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceDescription</span></code></a> with the fused EPG kernels.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.SimulationResult.html#blochsim.sequence.SimulationResult" title="blochsim.sequence.SimulationResult"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SimulationResult</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.SimulationResult.html#blochsim.sequence.SimulationResult" title="blochsim.sequence.SimulationResult"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SimulationResult</span></code></a></p></td>
 <td><p>Samples and acquisition metadata from an EPG simulation.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.pack_description.html#blochsim.sequence.pack_description" title="blochsim.sequence.pack_description"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pack_description</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.pack_description.html#blochsim.sequence.pack_description" title="blochsim.sequence.pack_description"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pack_description</span></code></a></p></td>
 <td><p>Pack sequence events into the input buffers for the EPG kernels.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.simulate_subspace.html#blochsim.sequence.simulate_subspace" title="blochsim.sequence.simulate_subspace"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulate_subspace</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.simulate_subspace.html#blochsim.sequence.simulate_subspace" title="blochsim.sequence.simulate_subspace"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulate_subspace</span></code></a></p></td>
 <td><p>Simulate a dictionary and return its leading temporal basis.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/blochsim.sequence.execution_device.html#blochsim.sequence.execution_device" title="blochsim.sequence.execution_device"><code class="xref py py-obj docutils literal notranslate"><span class="pre">execution_device</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/blochsim.sequence.execution_device.html#blochsim.sequence.execution_device" title="blochsim.sequence.execution_device"><code class="xref py py-obj docutils literal notranslate"><span class="pre">execution_device</span></code></a></p></td>
 <td><p>Configure the scoped device-placement policy for voxelwise computations.</p></td>
 </tr>
 </tbody>

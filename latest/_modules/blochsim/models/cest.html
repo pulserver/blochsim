@@ -201,7 +201,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -433,7 +433,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._model</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalModel</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">AdcSample</span><span class="p">,</span> <span class="n">Delay</span><span class="p">,</span> <span class="n">Excitation</span><span class="p">,</span> <span class="n">SampledPulse</span><span class="p">,</span> <span class="n">Spoil</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..sequence</span><span class="w"> </span><span class="kn">import</span> <span class="n">off_resonance_pulse</span><span class="p">,</span> <span class="n">sampled_rf_pulse</span><span class="p">,</span> <span class="n">spoil_transverse</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._pulses</span><span class="w"> </span><span class="kn">import</span> <span class="n">sample_count</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.gradient_echo</span><span class="w"> </span><span class="kn">import</span> <span class="n">GAMMA_BAR_HZ_PER_T</span>
 
@@ -621,6 +621,7 @@
     <span class="c1"># The pulses are played in the rotating frame and the delay before the</span>
     <span class="c1"># read spoils, so no order but zero ever holds anything.</span>
     <span class="n">states</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">_import_requires_handlers</span> <span class="o">=</span> <span class="kc">True</span>
 
 <div class="viewcode-block" id="CESTModel.layout">
 <a class="viewcode-back" href="../../../generated/blochsim.models.CESTModel.html#blochsim.models.CESTModel.layout">[docs]</a>
@@ -643,6 +644,10 @@
 <span class="sd">        ValueError</span>
 <span class="sd">            If a pulse is not a whole number of samples.</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">saturation</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">off_resonance_pulse</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"CESTModel defines sampled saturation pulses; a custom saturation handler cannot also define the waveform"</span>
+            <span class="p">)</span>
         <span class="n">dwell_s</span> <span class="o">=</span> <span class="mf">1e-3</span> <span class="o">*</span> <span class="n">dwell</span>
         <span class="n">count</span> <span class="o">=</span> <span class="n">sample_count</span><span class="p">(</span><span class="mf">1e-3</span> <span class="o">*</span> <span class="n">pulse_duration</span><span class="p">,</span> <span class="n">dwell_s</span><span class="p">)</span>
         <span class="n">nutation</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">GAMMA_BAR_HZ_PER_T</span> <span class="o">*</span> <span class="mf">1e-6</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">B1sat</span><span class="p">)</span>
@@ -659,15 +664,17 @@
             <span class="c1"># Each pulse takes up the phase the one before it ended at.</span>
             <span class="n">carried</span> <span class="o">=</span> <span class="o">-</span><span class="mi">2</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">offset_hz</span> <span class="o">*</span> <span class="n">pulse</span> <span class="o">*</span> <span class="n">pulse_s</span>
             <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="n">SampledPulse</span><span class="p">(</span><span class="n">waveform</span><span class="p">,</span> <span class="n">dwell_s</span><span class="p">,</span> <span class="n">phase_rad</span><span class="o">=</span><span class="n">carried</span><span class="p">,</span> <span class="n">offset_hz</span><span class="o">=</span><span class="n">offset_hz</span><span class="p">)</span>
+                <span class="n">sampled_rf_pulse</span><span class="p">(</span>
+                    <span class="n">waveform</span><span class="p">,</span> <span class="n">dwell_s</span><span class="p">,</span> <span class="n">phase_rad</span><span class="o">=</span><span class="n">carried</span><span class="p">,</span> <span class="n">offset_hz</span><span class="o">=</span><span class="n">offset_hz</span>
+                <span class="p">)</span>
             <span class="p">)</span>
             <span class="k">if</span> <span class="n">pulse</span> <span class="o">&lt;</span> <span class="n">npulses</span> <span class="o">-</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">interpulse_delay</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Delay</span><span class="p">(</span><span class="mf">1e-3</span> <span class="o">*</span> <span class="n">interpulse_delay</span><span class="p">))</span>
+                <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="mf">1e-3</span> <span class="o">*</span> <span class="n">interpulse_delay</span><span class="p">))</span>
         <span class="n">parts</span> <span class="o">+=</span> <span class="p">[</span>
-            <span class="n">Spoil</span><span class="p">(),</span>
-            <span class="n">Delay</span><span class="p">(</span><span class="mf">1e-3</span> <span class="o">*</span> <span class="n">recovery</span><span class="p">),</span>
-            <span class="n">Excitation</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">),</span>
-            <span class="n">AdcSample</span><span class="p">(),</span>
+            <span class="n">spoil_transverse</span><span class="p">(),</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="mf">1e-3</span> <span class="o">*</span> <span class="n">recovery</span><span class="p">),</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">excitation</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">),</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">readout</span><span class="p">(),</span>
         <span class="p">]</span>
         <span class="k">return</span> <span class="n">parts</span></div>
 

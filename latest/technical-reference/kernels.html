@@ -204,7 +204,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence handlers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
@@ -547,8 +547,8 @@ actions before and after each RF pulse. ADC role and echo flags allow
 reconstruction to select samples directly.</span><a class="headerlink" href="#id8" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<p>The operators (<code class="docutils literal notranslate"><span class="pre">Excitation</span></code>, <code class="docutils literal notranslate"><span class="pre">Refocusing</span></code>, <code class="docutils literal notranslate"><span class="pre">AdcSample</span></code>, <code class="docutils literal notranslate"><span class="pre">DephasingGradient</span></code>, <code class="docutils literal notranslate"><span class="pre">Spoil</span></code>,
-<code class="docutils literal notranslate"><span class="pre">Delay</span></code> and the readout modules built from them) generate this event representation. Custom modules composed of these
+<p>The operators (<code class="docutils literal notranslate"><span class="pre">excitation</span></code>, <code class="docutils literal notranslate"><span class="pre">crushed_refocusing</span></code>, <code class="docutils literal notranslate"><span class="pre">sample</span></code>, <code class="docutils literal notranslate"><span class="pre">shift_order</span></code>, <code class="docutils literal notranslate"><span class="pre">spoil_transverse</span></code>,
+<code class="docutils literal notranslate"><span class="pre">wait</span></code> and the readout modules built from them) generate this event representation. Custom modules composed of these
 operators, such as T2 preparation or MT saturation modules, use the same
 compiled kernels.</p>
 </section>
