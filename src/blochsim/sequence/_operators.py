@@ -308,7 +308,7 @@ class Excitation(_NativeOperator):
         shim: Any = None,
         band_frequency_offsets_hz: Any = None,
         band_bandwidth_hz: float | None = None,
-        _action: EventAction = EventAction.NONE,
+        _action: Any = EventAction.NONE,
     ):
         def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
             return (
@@ -468,7 +468,7 @@ class CrushedRefocusing(_Refocusing):
 
     The RF event is placed at the start of the module and tagged as a
     refocusing pulse. The EPG state is shifted by one order on
-    each side of the pulse (``EventAction.CRUSH_BEFORE | CRUSH_AFTER``).
+    each side of the pulse.
 
     Parameters
     ----------
@@ -803,7 +803,7 @@ class Sample(_NativeOperator):
         role: AdcRole = AdcRole.SINGLE,
         is_echo: bool = True,
         duration_s: Any = 0.0,
-        _action: EventAction = EventAction.NONE,
+        _action: Any = EventAction.NONE,
     ):
         def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
             return (
@@ -836,7 +836,7 @@ class Wait(_NativeOperator):
     0.005
     """
 
-    def __init__(self, duration_s: Any, *, _action: EventAction = EventAction.NONE):
+    def __init__(self, duration_s: Any, *, _action: Any = EventAction.NONE):
         def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
             if _action is EventAction.NONE:
                 return (SequenceEvent.wait(_TO_US * start_s),)
