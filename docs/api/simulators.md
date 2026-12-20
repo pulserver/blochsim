@@ -6,6 +6,8 @@
 
 A model describes an acquisition and can be evaluated directly or supplied to a simulator, estimator, reconstruction adapter or design objective. These models are available from `blochsim.models`.
 
+All catalogue models use the call interface documented on {class}`~blochsim.SignalModel`. EPG model construction and import methods are described on {class}`~blochsim.EPGModel`; closed-form models have no event layout.
+
 ## Spoiled and multi-echo gradient echo
 
 | Model | Description |

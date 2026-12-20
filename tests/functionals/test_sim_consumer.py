@@ -66,7 +66,7 @@ def test_entry_points_have_the_same_signal_and_jacobian(
 
 
 def test_model_catalogue_is_not_a_simulator_hierarchy():
-    assert len(models.__all__) == 25
+    assert len(models.__all__) == 26
     assert all(
         issubclass(getattr(models, name), SignalModel) for name in models.__all__
     )
@@ -76,9 +76,16 @@ def test_model_catalogue_is_not_a_simulator_hierarchy():
     assert len(simulators.__all__) == 26
 
 
-def test_mpnrage_preset_delegates_to_mprage():
+def test_mpnrage_model_matches_mprage_train():
     values = dict(flip=5.0, TR=10.0, nshots=8, T1=1000.0)
     torch.testing.assert_close(
         simulators.mpnrage_sim(**values),
         models.MPRAGEModel(reference=0, sampled="all", TI=0.0)(**values),
     )
+
+
+def test_every_one_shot_function_has_exactly_one_concrete_model(monkeypatch):
+    monkeypatch.setattr(simulators, "_simulate", lambda model, diff, values: model)
+    wrapped = [getattr(simulators, name)() for name in simulators.__all__]
+    assert len(set(wrapped)) == len(wrapped)
+    assert set(wrapped) == {getattr(models, name) for name in models.__all__}
