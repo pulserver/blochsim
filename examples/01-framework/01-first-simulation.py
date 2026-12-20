@@ -182,9 +182,9 @@ for states in (10, 24, 48, 64, 96, 128):
 on_cpu = fse(flip=flip, T1=1000.0, T2=T2, execution="cpu")
 
 # %%
-# To use a particular GPU, move the model and its tensor inputs to that device
-# (for example, ``fse.to("cuda")``). See the user guide for installation of the
-# optional GPU kernels.
+# To use a particular GPU, select it with ``execution="cuda:0"`` or
+# supply tensor inputs on that device. See the user guide for installation of
+# the optional GPU kernels.
 
 # %%
 # Reuse the model when evaluating different tissues with the same protocol.

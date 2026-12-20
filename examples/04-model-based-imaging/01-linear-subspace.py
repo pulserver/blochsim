@@ -165,10 +165,10 @@ T2_true = torch.where(
 # Simulating it over the T2 map gives one image per echo, scaled by the proton
 # density:
 TE = torch.linspace(10.0, 150.0, ECHOES)
-simulator = MultiEchoModel(TE=TE)
+simulator = MultiEchoModel(TE=TE.to(device))
 
 images = (
-    torch.as_tensor(simulator.to(device)(T2=T2_true)).to(torch.complex64)
+    torch.as_tensor(simulator(T2=T2_true)).to(torch.complex64)
     * M0_true.to(torch.complex64)[..., None]
 )
 
