@@ -179,3 +179,38 @@ def test_operator_shims_keep_native_and_custom_graphs_equivalent():
     (native_grad,) = torch.autograd.grad(native.abs().sum(), weights)
     (mixed_grad,) = torch.autograd.grad(mixed.abs().sum(), weights)
     torch.testing.assert_close(native_grad, mixed_grad, atol=1e-5, rtol=1e-5)
+
+
+def test_explicit_none_disables_constructor_slice_integration():
+    class Selective(Excitation):
+        def __init__(self, *args, **kwargs):
+            super().__init__(
+                *args,
+                waveform=torch.hann_window(60),
+                bandwidth_hz=2000.0,
+                dwell_s=1e-5,
+                **kwargs,
+            )
+
+    class SelectiveTrain(FSEModel):
+        handlers = replace(FSEModel.handlers, excitation=Selective)
+
+    params = dict(flip=[150.0] * 4, ESP=5.0, T1=1000.0, T2=80.0)
+    integrated = SelectiveTrain(**params, across_slice=21)
+    centre = SelectiveTrain(**params)
+    torch.testing.assert_close(integrated(across_slice=None), centre())
+    assert not torch.allclose(integrated(), centre())
+
+
+def test_constructor_device_is_not_silently_discarded():
+    with pytest.raises(RuntimeError, match="device"):
+        FSEModel(device="not-a-device")
+    model = FSEModel(device="cpu", flip=[150.0] * 4, ESP=5.0, T1=1000.0, T2=80.0)
+    assert model().device.type == "cpu"
+
+
+def test_invalid_closed_form_execution_is_refused():
+    with pytest.raises(RuntimeError, match="device"):
+        SpinEchoModel(execution="not-a-device")
+    with pytest.raises(RuntimeError, match="device"):
+        SpinEchoModel(TE=5, T1=1000, T2=80, TR=1000)(execution="not-a-device")

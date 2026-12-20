@@ -337,6 +337,7 @@ class EPGModel(SignalModel):
     repetitions: int = 1
     record: RecordMode = "all"
     execution: str | torch.device | Sequence[Any] | None = None
+    _device: Any = None
     across_slice: Any = None
     crusher_dephasing_rad: float = 0.0
     voxel_size_m: float | None = None
@@ -425,6 +426,9 @@ class EPGModel(SignalModel):
         # states it once rather than in a constructor of its own.
         self.record = _named(record, type(self).record)
         self.execution = _named(execution, type(self).execution)
+        self._device = protocol.pop("device", None)
+        if self._device is not None:
+            self._device = torch.device(self._device)
         self.crusher_dephasing_rad = _named(
             crusher_dephasing_rad, type(self).crusher_dephasing_rad
         )
@@ -622,7 +626,7 @@ class EPGModel(SignalModel):
         if "lineshape" in settings:
             held.lineshape = absorption_mode(settings.pop("lineshape"))
         for name, value in settings.items():
-            setattr(held, name, value)
+            setattr(held, "_device" if name == "device" else name, value)
         return held
 
     def _tissue(
@@ -951,12 +955,12 @@ class EPGModel(SignalModel):
         settings = {
             "repetitions": given.pop("repetitions", self.repetitions),
             "record": given.pop("record", self.record),
-            "device": given.pop("device", None),
+            "device": given.pop("device", self._device),
             "rf_raster_time_s": self._rf_raster_time_s,
             "lineshape": absorption_mode(given.pop("lineshape", self.lineshape)),
         }
         target = given.pop("execution", self.execution)
-        profile = across_the_slice(given.pop("across_slice", None)) or self.across_slice
+        profile = across_the_slice(given.pop("across_slice", self.across_slice))
         played = self._played(**given)
         tissue_error = None
         try:

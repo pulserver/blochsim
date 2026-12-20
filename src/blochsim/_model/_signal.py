@@ -486,8 +486,8 @@ class ClosedFormModel(SignalModel):
 
     def __init__(self, **protocol: Any) -> None:
         self._brought = brought(protocol.values())
-        self.execution = protocol.pop("execution", None)
         self._no_undeclared(protocol)
+        protocol.pop("execution", None)
         self.bound = self._fix(
             {name: value for name, value in protocol.items() if name in self._accepts}
         )
@@ -523,6 +523,20 @@ class ClosedFormModel(SignalModel):
             )
         if self._epg_settings & values.keys():
             raise ValueError(self._setting_error)
+        execution = values.get("execution")
+        if execution is None or (isinstance(execution, str) and execution == "auto"):
+            return
+        named = (
+            (execution,)
+            if isinstance(execution, (str, torch.device))
+            else tuple(execution)
+        )
+        devices = tuple(torch.device(value) for value in named)
+        if not devices or (
+            not all(d.type == "cpu" for d in devices)
+            and not all(d.type == "cuda" for d in devices)
+        ):
+            raise ValueError("execution takes CUDA devices or 'cpu'")
 
     def _split(self, values: Mapping[str, Any]) -> tuple[dict, dict]:
         self._no_undeclared(values)
