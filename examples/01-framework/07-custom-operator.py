@@ -162,7 +162,7 @@ plt.show()
 
 # %%
 # The result differs slightly from the ideal exponential because the
-# operator includes a finite delay after the tip-up pulse. During that delay,
+# operator includes a finite wait after the tip-up pulse. During that wait,
 # longitudinal recovery partly offsets the preparation's attenuation, especially
 # for longer preparation times.
 #
@@ -236,10 +236,10 @@ def played(sequence, T1=1000.0):
 both = played(DESS)
 fid, echo = both[..., 0::2], both[..., 1::2]
 print(
-    f"first sample against sample_then_shift:   {(fid - played(SSFPFid)).abs().max():.1e}"
+    f"first sample against SampleThenShift:   {(fid - played(SSFPFid)).abs().max():.1e}"
 )
 print(
-    f"second sample against shift_then_sample: {(echo - played(SSFPEcho)).abs().max():.1e}"
+    f"second sample against ShiftThenSample: {(echo - played(SSFPEcho)).abs().max():.1e}"
 )
 
 # %%
@@ -294,12 +294,12 @@ print(f"at T2 = 40 ms the ratio moves {spread:.2f} over a 3.3x range in T1")
 # Exercise
 # --------
 #
-# Compose a T2 preparation from excitation, two delays, uncrushed refocusing,
-# tip-up, a short delay and a spoiler. Insert it before an FSE train and
+# Compose a T2 preparation from excitation, two waits, uncrushed refocusing,
+# tip-up, a short wait and a spoiler. Insert it before an FSE train and
 # compare the first echo with the ideal T2 weighting.
 #
 # Compose a DESS readout with two samples separated by an EPG shift, followed
-# by a delay. Use it in a steady-state signal model (30 degrees, TR = 20 ms)
+# by a wait. Use it in a steady-state signal model (30 degrees, TR = 20 ms)
 # and compare its samples with the built-in FISP and PSIF readouts.
 
 # %%

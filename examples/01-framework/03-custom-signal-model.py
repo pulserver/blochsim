@@ -77,7 +77,7 @@ TISSUES = ("white matter", "grey matter", "CSF")
 # at (n − 1/2) × ESP (n starts at 1).
 #
 # Here we model the echo amplitudes, not the imaging gradients or spatial
-# encoding. ``crushed_refocusing`` applies EPG shifts representing the
+# encoding. ``CrushedRefocusing`` applies EPG shifts representing the
 # crushers around each refocusing pulse. The readout samples the echo without
 # introducing a gradient shift. The layout uses ``(offset_s, operator)``
 # pairs to specify the pulse and readout times explicitly.
@@ -182,7 +182,7 @@ plt.show()
 #
 # which serves as the reference for the simulation.
 #
-# Use ``sample_then_spoil`` as the readout handler. Build the saturation
+# Use ``SampleThenSpoil`` as the readout handler. Build the saturation
 # preparation with a 90-degree RF pulse and :class:`~blochsim.operators.SpoilTransverse`.
 # Ideal spoiling after preparation and readout removes transverse coherence.
 # One EPG order is therefore sufficient. In this instantaneous-readout model,

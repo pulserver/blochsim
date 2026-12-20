@@ -13,19 +13,14 @@ This unbalanced inversion-prepared train illustrates the layout:
 ```python
 import torch
 
-from blochsim import SignalModel
-from blochsim.sequence import (
-    EventHandlers,
-    excitation,
-    ideal_inversion,
-    sample_then_shift,
-)
+from blochsim import EventHandlers, SignalModel
+from blochsim.operators import Excitation, IdealInversion, SampleThenShift
 
 
 class SSFPMRF(SignalModel):
     properties = {"T1": "t1_ms", "T2": "t2_ms"}
     handlers = EventHandlers(
-        excitation=excitation, inversion=ideal_inversion, readout=sample_then_shift
+        excitation=Excitation, inversion=IdealInversion, readout=SampleThenShift
     )
     states = 10
 
