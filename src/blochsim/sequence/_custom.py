@@ -13,6 +13,7 @@ from ._accelerators import simulate_native, voxel_slice_m
 from ._description import (
     SequenceDescription,
     SequenceEvent,
+    _resolve_operator_resources,
     ideal_rf_definition,
 )
 from ._operators import Operator, _CompositeOperator, _NativeOperator
@@ -49,6 +50,24 @@ def _schedule(
             events.append((when, operator))
         cursor = when + operator.duration_s
     return events, cursor
+
+
+def _resolved_schedule(
+    resources: SequenceDescription, events: list[tuple[Any, SequenceEvent | Operator]]
+) -> tuple[SequenceDescription, list[tuple[Any, SequenceEvent | Operator]]]:
+    resources = _resolve_operator_resources(
+        replace(
+            resources,
+            events=tuple(
+                event for _, event in events if isinstance(event, SequenceEvent)
+            ),
+        )
+    )
+    resolved = iter(resources.events)
+    return resources, [
+        (when, next(resolved) if isinstance(event, SequenceEvent) else event)
+        for when, event in events
+    ]
 
 
 def _tensor_state(
@@ -296,6 +315,7 @@ def run_custom(
         description,
         events=tuple(event for _, event in events if isinstance(event, SequenceEvent)),
     )
+    resources, events = _resolved_schedule(resources, events)
     resources = replace(resources, slice_position_m=voxel_slice_m(resources))
     context = dict(
         tissue=tissue,
@@ -352,7 +372,7 @@ def apply_to_state(
             resources=SequenceDescription(
                 0,
                 duration * 1e6,
-                tuple(event for _, event in events if isinstance(event, SequenceEvent)),
+                (),
                 {0: ideal_rf_definition()},
             ),
             profile=SliceProfile(points=state.slice_positions)
@@ -381,6 +401,12 @@ def apply_to_state(
             "tissue": replace(context["tissue"], **updates),
             "properties": tissue,
         }
+    previous = context["resources"]
+    resources, events = _resolved_schedule(previous, events)
+    context = {
+        **context,
+        "resources": replace(resources, events=previous.events + resources.events),
+    }
     final = _play(events, duration, context, state)[0]
     return replace(
         final,

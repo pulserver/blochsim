@@ -38,8 +38,8 @@ class LorentzianModel(ClosedFormModel):
     **values
         Properties or protocol arguments to fix.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     M0 : float or array-like, default=1.0
         Water signal off saturation.
     pool1_amplitude, pool2_amplitude, ... : float or array-like
@@ -140,8 +140,8 @@ class CESTModel(EPGModel):
         Number of retained EPG orders. Only order zero is required for the
         rotating-frame pulses and ideally spoiled recovery delay.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     T1, T2 : float or array-like
         Relaxation times of the free water, in ms.
     M0 : float or array-like, default=1.0

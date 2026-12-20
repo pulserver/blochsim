@@ -152,8 +152,8 @@ def test_a_property_the_model_never_declared_is_still_given_and_differentiated()
     differentiable, without the model being reconstructed to admit it.
     """
     model = Relaxation(**SEQUENCE)
-    assert "B1" not in model.exposes
-    assert "B1" in model.accepts
+    assert "B1" not in model._exposes
+    assert "B1" in model._accepts
 
     full = model(T1=T1, T2=T2)
     scaled = model(T1=T1, T2=T2, B1=0.6)
@@ -223,10 +223,10 @@ def test_a_simulator_says_what_it_is_written_in() -> None:
     """
     model = Relaxation(**SEQUENCE)
 
-    assert "T1" in model.exposes and "T1" in model.accepts
-    assert set(model.exposes) <= set(model.accepts)
-    assert "B0" in model.accepts and "B0" not in model.exposes
-    assert not set(model.variables) & set(model.accepts)
+    assert "T1" in model._exposes and "T1" in model._accepts
+    assert set(model._exposes) <= set(model._accepts)
+    assert "B0" in model._accepts and "B0" not in model._exposes
+    assert not set(model.variables) & set(model._accepts)
     assert all(isinstance(name, str) for name in model.variables)
 
 

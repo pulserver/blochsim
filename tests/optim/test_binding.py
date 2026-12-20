@@ -176,7 +176,7 @@ def test_a_resolved_simulator_stops_packing(packings) -> None:
 
 def test_a_simulator_that_refuses_to_resolve_keeps_packing(packings) -> None:
     """The companion: turning resolution off really turns it off."""
-    simulator = FSEModel(ESP=5.0, TR=3000.0, states=10, resolve=False)
+    simulator = FSEModel(ESP=5.0, TR=3000.0, states=10, _resolve=False)
     flip = torch.full((16,), 120.0)
     simulator(flip=flip, **TISSUE)
     packings.clear()

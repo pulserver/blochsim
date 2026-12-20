@@ -314,7 +314,7 @@ def test_a_single_shot_of_a_single_voxel_is_one_sample():
         (torch.ones(0), 1e-5, {}),
         (torch.ones(2, 3), 1e-5, {}),
         (torch.ones(3), 0.0, {}),
-        (torch.ones(3), 1e-5, {"offset_hz": [1.0, 2.0], "definition_id": 1}),
+        (torch.ones(3), 1e-5, {"offset_hz": [1.0, 2.0], "_definition_id": 1}),
     ],
     ids=["empty", "two-dimensional", "no-dwell", "definition-at-two-offsets"],
 )

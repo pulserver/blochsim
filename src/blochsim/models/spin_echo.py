@@ -34,8 +34,8 @@ class SpinEchoModel(ClosedFormModel):
     TI : float or array-like, default=None
         Inversion times, in ms. No inversion when not given.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     T1, T2 : float or array-like
         Longitudinal and transverse relaxation times, in ms.
     M0 : float or array-like, default=1.0

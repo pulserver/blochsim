@@ -118,7 +118,7 @@ JOINT = ("T1", "T2", "M0", "B0")
 
 
 def rows(simulator, **design):
-    present = [name for name in JOINT if name in simulator.exposes]
+    present = [name for name in JOINT if name in simulator.properties]
     _, jacobian = simulator(diff=present, **design)
     placed = jacobian.new_zeros(jacobian.shape[:-2] + (len(JOINT), jacobian.shape[-1]))
     where = torch.tensor([JOINT.index(name) for name in present])

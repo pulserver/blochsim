@@ -12,7 +12,7 @@ import torch
 
 from .. import EventHandlers
 from .._model import EPGModel
-from ..operators import EventAction, Excitation, Operator, Sample
+from ..operators import Excitation, Operator, Sample, ShiftOrder, SpoilTransverse
 from ._pulses import excitation_factory, inversion_parts, per_shot
 
 
@@ -60,8 +60,8 @@ class SPGRTrainModel(EPGModel):
         Number of retained EPG orders. The default is one for ideal spoiling,
         or up to one order per repetition within the engine limit for RF spoiling.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0
@@ -163,19 +163,19 @@ class SPGRTrainModel(EPGModel):
         )
         if rf_spoiling is None:
             turns = torch.zeros(angles.shape[0], dtype=torch.float64)
-            after = EventAction.SPOIL_AFTER
+            after = SpoilTransverse()
         else:
             shots = torch.arange(angles.shape[0], dtype=torch.float64)
             increment = torch.deg2rad(torch.as_tensor(rf_spoiling, dtype=torch.float64))
             turns = torch.remainder(increment * shots * (shots + 1) / 2, 2 * torch.pi)
-            after = EventAction.SHIFT_AFTER
+            after = ShiftOrder()
         for angle, turn in zip(angles.unbind(0), turns.tolist(), strict=True):
             parts.append(
                 Operator(
                     pulse(angle, turn),
                     (
                         pulse_s / 2 + echo_s,
-                        self.handlers.readout(turn, action=after),
+                        self.handlers.readout(turn) @ after,
                     ),
                     duration_s=repetition_s,
                 )

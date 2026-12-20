@@ -103,7 +103,7 @@ def test_an_acquisition_keeps_a_numpy_design_tissue_in_torch() -> None:
 def test_an_acquisition_reports_what_its_simulator_exposes() -> None:
     """Which is what a joint design reads to know which block is blind."""
     spgr = SPGRModel(TE=2.0, TR=10.0, T1=1000.0, T2star=40.0)
-    assert "T2star" in spgr.exposes and "T2" not in spgr.exposes
+    assert "T2star" in spgr._exposes and "T2" not in spgr._exposes
 
 
 # --- the problem ------------------------------------------------------------

@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Public API
+
+- `MPNRAGEModel` is the model behind the one-shot `mpnrage_sim` function.
+
+- Model class declarations own their handlers and tissue-property defaults.
+  Model reference pages distinguish protocol parameters from tissue inputs.
+- Static RF envelopes and transmit weights belong to the RF operators rather
+  than model-wide RF resource tables. Internal transport IDs, action flags,
+  interpolation controls and the redundant spinor wrapper are not public API.
+- Construct a subspace from signals or an existing basis with
+  `Subspace(signals=...)` or `Subspace(basis=...)`; use PyTorch's transpose
+  and Hermitian transpose directly. Estimators report `fitted`.
+- Import `SimulationResult` and `ReadoutModulation` from `blochsim`.
+- Name the long variable-refocusing train design and centre-echo selection
+  `variable_refocusing_flips` and `centre_echo_for_te`. The Busse method and
+  its numerical implementation are unchanged.
+
 ### Added
 
 - **Whether the GPU kernels run here.** `blochsim.cuda_available()` is true
@@ -16,9 +33,9 @@
 
 - **Refocusing trains from a prescribed echo signal.** `blochsim.trains` is
   new: `prescribed_flips` inverts the phase graph of a CPMG train one echo at
-  a time, with or without relaxation; `busse_flips` designs the
+  a time, with or without relaxation; `variable_refocusing_flips` designs the
   variable-flip-angle trains of long 3D fast spin echo readouts (Busse 2006,
-  2008) from a lowest, a centre and a highest angle; `busse_centre_echo`
+  2008) from a lowest, a centre and a highest angle; `centre_echo_for_te`
   places the centre echo for a contrast-equivalent echo time, trying every
   centre in one batch; `effective_te` gives that echo time for any train.
   They run in a new double-precision C++ extension (`_trains_cpu`) on the
@@ -27,7 +44,7 @@
 - **Exact derivatives of designed trains.** `prescribed_flips` takes
   `signal_tangents` (and `first_flip_tangents`) and returns the derivatives of
   the flip angles and echoes along them; `effective_te` takes `flip_tangents`;
-  `busse_flips(jacobian=True)` returns the derivatives of the train with
+  `variable_refocusing_flips(jacobian=True)` returns the derivatives of the train with
   respect to its lowest, centre and highest angle. They are carried through
   the kernel's echo-by-echo recursion in forward mode, at the cost of one more
   state vector per direction, and the shooting that pins a Busse train's three

@@ -49,8 +49,8 @@ class fmSSFPModel(EPGModel):
     repetitions : int or "auto", default=1
         Number of repetitions of the complete train; record the final one.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0

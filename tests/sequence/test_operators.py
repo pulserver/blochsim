@@ -91,7 +91,7 @@ def test_a_delay_can_carry_what_the_sequence_plays_across_it() -> None:
     plain, _ = _arrange_operators(Wait(5e-3))
     assert plain[0].type is EventType.WAIT
     assert plain[0].action is EventAction.NONE
-    spoiled, _ = _arrange_operators(Wait(5e-3, action=EventAction.SPOIL_AFTER))
+    spoiled, _ = _arrange_operators(Wait(5e-3, _action=EventAction.SPOIL_AFTER))
     assert spoiled[0].action is EventAction.SPOIL_AFTER
 
 

@@ -12,7 +12,6 @@ from blochsim.estimators import DictionaryMatcher
 from blochsim.magnetization import EPGMagnetization
 from blochsim.models import FSEModel, SpinEchoModel
 from blochsim.operators import Excitation, Operator, Wait
-from blochsim.pulses import RFWaveform, SpinorRotation
 
 
 def test_model_hierarchy_and_public_methods():
@@ -32,7 +31,7 @@ def test_constructor_based_application():
     grid = torch.tensor([40.0, 80.0, 120.0])
     dictionary = model(T2=grid)
     basis = Subspace(dictionary, rank=2)
-    torch.testing.assert_close(Subspace.from_basis(basis.basis).basis, basis.basis)
+    torch.testing.assert_close(Subspace(basis=basis.basis).basis, basis.basis)
     matcher = DictionaryMatcher(model, T2=grid, rank=2)
     measurements = model(T2=grid)
     torch.testing.assert_close(matcher(measurements)["T2"], grid)
@@ -49,11 +48,9 @@ def test_native_composition_and_rf_resources():
     torch.testing.assert_close(actual.Fplus, expected.Fplus)
     torch.testing.assert_close(actual.Z, expected.Z)
     torch.testing.assert_close(replace(actual, Z=state.Z).Z, state.Z)
-    pulse = RFWaveform(torch.ones(10), dwell_s=1e-5)
-    assert pulse.channel_count == 1
-    a, b = SpinorRotation(torch.full((10,), torch.pi / 20 + 0j))(torch.zeros(1))
+    shaped = Excitation(torch.pi / 2, waveform=torch.ones(10), dwell_s=1e-5)
     torch.testing.assert_close(
-        a.abs().square() + b.abs().square(), torch.ones_like(a.real)
+        shaped(state, tissue).Fplus, Excitation(torch.pi / 2)(state, tissue).Fplus
     )
 
 
@@ -87,16 +84,133 @@ def test_explicit_magnetization_requires_all_three_tensors():
         EPGMagnetization(Fplus=torch.zeros(2, dtype=torch.complex64))
 
 
-def test_rf_waveform_resources_are_preserved_by_model_constructor():
-    pulse = RFWaveform(
-        torch.ones(10), dwell_s=1e-5, bandwidth_hz=1000.0, definition_id=7
-    )
-    assert pulse.id == 7
-    assert pulse.bandwidth_hz == 1000.0
+def test_rf_waveform_resources_are_local_to_each_operator():
+    from blochsim.sequence._description import ideal_rf_definition, rf_definition
 
-    model = FSEModel(pulse=pulse)
-    definition = model.rf_definitions[0]
-    assert definition.id == 0
-    assert definition.bandwidth_hz == pulse.bandwidth_hz
-    assert definition.channel_count == pulse.channel_count
-    assert pulse.id == 7
+    wave = torch.hann_window(40)
+    definition = rf_definition(wave, dwell_s=1e-5, bandwidth_hz=2000.0, definition_id=1)
+
+    class ShapedExcitation(Excitation):
+        def __init__(self, *args, **kwargs):
+            super().__init__(
+                *args, waveform=wave, dwell_s=1e-5, bandwidth_hz=2000.0, **kwargs
+            )
+
+    class ShapedTrain(FSEModel):
+        handlers = replace(FSEModel.handlers, excitation=ShapedExcitation)
+
+    class ReferenceExcitation(Excitation):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, _definition_id=1, **kwargs)
+
+    class ReferenceTrain(FSEModel):
+        handlers = replace(FSEModel.handlers, excitation=ReferenceExcitation)
+        _rf_definitions = {0: ideal_rf_definition(), 1: definition}
+
+    params = dict(flip=[150.0] * 4, ESP=5.0, T1=1000.0, T2=80.0, across_slice=21)
+    model = ShapedTrain(**params)
+    described = model._describe(flip=params["flip"], ESP=params["ESP"])
+    assert described.events[0].rf_definition_id != 0
+    assert (
+        described.rf_definitions[described.events[0].rf_definition_id].bandwidth_hz
+        == 2000.0
+    )
+    torch.testing.assert_close(model(), ReferenceTrain(**params)())
+    assert not torch.allclose(model(), FSEModel(**params)())
+
+
+def test_rf_waveforms_are_resolved_at_the_description_raster():
+    from blochsim.sequence._description import (
+        SequenceDescription,
+        _resolve_operator_resources,
+    )
+
+    wave = torch.ones(10)
+    event = Excitation(1.0, waveform=wave, dwell_s=1e-5)._emit(0.0)[0]
+    from blochsim.sequence._description import ideal_rf_definition
+
+    desc = SequenceDescription(
+        0, 1000, (event,), {0: ideal_rf_definition()}, rf_raster_time_s=2e-6
+    )
+    resolved = _resolve_operator_resources(desc)
+    definition = resolved.rf_definitions[resolved.events[0].rf_definition_id]
+    reference = _resolve_operator_resources(replace(desc, rf_raster_time_s=1e-6))
+    other = reference.rf_definitions[reference.events[0].rf_definition_id]
+    # The physical duration is unchanged when the acquisition raster changes.
+    assert definition.sample_durations(rf_raster_time_s=2e-6).sum() == pytest.approx(
+        other.sample_durations(rf_raster_time_s=1e-6).sum()
+    )
+
+
+def test_model_rejects_removed_settings():
+    for name in ("pulse", "shims", "properties", "tissue_defaults", "execution_device"):
+        with pytest.raises(TypeError):
+            FSEModel(**{name: None})
+        with pytest.raises(TypeError):
+            FSEModel(flip=[150.0] * 4, ESP=5.0, T1=1000.0, T2=80.0)(**{name: None})
+
+
+def test_operator_shims_keep_native_and_custom_graphs_equivalent():
+    from blochsim.operators import Sample, Wait
+
+    class Identity(Operator):
+        def __call__(self, magnetization, tissue):
+            return magnetization
+
+    class ShapedEPG(EPGModel):
+        properties = ("T1", "T2", "B1", "B1phase")
+        states = 2
+
+        def layout(self, *, shim, mixed=False):
+            rf = Excitation(0.7, waveform=torch.ones(5), dwell_s=1e-5, shim=shim)
+            return [rf, Wait(0.005), *([Identity()] if mixed else []), Sample()]
+
+    tissue = dict(
+        T1=1000.0,
+        T2=80.0,
+        B1=torch.tensor([[0.7, 0.9], [0.2, 0.1]]),
+        B1phase=torch.zeros(2, 2),
+    )
+    weights = torch.tensor([1 + 0j, 0.5 + 0.2j], requires_grad=True)
+    model = ShapedEPG()
+    native = model(shim=weights, **tissue)
+    mixed = model(shim=weights, mixed=True, **tissue)
+    torch.testing.assert_close(native, mixed, atol=1e-5, rtol=1e-5)
+    (native_grad,) = torch.autograd.grad(native.abs().sum(), weights)
+    (mixed_grad,) = torch.autograd.grad(mixed.abs().sum(), weights)
+    torch.testing.assert_close(native_grad, mixed_grad, atol=1e-5, rtol=1e-5)
+
+
+def test_explicit_none_disables_constructor_slice_integration():
+    class Selective(Excitation):
+        def __init__(self, *args, **kwargs):
+            super().__init__(
+                *args,
+                waveform=torch.hann_window(60),
+                bandwidth_hz=2000.0,
+                dwell_s=1e-5,
+                **kwargs,
+            )
+
+    class SelectiveTrain(FSEModel):
+        handlers = replace(FSEModel.handlers, excitation=Selective)
+
+    params = dict(flip=[150.0] * 4, ESP=5.0, T1=1000.0, T2=80.0)
+    integrated = SelectiveTrain(**params, across_slice=21)
+    centre = SelectiveTrain(**params)
+    torch.testing.assert_close(integrated(across_slice=None), centre())
+    assert not torch.allclose(integrated(), centre())
+
+
+def test_constructor_device_is_not_silently_discarded():
+    with pytest.raises(RuntimeError, match="device"):
+        FSEModel(device="not-a-device")
+    model = FSEModel(device="cpu", flip=[150.0] * 4, ESP=5.0, T1=1000.0, T2=80.0)
+    assert model().device.type == "cpu"
+
+
+def test_invalid_closed_form_execution_is_refused():
+    with pytest.raises(RuntimeError, match="device"):
+        SpinEchoModel(execution="not-a-device")
+    with pytest.raises(RuntimeError, match="device"):
+        SpinEchoModel(TE=5, T1=1000, T2=80, TR=1000)(execution="not-a-device")

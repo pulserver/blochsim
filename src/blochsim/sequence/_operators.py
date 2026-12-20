@@ -7,6 +7,7 @@ A sequence operator groups operations in play order with optional time offsets.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from dataclasses import replace
 from typing import Any
 
 import torch
@@ -208,13 +209,56 @@ def _arrange_operators(
     return tuple(events), cursor
 
 
+def _rf_resources(
+    emit: Callable,
+    waveform: Any,
+    dwell_s: float | None,
+    bandwidth_hz: float,
+    shim: Any,
+    band_frequency_offsets_hz: Any,
+    band_bandwidth_hz: float | None,
+) -> Callable:
+    """Attach operator-local RF metadata without assigning transport IDs."""
+    if waveform is None:
+        if (
+            dwell_s is not None
+            or bandwidth_hz
+            or band_frequency_offsets_hz is not None
+            or band_bandwidth_hz is not None
+        ):
+            raise ValueError("RF envelope settings require waveform")
+        spec = None
+    else:
+        if dwell_s is None:
+            raise ValueError("waveform requires dwell_s")
+        if isinstance(waveform, torch.Tensor) and waveform.requires_grad:
+            raise ValueError("use SampledRFPulse for differentiable waveform samples")
+        spec = (
+            waveform,
+            dwell_s,
+            bandwidth_hz,
+            None
+            if band_frequency_offsets_hz is None
+            else tuple(band_frequency_offsets_hz),
+            band_bandwidth_hz,
+        )
+    if spec is None and shim is None:
+        return emit
+
+    def with_resources(start_s: Any) -> tuple[SequenceEvent, ...]:
+        return tuple(
+            replace(event, _waveform=spec, _shim=shim) for event in emit(start_s)
+        )
+
+    return with_resources
+
+
 class Excitation(_NativeOperator):
     """Construct an RF excitation event.
 
     The RF event is placed at the start of the module and tagged as an
-    excitation. The rotation is defined by the referenced RF shape, rather
-    than by the module duration. Definition 0 corresponds to the ideal hard
-    pulse when using the default RF resources.
+    excitation. A waveform defines the integrated rotation, independently of the
+    module duration. The default is an ideal hard pulse.
 
     Parameters
     ----------
@@ -224,14 +268,22 @@ class Excitation(_NativeOperator):
         RF phase, in radians.
     duration_s : float or torch.Tensor, default=0.0
         Time held on the timeline, in seconds.
-    definition_id : int, default=0
-        RF definition ID; 0 denotes the ideal pulse.
     frequency_hz : float or torch.Tensor, default=0.0
         Frequency offset, in Hz.
-    shim_id : int, default=0
-        Transmit shim definition; 0 for none.
-    action : EventAction, default=EventAction.NONE
-        EPG gradient action associated with the pulse.
+    waveform : array-like, default=None
+        Static complex envelope normalized to the specified flip angle.
+        None selects an instantaneous ideal rotation.
+    dwell_s : float, default=None
+        Sample duration in seconds; required with a waveform.
+    bandwidth_hz : float, default=0.0
+        Slice-select bandwidth in Hz. Zero denotes a nonselective pulse.
+    shim : array-like, default=None
+        Complex transmit weights, one per channel. Specify a shim for every
+        RF operator in a static parallel-transmit layout.
+    band_frequency_offsets_hz : sequence of float, default=None
+        Centres of simultaneously excited bands, in Hz.
+    band_bandwidth_hz : float, default=None
+        Bandwidth of one band, in Hz.
 
     Examples
     --------
@@ -246,26 +298,43 @@ class Excitation(_NativeOperator):
         phase_rad: Any = 0.0,
         *,
         duration_s: Any = 0.0,
-        definition_id: int = 0,
+        _definition_id: int = 0,
         frequency_hz: Any = 0.0,
-        shim_id: int = 0,
-        action: EventAction = EventAction.NONE,
+        _shim_id: int = 0,
+        waveform: Any = None,
+        dwell_s: float | None = None,
+        bandwidth_hz: float = 0.0,
+        shim: Any = None,
+        band_frequency_offsets_hz: Any = None,
+        band_bandwidth_hz: float | None = None,
+        _action: Any = EventAction.NONE,
     ):
         def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
             return (
                 SequenceEvent.rf(
                     _TO_US * start_s,
-                    definition_id,
+                    _definition_id,
                     RfUse.EXCITATION,
                     flip_rad,
                     phase_rad,
                     frequency_hz,
-                    shim_id,
-                    action=action,
+                    _shim_id,
+                    action=_action,
                 ),
             )
 
-        super().__init__(emit, duration_s)
+        super().__init__(
+            _rf_resources(
+                emit,
+                waveform,
+                dwell_s,
+                bandwidth_hz,
+                shim,
+                band_frequency_offsets_hz,
+                band_bandwidth_hz,
+            ),
+            duration_s,
+        )
 
 
 class _Refocusing(_NativeOperator):
@@ -278,9 +347,15 @@ class _Refocusing(_NativeOperator):
         *,
         crushed: bool,
         duration_s: Any = 0.0,
-        definition_id: int = 0,
+        _definition_id: int = 0,
         frequency_hz: Any = 0.0,
-        shim_id: int = 0,
+        _shim_id: int = 0,
+        waveform: Any = None,
+        dwell_s: float | None = None,
+        bandwidth_hz: float = 0.0,
+        shim: Any = None,
+        band_frequency_offsets_hz: Any = None,
+        band_bandwidth_hz: float | None = None,
     ):
         action = (
             EventAction.CRUSH_BEFORE | EventAction.CRUSH_AFTER
@@ -292,17 +367,28 @@ class _Refocusing(_NativeOperator):
             return (
                 SequenceEvent.rf(
                     _TO_US * start_s,
-                    definition_id,
+                    _definition_id,
                     RfUse.REFOCUSING,
                     flip_rad,
                     phase_rad,
                     frequency_hz,
-                    shim_id,
+                    _shim_id,
                     action=action,
                 ),
             )
 
-        super().__init__(emit, duration_s)
+        super().__init__(
+            _rf_resources(
+                emit,
+                waveform,
+                dwell_s,
+                bandwidth_hz,
+                shim,
+                band_frequency_offsets_hz,
+                band_bandwidth_hz,
+            ),
+            duration_s,
+        )
 
 
 class Refocusing(_Refocusing):
@@ -318,12 +404,22 @@ class Refocusing(_Refocusing):
         RF phase, in radians.
     duration_s : float or torch.Tensor, default=0.0
         Time held on the timeline, in seconds.
-    definition_id : int, default=0
-        RF definition ID; 0 denotes the ideal pulse.
     frequency_hz : float or torch.Tensor, default=0.0
         Frequency offset, in Hz.
-    shim_id : int, default=0
-        Transmit shim definition; 0 for none.
+    waveform : array-like, default=None
+        Static complex envelope normalized to the specified flip angle.
+        None selects an instantaneous ideal rotation.
+    dwell_s : float, default=None
+        Sample duration in seconds; required with a waveform.
+    bandwidth_hz : float, default=0.0
+        Slice-select bandwidth in Hz. Zero denotes a nonselective pulse.
+    shim : array-like, default=None
+        Complex transmit weights, one per channel. Specify a shim for every
+        RF operator in a static parallel-transmit layout.
+    band_frequency_offsets_hz : sequence of float, default=None
+        Centres of simultaneously excited bands, in Hz.
+    band_bandwidth_hz : float, default=None
+        Bandwidth of one band, in Hz.
 
     Examples
     --------
@@ -338,18 +434,30 @@ class Refocusing(_Refocusing):
         phase_rad: Any = 0.0,
         *,
         duration_s: Any = 0.0,
-        definition_id: int = 0,
+        _definition_id: int = 0,
         frequency_hz: Any = 0.0,
-        shim_id: int = 0,
+        _shim_id: int = 0,
+        waveform: Any = None,
+        dwell_s: float | None = None,
+        bandwidth_hz: float = 0.0,
+        shim: Any = None,
+        band_frequency_offsets_hz: Any = None,
+        band_bandwidth_hz: float | None = None,
     ):
         super().__init__(
             flip_rad,
             phase_rad,
             crushed=False,
             duration_s=duration_s,
-            definition_id=definition_id,
+            _definition_id=_definition_id,
             frequency_hz=frequency_hz,
-            shim_id=shim_id,
+            _shim_id=_shim_id,
+            waveform=waveform,
+            dwell_s=dwell_s,
+            bandwidth_hz=bandwidth_hz,
+            shim=shim,
+            band_frequency_offsets_hz=band_frequency_offsets_hz,
+            band_bandwidth_hz=band_bandwidth_hz,
         )
 
 
@@ -358,7 +466,7 @@ class CrushedRefocusing(_Refocusing):
 
     The RF event is placed at the start of the module and tagged as a
     refocusing pulse. The EPG state is shifted by one order on
-    each side of the pulse (``EventAction.CRUSH_BEFORE | CRUSH_AFTER``).
+    each side of the pulse.
 
     Parameters
     ----------
@@ -368,12 +476,22 @@ class CrushedRefocusing(_Refocusing):
         RF phase, in radians.
     duration_s : float or torch.Tensor, default=0.0
         Time held on the timeline, in seconds.
-    definition_id : int, default=0
-        RF definition ID; 0 denotes the ideal pulse.
     frequency_hz : float or torch.Tensor, default=0.0
         Frequency offset, in Hz.
-    shim_id : int, default=0
-        Transmit shim definition; 0 for none.
+    waveform : array-like, default=None
+        Static complex envelope normalized to the specified flip angle.
+        None selects an instantaneous ideal rotation.
+    dwell_s : float, default=None
+        Sample duration in seconds; required with a waveform.
+    bandwidth_hz : float, default=0.0
+        Slice-select bandwidth in Hz. Zero denotes a nonselective pulse.
+    shim : array-like, default=None
+        Complex transmit weights, one per channel. Specify a shim for every
+        RF operator in a static parallel-transmit layout.
+    band_frequency_offsets_hz : sequence of float, default=None
+        Centres of simultaneously excited bands, in Hz.
+    band_bandwidth_hz : float, default=None
+        Bandwidth of one band, in Hz.
 
     Examples
     --------
@@ -388,18 +506,30 @@ class CrushedRefocusing(_Refocusing):
         phase_rad: Any = 0.0,
         *,
         duration_s: Any = 0.0,
-        definition_id: int = 0,
+        _definition_id: int = 0,
         frequency_hz: Any = 0.0,
-        shim_id: int = 0,
+        _shim_id: int = 0,
+        waveform: Any = None,
+        dwell_s: float | None = None,
+        bandwidth_hz: float = 0.0,
+        shim: Any = None,
+        band_frequency_offsets_hz: Any = None,
+        band_bandwidth_hz: float | None = None,
     ):
         super().__init__(
             flip_rad,
             phase_rad,
             crushed=True,
             duration_s=duration_s,
-            definition_id=definition_id,
+            _definition_id=_definition_id,
             frequency_hz=frequency_hz,
-            shim_id=shim_id,
+            _shim_id=_shim_id,
+            waveform=waveform,
+            dwell_s=dwell_s,
+            bandwidth_hz=bandwidth_hz,
+            shim=shim,
+            band_frequency_offsets_hz=band_frequency_offsets_hz,
+            band_bandwidth_hz=band_bandwidth_hz,
         )
 
 
@@ -419,12 +549,8 @@ class IdealInversion(_NativeOperator):
         Nominal flip angle, in radians.
     phase_rad : float or torch.Tensor, default=0.0
         RF phase, in radians.
-    definition_id : int, default=0
-        RF definition ID; 0 denotes the ideal pulse.
     frequency_hz : float or torch.Tensor, default=0.0
         Carrier metadata; the ideal inversion is independent of frequency.
-    shim_id : int, default=0
-        Transmit shim metadata; the ideal inversion uses inversion efficiency.
 
     Examples
     --------
@@ -439,20 +565,20 @@ class IdealInversion(_NativeOperator):
         duration_s: Any = 0.0,
         flip_rad: Any = torch.pi,
         phase_rad: Any = 0.0,
-        definition_id: int = 0,
+        _definition_id: int = 0,
         frequency_hz: Any = 0.0,
-        shim_id: int = 0,
+        _shim_id: int = 0,
     ):
         def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
             return (
                 SequenceEvent.rf(
                     _TO_US * start_s,
-                    definition_id,
+                    _definition_id,
                     RfUse.INVERSION,
                     flip_rad,
                     phase_rad,
                     frequency_hz,
-                    shim_id,
+                    _shim_id,
                 ),
             )
 
@@ -462,7 +588,7 @@ class IdealInversion(_NativeOperator):
 class OffResonancePulse(_NativeOperator):
     """Construct an off-resonance RF saturation event.
 
-    The semisolid-pool saturation depends on the referenced RF waveform and the
+    The semisolid-pool saturation depends on the RF waveform and the
     offset frequency relative to its absorption lineshape. The free-water
     magnetization is rotated about the effective field of the off-resonance
     waveform, including the Bloch–Siegert effect at offsets far outside its
@@ -470,8 +596,6 @@ class OffResonancePulse(_NativeOperator):
 
     Parameters
     ----------
-    definition_id : int
-        RF definition ID.
     flip_rad : float or torch.Tensor
         Flip angle, in radians.
     offset_hz : float or torch.Tensor, default=0.0
@@ -480,40 +604,69 @@ class OffResonancePulse(_NativeOperator):
         RF phase, in radians.
     duration_s : float or torch.Tensor, default=0.0
         Time held on the timeline, in seconds.
-    shim_id : int, default=0
-        Transmit shim definition; 0 for none.
+    waveform : array-like, default=None
+        Static complex envelope normalized to the specified flip angle.
+        None selects an instantaneous ideal rotation.
+    dwell_s : float, default=None
+        Sample duration in seconds; required with a waveform.
+    bandwidth_hz : float, default=0.0
+        Slice-select bandwidth in Hz. Zero denotes a nonselective pulse.
+    shim : array-like, default=None
+        Complex transmit weights, one per channel. Specify a shim for every
+        RF operator in a static parallel-transmit layout.
+    band_frequency_offsets_hz : sequence of float, default=None
+        Centres of simultaneously excited bands, in Hz.
+    band_bandwidth_hz : float, default=None
+        Bandwidth of one band, in Hz.
 
     Examples
     --------
     >>> from blochsim.operators import OffResonancePulse
-    >>> OffResonancePulse(1, 0.5, offset_hz=1000.0).duration_s
+    >>> OffResonancePulse(0.5, offset_hz=1000.0).duration_s
     0.0
     """
 
     def __init__(
         self,
-        definition_id: int,
         flip_rad: Any,
         *,
         offset_hz: Any = 0.0,
         phase_rad: Any = 0.0,
         duration_s: Any = 0.0,
-        shim_id: int = 0,
+        _definition_id: int = 0,
+        _shim_id: int = 0,
+        waveform: Any = None,
+        dwell_s: float | None = None,
+        bandwidth_hz: float = 0.0,
+        shim: Any = None,
+        band_frequency_offsets_hz: Any = None,
+        band_bandwidth_hz: float | None = None,
     ):
         def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
             return (
                 SequenceEvent.rf(
                     _TO_US * start_s,
-                    definition_id,
+                    _definition_id,
                     RfUse.EXCITATION,
                     flip_rad,
                     phase_rad,
                     offset_hz,
-                    shim_id,
+                    _shim_id,
                 ),
             )
 
-        super().__init__(emit, duration_s)
+        super().__init__(
+            _rf_resources(
+                emit,
+                waveform,
+                dwell_s,
+                bandwidth_hz,
+                shim,
+                band_frequency_offsets_hz,
+                band_bandwidth_hz,
+            ),
+            duration_s,
+        )
 
 
 class SampledRFPulse(_NativeOperator):
@@ -537,11 +690,8 @@ class SampledRFPulse(_NativeOperator):
         Phase of the whole pulse, in radians.
     offset_hz : float or torch.Tensor, default=0.0
         Frequency offset from the centre frequency, in Hz.
-    definition_id : int, default=0
-        RF definition every sample names; sets the power deposited in a
-        semisolid pool. Non-zero requires a single offset.
-    shim_id : int, default=0
-        Transmit shim definition; 0 for none.
+    shim : array-like, default=None
+        Complex static transmit weights, one per channel.
 
     Examples
     --------
@@ -557,8 +707,9 @@ class SampledRFPulse(_NativeOperator):
         *,
         phase_rad: Any = 0.0,
         offset_hz: Any = 0.0,
-        definition_id: int = 0,
-        shim_id: int = 0,
+        _definition_id: int = 0,
+        _shim_id: int = 0,
+        shim: Any = None,
     ):
         samples = torch.as_tensor(waveform_rad_per_s)
         if samples.dim() != 1 or samples.numel() == 0:
@@ -566,7 +717,7 @@ class SampledRFPulse(_NativeOperator):
         if not float(dwell_s) > 0.0:
             raise ValueError(f"dwell_s must be positive, not {dwell_s!r}")
         offset = torch.as_tensor(offset_hz, dtype=torch.float64)
-        if definition_id != 0 and offset.numel() != 1:
+        if _definition_id != 0 and offset.numel() != 1:
             raise ValueError(
                 "a semisolid pool reads its lineshape at one offset, so a sampled "
                 "pulse naming a definition is played at one offset for every train"
@@ -600,17 +751,20 @@ class SampledRFPulse(_NativeOperator):
             return tuple(
                 SequenceEvent.rf(
                     _TO_US * (start_s + at_s),
-                    definition_id,
+                    _definition_id,
                     RfUse.EXCITATION,
                     flip,
                     phase,
                     frequency_hz,
-                    shim_id,
+                    _shim_id,
                 )
                 for at_s, flip, phase in zip(offsets_s, flips, per_sample, strict=True)
             )
 
-        super().__init__(emit, samples.numel() * dwell_s)
+        super().__init__(
+            _rf_resources(emit, None, None, 0.0, shim, None, None),
+            samples.numel() * dwell_s,
+        )
 
 
 class Sample(_NativeOperator):
@@ -630,8 +784,6 @@ class Sample(_NativeOperator):
         Whether the sample is at the k-space origin.
     duration_s : float or torch.Tensor, default=0.0
         Time held on the timeline, in seconds.
-    action : EventAction, default=EventAction.NONE
-        EPG gradient action after sampling, e.g. ``SPOIL_AFTER``.
 
     Examples
     --------
@@ -647,7 +799,7 @@ class Sample(_NativeOperator):
         role: AdcRole = AdcRole.SINGLE,
         is_echo: bool = True,
         duration_s: Any = 0.0,
-        action: EventAction = EventAction.NONE,
+        _action: Any = EventAction.NONE,
     ):
         def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
             return (
@@ -656,7 +808,7 @@ class Sample(_NativeOperator):
                     role,
                     phase_rad,
                     is_echo=is_echo,
-                    action=action,
+                    action=_action,
                 ),
             )
 
@@ -664,7 +816,7 @@ class Sample(_NativeOperator):
 
 
 class Wait(_NativeOperator):
-    """Free-evolution interval, optionally preceded by a dephasing action.
+    """Free-evolution interval.
 
     Precession, relaxation and exchange act for the specified duration.
 
@@ -672,8 +824,6 @@ class Wait(_NativeOperator):
     ----------
     duration_s : float or torch.Tensor
         Time held on the timeline, in seconds.
-    action : EventAction, default=EventAction.NONE
-        EPG gradient action at the start of the wait.
 
     Examples
     --------
@@ -682,11 +832,11 @@ class Wait(_NativeOperator):
     0.005
     """
 
-    def __init__(self, duration_s: Any, *, action: EventAction = EventAction.NONE):
+    def __init__(self, duration_s: Any, *, _action: Any = EventAction.NONE):
         def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
-            if action is EventAction.NONE:
+            if _action is EventAction.NONE:
                 return (SequenceEvent.wait(_TO_US * start_s),)
-            return (SequenceEvent(EventType.WAIT, _TO_US * start_s, (), action),)
+            return (SequenceEvent(EventType.WAIT, _TO_US * start_s, (), _action),)
 
         super().__init__(emit, duration_s)
 

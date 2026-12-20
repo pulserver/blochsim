@@ -81,7 +81,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Scales the flip angle by $B_1$, includes transmit phase, and combines channel sensitivities with static RF shim weights.**
 
   :::{dropdown} Show code and tests
-  Code: `transmit_field`, {class}`~blochsim.pulses.ShimDefinition`. Tests: *channels in antiphase cancel*; *the field is the complex sum written out* (`test_transmit_array.py`).
+  Code: `transmit_field`, operator transmit weights. Tests: *channels in antiphase cancel*; *the field is the complex sum written out* (`test_transmit_array.py`).
   :::
 - **Integrates shaped RF rotation across the slice and time-dependent multichannel pulses per voxel. A Pulseq-selected slab thicker than `NONSELECTIVE_THICKNESS_M` (20 mm) is represented by its centre rotation.**
 
@@ -142,7 +142,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Stamps an RF event at the isocentre of its pulse, with the flip angle the envelope integrates to on the declared RF raster.**
 
   :::{dropdown} Show code and tests
-  Code: {class}`~blochsim.pulses.RFWaveform`. Tests: *the pulse reads back at the angle it was written at* (`test_pulseq_reader.py`); *the dwell need not be the raster* (`test_rf_definition.py`).
+  Code: operator RF envelope. Tests: *the pulse reads back at the angle it was written at* (`test_pulseq_reader.py`); *the dwell need not be the raster* (`test_rf_definition.py`).
   :::
 - **Makes a pulse played under a slice-select gradient slice selective, with slice positions in units of the excitation's thickness.**
 
@@ -380,7 +380,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Hands the temporal basis to a subspace encoding operator, and reads maps from the coefficients it returns.**
 
   :::{dropdown} Show code and tests
-  Code: `blochsim.Subspace.basis_transposed`, `DictionaryMatcher(...)(coefficients, coefficients=True)`. Tests: *the basis goes out in the layout the encoding reads*; *one mapping supplies the basis and reads what comes back* (`test_subspace_route.py`).
+  Code: `blochsim.Subspace.basis.mH.resolve_conj()`, `DictionaryMatcher(...)(coefficients, coefficients=True)`. Tests: *the basis goes out in the layout the encoding reads*; *one mapping supplies the basis and reads what comes back* (`test_subspace_route.py`).
   :::
 - **Converts to a deepinv physics, so deepinv's optimizers and priors apply to the composed chain.**
 

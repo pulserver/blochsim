@@ -221,9 +221,9 @@ def test_mixed_graph_rf_resources(kind):
 
         def layout(self):
             return [
-                Excitation(1.0, definition_id=1),
+                Excitation(1.0, _definition_id=1),
                 Wait(0.01),
-                Refocusing(1.3, definition_id=1, shim_id=int(kind == "static")),
+                Refocusing(1.3, _definition_id=1, _shim_id=int(kind == "static")),
                 Sample(),
             ]
 
@@ -238,7 +238,7 @@ def test_mixed_graph_rf_resources(kind):
         definition = replace(_pulse(samples=32), id=1)
     elif kind == "static":
         definition = replace(_pulse(samples=32), id=1)
-        settings["shims"] = {
+        settings["_shims"] = {
             0: ShimDefinition(0, (0.5, 0.5), (0.0, 0.0)),
             1: ShimDefinition(1, (0.7, 0.3), (0.0, 0.6)),
         }
@@ -252,7 +252,7 @@ def test_mixed_graph_rf_resources(kind):
             B1=torch.tensor([[0.7, 1.1], [1.2, 0.8]]),
             B1phase=torch.tensor([[0.0, 0.2], [0.3, 0.4]]),
         )
-    settings["rf_definitions"] = {0: ideal_rf_definition(), 1: definition}
+    settings["_rf_definitions"] = {0: ideal_rf_definition(), 1: definition}
     want = Native(**settings)(**fields)
     actual = Mixed(**settings)(**fields)
     torch.testing.assert_close(actual, want, atol=3e-6, rtol=3e-5)

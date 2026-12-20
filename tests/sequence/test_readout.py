@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim.sequence import ReadoutModulation
+from blochsim import ReadoutModulation
 
 
 @pytest.mark.parametrize("from_excitation", [False, True])

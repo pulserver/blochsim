@@ -76,7 +76,7 @@ def test_a_composite_readout_is_its_action_word(action, composite) -> None:
     keyword = [
         part
         for _ in range(SHOTS)
-        for part in (Excitation(FLIP), Sample(action=action, duration_s=TR))
+        for part in (Excitation(FLIP), Sample(_action=action, duration_s=TR))
     ]
     composed = [
         part

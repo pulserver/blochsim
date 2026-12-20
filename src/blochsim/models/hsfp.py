@@ -35,8 +35,8 @@ class HSFPModel(ClosedFormModel):
         Factor applied to the magnetization between passes: -1 for an
         inversion, 1 for none.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0

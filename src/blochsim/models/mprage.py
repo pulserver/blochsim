@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["MPRAGEModel"]
+__all__ = ["MPRAGEModel", "MPNRAGEModel"]
 
 from collections.abc import Mapping
 from typing import Any
@@ -16,13 +16,12 @@ from ..operators import AdcRole, Excitation, IdealInversion, SampleThenSpoil
 
 
 class MPRAGEModel(EPGModel):
-    """MPRAGE and MPnRAGE: an inversion followed by a spoiled gradient-echo train.
+    """Magnetization-prepared spoiled gradient-echo model.
 
     The EPG model simulates one inversion followed by a train of spoiled
     gradient-echo excitations. For MPRAGE, the reference shot represents the
-    k-space centre and is marked as acquired. For MPnRAGE, set
-    ``sampled="all"`` and ``reference=0`` to acquire the recovery curve, with
-    TI measured to the first excitation. Selecting ``record="all"`` returns the
+    k-space centre and is marked as acquired. For the recovery curve sampled at every shot, use
+    :class:`~blochsim.models.MPNRAGEModel`. Selecting ``record="all"`` returns the
     modeled signal after every excitation without changing the acquisition flags.
     The model does not implement spatial encoding.
 
@@ -49,8 +48,8 @@ class MPRAGEModel(EPGModel):
         Return acquired or all modeled samples. A single acquired reference
         shot is scalar per voxel; the full train has a trailing shot axis.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     T1 : float or array-like
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0
@@ -69,10 +68,6 @@ class MPRAGEModel(EPGModel):
         sequence = MPRAGEModel(TI=500.0, flip=5.0, TR=5.0, nshots=128)
         signal = sequence(T1=(200.0, 1000.0), inv_efficiency=0.95)
 
-        curve = MPRAGEModel(
-            TI=20.0, flip=5.0, TR=5.0, nshots=128, reference=0, sampled="all"
-        )
-        print(curve(T1=1000.0).shape)
 
     """
 
@@ -157,6 +152,78 @@ class MPRAGEModel(EPGModel):
         if one_shot and sequence.get("record", self.record) != "all":
             return signal[..., 0]
         return signal
+
+
+class MPNRAGEModel(MPRAGEModel):
+    """MPnRAGE recovery curve sampled at every excitation after inversion.
+
+    The model uses the same spoiled gradient-echo evolution as MPRAGE, with
+    TI measured to the first excitation and all readouts acquired by default.
+
+    Parameters
+    ----------
+    flip : float or array-like
+        Excitation flip angle in degrees, scalar or one per shot.
+    TR : float or array-like
+        Time between readouts in ms, scalar or one per shot.
+    nshots : int
+        Number of excitations in the recovery train.
+    TI : float or array-like, default=0.0
+        Inversion time in ms to the reference excitation.
+    reference : int or None, default=0
+        Index of the excitation to which TI is measured.
+    sampled : {"reference", "all"}, default="all"
+        Mark all shots or solely the reference shot as acquired.
+    phases : float or array-like, default=0.0
+        Excitation phases in degrees, scalar or one per shot.
+    states : int, default=1
+        Number of EPG configuration orders.
+    record : {"all", "acquired"}, default="acquired"
+        Return acquired or all modeled samples.
+
+    Tissue properties
+    -----------------
+    T1 : float or array-like
+        Longitudinal relaxation time in ms.
+    M0 : float or array-like, default=1.0
+        Equilibrium magnetization.
+    B1 : float or array-like, default=1.0
+        Transmit field as a fraction of the nominal flip angle.
+    inv_efficiency : float or array-like, default=1.0
+        Fraction of a perfect inversion.
+
+    Examples
+    --------
+    >>> from blochsim.models import MPNRAGEModel
+    >>> model = MPNRAGEModel(flip=5.0, TR=10.0, nshots=100)
+    >>> model(T1=1000.0).shape
+    torch.Size([100])
+    """
+
+    def layout(
+        self,
+        *,
+        TI: float | npt.ArrayLike = 0.0,
+        flip: float | npt.ArrayLike,
+        TR: float | npt.ArrayLike,
+        nshots: int,
+        reference: int | None = 0,
+        sampled: str = "all",
+        phases: float | npt.ArrayLike = 0.0,
+    ) -> list:
+        """Place the inversion and the spoiled gradient-echo readout train."""
+        return super().layout(
+            TI=TI,
+            flip=flip,
+            TR=TR,
+            nshots=nshots,
+            reference=reference,
+            sampled=sampled,
+            phases=phases,
+        )
+
+    def _evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
+        return super()._evaluate(properties, **{"sampled": "all", **sequence})
 
 
 # %% shared with MP2RAGE

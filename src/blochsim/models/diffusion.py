@@ -35,8 +35,8 @@ class DiffusionModel(ClosedFormModel):
         Unit gradient directions of shape ``(len(b), 3)``, one per b-value; selects
         the tensor model.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     D : float or array-like
         Apparent diffusion coefficient, in um^2/ms; read when ``directions`` is
         not given.

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["busse_centre_echo", "busse_flips"]
+__all__ = ["centre_echo_for_te", "variable_refocusing_flips"]
 
 from operator import index
 
@@ -502,7 +502,7 @@ def _prescription(
     return shape, lengths, wanted, decay
 
 
-def busse_flips(
+def variable_refocusing_flips(
     length: npt.ArrayLike,
     *,
     min_flip: npt.ArrayLike = 25.0,
@@ -586,8 +586,8 @@ def busse_flips(
     Examples
     --------
     >>> import numpy as np
-    >>> from blochsim.trains import busse_flips
-    >>> flip = busse_flips(106)
+    >>> from blochsim.trains import variable_refocusing_flips
+    >>> flip = variable_refocusing_flips(106)
     >>> bool(np.allclose([flip[1:55].min(), flip[55], flip[-1]], [25, 70, 120]))
     True
     """
@@ -634,7 +634,7 @@ def busse_flips(
     return flip
 
 
-def busse_centre_echo(
+def centre_echo_for_te(
     TE: float,
     length: npt.ArrayLike,
     ESP: float,
@@ -704,8 +704,8 @@ def busse_centre_echo(
 
     Examples
     --------
-    >>> from blochsim.trains import busse_centre_echo
-    >>> centre, te = busse_centre_echo(60.0, 66, 3.672, max_flip=100.0)
+    >>> from blochsim.trains import centre_echo_for_te
+    >>> centre, te = centre_echo_for_te(60.0, 66, 3.672, max_flip=100.0)
     >>> centre
     38
     """

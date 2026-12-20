@@ -324,7 +324,7 @@ def test_shim_definition_reaches_the_pulses():
             ESP=5.0,
             flip=torch.full((4,), 150.0),
             states=12,
-            shims={0: ShimDefinition(0, (0.5, 0.5), (0.0, phase_rad))},
+            _shims={0: ShimDefinition(0, (0.5, 0.5), (0.0, phase_rad))},
         )
         return train(**array).abs()
 

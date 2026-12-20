@@ -7,11 +7,11 @@ NumPy arrays; importing it does not import PyTorch.
 from __future__ import annotations
 
 __all__ = [
-    "busse_centre_echo",
-    "busse_flips",
+    "centre_echo_for_te",
+    "variable_refocusing_flips",
     "effective_te",
     "prescribed_flips",
 ]
 
-from ._busse import busse_centre_echo, busse_flips
+from ._busse import centre_echo_for_te, variable_refocusing_flips
 from ._prescribed import effective_te, prescribed_flips

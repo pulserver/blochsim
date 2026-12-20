@@ -9,7 +9,13 @@ import torch
 
 from .. import EventHandlers
 from .._model import EPGModel
-from ..operators import CrushedRefocusing, EventAction, Excitation, Sample, ShiftOrder
+from ..operators import (
+    CrushedRefocusing,
+    Excitation,
+    Sample,
+    ShiftOrder,
+    SpoilTransverse,
+)
 
 
 class StimulatedEchoModel(EPGModel):
@@ -38,8 +44,8 @@ class StimulatedEchoModel(EPGModel):
         Configuration states: one order either side of the second pulse and one
         after the third.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0
@@ -118,7 +124,7 @@ class StimulatedEchoModel(EPGModel):
         return [
             (0.0, self.handlers.excitation(angles[0])),
             (echo_s / 2, self.handlers.refocusing(angles[1])),
-            (echo_s, self.handlers.readout(action=EventAction.SPOIL_AFTER)),
+            (echo_s, self.handlers.readout() @ SpoilTransverse()),
             (echo_s / 2 + mixing_s, self.handlers.excitation(angles[2])),
             (3 * echo_s / 4 + mixing_s, ShiftOrder()),
             (echo_s + mixing_s, self.handlers.readout()),

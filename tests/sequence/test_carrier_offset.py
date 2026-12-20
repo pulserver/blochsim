@@ -69,7 +69,7 @@ def _playing(definition):
     """A protocol whose definition 1 is ``definition`` beside the ideal pulse."""
 
     class Playing(EPGModel):
-        rf_definitions = {0: ideal_rf_definition(), 1: definition}
+        _rf_definitions = {0: ideal_rf_definition(), 1: definition}
         states = 1
 
         def layout(self, **protocol):
@@ -88,7 +88,7 @@ def _longitudinal_after(definition, flip_rad, offset_hz):
     class Probe(_playing(definition)):
         def layout(self, *, flip, offset):
             return [
-                OffResonancePulse(1, flip, offset_hz=offset),
+                OffResonancePulse(flip, _definition_id=1, offset_hz=offset),
                 SpoilTransverse(),
                 Excitation(torch.pi / 2),
                 Sample(),
@@ -138,7 +138,7 @@ def test_a_far_off_resonant_pulse_leaves_the_bloch_siegert_phase(offset_hz):
             return [
                 Excitation(torch.pi / 2),
                 Sample(),
-                OffResonancePulse(1, flip, offset_hz=offset),
+                OffResonancePulse(flip, _definition_id=1, offset_hz=offset),
                 Sample(),
             ]
 
@@ -167,7 +167,10 @@ def test_a_small_tip_off_resonance_is_the_fourier_transform_of_the_envelope(
 
     class Probe(_playing(definition)):
         def layout(self, *, flip, offset):
-            return [OffResonancePulse(1, flip, offset_hz=offset), Sample()]
+            return [
+                OffResonancePulse(flip, _definition_id=1, offset_hz=offset),
+                Sample(),
+            ]
 
     signal = Probe(flip=flip, offset=offset_hz)(**FROZEN)
     envelope = definition.combined_envelope()
@@ -196,10 +199,23 @@ def test_other_slices_leave_the_simulated_slice_alone():
         def layout(self):
             alpha = math.radians(30.0)
             gap = Wait(1e-3)
-            parts = [OffResonancePulse(1, alpha), Sample(), SpoilTransverse(), gap]
-            parts += [OffResonancePulse(1, torch.pi / 2), SpoilTransverse(), gap]
-            parts += [OffResonancePulse(1, torch.pi / 2), SpoilTransverse(), gap]
-            return [*parts, OffResonancePulse(1, alpha), Sample()]
+            parts = [
+                OffResonancePulse(alpha, _definition_id=1),
+                Sample(),
+                SpoilTransverse(),
+                gap,
+            ]
+            parts += [
+                OffResonancePulse(torch.pi / 2, _definition_id=1),
+                SpoilTransverse(),
+                gap,
+            ]
+            parts += [
+                OffResonancePulse(torch.pi / 2, _definition_id=1),
+                SpoilTransverse(),
+                gap,
+            ]
+            return [*parts, OffResonancePulse(alpha, _definition_id=1), Sample()]
 
     simulator = Interleaved()
     description = simulator._describe()
@@ -246,7 +262,7 @@ def test_an_off_centre_slice_replayed_through_the_handlers_is_still_excited():
 
     class Single(_playing(_sinc(bandwidth_hz))):
         def layout(self):
-            return [OffResonancePulse(1, math.radians(30.0)), Sample()]
+            return [OffResonancePulse(math.radians(30.0), _definition_id=1), Sample()]
 
     description = Single()._describe()
 
@@ -273,7 +289,10 @@ def test_the_pulse_of_no_duration_ignores_its_frequency():
 
     class Instant(_playing(_rectangle())):
         def layout(self, *, offset):
-            return [OffResonancePulse(0, torch.pi / 3, offset_hz=offset), Sample()]
+            return [
+                OffResonancePulse(torch.pi / 3, _definition_id=0, offset_hz=offset),
+                Sample(),
+            ]
 
     on = Instant(offset=0.0)(**FROZEN)
     off = Instant(offset=5e3)(**FROZEN)
@@ -285,7 +304,10 @@ def test_the_pulse_of_no_duration_ignores_its_frequency():
 def test_a_hard_pulse_off_resonance_asks_for_a_table():
     class Hard(_playing(_rectangle())):
         def layout(self, *, offset):
-            return [OffResonancePulse(1, torch.pi / 3, offset_hz=offset), Sample()]
+            return [
+                OffResonancePulse(torch.pi / 3, _definition_id=1, offset_hz=offset),
+                Sample(),
+            ]
 
     assert not _wants_a_table(Hard(offset=0.0)._describe(offset=0.0), None)
     assert _wants_a_table(Hard(offset=1e3)._describe(offset=1e3), None)
@@ -320,7 +342,7 @@ def test_the_card_reads_each_offset_the_host_reads():
     """
 
     class Mixed(EPGModel):
-        rf_definitions = {
+        _rf_definitions = {
             0: ideal_rf_definition(),
             1: _rectangle(),
             2: _sinc(2000.0, 2),
@@ -330,15 +352,15 @@ def test_the_card_reads_each_offset_the_host_reads():
         def layout(self):
             many = math.radians(600.0)
             return [
-                OffResonancePulse(1, many, offset_hz=1.5e3),
+                OffResonancePulse(many, _definition_id=1, offset_hz=1.5e3),
                 SpoilTransverse(),
                 Wait(2e-3),
-                OffResonancePulse(1, many, offset_hz=-3e3),
+                OffResonancePulse(many, _definition_id=1, offset_hz=-3e3),
                 SpoilTransverse(),
                 Wait(2e-3),
-                OffResonancePulse(2, math.radians(40.0), offset_hz=8e3),
+                OffResonancePulse(math.radians(40.0, _definition_id=2), offset_hz=8e3),
                 Wait(1e-3),
-                OffResonancePulse(2, math.radians(40.0)),
+                OffResonancePulse(math.radians(40.0), _definition_id=2),
                 Sample(),
             ]
 
@@ -377,11 +399,11 @@ def test_a_stated_slice_position_simulates_that_slice():
         def layout(self):
             alpha = math.radians(30.0)
             return [
-                OffResonancePulse(1, alpha),
+                OffResonancePulse(alpha, _definition_id=1),
                 Sample(),
                 SpoilTransverse(),
                 Wait(1e-3),
-                OffResonancePulse(1, alpha),
+                OffResonancePulse(alpha, _definition_id=1),
                 Sample(),
             ]
 

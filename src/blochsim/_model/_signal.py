@@ -72,8 +72,6 @@ class SignalModel(ABC):
         keys.
     bound : mapping
         Arguments fixed on this model; a call may override them.
-    exposes, accepts : tuple of str
-        Declared and accepted tissue names.
 
     Examples
     --------
@@ -111,14 +109,14 @@ class SignalModel(ABC):
     # -- what is fixed on the model -----------------------------------------
 
     @property
-    def exposes(self) -> tuple[str, ...]:
+    def _exposes(self) -> tuple[str, ...]:
         """Names of the declared properties."""
         return tuple(self.properties)
 
     @property
-    def accepts(self) -> tuple[str, ...]:
+    def _accepts(self) -> tuple[str, ...]:
         """Names of every property a call may give, the declared ones and all tissue fields."""
-        return self.exposes
+        return self._exposes
 
     def _bind(self, **values: Any) -> Any:
         """Return a copy with further arguments fixed.
@@ -392,7 +390,7 @@ class SignalModel(ABC):
         carries more precision than a default-dtype tensor and a sequence's
         event times are accumulated from exactly these.
         """
-        declared = set(self.exposes)
+        declared = set(self._exposes)
         return {
             name: as_torch(value) if name in declared or is_array(value) else value
             for name, value in values.items()
@@ -400,7 +398,7 @@ class SignalModel(ABC):
 
     def _split(self, values: Mapping[str, Any]) -> tuple[dict, dict]:
         """Tell the property arguments from the sequence ones."""
-        declared = self.accepts
+        declared = self._accepts
         held = {name: as_torch(values[name]) for name in declared if name in values}
         sequence = {
             name: value for name, value in values.items() if name not in declared
@@ -434,6 +432,11 @@ class ClosedFormModel(SignalModel):
     ----------
     **protocol
         Fixed protocol and tissue values; call-time arguments override them.
+
+    Notes
+    -----
+    Analytical evaluation follows the device of the input tensors. A shared
+    EPG execution policy does not move these tensors.
 
     Attributes
     ----------
@@ -478,35 +481,24 @@ class ClosedFormModel(SignalModel):
             "slice_position_m",
             "resolve",
             "handlers",
+            "properties",
+            "tissue_defaults",
             "description",
         }
     )
 
-    def __init__(
-        self,
-        *,
-        properties: Mapping[str, str | None] | Sequence[str] | None = None,
-        tissue_defaults: Mapping[str, Any] | None = None,
-        **protocol: Any,
-    ) -> None:
-        declared = self.properties if properties is None else properties
-        self.properties = (
-            dict(declared) if isinstance(declared, Mapping) else tuple(declared)
-        )
-        self.tissue_defaults = dict(
-            self.tissue_defaults if tissue_defaults is None else tissue_defaults
-        )
+    def __init__(self, **protocol: Any) -> None:
         self._brought = brought(protocol.values())
-        self.execution = protocol.pop("execution", None)
         self._no_undeclared(protocol)
+        protocol.pop("execution", None)
         self.bound = self._fix(
-            {name: value for name, value in protocol.items() if name in self.accepts}
+            {name: value for name, value in protocol.items() if name in self._accepts}
         )
         self.protocol = read(
             {
                 name: value
                 for name, value in protocol.items()
-                if name not in self.accepts
+                if name not in self._accepts
             }
         )
 
@@ -526,14 +518,28 @@ class ClosedFormModel(SignalModel):
         unknown = sorted(
             name
             for name in values
-            if name in PUBLIC_PROPERTIES and name not in self.accepts
+            if name in PUBLIC_PROPERTIES and name not in self._accepts
         )
         if unknown:
             raise ValueError(
-                f"{type(self).__name__} does not model {unknown}; it takes {list(self.exposes)}"
+                f"{type(self).__name__} does not model {unknown}; it takes {list(self._exposes)}"
             )
         if self._epg_settings & values.keys():
             raise ValueError(self._setting_error)
+        execution = values.get("execution")
+        if execution is None or (isinstance(execution, str) and execution == "auto"):
+            return
+        named = (
+            (execution,)
+            if isinstance(execution, (str, torch.device))
+            else tuple(execution)
+        )
+        devices = tuple(torch.device(value) for value in named)
+        if not devices or (
+            not all(d.type == "cpu" for d in devices)
+            and not all(d.type == "cuda" for d in devices)
+        ):
+            raise ValueError("execution takes CUDA devices or 'cpu'")
 
     def _split(self, values: Mapping[str, Any]) -> tuple[dict, dict]:
         self._no_undeclared(values)

@@ -126,9 +126,9 @@ autodoc_typehints = "none"
 # signature belongs on the class heading directly above them rather than in an
 # ``__init__`` entry of its own, which renders with nothing under it.
 autodoc_class_signature = "mixed"
-# Render a default as the source wrote it, rather than as the repr of the
-# object the call produced.
-autodoc_preserve_defaults = True
+# Headings are compact; all parameters and defaults are in the NumPy-style
+# docstrings. Avoid reconstructing defaults from inherited constructor source.
+autodoc_preserve_defaults = False
 
 #: ``torch.nn.Module`` is the base of most of the public classes, and its own
 #: sixty-odd methods would bury the handful each class actually adds. The

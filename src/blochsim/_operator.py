@@ -248,7 +248,7 @@ class ModelOperator(torch.nn.Module):
         ModelOperator
             Copy over those voxels; ``self`` if no bound property is a map.
         """
-        declared = set(self.acquisition.exposes)
+        declared = set(self.acquisition._exposes)
         narrowed = {
             name: value[keep]
             for name, value in self.acquisition.bound.items()

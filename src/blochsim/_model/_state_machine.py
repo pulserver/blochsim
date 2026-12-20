@@ -11,7 +11,7 @@ than winds, is an assignment rather than a new model.
 
 **The handlers are resolved before a description exists.** A simulator binds
 each slot when it is constructed; what a protocol then produces is an ordinary
-:class:`~blochsim.sequence.SequenceDescription`, whose events carry their own
+`SequenceDescription`, whose events carry their own
 action word. From there the path is the fused one -- packing, the feature
 mask, the real-subspace verdict, offload and sharding -- and nothing consults
 an operator slot again. There is no interpretation at run time and none per
@@ -21,8 +21,8 @@ Three vocabularies name a pulse along that path, and they are not the same
 vocabulary at three sizes. ``EventHandlers`` has one slot per role a
 sequence is written in terms of, and its values are operator classes, read
 only while a description is being assembled. Each factory emits events tagged
-with an :class:`~blochsim.sequence.RfUse`, which is what a Pulseq file
-carries, and with an :class:`~blochsim.operators.EventAction`, which is the bit
+with an `RfUse`, which is what a Pulseq file
+carries, and with an `EventAction`, which is the bit
 field the kernels read. The three do not line up one to one and are not meant
 to: the ``EventHandlers.saturation`` slot plays a pulse tagged
 ``RfUse.EXCITATION``, because what the scanner is told about a pulse and what
@@ -40,7 +40,6 @@ __all__ = [
 
 from collections.abc import Mapping, Sequence
 from contextlib import nullcontext
-from copy import copy as shallow_copy
 from dataclasses import replace
 from types import MappingProxyType
 from typing import Any
@@ -49,7 +48,6 @@ import torch
 
 from .._execution import execution_device, without_policy
 from ..operators import Operator, Wait
-from ..pulses import RFWaveform
 from ..sequence._accelerators import event_offsets
 from ..sequence._array import brought, is_array, read
 from ..sequence._description import (
@@ -59,6 +57,7 @@ from ..sequence._description import (
     SequenceDescription,
     SequenceEvent,
     ShimDefinition,
+    _resolve_operator_resources,
     ideal_rf_definition,
 )
 from ..sequence._event_handlers import EventHandlers
@@ -91,9 +90,6 @@ RUN_SETTINGS = (
     "record",
     "device",
     "execution",
-    "execution_device",
-    "pulse",
-    "shims",
     "across_slice",
     "lineshape",
 )
@@ -130,7 +126,7 @@ def realised(
     if not parts:
         return description
     events, _played_s = _arrange_operators(*parts)
-    return replace(description, events=events)
+    return _resolve_operator_resources(replace(description, events=events))
 
 
 def _imported_operators(
@@ -170,7 +166,7 @@ def _no_renamed(values: Mapping[str, Any]) -> None:
     for given in _RENAMED.keys() & values.keys():
         raise TypeError(
             f"{given!r} is EpgEngine's name for this setting; a simulator "
-            f"takes it as {_RENAMED[given]!r}, on the constructor, on bind() "
+            f"takes it as {_RENAMED[given]!r}, at construction "
             f"or at the call"
         )
 
@@ -211,8 +207,8 @@ def _rf_operator(
     return handler(
         flip_rad=event.rf_amplitude_hz,
         phase_rad=event.rf_phase_rad,
-        definition_id=event.rf_definition_id,
-        shim_id=event.rf_shim_id,
+        _definition_id=event.rf_definition_id,
+        _shim_id=event.rf_shim_id,
         **frequency,
     )
 
@@ -228,25 +224,6 @@ def _carries_a_gradient(*values: Mapping[str, Any]) -> bool:
         for mapping in values
         for value in mapping.values()
     )
-
-
-def replace_pulse(simulator: EPGModel, pulse: RfDefinition | RFWaveform) -> EPGModel:
-    """Return a copy of the signal model with the supplied RF waveform definition.
-
-    Built-in operators reference RF definition 0; replacing it changes the
-    waveform used by those operators.
-    """
-    if isinstance(pulse, RFWaveform):
-        pulse = pulse._as_definition()
-    held = shallow_copy(simulator)
-    held.rf_definitions = {**simulator.rf_definitions, 0: replace(pulse, id=0)}
-    held._packing = None
-    held._refused = ()
-    if simulator._described is not None:
-        held._described = replace(
-            simulator._described, rf_definitions=held.rf_definitions
-        )
-    return held
 
 
 def _fields(
@@ -276,14 +253,8 @@ class EPGModel(SignalModel):
     Parameters
     ----------
     **protocol : float or array-like
-        Protocol parameters and tissue properties to fix. NumPy, CuPy or torch;
-        the returned signal uses the same array library.
-    properties : sequence or mapping, default=None
-        Override the class's property declaration.
-    tissue_defaults : mapping, default=None
-        Override the class's tissue defaults by public name.
-    rf_definitions : mapping, default=None
-        Override RF definitions by ID.
+        Protocol parameters of the concrete model and optional fixed tissue
+        values. See :meth:`__call__` for the tissue fields.
     states : int, default=None
         Number of EPG configuration orders retained. ``None`` uses the subclass
         default, or determines the count from the dephasing actions.
@@ -295,18 +266,8 @@ class EPGModel(SignalModel):
     execution : str, torch.device or sequence of device, default=None
         ``"auto"`` (``None``), ``"cpu"`` or CUDA device(s). Automatic execution
         can distribute large batches over GPUs and returns to the input device.
-    pulse : RFWaveform, default=None
-        RF waveform replacing the ideal hard pulse (definition 0) used by the
-        built-in handlers.
-    shims : mapping, default=None
-        Transmit shims by ID (see :class:`~blochsim.pulses.ShimDefinition`).
-        Without a shim, the default is a single transmit channel.
-    across_slice : int or SliceProfile, default=None
-        Number of positions, or an :class:`~blochsim.pulses.SliceProfile`.
-        ``None`` evaluates the slice centre.
-    resolve : bool, default=True
-        Reuse the packed event structure across calls that change only
-        values. ``False`` rebuilds it every call.
+    across_slice : int or None, default=None
+        Number of positions across the slice; None evaluates its centre.
     crusher_dephasing_rad : float, default=0.0
         Dephasing of the unbalanced gradient across one voxel, in rad.
     voxel_size_m : float, default=None
@@ -317,36 +278,6 @@ class EPGModel(SignalModel):
     lineshape : {"carrier", "spectral"}, default="carrier"
         Evaluate semisolid absorption at the RF carrier or integrate it over
         the power spectrum of a shaped pulse (``"spectral"``).
-
-    Other Parameters
-    ----------------
-    T1, T2 : float or array-like
-        Longitudinal and transverse relaxation times, in ms.
-    M0 : float or array-like, default=1.0
-        Equilibrium magnetization.
-    B1 : float or array-like, default=1.0
-        Transmit field, as a fraction of the nominal flip angle.
-    B1phase : float or array-like, default=0.0
-        Transmit phase, in rad.
-    B0 : float or array-like, default=0.0
-        Off-resonance, in Hz.
-    T2prime : float or array-like, default=inf
-        Reversible dephasing time, in ms.
-    inv_efficiency : float or array-like, default=1.0
-        Fraction of a perfect inversion achieved by an inversion pulse.
-    D : float or array-like, default=0.0
-        Apparent diffusion coefficient, in um^2/ms.
-    v : float or array-like, default=0.0
-        Velocity along the unbalanced gradient, in m/s.
-    bound_fraction, bound_exchange, bound_T1 : float or array-like
-        Semisolid pool for magnetization transfer: fraction, exchange rate
-        in Hz and T1 in ms. A zero fraction leaves the pool out.
-    bound_T2 : float, default=0.012
-        Transverse relaxation time of the semisolid pool, in ms, which sets
-        the width of its super-Lorentzian lineshape. One value per run.
-    poolB_fraction, poolB_exchange, poolB_T1, poolB_T2, poolB_shift : float or array-like
-        A second exchanging water pool: fraction, exchange rate in Hz, T1 and
-        T2 in ms, chemical shift in Hz. Pools C to E take ``poolC_*`` to ``poolE_*``.
 
     Attributes
     ----------
@@ -360,8 +291,6 @@ class EPGModel(SignalModel):
         Fixed protocol parameters.
     bound : mapping
         Fixed tissue values.
-    accepts, exposes : tuple of str
-        Accepted tissue fields and declared model properties.
     variables : tuple of str
         Protocol parameter names.
     states : int or None
@@ -397,7 +326,7 @@ class EPGModel(SignalModel):
     handlers: EventHandlers = EventHandlers()
     _import_requires_handlers: bool = False
     tissue_defaults: Mapping[str, Any] = _EMPTY
-    rf_definitions: Mapping[int, RfDefinition] = MappingProxyType(
+    _rf_definitions: Mapping[int, RfDefinition] = MappingProxyType(
         {0: ideal_rf_definition()}
     )
     states: int | None = None
@@ -408,6 +337,7 @@ class EPGModel(SignalModel):
     repetitions: int = 1
     record: RecordMode = "all"
     execution: str | torch.device | Sequence[Any] | None = None
+    _device: Any = None
     across_slice: Any = None
     crusher_dephasing_rad: float = 0.0
     voxel_size_m: float | None = None
@@ -423,7 +353,7 @@ class EPGModel(SignalModel):
     # this one. What such a subclass declares in its class body is then the
     # whole of what it is.
     protocol: Mapping[str, Any] = _EMPTY
-    shims: Mapping[int, ShimDefinition] = MappingProxyType({})
+    _shims: Mapping[int, ShimDefinition] = MappingProxyType({})
     _brought: Any = None
     _described: SequenceDescription | None = None
     _imported_parts: list | None = None
@@ -435,17 +365,11 @@ class EPGModel(SignalModel):
         self,
         _description: SequenceDescription | None = None,
         *,
-        properties: Mapping[str, str | None] | Sequence[str] | None = None,
-        tissue_defaults: Mapping[str, Any] | None = None,
-        rf_definitions: Mapping[int, RfDefinition] | None = None,
         states: int | None = None,
         repetitions: int | str | None = None,
         record: RecordMode = _UNSET,
         execution: str | torch.device | Sequence[Any] | None = _UNSET,
-        pulse: RFWaveform | RfDefinition | None = None,
-        shims: Mapping[int, ShimDefinition] | None = None,
         across_slice: Any = _UNSET,
-        resolve: bool = True,
         crusher_dephasing_rad: float = _UNSET,
         voxel_size_m: float | None = _UNSET,
         slice_position_m: float | None = _UNSET,
@@ -454,6 +378,9 @@ class EPGModel(SignalModel):
     ) -> None:
         """Fix the protocol, tissue properties and run settings; see the class."""
         description = _description
+        _rf_definitions = protocol.pop("_rf_definitions", None)
+        _shims = protocol.pop("_shims", None)
+        _resolve = protocol.pop("_resolve", True)
         _no_renamed(protocol)
         if "handlers" in protocol:
             raise TypeError("declare handlers on the concrete model class")
@@ -475,7 +402,7 @@ class EPGModel(SignalModel):
                     raise ValueError(
                         f"{type(self).__name__} has protocol-dependent gradient actions; declare handlers on a concrete subclass"
                     )
-            rf_definitions = {**description.rf_definitions, **(rf_definitions or {})}
+            _rf_definitions = {**description.rf_definitions, **(_rf_definitions or {})}
             if slice_position_m is not _UNSET and slice_position_m is not None:
                 description = replace(description, slice_position_m=slice_position_m)
             # Imported ADC phases and event actions define the acquisition.
@@ -483,24 +410,9 @@ class EPGModel(SignalModel):
             self.receiver = 1.0
             record = _named(record, "all")
         self._described = description
-        declared = self.properties if properties is None else properties
-        self.properties = (
-            dict(declared) if isinstance(declared, Mapping) else tuple(declared)
+        self._rf_definitions = dict(
+            self._rf_definitions if _rf_definitions is None else _rf_definitions
         )
-        self.tissue_defaults = dict(
-            self.tissue_defaults if tissue_defaults is None else tissue_defaults
-        )
-        self.rf_definitions = dict(
-            self.rf_definitions if rf_definitions is None else rf_definitions
-        )
-        self.rf_definitions = {
-            key: value._as_definition() if isinstance(value, RFWaveform) else value
-            for key, value in self.rf_definitions.items()
-        }
-        if pulse is not None:
-            if isinstance(pulse, RFWaveform):
-                pulse = pulse._as_definition()
-            self.rf_definitions[0] = replace(pulse, id=0)
         self.states = (
             states
             if states is not None or description is not None
@@ -514,17 +426,20 @@ class EPGModel(SignalModel):
         # states it once rather than in a constructor of its own.
         self.record = _named(record, type(self).record)
         self.execution = _named(execution, type(self).execution)
+        self._device = protocol.pop("device", None)
+        if self._device is not None:
+            self._device = torch.device(self._device)
         self.crusher_dephasing_rad = _named(
             crusher_dephasing_rad, type(self).crusher_dephasing_rad
         )
         self.voxel_size_m = _named(voxel_size_m, type(self).voxel_size_m)
         self.slice_position_m = _named(slice_position_m, type(self).slice_position_m)
         self.lineshape = absorption_mode(_named(lineshape, type(self).lineshape))
-        self.shims = dict(shims) if shims else {}
+        self._shims = dict(self._shims if _shims is None else _shims)
         self.across_slice = across_the_slice(
             _named(across_slice, type(self).across_slice)
         )
-        self._resolving = bool(resolve)
+        self._resolving = bool(_resolve)
         self._packing = None
         self._refused = ()
         # Read once, so a layout can be written in torch whatever the caller
@@ -533,7 +448,7 @@ class EPGModel(SignalModel):
         # Split the way a call is split, so the constructor takes exactly what
         # the model call takes and fixes it.
         self._no_undeclared(protocol)
-        declared = set(self.accepts)
+        declared = set(self._accepts)
         self.bound = self._fix(
             {name: value for name, value in protocol.items() if name in declared}
         )
@@ -546,7 +461,7 @@ class EPGModel(SignalModel):
         )
         self._imported_parts = None
         if description is not None:
-            description = replace(description, rf_definitions=self.rf_definitions)
+            description = replace(description, rf_definitions=self._rf_definitions)
             parts = _imported_operators(description, self.handlers)
             try:
                 events, _ = _arrange_operators(*parts)
@@ -555,7 +470,9 @@ class EPGModel(SignalModel):
                 self._described = description
             else:
                 self._described = (
-                    replace(description, events=events) if parts else description
+                    _resolve_operator_resources(replace(description, events=events))
+                    if parts
+                    else description
                 )
 
     @classmethod
@@ -641,7 +558,39 @@ class EPGModel(SignalModel):
             native event route, before model-specific signal post-processing.
             Not supported with derivatives or mixed custom-operator graphs.
         **values
-            Tissue and acquisition parameters, overriding constructor values.
+            Tissue and protocol parameters, overriding constructor values.
+            Also accepts states, repetitions, record, execution, across_slice
+            and lineshape as per-call simulation settings.
+
+        Tissue properties
+        -----------------
+        T1, T2 : float or array-like
+            Longitudinal and transverse relaxation times, in ms.
+        M0 : float or array-like, default=1.0
+            Equilibrium magnetization.
+        B1 : float or array-like, default=1.0
+            Transmit field, as a fraction of the nominal flip angle.
+        B1phase : float or array-like, default=0.0
+            Transmit phase, in rad.
+        B0 : float or array-like, default=0.0
+            Off-resonance, in Hz.
+        T2prime : float or array-like, default=inf
+            Reversible dephasing time, in ms.
+        inv_efficiency : float or array-like, default=1.0
+            Fraction of a perfect inversion achieved by an inversion pulse.
+        D : float or array-like, default=0.0
+            Apparent diffusion coefficient, in um^2/ms.
+        v : float or array-like, default=0.0
+            Velocity along the unbalanced gradient, in m/s.
+        bound_fraction, bound_exchange, bound_T1 : float or array-like
+            Semisolid pool for magnetization transfer: fraction, exchange rate
+            in Hz and T1 in ms. A zero fraction leaves the pool out.
+        bound_T2 : float, default=0.012
+            Transverse relaxation time of the semisolid pool, in ms, which sets
+            the width of its super-Lorentzian lineshape. One value per run.
+        poolB_fraction, poolB_exchange, poolB_T1, poolB_T2, poolB_shift : float or array-like
+            A second exchanging water pool: fraction, exchange rate in Hz, T1 and
+            T2 in ms, chemical shift in Hz. Pools C to E take ``poolC_*`` to ``poolE_*``.
 
         Returns
         -------
@@ -672,15 +621,12 @@ class EPGModel(SignalModel):
         _no_renamed(values)
         settings = {name: values.pop(name) for name in RUN_SETTINGS if name in values}
         held = super()._bind(**values)
-        pulse = settings.pop("pulse", None)
-        if pulse is not None:
-            held = replace_pulse(held, pulse)
         if "across_slice" in settings:
             held.across_slice = across_the_slice(settings.pop("across_slice"))
         if "lineshape" in settings:
             held.lineshape = absorption_mode(settings.pop("lineshape"))
         for name, value in settings.items():
-            setattr(held, name, value)
+            setattr(held, "_device" if name == "device" else name, value)
         return held
 
     def _tissue(
@@ -695,7 +641,7 @@ class EPGModel(SignalModel):
             unhandled = [name for name in self.properties if fields[name] is None]
             if unhandled:
                 raise ValueError(
-                    f"unknown tissue: {unhandled}; map them to engine fields or implement evaluate()"
+                    f"unknown tissue: {unhandled}; map them to engine fields or implement a custom operator"
                 )
         values = {}
         for name, value in self.tissue_defaults.items():
@@ -744,13 +690,13 @@ class EPGModel(SignalModel):
         )
 
     @property
-    def accepts(self) -> tuple[str, ...]:
+    def _accepts(self) -> tuple[str, ...]:
         """Names of the accepted tissue parameters.
 
         Event-based models accept the full set of EPG tissue parameters.
         Analytical models accept only their declared tissue parameters.
         """
-        return tuple(dict.fromkeys((*self.exposes, *PUBLIC_PROPERTIES)))
+        return tuple(dict.fromkeys((*self._exposes, *PUBLIC_PROPERTIES)))
 
     def _to(self, device: torch.device | str) -> EPGModel:
         """Return a copy with its protocol and fixed properties on ``device``.
@@ -799,7 +745,7 @@ class EPGModel(SignalModel):
         settings = {
             "repetitions": repetitions,
             "record": record,
-            "rf_raster_time_s": self.rf_raster_time_s,
+            "rf_raster_time_s": self._rf_raster_time_s,
         }
         key = run_key(played, device=where, **settings)
         if self._packing is not None and self._packing.matches(key):
@@ -827,17 +773,30 @@ class EPGModel(SignalModel):
 
     def _no_undeclared(self, values: Mapping[str, Any]) -> None:
         """Refuse undeclared tissue properties or instance-level handlers."""
-        if "handlers" in values:
-            raise TypeError("declare handlers on the concrete model class")
+        if {"handlers", "properties", "tissue_defaults"} & values.keys():
+            raise TypeError(
+                "declare handlers, properties and tissue_defaults on the concrete model class"
+            )
+        obsolete = {
+            "pulse",
+            "shims",
+            "rf_definitions",
+            "resolve",
+            "execution_device",
+        } & values.keys()
+        if obsolete:
+            raise TypeError(
+                f"unsupported model settings: {sorted(obsolete)}; configure RF on operators and use execution for placement"
+            )
         unknown = sorted(
             name
             for name in values
-            if name in PUBLIC_PROPERTIES and name not in self.accepts
+            if name in PUBLIC_PROPERTIES and name not in self._accepts
         )
         if unknown:
             raise ValueError(
                 f"{type(self).__name__} does not model {unknown}; it takes "
-                f"{list(self.exposes)}"
+                f"{list(self._exposes)}"
             )
 
     def _backend(self, values: Mapping[str, Any]) -> Any:
@@ -925,14 +884,14 @@ class EPGModel(SignalModel):
         return {**self.protocol, **read(given)}
 
     @property
-    def rf_raster_time_s(self) -> float:
+    def _rf_raster_time_s(self) -> float:
         """RF raster time of the pulse shapes, in seconds."""
         if self._described is not None:
             return self._described.rf_raster_time_s
         return _RF_RASTER_TIME_S
 
     def _describe(self, **protocol: Any) -> SequenceDescription:
-        """Return the :class:`~blochsim.sequence.SequenceDescription` of a protocol.
+        """Return the `SequenceDescription` of a protocol.
 
         Parameters
         ----------
@@ -954,15 +913,17 @@ class EPGModel(SignalModel):
             return self._described
         protocol = {**self.protocol, **protocol}
         events, played_s = _arrange_operators(*self.layout(**protocol))
-        return SequenceDescription(
-            subsequence_index=0,
-            tr_duration_us=1e6 * self._repetition_s(played_s, **protocol),
-            events=events,
-            rf_definitions=dict(self.rf_definitions),
-            shim_definitions=dict(self.shims),
-            crusher_dephasing_rad=self.crusher_dephasing_rad,
-            voxel_size_m=self.voxel_size_m,
-            slice_position_m=self.slice_position_m,
+        return _resolve_operator_resources(
+            SequenceDescription(
+                subsequence_index=0,
+                tr_duration_us=1e6 * self._repetition_s(played_s, **protocol),
+                events=events,
+                rf_definitions=dict(self._rf_definitions),
+                shim_definitions=dict(self._shims),
+                crusher_dephasing_rad=self.crusher_dephasing_rad,
+                voxel_size_m=self.voxel_size_m,
+                slice_position_m=self.slice_position_m,
+            )
         )
 
     # -- what a signal model owes -------------------------------------------
@@ -994,12 +955,12 @@ class EPGModel(SignalModel):
         settings = {
             "repetitions": given.pop("repetitions", self.repetitions),
             "record": given.pop("record", self.record),
-            "device": given.pop("device", None),
-            "rf_raster_time_s": self.rf_raster_time_s,
+            "device": given.pop("device", self._device),
+            "rf_raster_time_s": self._rf_raster_time_s,
             "lineshape": absorption_mode(given.pop("lineshape", self.lineshape)),
         }
         target = given.pop("execution", self.execution)
-        profile = across_the_slice(given.pop("across_slice", None)) or self.across_slice
+        profile = across_the_slice(given.pop("across_slice", self.across_slice))
         played = self._played(**given)
         tissue_error = None
         try:
@@ -1052,11 +1013,11 @@ class EPGModel(SignalModel):
                         0,
                         total * 1e6,
                         (),
-                        dict(self.rf_definitions),
-                        shim_definitions=dict(self.shims),
+                        dict(self._rf_definitions),
+                        shim_definitions=dict(self._shims),
                         crusher_dephasing_rad=self.crusher_dephasing_rad,
                         voxel_size_m=self.voxel_size_m,
-                        rf_raster_time_s=self.rf_raster_time_s,
+                        rf_raster_time_s=self._rf_raster_time_s,
                         slice_position_m=self.slice_position_m,
                     )
                 ),

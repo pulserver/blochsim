@@ -42,7 +42,7 @@ class LookupTable(Estimator):
         Number of points in the trained curve.
     span : tuple of float
         Range of the signal feature.
-    trained : bool
+    fitted : bool
         Whether the lookup table has been trained.
 
     Notes

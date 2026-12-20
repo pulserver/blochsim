@@ -35,8 +35,8 @@ class InversionRecoveryModel(ClosedFormModel):
     TR : float or array-like, default=None
         Repetition time, in ms. Fully relaxed at each inversion when not given.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     T1 : float or array-like
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0
@@ -95,8 +95,8 @@ class MultiEchoModel(ClosedFormModel):
     TE : float or array-like
         Echo times, in ms; the trailing axis of the signal.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     T2 : float or array-like
         Transverse relaxation time, in ms.
     M0 : float or array-like, default=1.0
@@ -147,8 +147,8 @@ class DoubleAngleModel(ClosedFormModel):
     flip : float or array-like
         Nominal flip angles, in degrees; the trailing axis of the signal.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     B1 : float or array-like
         Transmit field, as a fraction of the nominal flip angle.
     M0 : float or array-like, default=1.0
