@@ -117,7 +117,7 @@ def mrf_description(
         modules.append(
             Sample(
                 phases[index],
-                action=EventAction.SHIFT_AFTER,
+                _action=EventAction.SHIFT_AFTER,
                 duration_s=repetition_time[index],
             )
         )
@@ -219,7 +219,7 @@ def spgr_description(
             Excitation(flip[index], phases[index]),
             (
                 echo_time[index],
-                Sample(phases[index], action=EventAction.SPOIL_AFTER),
+                Sample(phases[index], _action=EventAction.SPOIL_AFTER),
             ),
             duration_s=repetition_time[index],
         )
@@ -262,7 +262,7 @@ def _inversion_prepared_gre_description(
                 phases[index],
                 role=AdcRole.SINGLE if acquired else AdcRole.NON_ACQUIRED,
                 is_echo=acquired,
-                action=EventAction.SPOIL_AFTER,
+                _action=EventAction.SPOIL_AFTER,
                 duration_s=repetition_time[index],
             )
         )

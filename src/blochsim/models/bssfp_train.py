@@ -59,8 +59,8 @@ class bSSFPTrainModel(EPGModel):
     states : int, default=1
         Configuration states.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0

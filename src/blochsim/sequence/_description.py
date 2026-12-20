@@ -18,11 +18,12 @@ __all__ = [
 ]
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import IntEnum, IntFlag
 from typing import Any
 
 import numpy as np
+import torch
 
 # ``np.trapz`` was renamed to ``np.trapezoid`` in NumPy 2.0.
 _trapezoid = getattr(np, "trapezoid", None) or np.trapz
@@ -58,7 +59,7 @@ class EventAction(IntFlag):
 
     Examples
     --------
-    >>> from blochsim.operators import EventAction
+    >>> from blochsim.sequence._description import EventAction
     >>> EventAction.SPOIL_AFTER.name
     'SPOIL_AFTER'
     >>> int(EventAction.CRUSH_BEFORE | EventAction.CRUSH_AFTER)
@@ -101,7 +102,7 @@ class RfUse(IntEnum):
 
     Examples
     --------
-    >>> from blochsim.operators import RfUse
+    >>> from blochsim.sequence._description import RfUse
     >>> RfUse.REFOCUSING.name
     'REFOCUSING'
     """
@@ -172,6 +173,9 @@ class SequenceEvent:
     params: tuple[Any, ...] = ()
     action: EventAction = EventAction.NONE
     block_duration_us: float | None = None
+    # Operator-local resources are resolved before packing or execution.
+    _waveform: tuple | None = field(default=None, repr=False, compare=False)
+    _shim: Any = field(default=None, repr=False, compare=False)
 
     @classmethod
     def wait(
@@ -864,7 +868,7 @@ class ShimDefinition:
 
     Examples
     --------
-    >>> from blochsim.pulses import ShimDefinition
+    >>> from blochsim.sequence._description import ShimDefinition
     >>> shim = ShimDefinition(1, magnitudes=(1.0, 1.0), phases_rad=(0.0, 1.57))
     """
 
@@ -929,6 +933,7 @@ class SequenceDescription:
     voxel_size_m: float | None = None
     rf_raster_time_s: float = 1e-6
     slice_position_m: float | None = None
+    _operator_resources: bool = field(default=False, repr=False, compare=False)
 
     @classmethod
     def from_operators(
@@ -973,17 +978,21 @@ class SequenceDescription:
         from ._operators import _arrange_operators
 
         events, duration_s = _arrange_operators(*parts, start_s=start_s)
-        return cls(
-            subsequence_index=subsequence_index,
-            tr_duration_us=1e6 * duration_s,
-            events=events,
-            rf_definitions=dict(
-                {0: ideal_rf_definition()} if rf_definitions is None else rf_definitions
-            ),
-            shim_definitions=dict(shim_definitions or {}),
-            crusher_dephasing_rad=crusher_dephasing_rad,
-            voxel_size_m=voxel_size_m,
-            slice_position_m=slice_position_m,
+        return _resolve_operator_resources(
+            cls(
+                subsequence_index=subsequence_index,
+                tr_duration_us=1e6 * duration_s,
+                events=events,
+                rf_definitions=dict(
+                    {0: ideal_rf_definition()}
+                    if rf_definitions is None
+                    else rf_definitions
+                ),
+                shim_definitions=dict(shim_definitions or {}),
+                crusher_dephasing_rad=crusher_dephasing_rad,
+                voxel_size_m=voxel_size_m,
+                slice_position_m=slice_position_m,
+            )
         )
 
     @classmethod
@@ -1296,4 +1305,71 @@ def ideal_rf_definition(definition_id: int = 0) -> RfDefinition:
         total_b1sq_power=0.0,
         magnitude=RfShape(2, np.ones(2, dtype=np.float32)),
         time=RfShape(2, np.asarray([0.0, duration_us], dtype=np.float32)),
+    )
+
+
+def _resolve_operator_resources(
+    description: SequenceDescription,
+) -> SequenceDescription:
+    """Assign private RF resource IDs, using the acquisition's actual raster."""
+    if not any(
+        event._waveform is not None or event._shim is not None
+        for event in description.events
+    ):
+        return description
+    definitions = dict(description.rf_definitions)
+    shims = dict(description.shim_definitions)
+    wave_ids = {}
+    shim_ids = {}
+    events = []
+    for event in description.events:
+        if event._waveform is None and event._shim is None:
+            events.append(event)
+            continue
+        params = list(event.params)
+        if event._waveform is not None:
+            waveform, dwell, bandwidth, bands, band_width = event._waveform
+            key = (id(waveform), dwell, bandwidth, bands, band_width)
+            if key not in wave_ids:
+                identifier = max(definitions, default=0) + 1
+                definitions[identifier] = rf_definition(
+                    waveform.detach().cpu().numpy()
+                    if isinstance(waveform, torch.Tensor)
+                    else waveform,
+                    dwell_s=dwell,
+                    bandwidth_hz=bandwidth,
+                    band_frequency_offsets_hz=bands,
+                    band_bandwidth_hz=band_width,
+                    definition_id=identifier,
+                    rf_raster_time_s=description.rf_raster_time_s,
+                )
+                wave_ids[key] = identifier
+            params[0] = wave_ids[key]
+        if event._shim is not None:
+            key = id(event._shim)
+            if key not in shim_ids:
+                identifier = max(shims, default=0) + 1
+                weights = torch.as_tensor(event._shim)
+                if weights.ndim != 1 or not weights.numel():
+                    raise ValueError(
+                        "shim must contain one complex weight per transmit channel"
+                    )
+                if not weights.is_complex():
+                    weights = torch.complex(
+                        weights.to(torch.get_default_dtype()),
+                        torch.zeros_like(weights, dtype=torch.get_default_dtype()),
+                    )
+                shims[identifier] = ShimDefinition(
+                    identifier, weights.abs(), weights.angle()
+                )
+                shim_ids[key] = identifier
+            params[5] = shim_ids[key]
+        events.append(replace(event, params=tuple(params), _waveform=None, _shim=None))
+    return replace(
+        description,
+        events=tuple(events),
+        rf_definitions=definitions,
+        shim_definitions=shims,
+        _operator_resources=description._operator_resources
+        or bool(wave_ids or shim_ids),
     )

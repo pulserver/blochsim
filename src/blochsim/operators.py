@@ -1,6 +1,6 @@
 """Physical magnetization operators and timed compositions."""
 
-from .sequence._description import AdcRole, EventAction, RfUse
+from .sequence._description import AdcRole
 from .sequence._operators import (
     CrushedRefocusing,
     Excitation,
@@ -22,8 +22,6 @@ from .sequence._operators import (
 
 __all__ = [
     "AdcRole",
-    "EventAction",
-    "RfUse",
     "CrushedRefocusing",
     "Excitation",
     "IdealInversion",

@@ -57,8 +57,8 @@ class MP2RAGETrainModel(EPGModel):
         Return the two acquired reference samples or all modeled samples
         (a trailing axis of length ``2 * nshots``).
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     T1 : float or array-like
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0
@@ -201,8 +201,8 @@ class MP2RAGEModel(ClosedFormModel):
         Excitation phases, in degrees; scalar, or one per block. The receiver
         follows the excitation phase, so the samples do not depend on them.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     T1 : float or array-like
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0

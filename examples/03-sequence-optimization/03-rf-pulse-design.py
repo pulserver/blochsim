@@ -69,19 +69,26 @@ start = sinc / sinc.sum() * (math.pi / 2)
 # --------------
 #
 # Simulate every spin at five transmit scalings, from 0.8 to 1.2 of nominal.
-# ``SpinorRotation`` multiplies the rotations of all samples into one spinor
-# ``(a, b)`` per spin, and the transverse magnetization after a pulse applied
-# to magnetization along +z is ``2 conj(a) b``:
-from blochsim.pulses import SpinorRotation
+# Apply the sampled RF operator to an equilibrium magnetization state, with
+# infinite relaxation times for this normalized rotation-only model.
+from blochsim.magnetization import EPGMagnetization
+from blochsim.operators import SampledRFPulse
 
 B1 = torch.tensor([0.8, 0.9, 1.0, 1.1, 1.2], dtype=torch.float64)
+dwell_s = 1e-5
+state = EPGMagnetization(m0=torch.ones((len(B1), len(x)), dtype=x.dtype), states=1)
+tissue = dict(
+    T1=float("inf"),
+    T2=float("inf"),
+    B1=B1[:, None],
+    B0=turn[None, :] / (2 * math.pi * dwell_s),
+)
 
 
 def excited(real, imag):
     """|Mxy| after the pulse, shape (B1, x)."""
-    drive = (real + 1j * imag)[:, None, None] * B1[None, :, None]
-    a, b = SpinorRotation(drive)(turn.expand(len(B1), -1))
-    return (2 * a.conj() * b).abs()
+    rotation = SampledRFPulse((real + 1j * imag) / dwell_s, dwell_s=dwell_s)
+    return rotation(state, tissue).Fplus[..., 0].abs()
 
 
 # %%

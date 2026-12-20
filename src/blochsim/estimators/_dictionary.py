@@ -84,7 +84,7 @@ class DictionaryMatcher(Estimator):
         Temporal basis used for matching.
     grouping, lattice : object or None
         Optional grouped or coarse-lattice search structure.
-    trained : bool
+    fitted : bool
         Whether a dictionary is available.
 
     Notes

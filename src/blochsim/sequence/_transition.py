@@ -192,8 +192,8 @@ def compose_spinor(
     Examples
     --------
     >>> import torch
-    >>> from blochsim.pulses import SpinorRotation
-    >>> a, b = SpinorRotation(torch.full((100,), torch.pi / 200 + 0j))(torch.zeros(1))
+    >>> from blochsim.sequence._transition import compose_spinor
+    >>> a, b = compose_spinor(torch.full((100,), torch.pi / 200 + 0j), torch.zeros(1))
     >>> round(float(abs(b[0]) ** 2), 6)  # a 90-degree pulse: |b|^2 = 1/2
     0.5
     """
@@ -861,7 +861,7 @@ class SliceProfile:
 
     Examples
     --------
-    >>> from blochsim.pulses import SliceProfile
+    >>> from blochsim.sequence._transition import SliceProfile
     >>> profile = SliceProfile(points=11)
     >>> profile.positions().shape
     torch.Size([11])

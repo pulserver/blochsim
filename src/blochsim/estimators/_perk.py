@@ -62,7 +62,7 @@ class PERK(Estimator):
         Estimated and independently measured parameter names.
     subspace : Subspace or None
         Temporal basis used for regression.
-    trained : bool
+    fitted : bool
         Whether regression weights have been trained.
 
     Notes

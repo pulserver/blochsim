@@ -37,8 +37,8 @@ class ASLModel(ClosedFormModel):
         Labelling efficiency; 0.85 for continuous and 0.98 for pulsed labelling
         when not given.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     CBF : float or array-like
         Cerebral blood flow, in ml/100 g/min.
     ATT : float or array-like

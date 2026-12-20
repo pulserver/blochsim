@@ -127,7 +127,7 @@ class ReadoutModulation:
     Examples
     --------
     >>> import torch
-    >>> from blochsim.sequence import ReadoutModulation
+    >>> from blochsim import ReadoutModulation
     >>> modulation = ReadoutModulation(
     ...     [0., 0.001], [0., 0.001], [0., 0.001],
     ...     torch.tensor([0.08]), torch.tensor([float("inf")]),

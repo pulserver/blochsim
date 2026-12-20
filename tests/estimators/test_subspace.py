@@ -121,10 +121,16 @@ def test_complex_signals_of_the_span_round_trip() -> None:
     )
     # mri-nufft's MRISubspace expands with conj(modes) and projects with modes.
     torch.testing.assert_close(
-        coefficients @ subspace.basis_transposed.conj(), signals, rtol=1e-5, atol=1e-5
+        coefficients @ subspace.basis.mH.resolve_conj().conj(),
+        signals,
+        rtol=1e-5,
+        atol=1e-5,
     )
     torch.testing.assert_close(
-        signals @ subspace.basis_transposed.mT, coefficients, rtol=1e-5, atol=1e-5
+        signals @ subspace.basis.mH.resolve_conj().mT,
+        coefficients,
+        rtol=1e-5,
+        atol=1e-5,
     )
 
 
@@ -163,21 +169,21 @@ def test_tolerance_fit_exact_case() -> None:
 
 def test_imported_basis_preserves_available_spectrum():
     basis = torch.eye(3)[:, :2]
-    imported = Subspace.from_basis(basis, singular_values=[4.0, 3.0, 1.0])
+    imported = Subspace(basis=basis, singular_values=[4.0, 3.0, 1.0])
 
     torch.testing.assert_close(imported.basis, basis)
     torch.testing.assert_close(imported.singular_values, torch.tensor([4.0, 3.0, 1.0]))
     assert imported.retained_energy == pytest.approx(25 / 26)
-    assert Subspace.from_basis(basis).retained_energy is None
+    assert Subspace(basis=basis).retained_energy is None
 
 
 @pytest.mark.parametrize("basis", [torch.ones(3), torch.ones(2, 3)])
 def test_imported_basis_requires_contrasts_by_rank_shape(basis):
     with pytest.raises(ValueError, match="basis must have shape"):
-        Subspace.from_basis(basis)
+        Subspace(basis=basis)
 
 
 @pytest.mark.parametrize("spectrum", [torch.ones(1), torch.ones(2, 2)])
 def test_imported_spectrum_requires_all_retained_directions(spectrum):
     with pytest.raises(ValueError, match="singular values must include"):
-        Subspace.from_basis(torch.eye(3)[:, :2], singular_values=spectrum)
+        Subspace(basis=torch.eye(3)[:, :2], singular_values=spectrum)

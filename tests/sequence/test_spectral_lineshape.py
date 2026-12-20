@@ -121,7 +121,7 @@ def _spectral_read(time_s, envelope, offset_hz, bands_hz, bound_t2_s=12e-6):
 
 def _playing(definition, **settings):
     class Playing(EPGModel):
-        rf_definitions = {0: ideal_rf_definition(), 1: definition}
+        _rf_definitions = {0: ideal_rf_definition(), 1: definition}
         states = 1
 
         def layout(self, **protocol):
@@ -142,7 +142,7 @@ def _recovered(definition, flip_rad, offset_hz, *, lineshape, **tissue):
             return [
                 Excitation(math.pi / 2),
                 SpoilTransverse(),
-                OffResonancePulse(1, flip_rad, offset_hz=offset_hz),
+                OffResonancePulse(flip_rad, _definition_id=1, offset_hz=offset_hz),
                 Wait(50e-3),
                 Excitation(math.pi / 2),
                 Sample(),
@@ -164,7 +164,9 @@ def test_a_wide_pulse_reads_the_lineshape_across_its_spectrum(bands_hz, offset_h
     class Probe(_playing(definition)):
         def layout(self):
             return [
-                OffResonancePulse(1, math.radians(500.0), offset_hz=offset_hz),
+                OffResonancePulse(
+                    math.radians(500.0), _definition_id=1, offset_hz=offset_hz
+                ),
                 Sample(),
             ]
 
@@ -222,7 +224,7 @@ def test_a_narrow_pulse_reads_the_carrier():
     class Probe(_playing(definition)):
         def layout(self):
             return [
-                OffResonancePulse(1, math.radians(600.0), offset_hz=2e3),
+                OffResonancePulse(math.radians(600.0), _definition_id=1, offset_hz=2e3),
                 Sample(),
             ]
 
@@ -274,7 +276,7 @@ def test_a_spectral_run_is_differentiable_in_the_off_resonance():
             return [
                 Excitation(math.pi / 2),
                 SpoilTransverse(),
-                OffResonancePulse(1, math.radians(600.0), offset_hz=3e3),
+                OffResonancePulse(math.radians(600.0), _definition_id=1, offset_hz=3e3),
                 Wait(50e-3),
                 Excitation(math.pi / 2),
                 Sample(),
@@ -324,7 +326,7 @@ def _engine_run(**tissue):
     class Probe(_playing(definition)):
         def layout(self):
             return [
-                OffResonancePulse(1, math.radians(400.0), offset_hz=3e3),
+                OffResonancePulse(math.radians(400.0), _definition_id=1, offset_hz=3e3),
                 Sample(),
             ]
 
@@ -381,15 +383,17 @@ def test_the_card_reads_the_stretches_the_host_reads(exchanging):
     narrow = replace(_bands(duration_s=10e-3)[0], id=2)
 
     class Mixed(EPGModel):
-        rf_definitions = {0: ideal_rf_definition(), 1: wide, 2: narrow}
+        _rf_definitions = {0: ideal_rf_definition(), 1: wide, 2: narrow}
         states = 4
 
         def layout(self):
             return [
-                OffResonancePulse(1, math.radians(600.0), offset_hz=3e3),
+                OffResonancePulse(math.radians(600.0), _definition_id=1, offset_hz=3e3),
                 SpoilTransverse(),
                 Wait(5e-3),
-                OffResonancePulse(2, math.radians(600.0), offset_hz=-2e3),
+                OffResonancePulse(
+                    math.radians(600.0), _definition_id=2, offset_hz=-2e3
+                ),
                 SpoilTransverse(),
                 Wait(5e-3),
                 Excitation(math.radians(20.0)),
@@ -445,7 +449,7 @@ def test_a_single_pool_is_untouched_by_every_semisolid_setting():
     class Probe(_playing(definition)):
         def layout(self):
             return [
-                OffResonancePulse(1, math.radians(600.0), offset_hz=3e3),
+                OffResonancePulse(math.radians(600.0), _definition_id=1, offset_hz=3e3),
                 Wait(5e-3),
                 Excitation(math.pi / 6),
                 Sample(),

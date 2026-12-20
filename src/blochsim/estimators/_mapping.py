@@ -84,13 +84,9 @@ class Estimator(torch.nn.Module):
         return self._subspace
 
     @property
-    def trained(self) -> bool:
-        """Whether the estimator is ready to estimate parameters.
-
-        True after :meth:`fit` or initialization with a fitted state (for example
-        a dictionary supplied at construction).
-        """
-        return self._fitted or bool(getattr(self, "fitted", False))
+    def fitted(self) -> bool:
+        """Whether the estimator is ready to estimate parameters."""
+        return self._fitted
 
     # -- fitting ---------------------------------------------------------
 
@@ -415,7 +411,7 @@ class Estimator(torch.nn.Module):
         uncertainty: bool = False,
     ) -> Any:
         """Fill in the maps, from contrasts or from coefficients."""
-        if not self.trained:
+        if not self.fitted:
             raise RuntimeError("an estimator must be fitted before it maps")
         signals = torch.as_tensor(volume)
         # Where the maps belong is where the volume is, not where the method

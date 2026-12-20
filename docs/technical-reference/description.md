@@ -78,7 +78,7 @@ The two sources normalise differently:
 
 | Source | Envelope | Event amplitude |
 | --- | --- | --- |
-| Pulseq file, {class}`~blochsim.pulses.RFWaveform` | integral $1/(2\pi)$ s | flip angle in radians |
+| Pulseq file, operator RF envelope | integral $1/(2\pi)$ s | flip angle in radians |
 | MRD stream | peak of one | Hz |
 
 For an RF pulse with slice-select gradient $G$, the assigned bandwidth is

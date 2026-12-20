@@ -49,8 +49,8 @@ class FSEModel(EPGModel):
         Number of train repetitions, recording the final one. Use ``"auto"``
         for the steady state when the effective excitation is not 90 degrees.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0
@@ -198,8 +198,8 @@ class HyperechoModel(FSEModel):
     repetitions : int or "auto", default=2
         Number of train repetitions. The signal is recorded during the final repetition.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0

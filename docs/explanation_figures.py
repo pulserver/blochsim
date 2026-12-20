@@ -28,7 +28,8 @@ from figure_style import FOREGROUND, STYLE, legend_outside
 
 from blochsim import EPGModel
 from blochsim.models import FSEModel, MRFModel, SPGRModel
-from blochsim.operators import EventAction, Excitation, SampleThenSpoil, Wait
+from blochsim.operators import Excitation, SampleThenSpoil, Wait
+from blochsim.sequence._description import EventAction
 
 #: The example sequence the description figures are read from.
 SEQ_FILE = Path(__file__).resolve().parent.parent / "examples/01-framework/fse.seq"
@@ -1803,7 +1804,7 @@ def model_based_reconstruction():
     # encoded: a Tikhonov-regularised subspace least squares.
     rank = basis.rank
     expand = linop.Matrix(
-        basis.basis_transposed.mT[:, :, None, None].to(torch.complex64),
+        basis.basis.mH.resolve_conj().mT[:, :, None, None].to(torch.complex64),
         (echoes, 1, size, size),
         (1, rank, size, size),
     )
@@ -1859,7 +1860,7 @@ def sequence_design():
     joint = ("T1", "T2", "M0", "B0")
 
     def rows(acquisition, **design):
-        present = [name for name in joint if name in acquisition.exposes]
+        present = [name for name in joint if name in acquisition.properties]
         _, jacobian = acquisition(diff=present, **design)
         placed = jacobian.new_zeros(
             (*jacobian.shape[:-2], len(joint), jacobian.shape[-1])

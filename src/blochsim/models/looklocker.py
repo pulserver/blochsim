@@ -66,8 +66,8 @@ class LookLockerModel(ClosedFormModel):
     from_steady_state : bool, default=False
         Invert the steady state rather than the equilibrium magnetization.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     T1 : float or array-like
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0
@@ -147,8 +147,8 @@ class MOLLIModel(ClosedFormModel):
     short_TR : bool, default=False
         Take the steady state as ``M0 R1 / R1*``, its ``TR << T1`` limit.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     T1 : float or array-like
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0
@@ -232,8 +232,8 @@ class IRbSSFPModel(ClosedFormModel):
         Time of each readout after the inversion, in ms: ``TR`` times the readout
         index.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     T1, T2 : float or array-like
         Relaxation times, in ms.
     M0 : float or array-like, default=1.0

@@ -127,3 +127,109 @@ def test_documented_defaults_match_python_signatures(path, owner, function, doc)
         if "optional" in type_spec:
             errors.append(f"{name} uses 'optional' instead of an explicit default")
     assert not errors, f"{path}:{owner.lineno}: " + "; ".join(errors)
+
+
+def _section_fields(doc, heading):
+    """Read NumPy-style field names without matching indented prose."""
+    lines = doc.splitlines()
+    section = None
+    fields = set()
+    for index, line in enumerate(lines):
+        following = lines[index + 1] if index + 1 < len(lines) else ""
+        if following and set(following) == {"-"} and not line.startswith(" "):
+            section = line
+        if section == heading:
+            m = HEADER.match(line)
+            if m:
+                fields.update(name.strip() for name in m.group(1).split(","))
+    return fields
+
+
+def test_catalogue_distinguishes_protocol_from_tissue():
+    """Model class docs must not present tissue inputs as constructor parameters."""
+    import inspect
+
+    from blochsim import EPGModel, models
+    from blochsim.sequence._parameters import PUBLIC_PROPERTIES
+
+    base_parameters = set(inspect.signature(EPGModel).parameters)
+    for name in models.__all__:
+        cls = getattr(models, name)
+        if not inspect.isclass(cls):
+            continue
+        doc = inspect.getdoc(cls)
+        protocol = _section_fields(doc, "Parameters")
+        tissue = _section_fields(doc, "Tissue properties")
+        assert not protocol & set(cls.properties), name
+        assert not protocol & tissue, name
+        assert "Other Parameters\n----------------" not in doc, name
+        signature = set(inspect.signature(cls).parameters)
+        if issubclass(cls, EPGModel):
+            signature |= base_parameters | set(inspect.signature(cls.layout).parameters)
+            assert tissue <= set(PUBLIC_PROPERTIES) | set(cls.properties), name
+        else:
+            signature |= set(inspect.signature(cls._evaluate).parameters)
+        assert protocol <= signature, (name, protocol - signature)
+
+
+def test_epg_base_documents_tissue_on_call_only():
+    import inspect
+
+    from blochsim import EPGModel
+    from blochsim.sequence._parameters import PUBLIC_PROPERTIES
+
+    assert not _section_fields(inspect.getdoc(EPGModel), "Parameters") & set(
+        PUBLIC_PROPERTIES
+    )
+    call = inspect.getdoc(EPGModel.__call__)
+    expected = {
+        name
+        for name in PUBLIC_PROPERTIES
+        if not name.startswith(("poolC_", "poolD_", "poolE_"))
+    }
+    assert _section_fields(call, "Tissue properties") == expected
+
+
+def test_public_reference_parameter_names():
+    """Catch obsolete constructor/method names on the actual reference pages."""
+    import inspect
+
+    from blochsim import ClosedFormModel, EPGModel
+
+    pages = ROOT.joinpath("docs/api").glob("*.md")
+    paths = {
+        name
+        for page in pages
+        for name in re.findall(r"\{obj\}`~?(blochsim[.\w]+)`", page.read_text())
+    }
+    for path in sorted(paths):
+        module, name = path.rsplit(".", 1)
+        obj = getattr(importlib.import_module(module), name)
+        try:
+            parameters = set(inspect.signature(obj).parameters)
+        except (TypeError, ValueError):
+            continue
+        if inspect.isclass(obj):
+            if issubclass(obj, EPGModel):
+                parameters |= set(inspect.signature(obj.layout).parameters)
+                parameters |= set(inspect.signature(EPGModel).parameters)
+            elif issubclass(obj, ClosedFormModel):
+                parameters |= set(inspect.signature(obj._evaluate).parameters)
+        stated = _section_fields(inspect.getdoc(obj) or "", "Parameters")
+        assert stated <= parameters, (path, stated - parameters)
+
+        if not inspect.isclass(obj):
+            continue
+        for method_name, target in vars(obj).items():
+            if method_name.startswith("_") and method_name not in {
+                "__call__",
+                "__matmul__",
+            }:
+                continue
+            if isinstance(target, (classmethod, staticmethod)):
+                target = target.__func__
+            if not inspect.isfunction(target):
+                continue
+            actual = set(inspect.signature(target).parameters)
+            documented = _section_fields(inspect.getdoc(target) or "", "Parameters")
+            assert documented <= actual, (path, method_name, documented - actual)

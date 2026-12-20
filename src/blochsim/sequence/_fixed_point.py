@@ -153,7 +153,7 @@ def _probed(
     at: Any = 0.0
     if flip_rad:
         prepared, _ = _arrange_operators(
-            Excitation(flip_rad, phase_rad, definition_id=probe)
+            Excitation(flip_rad, phase_rad, _definition_id=probe)
         )
         events.extend(prepared)
     for _ in range(playings):
@@ -164,7 +164,7 @@ def _probed(
         at = at + description.tr_duration_us
     probed, _ = _arrange_operators(
         Sample(0.0),
-        Excitation(0.5 * math.pi, 0.0, definition_id=probe),
+        Excitation(0.5 * math.pi, 0.0, _definition_id=probe),
         Sample(0.0),
     )
     events.extend(

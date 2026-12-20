@@ -48,13 +48,17 @@ This simplified example samples immediately after each excitation; the built-in 
 | {obj}`~blochsim.EPGModel` | Event-based signal model with a timed operator layout. |
 | {obj}`~blochsim.ClosedFormModel` | Analytical signal model without an event layout. |
 
+## Tissue properties
+
+Model catalogue pages distinguish protocol parameters from the tissue properties supplied when calling the model. The same tissue values can be fixed at construction. The full set of supported EPG tissue inputs is documented in {meth}`~blochsim.EPGModel.__call__`; closed-form models accept only their declared `properties`.
+
 ## Imported acquisitions
 
 Construct a concrete EPG model with `FSEModel.from_pulseq("train.seq")` or read an MRD stream with `FSEModel.from_mrd(stream)`. The model's handlers determine how RF, ADC and wait blocks are interpreted. For ADC metadata, call the imported model with `return_result=True`.
 
 | Object | Description |
 | --- | --- |
-| {obj}`~blochsim.sequence.SimulationResult` | Sampled signals, timestamps and acquisition indices. |
+| {obj}`~blochsim.SimulationResult` | Sampled signals, timestamps and acquisition indices. |
 
 ## GPU kernels
 

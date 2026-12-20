@@ -23,8 +23,8 @@ def run(code):
 def test_a_train_is_designed_without_pytorch():
     out = run(
         "import sys, blochsim\n"
-        "from blochsim.trains import busse_centre_echo, busse_flips\n"
-        "busse_flips(66); busse_centre_echo(60.0, 66, 3.6)\n"
+        "from blochsim.trains import centre_echo_for_te, variable_refocusing_flips\n"
+        "variable_refocusing_flips(66); centre_echo_for_te(60.0, 66, 3.6)\n"
         "print('torch' in sys.modules)"
     )
     assert out == ["False"]

@@ -33,6 +33,8 @@ if TYPE_CHECKING:
     )
     from ._operator import ModelOperator  # noqa: F401
     from ._subspace import Subspace  # noqa: F401
+    from .sequence._readout import ReadoutModulation  # noqa: F401
+    from .sequence._simulation import SimulationResult  # noqa: F401
 
 #: Set on the thread that is importing the rest of the package, while it does.
 _loading = threading.local()
@@ -57,6 +59,8 @@ def _load() -> None:
         from ._execution import cuda_available
         from ._operator import ModelOperator
         from ._subspace import Subspace
+        from .sequence._readout import ReadoutModulation
+        from .sequence._simulation import SimulationResult
 
         public = {
             "ModelOperator": ModelOperator,
@@ -65,6 +69,8 @@ def _load() -> None:
             "ClosedFormModel": ClosedFormModel,
             "EventHandlers": EventHandlers,
             "Subspace": Subspace,
+            "ReadoutModulation": ReadoutModulation,
+            "SimulationResult": SimulationResult,
             "cuda_available": cuda_available,
         }
         namespace = globals()

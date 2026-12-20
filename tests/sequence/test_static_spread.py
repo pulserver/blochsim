@@ -115,7 +115,7 @@ def _stimulated_echo(mixing_s: float = 30e-3) -> SequenceDescription:
         [
             (0.0, Excitation(torch.pi / 3, 0.0)),
             (0.5 * SPACING_S, CrushedRefocusing(torch.pi / 2, 0.0)),
-            (SPACING_S, Sample(0.0, action=EventAction.SPOIL_AFTER)),
+            (SPACING_S, Sample(0.0, _action=EventAction.SPOIL_AFTER)),
             (0.5 * SPACING_S + mixing_s, Excitation(torch.pi / 2, 0.0)),
             (0.75 * SPACING_S + mixing_s, ShiftOrder()),
             (SPACING_S + mixing_s, Sample(0.0, is_echo=True)),

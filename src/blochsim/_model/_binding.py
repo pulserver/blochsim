@@ -225,6 +225,9 @@ def bind(
 
     primals = tuple(values[name].detach() for name in names)
     reference = described(primals)
+    if reference._operator_resources:
+        # Resource values are not among the affine event buffers being rebound.
+        return None
     structure = packed(reference)
 
     terms: dict[str, dict[str, _Term]] = {buffer: {} for buffer in _VALUES}

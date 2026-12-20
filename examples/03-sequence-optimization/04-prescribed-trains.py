@@ -15,10 +15,10 @@ echo time.
 - Invert a prescribed echo amplitude train with
   :func:`~blochsim.trains.prescribed_flips`, and check it with
   :class:`~blochsim.models.FSEModel`.
-- Design a Busse train with :func:`~blochsim.trains.busse_flips`.
+- Design a Busse train with :func:`~blochsim.trains.variable_refocusing_flips`.
 - Compute contrast-equivalent echo times with
   :func:`~blochsim.trains.effective_te`, and choose a centre echo with
-  :func:`~blochsim.trains.busse_centre_echo`.
+  :func:`~blochsim.trains.centre_echo_for_te`.
 
 Prerequisites: Course lessons :doc:`../01-framework/01-first-simulation` and
 :doc:`../01-framework/03-custom-signal-model`.
@@ -74,13 +74,13 @@ print(f"largest difference: {np.abs(played.numpy() - echoes).max():.1e}")
 #
 # A long 3D FSE train can use variable refocusing angles to sustain signal and
 # reduce RF deposition relative to a constant 180-degree train. For specified
-# minimum, central and maximum angles, :func:`~blochsim.trains.busse_flips`
+# minimum, central and maximum angles, :func:`~blochsim.trains.variable_refocusing_flips`
 # constructs the schedule by prescribing an echo evolution and inverting it.
 # The contrast also depends on the echo ordering, tissue and preparation.
-from blochsim.trains import busse_flips
+from blochsim.trains import variable_refocusing_flips
 
 ESP = 4.0  # ms
-train = busse_flips(120)
+train = variable_refocusing_flips(120)
 T1 = torch.tensor([830.0, 1330.0, 4000.0])
 T2 = torch.tensor([80.0, 110.0, 2000.0])
 signal = FSEModel(flip=torch.as_tensor(train), ESP=ESP, TR=1500.0, states=40)
@@ -122,11 +122,11 @@ plt.show()
 
 # %%
 # To target a given contrast-equivalent TE, use
-# :func:`~blochsim.trains.busse_centre_echo` to evaluate candidate centre echoes
+# :func:`~blochsim.trains.centre_echo_for_te` to evaluate candidate centre echoes
 # and select the echo whose equivalent TE is closest to the target:
-from blochsim.trains import busse_centre_echo
+from blochsim.trains import centre_echo_for_te
 
-centre, achieved = busse_centre_echo(100.0, 120, ESP)
+centre, achieved = centre_echo_for_te(100.0, 120, ESP)
 print(
     f"centre echo {centre}, equivalent TE {achieved:.1f} ms, echo time {ESP * (centre + 1):.0f} ms"
 )

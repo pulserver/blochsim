@@ -1,6 +1,3 @@
-"""Acquisition sample results and readout modulation."""
+"""Internal event descriptions, packing and simulation."""
 
-from ._readout import ReadoutModulation
-from ._simulation import SimulationResult
-
-__all__ = ["SimulationResult", "ReadoutModulation"]
+__all__ = []

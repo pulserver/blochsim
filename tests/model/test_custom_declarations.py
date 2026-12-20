@@ -134,10 +134,10 @@ def test_imported_model_rf_resources():
     protocol = dict(flip=torch.full((4,), 150.0), ESP=5.0, T1=1000.0)
     description = EchoTrain(**protocol)._describe()
     pulse = replace(description.rf_definitions[0], bandwidth_hz=1234.0)
-    model = EchoTrain(description, rf_definitions={0: pulse})
+    model = EchoTrain(description, _rf_definitions={0: pulse})
     assert model._describe().rf_definitions[0] == pulse
     other = replace(pulse, bandwidth_hz=2345.0)
-    rebound = model._bind(pulse=other)
+    rebound = EchoTrain(description, _rf_definitions={0: other})
     assert rebound._describe().rf_definitions[0] == other
     assert model._describe().rf_definitions[0] == pulse
 

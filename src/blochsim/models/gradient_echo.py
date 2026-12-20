@@ -142,8 +142,8 @@ class MultiGradientEchoModel(ClosedFormModel):
     fat_spectrum : str, default="hamilton2011"
         Fat spectrum, a key of ``FAT_SPECTRA``.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     T2star : float or array-like, default=None
         Transverse relaxation time of water, in ms; no decay when not given.
     fat_T2star : float or array-like, default=None

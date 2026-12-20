@@ -333,7 +333,7 @@ report("iterative per echo", clock() - started, separate)
 flat = build(
     trajectory.reshape(-1, 2), (SIZE, SIZE), n_coils=1, squeeze_dims=False, density=True
 )
-projected = MRISubspace(flat, mapping.subspace.basis_transposed.to(device))
+projected = MRISubspace(flat, mapping.subspace.basis.mH.resolve_conj().to(device))
 projected.n_batchs, projected.n_coils = 1, 1
 
 # sphinx_gallery_start_ignore

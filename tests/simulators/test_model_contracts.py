@@ -154,7 +154,9 @@ def test_a_closed_form_scales_the_flip_by_b1(sequence, device) -> None:
         "T2": torch.tensor(100.0, device=device),
         "T2star": torch.tensor(30.0, device=device),
     }
-    tissue = {name: value for name, value in tissue.items() if name in sequence.exposes}
+    tissue = {
+        name: value for name, value in tissue.items() if name in sequence._exposes
+    }
     flip = sequence.protocol["flip"]
     scaled = sequence(**tissue, B1=0.5)
     halved = sequence(**tissue, flip=0.5 * flip)

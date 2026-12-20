@@ -49,8 +49,8 @@ class MPRAGEModel(EPGModel):
         Return acquired or all modeled samples. A single acquired reference
         shot is scalar per voxel; the full train has a trailing shot axis.
 
-    Other Parameters
-    ----------------
+    Tissue properties
+    -----------------
     T1 : float or array-like
         Longitudinal relaxation time, in ms.
     M0 : float or array-like, default=1.0

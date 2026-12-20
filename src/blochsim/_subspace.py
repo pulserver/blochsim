@@ -26,14 +26,18 @@ class Subspace:
 
     Parameters
     ----------
-    signals : torch.Tensor
-        Signals of shape (..., contrasts).
+    signals : torch.Tensor, default=None
+        Signals of shape (..., contrasts). Omit when importing a basis.
     rank : int, default=None
         Fixed retained rank.
     tolerance : float, default=None
         Target relative Frobenius residual, instead of a fixed rank.
     max_rank : int, default=None
         Maximum rank for a tolerance-driven fit.
+    basis : torch.Tensor, default=None
+        Import an existing orthonormal basis of shape (contrasts, rank) instead of fitting signals.
+    singular_values : torch.Tensor, default=None
+        Optional full singular-value spectrum for an imported basis.
 
     Attributes
     ----------
@@ -49,9 +53,6 @@ class Subspace:
     retained_energy : float or None
         Fraction of squared signal norm captured by the basis, or None
         when importing a basis without singular values.
-    basis_transposed : torch.Tensor
-        Hermitian transpose of the basis, in MRI-NUFFT convention.
-        For BART and bartorch use basis.mT instead.
 
     Examples
     --------
@@ -96,19 +97,6 @@ class Subspace:
         )
         return 1.0 if total == 0.0 else float(energy[: self.rank].sum()) / total
 
-    @property
-    def basis_transposed(self) -> torch.Tensor:
-        """Hermitian transpose of the basis, shape ``(rank, contrasts)``.
-
-        This is the convention used by MRI-NUFFT's ``MRISubspace``. Its expansion
-        uses ``image_t = sum_k conj(modes[k, t]) c_k``, and its projection uses
-        ``c_k = sum_t modes[k, t] image_t``, consistent with :meth:`expand` and
-        :meth:`project`. BART's ``pics -B`` and bartorch's ``basis=`` contract
-        without conjugation, ``image_t = sum_k B[k, t] c_k``; pass ``basis.mT``
-        to them instead. The two conventions agree for real bases.
-        """
-        return self.basis.mH.resolve_conj()
-
     def project(self, signals: torch.Tensor) -> torch.Tensor:
         r"""Project ``signals`` onto the basis, giving ``signals @ basis.conj()``.
 
@@ -150,11 +138,13 @@ class Subspace:
 
     def __init__(
         self,
-        signals: torch.Tensor,
+        signals: torch.Tensor | None = None,
         rank: int | None = None,
         *,
         tolerance: float | None = None,
         max_rank: int | None = None,
+        basis: torch.Tensor | None = None,
+        singular_values: torch.Tensor | None = None,
     ) -> None:
         """Fit the principal temporal subspace using singular value decomposition.
 
@@ -166,7 +156,7 @@ class Subspace:
 
         Parameters
         ----------
-        signals : torch.Tensor
+        signals : torch.Tensor, default=None
             Signals of shape ``(..., contrasts)``; leading axes are flattened
             into atoms.
         rank : int or None, default=None
@@ -177,16 +167,36 @@ class Subspace:
             Maximum retained rank; None uses the available rank.
             The tolerance may remain unmet at the cap.
 
-        Returns
-        -------
-        Subspace
-            The fitted basis.
+        basis : torch.Tensor, default=None
+            Existing basis of shape (contrasts, rank), instead of signals.
+        singular_values : torch.Tensor, default=None
+            Optional spectrum for an imported basis.
 
         Raises
         ------
         ValueError
             If the rank or tolerance selection is invalid.
         """
+        if basis is not None:
+            if any(value is not None for value in (signals, rank, tolerance, max_rank)):
+                raise ValueError("specify either signals or an existing basis")
+            basis = torch.as_tensor(basis)
+            if basis.ndim != 2 or not 1 <= basis.shape[-1] <= basis.shape[0]:
+                raise ValueError("basis must have shape (contrasts, rank)")
+            if singular_values is not None:
+                singular_values = torch.as_tensor(singular_values)
+                if (
+                    singular_values.ndim != 1
+                    or singular_values.numel() < basis.shape[-1]
+                ):
+                    raise ValueError(
+                        "singular values must include all retained directions"
+                    )
+            self._set(basis, singular_values, None)
+            return
+        if signals is None or singular_values is not None:
+            raise ValueError("specify signals, or basis with optional singular_values")
+
         flat = torch.as_tensor(signals).reshape(-1, signals.shape[-1])
         if tolerance is not None:
             if rank is not None or not 0 < tolerance < 1:
@@ -251,32 +261,3 @@ class Subspace:
         object.__setattr__(self, "basis", basis)
         object.__setattr__(self, "singular_values", singular_values)
         object.__setattr__(self, "_total_energy", total_energy)
-
-    @classmethod
-    def from_basis(
-        cls, basis: torch.Tensor, *, singular_values: torch.Tensor | None = None
-    ) -> Subspace:
-        """Import an existing orthonormal temporal basis.
-
-        Parameters
-        ----------
-        basis : torch.Tensor
-            Orthonormal matrix of shape (contrasts, rank).
-        singular_values : torch.Tensor, default=None
-            Full singular-value spectrum, when available.
-
-        Returns
-        -------
-        Subspace
-            Subspace with the supplied basis.
-        """
-        basis = torch.as_tensor(basis)
-        if basis.ndim != 2 or not 1 <= basis.shape[-1] <= basis.shape[0]:
-            raise ValueError("basis must have shape (contrasts, rank)")
-        if singular_values is not None:
-            singular_values = torch.as_tensor(singular_values)
-            if singular_values.ndim != 1 or singular_values.numel() < basis.shape[-1]:
-                raise ValueError("singular values must include all retained directions")
-        result = object.__new__(cls)
-        result._set(basis, singular_values, None)
-        return result
