@@ -159,3 +159,25 @@ def test_tolerance_fit_exact_case() -> None:
     ).item()
     assert residual < 0.02
     assert fit.retained_energy == pytest.approx(1.0 - residual**2, abs=1e-6)
+
+
+def test_imported_basis_preserves_available_spectrum():
+    basis = torch.eye(3)[:, :2]
+    imported = Subspace.from_basis(basis, singular_values=[4.0, 3.0, 1.0])
+
+    torch.testing.assert_close(imported.basis, basis)
+    torch.testing.assert_close(imported.singular_values, torch.tensor([4.0, 3.0, 1.0]))
+    assert imported.retained_energy == pytest.approx(25 / 26)
+    assert Subspace.from_basis(basis).retained_energy is None
+
+
+@pytest.mark.parametrize("basis", [torch.ones(3), torch.ones(2, 3)])
+def test_imported_basis_requires_contrasts_by_rank_shape(basis):
+    with pytest.raises(ValueError, match="basis must have shape"):
+        Subspace.from_basis(basis)
+
+
+@pytest.mark.parametrize("spectrum", [torch.ones(1), torch.ones(2, 2)])
+def test_imported_spectrum_requires_all_retained_directions(spectrum):
+    with pytest.raises(ValueError, match="singular values must include"):
+        Subspace.from_basis(torch.eye(3)[:, :2], singular_values=spectrum)

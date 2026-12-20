@@ -63,3 +63,40 @@ def test_raw_adc_result_is_explicit():
     assert result.time_us.numel() == result.signal.shape[-1] == 4
     with pytest.raises(ValueError, match="mutually exclusive"):
         model(T2=80.0, return_result=True, diff="T2")
+
+
+def test_equilibrium_accepts_integer_magnetization_and_adds_orders():
+    state = EPGMagnetization(m0=torch.tensor([1, 2]), states=3)
+
+    expected = torch.tensor([[1.0, 0.0, 0.0], [2.0, 0.0, 0.0]])
+    torch.testing.assert_close(state.Z.real, expected.to(state.Z.real.dtype))
+    torch.testing.assert_close(state.Z.imag, torch.zeros_like(state.Z.imag))
+    torch.testing.assert_close(state.Fplus, torch.zeros_like(state.Z))
+    torch.testing.assert_close(state.Fminus, torch.zeros_like(state.Z))
+    assert state.pool_names == ("water",)
+
+
+@pytest.mark.parametrize("states", [0, -1, 1.5])
+def test_equilibrium_requires_positive_integer_states(states):
+    with pytest.raises(ValueError, match="states must be a positive integer"):
+        EPGMagnetization(states=states)
+
+
+def test_explicit_magnetization_requires_all_three_tensors():
+    with pytest.raises(ValueError, match="provide all three magnetization tensors"):
+        EPGMagnetization(Fplus=torch.zeros(2, dtype=torch.complex64))
+
+
+def test_rf_waveform_resources_are_preserved_by_model_constructor():
+    pulse = RFWaveform(
+        torch.ones(10), dwell_s=1e-5, bandwidth_hz=1000.0, definition_id=7
+    )
+    assert pulse.id == 7
+    assert pulse.bandwidth_hz == 1000.0
+
+    model = FSEModel(pulse=pulse)
+    definition = model.rf_definitions[0]
+    assert definition.id == 0
+    assert definition.bandwidth_hz == pulse.bandwidth_hz
+    assert definition.channel_count == pulse.channel_count
+    assert pulse.id == 7
