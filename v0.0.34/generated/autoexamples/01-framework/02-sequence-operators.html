@@ -1,0 +1,813 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>2. Sequence handlers &#8212; BlochSim Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=bab88528" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../../../_static/documentation_options.js?v=794dc73f"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'generated/autoexamples/01-framework/02-sequence-operators';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pulserver.github.io/blochsim/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.34';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://pulserver.github.io/blochsim/v0.0.34/generated/autoexamples/01-framework/02-sequence-operators.html" />
+    <link rel="icon" href="../../../_static/blochsim-mark.svg"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="3. Custom signal model" href="03-custom-signal-model.html" />
+    <link rel="prev" title="1. Evaluating a signal model" href="01-first-simulation.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="v0.0.34" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/blochsim-mark.svg" class="logo__image only-light" alt="blochsim"/>
+    <img src="../../../_static/blochsim-mark-dark.svg" class="logo__image only-dark pst-js-only" alt="blochsim"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../../index.html">
+                    BlochSim
+                </a>
+            </li>
+        </ul>
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="01-first-simulation.html">1. Evaluating a signal model</a></li>
+<li class="toctree-l3 current active"><a class="current reference internal" href="#">2. Sequence handlers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="03-custom-signal-model.html">3. Custom signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="07-custom-operator.html">7. Custom operator</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/tours.html">Tours</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../02-parameter-inference/04-perk.html">PERK: kernel ridge regression</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/signal-model.html">Signal model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/epg.html">Extended phase graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/description.html">Sequence description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/execution.html">Execution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/parameter-estimation.html">Parameter estimation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/model-based-reconstruction.html">Model-based reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-design.html">Sequence design</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/sim.html">Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/sequence.html">Sequences</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/estimators.html">Parameter estimation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/optim.html">Sequence design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/trains.html">Refocusing trains</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../technical-reference/epg.html">Extended phase graphs: operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../technical-reference/description.html">Sequence description: reading rules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../technical-reference/kernels.html">Kernels</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/documentation.html">Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/capabilities.html">Capabilities and limits</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../misc/index.html">Miscellaneous</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../misc/license.html">License</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../misc/related.html">Related Projects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../misc/contributors.html">Contributors</a></li>
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/pulserver/blochsim" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/pulserver/blochsim/edit/main/generated/autoexamples/01-framework/02-sequence-operators.rst" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/pulserver/blochsim/issues/new?title=Issue%20on%20page%20%2Fgenerated/autoexamples/01-framework/02-sequence-operators.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../../_sources/generated/autoexamples/01-framework/02-sequence-operators.rst" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.rst</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>2. Sequence handlers</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#operators">Operators</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#composition">Composition</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#readouts-and-event-handlers">Readouts and event handlers</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#simulation">Simulation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <div class="sphx-glr-download-link-note admonition note">
+<p class="admonition-title">Note</p>
+<p><a class="reference internal" href="#sphx-glr-download-generated-autoexamples-01-framework-02-sequence-operators-py"><span class="std std-ref">Go to the end</span></a>
+to download the full example code or to run this example in your browser via Binder.</p>
+</div>
+<section class="sphx-glr-example-title" id="sequence-handlers">
+<span id="sphx-glr-generated-autoexamples-01-framework-02-sequence-operators-py"></span><h1>2. Sequence handlers<a class="headerlink" href="#sequence-handlers" title="Link to this heading">#</a></h1>
+<p>Lesson 1 introduced a built-in signal model. Here we construct a spin echo
+using the sequence operators in <a class="reference internal" href="../../../api/sequence.html"><span class="doc">blochsim.sequence</span></a>,
+then evaluate it as a signal model.</p>
+<p><strong>Learning objectives</strong></p>
+<ul class="simple">
+<li><p>Create RF pulses, delays, gradient shifts and ADC samples in SI units.</p></li>
+<li><p>Schedule events using durations or explicit time offsets.</p></li>
+<li><p>Combine operators with <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> and <a class="reference internal" href="../../blochsim.sequence.combine_operators.html#blochsim.sequence.combine_operators" title="blochsim.sequence.combine_operators"><code class="xref py py-func docutils literal notranslate"><span class="pre">combine_operators()</span></code></a>.</p></li>
+<li><p>Select event handlers for different readout and dephasing assumptions.</p></li>
+<li><p>Evaluate a sequence of operators using <a class="reference internal" href="../../blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalModel</span></code></a>.</p></li>
+</ul>
+<p>Previous: <a class="reference internal" href="01-first-simulation.html"><span class="doc">1. Evaluating a signal model</span></a>. Next: <a class="reference internal" href="03-custom-signal-model.html"><span class="doc">3. Custom signal model</span></a>,
+where we define reusable FSE and saturation recovery models.</p>
+<div class="colab-button">
+            <a href="https://colab.research.google.com/github/pulserver/blochsim/blob/gh-pages/v0.0.34/notebooks/generated/autoexamples/01-framework/02-sequence-operators.ipynb" target="_blank">
+                <img src="https://colab.research.google.com/assets/colab-badge.svg"
+                alt="Open In Colab"/>
+            </a>
+        </div>
+        <section id="operators">
+<h2>Operators<a class="headerlink" href="#operators" title="Link to this heading">#</a></h2>
+<p>A sequence operator returns a <a class="reference internal" href="../../blochsim.sequence.SequenceModule.html#blochsim.sequence.SequenceModule" title="blochsim.sequence.SequenceModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceModule</span></code></a>
+containing events and their duration. Operators use seconds and radians;
+built-in signal models convert their public parameters from milliseconds
+and degrees. RF pulses are instantaneous unless a sampled RF waveform is
+supplied (Lesson 5):</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../blochsim.sequence.excitation.html#blochsim.sequence.excitation" title="blochsim.sequence.excitation"><code class="xref py py-func docutils literal notranslate"><span class="pre">excitation()</span></code></a> and
+<a class="reference internal" href="../../blochsim.sequence.crushed_refocusing.html#blochsim.sequence.crushed_refocusing" title="blochsim.sequence.crushed_refocusing"><code class="xref py py-func docutils literal notranslate"><span class="pre">crushed_refocusing()</span></code></a>: a pulse of a flip angle about a
+phase. <code class="docutils literal notranslate"><span class="pre">crushed_refocusing</span></code> includes one EPG shift on either side of the pulse;
+<code class="docutils literal notranslate"><span class="pre">refocusing</span></code> does not.</p></li>
+<li><p><a class="reference internal" href="../../blochsim.sequence.ideal_inversion.html#blochsim.sequence.ideal_inversion" title="blochsim.sequence.ideal_inversion"><code class="xref py py-func docutils literal notranslate"><span class="pre">ideal_inversion()</span></code></a>: an inversion, scaled by the tissue’s
+<code class="docutils literal notranslate"><span class="pre">inv_efficiency</span></code>.</p></li>
+<li><p><a class="reference internal" href="../../blochsim.sequence.wait.html#blochsim.sequence.wait" title="blochsim.sequence.wait"><code class="xref py py-func docutils literal notranslate"><span class="pre">wait()</span></code></a>: free precession and relaxation for a
+duration.</p></li>
+<li><p><a class="reference internal" href="../../blochsim.sequence.shift_order.html#blochsim.sequence.shift_order" title="blochsim.sequence.shift_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">shift_order()</span></code></a> and
+<a class="reference internal" href="../../blochsim.sequence.spoil_transverse.html#blochsim.sequence.spoil_transverse" title="blochsim.sequence.spoil_transverse"><code class="xref py py-func docutils literal notranslate"><span class="pre">spoil_transverse()</span></code></a>: an unbalanced gradient, which moves every
+configuration order by one, and ideal spoiling, which discards the
+transverse magnetization. Neither takes time.</p></li>
+<li><p><a class="reference internal" href="../../blochsim.sequence.sample.html#blochsim.sequence.sample" title="blochsim.sequence.sample"><code class="xref py py-func docutils literal notranslate"><span class="pre">sample()</span></code></a>: one sample of the transverse
+magnetization, demodulated by a phase.</p></li>
+</ul>
+<p><a class="reference internal" href="../../blochsim.sequence.arrange_operators.html#blochsim.sequence.arrange_operators" title="blochsim.sequence.arrange_operators"><code class="xref py py-func docutils literal notranslate"><span class="pre">arrange_operators()</span></code></a> converts the operators into a
+timed list of events and returns the total duration. An operator without an
+explicit offset begins at the end of the preceding operator. To place an
+operator at a prescribed time, use an <code class="docutils literal notranslate"><span class="pre">(offset_s,</span> <span class="pre">operator)</span></code> pair.
+For a spin echo at TE = 40 ms, place the 90-degree excitation at time zero,
+the refocusing pulse at TE/2 and the signal sample at TE:</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="w">
+</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">sequence</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.sample.html#blochsim.sequence.sample" title="blochsim.sequence.sample"><span class="n">sample</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.excitation.html#blochsim.sequence.excitation" title="blochsim.sequence.excitation"><span class="n">excitation</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.crushed_refocusing.html#blochsim.sequence.crushed_refocusing" title="blochsim.sequence.crushed_refocusing"><span class="n">crushed_refocusing</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.arrange_operators.html#blochsim.sequence.arrange_operators" title="blochsim.sequence.arrange_operators"><span class="n">arrange_operators</span></a><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">TE_S</span></a> <span class="o">=</span> <span class="mf">40e-3</span><span class="w">
+</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">spin_echo</span></a> <span class="o">=</span> <span class="p">[</span><span class="w">
+</span>    <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.excitation.html#blochsim.sequence.excitation" title="blochsim.sequence.excitation"><span class="n">excitation</span></a><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">math</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">math</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>    <span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">TE_S</span></a> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.crushed_refocusing.html#blochsim.sequence.crushed_refocusing" title="blochsim.sequence.crushed_refocusing"><span class="n">crushed_refocusing</span></a><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">math</span><span class="o">.</span><span class="n">pi</span></a><span class="p">)</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>    <span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">TE_S</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.sample.html#blochsim.sequence.sample" title="blochsim.sequence.sample"><span class="n">sample</span></a><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span><span class="p">]</span><span class="w">
+</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">events</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">end_s</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.arrange_operators.html#blochsim.sequence.arrange_operators" title="blochsim.sequence.arrange_operators"><span class="n">arrange_operators</span></a><span class="p">(</span><span class="o">*</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">spin_echo</span></a><span class="p">)</span><span class="w">
+</span><span class="k">for</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.sequence.SequenceEvent.html#blochsim.sequence.SequenceEvent" title="blochsim.sequence.SequenceEvent"><span class="n">event</span></a> <span class="ow">in</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">events</span></a><span class="p">:</span><span class="w">
+</span>    <span class="nb">print</span><span class="p">(</span><span class="w">
+</span>        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">event</span><span class="o">.</span><span class="n">type</span><span class="o">.</span><span class="n">name</span></a><span class="si">:</span><span class="s2">4s</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">event</span><span class="o">.</span><span class="n">timestamp_us</span></a><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e3</span><span class="si">:</span><span class="s2">5.1f</span><span class="si">}</span><span class="s2"> ms  </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">event</span><span class="o">.</span><span class="n">action</span><span class="o">.</span><span class="n">name</span></a><span class="si">}</span><span class="s2">&quot;</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>RF     0.0 ms  NONE
+RF    20.0 ms  CRUSH_BEFORE|CRUSH_AFTER
+ADC   40.0 ms  NONE
+</pre></div>
+</div>
+<p>The flags <code class="docutils literal notranslate"><span class="pre">CRUSH_BEFORE</span> <span class="pre">|</span> <span class="pre">CRUSH_AFTER</span></code> associate EPG gradient shifts
+with the refocusing pulse. They do not represent separately timed gradient
+waveforms.</p>
+</section>
+<section id="composition">
+<h2>Composition<a class="headerlink" href="#composition" title="Link to this heading">#</a></h2>
+<p>The expression <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">&#64;</span> <span class="pre">b</span></code> combines two consecutive operators.
+<a class="reference internal" href="../../blochsim.sequence.combine_operators.html#blochsim.sequence.combine_operators" title="blochsim.sequence.combine_operators"><code class="xref py py-func docutils literal notranslate"><span class="pre">combine_operators()</span></code></a> combines several operators
+with optional time offsets into one module. For example,
+<a class="reference internal" href="../../blochsim.sequence.sample_then_spoil.html#blochsim.sequence.sample_then_spoil" title="blochsim.sequence.sample_then_spoil"><code class="xref py py-func docutils literal notranslate"><span class="pre">sample_then_spoil()</span></code></a> combines signal sampling, ideal spoiling
+and recovery until the end of the repetition:</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">sequence</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.wait.html#blochsim.sequence.wait" title="blochsim.sequence.wait"><span class="n">wait</span></a><span class="p">,</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.spoil_transverse.html#blochsim.sequence.spoil_transverse" title="blochsim.sequence.spoil_transverse"><span class="n">spoil_transverse</span></a><span class="p">,</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.sample_then_spoil.html#blochsim.sequence.sample_then_spoil" title="blochsim.sequence.sample_then_spoil"><span class="n">sample_then_spoil</span></a><span class="p">,</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.combine_operators.html#blochsim.sequence.combine_operators" title="blochsim.sequence.combine_operators"><span class="n">combine_operators</span></a><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="w">
+</span><span class="k">def</span><span class="w"> </span><span class="nf">spgr_sample</span><span class="p">(</span><span class="n">phase_rad</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">duration_s</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;A sample, ideal spoiling, then the rest of the repetition.&quot;&quot;&quot;</span><span class="w">
+</span>    <span class="k">return</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.combine_operators.html#blochsim.sequence.combine_operators" title="blochsim.sequence.combine_operators"><span class="n">combine_operators</span></a><span class="p">(</span><span class="w">
+</span>        <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.sample.html#blochsim.sequence.sample" title="blochsim.sequence.sample"><span class="n">sample</span></a><span class="p">(</span><span class="n">phase_rad</span><span class="p">)</span><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.spoil_transverse.html#blochsim.sequence.spoil_transverse" title="blochsim.sequence.spoil_transverse"><span class="n">spoil_transverse</span></a><span class="p">(</span><span class="p">)</span><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.wait.html#blochsim.sequence.wait" title="blochsim.sequence.wait"><span class="n">wait</span></a><span class="p">(</span><span class="n">duration_s</span><span class="p">)</span><span class="p">,</span> <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">ours</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.arrange_operators.html#blochsim.sequence.arrange_operators" title="blochsim.sequence.arrange_operators"><span class="n">arrange_operators</span></a><span class="p">(</span><span class="n">spgr_sample</span><span class="p">(</span><span class="n">duration_s</span><span class="o">=</span><span class="mf">5e-3</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">shipped</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.arrange_operators.html#blochsim.sequence.arrange_operators" title="blochsim.sequence.arrange_operators"><span class="n">arrange_operators</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.sample_then_spoil.html#blochsim.sequence.sample_then_spoil" title="blochsim.sequence.sample_then_spoil"><span class="n">sample_then_spoil</span></a><span class="p">(</span><span class="n">duration_s</span><span class="o">=</span><span class="mf">5e-3</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">ours</span></a> <span class="o">==</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">shipped</span></a><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>True
+</pre></div>
+</div>
+</section>
+<section id="readouts-and-event-handlers">
+<h2>Readouts and event handlers<a class="headerlink" href="#readouts-and-event-handlers" title="Link to this heading">#</a></h2>
+<p>These readout operators encode the sequence’s dephasing assumptions. In
+particular, the position of the sample relative to the gradient shift
+distinguishes the two unbalanced steady-state signals:</p>
+<p>An event handler associates an RF or ADC role with an operator factory.
+Specify the operations required for the acquisition explicitly:</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="nn">.</span><span class="nn">sequence</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-class reference internal" href="../../blochsim.sequence.EventHandlers.html#blochsim.sequence.EventHandlers" title="blochsim.sequence.EventHandlers"><span class="n">EventHandlers</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.sample_echo_center.html#blochsim.sequence.sample_echo_center" title="blochsim.sequence.sample_echo_center"><span class="n">sample_echo_center</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.sample_then_spoil.html#blochsim.sequence.sample_then_spoil" title="blochsim.sequence.sample_then_spoil"><span class="n">sample_then_spoil</span></a><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../blochsim.sequence.EventHandlers.html#blochsim.sequence.EventHandlers" title="blochsim.sequence.EventHandlers"><span class="n">handlers</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-class reference internal" href="../../blochsim.sequence.EventHandlers.html#blochsim.sequence.EventHandlers" title="blochsim.sequence.EventHandlers"><span class="n">EventHandlers</span></a><span class="p">(</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.excitation.html#blochsim.sequence.excitation" title="blochsim.sequence.excitation"><span class="n">excitation</span></a><span class="o">=</span><a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.excitation.html#blochsim.sequence.excitation" title="blochsim.sequence.excitation"><span class="n">excitation</span></a><span class="p">,</span><span class="w">
+</span>    <span class="n">refocusing</span><span class="o">=</span><a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.crushed_refocusing.html#blochsim.sequence.crushed_refocusing" title="blochsim.sequence.crushed_refocusing"><span class="n">crushed_refocusing</span></a><span class="p">,</span><span class="w">
+</span>    <span class="n">readout</span><span class="o">=</span><a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.sample_echo_center.html#blochsim.sequence.sample_echo_center" title="blochsim.sequence.sample_echo_center"><span class="n">sample_echo_center</span></a><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">handlers</span><span class="o">.</span><span class="n">readout</span><span class="o">.</span><span class="vm">__name__</span></a><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>sample_echo_center
+</pre></div>
+</div>
+<p>The same handler mapping can be used in a synthetic layout and when
+interpreting reduced RF and ADC descriptions from Pulseq or MRD. The
+operators specify idealized EPG actions rather than gradient waveforms.</p>
+</section>
+<section id="simulation">
+<h2>Simulation<a class="headerlink" href="#simulation" title="Link to this heading">#</a></h2>
+<p>To simulate operators, a <a class="reference internal" href="../../blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalModel</span></code></a> subclass returns them
+from <code class="docutils literal notranslate"><span class="pre">layout</span></code>. Its keyword arguments are the sequence parameters, here TE
+in milliseconds:</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="w">
+</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><span class="n">SignalModel</span></a><span class="w">
+</span><span class="w">
+</span><span class="w">
+</span><span class="k">class</span><span class="w"> </span><a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><span class="nc">SpinEcho</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><span class="n">SignalModel</span></a><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="k">def</span><span class="w"> </span><span class="nf">layout</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">TE</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>        <span class="n">echo_s</span> <span class="o">=</span> <span class="n">TE</span> <span class="o">*</span> <span class="mf">1e-3</span><span class="w">
+</span>        <span class="k">return</span> <span class="p">[</span><span class="w">
+</span>            <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.excitation.html#blochsim.sequence.excitation" title="blochsim.sequence.excitation"><span class="n">excitation</span></a><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">math</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">math</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>            <span class="p">(</span><span class="n">echo_s</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.crushed_refocusing.html#blochsim.sequence.crushed_refocusing" title="blochsim.sequence.crushed_refocusing"><span class="n">crushed_refocusing</span></a><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">math</span><span class="o">.</span><span class="n">pi</span></a><span class="p">)</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>            <span class="p">(</span><span class="n">echo_s</span><span class="p">,</span> <a class="sphx-glr-backref-module-blochsim-sequence sphx-glr-backref-type-py-function reference internal" href="../../blochsim.sequence.sample.html#blochsim.sequence.sample" title="blochsim.sequence.sample"><span class="n">sample</span></a><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>        <span class="p">]</span><span class="w">
+</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">T2</span></a> <span class="o">=</span> <span class="mf">80.0</span><span class="w">
+</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">echo_times</span></a> <span class="o">=</span> <span class="p">[</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">,</span> <span class="mf">80.0</span><span class="p">,</span> <span class="mf">160.0</span><span class="p">]</span><span class="w">
+</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">signal</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.cat.html#torch.cat" title="torch.cat"><span class="n">torch</span><span class="o">.</span><span class="n">cat</span></a><span class="p">(</span><span class="p">[</span><a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><span class="n">SpinEcho</span></a><span class="p">(</span><span class="n">TE</span><span class="o">=</span><span class="n">te</span><span class="p">)</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">T2</span></a><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">T2</span></a><span class="p">)</span> <span class="k">for</span> <span class="n">te</span> <span class="ow">in</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="list"><span class="n">echo_times</span></a><span class="p">]</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">signal</span></a><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<img src="../../../_images/sphx_glr_02-sequence-operators_001.png" srcset="../../../_images/sphx_glr_02-sequence-operators_001.png" alt="02 sequence operators" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>tensor([0.8825, 0.7788, 0.6065, 0.3679, 0.1353])
+</pre></div>
+</div>
+<p>With ideal pulses, the spin-echo amplitude is exp(-TE/T2). At B1 = 0.7,
+nominal excitation and refocusing angles of 90 and 180 degrees become
+63 and 126 degrees. The spin-echo amplitude is then
+sin(63°) sin²(63°) exp(-TE/T2) for the modeled single echo.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">low_b1</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><span class="n">SpinEcho</span></a><span class="p">(</span><span class="n">TE</span><span class="o">=</span><span class="mf">40.0</span><span class="p">)</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">T2</span></a><span class="o">=</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">T2</span></a><span class="p">,</span> <span class="n">B1</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">alpha</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-math sphx-glr-backref-type-py-function reference external" href="https://docs.python.org/3/library/math.html#math.radians" title="math.radians"><span class="n">math</span><span class="o">.</span><span class="n">radians</span></a><span class="p">(</span><span class="mf">0.7</span> <span class="o">*</span> <span class="mf">90.0</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">low_b1</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-math sphx-glr-backref-type-py-function reference external" href="https://docs.python.org/3/library/math.html#math.sin" title="math.sin"><span class="n">math</span><span class="o">.</span><span class="n">sin</span></a><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">alpha</span></a><span class="p">)</span> <span class="o">*</span> <a class="sphx-glr-backref-module-math sphx-glr-backref-type-py-function reference external" href="https://docs.python.org/3/library/math.html#math.sin" title="math.sin"><span class="n">math</span><span class="o">.</span><span class="n">sin</span></a><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">alpha</span></a><span class="p">)</span> <span class="o">*</span><span class="o">*</span> <span class="mi">2</span> <span class="o">*</span> <a class="sphx-glr-backref-module-math sphx-glr-backref-type-py-function reference external" href="https://docs.python.org/3/library/math.html#math.exp" title="math.exp"><span class="n">math</span><span class="o">.</span><span class="n">exp</span></a><span class="p">(</span><span class="o">-</span><span class="mf">40.0</span> <span class="o">/</span> <a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">T2</span></a><span class="p">)</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>tensor([0.4290]) 0.4290376560138343
+</pre></div>
+</div>
+<p>This model describes one echo starting from equilibrium. It does not include
+a repetition duration or define new handlers for imported events. Lesson 3
+introduces these features. For the physical assumptions, see the
+<a class="reference internal" href="../../../explanations/signal-model.html"><span class="doc">signal model</span></a> and
+<a class="reference internal" href="../../../explanations/epg.html"><span class="doc">EPG</span></a> explanations; the
+<a class="reference internal" href="../../../api/sequence.html"><span class="doc">sequence API</span></a> lists the available operators.</p>
+</section>
+<section id="exercise">
+<h2>Exercise<a class="headerlink" href="#exercise" title="Link to this heading">#</a></h2>
+<p>Construct a spin echo with a 90-degree excitation, a crushed 180-degree
+refocusing pulse at TE/2 and a sample at TE. Inspect the event times and
+compare the signal at five echo times with exp(-TE/T2). Compose a spoiled
+readout and compare it with <code class="docutils literal notranslate"><span class="pre">sample_then_spoil</span></code>. Inspect the handler mapping.</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.119 seconds)</p>
+<div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-01-framework-02-sequence-operators-py">
+<div class="binder-badge docutils container">
+<a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/v0.0.34/notebooks/generated/autoexamples/01-framework/02-sequence-operators.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo.svg" style="width: 150px;" />
+</a>
+</div>
+<div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
+<p><a class="reference download internal" download="" href="../../../_downloads/df3a3eba8d1eca0de3c870b6741cb0ee/02-sequence-operators.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">02-sequence-operators.ipynb</span></code></a></p>
+</div>
+<div class="sphx-glr-download sphx-glr-download-python docutils container">
+<p><a class="reference download internal" download="" href="../../../_downloads/56a197f3da99aef20b59178cd51f55a7/02-sequence-operators.py"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Python</span> <span class="pre">source</span> <span class="pre">code:</span> <span class="pre">02-sequence-operators.py</span></code></a></p>
+</div>
+<div class="sphx-glr-download sphx-glr-download-zip docutils container">
+<p><a class="reference download internal" download="" href="../../../_downloads/3e1fbe76688e2fb9825a0e11b57297ce/02-sequence-operators.zip"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">zipped:</span> <span class="pre">02-sequence-operators.zip</span></code></a></p>
+</div>
+</div>
+<p class="sphx-glr-signature"><a class="reference external" href="https://sphinx-gallery.github.io">Gallery generated by Sphinx-Gallery</a></p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="01-first-simulation.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">1. Evaluating a signal model</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="03-custom-signal-model.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">3. Custom signal model</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#operators">Operators</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#composition">Composition</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#readouts-and-event-handlers">Readouts and event handlers</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#simulation">Simulation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercise">Exercise</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By BlochSim Contributors
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2024, BlochSim Contributors.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
