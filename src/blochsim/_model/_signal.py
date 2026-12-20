@@ -432,8 +432,11 @@ class ClosedFormModel(SignalModel):
     ----------
     **protocol
         Fixed protocol and tissue values; call-time arguments override them.
-        Analytical evaluation follows the device of the input tensors. A shared
-        EPG execution policy does not move these tensors.
+
+    Notes
+    -----
+    Analytical evaluation follows the device of the input tensors. A shared
+    EPG execution policy does not move these tensors.
 
     Attributes
     ----------

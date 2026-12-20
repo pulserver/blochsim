@@ -271,9 +271,8 @@ class Excitation(_NativeOperator):
     frequency_hz : float or torch.Tensor, default=0.0
         Frequency offset, in Hz.
     waveform : array-like, default=None
-        Static complex RF envelope, in arbitrary amplitude units. Its integral
-        is normalized to the specified flip angle. Without a waveform, use an
-        instantaneous ideal rotation.
+        Static complex envelope normalized to the specified flip angle.
+        None selects an instantaneous ideal rotation.
     dwell_s : float, default=None
         Sample duration in seconds; required with a waveform.
     bandwidth_hz : float, default=0.0
@@ -408,9 +407,8 @@ class Refocusing(_Refocusing):
     frequency_hz : float or torch.Tensor, default=0.0
         Frequency offset, in Hz.
     waveform : array-like, default=None
-        Static complex RF envelope, in arbitrary amplitude units. Its integral
-        is normalized to the specified flip angle. Without a waveform, use an
-        instantaneous ideal rotation.
+        Static complex envelope normalized to the specified flip angle.
+        None selects an instantaneous ideal rotation.
     dwell_s : float, default=None
         Sample duration in seconds; required with a waveform.
     bandwidth_hz : float, default=0.0
@@ -481,9 +479,8 @@ class CrushedRefocusing(_Refocusing):
     frequency_hz : float or torch.Tensor, default=0.0
         Frequency offset, in Hz.
     waveform : array-like, default=None
-        Static complex RF envelope, in arbitrary amplitude units. Its integral
-        is normalized to the specified flip angle. Without a waveform, use an
-        instantaneous ideal rotation.
+        Static complex envelope normalized to the specified flip angle.
+        None selects an instantaneous ideal rotation.
     dwell_s : float, default=None
         Sample duration in seconds; required with a waveform.
     bandwidth_hz : float, default=0.0
@@ -608,9 +605,8 @@ class OffResonancePulse(_NativeOperator):
     duration_s : float or torch.Tensor, default=0.0
         Time held on the timeline, in seconds.
     waveform : array-like, default=None
-        Static complex RF envelope, in arbitrary amplitude units. Its integral
-        is normalized to the specified flip angle. Without a waveform, use an
-        instantaneous ideal rotation.
+        Static complex envelope normalized to the specified flip angle.
+        None selects an instantaneous ideal rotation.
     dwell_s : float, default=None
         Sample duration in seconds; required with a waveform.
     bandwidth_hz : float, default=0.0

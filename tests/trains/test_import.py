@@ -60,6 +60,8 @@ def test_a_star_import_names_what_the_package_exports():
         "ModelOperator",
         "SignalModel",
         "Subspace",
+        "ReadoutModulation",
+        "SimulationResult",
         "cuda_available",
     }
     assert set(names) == exported

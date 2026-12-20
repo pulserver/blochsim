@@ -929,14 +929,10 @@ def integrate_slice_profile(
 
     Examples
     --------
-    >>> import numpy as np
     >>> from blochsim.sequence._transition import integrate_slice_profile
-    >>> from blochsim.sequence._description import rf_definition
-    >>> from blochsim.models import FSEModel
-    >>> pulse = rf_definition(np.hanning(200), dwell_s=1e-5, bandwidth_hz=2000.0)
-    >>> sequence = FSEModel(
-    ...     flip=[150.0] * 4, ESP=5.0, pulse=pulse, across_slice=integrate_slice_profile(11)
-    ... )
+    >>> profile = integrate_slice_profile(11)
+    >>> profile.positions().shape
+    torch.Size([11])
     """
     return SliceProfile(points=points, extent=extent, bins=bins, theta_max=theta_max)
 
