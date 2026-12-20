@@ -86,6 +86,8 @@ def inversion_parts(
     phase_rad: Any,
     spoiler_s: float,
     dwell_s: float,
+    operator: Any = ideal_inversion,
+    wait_operator: Any = wait,
 ) -> list:
     """The operators an inversion prepares a train with, or none.
 
@@ -97,8 +99,12 @@ def inversion_parts(
     if inversion is None:
         return []
     if inversion == "ideal":
-        parts: list = [ideal_inversion()]
+        parts: list = [operator()]
     elif inversion == "adiabatic":
+        if operator is not ideal_inversion:
+            raise ValueError(
+                "a custom inversion handler cannot also define an adiabatic waveform"
+            )
         parts = [
             sampled_rf_pulse(
                 hyperbolic_secant(duration_s, dwell_s), dwell_s, phase_rad=phase_rad
@@ -109,12 +115,16 @@ def inversion_parts(
             f"inversion is 'ideal', 'adiabatic' or None, not {inversion!r}"
         )
     if spoiler_s > 0:
-        parts += [wait(spoiler_s), spoil_transverse()]
+        parts += [wait_operator(spoiler_s), spoil_transverse()]
     return parts
 
 
 def excitation_factory(
-    duration_s: float, dwell_s: float, *, bandwidth_time: float = 4.0
+    duration_s: float,
+    dwell_s: float,
+    *,
+    bandwidth_time: float = 4.0,
+    operator: Any = excitation,
 ) -> Any:
     """What plays an excitation of a given flip and phase, both in radians.
 
@@ -122,7 +132,11 @@ def excitation_factory(
     instantaneous rotation when ``duration_s`` is zero.
     """
     if duration_s == 0:
-        return excitation
+        return operator
+    if operator is not excitation:
+        raise ValueError(
+            "a custom excitation handler and a nonzero pulse_duration cannot both define the RF pulse"
+        )
     shape = windowed_sinc(1.0, duration_s, dwell_s, bandwidth_time=bandwidth_time)
 
     def sampled(flip_rad: Any, phase_rad: Any = 0.0) -> Any:
@@ -138,6 +152,8 @@ def half_alpha_parts(
     duration_s: float,
     dwell_s: float,
     bandwidth_time: float,
+    operator: Any = excitation,
+    wait_operator: Any = wait,
 ) -> list:
     """The alpha/2 pulse a balanced train is prepared with, ``spacing_s`` before it.
 
@@ -147,20 +163,24 @@ def half_alpha_parts(
     instantaneous rotation ``spacing_s`` ahead of it.
     """
     if spacing_s == 0 or duration_s == 0:
-        parts: list = [excitation(flip_rad / 2, torch.pi)]
+        parts: list = [operator(flip_rad / 2, torch.pi)]
         if spacing_s > 0:
-            parts.append(wait(spacing_s))
+            parts.append(wait_operator(spacing_s))
         return parts
     if spacing_s < duration_s:
         raise ValueError(
             "the alpha/2 preparation is spaced from the train by at least its own pulse"
+        )
+    if operator is not excitation:
+        raise ValueError(
+            "a custom preparation handler cannot also define a sampled alpha/2 pulse"
         )
     waveform = windowed_sinc(
         flip_rad / 2, duration_s, dwell_s, bandwidth_time=bandwidth_time
     )
     parts = [sampled_rf_pulse(waveform, dwell_s, phase_rad=torch.pi)]
     if spacing_s > duration_s:
-        parts.append(wait(spacing_s - duration_s))
+        parts.append(wait_operator(spacing_s - duration_s))
     return parts
 
 

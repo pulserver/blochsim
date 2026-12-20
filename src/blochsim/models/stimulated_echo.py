@@ -14,7 +14,6 @@ from ..sequence import (
     crushed_refocusing,
     excitation,
     sample,
-    sample_echo_center,
     shift_order,
 )
 
@@ -87,9 +86,10 @@ class StimulatedEchoModel(SignalModel):
         "B0": "b0_hz",
     }
     handlers = EventHandlers(
-        excitation=excitation, refocusing=crushed_refocusing, readout=sample_echo_center
+        excitation=excitation, refocusing=crushed_refocusing, readout=sample
     )
     # One order either side of the second pulse and one after the third.
+    _import_requires_handlers = True
     states = 4
 
     def layout(
@@ -120,11 +120,12 @@ class StimulatedEchoModel(SignalModel):
                 "pulse follows the spin echo"
             )
         echo_s, mixing_s = 1e-3 * TE, 1e-3 * TM
+        # The two ADC samples do not share one gradient policy.
         return [
             (0.0, self.handlers.excitation(angles[0])),
             (echo_s / 2, self.handlers.refocusing(angles[1])),
-            (echo_s, sample(action=EventAction.SPOIL_AFTER)),
+            (echo_s, self.handlers.readout(action=EventAction.SPOIL_AFTER)),
             (echo_s / 2 + mixing_s, self.handlers.excitation(angles[2])),
             (3 * echo_s / 4 + mixing_s, shift_order()),
-            (echo_s + mixing_s, sample()),
+            (echo_s + mixing_s, self.handlers.readout()),
         ]

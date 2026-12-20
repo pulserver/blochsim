@@ -383,6 +383,8 @@ def ideal_inversion(
     flip_rad: Any = torch.pi,
     phase_rad: Any = 0.0,
     definition_id: int = 0,
+    frequency_hz: Any = 0.0,
+    shim_id: int = 0,
 ) -> SequenceModule:
     """Construct an ideal inversion event.
 
@@ -401,6 +403,10 @@ def ideal_inversion(
         RF phase, in radians.
     definition_id : int, default=0
         RF definition ID; 0 denotes the ideal pulse.
+    frequency_hz : float or torch.Tensor, default=0.0
+        Carrier metadata; the ideal inversion is independent of frequency.
+    shim_id : int, default=0
+        Transmit shim metadata; the ideal inversion uses inversion efficiency.
 
     Returns
     -------
@@ -423,6 +429,8 @@ def ideal_inversion(
                 RfUse.INVERSION,
                 flip_rad,
                 phase_rad,
+                frequency_hz,
+                shim_id,
             ),
         )
 
@@ -921,6 +929,7 @@ def sample_echo_center(
     phase_rad: Any = 0.0,
     *,
     duration_s: Any = 0.0,
+    role: AdcRole = AdcRole.ECHO_CENTER,
     is_echo: bool = True,
 ) -> SequenceModule:
     """Sample a spin echo at its centre, followed by a delay.
@@ -934,6 +943,8 @@ def sample_echo_center(
         Demodulation phase, in radians.
     duration_s : float or torch.Tensor, default=0.0
         Echo spacing remaining after the sample, in seconds.
+    role : AdcRole, default=AdcRole.ECHO_CENTER
+        ADC role; imported descriptions retain their supplied role.
     is_echo : bool, default=True
         Whether the sample is at the k-space origin.
 
@@ -950,7 +961,7 @@ def sample_echo_center(
     2
     """
     return combine_operators(
-        sample(phase_rad, role=AdcRole.ECHO_CENTER, is_echo=is_echo),
+        sample(phase_rad, role=role, is_echo=is_echo),
         wait(duration_s),
         duration_s=duration_s,
     )

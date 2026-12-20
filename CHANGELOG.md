@@ -65,6 +65,16 @@
 
 ### Fixed
 
+- RF and ADC import passes event metadata directly to the chosen handlers.
+  Refocusing does not add crushers unless requested. Unassigned RF roles
+  preserve their events, and acquisition-specific gradient actions require
+  an explicit import policy.
+- Synthetic train layouts honor their selected excitation and readout
+  handlers. Conflicting finite RF waveform overrides are rejected rather
+  than ignored.
+- MP2RAGE uses its analytical shortcut only under its ideal-spoiling
+  assumptions, and rejects negative recovery waits in both simulation paths.
+
 - **A pulse played off resonance turns the free water as it is played.** An
   event's frequency reaches the rotation as well as the semisolid lineshape:
   the pulse's envelope is integrated with the phase ramp its offset from the

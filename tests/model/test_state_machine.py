@@ -18,13 +18,14 @@ import torch
 from blochsim._model import (
     SignalModel,
 )
-from blochsim.models import MRFModel
+from blochsim.models import MRFModel, SPGRTrainModel
 from blochsim.sequence import (
     EpgEngine,
     EventAction,
     EventHandlers,
     EventType,
     RfUse,
+    arrange_operators,
     crushed_refocusing,
     excitation,
     ideal_inversion,
@@ -253,6 +254,8 @@ def test_a_trigger_table_defaults_to_the_bare_operators() -> None:
     table = EventHandlers()
     assert table.excitation is excitation
     assert table.readout is sample
+    assert table.refocusing is refocusing
+    assert table.unknown is None
 
 
 def test_distinct_readout_handlers() -> None:
@@ -347,10 +350,15 @@ def test_shim_definition_reaches_the_pulses():
 
 
 @pytest.mark.parametrize(
-    ("use", "slot"), [(RfUse.PREPARATION, "preparation"), (RfUse.OTHER, "other")]
+    ("use", "slot"),
+    [
+        (RfUse.PREPARATION, "preparation"),
+        (RfUse.OTHER, "other"),
+        (RfUse.UNKNOWN, "unknown"),
+    ],
 )
 def test_a_pulse_is_played_by_the_handler_its_rf_use_names(use, slot) -> None:
-    """Each Pulseq RF use has a handler of its own, defaulting to the excitation.
+    """Each Pulseq RF use can have a handler of its own.
 
     The same stream is read twice: through the defaults, where the pulses play
     as excitations, and through a class whose handler for that use plays no
@@ -367,8 +375,8 @@ def test_a_pulse_is_played_by_the_handler_its_rf_use_names(use, slot) -> None:
         ),
     )
 
-    def unrotated(flip_rad, phase_rad=0.0):
-        return excitation(0.0 * flip_rad, phase_rad)
+    def unrotated(flip_rad, phase_rad=0.0, **metadata):
+        return excitation(0.0 * flip_rad, phase_rad, **metadata)
 
     silenced_class = type(
         "Silenced",
@@ -382,3 +390,62 @@ def test_a_pulse_is_played_by_the_handler_its_rf_use_names(use, slot) -> None:
 
     torch.testing.assert_close(played, expected)
     assert float(silenced.abs().max()) < 1e-6
+
+
+def test_default_refocusing_does_not_add_crushers():
+    events, _ = arrange_operators(EventHandlers().refocusing(math.pi))
+    assert len(events) == 1
+    assert events[0].action is EventAction.NONE
+
+
+@pytest.mark.parametrize("use", [RfUse.PREPARATION, RfUse.OTHER, RfUse.UNKNOWN])
+def test_unassigned_rf_role_and_metadata_are_preserved(use):
+    from blochsim._model._state_machine import realised
+
+    description = Train(flip=FLIP, TR=10.0).describe()
+    tagged = replace(
+        description,
+        events=tuple(
+            replace(event, params=(event.params[0], int(use), *event.params[2:]))
+            if event.type is EventType.RF
+            else event
+            for event in description.events
+        ),
+    )
+    rf = [event for event in tagged.events if event.type is EventType.RF]
+    result = realised(tagged, EventHandlers())
+    actual = [event for event in result.events if event.type is EventType.RF]
+    assert len(actual) == len(rf)
+    for received, original in zip(actual, rf, strict=True):
+        assert received.params == original.params
+        assert received.timestamp_us == pytest.approx(original.timestamp_us)
+
+
+def test_import_rejects_handler_that_cannot_receive_rf_metadata():
+    def incomplete(flip_rad):
+        return excitation(flip_rad)
+
+    description = Train(flip=FLIP, TR=10.0).describe()
+    with pytest.raises(TypeError, match="unexpected keyword argument"):
+        Train.from_description(
+            description, handlers=replace(Train.handlers, excitation=incomplete)
+        )
+
+
+def test_protocol_dependent_import_requires_explicit_handlers():
+    description = Train(flip=FLIP, TR=10.0).describe()
+    with pytest.raises(ValueError, match="supply handlers"):
+        SPGRTrainModel.from_description(description)
+    SPGRTrainModel.from_description(description, handlers=EventHandlers())
+
+
+def test_spgr_train_honors_custom_excitation():
+    def unrotated(flip_rad, phase_rad=0.0):
+        return excitation(0.0 * flip_rad, phase_rad)
+
+    protocol = dict(flip=FLIP, TR=10.0, TE=3.0, nshots=len(FLIP), pulse_duration=0.0)
+    model = SPGRTrainModel(
+        **protocol,
+        handlers=replace(SPGRTrainModel.handlers, excitation=unrotated),
+    )
+    assert model(**TISSUE).abs().max() < 1e-6

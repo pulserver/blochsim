@@ -159,55 +159,41 @@ def _named(given: Any, declared: Any) -> Any:
     return declared if given is _UNSET else given
 
 
-def _accepted(handler: Any, **offered: Any) -> dict[str, Any]:
-    """The offered arguments this handler has somewhere to put.
-
-    The handlers differ in what a stream can tell them: a readout that fixes
-    the role it records at takes none, an inversion is a pulse whose flip is
-    its own. Passing what a handler does not take is how a stream that carries
-    more than one family of sequence stops working on the second one.
-    """
-    from inspect import signature
-
-    takes = signature(handler).parameters
-    return {name: value for name, value in offered.items() if name in takes}
-
-
-def _adc_operator(event: SequenceEvent, handlers: EventHandlers) -> Any:
-    """The sample this model's readout makes of an ADC window."""
+def _adc_operator(event: SequenceEvent, handlers: EventHandlers) -> SequenceModule:
+    """Interpret an ADC with the acquisition's declared readout handler."""
     return handlers.readout(
-        event.adc_phase_rad,
-        **_accepted(handlers.readout, role=event.adc_role, is_echo=event.is_echo),
+        phase_rad=event.adc_phase_rad, role=event.adc_role, is_echo=event.is_echo
     )
 
 
 def _rf_operator(
     event: SequenceEvent, handlers: EventHandlers, offset_hz: float
-) -> Any:
-    """The operator a pulse's own ``use`` tag names.
-
-    ``offset_hz`` is where the pulse is played relative to the voxel's spins
-    (:func:`~blochsim.sequence._accelerators.event_offsets`). The handlers are
-    handed that rather than the frequency the scanner played at, because they
-    take no slice-select gradient to say where the voxel is.
-    """
+) -> SequenceModule:
+    """Interpret an RF role, preserving an event with no assigned handler."""
+    use = event.rf_use
     handler = {
+        RfUse.EXCITATION: handlers.excitation,
         RfUse.REFOCUSING: handlers.refocusing,
         RfUse.INVERSION: handlers.inversion,
         RfUse.SATURATION: handlers.saturation,
         RfUse.PREPARATION: handlers.preparation,
         RfUse.OTHER: handlers.other,
-    }.get(event.rf_use, handlers.excitation)
-    offered = _accepted(
-        handler,
+        RfUse.UNKNOWN: handlers.unknown,
+    }[use]
+    if handler is None:
+        return SequenceModule(
+            lambda start_s: (replace(event, timestamp_us=start_s * 1e6),)
+        )
+    # The saturation factory uses an offset relative to the voxel; the other
+    # RF factories receive the same quantity under their frequency argument.
+    frequency = {"offset_hz" if use is RfUse.SATURATION else "frequency_hz": offset_hz}
+    return handler(
         flip_rad=event.rf_amplitude_hz,
         phase_rad=event.rf_phase_rad,
         definition_id=event.rf_definition_id,
-        frequency_hz=offset_hz,
-        offset_hz=offset_hz,
         shim_id=event.rf_shim_id,
+        **frequency,
     )
-    return handler(**offered)
 
 
 def _carries_a_gradient(*values: Mapping[str, Any]) -> bool:
@@ -383,6 +369,7 @@ class SignalModel(_SignalModel):
     """
 
     handlers: EventHandlers = EventHandlers()
+    _import_requires_handlers: bool = False
     tissue_defaults: Mapping[str, Any] = _EMPTY
     rf_definitions: Mapping[int, RfDefinition] = MappingProxyType(
         {0: ideal_rf_definition()}
@@ -1001,6 +988,11 @@ class SignalModel(_SignalModel):
             If called on :class:`~blochsim.SignalModel` itself rather than a subclass
             with handlers appropriate to the imported sequence.
         """
+        if cls._import_requires_handlers and handlers is None:
+            raise ValueError(
+                f"{cls.__name__} has protocol-dependent or per-event gradient actions; "
+                "supply handlers that describe the imported acquisition explicitly"
+            )
         if cls is SignalModel and handlers is None:
             raise ValueError(
                 "from_description reads a stream through a simulator's own "

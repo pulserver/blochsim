@@ -11,7 +11,7 @@ import numpy.typing as npt
 import torch
 
 from .._model import SignalModel
-from ..sequence import EventAction, combine_operators, sample
+from ..sequence import EventAction, EventHandlers, combine_operators, excitation, sample
 from ._pulses import excitation_factory, inversion_parts, per_shot
 
 
@@ -108,7 +108,9 @@ class SPGRTrainModel(SignalModel):
         "B0": "b0_hz",
     }
     # Sized per call by what the spoiling winds; see evaluate().
+    handlers = EventHandlers(excitation=excitation, readout=sample)
     states = None
+    _import_requires_handlers = True
 
     def layout(
         self,
@@ -143,13 +145,20 @@ class SPGRTrainModel(SignalModel):
                 "half the pulse and ends before the next one begins"
             )
         angles = per_shot(flip, nshots)
-        pulse = excitation_factory(pulse_s, dwell_s, bandwidth_time=bandwidth_time)
+        pulse = excitation_factory(
+            pulse_s,
+            dwell_s,
+            bandwidth_time=bandwidth_time,
+            operator=self.handlers.excitation,
+        )
         parts = inversion_parts(
             inversion,
             duration_s=1e-3 * inversion_duration,
             phase_rad=torch.deg2rad(torch.as_tensor(inversion_phase)),
             spoiler_s=1e-3 * spoiler,
             dwell_s=dwell_s,
+            operator=self.handlers.inversion,
+            wait_operator=self.handlers.wait,
         )
         if rf_spoiling is None:
             turns = torch.zeros(angles.shape[0], dtype=torch.float64)
@@ -163,7 +172,10 @@ class SPGRTrainModel(SignalModel):
             parts.append(
                 combine_operators(
                     pulse(angle, turn),
-                    (pulse_s / 2 + echo_s, sample(turn, action=after)),
+                    (
+                        pulse_s / 2 + echo_s,
+                        self.handlers.readout(turn, action=after),
+                    ),
                     duration_s=repetition_s,
                 )
             )
@@ -174,6 +186,7 @@ class SPGRTrainModel(SignalModel):
         if (
             self.states is None
             and sequence.get("states") is None
+            and self.handlers.readout is sample
             and self.played(**sequence).get("rf_spoiling") is None
         ):
             sequence = {**sequence, "states": 1}

@@ -8,7 +8,7 @@ import numpy.typing as npt
 import torch
 
 from .._model import SignalModel
-from ..sequence import combine_operators, sample
+from ..sequence import EventHandlers, combine_operators, excitation, sample
 from ._pulses import excitation_factory, half_alpha_parts, inversion_parts, per_shot
 
 
@@ -108,6 +108,7 @@ class bSSFPTrainModel(SignalModel):
         "B0": "b0_hz",
     }
     # A balanced train winds nothing on, so order zero is the whole state.
+    handlers = EventHandlers(excitation=excitation, readout=sample)
     states = 1
 
     def layout(
@@ -145,13 +146,20 @@ class bSSFPTrainModel(SignalModel):
                 "half the pulse and ends before the next one begins"
             )
         angles = per_shot(flip, nshots)
-        pulse = excitation_factory(pulse_s, dwell_s, bandwidth_time=bandwidth_time)
+        pulse = excitation_factory(
+            pulse_s,
+            dwell_s,
+            bandwidth_time=bandwidth_time,
+            operator=self.handlers.excitation,
+        )
         parts = inversion_parts(
             inversion,
             duration_s=1e-3 * inversion_duration,
             phase_rad=torch.deg2rad(torch.as_tensor(inversion_phase)),
             spoiler_s=1e-3 * spoiler,
             dwell_s=dwell_s,
+            operator=self.handlers.inversion,
+            wait_operator=self.handlers.wait,
         )
         if half_alpha:
             spacing_s = repetition_s / 2 if preparation is None else 1e-3 * preparation
@@ -161,13 +169,15 @@ class bSSFPTrainModel(SignalModel):
                 duration_s=pulse_s,
                 dwell_s=dwell_s,
                 bandwidth_time=bandwidth_time,
+                operator=self.handlers.preparation or self.handlers.excitation,
+                wait_operator=self.handlers.wait,
             )
         for shot, angle in enumerate(angles.unbind(0)):
             turn = torch.pi * (shot % 2)
             parts.append(
                 combine_operators(
                     pulse(angle, turn),
-                    (pulse_s / 2 + echo_s, sample(turn)),
+                    (pulse_s / 2 + echo_s, self.handlers.readout(turn)),
                     duration_s=repetition_s,
                 )
             )

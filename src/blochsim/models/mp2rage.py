@@ -119,13 +119,37 @@ class MP2RAGEModel(SignalModel):
     receiver = 1j
 
     def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the two sampled shots of the steady state, in closed form.
+        """Use the closed form only for its declared ideal-spoiling model.
 
-        Recording ``"all"`` or specifying a fixed number of repetitions uses the
-        event-based model defined by :meth:`layout` instead.
+        Custom event handlers, RF resources, slice profiles or extra tissue
+        properties require the event-based simulation.
         """
-        steady = sequence.get("repetitions", self.repetitions) == "auto"
-        if sequence.get("record", self.record) == "all" or not steady:
+        model = MP2RAGEModel
+        if (
+            sequence.get("repetitions", self.repetitions) != "auto"
+            or sequence.get("record", self.record) not in ("acquired", "echo")
+            or type(self).layout is not model.layout
+            or self.handlers != model.handlers
+            or self.properties != model.properties
+            or set(properties) - model.properties.keys()
+            or self.tissue_defaults.keys() != model.tissue_defaults.keys()
+            or any(
+                value is not model.tissue_defaults[name]
+                for name, value in self.tissue_defaults.items()
+            )
+            or self.rf_definitions.keys() != model.rf_definitions.keys()
+            or any(
+                value is not model.rf_definitions[name]
+                for name, value in self.rf_definitions.items()
+            )
+            or self.shims
+            or self.across_slice is not None
+            or sequence.get("across_slice") is not None
+            or self.slice_position_m is not None
+            or self.voxel_size_m is not None
+            or self.crusher_dephasing_rad != 0.0
+            or sequence.get("states", self.states) != 1
+        ):
             return super().evaluate(properties, **sequence)
         return self._signal(properties, **self.tensors(**self.played(**sequence)))
 
@@ -220,6 +244,9 @@ class MP2RAGEModel(SignalModel):
             inversion_s[1] - inversion_s[0] - (after + before) * readout_s,
             block_s - inversion_s[1] - after * readout_s,
         )
+        for wait, complaint in zip(waits, _COMPLAINTS, strict=True):
+            if bool(torch.any(wait < 0)):
+                raise ValueError(complaint)
         held = [torch.exp(-rate * wait) for wait in waits]
         shot = torch.exp(-rate * readout_s)
         turn = [torch.cos(value) for value in angle]

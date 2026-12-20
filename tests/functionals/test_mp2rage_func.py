@@ -8,7 +8,7 @@ def test_scalar_forward():
     sig = simulate(
         MP2RAGEModel(),
         nshots=100,
-        TI=(200.0, 1500.0),
+        TI=(600.0, 1700.0),
         flip=5.0,
         TR=10.0,
         TRinv=5000.0,
@@ -21,7 +21,7 @@ def test_multiple_forward():
     sig = simulate(
         MP2RAGEModel(),
         nshots=100,
-        TI=(200.0, 1500.0),
+        TI=(600.0, 1700.0),
         flip=5.0,
         TR=10.0,
         TRinv=5000.0,
@@ -34,7 +34,7 @@ def test_scalar_derivative():
     _, dsig = simulate(
         MP2RAGEModel(),
         nshots=100,
-        TI=(200.0, 1500.0),
+        TI=(600.0, 1700.0),
         flip=5.0,
         TR=10.0,
         TRinv=5000.0,
@@ -48,7 +48,7 @@ def test_multiple_derivative():
     _, dsig = simulate(
         MP2RAGEModel(),
         nshots=100,
-        TI=(200.0, 1500.0),
+        TI=(600.0, 1700.0),
         flip=5.0,
         TR=10.0,
         TRinv=5000.0,
