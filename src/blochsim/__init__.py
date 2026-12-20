@@ -24,7 +24,7 @@ if TYPE_CHECKING:
         simulators,
     )
     from ._execution import cuda_available  # noqa: F401
-    from ._model import SignalModel, Simulator, simulate  # noqa: F401
+    from ._model import SignalModel  # noqa: F401
     from ._operator import ModelOperator  # noqa: F401
     from ._subspace import Subspace  # noqa: F401
 
@@ -46,17 +46,15 @@ def _load() -> None:
     try:
         from . import estimators, models, optim, sequence, simulators
         from ._execution import cuda_available
-        from ._model import SignalModel, Simulator, simulate
+        from ._model import SignalModel
         from ._operator import ModelOperator
         from ._subspace import Subspace
 
         public = {
             "ModelOperator": ModelOperator,
             "SignalModel": SignalModel,
-            "Simulator": Simulator,
             "Subspace": Subspace,
             "cuda_available": cuda_available,
-            "simulate": simulate,
         }
         namespace = globals()
         namespace.update(

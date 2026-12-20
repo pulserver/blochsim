@@ -116,7 +116,7 @@ constructs the sequence offline. Analytical models implement `evaluate()`.
 Teach the low-level `SequenceDescription` and operators as expert tools,
 not competing high-level model APIs.
 
-Functional `*_sim` calls wrap shipped signal models with the SIM consumer. Do not
+Functional `*_sim` calls construct and evaluate shipped signal models. Do not
 present them as the abstraction a user implements.
 
 Figures must remain readable at final documentation width in both light and

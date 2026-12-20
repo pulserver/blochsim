@@ -1,7 +1,6 @@
 """One-shot simulation of the shipped MR signal models.
 
-Each named function constructs its model and delegates to the same forward
-simulation consumer. See the corresponding class in :mod:`blochsim.models`
+Each named function constructs and evaluates its model. See the corresponding class in :mod:`blochsim.models`
 for the protocol, tissue properties and numerical settings.
 """
 
@@ -13,7 +12,7 @@ from typing import Any
 import torch
 
 from .. import models
-from .._model import SignalModel, simulate
+from .._model import SignalModel
 
 __all__ = [
     "asl_sim",
@@ -70,7 +69,11 @@ def _simulate(
         for name in tuple(values)
         if name in _CONSTRUCTOR and values[name] is not None
     }
-    return simulate(model(**held), diff=diff, **values)
+    acquisition = model(**held)
+    given = {name: value for name, value in values.items() if value is not None}
+    if diff is None:
+        return acquisition(**given)
+    return acquisition.jacobian(diff, **given)
 
 
 def asl_sim(

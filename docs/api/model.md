@@ -45,15 +45,14 @@ signal = mrf(T1=1000.0, T2=80.0)
 
 This simplified example samples immediately after each excitation; the built-in MRF model additionally specifies the echo timing. An analytical model can instead compute the signal directly from the tissue properties (see the {doc}`../examples/course` for implementations).
 
-The custom model is usable by the same consumers as a built-in model. `Simulator` wraps the model for forward simulation with optional tissue derivatives. Estimators and reconstruction operators take the same model, while sequence optimization uses a differentiable objective defined from the model:
+Call a custom model to simulate the signal or pass it to an estimator or reconstruction operator. Sequence optimization uses a differentiable objective defined from the same model:
 
 ```python
-from blochsim import ModelOperator, Simulator, Subspace
+from blochsim import ModelOperator, Subspace
 from blochsim.estimators import DictionaryMatcher, PERK
 from blochsim.optim import Bounded, SequenceDesign, crlb
 
-simulation = Simulator(mrf)
-signal = simulation.simulate(T1=1000.0, T2=80.0)
+signal = mrf(T1=1000.0, T2=80.0)
 t2_grid = torch.linspace(30.0, 150.0, 50)
 matcher = DictionaryMatcher(mrf).fit(T1=1000.0, T2=t2_grid)
 maps = matcher.map(signal)
@@ -76,8 +75,6 @@ The example optimizes the T2 sensitivity of the model, not the physical feasibil
 | Object | Description |
 | --- | --- |
 | {obj}`~blochsim.SignalModel` | Base class for a signal model. |
-| {obj}`~blochsim.Simulator` | Forward-simulation consumer of a signal model. |
-| {obj}`~blochsim.simulate` | Simulate an existing model, optionally returning its tissue Jacobian. |
 
 ## Handlers
 

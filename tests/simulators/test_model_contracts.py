@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim import SignalModel, simulate
+from blochsim import SignalModel
 from blochsim.models import (
     InversionRecoveryModel,
     MP2RAGEModel,
@@ -233,7 +233,7 @@ def test_execution_setting_is_not_a_closed_form_protocol_argument(
     expected = sequence(**tissue)
     torch.testing.assert_close(sequence(**tissue, execution=execution), expected)
     torch.testing.assert_close(sequence.bind(execution=execution)(**tissue), expected)
-    signal, derivative = simulate(sequence, diff="T1", **tissue, execution=execution)
+    signal, derivative = sequence.jacobian("T1", **tissue, execution=execution)
     expected_signal, expected_derivative = sequence.jacobian("T1", **tissue)
     torch.testing.assert_close(signal, expected_signal)
     torch.testing.assert_close(derivative, expected_derivative)

@@ -193,7 +193,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Takes the same request as `diff=` in each functional form, returning `(signal, jacobian)` instead of the signal.**
 
   :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.simulate`, {meth}`~blochsim.SignalModel.jacobian`. Tests: *scalar derivative*; *multiple gradient* (`test_spgr_func.py`).
+  Code: {meth}`~blochsim.SignalModel.jacobian`. Tests: *scalar derivative*; *multiple gradient* (`test_spgr_func.py`).
   :::
 - **Returns no parameter axis for a string-valued differentiation request; a sequence of names introduces an axis before the samples.**
 

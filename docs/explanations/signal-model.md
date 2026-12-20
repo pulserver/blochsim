@@ -60,13 +60,12 @@ For example, a saturation-recovery experiment consists of a saturation pulse, a 
 
 ## Evaluate a model
 
-A model is callable and stores default acquisition parameters. `Simulator` wraps a model to evaluate the signal and optionally its tissue Jacobian. The functions in `blochsim.simulators` construct the corresponding model and evaluate it in one call:
+A model is callable and stores default acquisition parameters. Use its `jacobian` method to evaluate the signal and tissue derivatives together. The functions in `blochsim.simulators` construct the corresponding model and evaluate it in one call:
 
 ```python
-from blochsim import Simulator
 from blochsim.simulators import fse_sim
 
-signal, derivative = Simulator(fse).simulate(flip=flip, T1=830.0, T2=80.0, diff="T2")
+signal, derivative = fse.jacobian("T2", flip=flip, T1=830.0, T2=80.0)
 signal = fse_sim(ESP=10.0, TR=3000.0, flip=flip, T1=830.0, T2=80.0)
 ```
 
@@ -103,7 +102,7 @@ BlochSim can reuse the packed event structure when the layout depends affinely o
 
 
 ```{note}
-API: {class}`~blochsim.SignalModel`, {func}`~blochsim.simulate`, {func}`~blochsim.sequence.combine_operators`.
+API: {class}`~blochsim.SignalModel`, {func}`~blochsim.sequence.combine_operators`.
 ```
 
 ```{tip}

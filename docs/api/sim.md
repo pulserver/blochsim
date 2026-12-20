@@ -4,10 +4,9 @@
 .. currentmodule:: blochsim.simulators
 ```
 
-Use a named function for one simulation. Supply the same protocol and tissue values documented by its corresponding model, and optionally `diff` for a tissue Jacobian. For repeated evaluations, construct the model once and call it or pass it to {class}`blochsim.Simulator`.
+Use a named function for one simulation. Supply the same protocol and tissue values documented by its corresponding model, and optionally `diff` for a tissue Jacobian. For repeated evaluations, construct the model once and call it.
 
 ```python
-from blochsim import Simulator
 from blochsim.models import FSEModel
 from blochsim.simulators import fse_sim
 
@@ -15,7 +14,7 @@ values = dict(T1=1000.0, T2=80.0)
 protocol = dict(flip=[150.0] * 8, ESP=5.0, TR=3000.0)
 signal = fse_sim(**protocol, **values)
 model = FSEModel(**protocol)
-signal, jacobian = Simulator(model).simulate(diff="T2", **values)
+signal, jacobian = model.jacobian("T2", **values)
 ```
 
 | Function | Model |

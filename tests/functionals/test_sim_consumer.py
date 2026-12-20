@@ -1,10 +1,11 @@
-"""The simulation consumer and functional conveniences use the model's evaluation."""
+"""Named simulation functions use the model's evaluation."""
 
 import numpy as np
 import pytest
 import torch
 
-from blochsim import SignalModel, Simulator, models, simulate, simulators
+import blochsim
+from blochsim import SignalModel, models, simulators
 
 
 @pytest.mark.parametrize("array", [np.asarray, torch.as_tensor])
@@ -50,11 +51,7 @@ def test_entry_points_have_the_same_signal_and_jacobian(
     }
     acquisition = model(**protocol)
     expected = acquisition.jacobian(diff, **tissue)
-    for result in (
-        Simulator(acquisition).simulate(diff=diff, **tissue),
-        simulate(acquisition, diff=diff, **tissue),
-        function(diff=diff, **protocol, **tissue),
-    ):
+    for result in (function(diff=diff, **protocol, **tissue),):
         for actual, reference in zip(result, expected, strict=True):
             assert type(actual) is type(reference)
             assert actual.shape == reference.shape
@@ -73,7 +70,8 @@ def test_model_catalogue_is_not_a_simulator_hierarchy():
     assert all(
         issubclass(getattr(models, name), SignalModel) for name in models.__all__
     )
-    assert not issubclass(Simulator, SignalModel)
+    assert not hasattr(blochsim, "Simulator")
+    assert not hasattr(blochsim, "simulate")
     assert not hasattr(models.FSEModel(), "simulate")
     assert len(simulators.__all__) == 25
 

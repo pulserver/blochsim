@@ -5,7 +5,7 @@ from dataclasses import replace
 import pytest
 import torch
 
-from blochsim import ModelOperator, SignalModel, Simulator, Subspace
+from blochsim import ModelOperator, SignalModel, Subspace
 from blochsim.estimators import PERK, DictionaryMatcher
 from blochsim.optim import Bounded, SequenceDesign, crlb
 from blochsim.sequence import (
@@ -52,7 +52,6 @@ def test_model_declarations_and_instance_policy():
     signal = model(T2=80.0)
     torch.testing.assert_close(signal, model(T2=80.0, B1=0.9))
     assert not torch.equal(signal, model(T2=80.0, B1=1.0))
-    torch.testing.assert_close(Simulator(model).simulate(T2=80.0), signal)
     ensemble = model(T2=torch.tensor([60.0, 80.0, 100.0]))
     basis = Subspace.fit(ensemble, rank=2)
     assert basis.project(ensemble).shape[-1] == 2

@@ -33,7 +33,7 @@
 
 ## How it works
 
-Construct a signal model for the acquisition, then evaluate it at the desired tissue properties. Scalar inputs describe one voxel; array inputs describe a batch of voxels or a spatial map. Event-based models use the extended phase graph (EPG) formalism; analytical models evaluate a signal equation directly. The same model can be passed to a `Simulator`, an estimator or a reconstruction operator. Calculate tissue derivatives with `jacobian`, or differentiate a scalar objective through PyTorch to optimize sequence parameters.
+Construct a signal model for the acquisition, then evaluate it at the desired tissue properties. Scalar inputs describe one voxel; array inputs describe a batch of voxels or a spatial map. Event-based models use the extended phase graph (EPG) formalism; analytical models evaluate a signal equation directly. The same model can be evaluated directly or passed to an estimator or reconstruction operator. Calculate tissue derivatives with `jacobian`, or differentiate a scalar objective through PyTorch to optimize sequence parameters.
 
 BlochSim simulates voxel-wise signal evolution. It does not perform arbitrary gradient-waveform simulation, spatial encoding or scanner safety validation.
 
