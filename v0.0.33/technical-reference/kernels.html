@@ -1,0 +1,850 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Kernels &#8212; BlochSim Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=bab88528" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=ec5845ee"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'technical-reference/kernels';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pulserver.github.io/blochsim/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.33';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://pulserver.github.io/blochsim/v0.0.33/technical-reference/kernels.html" />
+    <link rel="icon" href="../_static/blochsim-mark.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Developer guide" href="../developer-guide/index.html" />
+    <link rel="prev" title="Sequence description: reading rules" href="description.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="v0.0.33" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/blochsim-mark.svg" class="logo__image only-light" alt="blochsim"/>
+    <img src="../_static/blochsim-mark-dark.svg" class="logo__image only-dark pst-js-only" alt="blochsim"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    BlochSim
+                </a>
+            </li>
+        </ul>
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../user-guide/index.html">User guide</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html">2. Sequence operators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../examples/tours.html">Tours</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/04-perk.html">PERK: kernel ridge regression</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/signal-model.html">Signal model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/epg.html">Extended phase graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/description.html">Sequence description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/execution.html">Execution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/parameter-estimation.html">Parameter estimation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/model-based-reconstruction.html">Model-based reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../explanations/sequence-design.html">Sequence design</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/sim.html">Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/sequence.html">Sequences</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/estimators.html">Parameter estimation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/optim.html">Sequence design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/trains.html">Refocusing trains</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Technical reference</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="epg.html">Extended phase graphs: operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="description.html">Sequence description: reading rules</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Kernels</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer-guide/capabilities.html">Capabilities and limits</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../misc/index.html">Miscellaneous</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../misc/license.html">License</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/related.html">Related Projects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/contributors.html">Contributors</a></li>
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/pulserver/blochsim" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/pulserver/blochsim/edit/main/technical-reference/kernels.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/pulserver/blochsim/issues/new?title=Issue%20on%20page%20%2Ftechnical-reference/kernels.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../_sources/technical-reference/kernels.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Kernels</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#event-packing">Event packing</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#events-and-action-words">Events and action words</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#value-rebinding">Value rebinding</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#per-voxel-state">Per-voxel state</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fused-kernel">Fused kernel</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#layouts-and-compiles">Layouts and compiles</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#limits">Limits</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#declared-terms">Declared terms</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#real-subspace-path">Real-subspace path</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pulses">Pulses</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verification-against-closed-forms">Verification against closed forms</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scope-of-the-kernels">Scope of the kernels</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="kernels">
+<h1>Kernels<a class="headerlink" href="#kernels" title="Link to this heading">#</a></h1>
+<p>This page specifies the packed representation of a
+<a class="reference internal" href="../generated/blochsim.sequence.SequenceDescription.html#blochsim.sequence.SequenceDescription" title="blochsim.sequence.SequenceDescription"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceDescription</span></code></a> and the fused CPU and CUDA
+kernels that evaluate it.</p>
+<p>Related concepts: <a class="reference internal" href="../explanations/epg.html"><span class="doc">Extended phase graphs</span></a>,
+<a class="reference internal" href="../explanations/derivatives.html"><span class="doc">Derivatives</span></a>, <a class="reference internal" href="../explanations/execution.html"><span class="doc">Execution</span></a>.</p>
+<section id="event-packing">
+<h2>Event packing<a class="headerlink" href="#event-packing" title="Link to this heading">#</a></h2>
+<p>The simulation kernels receive a packed sequence description: a time-ordered list of events with their parameters and action flags. BlochSim uses the same packed representation for Python layouts and compatible descriptions imported from Pulseq or MRD.</p>
+<figure class="align-default" id="id7">
+<a class="reference internal image-reference" href="../_images/pipeline.png"><img alt="Operators to description to packed buffers to fused kernel to signal." src="../_images/pipeline.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Python constructs or rebinds the packed structure (left); the compiled kernel evaluates it (right). The kernel receives tissue arrays and nine flat event arrays and processes the complete event stream within one dispatch.</span><a class="headerlink" href="#id7" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>The event arrays are <code class="docutils literal notranslate"><span class="pre">duration</span></code>, <code class="docutils literal notranslate"><span class="pre">kind</span></code>, <code class="docutils literal notranslate"><span class="pre">flip</span></code>, <code class="docutils literal notranslate"><span class="pre">phase</span></code>, <code class="docutils literal notranslate"><span class="pre">action</span></code>,
+<code class="docutils literal notranslate"><span class="pre">output_index</span></code>, <code class="docutils literal notranslate"><span class="pre">shim_index</span></code>, <code class="docutils literal notranslate"><span class="pre">saturation</span></code> and <code class="docutils literal notranslate"><span class="pre">rf_frequency_hz</span></code>
+(<code class="docutils literal notranslate"><span class="pre">EVENT_PARAMETERS</span></code> in <code class="docutils literal notranslate"><span class="pre">src/blochsim/sequence/_parameters.py</span></code>, the parameter
+ABI shared by the dispatch, the C++ extension and the CUDA kernels).</p>
+<section id="events-and-action-words">
+<h3>Events and action words<a class="headerlink" href="#events-and-action-words" title="Link to this heading">#</a></h3>
+<p>The supported event kinds are WAIT, RF and ADC. Gradient-induced configuration-state shifts <a class="footnote-reference brackets" href="#id5" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> and spoiling are associated with events via the <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.EventAction</span></code> bit mask. <code class="docutils literal notranslate"><span class="pre">CRUSH_BEFORE</span></code> and <code class="docutils literal notranslate"><span class="pre">CRUSH_AFTER</span></code> apply the refocusing crushers, <code class="docutils literal notranslate"><span class="pre">SHIFT_AFTER</span></code> shifts by one order after a readout, and <code class="docutils literal notranslate"><span class="pre">SPOIL_AFTER</span></code> implements ideal spoiling. These actions are defined by the signal model rather than inferred from arbitrary gradient moments in a Pulseq file.</p>
+<figure class="align-default" id="id8">
+<a class="reference internal image-reference" href="../_images/event_stream.png"><img alt="A timeline of RF, ADC and wait events for a four-echo refocused train." src="../_images/event_stream.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Event description of a four-echo refocused train generated by
+<a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.describe" title="blochsim.SignalModel.describe"><code class="xref py py-meth docutils literal notranslate"><span class="pre">describe()</span></code></a>. The refocusing events include crusher
+actions before and after each RF pulse. ADC role and echo flags allow
+reconstruction to select samples directly.</span><a class="headerlink" href="#id8" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>The operators (<code class="docutils literal notranslate"><span class="pre">Excitation</span></code>, <code class="docutils literal notranslate"><span class="pre">Refocusing</span></code>, <code class="docutils literal notranslate"><span class="pre">AdcSample</span></code>, <code class="docutils literal notranslate"><span class="pre">DephasingGradient</span></code>, <code class="docutils literal notranslate"><span class="pre">Spoil</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Delay</span></code> and the readout modules built from them) generate this event representation. Custom modules composed of these
+operators, such as T2 preparation or MT saturation modules, use the same
+compiled kernels.</p>
+</section>
+<section id="value-rebinding">
+<h3>Value rebinding<a class="headerlink" href="#value-rebinding" title="Link to this heading">#</a></h3>
+<figure class="align-default" id="id9">
+<a class="reference internal image-reference" href="../_images/binding.png"><img alt="The packed buffers, with the four that change per call marked." src="../_images/binding.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Packed event arrays updated when protocol values change without changing the
+resolved event structure.</span><a class="headerlink" href="#id9" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>Protocol values are often mapped affinely into packed event parameters: for example degrees are converted to radians and timestamps accumulate multiples of an echo spacing. The binder attempts to represent each duration, flip angle and phase as an offset plus a scaled value from one argument. Two forward-mode passes recover the scale and source index, using a unit tangent and a tangent of consecutive integers. Subsequent calls can then update the buffers using array operations. Sample times are obtained from the cumulative durations.</p>
+<p>The map is rejected if the recovered indices are nonintegers or if its predictions fail verification against a separate fresh packing (<code class="docutils literal notranslate"><span class="pre">src/blochsim/_model/_binding.py</span></code>). Rejected bindings are cached; <code class="docutils literal notranslate"><span class="pre">repetitions=&quot;auto&quot;</span></code> also precludes reuse of a fixed packed structure.</p>
+</section>
+</section>
+<section id="per-voxel-state">
+<h2>Per-voxel state<a class="headerlink" href="#per-voxel-state" title="Link to this heading">#</a></h2>
+<figure class="align-default" id="id10">
+<a class="reference internal image-reference" href="../_images/state_memory.png"><img alt="The three configuration-state families and their memory requirements per voxel." src="../_images/state_memory.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Storage of the configuration states as a function of the number of orders.
+With complex64, 20 orders require 480 bytes per voxel, or approximately 480 MB
+for one million voxels. The simulation also needs buffers for tissue, events, samples and, when requested, derivatives.</span><a class="headerlink" href="#id10" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>Each voxel contains the three state families <span class="math notranslate nohighlight">\(F^+_k\)</span>, <span class="math notranslate nohighlight">\(F^-_k\)</span> and <span class="math notranslate nohighlight">\(Z_k\)</span>.
+The signal model’s <code class="docutils literal notranslate"><span class="pre">states=</span></code> or the engine’s <code class="docutils literal notranslate"><span class="pre">nstates=</span></code> specifies the number of
+orders. The default is one plus the total number of <code class="docutils literal notranslate"><span class="pre">CRUSH_BEFORE</span></code>,
+<code class="docutils literal notranslate"><span class="pre">CRUSH_AFTER</span></code> and <code class="docutils literal notranslate"><span class="pre">SHIFT_AFTER</span></code> actions across all repetitions, limited to
+the range 8–64.</p>
+</section>
+<section id="fused-kernel">
+<h2>Fused kernel<a class="headerlink" href="#fused-kernel" title="Link to this heading">#</a></h2>
+<figure class="align-default" id="id11">
+<a class="reference internal image-reference" href="../_images/fusion.png"><img alt="A launch per event crossing memory each time, against one fused launch." src="../_images/fusion.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">A tensor-based EPG implementation may launch separate operations for every sequence event and transfer its state through global memory repeatedly. Fusing the event loop reduces those intermediate transfers. The CUDA implementation retains state in registers or shared memory where possible, and parallelizes the event evaluation across voxels.</span><a class="headerlink" href="#id11" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>The CPU kernels are a threaded C++ extension (<code class="docutils literal notranslate"><span class="pre">_epg_cpu.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">_perk_cpu.cpp</span></code>)
+using a persistent worker pool (<code class="docutils literal notranslate"><span class="pre">_threads.hpp</span></code>). The CUDA kernels
+are compiled ahead of time (<code class="docutils literal notranslate"><span class="pre">_gpu.cu</span></code>, <code class="docutils literal notranslate"><span class="pre">_epg_kernels.hpp</span></code>, <code class="docutils literal notranslate"><span class="pre">_pools_kernels.hpp</span></code>),
+with a block of threads per program. Both kernel implementations provide the simulation, supported derivative modes, real-subspace specialization and pool models. Their agreement is checked numerically to float32 precision.
+On Linux the same CUDA kernels are also compiled for the host (<code class="docutils literal notranslate"><span class="pre">_gpu_host</span></code>),
+which is how the suite checks them without a card.</p>
+<p>The CPU train-design extension (<code class="docutils literal notranslate"><span class="pre">_trains_cpu.cpp</span></code>, exposed through
+<code class="docutils literal notranslate"><span class="pre">blochsim.trains</span></code>) uses the same worker pool. It solves the inverse CPMG
+problem for a prescribed echo signal in double precision. The train-design
+and single-precision simulation kernels share the real-subspace shift and
+rotation operators in <code class="docutils literal notranslate"><span class="pre">_real_subspace.hpp</span></code>.</p>
+<section id="layouts-and-compiles">
+<h3>Layouts and compiles<a class="headerlink" href="#layouts-and-compiles" title="Link to this heading">#</a></h3>
+<p>CUDA EPG kernel specialization is determined by the layout (<code class="docutils literal notranslate"><span class="pre">_layout.hpp</span></code>):
+number of pools, RF rotation representation, presence of per-voxel tissue
+maps, number of problems assigned to a thread and single-train versus
+multiple-train evaluation. Other switches are evaluated at runtime once per
+event for the entire thread block, avoiding separate compilation for every
+combination. The event loops are templated on the numeric type
+(<code class="docutils literal notranslate"><span class="pre">_layout_numbers.hpp</span></code>): <code class="docutils literal notranslate"><span class="pre">float</span></code> for forward simulation and <code class="docutils literal notranslate"><span class="pre">num::Dual</span></code> for
+Jacobian-vector products. Reverse-mode kernels checkpoint the state
+periodically during the forward pass and recompute each interval during the
+backward pass. Layout kernels take precedence over tile kernels when the
+state rows fit within a warp.</p>
+</section>
+<section id="limits">
+<h3>Limits<a class="headerlink" href="#limits" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>1024 threads per block.</strong> A tile holds one state order per thread, so an
+EPG launch with more than 1024 orders, or a pooled one whose orders times
+pools pass 1024, is refused with the kernel’s name. A thread holds
+<code class="docutils literal notranslate"><span class="pre">Y_LANES</span></code> problems in registers (<code class="docutils literal notranslate"><span class="pre">_lanes.hpp</span></code>), so one read of each event
+serves all of them.</p></li>
+<li><p><strong>32-bit indexing.</strong> The EPG kernels index with <code class="docutils literal notranslate"><span class="pre">bsk::index_t</span></code>, a 32-bit
+integer (<code class="docutils literal notranslate"><span class="pre">_tile.hpp</span></code>). An offset that can pass <span class="math notranslate nohighlight">\(2^{31}\)</span> is cast to 64 bits
+where it is formed, and the launcher refuses an integer argument that does
+not fit rather than truncating it.</p></li>
+</ul>
+</section>
+</section>
+<section id="declared-terms">
+<h2>Declared terms<a class="headerlink" href="#declared-terms" title="Link to this heading">#</a></h2>
+<p>Optional tissue terms can be excluded or simplified when they are absent or have neutral scalar values. The simulation determines the kernel configuration from the property fields and supplied inputs. In particular, off-resonance, diffusion, flow and transmit terms can require different calculations, and additional pools require coupled relaxation and exchange.</p>
+<figure class="align-default" id="id12">
+<a class="reference internal image-reference" href="../_images/declared_physics.png"><img alt="Run time of the same schedule with off-resonance and with diffusion declared." src="../_images/declared_physics.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The same fingerprinting sequence and voxels, with additional physical effects
+declared each time, measured on the machine that built this page. Adding a second pool selects a different kernel with a coupled
+relaxation-exchange operator <a class="footnote-reference brackets" href="#id4" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> instead of scalar relaxation factors.</span><a class="headerlink" href="#id12" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="real-subspace-path">
+<h2>Real-subspace path<a class="headerlink" href="#real-subspace-path" title="Link to this heading">#</a></h2>
+<p>For suitable sequences with a common RF phase (possibly reversed by 180°), negligible off-resonance, no transmit phase variation or flow and hard pulses, the configuration states can be confined to a one-dimensional complex subspace. The real-subspace kernel represents this evolution using real arithmetic. Opposite RF phases can be encoded as signed flip angles, and a 180° receiver phase shift as a sign change. These transformations preserve the evolution and its derivatives.</p>
+<figure class="align-default" id="id13">
+<a class="reference internal image-reference" href="../_images/real_subspace.png"><img alt="A state trajectory on a line against one filling the plane, and the run times of each." src="../_images/real_subspace.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Left, the recorded state in the two cases. Right, the same 64-echo train over
+the same voxels with the excitation in phase with the refocusing pulses, a
+quarter turn from them, and in phase with off-resonance declared. Only the
+first is confined to the axis.</span><a class="headerlink" href="#id13" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>The implementation checks eligibility for real arithmetic for each
+simulation (<code class="docutils literal notranslate"><span class="pre">real_subspace_axis</span></code> in
+<code class="docutils literal notranslate"><span class="pre">src/blochsim/sequence/_accelerators.py</span></code>). Small simulations skip the check
+when its estimated overhead exceeds the benefit (<code class="docutils literal notranslate"><span class="pre">detection</span></code> in
+<code class="docutils literal notranslate"><span class="pre">_calibration.py</span></code>). Off-resonance can produce real echo samples while the
+magnetization evolves in the complex plane between echoes. Similarly, an
+excitation phase differing from the refocusing phase by 90°, shaped pulses
+with a rotation-axis component along <span class="math notranslate nohighlight">\(z\)</span>, and trains alternating between
+quadrature phases cannot use this real-subspace specialization. On the
+host, the real-subspace kernels run blocks of eight trains in SIMD lanes
+(<code class="docutils literal notranslate"><span class="pre">REAL_LANES</span></code>); <code class="docutils literal notranslate"><span class="pre">BLOCHSIM_REAL_SCALAR=1</span></code> routes them through the
+one-train-at-a-time kernels instead.</p>
+</section>
+<section id="pulses">
+<h2>Pulses<a class="headerlink" href="#pulses" title="Link to this heading">#</a></h2>
+<p>The default RF events are instantaneous rotations. A shaped pulse can be integrated into a transition table over slice position and effective flip angle <a class="footnote-reference brackets" href="#id6" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>, evaluated by cubic Hermite interpolation. The transmit scaling multiplies the nominal flip angle and the RF phase factors out. Supply a shaped RF definition with <code class="docutils literal notranslate"><span class="pre">pulse=</span></code> and request spatial averaging with <code class="docutils literal notranslate"><span class="pre">across_slice=</span></code> (see <a class="reference internal" href="epg.html"><span class="doc">Extended phase graphs: operators</span></a>).</p>
+</section>
+<section id="verification-against-closed-forms">
+<h2>Verification against closed forms<a class="headerlink" href="#verification-against-closed-forms" title="Link to this heading">#</a></h2>
+<p>The event-based simulation is tested against analytical steady-state
+solutions where these are available. Individual operator tests in
+<code class="docutils literal notranslate"><span class="pre">tests/epg/</span></code> compare configuration-state shifts, RF rotations, relaxation,
+diffusion, flow, spoiling and two- and three-pool longitudinal evolution with
+independent analytical expressions.</p>
+<figure class="align-default" id="id14">
+<a class="reference internal image-reference" href="../_images/closed_form_agreement.png"><img alt="The simulated spoiled steady state over the Ernst curve, and the difference between them." src="../_images/closed_form_agreement.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Event-based spoiled gradient-echo simulation compared with the analytical
+Ernst equation. The results agree to float32 precision except at the smallest
+flip angles, where 300 repetitions are insufficient to establish the steady
+state.</span><a class="headerlink" href="#id14" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="scope-of-the-kernels">
+<h2>Scope of the kernels<a class="headerlink" href="#scope-of-the-kernels" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Gradient waveforms.</strong> The configuration-order model uses one reference crusher moment for a sequence. It does not represent arbitrary per-event gradient waveforms, independent bipolar moments or a general <span class="math notranslate nohighlight">\(b\)</span>-tensor.</p></li>
+<li><p><strong>Intravoxel off-resonance.</strong> The simulator accepts a mean voxel off-resonance and, for supported regular dephasing schedules, a Lorentzian intravoxel broadening parameter <span class="math notranslate nohighlight">\(T_2'\)</span>. Arbitrary spatial field distributions are not represented.</p></li>
+<li><p><strong>Exchange topology.</strong> Free water, up to four secondary exchanging pools and a semisolid pool are supported. Each secondary pool exchanges only with the primary water pool, and the pool fractions cannot exceed the available voxel magnetization.</p></li>
+</ul>
+<p>See <a class="reference internal" href="../developer-guide/capabilities.html"><span class="doc">Capabilities and limits</span></a> for additional limits of execution and differentiation.</p>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+</section>
+</section>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="id4" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">1</a><span class="fn-bracket">]</span></span>
+<p>Malik, S. J., Teixeira, R. P. A. G., Hajnal, J. V., “Extended phase
+graph formalism for systems with magnetization transfer and exchange”,
+Magnetic Resonance in Medicine 80.2 (2018), pp. 767-779.
+<a class="reference external" href="https://doi.org/10.1002/mrm.27040">https://doi.org/10.1002/mrm.27040</a></p>
+</aside>
+<aside class="footnote brackets" id="id5" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">2</a><span class="fn-bracket">]</span></span>
+<p>Weigel, M., “Extended phase graphs: dephasing, RF pulses, and echoes -
+pure and simple”, Journal of Magnetic Resonance Imaging 41.2 (2015),
+pp. 266-295. <a class="reference external" href="https://doi.org/10.1002/jmri.24619">https://doi.org/10.1002/jmri.24619</a></p>
+</aside>
+<aside class="footnote brackets" id="id6" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">3</a><span class="fn-bracket">]</span></span>
+<p>Guenthner, C., Amthor, T., Doneva, M., Kozerke, S., “A unifying view on
+extended phase graphs and Bloch simulations for quantitative MRI”,
+Scientific Reports 11 (2021), 21289.
+<a class="reference external" href="https://doi.org/10.1038/s41598-021-00233-6">https://doi.org/10.1038/s41598-021-00233-6</a></p>
+</aside>
+</aside>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="description.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Sequence description: reading rules</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../developer-guide/index.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Developer guide</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#event-packing">Event packing</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#events-and-action-words">Events and action words</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#value-rebinding">Value rebinding</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#per-voxel-state">Per-voxel state</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fused-kernel">Fused kernel</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#layouts-and-compiles">Layouts and compiles</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#limits">Limits</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#declared-terms">Declared terms</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#real-subspace-path">Real-subspace path</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pulses">Pulses</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verification-against-closed-forms">Verification against closed forms</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scope-of-the-kernels">Scope of the kernels</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By BlochSim Contributors
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2024, BlochSim Contributors.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
