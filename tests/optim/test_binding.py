@@ -14,7 +14,7 @@ from copy import copy
 import pytest
 import torch
 
-from blochsim._model import SignalModel
+from blochsim._model import EPGModel
 from blochsim._model._binding import bind
 from blochsim.models import (
     FSEModel,
@@ -82,7 +82,7 @@ def packings(monkeypatch):
 @pytest.mark.parametrize("simulator,design,tissue", PROTOCOLS)
 def test_the_bound_buffers_are_the_packed_ones(simulator, design, tissue) -> None:
     """The whole claim, at the values the structure was resolved at."""
-    played = simulator.played(**design)
+    played = simulator._played(**design)
     packing = bind(
         simulator, played, repetitions=simulator.repetitions, record=simulator.record
     )
@@ -108,7 +108,7 @@ def test_the_bound_buffers_follow_values_the_map_never_saw(
     in a different order lands within an ulp, and the packer's order is not
     something a map read off its derivative can reproduce.
     """
-    played = simulator.played(**design)
+    played = simulator._played(**design)
     packing = bind(
         simulator, played, repetitions=simulator.repetitions, record=simulator.record
     )
@@ -118,7 +118,7 @@ def test_the_bound_buffers_follow_values_the_map_never_saw(
         **{name: played[name] * 0.63 + 4.0 for name in packing.varying},
     }
     fresh = pack_description(
-        simulator.describe(**elsewhere),
+        simulator._describe(**elsewhere),
         repetitions=simulator.repetitions,
         record=simulator.record,
         device=torch.device("cpu"),
@@ -279,12 +279,15 @@ def test_a_simulator_holding_a_description_is_left_alone(packings) -> None:
     for a binding must change neither the answer nor the route.
     """
 
-    class Bare(SignalModel):
+    class Bare(EPGModel):
         properties = FSEModel.properties
         handlers = FSEModel.handlers
 
+        def layout(self, **protocol):
+            raise NotImplementedError("imported or internal test model")
+
     builder = FSEModel(ESP=5.0, TR=3000.0, states=10)
-    description = builder.describe(**builder.played(flip=torch.full((8,), 120.0)))
+    description = builder._describe(**builder._played(flip=torch.full((8,), 120.0)))
     settings = {
         "states": 10,
     }
@@ -363,7 +366,7 @@ def test_a_repetition_time_that_varies_is_bound() -> None:
         "flip": torch.linspace(5.0, 60.0, 24),
         "TR": torch.linspace(9.0, 14.0, 24),
     }
-    played = simulator.played(**design)
+    played = simulator._played(**design)
     packing = bind(
         simulator, played, repetitions=simulator.repetitions, record=simulator.record
     )
@@ -372,7 +375,7 @@ def test_a_repetition_time_that_varies_is_bound() -> None:
 
     elsewhere = {**played, **{name: played[name] * 0.63 + 1.0 for name in design}}
     fresh = pack_description(
-        simulator.describe(**elsewhere),
+        simulator._describe(**elsewhere),
         repetitions=simulator.repetitions,
         record=simulator.record,
         device=torch.device("cpu"),
@@ -432,7 +435,7 @@ def test_resolving_walks_the_stream_once_per_argument(design, packings) -> None:
     extra one is not a rounding error in what resolving costs.
     """
     simulator = MRFModel(TR=10.0, TI=20.0, states=10)
-    played = simulator.played(**design)
+    played = simulator._played(**design)
     packings.clear()
 
     packing = bind(
@@ -452,9 +455,9 @@ def test_the_sample_times_are_the_clock_the_intervals_make() -> None:
     each time -- the echo spacing here would come back wrong by percents.
     """
     simulator = FSEModel(ESP=5.0, TR=1e6, states=10)
-    played = simulator.played(flip=torch.full((64,), 120.0))
+    played = simulator._played(flip=torch.full((64,), 120.0))
     packed = pack_description(
-        simulator.describe(**played),
+        simulator._describe(**played),
         repetitions=3,
         record="all",
         device=torch.device("cpu"),

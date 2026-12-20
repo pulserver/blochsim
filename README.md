@@ -57,7 +57,7 @@ fse = FSEModel(ESP=5.0, TR=3000.0)  # ms
 flip = torch.full((48,), 180.0)  # degrees, one per echo
 
 signal = fse(flip=flip, T1=1000.0, T2=torch.tensor([80.0, 110.0, 2000.0]))
-signal, dT2 = fse.jacobian("T2", flip=flip, T1=1000.0, T2=80.0)
+signal, dT2 = fse(diff="T2", flip=flip, T1=1000.0, T2=80.0)
 ```
 
 ## Documentation

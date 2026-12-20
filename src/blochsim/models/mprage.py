@@ -11,12 +11,11 @@ import numpy.typing as npt
 import torch
 
 from .. import EventHandlers
-from .._model import SignalModel
-from ..operators import Excitation, IdealInversion, SampleThenSpoil
-from ..sequence import AdcRole
+from .._model import EPGModel
+from ..operators import AdcRole, Excitation, IdealInversion, SampleThenSpoil
 
 
-class MPRAGEModel(SignalModel):
+class MPRAGEModel(EPGModel):
     """MPRAGE and MPnRAGE: an inversion followed by a spoiled gradient-echo train.
 
     The EPG model simulates one inversion followed by a train of spoiled
@@ -122,8 +121,8 @@ class MPRAGEModel(SignalModel):
             angles = angles.expand(shots)
         elif angles.numel() != shots:
             raise ValueError("flip must be scalar or contain one value per shot")
-        turns = torch.deg2rad(self.per_event(phases, angles))
-        readout_s = self.per_event(TR, angles) * 1e-3
+        turns = torch.deg2rad(self._per_event(phases, angles))
+        readout_s = self._per_event(TR, angles) * 1e-3
         inversion_s = TI * 1e-3
         if bool(inversion_s < readout_s[:before].sum()):
             raise ValueError("TI must not precede the first MPRAGE excitation")
@@ -150,10 +149,10 @@ class MPRAGEModel(SignalModel):
             parts.append(readout)
         return parts
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
+    def _evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the reference shot, or a sample per shot when more are recorded."""
-        signal = super().evaluate(properties, **sequence)
-        played = self.played(**sequence)
+        signal = super()._evaluate(properties, **sequence)
+        played = self._played(**sequence)
         one_shot = played.get("sampled", "reference") == "reference"
         if one_shot and sequence.get("record", self.record) != "all":
             return signal[..., 0]

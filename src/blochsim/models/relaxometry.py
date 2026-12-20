@@ -14,10 +14,10 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import SignalModel
+from .._model import ClosedFormModel
 
 
-class InversionRecoveryModel(SignalModel):
+class InversionRecoveryModel(ClosedFormModel):
     """Analytic inversion-recovery signal for T1 relaxometry.
 
     An inversion is followed by a delay ``TI`` and a readout that eliminates
@@ -64,7 +64,7 @@ class InversionRecoveryModel(SignalModel):
         "offset": None,
     }
 
-    def evaluate(
+    def _evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -72,7 +72,7 @@ class InversionRecoveryModel(SignalModel):
         TR: float | npt.ArrayLike | None = None,
     ) -> torch.Tensor:
         """Return the longitudinal magnetization at each inversion time."""
-        held = self.with_contrast_axis(properties, TI, 0.0 if TR is None else TR)
+        held = self._with_contrast_axis(properties, TI, 0.0 if TR is None else TR)
         rate = 1e3 / held["T1"]
         efficiency = held.get("inv_efficiency", 1.0)
 
@@ -83,7 +83,7 @@ class InversionRecoveryModel(SignalModel):
         return held.get("M0", 1.0) * recovered + held.get("offset", 0.0)
 
 
-class MultiEchoModel(SignalModel):
+class MultiEchoModel(ClosedFormModel):
     """Multi-echo T2 relaxometry, in closed form.
 
     Monoexponential transverse decay ``M0 exp(-TE / T2) + offset``, one real
@@ -122,19 +122,19 @@ class MultiEchoModel(SignalModel):
         "offset": None,
     }
 
-    def evaluate(
+    def _evaluate(
         self,
         properties: Mapping[str, Any],
         *,
         TE: float | npt.ArrayLike,
     ) -> torch.Tensor:
         """Return the transverse magnetization at each echo time."""
-        held = self.with_contrast_axis(properties, TE)
+        held = self._with_contrast_axis(properties, TE)
         decay = torch.exp(-1e3 / held["T2"] * TE * 1e-3)
         return held.get("M0", 1.0) * decay + held.get("offset", 0.0)
 
 
-class DoubleAngleModel(SignalModel):
+class DoubleAngleModel(ClosedFormModel):
     """Analytic signal model for double-angle transmit-field mapping.
 
     For a fully relaxed spin system the real signal at nominal flip angle a is
@@ -170,13 +170,13 @@ class DoubleAngleModel(SignalModel):
         "M0": None,
     }
 
-    def evaluate(
+    def _evaluate(
         self,
         properties: Mapping[str, Any],
         *,
         flip: float | npt.ArrayLike,
     ) -> torch.Tensor:
         """Return the transverse magnetization each flip angle produces."""
-        held = self.with_contrast_axis(properties, flip)
+        held = self._with_contrast_axis(properties, flip)
         turned = held.get("B1", 1.0) * (torch.pi / 180.0) * flip
         return held.get("M0", 1.0) * torch.sin(turned)

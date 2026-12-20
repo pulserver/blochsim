@@ -11,11 +11,11 @@ import numpy.typing as npt
 import torch
 
 from .. import EventHandlers
-from .._model import SignalModel
+from .._model import EPGModel
 from ..operators import CrushedRefocusing, Excitation, SampleEchoCenter
 
 
-class FSEModel(SignalModel):
+class FSEModel(EPGModel):
     """Extended phase graph simulation of a fast spin-echo (FSE/TSE/RARE) train.
 
     One excitation is followed by a series of refocusing pulses separated by
@@ -93,7 +93,7 @@ class FSEModel(SignalModel):
     ) -> list:
         """Place the excitation, refocusing pulses and ADC samples at their prescribed times."""
         angles = torch.deg2rad(torch.atleast_1d(torch.as_tensor(flip)))
-        turns = torch.deg2rad(self.per_event(phases, angles))
+        turns = torch.deg2rad(self._per_event(phases, angles))
         return self._train(angles, turns, turns, ESP, exc_flip, exc_phase)
 
     def _train(
@@ -129,22 +129,22 @@ class FSEModel(SignalModel):
             parts.append((echo_s, self.handlers.readout(demodulation[..., index])))
         return parts
 
-    def repetition_s(self, played_s: Any, **protocol: Any) -> Any:
+    def _repetition_s(self, played_s: Any, **protocol: Any) -> Any:
         """Return ``TR`` in seconds, 1e6 ms when not given."""
         del played_s
         return protocol.get("TR", 1e6) * 1e-3
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
+    def _evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the signal at every echo.
 
         Trains with different ``TR`` are simulated separately and stacked along the
         leading axis of ``TR`` and of the per-echo arguments batched with it.
         """
-        played = self.played(**sequence)
+        played = self._played(**sequence)
         repetition = played.get("TR")
         playings = sequence.get("repetitions", self.repetitions)
         if not torch.is_tensor(repetition) or repetition.numel() < 2 or playings == 1:
-            return super().evaluate(properties, **sequence)
+            return super()._evaluate(properties, **sequence)
         trains = repetition.shape[0]
         batched = {
             name: value
@@ -153,7 +153,7 @@ class FSEModel(SignalModel):
         }
         return torch.stack(
             [
-                super(FSEModel, self).evaluate(
+                super(FSEModel, self)._evaluate(
                     properties,
                     **{
                         **sequence,
@@ -246,7 +246,7 @@ class HyperechoModel(FSEModel):
     ) -> list:
         """Construct the symmetric refocusing train and place its echo samples."""
         before = torch.deg2rad(torch.atleast_1d(torch.as_tensor(flip)))
-        turns = torch.deg2rad(self.per_event(phases, before))
+        turns = torch.deg2rad(self._per_event(phases, before))
         central = torch.full_like(before[..., :1], torch.pi / 180.0 * refocusing)
         angles = torch.cat([before, central, before.flip(-1)], dim=-1)
         turns = torch.cat(

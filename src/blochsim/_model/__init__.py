@@ -1,5 +1,6 @@
-"""Signal-model authoring."""
+"""Signal-model interfaces."""
 
-from ._state_machine import EventHandlers, SignalModel
+from ._signal import ClosedFormModel, SignalModel
+from ._state_machine import EPGModel, EventHandlers
 
-__all__ = ["EventHandlers", "SignalModel"]
+__all__ = ["SignalModel", "EPGModel", "ClosedFormModel", "EventHandlers"]

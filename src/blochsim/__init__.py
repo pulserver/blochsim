@@ -25,7 +25,12 @@ if TYPE_CHECKING:
         simulators,
     )
     from ._execution import cuda_available  # noqa: F401
-    from ._model import EventHandlers, SignalModel  # noqa: F401
+    from ._model import (  # noqa: F401
+        ClosedFormModel,
+        EPGModel,
+        EventHandlers,
+        SignalModel,
+    )
     from ._operator import ModelOperator  # noqa: F401
     from ._subspace import Subspace  # noqa: F401
 
@@ -45,7 +50,7 @@ def _load() -> None:
     global _loaded
     _loading.here = True
     try:
-        from ._model import EventHandlers, SignalModel
+        from ._model import ClosedFormModel, EPGModel, EventHandlers, SignalModel
 
         globals()["EventHandlers"] = EventHandlers
         from . import estimators, models, operators, optim, sequence, simulators
@@ -56,6 +61,8 @@ def _load() -> None:
         public = {
             "ModelOperator": ModelOperator,
             "SignalModel": SignalModel,
+            "EPGModel": EPGModel,
+            "ClosedFormModel": ClosedFormModel,
             "EventHandlers": EventHandlers,
             "Subspace": Subspace,
             "cuda_available": cuda_available,

@@ -1227,7 +1227,7 @@ def test_a_split_pulse_records_the_train_its_sum_records():
     the per-voxel rotation, and the answer is the one the flip-and-phase route
     gives for the field the channels sum to.
     """
-    from blochsim.sequence import EpgEngine, TissueProperties
+    from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
     flips = torch.deg2rad(torch.linspace(100.0, 170.0, ECHOES))
     split, plain = _split_across_two_channels(flips)
@@ -1291,7 +1291,7 @@ def test_a_split_pulse_leaves_the_transmit_phase_to_the_rotation():
 
 
 def _tissue_properties(magnitude, phase):
-    from blochsim.sequence import TissueProperties
+    from blochsim.sequence._simulation import TissueProperties
 
     return TissueProperties(
         t1_ms=torch.linspace(700.0, 1300.0, VOXELS),
@@ -1319,7 +1319,7 @@ def test_a_single_channel_train_never_reaches_the_pair():
 def test_a_static_shim_beside_a_dynamic_pulse_is_refused():
     from dataclasses import replace
 
-    from blochsim.sequence import ShimDefinition
+    from blochsim.sequence._description import ShimDefinition
     from blochsim.sequence._simulation import _dynamic_transmit
 
     split, _ = _split_across_two_channels(torch.deg2rad(torch.full((ECHOES,), 140.0)))
@@ -1347,7 +1347,8 @@ def test_the_dispatch_hands_the_kernels_a_pair_and_no_table(monkeypatch):
     """Agreement with the flip-and-phase route is only evidence about the pair
     if the pair is what ran.
     """
-    from blochsim.sequence import EpgEngine, _accelerators
+    from blochsim.sequence import _accelerators
+    from blochsim.sequence._simulation import EpgEngine
 
     split, _ = _split_across_two_channels(torch.deg2rad(torch.full((ECHOES,), 140.0)))
     magnitude, phase = _sensitivities()
@@ -1375,7 +1376,8 @@ def test_a_dynamic_pulse_is_integrated_across_the_slice():
     """Asking for positions spreads each voxel over them and averages the
     recorded signal, so a selective pulse records less than an ideal one.
     """
-    from blochsim.sequence import EpgEngine, integrate_slice_profile
+    from blochsim.sequence._simulation import EpgEngine
+    from blochsim.sequence._transition import integrate_slice_profile
 
     flips = torch.deg2rad(torch.full((ECHOES,), 150.0))
     split, _ = _split_across_two_channels(flips)
@@ -1407,7 +1409,7 @@ def test_a_relaxation_gradient_reaches_through_the_pair():
     around it, so a relaxation gradient is the one the flip-and-phase route
     returns for the same field.
     """
-    from blochsim.sequence import EpgEngine, TissueProperties
+    from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
     flips = torch.deg2rad(torch.linspace(100.0, 170.0, ECHOES))
     split, plain = _split_across_two_channels(flips)
@@ -1442,7 +1444,7 @@ def test_the_flip_gradient_comes_back_through_the_pulse_integral():
     it has to be the gradient the flip-and-phase route gives for the field the
     channels sum to.
     """
-    from blochsim.sequence import EpgEngine, TissueProperties
+    from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
     magnitude, phase = _sensitivities()
     combined = torch.polar(magnitude, phase).mean(dim=0)
@@ -1479,7 +1481,7 @@ def test_a_transmit_gradient_comes_back_through_the_pulse_integral(name: str):
     """Against central differences, because there is no second route to the
     per-channel maps: the pair is the only thing that reads them.
     """
-    from blochsim.sequence import EpgEngine, TissueProperties
+    from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
     magnitude, phase = _sensitivities()
     split, _ = _split_across_two_channels(
@@ -1526,7 +1528,7 @@ def test_a_forward_direction_follows_the_pair():
     brings a cotangent back from it, so a directional derivative through the
     per-channel maps is the one differencing the simulation gives.
     """
-    from blochsim.sequence import EpgEngine, TissueProperties
+    from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
     magnitude, phase = _sensitivities()
     split, _ = _split_across_two_channels(
@@ -1568,7 +1570,7 @@ def test_a_hessian_vector_product_reaches_through_the_pair():
     """The second derivative is the first one differenced, and the pair carries
     both halves: a direction along it going in, a curvature coming back.
     """
-    from blochsim.sequence import EpgEngine, TissueProperties
+    from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
     magnitude, phase = _sensitivities()
     nominal = torch.deg2rad(torch.linspace(100.0, 170.0, ECHOES))

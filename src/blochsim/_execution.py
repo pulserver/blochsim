@@ -239,7 +239,7 @@ def execution_device(
 
     Examples
     --------
-    >>> from blochsim.sequence import execution_device
+    >>> from blochsim._execution import execution_device
     >>> from blochsim.models import FSEModel
     >>> with execution_device("cpu"):
     ...     signal = FSEModel(flip=[150.0] * 4, ESP=5.0)(T1=1000.0, T2=80.0)

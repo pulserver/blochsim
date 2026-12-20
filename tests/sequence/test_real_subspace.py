@@ -10,7 +10,6 @@ from unittest import mock
 import pytest
 import torch
 
-from blochsim.sequence import EpgEngine
 from blochsim.sequence import _accelerators as accelerators
 from blochsim.sequence._accelerators import (
     _one_axis,
@@ -20,7 +19,7 @@ from blochsim.sequence._accelerators import (
 )
 from blochsim.sequence._builders import fse_description
 from blochsim.sequence._parameters import FLOAT_NAMES, OUTSIDE_THE_SUBSPACE
-from blochsim.sequence._simulation import TissueProperties, _prepare_tissue
+from blochsim.sequence._simulation import EpgEngine, TissueProperties, _prepare_tissue
 
 # The gradients a real adjoint does produce: every differentiable input the
 # subspace contains. Derived rather than listed, so a new parameter cannot
@@ -637,10 +636,7 @@ def test_an_adjoint_that_stays_in_the_subspace_reaches_the_real_kernel():
 
 def _forward_over_reverse(atoms):
     """A directional derivative, differentiated: what backward fuses."""
-    from blochsim.sequence import (
-        EpgEngine,
-    )
-    from blochsim.sequence._simulation import TissueProperties
+    from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
     generator = torch.Generator().manual_seed(0)
     flip = torch.deg2rad(80.0 + 80.0 * torch.rand(20, generator=generator))

@@ -7,12 +7,12 @@ import importlib.util
 import pytest
 import torch
 
-from blochsim.sequence import EpgEngine, TissueProperties, simulate_subspace
 from blochsim.sequence._builders import (
     fse_description,
     mrf_description,
     spgr_description,
 )
+from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
 
 def test_fse_simulates_many_atoms_in_one_state_machine() -> None:
@@ -81,9 +81,12 @@ def test_subspace_basis_uses_time_as_leading_dimension() -> None:
         t2_ms=torch.linspace(30.0, 180.0, 8),
     )
 
-    result = simulate_subspace(description, tissue, rank=3)
+    from blochsim import Subspace
 
-    assert result.dictionary.shape == (8, 6)
+    simulation = EpgEngine().simulate(description, tissue)
+    result = Subspace(simulation.signal, rank=3)
+
+    assert simulation.signal.shape == (8, 6)
     assert result.basis.shape == (6, 3)
     assert result.singular_values.shape == (6,)
 

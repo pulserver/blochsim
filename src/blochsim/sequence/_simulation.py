@@ -6,7 +6,6 @@ __all__ = [
     "EpgEngine",
     "SimulationResult",
     "TissueProperties",
-    "simulate_subspace",
 ]
 
 from dataclasses import dataclass, replace
@@ -15,7 +14,6 @@ from typing import Any, Literal
 import torch
 from torch.autograd.forward_ad import unpack_dual
 
-from .._subspace import Subspace
 from ._absorption import spectral_lineshape
 from ._accelerators import (
     event_offsets,
@@ -39,7 +37,7 @@ from ._parameters import (
     features_of,
     wants_bound_pool,
 )
-from ._transition import ExactSliceProfile, across_the_slice
+from ._transition import SliceProfile, across_the_slice
 from ._transmit import shim_rows, transmit_field
 
 RecordMode = Literal["all", "acquired", "echo"]
@@ -245,7 +243,7 @@ class TissueProperties:
     Examples
     --------
     >>> import torch
-    >>> from blochsim.sequence import TissueProperties
+    >>> from blochsim.sequence._simulation import TissueProperties
     >>> tissue = TissueProperties(t1_ms=1000.0, t2_ms=torch.linspace(20.0, 200.0, 50))
     """
 
@@ -307,11 +305,9 @@ class SimulationResult:
 
     Examples
     --------
-    >>> from blochsim.sequence import EpgEngine, TissueProperties
     >>> from blochsim.models import FSEModel
-    >>> description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)
-    >>> tissue = TissueProperties(t1_ms=1000.0, t2_ms=80.0)
-    >>> result = EpgEngine().simulate(description, tissue)
+    >>> model = FSEModel(flip=[150.0] * 4, ESP=5.0)
+    >>> result = model(T1=1000.0, T2=80.0, return_result=True)
     >>> result.signal.shape
     torch.Size([4])
     """
@@ -334,9 +330,9 @@ class EpgEngine:
 
     Examples
     --------
-    >>> from blochsim.sequence import EpgEngine, TissueProperties
+    >>> from blochsim.sequence._simulation import EpgEngine, TissueProperties
     >>> from blochsim.models import FSEModel
-    >>> description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)
+    >>> description = FSEModel()._describe(flip=[150.0] * 4, ESP=5.0)
     >>> tissue = TissueProperties(t1_ms=1000.0, t2_ms=80.0)
     >>> EpgEngine().simulate(description, tissue).signal.shape
     torch.Size([4])
@@ -360,9 +356,9 @@ class EpgEngine:
 
         Examples
         --------
-        >>> from blochsim.sequence import EpgEngine, TissueProperties
+        >>> from blochsim.sequence._simulation import EpgEngine, TissueProperties
         >>> from blochsim.models import FSEModel
-        >>> description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)
+        >>> description = FSEModel()._describe(flip=[150.0] * 4, ESP=5.0)
         >>> EpgEngine().shifts_per_repetition(description)
         8
         """
@@ -442,7 +438,7 @@ class EpgEngine:
         repetitions: int | str = 1,
         record: RecordMode = "all",
         nstates: int | None = None,
-        across_slice: ExactSliceProfile | None = None,
+        across_slice: SliceProfile | None = None,
         rf_raster_time_s: float | None = None,
         device: torch.device | str | None = None,
         lineshape: str = "carrier",
@@ -466,7 +462,7 @@ class EpgEngine:
         nstates : int, default=None
             Number of EPG configuration orders retained. ``None`` selects the
             count based on the dephasing actions in the description.
-        across_slice : ExactSliceProfile, default=None
+        across_slice : SliceProfile, default=None
             Positions across the slice at which shaped pulses are integrated.
             ``None`` uses the slice centre.
         rf_raster_time_s : float, default=None
@@ -497,9 +493,9 @@ class EpgEngine:
 
         Examples
         --------
-        >>> from blochsim.sequence import EpgEngine, TissueProperties
+        >>> from blochsim.sequence._simulation import EpgEngine, TissueProperties
         >>> from blochsim.models import FSEModel
-        >>> description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)
+        >>> description = FSEModel()._describe(flip=[150.0] * 4, ESP=5.0)
         >>> tissue = TissueProperties(t1_ms=1000.0, t2_ms=80.0)
         >>> EpgEngine().simulate(description, tissue, repetitions=3).signal.shape
         torch.Size([4])
@@ -619,62 +615,6 @@ class EpgEngine:
                 f"no fused EPG kernel is available for a tissue on {where}"
             )
         return SimulationResult(*accelerated)
-
-
-def simulate_subspace(
-    description: SequenceDescription,
-    tissue: TissueProperties,
-    *,
-    rank: int,
-    repetitions: int = 1,
-    record: RecordMode = "all",
-    nstates: int | None = None,
-    across_slice: ExactSliceProfile | None = None,
-    rf_raster_time_s: float | None = None,
-    device: torch.device | str | None = None,
-    lineshape: str = "carrier",
-) -> Subspace:
-    """Simulate a dictionary and return its leading temporal basis.
-
-    Parameters
-    ----------
-    description : SequenceDescription
-        The sequence.
-    tissue : TissueProperties
-        One atom of the dictionary per voxel.
-    rank : int
-        Number of retained temporal basis vectors.
-    repetitions, record, nstates, across_slice, rf_raster_time_s, device, lineshape
-        As for :meth:`EpgEngine.simulate`.
-
-    Returns
-    -------
-    Subspace
-        The basis, with the dictionary and the simulation it was fitted to.
-
-    Examples
-    --------
-    >>> import torch
-    >>> from blochsim.sequence import TissueProperties, simulate_subspace
-    >>> from blochsim.models import FSEModel
-    >>> description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)
-    >>> tissue = TissueProperties(t1_ms=1000.0, t2_ms=torch.linspace(20.0, 200.0, 50))
-    >>> simulate_subspace(description, tissue, rank=2).basis.shape
-    torch.Size([4, 2])
-    """
-    result = EpgEngine().simulate(
-        description,
-        tissue,
-        repetitions=repetitions,
-        record=record,
-        nstates=nstates,
-        across_slice=across_slice,
-        rf_raster_time_s=rf_raster_time_s,
-        device=device,
-        lineshape=lineshape,
-    )
-    fitted = Subspace.fit(result.signal, rank)
-    return replace(fitted, dictionary=result.signal, simulation=result)
 
 
 # %% private module subroutines

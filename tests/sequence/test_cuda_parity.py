@@ -573,9 +573,8 @@ def test_one_half_of_the_off_axis_turn_matches_the_cpu_kernel(given):
     after each echo winds unlike the crushers, which keeps off-resonance in
     the states rather than on the samples.
     """
-    from blochsim.sequence import (
+    from blochsim.sequence._description import (
         AdcRole,
-        EpgEngine,
         EventAction,
         EventType,
         RfUse,
@@ -583,6 +582,7 @@ def test_one_half_of_the_off_axis_turn_matches_the_cpu_kernel(given):
         SequenceEvent,
         ideal_rf_definition,
     )
+    from blochsim.sequence._simulation import EpgEngine
 
     events = []
     for repetition in range(3):

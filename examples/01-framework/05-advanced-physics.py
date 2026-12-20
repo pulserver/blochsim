@@ -100,7 +100,7 @@ plt.show()
 # With parallel transmission, the effective RF field in a voxel is the
 # complex sum of the individual transmit fields. Supply the channel-wise
 # magnitude and phase as ``B1`` and ``B1phase``. A
-# :class:`~blochsim.sequence.ShimDefinition` specifies the complex drive
+# :class:`~blochsim.pulses.ShimDefinition` specifies the complex drive
 # weights of the transmit channels.
 #
 # Take four channels whose sensitivities are a quarter turn apart in phase.
@@ -110,7 +110,7 @@ plt.show()
 import math
 
 import blochsim
-from blochsim.sequence import ShimDefinition
+from blochsim.pulses import ShimDefinition
 from blochsim.models import FSEModel
 
 CHANNELS, VOXELS = 4, 3
@@ -186,7 +186,7 @@ print(
 # imported from Pulseq or MRD descriptions. This example uses a 2 ms
 # slice-selective 90-degree SLR pulse designed for a 5 mm slice:
 waveform = np.load(DATA / "slr90.npz")
-excitation = blochsim.sequence.rf_definition(
+excitation = blochsim.pulses.RFWaveform(
     waveform["samples"],
     dwell_s=float(waveform["dwell_s"]),
     bandwidth_hz=float(waveform["bandwidth_hz"]),
@@ -210,7 +210,7 @@ samples = torch.as_tensor(waveform["samples"], dtype=torch.complex128)
 dwell_s = float(waveform["dwell_s"])
 drive = 0.5 * math.pi * samples / samples.sum()  # 90 degrees on resonance
 offset_hz = positions * float(waveform["bandwidth_hz"])
-_a, b = blochsim.sequence.compose_spinor(drive, -2 * math.pi * offset_hz * dwell_s)
+_a, b = blochsim.pulses.SpinorRotation(drive)(-2 * math.pi * offset_hz * dwell_s)
 turned_deg = torch.rad2deg(2.0 * torch.arcsin(b.abs().clamp(max=1.0)))
 
 fig, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 0.38 * PAGE_WIDTH))

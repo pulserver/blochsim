@@ -65,7 +65,7 @@ A model is callable and stores default acquisition parameters. Use its `jacobian
 ```python
 from blochsim.simulators import fse_sim
 
-signal, derivative = fse.jacobian("T2", flip=flip, T1=830.0, T2=80.0)
+signal, derivative = fse(diff="T2", flip=flip, T1=830.0, T2=80.0)
 signal = fse_sim(ESP=10.0, TR=3000.0, flip=flip, T1=830.0, T2=80.0)
 ```
 
@@ -102,7 +102,7 @@ BlochSim can reuse the packed event structure when the layout depends affinely o
 
 
 ```{note}
-API: {class}`~blochsim.SignalModel`, {class}`~blochsim.operators.SequenceOperator`.
+API: {class}`~blochsim.SignalModel`, {class}`~blochsim.operators.Operator`.
 ```
 
 ```{tip}

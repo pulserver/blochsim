@@ -25,8 +25,8 @@ from ._operators import (
     Excitation,
     IdealInversion,
     Sample,
-    SequenceOperator,
     _arrange_operators,
+    _CompositeOperator,
 )
 
 
@@ -215,7 +215,7 @@ def spgr_description(
     # The sample sits a TE into a repetition that runs from the pulse, so a
     # shot is one module with the readout offset inside it.
     shots = [
-        SequenceOperator(
+        _CompositeOperator(
             Excitation(flip[index], phases[index]),
             (
                 echo_time[index],

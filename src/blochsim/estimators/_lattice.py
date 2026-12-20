@@ -104,7 +104,7 @@ class Lattice:
         signals : torch.Tensor
             ``(voxels, contrasts)``, normalized.
         atoms : torch.Tensor
-            ``(atoms, contrasts)``, normalized, in the order of :attr:`positions`.
+            ``(atoms, contrasts)``, normalized, in the order of ``positions``.
         top_k : int
             Candidates kept.
         refine : bool

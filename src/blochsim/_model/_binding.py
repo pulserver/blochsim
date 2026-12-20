@@ -202,7 +202,7 @@ def bind(
     held = {name: value for name, value in values.items() if name not in names}
 
     def described(given: tuple[torch.Tensor, ...]) -> SequenceDescription:
-        return simulator.describe(**held, **dict(zip(names, given, strict=True)))
+        return simulator._describe(**held, **dict(zip(names, given, strict=True)))
 
     def packed(description: SequenceDescription) -> _PackedEvents:
         return pack_description(

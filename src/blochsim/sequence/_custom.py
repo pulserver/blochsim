@@ -15,7 +15,7 @@ from ._description import (
     SequenceEvent,
     ideal_rf_definition,
 )
-from ._operators import Operator, SequenceOperator, _NativeOperator
+from ._operators import Operator, _CompositeOperator, _NativeOperator
 
 
 def _schedule(
@@ -27,14 +27,20 @@ def _schedule(
         offset, operator = part if isinstance(part, tuple) else (None, part)
         when = cursor if offset is None else start_s + offset
         if (
-            isinstance(operator, SequenceOperator)
-            and type(operator).apply is SequenceOperator.apply
+            operator._composition is not None
+            and type(operator).__call__ is Operator.__call__
+        ):
+            nested, _ = _schedule([operator._composition], when)
+            events.extend(nested)
+        elif (
+            isinstance(operator, _CompositeOperator)
+            and type(operator).__call__ is _CompositeOperator.__call__
         ):
             nested, _ = _schedule(operator.parts, when)
             events.extend(nested)
         elif (
             isinstance(operator, _NativeOperator)
-            and type(operator).apply is _NativeOperator.apply
+            and type(operator).__call__ is _NativeOperator.__call__
         ):
             events.extend(
                 (event.timestamp_us * 1e-6, event) for event in operator._emit(when)
@@ -231,7 +237,7 @@ def _play(
                 held[name] = tensor
             # Parameter tensors retain their voxel shape; transmit maps may
             # additionally carry a channel axis.
-            result = event.apply(state, held)
+            result = event(state, held)
             if not isinstance(result, EPGMagnetization) or any(
                 t.shape != state.Z.shape
                 or t.device != state.Z.device
@@ -322,7 +328,7 @@ def apply_to_state(
     """Evaluate native operations on explicit state, without recording ADCs."""
     from ._parameters import PUBLIC_PROPERTIES
     from ._simulation import TissueProperties
-    from ._transition import ExactSliceProfile
+    from ._transition import SliceProfile
 
     duration = operator.duration_s
     if isinstance(operator, _NativeOperator):
@@ -349,7 +355,7 @@ def apply_to_state(
                 tuple(event for _, event in events if isinstance(event, SequenceEvent)),
                 {0: ideal_rf_definition()},
             ),
-            profile=ExactSliceProfile(points=state.slice_positions)
+            profile=SliceProfile(points=state.slice_positions)
             if state.slice_positions is not None
             else None,
             states=state.Z.shape[-1],

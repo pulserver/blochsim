@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 import torch
 
-from blochsim import ModelOperator, SignalModel
+from blochsim import ClosedFormModel, ModelOperator
 from blochsim.models import MultiEchoModel
 
 TE_MS = torch.linspace(1.2, 12.0, 10)
@@ -16,7 +16,7 @@ TE_MS = torch.linspace(1.2, 12.0, 10)
 FAT_HZ = -434.0
 
 
-class FatWater(SignalModel):
+class FatWater(ClosedFormModel):
     """A gradient echo whose water and fat fractions must sum to one.
 
     Written on the fat fraction alone: water is ``1 - f`` inside the model, so
@@ -30,7 +30,7 @@ class FatWater(SignalModel):
     def __init__(self) -> None:
         self.seen: list[tuple[torch.Tensor, torch.Tensor]] = []
 
-    def evaluate(self, properties: Mapping[str, Any], *, TE: Any) -> torch.Tensor:
+    def _evaluate(self, properties: Mapping[str, Any], *, TE: Any) -> torch.Tensor:
         echo = torch.as_tensor(TE) * 1e-3
         fat = properties["fat_fraction"][..., None]
         water = 1.0 - fat
@@ -51,7 +51,7 @@ def test_an_equality_constraint_is_the_model_written_on_what_is_free() -> None:
     """
     model = FatWater()
     operator = ModelOperator(
-        model.bind(TE=TE_MS),
+        model._bind(TE=TE_MS),
         "fat_fraction",
         "R2s",
         bounds={"fat_fraction": (0.0, 1.0), "R2s": (0.0, 200.0)},
@@ -77,7 +77,7 @@ def test_the_constraint_is_what_makes_the_pair_identifiable() -> None:
     """
     model = FatWater()
     operator = ModelOperator(
-        model.bind(TE=TE_MS),
+        model._bind(TE=TE_MS),
         "fat_fraction",
         "R2s",
         bounds={"fat_fraction": (0.0, 1.0), "R2s": (0.0, 200.0)},

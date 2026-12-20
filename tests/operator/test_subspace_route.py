@@ -33,7 +33,7 @@ def basis(request):
     if request.param == "off-resonant":
         hertz = torch.linspace(-8.0, 8.0, 64)[:, None]
         signals = signals * torch.exp(2j * torch.pi * hertz * TE_MS[None] / 1000)
-    return Subspace.fit(signals, RANK)
+    return Subspace(signals, RANK)
 
 
 @pytest.fixture(scope="module")
@@ -122,7 +122,7 @@ def test_one_mapping_supplies_the_basis_and_reads_what_comes_back() -> None:
     images = torch.as_tensor(acquisition(T2=truth)).to(torch.complex64)
 
     coefficients = mapping.subspace.project(images)
-    maps = mapping.from_coefficients(coefficients)
+    maps = mapping(coefficients, coefficients=True)
 
     step = float(torch.diff(grid).max())
     assert float((maps["T2"] - truth).abs().max()) <= step
@@ -137,7 +137,7 @@ def test_coefficients_of_the_wrong_rank_are_refused() -> None:
     )
 
     with pytest.raises(ValueError, match="rank 3"):
-        mapping.from_coefficients(torch.zeros(4, 5))
+        mapping(torch.zeros(4, 5), coefficients=True)
 
 
 def test_a_mapping_with_no_basis_has_no_coefficients_to_read() -> None:
@@ -147,4 +147,4 @@ def test_a_mapping_with_no_basis_has_no_coefficients_to_read() -> None:
     )
 
     with pytest.raises(RuntimeError, match="no subspace"):
-        mapping.from_coefficients(torch.zeros(4, 3))
+        mapping(torch.zeros(4, 3), coefficients=True)

@@ -15,14 +15,13 @@ import pytest
 import torch
 
 from blochsim.operators import CrushedRefocusing, Excitation, Sample, Wait
-from blochsim.sequence import (
-    EpgEngine,
+from blochsim.sequence._description import (
     SequenceDescription,
     ShimDefinition,
-    TissueProperties,
     ideal_rf_definition,
 )
 from blochsim.sequence._operators import _arrange_operators
+from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
 ECHOES = 6
 

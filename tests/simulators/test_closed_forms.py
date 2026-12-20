@@ -326,7 +326,7 @@ def test_forward_mode_derivative_matches_a_central_difference(
         name: torch.tensor([value], dtype=torch.float64)
         for name, value in properties.items()
     }
-    _, jacobian = sequence.jacobian(diff, **maps)
+    _, jacobian = sequence(diff=diff, **maps)
     for column, name in enumerate(diff):
         step = 1e-6 * max(1.0, abs(properties[name]))
         up = {**maps, name: maps[name] + step}

@@ -69,7 +69,7 @@ def test_an_acquisition_answers_what_the_simulator_does() -> None:
     sequence = FSEModel(ESP=5.0, TR=3000.0, states=10)
     flip = torch.full((16,), 120.0)
 
-    bound = sequence.bind(**TISSUE)(flip=flip)
+    bound = sequence._bind(**TISSUE)(flip=flip)
 
     torch.testing.assert_close(
         bound, sequence(flip=flip, **TISSUE), rtol=1e-6, atol=1e-7
@@ -114,7 +114,7 @@ def _precision():
     shots = FSEModel(ESP=5.0, TR=3000.0, states=10, **TISSUE)
 
     def cost(flip: torch.Tensor) -> torch.Tensor:
-        _, derivative = shots.jacobian("T2", flip=flip)
+        _, derivative = shots(diff="T2", flip=flip)
         variance = crlb(derivative.unsqueeze(-2)).squeeze(-1)
         return (variance / shots.bound["T2"].square()).mean().log()
 

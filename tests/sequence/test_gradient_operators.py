@@ -25,15 +25,14 @@ from blochsim.operators import (
     SpoilTransverse,
     Wait,
 )
-from blochsim.sequence import (
+from blochsim.sequence._description import (
     AdcRole,
-    EpgEngine,
     EventAction,
     SequenceDescription,
-    TissueProperties,
     ideal_rf_definition,
 )
 from blochsim.sequence._operators import _arrange_operators
+from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
 TISSUE = TissueProperties(
     t1_ms=torch.tensor([600.0, 1000.0]), t2_ms=torch.tensor([40.0, 80.0])

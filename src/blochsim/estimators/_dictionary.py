@@ -63,7 +63,7 @@ class DictionaryMatcher(Estimator):
         Number of candidates retained by :meth:`match`; the first is the best match.
     groups : int, default=None
         Cluster the dictionary into this many groups and score their
-        representatives first [1]_. See :attr:`grouping`.
+        representatives first [1]_. See ``grouping``.
     prune : float, default=5e-3
         Consider groups whose representative score is within this fraction of the
         best group score. Larger values reduce the risk of excluding a match.
@@ -73,6 +73,19 @@ class DictionaryMatcher(Estimator):
     refine : bool, default=True
         With ``coarse``, search around the coarse winner; ``False`` returns the
         coarse lattice's best atoms. May be set between calls.
+    **training
+        Training arguments as accepted by fit; omit to train later.
+
+    Attributes
+    ----------
+    unknown, known : tuple of str
+        Estimated and independently measured parameter names.
+    subspace : Subspace or None
+        Temporal basis used for matching.
+    grouping, lattice : object or None
+        Optional grouped or coarse-lattice search structure.
+    trained : bool
+        Whether a dictionary is available.
 
     Notes
     -----
@@ -85,7 +98,7 @@ class DictionaryMatcher(Estimator):
     A subspace rank supplied to :meth:`fit` compresses the dictionary to
     shape ``(atoms, rank)`` before grouping. The estimator also returns an
     ``M0`` map, derived from the match scores and the norms of the selected atoms.
-    The ``execution`` argument to :meth:`map` controls device placement and
+    The ``execution`` argument to the estimator call controls device placement and
     streaming of the measured volume.
 
     References
@@ -121,6 +134,7 @@ class DictionaryMatcher(Estimator):
         prune: float = 5e-3,
         coarse: int | None = None,
         refine: bool = True,
+        **training: Any,
     ) -> None:
         super().__init__(acquisition)
         if query_chunk_size < 1 or dictionary_chunk_size < 1:
@@ -152,6 +166,10 @@ class DictionaryMatcher(Estimator):
         self._replicas: dict[str, DictionaryMatcher] = {}
         if dictionary is not None:
             self._adopt(dictionary, parameters)
+        if training:
+            if dictionary is not None:
+                raise ValueError("give a dictionary or training arguments, not both")
+            self.fit(parameters=parameters, **training)
 
     @property
     def fitted(self) -> bool:

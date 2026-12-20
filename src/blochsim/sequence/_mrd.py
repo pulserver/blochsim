@@ -78,7 +78,7 @@ def read_mrd_description(
 
     Examples
     --------
-    >>> from blochsim.sequence import read_mrd_description
+    >>> from blochsim.sequence._mrd import read_mrd_description
     >>> with open("scan.mrd", "rb") as stream:  # doctest: +SKIP
     ...     header, descriptions = read_mrd_description(stream)
     """

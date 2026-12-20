@@ -5,22 +5,20 @@ from dataclasses import replace
 import pytest
 import torch
 
-from blochsim import EventHandlers, SignalModel
+from blochsim import EPGModel, EventHandlers
 from blochsim.magnetization import EPGMagnetization
-from blochsim.operators import (
-    Excitation,
-    Operator,
-    Refocusing,
-    Sample,
-    SequenceOperator,
-    Wait,
+from blochsim.operators import Excitation, Operator, Refocusing, Sample, Wait
+from blochsim.sequence._description import (
+    SequenceDescription,
+    ShimDefinition,
+    ideal_rf_definition,
 )
-from blochsim.sequence import ExactSliceProfile, SequenceDescription, ShimDefinition
-from blochsim.sequence._description import ideal_rf_definition
+from blochsim.sequence._operators import _CompositeOperator as SequenceOperator
+from blochsim.sequence._transition import SliceProfile as ExactSliceProfile
 
 
 class Attenuate(Operator):
-    def apply(self, magnetization, tissue):
+    def __call__(self, magnetization, tissue):
         factor = tissue["attenuation"][..., None]
         return replace(
             magnetization,
@@ -34,7 +32,7 @@ class Readout(SequenceOperator):
         super().__init__(Attenuate(), Sample(phase_rad, role=role, is_echo=is_echo))
 
 
-class CustomGRE(SignalModel):
+class CustomGRE(EPGModel):
     properties = ("T1", "T2", "M0", "B1", "attenuation")
     handlers = EventHandlers(readout=Readout)
     states = 1
@@ -54,7 +52,7 @@ def test_custom_torch_operator_signal_and_derivatives():
     tissue = dict(T1=1000.0, T2=t2, attenuation=attenuation)
     decay = torch.exp(-20 / t2)
     want = -1j * attenuation * decay
-    signal, jac = model.jacobian("attenuation", **tissue)
+    signal, jac = model(diff="attenuation", **tissue)
     torch.testing.assert_close(signal[..., 0], want)
     torch.testing.assert_close(jac[..., 0], -1j * decay)
     model(**tissue).abs().sum().backward()
@@ -71,12 +69,12 @@ def test_imported_description_uses_custom_readout():
         actual, torch.tensor([-0.25j * torch.exp(torch.tensor(-0.2))])
     )
     with pytest.raises(NotImplementedError, match="description cannot represent"):
-        model.describe()
+        model._describe()
 
 
 def test_equilibrium_and_unsupported_physics():
     m0 = torch.tensor([1.0, 2.0])
-    state = EPGMagnetization.equilibrium(m0, states=3)
+    state = EPGMagnetization(m0=m0, states=3)
     assert state.Z.shape == (2, 3)
     torch.testing.assert_close(state.Z[:, 0].real, m0)
     assert state.Fplus.abs().max() == 0
@@ -88,8 +86,8 @@ def test_equilibrium_and_unsupported_physics():
 
 def test_eager_native_composition_updates_the_public_state():
     tissue = {"T1": torch.tensor(1000.0), "T2": torch.tensor(80.0)}
-    state = EPGMagnetization.equilibrium(states=2)
-    played = (Excitation(torch.pi / 2) @ Wait(0.04)).apply(state, tissue)
+    state = EPGMagnetization(states=2)
+    played = (Excitation(torch.pi / 2) @ Wait(0.04))(state, tissue)
     torch.testing.assert_close(played.Fplus[0], -1j * torch.exp(torch.tensor(-0.5)))
     torch.testing.assert_close(played.Z[0].real, 1 - torch.exp(torch.tensor(-0.04)))
 
@@ -98,10 +96,10 @@ def test_native_and_mixed_graph_agree_in_an_ideal_echo_train():
     from blochsim.operators import CrushedRefocusing
 
     class Identity(Operator):
-        def apply(self, magnetization, tissue):
+        def __call__(self, magnetization, tissue):
             return magnetization
 
-    class Echo(SignalModel):
+    class Echo(EPGModel):
         states = 8
 
         def layout(self, *, flip):
@@ -129,11 +127,11 @@ def test_native_and_mixed_graph_agree_in_an_ideal_echo_train():
 
 def test_override_native_operator_can_call_parent_apply():
     class AttenuatedExcitation(Excitation):
-        def apply(self, magnetization, tissue):
-            state = super().apply(magnetization, tissue)
+        def __call__(self, magnetization, tissue):
+            state = super().__call__(magnetization, tissue)
             return replace(state, Fplus=0.5 * state.Fplus, Fminus=0.5 * state.Fminus)
 
-    class GRE(SignalModel):
+    class GRE(EPGModel):
         states = 1
         handlers = EventHandlers(excitation=AttenuatedExcitation)
 
@@ -156,13 +154,13 @@ def test_native_boundary_preserves_physics(pools, slice_points):
     from blochsim.operators import CrushedRefocusing
 
     class Identity(Operator):
-        def apply(self, magnetization, tissue):
+        def __call__(self, magnetization, tissue):
             assert len(magnetization.pool_names) == pools + 2
             if slice_points:
                 assert magnetization.slice_positions.numel() == slice_points
             return magnetization
 
-    class Echo(SignalModel):
+    class Echo(EPGModel):
         states = 8
 
         def layout(self):
@@ -205,8 +203,8 @@ def test_native_boundary_preserves_physics(pools, slice_points):
     want = native(**fields)
     actual = mixed(**fields)
     torch.testing.assert_close(actual, want, atol=3e-6, rtol=3e-5)
-    _, reference = native.jacobian("T2", **fields)
-    _, derivative = mixed.jacobian("T2", **fields)
+    _, reference = native(diff="T2", **fields)
+    _, derivative = mixed(diff="T2", **fields)
     torch.testing.assert_close(derivative, reference, atol=3e-7, rtol=4e-4)
 
 
@@ -215,10 +213,10 @@ def test_mixed_graph_rf_resources(kind):
     from sequence.test_dynamic_transmit import _per_channel, _pulse
 
     class Identity(Operator):
-        def apply(self, magnetization, tissue):
+        def __call__(self, magnetization, tissue):
             return magnetization
 
-    class Native(SignalModel):
+    class Native(EPGModel):
         states = 2
 
         def layout(self):
@@ -263,10 +261,10 @@ def test_mixed_graph_rf_resources(kind):
 def test_native_boundary_arbitrary_state_derivatives():
     t2 = torch.tensor(80.0, requires_grad=True)
     amplitude = torch.tensor(0.42, requires_grad=True)
-    state = EPGMagnetization.equilibrium(states=3)
+    state = EPGMagnetization(states=3)
     transverse = amplitude * torch.tensor([1 + 2j, 2 - 1j, 0.3 + 0.2j])
     state = replace(state, Fplus=transverse, Fminus=transverse.conj())
-    result = Wait(0.02).apply(state, {"T1": 1000.0, "T2": t2, "B0": 12.0})
+    result = Wait(0.02)(state, {"T1": 1000.0, "T2": t2, "B0": 12.0})
     expected = transverse * torch.exp(-20 / t2 - 2j * torch.pi * 12 * 0.02)
     torch.testing.assert_close(result.Fplus, expected)
     observed = result.Fplus.abs().square().sum()

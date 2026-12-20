@@ -31,9 +31,23 @@ class LookupTable(Estimator):
     monotonic : bool, default=True
         Keep only the longest monotonic run of the curve.
 
+    **training
+        Training arguments as accepted by fit; omit to train later.
+
+    Attributes
+    ----------
+    unknown, known : tuple of str
+        Estimated and independently measured parameter names.
+    points : int
+        Number of points in the trained curve.
+    span : tuple of float
+        Range of the signal feature.
+    trained : bool
+        Whether the lookup table has been trained.
+
     Notes
     -----
-    Signals outside :attr:`span` are assigned the parameter value at the nearest
+    Signals outside ``span`` are assigned the parameter value at the nearest
     endpoint. The lookup executes on the input device without volume streaming.
 
     References
@@ -73,12 +87,15 @@ class LookupTable(Estimator):
         *,
         combine: Callable[[torch.Tensor], torch.Tensor] | None = None,
         monotonic: bool = True,
+        **training: Any,
     ) -> None:
         super().__init__(acquisition)
         self.combine = combine
         self.monotonic = bool(monotonic)
         self.register_buffer("intensity", torch.empty(0))
         self.register_buffer("parameter", torch.empty(0))
+        if training:
+            self.fit(**training)
 
     @property
     def fitted(self) -> bool:

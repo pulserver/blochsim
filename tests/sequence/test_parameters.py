@@ -11,7 +11,7 @@ import dataclasses
 
 import torch
 
-from blochsim.sequence import EpgEngine, TissueProperties, _accelerators
+from blochsim.sequence import _accelerators
 from blochsim.sequence._accelerators import _pack_events
 from blochsim.sequence._builders import fse_description
 from blochsim.sequence._parameters import (
@@ -28,7 +28,7 @@ from blochsim.sequence._parameters import (
     tissue_gradient_height,
     tissue_gradient_rows,
 )
-from blochsim.sequence._simulation import _prepare_tissue
+from blochsim.sequence._simulation import EpgEngine, TissueProperties, _prepare_tissue
 
 
 def test_the_table_names_the_tissue_dataclass_fields():

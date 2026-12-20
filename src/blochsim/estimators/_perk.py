@@ -53,6 +53,18 @@ class PERK(Estimator):
         Fit the prediction-error model used by ``map(uncertainty=True)``, at the cost of a
         second training pass.
 
+    **training
+        Training arguments as accepted by fit; omit to train later.
+
+    Attributes
+    ----------
+    unknown, known : tuple of str
+        Estimated and independently measured parameter names.
+    subspace : Subspace or None
+        Temporal basis used for regression.
+    trained : bool
+        Whether regression weights have been trained.
+
     Notes
     -----
     The optional uncertainty model estimates the absolute residuals of the
@@ -64,7 +76,7 @@ class PERK(Estimator):
 
     Estimation is differentiable with respect to the input signals. Device
     placement and streaming are controlled by the ``execution`` argument
-    to :meth:`map`.
+    to the estimator call.
 
     References
     ----------
@@ -98,6 +110,7 @@ class PERK(Estimator):
         normalize: bool = False,
         stream: bool = False,
         uncertainty: bool = True,
+        **training: Any,
     ) -> None:
         super().__init__(acquisition)
         self.feature_seed = feature_seed
@@ -129,6 +142,8 @@ class PERK(Estimator):
         self.register_buffer("length_scale", torch.empty(0))
         # Copies of the fitted tensors, one per device a mapping has reached.
         self._replicas: dict[str, tuple[torch.Tensor, ...]] = {}
+        if training:
+            self.fit(**training)
 
     @property
     def fitted(self) -> bool:

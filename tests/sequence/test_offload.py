@@ -18,7 +18,6 @@ import torch
 import blochsim._execution as _policy
 import blochsim.sequence._accelerators as accelerators
 from blochsim._execution import _Offload, chunk_voxels
-from blochsim.sequence import EpgEngine
 from blochsim.sequence._accelerators import (
     _FLOAT_INPUTS,
     _bytes_per_voxel,
@@ -28,7 +27,7 @@ from blochsim.sequence._accelerators import (
 )
 from blochsim.sequence._builders import fse_description
 from blochsim.sequence._parameters import NO_GEOMETRY, OUTSIDE_THE_SUBSPACE, Geometry
-from blochsim.sequence._simulation import TissueProperties, _prepare_tissue
+from blochsim.sequence._simulation import EpgEngine, TissueProperties, _prepare_tissue
 
 pytestmark = pytest.mark.skipif(
     not torch.cuda.is_available(), reason="CUDA is unavailable"
@@ -616,7 +615,7 @@ def test_a_host_resident_first_order_adjoint_follows_the_execution_target():
     """The forward moves to the card under this policy, so the backward has to
     move with it rather than stay behind.
     """
-    from blochsim.sequence import execution_device
+    from blochsim._execution import execution_device
 
     voxels = 20_000
     events, prepared, outputs = _volume(voxels)
@@ -665,7 +664,8 @@ def test_a_backward_through_the_public_api_streams(monkeypatch):
     ``torch.autograd`` reaches the adjoint by a route of its own, and it is
     the one an ordinary user's ``.backward()`` takes.
     """
-    from blochsim.sequence import TissueProperties, _epg_gpu
+    from blochsim.sequence import _epg_gpu
+    from blochsim.sequence._simulation import TissueProperties
 
     voxels = 20_000
     reached = []

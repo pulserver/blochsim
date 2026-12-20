@@ -16,7 +16,6 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim.sequence import EpgEngine, TissueProperties
 from blochsim.sequence._accelerators import (
     NO_GEOMETRY,
     _pack_events,
@@ -24,7 +23,7 @@ from blochsim.sequence._accelerators import (
 )
 from blochsim.sequence._builders import fse_description
 from blochsim.sequence._parameters import TISSUE_NAMES
-from blochsim.sequence._simulation import _prepare_tissue
+from blochsim.sequence._simulation import EpgEngine, TissueProperties, _prepare_tissue
 from utils.packed_reference import simulate_packed
 
 ECHOES = 8

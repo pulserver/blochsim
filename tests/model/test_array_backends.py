@@ -93,7 +93,7 @@ def test_the_jacobian_comes_back_too() -> None:
     """Forward mode is taken in torch and handed back in the caller's own."""
     signal, jacobian = FSEModel(
         flip=np.full(8, 180.0, dtype=np.float32), ESP=5.0, TR=3000.0
-    ).jacobian(("T1", "T2"), T1=T1, T2=T2)
+    )(diff=("T1", "T2"), T1=T1, T2=T2)
     assert isinstance(signal, np.ndarray)
     assert isinstance(jacobian, np.ndarray)
     assert jacobian.shape == (3, 2, 8)

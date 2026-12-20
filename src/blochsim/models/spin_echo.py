@@ -10,10 +10,10 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import SignalModel
+from .._model import ClosedFormModel
 
 
-class SpinEchoModel(SignalModel):
+class SpinEchoModel(ClosedFormModel):
     """Analytic spin-echo signal with partial longitudinal recovery.
 
     For a repeated ideal 90–180-degree spin echo, the refocusing pulse at
@@ -67,7 +67,7 @@ class SpinEchoModel(SignalModel):
         "inv_efficiency": None,
     }
 
-    def evaluate(
+    def _evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -77,7 +77,7 @@ class SpinEchoModel(SignalModel):
     ) -> torch.Tensor:
         """Return the echo amplitude."""
         timings = (TE, TR) if TI is None else (TE, TR, TI)
-        held = self.with_contrast_axis(properties, *timings)
+        held = self._with_contrast_axis(properties, *timings)
         rate = 1e3 / held["T1"]
         echo_s, repetition_s = TE * 1e-3, TR * 1e-3
         recovered = (

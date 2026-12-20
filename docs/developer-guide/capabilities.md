@@ -21,17 +21,17 @@ Implemented capabilities, reference tests and model limitations.
 - **Takes the sequence parameters at construction, and lets a call override them.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SignalModel.bind`. Test: *the protocol may be overridden per call* (`test_state_machine.py`).
+  Code: construction with fixed parameters. Test: *the protocol may be overridden per call* (`test_state_machine.py`).
   :::
 - **Returns the description the layout produced, with the timestamp of every event.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SignalModel.describe`. Test: *the repetition lasts as long as the operators do* (`test_description_helper.py`).
+  Code: {meth}`~blochsim.EPGModel.layout`. Test: *the repetition lasts as long as the operators do* (`test_description_helper.py`).
   :::
 - **Simulates a description read from a Pulseq file or an MRD stream, skipping the layout.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.sequence.SequenceDescription.from_pulseq`, {class}`~blochsim.SignalModel`. Tests: *a description handed over whole skips the layout* (`test_state_machine.py`); *the steady state is the spoiled gradient echo closed form* (`test_pulseq_reader.py`).
+  Code: {meth}`~blochsim.EPGModel.from_pulseq`, {class}`~blochsim.SignalModel`. Tests: *a description handed over whole skips the layout* (`test_state_machine.py`); *the steady state is the spoiled gradient echo closed form* (`test_pulseq_reader.py`).
   :::
 - **Simulates an imported description using the selected signal model's event handlers, which specify gradient dephasing and spoiling.**
 
@@ -46,7 +46,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Accepts a closed form (`evaluate`) in place of a layout, with the same batching and derivatives.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SignalModel.evaluate`. Test: *a closed form travels the same way* (`test_array_backends.py`).
+  Code: {class}`~blochsim.ClosedFormModel`. Test: *a closed form travels the same way* (`test_array_backends.py`).
   :::
 - **Returns the signal in the array library it was given: NumPy, CuPy or PyTorch.**
 
@@ -81,7 +81,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Scales the flip angle by $B_1$, includes transmit phase, and combines channel sensitivities with static RF shim weights.**
 
   :::{dropdown} Show code and tests
-  Code: `transmit_field`, {class}`~blochsim.sequence.ShimDefinition`. Tests: *channels in antiphase cancel*; *the field is the complex sum written out* (`test_transmit_array.py`).
+  Code: `transmit_field`, {class}`~blochsim.pulses.ShimDefinition`. Tests: *channels in antiphase cancel*; *the field is the complex sum written out* (`test_transmit_array.py`).
   :::
 - **Integrates shaped RF rotation across the slice and time-dependent multichannel pulses per voxel. A Pulseq-selected slab thicker than `NONSELECTIVE_THICKNESS_M` (20 mm) is represented by its centre rotation.**
 
@@ -127,12 +127,12 @@ Implemented capabilities, reference tests and model limitations.
 - **Reads the blocks of one declared Pulseq repetition (`TRSize`), converting each block into one RF, ADC or WAIT event.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.sequence.SequenceDescription.from_pulseq`. Tests: *the stream is the blocks the file lists*; *a file without a declared repetition is refused* (`test_pulseq_reader.py`).
+  Code: {meth}`~blochsim.EPGModel.from_pulseq`. Tests: *the stream is the blocks the file lists*; *a file without a declared repetition is refused* (`test_pulseq_reader.py`).
   :::
 - **Reads a sequence held in memory by pypulseq or pypulseqpp as it reads the file that sequence writes.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.sequence.SequenceDescription.from_pulseq`. Test: *a sequence in memory reads as the file it writes* (`test_pulseq_reader.py`).
+  Code: {meth}`~blochsim.EPGModel.from_pulseq`. Test: *a sequence in memory reads as the file it writes* (`test_pulseq_reader.py`).
   :::
 - **Selects the repetition using `tr_index`, the file's `TRRef` or the first acquired repetition if the RF shapes and flip angles are consistent.**
 
@@ -142,7 +142,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Stamps an RF event at the isocentre of its pulse, with the flip angle the envelope integrates to on the declared RF raster.**
 
   :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.sequence.rf_definition`. Tests: *the pulse reads back at the angle it was written at* (`test_pulseq_reader.py`); *the dwell need not be the raster* (`test_rf_definition.py`).
+  Code: {class}`~blochsim.pulses.RFWaveform`. Tests: *the pulse reads back at the angle it was written at* (`test_pulseq_reader.py`); *the dwell need not be the raster* (`test_rf_definition.py`).
   :::
 - **Makes a pulse played under a slice-select gradient slice selective, with slice positions in units of the excitation's thickness.**
 
@@ -162,7 +162,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Decodes the description pulserver sends on an MRD stream, one per file of the sequence chain, in play order.**
 
   :::{dropdown} Show code and tests
-  Code: {func}`~blochsim.sequence.read_mrd_description`. Tests: stream round-trip, chronological sequence-chain import, rejection of acquisitions preceding the description, skipping unrelated physiological waveforms, reading descriptions from stored waveform records, and RF integration using the declared raster (`test_mrd_reader.py`).
+  Code: {meth}`~blochsim.EPGModel.from_mrd`. Tests: stream round-trip, chronological sequence-chain import, rejection of acquisitions preceding the description, skipping unrelated physiological waveforms, reading descriptions from stored waveform records, and RF integration using the declared raster (`test_mrd_reader.py`).
   :::
 - **Reproduces the spoiled gradient-echo steady state from a description read either way.**
 
@@ -188,22 +188,22 @@ Implemented capabilities, reference tests and model limitations.
 - **Returns the signal and its Jacobian with respect to the tissue properties you name, for every voxel at once.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SignalModel.jacobian`. Tests: *jacobian matches finite differences*; *signal matches undifferentiated call* (`test_jacobian_contract.py`).
+  Code: {meth}`~blochsim.SignalModel.__call__`. Tests: *jacobian matches finite differences*; *signal matches undifferentiated call* (`test_jacobian_contract.py`).
   :::
 - **Takes the same request as `diff=` in each functional form, returning `(signal, jacobian)` instead of the signal.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SignalModel.jacobian`. Tests: *scalar derivative*; *multiple gradient* (`test_spgr_func.py`).
+  Code: {meth}`~blochsim.SignalModel.__call__`. Tests: *scalar derivative*; *multiple gradient* (`test_spgr_func.py`).
   :::
 - **Returns no parameter axis for a string-valued differentiation request; a sequence of names introduces an axis before the samples.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SignalModel.jacobian`. Test: *jacobian shapes* (`test_jacobian_contract.py`).
+  Code: {meth}`~blochsim.SignalModel.__call__`. Test: *jacobian shapes* (`test_jacobian_contract.py`).
   :::
 - **Refuses to differentiate a property the call did not give, and points to `backward()` for a sequence argument.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SignalModel.jacobian`. Test: *differentiating a property the call did not give says so* (`test_signal_model.py`).
+  Code: {meth}`~blochsim.SignalModel.__call__`. Test: *differentiating a property the call did not give says so* (`test_signal_model.py`).
   :::
 - **Differentiates a cost back to flip angles, phases and event durations through a fused adjoint kernel.**
 
@@ -213,7 +213,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Differentiates a cost that already contains a Jacobian, with both passes in the kernels.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SignalModel.jacobian` under {meth}`torch.Tensor.backward`. Tests: *forward over reverse matches the reference*; *the second pass reaches the kernels* (`test_vjp.py`).
+  Code: {meth}`~blochsim.SignalModel.__call__` under {meth}`torch.Tensor.backward`. Tests: *forward over reverse matches the reference*; *the second pass reaches the kernels* (`test_vjp.py`).
   :::
 - **Computes the Cramer-Rao bound from a Jacobian, counting the real and imaginary channels as separate measurements.**
 
@@ -231,7 +231,7 @@ Implemented capabilities, reference tests and model limitations.
 ### Limits
 
 - **Derivatives beyond the second order.** A third is refused rather than returned incomplete (*a third derivative is refused*, `test_vjp.py`).
-- **Forward mode with respect to sequence parameters** through {meth}`~blochsim.SignalModel.jacobian`, and reverse mode through NumPy or CuPy inputs: a gradient belongs to a torch tensor (*reverse mode still needs torch*, `test_array_backends.py`).
+- **Forward mode with respect to sequence parameters** through {meth}`~blochsim.SignalModel.__call__`, and reverse mode through NumPy or CuPy inputs: a gradient belongs to a torch tensor (*reverse mode still needs torch*, `test_array_backends.py`).
 - **A full Jacobian with respect to the sequence.** Each reverse-mode pass gives the gradient of one scalar cost.
 
 ## Execution
@@ -309,7 +309,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Generates training signals from the specified signal model and returns a named map for each estimated property.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.estimators.PERK.fit`, {meth}`~blochsim.estimators.PERK.map`. Tests: *a mapping recovers a tissue it was trained over*; *the maps come back named and shaped like the volume* (`test_mapping.py`).
+  Code: {meth}`~blochsim.estimators.PERK.fit`, the PERK call. Tests: *a mapping recovers a tissue it was trained over*; *the maps come back named and shaped like the volume* (`test_mapping.py`).
   :::
 - **Matches by normalized correlation magnitude and estimates M0 from the score and unnormalized atom norm.**
 
@@ -380,7 +380,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Hands the temporal basis to a subspace encoding operator, and reads maps from the coefficients it returns.**
 
   :::{dropdown} Show code and tests
-  Code: {attr}`~blochsim.Subspace.basis_transposed`, {meth}`~blochsim.estimators.DictionaryMatcher.from_coefficients`. Tests: *the basis goes out in the layout the encoding reads*; *one mapping supplies the basis and reads what comes back* (`test_subspace_route.py`).
+  Code: `blochsim.Subspace.basis_transposed`, `DictionaryMatcher(...)(coefficients, coefficients=True)`. Tests: *the basis goes out in the layout the encoding reads*; *one mapping supplies the basis and reads what comes back* (`test_subspace_route.py`).
   :::
 - **Converts to a deepinv physics, so deepinv's optimizers and priors apply to the composed chain.**
 

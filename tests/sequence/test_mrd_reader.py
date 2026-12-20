@@ -20,11 +20,11 @@ import pypulseq as pp
 import pytest
 import torch
 
-from blochsim import SignalModel
+from blochsim import EPGModel
 from blochsim.models import SPGRModel
 from blochsim.operators import Excitation, SampleThenSpoil
-from blochsim.sequence import EventType, RfUse, read_mrd_description
-from blochsim.sequence._mrd import description_from_waveforms
+from blochsim.sequence._description import EventType, RfUse
+from blochsim.sequence._mrd import description_from_waveforms, read_mrd_description
 
 FLIP_DEG = 30.0
 TR_S = 20e-3
@@ -189,19 +189,21 @@ def test_the_pulse_reads_back_at_the_angle_it_was_designed_for(written):
 def test_a_described_sequence_drives_the_spoiled_gradient_echo_steady_state(written):
     """The model is chosen here, by hand: the stream says what played, not what it means."""
 
-    class Gre(SignalModel):
+    class Gre(EPGModel):
         handlers = replace(
-            SignalModel.handlers, excitation=Excitation, readout=SampleThenSpoil
+            EPGModel.handlers, excitation=Excitation, readout=SampleThenSpoil
         )
         states = 1
+
+        def layout(self, **protocol):
+            raise NotImplementedError("imported or internal test model")
 
     _, (described,) = read_mrd_description(_stream([written]))
     echo_time_ms = 1e-3 * (
         described.events[1].timestamp_us - described.events[0].timestamp_us
     )
-    played = Gre(described, states=1, repetitions=400)(
-        T1=torch.tensor([830.0]), T2=torch.tensor([80.0]), M0=1.0
-    )
+    _, (model,) = Gre.from_mrd(_stream([written]), states=1, repetitions=400)
+    played = model(T1=torch.tensor([830.0]), T2=torch.tensor([80.0]), M0=1.0)
     closed = SPGRModel(flip=FLIP_DEG, TR=TR_S * 1e3, TE=echo_time_ms)(
         T1=torch.tensor([830.0]), T2star=torch.tensor([80.0]), M0=1.0
     )
@@ -294,7 +296,7 @@ def test_a_kept_series_reads_its_description_from_its_waveforms(written):
 
 def test_a_pulse_is_integrated_on_the_raster_its_description_states():
     """Left to its default, the raster is the description's, not one microsecond."""
-    from blochsim.sequence import EpgEngine, TissueProperties
+    from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
     sequence = _gradient_echo()
     sequence.system.rf_raster_time = 2e-6

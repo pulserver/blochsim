@@ -10,10 +10,10 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import SignalModel
+from .._model import ClosedFormModel
 
 
-class HSFPModel(SignalModel):
+class HSFPModel(ClosedFormModel):
     """Analytic hybrid-state free precession (HSFP) model for a balanced train.
 
     The hybrid-state approximation assumes that the direction of magnetization
@@ -68,7 +68,7 @@ class HSFPModel(SignalModel):
         "M0": None,
     }
 
-    def evaluate(
+    def _evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -77,7 +77,7 @@ class HSFPModel(SignalModel):
         beta: float = -1.0,
     ) -> torch.Tensor:
         """Return the magnetization along the spin-locked axis at each pulse."""
-        held = self.with_contrast_axis(properties, flip)
+        held = self._with_contrast_axis(properties, flip)
         dtype = torch.promote_types(torch.as_tensor(held["T1"]).dtype, flip.dtype)
         angle = (torch.pi / 180.0) * flip.abs().to(torch.float64)
         repetition_s = torch.as_tensor(TR).to(torch.float64) * 1e-3

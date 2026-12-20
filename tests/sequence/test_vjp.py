@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim.sequence import EpgEngine, TissueProperties, _accelerators
+from blochsim.sequence import _accelerators
 from blochsim.sequence._accelerators import (
     NO_GEOMETRY,
     _NativeEpg,
@@ -19,7 +19,7 @@ from blochsim.sequence._builders import (
     spgr_description,
 )
 from blochsim.sequence._parameters import FLOAT_NAMES, TISSUE_COUNT
-from blochsim.sequence._simulation import _prepare_tissue
+from blochsim.sequence._simulation import EpgEngine, TissueProperties, _prepare_tissue
 from utils.packed_reference import simulate_packed
 
 # Gradient tuples arrive in the packing order, so name them from the same place.
@@ -243,9 +243,7 @@ def _objective_gradient():
 
     sequence = FSEModel(ESP=5.0, TR=3000.0, states=10)
     flip = torch.linspace(150.0, 90.0, 12).requires_grad_(True)
-    _, derivative = sequence.jacobian(
-        "T2", flip=flip, T1=[800.0, 1400.0], T2=[45.0, 120.0]
-    )
+    _, derivative = sequence(diff="T2", flip=flip, T1=[800.0, 1400.0], T2=[45.0, 120.0])
     loss = crlb(derivative.unsqueeze(-2)).sum().log()
     (gradient,) = torch.autograd.grad(loss, flip)
     return loss.detach(), gradient

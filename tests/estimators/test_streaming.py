@@ -11,9 +11,9 @@ from __future__ import annotations
 import pytest
 import torch
 
+from blochsim._execution import execution_device
 from blochsim.estimators import PERK, DictionaryMatcher, _perk
 from blochsim.models import MRFModel
-from blochsim.sequence import execution_device
 
 CUDA = pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA is unavailable")
 TWO_CARDS = pytest.mark.skipif(

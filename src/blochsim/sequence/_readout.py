@@ -112,7 +112,7 @@ class ReadoutModulation:
     ----------
     basis : torch.Tensor
         Complex sample-by-rank basis. Reconstruct the modulation as
-        ``coefficients(indices) @ basis.mT``.
+        ``modulation(indices) @ modulation.basis.mT``.
     rank : int
         Number of retained basis directions.
 
@@ -133,7 +133,7 @@ class ReadoutModulation:
     ...     torch.tensor([0.08]), torch.tensor([float("inf")]),
     ...     torch.tensor([50.]),
     ... )
-    >>> (modulation.coefficients(torch.tensor([0])) @ modulation.basis.mT).shape
+    >>> (modulation(torch.tensor([0])) @ modulation.basis.mT).shape
     torch.Size([1, 2])
     """
 
@@ -235,7 +235,7 @@ class ReadoutModulation:
                     kernels(r, frequencies).T @ basis.conj()
                 )
 
-    def coefficients(self, indices: torch.Tensor) -> torch.Tensor:
+    def __call__(self, indices: torch.Tensor) -> torch.Tensor:
         """Return the modulation coefficients of selected entries.
 
         Parameters

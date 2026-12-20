@@ -62,7 +62,7 @@ from ._parameters import (
 from ._pools import PoolLayout, PoolTables, pools_of
 from ._transition import (
     DynamicPairs,
-    ExactSliceProfile,
+    SliceProfile,
     SliceTables,
     TransitionTable,
     dynamic_pair,
@@ -272,7 +272,7 @@ def pack_description(
         Raster the RF sample times count in, in seconds.
     record_every : bool, default=False
         Record every repetition, not the last alone.
-    slice_profile : ExactSliceProfile, default=None
+    slice_profile : SliceProfile, default=None
         Positions across the slice at which shaped pulses are tabulated.
 
     Returns
@@ -283,9 +283,10 @@ def pack_description(
     Examples
     --------
     >>> import torch
-    >>> from blochsim.sequence import EpgEngine, TissueProperties, pack_description
+    >>> from blochsim.sequence._simulation import EpgEngine, TissueProperties
+    >>> from blochsim.sequence._accelerators import pack_description
     >>> from blochsim.models import FSEModel
-    >>> description = FSEModel().describe(flip=[150.0] * 4, ESP=5.0)
+    >>> description = FSEModel()._describe(flip=[150.0] * 4, ESP=5.0)
     >>> events = pack_description(
     ...     description, repetitions=1, record="all", device=torch.device("cpu")
     ... )
@@ -776,7 +777,7 @@ def simulate_native(
     repetitions: int,
     record: str,
     nstates: int,
-    slice_profile: ExactSliceProfile | None,
+    slice_profile: SliceProfile | None,
     rf_raster_time_s: float,
     lineshape: Any = None,
     lineshape_origins_hz: tuple[float, ...] | None = None,
@@ -829,7 +830,7 @@ def simulate_native(
         return None
 
     resources = description if resource_description is None else resource_description
-    asked = slice_profile if slice_profile is not None else ExactSliceProfile(points=1)
+    asked = slice_profile if slice_profile is not None else SliceProfile(points=1)
     plays_rf = not boundary or any(
         event.type is EventType.RF and event.rf_use is not RfUse.INVERSION
         for event in resources.events
@@ -1020,8 +1021,8 @@ _TRANSMIT_HEADROOM = 1.5
 
 
 def _reaching(
-    asked: ExactSliceProfile, flip: torch.Tensor, transmit: torch.Tensor
-) -> ExactSliceProfile:
+    asked: SliceProfile, flip: torch.Tensor, transmit: torch.Tensor
+) -> SliceProfile:
     """The table request, widened to the effective flips this sequence drives.
 
     A pulse that saturates the semisolid pool is driven to many turns, past the
@@ -1042,7 +1043,7 @@ def _reaching(
 
 def _tabulated(
     definition: RfDefinition,
-    asked: ExactSliceProfile,
+    asked: SliceProfile,
     *,
     carrier_hz: float,
     rf_raster_time_s: float,

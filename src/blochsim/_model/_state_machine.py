@@ -22,7 +22,7 @@ vocabulary at three sizes. ``EventHandlers`` has one slot per role a
 sequence is written in terms of, and its values are operator classes, read
 only while a description is being assembled. Each factory emits events tagged
 with an :class:`~blochsim.sequence.RfUse`, which is what a Pulseq file
-carries, and with an :class:`~blochsim.sequence.EventAction`, which is the bit
+carries, and with an :class:`~blochsim.operators.EventAction`, which is the bit
 field the kernels read. The three do not line up one to one and are not meant
 to: the ``EventHandlers.saturation`` slot plays a pulse tagged
 ``RfUse.EXCITATION``, because what the scanner is told about a pulse and what
@@ -31,8 +31,10 @@ role the sequence gives it are separate questions.
 
 from __future__ import annotations
 
+from abc import abstractmethod
+
 __all__ = [
-    "SignalModel",
+    "EPGModel",
     "EventHandlers",
 ]
 
@@ -45,30 +47,33 @@ from typing import Any
 
 import torch
 
-from .._execution import without_policy
+from .._execution import execution_device, without_policy
 from ..operators import Operator, Wait
-from ..sequence import (
-    EpgEngine,
+from ..pulses import RFWaveform
+from ..sequence._accelerators import event_offsets
+from ..sequence._array import brought, is_array, read
+from ..sequence._description import (
     EventType,
     RfDefinition,
     RfUse,
     SequenceDescription,
     SequenceEvent,
     ShimDefinition,
-    TissueProperties,
-    execution_device,
     ideal_rf_definition,
 )
-from ..sequence._accelerators import event_offsets
-from ..sequence._array import arrays, as_torch, brought, is_array, matched, read
 from ..sequence._event_handlers import EventHandlers
 from ..sequence._lineshape import absorption_mode
 from ..sequence._operators import _arrange_operators, _CustomOperator, _NativeOperator
 from ..sequence._parameters import PROPERTY_NAMES, PUBLIC_PROPERTIES
-from ..sequence._simulation import RecordMode, target_device
+from ..sequence._simulation import (
+    EpgEngine,
+    RecordMode,
+    TissueProperties,
+    target_device,
+)
 from ..sequence._transition import across_the_slice
 from ._binding import Packing, bind, run_key
-from ._signal import _moved, _SignalModel
+from ._signal import SignalModel, _moved
 
 _EMPTY: Mapping[str, Any] = MappingProxyType({})
 
@@ -225,12 +230,14 @@ def _carries_a_gradient(*values: Mapping[str, Any]) -> bool:
     )
 
 
-def replace_pulse(simulator: SignalModel, pulse: RfDefinition) -> SignalModel:
+def replace_pulse(simulator: EPGModel, pulse: RfDefinition | RFWaveform) -> EPGModel:
     """Return a copy of the signal model with the supplied RF waveform definition.
 
     Built-in operators reference RF definition 0; replacing it changes the
     waveform used by those operators.
     """
+    if isinstance(pulse, RFWaveform):
+        pulse = pulse._as_definition()
     held = shallow_copy(simulator)
     held.rf_definitions = {**simulator.rf_definitions, 0: replace(pulse, id=0)}
     held._packing = None
@@ -254,40 +261,20 @@ def _fields(
     return {**PUBLIC_PROPERTIES, **declared}
 
 
-class SignalModel(_SignalModel):
-    """Base class for MRI signal models.
+class EPGModel(SignalModel):
+    """Base class for event-based MRI signal models.
 
-    A subclass defines the tissue properties and either implements
-    :meth:`~blochsim.SignalModel.layout` to construct a repetition of the sequence
-    using EPG operators, or implements :meth:`evaluate` for an analytic signal
-    model. :meth:`__call__` evaluates the signal and :meth:`jacobian` also returns
-    its derivatives with respect to specified tissue properties.
-
-    Class attributes:
-
-    - ``properties``: public tissue parameter names, as strings or an explicit
-      name-to-native-field mapping. Analytic models may use arbitrary names.
-    - ``tissue_defaults``: optional defaults keyed by public tissue names.
-    - ``handlers``: an :class:`~blochsim.EventHandlers` policy.
-      Declare the operator class for each event role.
-    - ``rf_definitions``: RF waveforms by ID. The default is an ideal hard pulse.
-
-    Pass protocol parameters, tissue properties and simulation settings to the
-    constructor to reuse them across simulations. Values passed to a simulation
-    call take precedence. Subclasses document their protocol parameters and
-    can override the common simulation defaults below. The tissue properties and
-    run settings listed here mainly describe the EPG engine. For an analytic
-    model, consult the specific subclass: closed-form-only models reject
-    undeclared tissue properties.
+    A concrete subclass declares tissue properties and event handlers, and
+    implements the timed operators of one repetition in :meth:`layout`.
+    Construct it with protocol parameters and fixed tissue values, then call
+    it with the remaining tissue values. Imported acquisitions use the same
+    handlers without requiring a synthetic layout.
 
     Imported acquisitions record all ADC events with their imported phases by default,
     and infer the EPG order count from the events.
 
     Parameters
     ----------
-    description : SequenceDescription, default=None
-        Imported acquisition, interpreted through the concrete model’s handlers
-        instead of evaluating its layout.
     **protocol : float or array-like
         Protocol parameters and tissue properties to fix. NumPy, CuPy or torch;
         the returned signal uses the same array library.
@@ -308,14 +295,14 @@ class SignalModel(_SignalModel):
     execution : str, torch.device or sequence of device, default=None
         ``"auto"`` (``None``), ``"cpu"`` or CUDA device(s). Automatic execution
         can distribute large batches over GPUs and returns to the input device.
-    pulse : RfDefinition, default=None
+    pulse : RFWaveform, default=None
         RF waveform replacing the ideal hard pulse (definition 0) used by the
         built-in handlers.
     shims : mapping, default=None
-        Transmit shims by ID (see :class:`~blochsim.sequence.ShimDefinition`).
+        Transmit shims by ID (see :class:`~blochsim.pulses.ShimDefinition`).
         Without a shim, the default is a single transmit channel.
-    across_slice : int or ExactSliceProfile, default=None
-        Number of positions, or an :class:`~blochsim.sequence.ExactSliceProfile`.
+    across_slice : int or SliceProfile, default=None
+        Number of positions, or an :class:`~blochsim.pulses.SliceProfile`.
         ``None`` evaluates the slice centre.
     resolve : bool, default=True
         Reuse the packed event structure across calls that change only
@@ -363,25 +350,45 @@ class SignalModel(_SignalModel):
 
     Attributes
     ----------
+    properties : mapping or sequence of str
+        Public tissue names and their native field names.
+    handlers : EventHandlers
+        Operator classes for RF, ADC and wait blocks.
+    tissue_defaults : mapping
+        Default tissue values.
     protocol : mapping
-        Protocol parameters fixed by the constructor, as torch tensors.
+        Fixed protocol parameters.
+    bound : mapping
+        Fixed tissue values.
+    accepts, exposes : tuple of str
+        Accepted tissue fields and declared model properties.
+    variables : tuple of str
+        Protocol parameter names.
+    states : int or None
+        Number of EPG configuration orders.
+    repetitions : int or str
+        Number of repetitions or automatic steady state.
+    record : str
+        ADC selection.
+    execution : str or torch.device or None
+        Device placement policy.
 
     Examples
     --------
     A spoiled gradient echo, one excitation and one readout per repetition:
 
     >>> import math
-    >>> from blochsim import SignalModel
+    >>> from blochsim import EPGModel
     >>> from blochsim import EventHandlers
-    >>> from blochsim.operators import Excitation, SampleThenSpoil, SequenceOperator
-    >>> class SpoiledGRE(SignalModel):
+    >>> from blochsim.operators import Excitation, SampleThenSpoil
+    >>> class SpoiledGRE(EPGModel):
     ...     properties = {"T1": "t1_ms", "T2": "t2_ms"}
     ...     handlers = EventHandlers(excitation=Excitation, readout=SampleThenSpoil)
     ...
     ...     def layout(self, *, flip, TR, TE):
     ...         pulse = self.handlers.excitation(math.radians(flip))
     ...         sample = self.handlers.readout(duration_s=(TR - TE) * 1e-3)
-    ...         return [SequenceOperator(pulse, (1e-3 * TE, sample), duration_s=1e-3 * TR)]
+    ...         return [pulse, (1e-3 * TE, sample)]
     >>> sequence = SpoiledGRE(flip=10.0, TR=10.0, TE=4.0, repetitions=200)
     >>> sequence(T1=1000.0, T2=80.0).shape
     torch.Size([1])
@@ -424,19 +431,9 @@ class SignalModel(_SignalModel):
     _refused: Sequence[Any] = ()
     _resolving: bool = True
 
-    def __new__(cls, *args: Any, **kwargs: Any) -> SignalModel:
-        """Refuse to instantiate :class:`~blochsim.SignalModel` itself."""
-        if cls is SignalModel:
-            raise TypeError(
-                "SignalModel is what a sequence is written against, not a "
-                "sequence: subclass it and implement layout() for a train of "
-                "events, or evaluate() for a closed form"
-            )
-        return super().__new__(cls)
-
     def __init__(
         self,
-        description: SequenceDescription | None = None,
+        _description: SequenceDescription | None = None,
         *,
         properties: Mapping[str, str | None] | Sequence[str] | None = None,
         tissue_defaults: Mapping[str, Any] | None = None,
@@ -445,7 +442,7 @@ class SignalModel(_SignalModel):
         repetitions: int | str | None = None,
         record: RecordMode = _UNSET,
         execution: str | torch.device | Sequence[Any] | None = _UNSET,
-        pulse: RfDefinition | None = None,
+        pulse: RFWaveform | RfDefinition | None = None,
         shims: Mapping[int, ShimDefinition] | None = None,
         across_slice: Any = _UNSET,
         resolve: bool = True,
@@ -456,19 +453,13 @@ class SignalModel(_SignalModel):
         **protocol: Any,
     ) -> None:
         """Fix the protocol, tissue properties and run settings; see the class."""
+        description = _description
         _no_renamed(protocol)
         if "handlers" in protocol:
             raise TypeError("declare handlers on the concrete model class")
         if description is not None:
             if not isinstance(description, SequenceDescription):
                 raise TypeError("description must be a SequenceDescription")
-            if (
-                type(self).evaluate is not SignalModel.evaluate
-                and not self._plays_events
-            ):
-                raise TypeError(
-                    "an analytic model does not interpret acquisition events"
-                )
             if self._import_requires_handlers:
                 # The nearest declaration determines whether a model has supplied
                 # a policy for interpreting the imported event roles.
@@ -502,7 +493,13 @@ class SignalModel(_SignalModel):
         self.rf_definitions = dict(
             self.rf_definitions if rf_definitions is None else rf_definitions
         )
+        self.rf_definitions = {
+            key: value._as_definition() if isinstance(value, RFWaveform) else value
+            for key, value in self.rf_definitions.items()
+        }
         if pulse is not None:
+            if isinstance(pulse, RFWaveform):
+                pulse = pulse._as_definition()
             self.rf_definitions[0] = replace(pulse, id=0)
         self.states = (
             states
@@ -561,7 +558,104 @@ class SignalModel(_SignalModel):
                     replace(description, events=events) if parts else description
                 )
 
-    def bind(self, **values: Any) -> SignalModel:
+    @classmethod
+    def from_pulseq(
+        cls,
+        source: Any,
+        *,
+        tr_index: int | None = None,
+        subsequence_index: int = 0,
+        **settings: Any,
+    ) -> EPGModel:
+        """Construct a concrete model from a Pulseq sequence or file.
+
+        Parameters
+        ----------
+        source : str or pathlib.Path or object
+            Acquisition to interpret using this model's event handlers.
+        tr_index : int, default=None
+            Repetition to read when the acquisition varies across repetitions.
+        subsequence_index : int, default=0
+            Index of the subsequence within the acquisition.
+        **settings
+            Model construction settings.
+
+        Returns
+        -------
+        EPGModel
+            The model for the imported acquisition.
+        """
+        description = SequenceDescription.from_pulseq(
+            source,
+            tr_index=tr_index,
+            subsequence_index=subsequence_index,
+            **{
+                name: settings[name]
+                for name in ("crusher_dephasing_rad", "voxel_size_m")
+                if name in settings
+            },
+        )
+        return cls(description, **settings)
+
+    @classmethod
+    def from_mrd(
+        cls, stream: Any, **settings: Any
+    ) -> tuple[str | None, list[EPGModel]]:
+        """Construct models for all subsequences preceding MRD acquisitions.
+
+        Parameters
+        ----------
+        stream : file object
+            Open binary MRD stream, positioned before its sequence description.
+        **settings
+            Settings passed to each model constructor.
+
+        Returns
+        -------
+        header : str or None
+            MRD XML header.
+        models : list of EPGModel
+            One model per imported subsequence, in acquisition order. The
+            stream remains positioned at the next unread message.
+        """
+        from ..sequence._mrd import read_mrd_description
+
+        header, descriptions = read_mrd_description(stream)
+        return header, [cls(description, **settings) for description in descriptions]
+
+    def __call__(
+        self,
+        *,
+        diff: str | Sequence[str] | None = None,
+        return_result: bool = False,
+        **values: Any,
+    ) -> Any:
+        """Simulate the acquisition, optionally with tissue derivatives or ADC metadata.
+
+        Parameters
+        ----------
+        diff : str or sequence of str, default=None
+            Tissue parameters to differentiate.
+        return_result : bool, default=False
+            Return the raw ADC samples and their acquisition metadata on the
+            native event route, before model-specific signal post-processing.
+            Not supported with derivatives or mixed custom-operator graphs.
+        **values
+            Tissue and acquisition parameters, overriding constructor values.
+
+        Returns
+        -------
+        torch.Tensor or tuple or SimulationResult
+            Signal, signal and Jacobian, or the raw ADC result.
+        """
+        if not return_result:
+            return super().__call__(diff=diff, **values)
+        if diff is not None:
+            raise ValueError("return_result and diff are mutually exclusive")
+        held, sequence = self._split({**self.bound, **values})
+        return EPGModel._evaluate(self, held, _return_result=True, **sequence)
+
+    def _bind(self, **values: Any) -> EPGModel:
         """Return a copy with updated bound arguments.
 
         Parameters
@@ -577,7 +671,7 @@ class SignalModel(_SignalModel):
         """
         _no_renamed(values)
         settings = {name: values.pop(name) for name in RUN_SETTINGS if name in values}
-        held = super().bind(**values)
+        held = super()._bind(**values)
         pulse = settings.pop("pulse", None)
         if pulse is not None:
             held = replace_pulse(held, pulse)
@@ -597,9 +691,7 @@ class SignalModel(_SignalModel):
         unknown = set(fields.values()) - set(PROPERTY_NAMES) - {None}
         if unknown:
             raise ValueError(f"unknown tissue: {sorted(unknown)}")
-        if not custom and (
-            self._described is not None or type(self).evaluate is SignalModel.evaluate
-        ):
+        if not custom:
             unhandled = [name for name in self.properties if fields[name] is None]
             if unhandled:
                 raise ValueError(
@@ -626,124 +718,24 @@ class SignalModel(_SignalModel):
 
     def _invoke(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         if self._described is not None:
-            return SignalModel.evaluate(self, properties, **sequence)
-        if self._plays_events:
-            return self.evaluate(properties, **sequence)
-        return self.evaluate(properties, **self.tensors(**self.played(**sequence)))
-
-    @staticmethod
-    def tensors(**values: Any) -> dict[str, Any]:
-        """Convert scalar and array protocol values to PyTorch tensors.
-
-        Analytic implementations of :meth:`evaluate` can use this to convert
-        protocol values from :meth:`played`. Strings, booleans and ``None`` pass
-        through unchanged.
-
-        Parameters
-        ----------
-        **values
-            Protocol values, numbers or arrays.
-
-        Returns
-        -------
-        dict
-            The same names, each number or array a :class:`torch.Tensor`.
-
-        Examples
-        --------
-        >>> from blochsim import SignalModel
-        >>> SignalModel.tensors(flip=10.0, TR=5.0, label="a")["flip"]
-        tensor(10.)
-        """
-        return arrays(values)
-
-    @staticmethod
-    def with_contrast_axis(
-        properties: Mapping[str, Any], *sequence: Any
-    ) -> dict[str, Any]:
-        """Append a contrast axis to the tissue properties when needed.
-
-        An analytic signal model should broadcast the tissue and contrast dimensions
-        independently. When sequence parameters define a contrast axis, add a trailing
-        singleton dimension to each tissue property. Leave the shapes unchanged when
-        all sequence values are scalars.
-
-        Parameters
-        ----------
-        properties : mapping
-            ``{name: tensor}`` as :meth:`evaluate` receives them.
-        *sequence
-            The sequence values the signal is evaluated at.
-
-        Returns
-        -------
-        dict
-            The properties, ready to broadcast against the sequence values.
-
-        Examples
-        --------
-        >>> import torch
-        >>> from blochsim import SignalModel
-        >>> held = SignalModel.with_contrast_axis(
-        ...     {"T1": torch.tensor([800.0, 1200.0])}, torch.tensor([5.0, 10.0, 15.0])
-        ... )
-        >>> held["T1"].shape
-        torch.Size([2, 1])
-        """
-        shape = torch.broadcast_shapes(*(as_torch(value).shape for value in sequence))
-        if not shape:
-            return dict(properties)
-        return {name: value[..., None] for name, value in properties.items()}
-
-    @staticmethod
-    def per_event(value: Any, reference: torch.Tensor) -> torch.Tensor:
-        """Broadcast a scalar or validate an array of per-event values.
-
-        Use when a sequence parameter may be specified once for the whole train or
-        separately for every event. Match the shape and dtype of the reference tensor.
-
-        Parameters
-        ----------
-        value : float or array-like
-            One value, or one value per entry of ``reference``.
-        reference : torch.Tensor
-            The per-event values the result is matched to.
-
-        Returns
-        -------
-        torch.Tensor
-            ``value`` with the shape and dtype of ``reference``.
-
-        Raises
-        ------
-        ValueError
-            If ``value`` has more than one entry and its shape differs from
-            ``reference``'s.
-
-        Examples
-        --------
-        >>> import torch
-        >>> from blochsim import SignalModel
-        >>> SignalModel.per_event(180.0, torch.zeros(3))
-        tensor([180., 180., 180.])
-        """
-        return matched(value, reference)
+            return EPGModel._evaluate(self, properties, **sequence)
+        return self._evaluate(properties, **sequence)
 
     @property
     def variables(self) -> tuple[str, ...]:
         """Names of the accepted sequence parameters.
 
-        Derived from :meth:`~blochsim.SignalModel.layout` for event-based models,
+        Derived from :meth:`~blochsim.EPGModel.layout` for event-based models,
         or from the analytical signal function’s signature.
         """
         from inspect import Parameter, signature
 
-        written = self.layout if self._plays_events else self.evaluate
+        written = self.layout
         if (
-            type(self).layout is SignalModel.layout
-            and type(self).describe is not SignalModel.describe
+            type(self).layout is EPGModel.layout
+            and type(self)._describe is not EPGModel._describe
         ):
-            written = self.describe
+            written = self._describe
         return tuple(
             name
             for name, parameter in signature(written).parameters.items()
@@ -758,17 +750,9 @@ class SignalModel(_SignalModel):
         Event-based models accept the full set of EPG tissue parameters.
         Analytical models accept only their declared tissue parameters.
         """
-        return super().accepts if self._plays_events else self.exposes
+        return tuple(dict.fromkeys((*self.exposes, *PUBLIC_PROPERTIES)))
 
-    @property
-    def _plays_events(self) -> bool:
-        return (
-            type(self).layout is not SignalModel.layout
-            or type(self).describe is not SignalModel.describe
-            or getattr(self, "_described", None) is not None
-        )
-
-    def to(self, device: torch.device | str) -> SignalModel:
+    def _to(self, device: torch.device | str) -> EPGModel:
         """Return a copy with its protocol and fixed properties on ``device``.
 
         Parameters
@@ -781,7 +765,7 @@ class SignalModel(_SignalModel):
         SignalModel
             The copy; ``self`` is unchanged.
         """
-        moved = super().to(device)
+        moved = super()._to(device)
         moved.protocol = _moved(moved.protocol, torch.device(device))
         # Whatever was resolved was resolved somewhere else, and holds tensors
         # that live there.
@@ -801,16 +785,16 @@ class SignalModel(_SignalModel):
     ) -> tuple[SequenceDescription, Any]:
         """The description to run, and its events already packed if they are."""
         if not self._resolving or self._described is not None:
-            return self.describe(**played), None
+            return self._describe(**played), None
         if across_slice is not None:
             # A packing holds the event stream and not the table a pulse is
             # integrated over, so a profiled run walks the description instead
             # of rebinding onto a packing that has no table in it.
-            return self.describe(**played), None
+            return self._describe(**played), None
         if not isinstance(repetitions, int):
             # How many playings a settled run takes is decided against the
             # tissue it is given, so there is no one packing to hold fixed.
-            return self.describe(**played), None
+            return self._describe(**played), None
         where = target_device(tissue, device)
         settings = {
             "repetitions": repetitions,
@@ -821,11 +805,11 @@ class SignalModel(_SignalModel):
         if self._packing is not None and self._packing.matches(key):
             return self._packing.description, self._packing.pack(played)
         if any(key == refused for refused in self._refused):
-            return self.describe(**played), None
+            return self._describe(**played), None
         packing = bind(self, played, device=where, **settings)
         if packing is None:
             self._refused = (*self._refused, key)
-            return self.describe(**played), None
+            return self._describe(**played), None
         self._packing = packing
         return packing.description, packing.pack(played)
 
@@ -838,8 +822,6 @@ class SignalModel(_SignalModel):
         """
         _no_renamed(values)
         self._no_undeclared(values)
-        if not self._plays_events:
-            values = {**self.tissue_defaults, **values}
         held, sequence = super()._split(values)
         return held, {**self.protocol, **sequence}
 
@@ -871,6 +853,7 @@ class SignalModel(_SignalModel):
 
     # -- what a protocol says -----------------------------------------------
 
+    @abstractmethod
     def layout(self, **protocol: Any) -> Sequence[Operator | tuple[Any, Operator]]:
         """Construct the sequence modules for one repetition.
 
@@ -883,7 +866,7 @@ class SignalModel(_SignalModel):
         Parameters
         ----------
         **protocol
-            The arguments named by :attr:`variables`.
+            The arguments named by ``variables``.
 
         Returns
         -------
@@ -893,13 +876,13 @@ class SignalModel(_SignalModel):
         Raises
         ------
         NotImplementedError
-            If the subclass implements neither this nor :meth:`describe`.
+            If this imported model does not define a synthetic layout.
         """
         raise NotImplementedError(
-            f"{type(self).__name__} implements neither layout() nor describe()"
+            f"{type(self).__name__} does not define a synthetic layout"
         )
 
-    def repetition_s(self, played_s: Any, **protocol: Any) -> Any:
+    def _repetition_s(self, played_s: Any, **protocol: Any) -> Any:
         """Return the duration of one repetition in seconds.
 
         Defaults to ``played_s``, the span the layout covers. Override when
@@ -910,7 +893,7 @@ class SignalModel(_SignalModel):
         played_s : float or torch.Tensor
             Span covered by the layout, in seconds.
         **protocol
-            The arguments of :meth:`~blochsim.SignalModel.layout`.
+            The arguments of :meth:`~blochsim.EPGModel.layout`.
 
         Returns
         -------
@@ -920,8 +903,8 @@ class SignalModel(_SignalModel):
         del protocol
         return played_s
 
-    def played(self, **sequence: Any) -> dict[str, Any]:
-        """Resolve the protocol parameters for :meth:`~blochsim.SignalModel.layout`.
+    def _played(self, **sequence: Any) -> dict[str, Any]:
+        """Resolve the protocol parameters for :meth:`~blochsim.EPGModel.layout`.
 
         Merge parameters supplied at construction with the call-specific overrides,
         converting arrays to PyTorch tensors and excluding simulation settings.
@@ -934,7 +917,7 @@ class SignalModel(_SignalModel):
         Returns
         -------
         dict
-            ``{name: value}`` for every protocol argument :meth:`~blochsim.SignalModel.layout` receives.
+            ``{name: value}`` for every protocol argument :meth:`~blochsim.EPGModel.layout` receives.
         """
         given = {
             name: value for name, value in sequence.items() if name not in RUN_SETTINGS
@@ -948,13 +931,13 @@ class SignalModel(_SignalModel):
             return self._described.rf_raster_time_s
         return _RF_RASTER_TIME_S
 
-    def describe(self, **protocol: Any) -> SequenceDescription:
+    def _describe(self, **protocol: Any) -> SequenceDescription:
         """Return the :class:`~blochsim.sequence.SequenceDescription` of a protocol.
 
         Parameters
         ----------
         **protocol
-            Arguments of :meth:`~blochsim.SignalModel.layout`, overriding those
+            Arguments of :meth:`~blochsim.EPGModel.layout`, overriding those
             fixed at construction.
 
         Returns
@@ -973,7 +956,7 @@ class SignalModel(_SignalModel):
         events, played_s = _arrange_operators(*self.layout(**protocol))
         return SequenceDescription(
             subsequence_index=0,
-            tr_duration_us=1e6 * self.repetition_s(played_s, **protocol),
+            tr_duration_us=1e6 * self._repetition_s(played_s, **protocol),
             events=events,
             rf_definitions=dict(self.rf_definitions),
             shim_definitions=dict(self.shims),
@@ -984,7 +967,7 @@ class SignalModel(_SignalModel):
 
     # -- what a signal model owes -------------------------------------------
 
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
+    def _evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the signal of one simulation of the protocol.
 
         Parameters
@@ -1006,6 +989,7 @@ class SignalModel(_SignalModel):
             voxel axis.
         """
         given = dict(sequence)
+        return_result = given.pop("_return_result", False)
         states = given.pop("states", self.states)
         settings = {
             "repetitions": given.pop("repetitions", self.repetitions),
@@ -1016,7 +1000,7 @@ class SignalModel(_SignalModel):
         }
         target = given.pop("execution", self.execution)
         profile = across_the_slice(given.pop("across_slice", None)) or self.across_slice
-        played = self.played(**given)
+        played = self._played(**given)
         tissue_error = None
         try:
             tissue = self._tissue(properties)
@@ -1034,6 +1018,10 @@ class SignalModel(_SignalModel):
                 across_slice=profile,
             )
         except _CustomOperator:
+            if return_result:
+                raise NotImplementedError(
+                    "ADC metadata is not available for mixed custom graphs"
+                ) from None
             from ..sequence._custom import run_custom
 
             declared = _fields(self.properties)
@@ -1047,9 +1035,11 @@ class SignalModel(_SignalModel):
                 total = self._described.tr_duration_us * 1e-6
             else:
                 parts = self.layout(**played)
-                from ..operators import SequenceOperator
+                from ..sequence._operators import _CompositeOperator
 
-                total = self.repetition_s(SequenceOperator(*parts).duration_s, **played)
+                total = self._repetition_s(
+                    _CompositeOperator(*parts).duration_s, **played
+                )
             return run_custom(
                 parts,
                 duration_s=total,
@@ -1089,19 +1079,16 @@ class SignalModel(_SignalModel):
         else:
             block = nullcontext()
         with block:
-            return (
-                EpgEngine()
-                .simulate(
-                    described,
-                    tissue,
-                    nstates=states,
-                    events=events,
-                    across_slice=profile,
-                    _receiver=self.receiver,
-                    **settings,
-                )
-                .signal
+            result = EpgEngine().simulate(
+                described,
+                tissue,
+                nstates=states,
+                events=events,
+                across_slice=profile,
+                _receiver=self.receiver,
+                **settings,
             )
+            return result if return_result else result.signal
 
     def _shaped(self, signal: torch.Tensor, batch: tuple[int, ...]) -> torch.Tensor:
         # The engine gives a tissue of scalar properties no voxel axis, so a

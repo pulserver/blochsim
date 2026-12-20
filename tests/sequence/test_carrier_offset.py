@@ -23,7 +23,7 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim import SignalModel
+from blochsim import EPGModel
 from blochsim.operators import (
     Excitation,
     OffResonancePulse,
@@ -31,13 +31,9 @@ from blochsim.operators import (
     SpoilTransverse,
     Wait,
 )
-from blochsim.sequence import (
-    EpgEngine,
-    TissueProperties,
-    ideal_rf_definition,
-    rf_definition,
-)
 from blochsim.sequence._accelerators import _wants_a_table, event_carriers
+from blochsim.sequence._description import ideal_rf_definition, rf_definition
+from blochsim.sequence._simulation import EpgEngine, TissueProperties
 from blochsim.sequence._transition import dynamic_pair, transition_table
 
 DWELL_S = 1e-6
@@ -72,9 +68,12 @@ def _sinc(bandwidth_hz: float, definition_id: int = 1):
 def _playing(definition):
     """A protocol whose definition 1 is ``definition`` beside the ideal pulse."""
 
-    class Playing(SignalModel):
+    class Playing(EPGModel):
         rf_definitions = {0: ideal_rf_definition(), 1: definition}
         states = 1
+
+        def layout(self, **protocol):
+            raise NotImplementedError("imported or internal test model")
 
     return Playing
 
@@ -203,7 +202,7 @@ def test_other_slices_leave_the_simulated_slice_alone():
             return [*parts, OffResonancePulse(1, alpha), Sample()]
 
     simulator = Interleaved()
-    description = simulator.describe()
+    description = simulator._describe()
     slices = iter([centre_m, centre_m + spacing_m, centre_m - spacing_m, centre_m])
     events = []
     for event in description.events:
@@ -249,7 +248,7 @@ def test_an_off_centre_slice_replayed_through_the_handlers_is_still_excited():
         def layout(self):
             return [OffResonancePulse(1, math.radians(30.0)), Sample()]
 
-    description = Single().describe()
+    description = Single()._describe()
 
     def at(centre_m):
         events = []
@@ -280,7 +279,7 @@ def test_the_pulse_of_no_duration_ignores_its_frequency():
     off = Instant(offset=5e3)(**FROZEN)
 
     assert torch.allclose(on, off)
-    assert not _wants_a_table(Instant(offset=5e3).describe(offset=5e3), None)
+    assert not _wants_a_table(Instant(offset=5e3)._describe(offset=5e3), None)
 
 
 def test_a_hard_pulse_off_resonance_asks_for_a_table():
@@ -288,8 +287,8 @@ def test_a_hard_pulse_off_resonance_asks_for_a_table():
         def layout(self, *, offset):
             return [OffResonancePulse(1, torch.pi / 3, offset_hz=offset), Sample()]
 
-    assert not _wants_a_table(Hard(offset=0.0).describe(offset=0.0), None)
-    assert _wants_a_table(Hard(offset=1e3).describe(offset=1e3), None)
+    assert not _wants_a_table(Hard(offset=0.0)._describe(offset=0.0), None)
+    assert _wants_a_table(Hard(offset=1e3)._describe(offset=1e3), None)
 
 
 def test_a_per_voxel_pair_turns_off_resonance_as_the_table_does():
@@ -320,7 +319,7 @@ def test_the_card_reads_each_offset_the_host_reads():
     every flip.
     """
 
-    class Mixed(SignalModel):
+    class Mixed(EPGModel):
         rf_definitions = {
             0: ideal_rf_definition(),
             1: _rectangle(),
@@ -343,7 +342,7 @@ def test_the_card_reads_each_offset_the_host_reads():
                 Sample(),
             ]
 
-    description = Mixed().describe()
+    description = Mixed()._describe()
     tissue = TissueProperties(
         t1_ms=torch.tensor([800.0, 1400.0, 1000.0]),
         t2_ms=torch.tensor([45.0, 120.0, 80.0]),
@@ -386,7 +385,7 @@ def test_a_stated_slice_position_simulates_that_slice():
                 Sample(),
             ]
 
-    description = Two().describe()
+    description = Two()._describe()
     slices = iter([0.0, 20e-3])
     events = []
     for event in description.events:

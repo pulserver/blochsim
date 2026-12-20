@@ -17,9 +17,10 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim.sequence import EpgEngine, RfMode, integrate_slice_profile, rf_definition
 from blochsim.sequence._builders import fse_description
-from blochsim.sequence._simulation import TissueProperties
+from blochsim.sequence._description import RfMode, rf_definition
+from blochsim.sequence._simulation import EpgEngine, TissueProperties
+from blochsim.sequence._transition import integrate_slice_profile
 
 ECHOES = 6
 STATES = 10

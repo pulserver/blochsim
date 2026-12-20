@@ -23,7 +23,7 @@ for what that costs, and for the one thing it cannot carry back.
 
 **Derivatives are taken in the mode that suits what is differentiated.** A
 Bloch simulation records far more samples than it takes parameters, so a
-derivative with respect to tissue is cheapest forward: :meth:`jacobian` issues
+derivative with respect to tissue is cheapest forward: ``diff=`` issues
 one directional derivative per property and gets every voxel from each. A
 derivative of a scalar cost with respect to a sequence -- the acquisition
 optimization problem -- is the other way round, and is plain autograd on the
@@ -34,7 +34,7 @@ only hide it.
 
 from __future__ import annotations
 
-__all__ = ["_SignalModel"]
+__all__ = ["SignalModel", "ClosedFormModel"]
 
 import numbers
 from abc import ABC, abstractmethod
@@ -46,17 +46,17 @@ from typing import Any
 import torch
 
 from .._derivative import forward_mode
-from ..sequence._array import as_torch, brought, is_array, like
+from ..sequence._array import arrays, as_torch, brought, is_array, like, matched, read
 from ..sequence._parameters import PUBLIC_PROPERTIES
 
 _NOTHING: Mapping[str, Any] = MappingProxyType({})
 
 
-class _SignalModel(ABC):
+class SignalModel(ABC):
     """Interface of a signal model: declared properties and a signal.
 
-    A subclass supplies :attr:`properties` and :meth:`evaluate`.
-    :meth:`__call__` returns the signal and :meth:`jacobian` its derivative
+    A subclass supplies ``properties`` and the underlying signal expression.
+    :meth:`__call__` returns the signal and ``diff=`` its derivative
     with respect to tissue properties.
 
     Parameters
@@ -72,6 +72,15 @@ class _SignalModel(ABC):
         keys.
     bound : mapping
         Arguments fixed on this model; a call may override them.
+    exposes, accepts : tuple of str
+        Declared and accepted tissue names.
+
+    Examples
+    --------
+    >>> from blochsim import SignalModel
+    >>> from blochsim.models import SpinEchoModel
+    >>> isinstance(SpinEchoModel(), SignalModel)
+    True
     """
 
     properties: Mapping[str, str | None] | Sequence[str] = ()
@@ -82,7 +91,7 @@ class _SignalModel(ABC):
         self.bound = self._fix(values)
 
     @abstractmethod
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
+    def _evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
         """Return the signal recorded for these properties and sequence arguments.
 
         Parameters
@@ -109,9 +118,9 @@ class _SignalModel(ABC):
     @property
     def accepts(self) -> tuple[str, ...]:
         """Names of every property a call may give, the declared ones and all tissue fields."""
-        return tuple(dict.fromkeys((*self.exposes, *PUBLIC_PROPERTIES)))
+        return self.exposes
 
-    def bind(self, **values: Any) -> Any:
+    def _bind(self, **values: Any) -> Any:
         """Return a copy with further arguments fixed.
 
         Parameters
@@ -129,7 +138,7 @@ class _SignalModel(ABC):
         held.bound = {**self.bound, **self._fix(values)}
         return held
 
-    def to(self, device: torch.device | str) -> Any:
+    def _to(self, device: torch.device | str) -> Any:
         """Return a copy with the fixed arguments on ``device``.
 
         Parameters
@@ -148,7 +157,9 @@ class _SignalModel(ABC):
 
     # -- the two derivative modes -------------------------------------------
 
-    def __call__(self, **values: Any) -> torch.Tensor:
+    def __call__(
+        self, *, diff: str | Sequence[str] | None = None, **values: Any
+    ) -> Any:
         """Evaluate the MRI signal for the specified tissue and sequence parameters.
 
         For differentiable PyTorch sequence parameters, backpropagate a scalar cost
@@ -157,6 +168,8 @@ class _SignalModel(ABC):
 
         Parameters
         ----------
+        diff : str or sequence of str or None, default=None
+            Tissue properties to differentiate; returns (signal, Jacobian) when given.
         **values : float or array-like
             Tissue properties and sequence arguments. Properties broadcast to
             the voxel shape; values override those in ``bound``.
@@ -167,12 +180,14 @@ class _SignalModel(ABC):
             Signal, typically ``(*voxel_shape, samples)`` for tissue maps. Returned
             in the input array library; the model determines whether it is complex.
         """
+        if diff is not None:
+            return self._jacobian(diff, **values)
         backend = self._backend(values)
         held, sequence = self._split({**self.bound, **values})
         signal = self._shaped(self._invoke(held, **sequence), self._batch(held))
         return like(signal, backend)
 
-    def jacobian(
+    def _jacobian(
         self, diff: str | Sequence[str], **values: Any
     ) -> tuple[torch.Tensor, torch.Tensor]:
         """Return the signal and its derivative with respect to tissue properties.
@@ -254,7 +269,105 @@ class _SignalModel(ABC):
         return like(signal, backend), like(jacobian, backend)
 
     def _invoke(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        return self.evaluate(properties, **sequence)
+        return self._evaluate(properties, **sequence)
+
+    @staticmethod
+    def _tensors(**values: Any) -> dict[str, Any]:
+        """Convert scalar and array protocol values to PyTorch tensors.
+
+        Analytic implementations of :meth:`evaluate` can use this to convert
+        protocol values from :meth:`played`. Strings, booleans and ``None`` pass
+        through unchanged.
+
+        Parameters
+        ----------
+        **values
+            Protocol values, numbers or arrays.
+
+        Returns
+        -------
+        dict
+            The same names, each number or array a :class:`torch.Tensor`.
+
+        Examples
+        --------
+        >>> from blochsim import SignalModel
+        >>> SignalModel._tensors(flip=10.0, TR=5.0, label="a")["flip"]
+        tensor(10.)
+        """
+        return arrays(values)
+
+    @staticmethod
+    def _with_contrast_axis(
+        properties: Mapping[str, Any], *sequence: Any
+    ) -> dict[str, Any]:
+        """Append a contrast axis to the tissue properties when needed.
+
+        An analytic signal model should broadcast the tissue and contrast dimensions
+        independently. When sequence parameters define a contrast axis, add a trailing
+        singleton dimension to each tissue property. Leave the shapes unchanged when
+        all sequence values are scalars.
+
+        Parameters
+        ----------
+        properties : mapping
+            ``{name: tensor}`` as :meth:`evaluate` receives them.
+        *sequence
+            The sequence values the signal is evaluated at.
+
+        Returns
+        -------
+        dict
+            The properties, ready to broadcast against the sequence values.
+
+        Examples
+        --------
+        >>> import torch
+        >>> from blochsim import SignalModel
+        >>> held = SignalModel._with_contrast_axis(
+        ...     {"T1": torch.tensor([800.0, 1200.0])}, torch.tensor([5.0, 10.0, 15.0])
+        ... )
+        >>> held["T1"].shape
+        torch.Size([2, 1])
+        """
+        shape = torch.broadcast_shapes(*(as_torch(value).shape for value in sequence))
+        if not shape:
+            return dict(properties)
+        return {name: value[..., None] for name, value in properties.items()}
+
+    @staticmethod
+    def _per_event(value: Any, reference: torch.Tensor) -> torch.Tensor:
+        """Broadcast a scalar or validate an array of per-event values.
+
+        Use when a sequence parameter may be specified once for the whole train or
+        separately for every event. Match the shape and dtype of the reference tensor.
+
+        Parameters
+        ----------
+        value : float or array-like
+            One value, or one value per entry of ``reference``.
+        reference : torch.Tensor
+            The per-event values the result is matched to.
+
+        Returns
+        -------
+        torch.Tensor
+            ``value`` with the shape and dtype of ``reference``.
+
+        Raises
+        ------
+        ValueError
+            If ``value`` has more than one entry and its shape differs from
+            ``reference``'s.
+
+        Examples
+        --------
+        >>> import torch
+        >>> from blochsim import SignalModel
+        >>> SignalModel._per_event(180.0, torch.zeros(3))
+        tensor([180., 180., 180.])
+        """
+        return matched(value, reference)
 
     # -- what a subclass does not have to write -----------------------------
 
@@ -312,6 +425,137 @@ class _SignalModel(ABC):
         if signal.ndim and signal.shape[0] == voxels:
             return signal.reshape(*batch, *signal.shape[1:])
         return signal
+
+
+class ClosedFormModel(SignalModel):
+    """Base class for closed-form and analytical MRI signal models.
+
+    Parameters
+    ----------
+    **protocol
+        Fixed protocol and tissue values; call-time arguments override them.
+
+    Attributes
+    ----------
+    properties : sequence or mapping
+        Names of the tissue properties accepted by the model.
+    tissue_defaults : mapping
+        Default values for tissue properties.
+    protocol : mapping
+        Protocol values fixed at construction.
+    variables : tuple of str
+        Protocol parameter names.
+    bound : mapping
+        Tissue properties fixed at construction.
+
+    Examples
+    --------
+    >>> from blochsim import ClosedFormModel
+    >>> from blochsim.models import SpinEchoModel
+    >>> isinstance(SpinEchoModel(), ClosedFormModel)
+    True
+    """
+
+    tissue_defaults: Mapping[str, Any] = _NOTHING
+    protocol: Mapping[str, Any] = _NOTHING
+    _brought: Any = None
+    _setting_error = "closed-form models do not accept EPG simulation settings"
+    _epg_settings = frozenset(
+        {
+            "states",
+            "nstates",
+            "repetitions",
+            "record",
+            "device",
+            "execution_device",
+            "pulse",
+            "shims",
+            "across_slice",
+            "lineshape",
+            "rf_definitions",
+            "crusher_dephasing_rad",
+            "voxel_size_m",
+            "slice_position_m",
+            "resolve",
+            "handlers",
+            "description",
+        }
+    )
+
+    def __init__(
+        self,
+        *,
+        properties: Mapping[str, str | None] | Sequence[str] | None = None,
+        tissue_defaults: Mapping[str, Any] | None = None,
+        **protocol: Any,
+    ) -> None:
+        declared = self.properties if properties is None else properties
+        self.properties = (
+            dict(declared) if isinstance(declared, Mapping) else tuple(declared)
+        )
+        self.tissue_defaults = dict(
+            self.tissue_defaults if tissue_defaults is None else tissue_defaults
+        )
+        self._brought = brought(protocol.values())
+        self.execution = protocol.pop("execution", None)
+        self._no_undeclared(protocol)
+        self.bound = self._fix(
+            {name: value for name, value in protocol.items() if name in self.accepts}
+        )
+        self.protocol = read(
+            {
+                name: value
+                for name, value in protocol.items()
+                if name not in self.accepts
+            }
+        )
+
+    @property
+    def variables(self) -> tuple[str, ...]:
+        """Names of the protocol parameters."""
+        from inspect import Parameter, signature
+
+        return tuple(
+            name
+            for name, parameter in signature(self._evaluate).parameters.items()
+            if name != "properties"
+            and parameter.kind not in (Parameter.VAR_KEYWORD, Parameter.VAR_POSITIONAL)
+        )
+
+    def _no_undeclared(self, values: Mapping[str, Any]) -> None:
+        unknown = sorted(
+            name
+            for name in values
+            if name in PUBLIC_PROPERTIES and name not in self.accepts
+        )
+        if unknown:
+            raise ValueError(
+                f"{type(self).__name__} does not model {unknown}; it takes {list(self.exposes)}"
+            )
+        if self._epg_settings & values.keys():
+            raise ValueError(self._setting_error)
+
+    def _split(self, values: Mapping[str, Any]) -> tuple[dict, dict]:
+        self._no_undeclared(values)
+        held, sequence = super()._split({**self.tissue_defaults, **values})
+        sequence.pop("execution", None)
+        return held, {**self.protocol, **sequence}
+
+    def _backend(self, values: Mapping[str, Any]) -> Any:
+        if any(is_array(value) for value in values.values()):
+            return super()._backend(values)
+        return self._brought
+
+    def _invoke(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
+        return self._evaluate(properties, **self._tensors(**read(sequence)))
+
+    def _to(self, device: torch.device | str) -> ClosedFormModel:
+        moved = super()._to(device)
+        moved.protocol = _moved(self.protocol, torch.device(device))
+        return moved
+
+    def _shaped(self, signal: torch.Tensor, batch: tuple[int, ...]) -> torch.Tensor:
+        return super()._shaped(signal, batch) if batch else signal
 
 
 # %% private module subroutines

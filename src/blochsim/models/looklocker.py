@@ -10,7 +10,7 @@ from typing import Any
 import numpy.typing as npt
 import torch
 
-from .._model import SignalModel
+from .._model import ClosedFormModel
 
 
 def _apparent(
@@ -43,7 +43,7 @@ def _apparent(
     return angle, apparent, steady
 
 
-class LookLockerModel(SignalModel):
+class LookLockerModel(ClosedFormModel):
     """Analytic Look-Locker inversion-recovery signal with spoiled readouts.
 
     Repeated excitation accelerates longitudinal recovery toward a steady state
@@ -102,7 +102,7 @@ class LookLockerModel(SignalModel):
         "inv_efficiency": None,
     }
 
-    def evaluate(
+    def _evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -113,7 +113,7 @@ class LookLockerModel(SignalModel):
         from_steady_state: bool = False,
     ) -> torch.Tensor:
         """Return the transverse magnetization each readout records."""
-        held = self.with_contrast_axis(properties, flip, TR, TI)
+        held = self._with_contrast_axis(properties, flip, TR, TI)
         density = held.get("M0", 1.0)
         angle, apparent, steady = _apparent(held, flip, TR, short_TR)
         steady = density * steady
@@ -124,7 +124,7 @@ class LookLockerModel(SignalModel):
         return longitudinal * torch.sin(angle)
 
 
-class MOLLIModel(SignalModel):
+class MOLLIModel(ClosedFormModel):
     """Modified Look-Locker inversion-recovery (MOLLI) signal approximation.
 
     The model applies spoiled Look-Locker readouts [1]_ in blocks following one
@@ -183,7 +183,7 @@ class MOLLIModel(SignalModel):
         "inv_efficiency": None,
     }
 
-    def evaluate(
+    def _evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -196,9 +196,9 @@ class MOLLIModel(SignalModel):
         """Return the transverse magnetization each readout records."""
         counts = [int(count) for count in readouts]
         positions = torch.cat([torch.arange(count) for count in counts])
-        values = self.tensors(flip=flip, TR=TR, recovery=recovery)
+        values = self._tensors(flip=flip, TR=TR, recovery=recovery)
         flip, TR, recovery = values["flip"], values["TR"], values["recovery"]  # noqa: N806
-        held = self.with_contrast_axis(properties, positions)
+        held = self._with_contrast_axis(properties, positions)
         density = held.get("M0", 1.0)
         angle, apparent, steady = _apparent(held, flip, TR, short_TR)
         steady = density * steady
@@ -216,7 +216,7 @@ class MOLLIModel(SignalModel):
         return torch.cat(blocks, dim=-1) * torch.sin(angle)
 
 
-class IRbSSFPModel(SignalModel):
+class IRbSSFPModel(ClosedFormModel):
     """Analytic on-resonance inversion-recovery bSSFP (IR-bSSFP) signal.
 
     Following an alpha/2 preparation, approximate recovery toward the bSSFP
@@ -270,7 +270,7 @@ class IRbSSFPModel(SignalModel):
         "inv_efficiency": None,
     }
 
-    def evaluate(
+    def _evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -278,7 +278,7 @@ class IRbSSFPModel(SignalModel):
         TI: float | npt.ArrayLike,
     ) -> torch.Tensor:
         """Return the transverse magnetization at each time after the inversion."""
-        held = self.with_contrast_axis(properties, flip, TI)
+        held = self._with_contrast_axis(properties, flip, TI)
         angle = held.get("B1", 1.0) * (torch.pi / 180.0) * flip
         density = held.get("M0", 1.0)
         ratio = held["T1"] / held["T2"]

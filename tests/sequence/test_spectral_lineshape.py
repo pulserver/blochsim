@@ -30,7 +30,7 @@ import pytest
 import torch
 from scipy.integrate import quad
 
-from blochsim import SignalModel
+from blochsim import EPGModel
 from blochsim.operators import (
     Excitation,
     OffResonancePulse,
@@ -38,15 +38,11 @@ from blochsim.operators import (
     SpoilTransverse,
     Wait,
 )
-from blochsim.sequence import (
-    EpgEngine,
-    TissueProperties,
-    ideal_rf_definition,
-    rf_definition,
-)
 from blochsim.sequence._absorption import spectral_lineshape
 from blochsim.sequence._accelerators import event_offsets, largest_pulse_offset
+from blochsim.sequence._description import ideal_rf_definition, rf_definition
 from blochsim.sequence._lineshape import lineshape_reaching
+from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
 # Each sample is held for four steps of the 1 us raster.
 DWELL_S = 4e-6
@@ -124,9 +120,12 @@ def _spectral_read(time_s, envelope, offset_hz, bands_hz, bound_t2_s=12e-6):
 
 
 def _playing(definition, **settings):
-    class Playing(SignalModel):
+    class Playing(EPGModel):
         rf_definitions = {0: ideal_rf_definition(), 1: definition}
         states = 1
+
+        def layout(self, **protocol):
+            raise NotImplementedError("imported or internal test model")
 
     return Playing
 
@@ -169,7 +168,7 @@ def test_a_wide_pulse_reads_the_lineshape_across_its_spectrum(bands_hz, offset_h
                 Sample(),
             ]
 
-    description = Probe().describe()
+    description = Probe()._describe()
     reach_hz = largest_pulse_offset(description)
     table, origins = spectral_lineshape(
         description,
@@ -227,7 +226,7 @@ def test_a_narrow_pulse_reads_the_carrier():
                 Sample(),
             ]
 
-    description = Probe().describe()
+    description = Probe()._describe()
     reach_hz = largest_pulse_offset(description)
     table, origins = spectral_lineshape(
         description,
@@ -330,7 +329,7 @@ def _engine_run(**tissue):
             ]
 
     return EpgEngine().simulate(
-        Probe().describe(),
+        Probe()._describe(),
         TissueProperties(
             t1_ms=1000.0,
             t2_ms=50.0,
@@ -381,7 +380,7 @@ def test_the_card_reads_the_stretches_the_host_reads(exchanging):
     wide, _, _ = _bands((0.0, 7e3))
     narrow = replace(_bands(duration_s=10e-3)[0], id=2)
 
-    class Mixed(SignalModel):
+    class Mixed(EPGModel):
         rf_definitions = {0: ideal_rf_definition(), 1: wide, 2: narrow}
         states = 4
 
@@ -397,7 +396,7 @@ def test_the_card_reads_the_stretches_the_host_reads(exchanging):
                 Sample(),
             ]
 
-    description = Mixed().describe()
+    description = Mixed()._describe()
 
     def run(device):
         b0 = torch.tensor([-60.0, 0.0, 35.0, 120.0], device=device, requires_grad=True)

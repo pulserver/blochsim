@@ -172,10 +172,10 @@ T2_true = torch.where(
 # Simulating it over the T2 map gives one image per echo, scaled by the proton
 # density:
 TE = torch.linspace(10.0, 150.0, ECHOES)
-simulator = MultiEchoModel(TE=TE)
+simulator = MultiEchoModel(TE=TE.to(device))
 
 images = (
-    torch.as_tensor(simulator.to(device)(T2=T2_true)).to(torch.complex64)
+    torch.as_tensor(simulator(T2=T2_true)).to(torch.complex64)
     * M0_true.to(torch.complex64)[..., None]
 )
 
@@ -290,7 +290,7 @@ report("adjoint per echo", clock() - started, adjoint)
 # amplitude; the latter includes proton density and receive phase. Transform
 # T2 to an unconstrained variable within the requested physical bounds. This
 # prevents out-of-range iterates but does not guarantee identifiability.
-operator = ModelOperator(simulator.to(device), "T2", bounds={"T2": (20.0, 400.0)})
+operator = ModelOperator(simulator, "T2", bounds={"T2": (20.0, 400.0)})
 
 # %%
 # Adapt the BlochSim model with :class:`bartorch.nlop.SignalModel` to the
@@ -417,7 +417,7 @@ plt.show()
 # Alternative signal model
 # ------------------------
 #
-# Replace the :class:`~blochsim.SignalModel` to reconstruct other tissue
+# Replace the :class:`~blochsim.EPGModel` to reconstruct other tissue
 # properties, for example water and fat fractions, T2* and B0, or T1 from
 # a Look-Locker acquisition. The ModelOperator interface and reconstruction
 # method are reusable, provided the encoding and parameterization are

@@ -19,10 +19,12 @@ import numpy as np
 import pytest
 import torch
 
+from blochsim import EPGModel
 from blochsim.operators import Refocusing
-from blochsim.sequence import EpgEngine, EventAction, TissueProperties, _builders
+from blochsim.sequence import _builders
 from blochsim.sequence._description import (
     AdcRole,
+    EventAction,
     SequenceDescription,
     ideal_rf_definition,
 )
@@ -33,6 +35,7 @@ from blochsim.sequence._operators import (
     ShiftOrder,
     _arrange_operators,
 )
+from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
 T1_MS, T2_MS = 1000.0, 80.0
 T2_PRIME_MS = 25.0
@@ -336,11 +339,13 @@ def test_a_settled_state_carries_the_spread(route):
 
 
 def test_a_model_declares_it_like_any_other_property():
-    from blochsim import SignalModel
     from blochsim.sequence._parameters import features_of
 
-    class AliasModel(SignalModel):
+    class AliasModel(EPGModel):
         properties = {"T1": "t1_ms", "T2": "t2_ms", "T2p": "t2_prime_ms"}
+
+        def layout(self, **protocol):
+            raise NotImplementedError("imported or internal test model")
 
     physics = AliasModel()
     declared = {"T1": T1_MS, "T2": T2_MS}

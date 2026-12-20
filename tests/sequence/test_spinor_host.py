@@ -9,7 +9,7 @@ kernel's algebra, or against the differentiable composition it stands in for.
 import pytest
 import torch
 
-from blochsim.sequence import compose_spinor
+from blochsim.sequence._transition import compose_spinor
 
 
 def _exponentiated(drive: torch.Tensor, turns: torch.Tensor) -> torch.Tensor:
@@ -149,7 +149,7 @@ def test_the_host_tangent_is_the_derivative_autograd_takes(moving):
 def test_a_table_slope_is_the_derivative_of_its_values():
     import numpy as np
 
-    from blochsim.sequence import rf_definition
+    from blochsim.sequence._description import rf_definition
     from blochsim.sequence._transition import transition_table
 
     grid = np.linspace(-2.0, 2.0, 256)

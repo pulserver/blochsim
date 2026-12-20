@@ -13,9 +13,10 @@ import pytest
 import torch
 
 from blochsim import _gpu_launch
-from blochsim.sequence import EpgEngine, integrate_slice_profile, rf_definition
 from blochsim.sequence._builders import fse_description
-from blochsim.sequence._simulation import TissueProperties
+from blochsim.sequence._description import rf_definition
+from blochsim.sequence._simulation import EpgEngine, TissueProperties
+from blochsim.sequence._transition import integrate_slice_profile
 
 pytestmark = pytest.mark.skipif(
     not torch.cuda.is_available() or not _gpu_launch.available(),

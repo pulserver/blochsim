@@ -17,15 +17,11 @@ import pytest
 import torch
 
 from blochsim.operators import SampleThenWait
-from blochsim.sequence import (
-    EpgEngine,
-    SequenceDescription,
-    TissueProperties,
-    _builders,
-    ideal_rf_definition,
-)
+from blochsim.sequence import _builders
+from blochsim.sequence._description import SequenceDescription, ideal_rf_definition
 from blochsim.sequence._operators import Excitation, _arrange_operators
 from blochsim.sequence._settling import settled
+from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
 STATES = 32
 

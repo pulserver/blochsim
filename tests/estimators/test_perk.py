@@ -7,7 +7,7 @@ import math
 import pytest
 import torch
 
-from blochsim import SignalModel
+from blochsim import ClosedFormModel
 from blochsim.estimators import PERK, DictionaryMatcher
 from blochsim.models import MultiEchoModel
 
@@ -76,7 +76,7 @@ def test_perk_estimation_is_differentiable() -> None:
     assert torch.isfinite(measured.grad).all()
 
 
-class _Counted(SignalModel):
+class _Counted(ClosedFormModel):
     """A model whose signal is its property and its square, and that counts."""
 
     properties = ("x",)
@@ -85,7 +85,7 @@ class _Counted(SignalModel):
         super().__init__()
         self._seen = seen
 
-    def evaluate(self, properties, **sequence):
+    def _evaluate(self, properties, **sequence):
         values = properties["x"].reshape(-1, 1)
         self._seen.append(values.shape[0])
         return torch.cat((values, values.square()), dim=-1)
@@ -191,7 +191,7 @@ def test_streaming_reaches_what_holding_the_dictionary_reaches() -> None:
     )
 
     for name in unknown:
-        assert torch.allclose(held.map(measured)[name], streamed.map(measured)[name])
+        assert torch.allclose(held(measured)[name], streamed(measured)[name])
 
 
 def test_a_streaming_fit_cannot_be_asked_for_a_basis() -> None:
@@ -223,7 +223,7 @@ def test_the_basis_is_on_the_estimator_whichever_method_fitted_it() -> None:
     # What a subspace reconstruction returns is already in the basis, so it is
     # read back without being projected a second time.
     coefficients = regression.subspace.project(measured)
-    maps = regression.from_coefficients(coefficients)
+    maps = regression(coefficients, coefficients=True)
 
     for name, value in truth.items():
         assert torch.allclose(maps[name], value, rtol=0.1)
@@ -245,7 +245,7 @@ def test_a_basis_fitted_elsewhere_can_be_worked_in() -> None:
     )
 
     assert borrowed.subspace is fitted_here.subspace
-    maps = borrowed.map(measured)
+    maps = borrowed(measured)
     for name, value in truth.items():
         assert torch.allclose(maps[name], value, rtol=0.1)
 
@@ -270,9 +270,7 @@ def test_a_borrowed_basis_streams() -> None:
     )
 
     for name in unknown:
-        assert torch.allclose(
-            held.map(measured)[name], streamed.map(measured)[name], atol=1e-3
-        )
+        assert torch.allclose(held(measured)[name], streamed(measured)[name], atol=1e-3)
 
 
 def test_a_rank_and_a_basis_are_alternatives() -> None:

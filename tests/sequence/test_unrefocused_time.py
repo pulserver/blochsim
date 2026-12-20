@@ -20,12 +20,9 @@ import numpy as np
 import pytest
 import torch
 
-from blochsim.sequence import (
-    EpgEngine,
-    TissueProperties,
-    _builders,
-)
+from blochsim.sequence import _builders
 from blochsim.sequence._accelerators import _pack_events
+from blochsim.sequence._simulation import EpgEngine, TissueProperties
 
 T1_MS, T2_MS = 1000.0, 80.0
 # Deliberately not a whole number of turns per repetition or echo spacing: a
