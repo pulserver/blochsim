@@ -49,7 +49,7 @@ DATA = Path("data") if Path("data").is_dir() else Path(__file__).parent / "data"
 # repetitions at TR = 10 ms, with a flip angle that rises from 5 to 55 degrees
 # and falls back. The changing flip angles reveal several physical effects on the signal.
 # For mechanisms that depend on the steady-state family, we change the
-# readout preset.
+# readout handler.
 import numpy as np
 import torch
 
@@ -258,8 +258,8 @@ print(
 # Five properties describe an exchanging free pool and three a bound pool. The
 # values below are the white matter model of Malik et al. (Magn. Reson. Med.
 # 2018), on a spoiled gradient echo train driven to steady state. Changing the
-# preset of a simulator (lesson 2) is a one-line subclass:
-from blochsim.sequence import SPOILED_OPERATORS
+# readout handler changes the dephasing assumption of the model.
+
 
 REPETITIONS, SPOILING_STEP = 200, 117.0
 index = np.arange(REPETITIONS)
@@ -268,8 +268,13 @@ FREE = dict(poolB_exchange=2.0, poolB_T1=500.0, poolB_T2=20.0)
 BOUND = dict(bound_exchange=4.3, bound_T1=779.0)
 
 
+from dataclasses import replace
+
+from blochsim.sequence import refocusing, sample_then_spoil, sample_then_wait
+
+
 class SpoiledMRF(MRFModel):
-    operators = SPOILED_OPERATORS
+    handlers = replace(MRFModel.handlers, readout=sample_then_spoil)
 
 
 spoiled = SpoiledMRF(
@@ -351,11 +356,12 @@ print(f"both pools together   {float(abs(np.asarray(three_pool).reshape(-1)[-1])
 # train develops a periodic frequency response. This difference is specific
 # to the readout and timing assumptions, not a general absence of B0 effects
 # in unbalanced acquisitions.
-from blochsim.sequence import BALANCED_OPERATORS
 
 
 class BalancedMRF(MRFModel):
-    operators = BALANCED_OPERATORS
+    handlers = replace(
+        MRFModel.handlers, refocusing=refocusing, readout=sample_then_wait
+    )
 
 
 offsets_hz = torch.linspace(-150.0, 150.0, 121)

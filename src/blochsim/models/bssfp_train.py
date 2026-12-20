@@ -8,8 +8,8 @@ import numpy.typing as npt
 import torch
 
 from .._model import SignalModel
-from ..sequence import AdcSample, combine_operators
-from ._pulses import excitation, half_alpha_parts, inversion_parts, per_shot
+from ..sequence import combine_operators, sample
+from ._pulses import excitation_factory, half_alpha_parts, inversion_parts, per_shot
 
 
 class bSSFPTrainModel(SignalModel):
@@ -145,7 +145,7 @@ class bSSFPTrainModel(SignalModel):
                 "half the pulse and ends before the next one begins"
             )
         angles = per_shot(flip, nshots)
-        pulse = excitation(pulse_s, dwell_s, bandwidth_time=bandwidth_time)
+        pulse = excitation_factory(pulse_s, dwell_s, bandwidth_time=bandwidth_time)
         parts = inversion_parts(
             inversion,
             duration_s=1e-3 * inversion_duration,
@@ -167,7 +167,7 @@ class bSSFPTrainModel(SignalModel):
             parts.append(
                 combine_operators(
                     pulse(angle, turn),
-                    (pulse_s / 2 + echo_s, AdcSample(turn)),
+                    (pulse_s / 2 + echo_s, sample(turn)),
                     duration_s=repetition_s,
                 )
             )

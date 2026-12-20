@@ -11,7 +11,7 @@ import numpy.typing as npt
 import torch
 
 from .._model import SignalModel
-from ..sequence import AdcSample, Delay, Excitation, SampledPulse, Spoil
+from ..sequence import excitation, sample, sampled_rf_pulse, spoil_transverse, wait
 from ._pulses import sample_count
 from .gradient_echo import GAMMA_BAR_HZ_PER_T
 
@@ -227,15 +227,17 @@ class CESTModel(SignalModel):
             # Each pulse takes up the phase the one before it ended at.
             carried = -2 * torch.pi * offset_hz * pulse * pulse_s
             parts.append(
-                SampledPulse(waveform, dwell_s, phase_rad=carried, offset_hz=offset_hz)
+                sampled_rf_pulse(
+                    waveform, dwell_s, phase_rad=carried, offset_hz=offset_hz
+                )
             )
             if pulse < npulses - 1 and interpulse_delay > 0:
-                parts.append(Delay(1e-3 * interpulse_delay))
+                parts.append(wait(1e-3 * interpulse_delay))
         parts += [
-            Spoil(),
-            Delay(1e-3 * recovery),
-            Excitation(torch.pi / 2),
-            AdcSample(),
+            spoil_transverse(),
+            wait(1e-3 * recovery),
+            excitation(torch.pi / 2),
+            sample(),
         ]
         return parts
 

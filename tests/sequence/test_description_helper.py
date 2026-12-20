@@ -15,29 +15,29 @@ import pytest
 import torch
 
 from blochsim.sequence import (
-    AdcSample,
-    Delay,
     EpgEngine,
-    Excitation,
-    Refocusing,
     SequenceDescription,
     ShimDefinition,
     TissueProperties,
     arrange_operators,
+    crushed_refocusing,
+    excitation,
     ideal_rf_definition,
+    sample,
+    wait,
 )
 
 ECHOES = 6
 
 
 def _modules():
-    parts = [Excitation(0.5 * math.pi, 0.5 * math.pi)]
+    parts = [excitation(0.5 * math.pi, 0.5 * math.pi)]
     for _ in range(ECHOES):
         parts += [
-            Delay(2.5e-3),
-            Refocusing(math.pi, 0.5 * math.pi),
-            Delay(2.5e-3),
-            AdcSample(0.5 * math.pi),
+            wait(2.5e-3),
+            crushed_refocusing(math.pi, 0.5 * math.pi),
+            wait(2.5e-3),
+            sample(0.5 * math.pi),
         ]
     return parts
 

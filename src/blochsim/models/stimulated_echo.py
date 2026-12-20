@@ -8,7 +8,15 @@ import numpy.typing as npt
 import torch
 
 from .._model import SignalModel
-from ..sequence import REFOCUSED_OPERATORS, AdcSample, DephasingGradient, EventAction
+from ..sequence import (
+    EventAction,
+    EventHandlers,
+    crushed_refocusing,
+    excitation,
+    sample,
+    sample_echo_center,
+    shift_order,
+)
 
 
 class StimulatedEchoModel(SignalModel):
@@ -78,7 +86,9 @@ class StimulatedEchoModel(SignalModel):
         "B1": "b1",
         "B0": "b0_hz",
     }
-    operators = REFOCUSED_OPERATORS
+    handlers = EventHandlers(
+        excitation=excitation, refocusing=crushed_refocusing, readout=sample_echo_center
+    )
     # One order either side of the second pulse and one after the third.
     states = 4
 
@@ -111,10 +121,10 @@ class StimulatedEchoModel(SignalModel):
             )
         echo_s, mixing_s = 1e-3 * TE, 1e-3 * TM
         return [
-            (0.0, self.operators.excitation(angles[0])),
-            (echo_s / 2, self.operators.refocusing(angles[1])),
-            (echo_s, AdcSample(action=EventAction.SPOIL_AFTER)),
-            (echo_s / 2 + mixing_s, self.operators.excitation(angles[2])),
-            (3 * echo_s / 4 + mixing_s, DephasingGradient()),
-            (echo_s + mixing_s, AdcSample()),
+            (0.0, self.handlers.excitation(angles[0])),
+            (echo_s / 2, self.handlers.refocusing(angles[1])),
+            (echo_s, sample(action=EventAction.SPOIL_AFTER)),
+            (echo_s / 2 + mixing_s, self.handlers.excitation(angles[2])),
+            (3 * echo_s / 4 + mixing_s, shift_order()),
+            (echo_s + mixing_s, sample()),
         ]

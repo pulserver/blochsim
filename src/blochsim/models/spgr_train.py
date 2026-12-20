@@ -11,8 +11,8 @@ import numpy.typing as npt
 import torch
 
 from .._model import SignalModel
-from ..sequence import AdcSample, EventAction, combine_operators
-from ._pulses import excitation, inversion_parts, per_shot
+from ..sequence import EventAction, combine_operators, sample
+from ._pulses import excitation_factory, inversion_parts, per_shot
 
 
 class SPGRTrainModel(SignalModel):
@@ -143,7 +143,7 @@ class SPGRTrainModel(SignalModel):
                 "half the pulse and ends before the next one begins"
             )
         angles = per_shot(flip, nshots)
-        pulse = excitation(pulse_s, dwell_s, bandwidth_time=bandwidth_time)
+        pulse = excitation_factory(pulse_s, dwell_s, bandwidth_time=bandwidth_time)
         parts = inversion_parts(
             inversion,
             duration_s=1e-3 * inversion_duration,
@@ -163,7 +163,7 @@ class SPGRTrainModel(SignalModel):
             parts.append(
                 combine_operators(
                     pulse(angle, turn),
-                    (pulse_s / 2 + echo_s, AdcSample(turn, action=after)),
+                    (pulse_s / 2 + echo_s, sample(turn, action=after)),
                     duration_s=repetition_s,
                 )
             )

@@ -37,8 +37,8 @@ actions before and after each RF pulse. ADC role and echo flags allow
 reconstruction to select samples directly.
 ```
 
-The operators (`Excitation`, `Refocusing`, `AdcSample`, `DephasingGradient`, `Spoil`,
-`Delay` and the readout modules built from them) generate this event representation. Custom modules composed of these
+The operators (`excitation`, `crushed_refocusing`, `sample`, `shift_order`, `spoil_transverse`,
+`wait` and the readout modules built from them) generate this event representation. Custom modules composed of these
 operators, such as T2 preparation or MT saturation modules, use the same
 compiled kernels.
 

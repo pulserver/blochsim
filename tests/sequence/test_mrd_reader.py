@@ -24,10 +24,10 @@ from blochsim import SignalModel
 from blochsim.models import SPGRModel
 from blochsim.sequence import (
     EventType,
-    Excitation,
     RfUse,
-    SPGRSample,
+    excitation,
     read_mrd_description,
+    sample_then_spoil,
 )
 from blochsim.sequence._mrd import description_from_waveforms
 
@@ -195,8 +195,8 @@ def test_a_described_sequence_drives_the_spoiled_gradient_echo_steady_state(writ
     """The model is chosen here, by hand: the stream says what played, not what it means."""
 
     class Gre(SignalModel):
-        operators = replace(
-            SignalModel.operators, excitation=Excitation, readout=SPGRSample
+        handlers = replace(
+            SignalModel.handlers, excitation=excitation, readout=sample_then_spoil
         )
         states = 1
 

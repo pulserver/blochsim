@@ -21,10 +21,10 @@ from blochsim.models import SPGRModel
 from blochsim.sequence import (
     AdcRole,
     EventType,
-    Excitation,
     RfUse,
     SequenceDescription,
-    SPGRSample,
+    excitation,
+    sample_then_spoil,
 )
 
 FLIP_DEG = 30.0
@@ -171,8 +171,8 @@ def test_the_steady_state_is_the_spoiled_gradient_echo_closed_form(gradient_echo
     """What the file plays, against a formula that has never seen a file."""
 
     class Gre(SignalModel):
-        operators = replace(
-            SignalModel.operators, excitation=Excitation, readout=SPGRSample
+        handlers = replace(
+            SignalModel.handlers, excitation=excitation, readout=sample_then_spoil
         )
         states = 1
 
@@ -212,8 +212,8 @@ def test_recording_echoes_keeps_the_central_readout_alone(tmp_path):
     _gradient_echo(path, readouts=2)
 
     class Gre(SignalModel):
-        operators = replace(
-            SignalModel.operators, excitation=Excitation, readout=SPGRSample
+        handlers = replace(
+            SignalModel.handlers, excitation=excitation, readout=sample_then_spoil
         )
         states = 1
 
@@ -314,8 +314,8 @@ def test_a_slice_selective_pulse_from_a_file_excites_only_its_slice(tmp_path):
     _slice_selective(path)
 
     class Gre(SignalModel):
-        operators = replace(
-            SignalModel.operators, excitation=Excitation, readout=SPGRSample
+        handlers = replace(
+            SignalModel.handlers, excitation=excitation, readout=sample_then_spoil
         )
         states = 1
 

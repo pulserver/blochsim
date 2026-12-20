@@ -11,7 +11,12 @@ import numpy.typing as npt
 import torch
 
 from .._model import SignalModel
-from ..sequence import UNBALANCED_OPERATORS
+from ..sequence import (
+    EventHandlers,
+    excitation,
+    ideal_inversion,
+    sample_then_shift,
+)
 
 
 class MRFModel(SignalModel):
@@ -72,7 +77,9 @@ class MRFModel(SignalModel):
         "B1": "b1",
         "inv_efficiency": "inversion_efficiency",
     }
-    operators = UNBALANCED_OPERATORS
+    handlers = EventHandlers(
+        excitation=excitation, readout=sample_then_shift, inversion=ideal_inversion
+    )
     states = 10
     receiver = 1j
 
@@ -89,11 +96,11 @@ class MRFModel(SignalModel):
         turns = torch.deg2rad(self.per_event(phases, angles))
         spacing_s = self.per_event(TR, angles) * 1e-3
 
-        parts = [self.operators.inversion(duration_s=TI * 1e-3)]
+        parts = [self.handlers.inversion(duration_s=TI * 1e-3)]
         for index in range(angles.numel()):
-            parts.append(self.operators.excitation(angles[index], turns[index]))
+            parts.append(self.handlers.excitation(angles[index], turns[index]))
             parts.append(
-                self.operators.readout(turns[index], duration_s=spacing_s[index])
+                self.handlers.readout(turns[index], duration_s=spacing_s[index])
             )
         return parts
 

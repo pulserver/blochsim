@@ -11,7 +11,12 @@ import numpy.typing as npt
 import torch
 
 from .._model import SignalModel
-from ..sequence import REFOCUSED_OPERATORS
+from ..sequence import (
+    EventHandlers,
+    crushed_refocusing,
+    excitation,
+    sample_echo_center,
+)
 
 
 class FSEModel(SignalModel):
@@ -70,7 +75,9 @@ class FSEModel(SignalModel):
     """
 
     properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
-    operators = REFOCUSED_OPERATORS
+    handlers = EventHandlers(
+        excitation=excitation, refocusing=crushed_refocusing, readout=sample_echo_center
+    )
     states = 10
     # The first playing leaves the longitudinal magnetization the TR recovers
     # to, and the second, which is recorded, starts from it. A 90 degree
@@ -110,7 +117,7 @@ class FSEModel(SignalModel):
         parts = [
             (
                 0.0,
-                self.operators.excitation(
+                self.handlers.excitation(
                     torch.pi / 180.0 * exc_flip, torch.pi / 180.0 * exc_phase
                 ),
             )
@@ -120,10 +127,10 @@ class FSEModel(SignalModel):
             parts.append(
                 (
                     echo_s - 0.5 * spacing_s,
-                    self.operators.refocusing(angles[..., index], turns[..., index]),
+                    self.handlers.refocusing(angles[..., index], turns[..., index]),
                 )
             )
-            parts.append((echo_s, self.operators.readout(demodulation[..., index])))
+            parts.append((echo_s, self.handlers.readout(demodulation[..., index])))
         return parts
 
     def repetition_s(self, played_s: Any, **protocol: Any) -> Any:

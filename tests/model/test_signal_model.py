@@ -13,15 +13,27 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim._model import REFOCUSED_OPERATORS, SignalModel
-from blochsim.sequence import _simulation
+from blochsim._model import SignalModel
+from blochsim.sequence import (
+    EventHandlers,
+    _simulation,
+    crushed_refocusing,
+    excitation,
+    ideal_inversion,
+    sample_echo_center,
+)
 
 
 class Relaxation(SignalModel):
     """T1 and T2 alone -- the narrowest a model can be."""
 
     properties = {"T1": "t1_ms", "T2": "t2_ms"}
-    operators = REFOCUSED_OPERATORS
+    handlers = EventHandlers(
+        excitation=excitation,
+        refocusing=crushed_refocusing,
+        readout=sample_echo_center,
+        inversion=ideal_inversion,
+    )
 
     def layout(self, *, flip, ESP, phases=0.0):
         """Return a refocused train at the flip angles given."""
@@ -29,16 +41,16 @@ class Relaxation(SignalModel):
         turns = torch.deg2rad(torch.as_tensor(phases, dtype=angles.dtype))
         turns = turns.expand_as(angles) if turns.numel() == 1 else turns
         spacing_s = ESP * 1e-3
-        parts = [(0.0, self.operators.excitation(torch.pi / 2, torch.pi / 2))]
+        parts = [(0.0, self.handlers.excitation(torch.pi / 2, torch.pi / 2))]
         for index in range(angles.numel()):
             echo_s = (index + 1) * spacing_s
             parts.append(
                 (
                     echo_s - 0.5 * spacing_s,
-                    self.operators.refocusing(angles[index], turns[index]),
+                    self.handlers.refocusing(angles[index], turns[index]),
                 )
             )
-            parts.append((echo_s, self.operators.readout(turns[index])))
+            parts.append((echo_s, self.handlers.readout(turns[index])))
         return parts
 
 
@@ -46,7 +58,12 @@ class Transmit(Relaxation):
     """The same sequence, with a transmit map declared."""
 
     properties = {"T1": "t1_ms", "T2": "t2_ms", "B1": "b1"}
-    operators = REFOCUSED_OPERATORS
+    handlers = EventHandlers(
+        excitation=excitation,
+        refocusing=crushed_refocusing,
+        readout=sample_echo_center,
+        inversion=ideal_inversion,
+    )
 
 
 SEQUENCE = {"flip": torch.full((8,), 120.0), "ESP": 5.0}

@@ -7,10 +7,8 @@ description carries, which is the accumulator a builder would otherwise keep
 for itself. A sequence whose timing is computed rather than accumulated calls
 :meth:`SequenceModule.emit` at the time it wants instead.
 
-An operator names a thing rather than an action -- ``AdcSample``, ``DephasingGradient``,
-``FISPSample`` -- and is capitalized to say so, even where it is a function
-rather than a class. ``bSSFPSample`` keeps the lowercase ``b`` the sequence is
-written with everywhere else.
+Operator functions return timed modules. Names describe the operations and
+their order in the simulated event stream.
 
 Operators speak only the vocabulary the fused kernels already implement: the
 three event types, the four dephasing actions, and the RF and ADC roles. A
@@ -27,26 +25,24 @@ crusher of twice its neighbour's area have no representation here.
 from __future__ import annotations
 
 __all__ = [
-    "Delay",
-    "DephasingGradient",
-    "Excitation",
-    "FSESample",
-    "Inversion",
+    "wait",
+    "shift_order",
+    "excitation",
+    "sample_echo_center",
+    "ideal_inversion",
     "SequenceModule",
-    "AdcSample",
-    "Refocusing",
-    "SPGRSample",
-    "PSIFSample",
-    "FISPSample",
-    "SampledPulse",
-    "Saturation",
-    "Spoil",
-    "bSSFPSample",
+    "sample",
+    "crushed_refocusing",
+    "refocusing",
+    "sample_then_spoil",
+    "shift_then_sample",
+    "sample_then_shift",
+    "sampled_rf_pulse",
+    "off_resonance_pulse",
+    "spoil_transverse",
+    "sample_then_wait",
     "arrange_operators",
     "combine_operators",
-    "operator",
-    "operator_names",
-    "register_operator",
 ]
 
 from collections.abc import Callable
@@ -85,8 +81,8 @@ class SequenceModule:
 
     Examples
     --------
-    >>> from blochsim.sequence import Delay, Excitation, arrange_operators
-    >>> sequence = Excitation(0.5) @ Delay(1e-3)
+    >>> from blochsim.sequence import wait, excitation, arrange_operators
+    >>> sequence = excitation(0.5) @ wait(1e-3)
     >>> events, duration_s = arrange_operators(sequence)
     >>> duration_s
     0.001
@@ -128,8 +124,8 @@ def arrange_operators(
 
     Examples
     --------
-    >>> from blochsim.sequence import Excitation, AdcSample, arrange_operators
-    >>> events, duration_s = arrange_operators(Excitation(0.5), (2e-3, AdcSample()))
+    >>> from blochsim.sequence import excitation, sample, arrange_operators
+    >>> events, duration_s = arrange_operators(excitation(0.5), (2e-3, sample()))
     >>> len(events), duration_s
     (2, 0.002)
     """
@@ -166,8 +162,8 @@ def combine_operators(
 
     Examples
     --------
-    >>> from blochsim.sequence import Excitation, AdcSample, arrange_operators, combine_operators
-    >>> repetition = combine_operators(Excitation(0.5), (2e-3, AdcSample()), duration_s=5e-3)
+    >>> from blochsim.sequence import excitation, sample, arrange_operators, combine_operators
+    >>> repetition = combine_operators(excitation(0.5), (2e-3, sample()), duration_s=5e-3)
     >>> arrange_operators(repetition, repetition)[1]
     0.01
     """
@@ -179,7 +175,7 @@ def combine_operators(
     return SequenceModule(emit, duration_s)
 
 
-def Excitation(
+def excitation(
     flip_rad: Any,
     phase_rad: Any = 0.0,
     *,
@@ -220,8 +216,8 @@ def Excitation(
 
     Examples
     --------
-    >>> from blochsim.sequence import Excitation, arrange_operators
-    >>> events, duration_s = arrange_operators(Excitation(0.5, duration_s=1e-3))
+    >>> from blochsim.sequence import excitation, arrange_operators
+    >>> events, duration_s = arrange_operators(excitation(0.5, duration_s=1e-3))
     >>> len(events)
     1
     """
@@ -243,20 +239,70 @@ def Excitation(
     return SequenceModule(emit, duration_s)
 
 
-def Refocusing(
+def refocusing(
     flip_rad: Any,
     phase_rad: Any = 0.0,
     *,
-    crushed: bool = True,
     duration_s: Any = 0.0,
     definition_id: int = 0,
     frequency_hz: Any = 0.0,
     shim_id: int = 0,
 ) -> SequenceModule:
-    """Construct a refocusing RF event, with optional crusher gradients.
+    """Construct a refocusing RF event without crushers.
+
+    The RF event is tagged as refocusing and applies no EPG order shift.
+
+    Parameters
+    ----------
+    flip_rad : float or torch.Tensor
+        Flip angle, in radians.
+    phase_rad : float or torch.Tensor, default=0.0
+        RF phase, in radians.
+    duration_s : float or torch.Tensor, default=0.0
+        Time held on the timeline, in seconds.
+    definition_id : int, default=0
+        RF definition ID; 0 denotes the ideal pulse.
+    frequency_hz : float or torch.Tensor, default=0.0
+        Frequency offset, in Hz.
+    shim_id : int, default=0
+        Transmit shim definition; 0 for none.
+
+    Returns
+    -------
+    SequenceModule
+        One RF event, tagged as a refocusing pulse, at the start of the module.
+
+    Examples
+    --------
+    >>> from blochsim.sequence import refocusing, arrange_operators
+    >>> events, duration_s = arrange_operators(refocusing(3.1416))
+    >>> len(events)
+    1
+    """
+    return _refocusing(
+        flip_rad,
+        phase_rad,
+        crushed=False,
+        duration_s=duration_s,
+        definition_id=definition_id,
+        frequency_hz=frequency_hz,
+        shim_id=shim_id,
+    )
+
+
+def crushed_refocusing(
+    flip_rad: Any,
+    phase_rad: Any = 0.0,
+    *,
+    duration_s: Any = 0.0,
+    definition_id: int = 0,
+    frequency_hz: Any = 0.0,
+    shim_id: int = 0,
+) -> SequenceModule:
+    """Construct a refocusing RF event between two idealized crusher gradients.
 
     The RF event is placed at the start of the module and tagged as a
-    refocusing pulse. By default the EPG state is shifted by one order on
+    refocusing pulse. The EPG state is shifted by one order on
     each side of the pulse (``EventAction.CRUSH_BEFORE | CRUSH_AFTER``).
 
     Parameters
@@ -273,8 +319,6 @@ def Refocusing(
         Frequency offset, in Hz.
     shim_id : int, default=0
         Transmit shim definition; 0 for none.
-    crushed : bool, default=True
-        Play an unbalanced gradient before and after the pulse.
 
     Returns
     -------
@@ -283,11 +327,33 @@ def Refocusing(
 
     Examples
     --------
-    >>> from blochsim.sequence import Refocusing, arrange_operators
-    >>> events, duration_s = arrange_operators(Refocusing(3.1416))
+    >>> from blochsim.sequence import crushed_refocusing, arrange_operators
+    >>> events, duration_s = arrange_operators(crushed_refocusing(3.1416))
     >>> len(events)
     1
     """
+    return _refocusing(
+        flip_rad,
+        phase_rad,
+        crushed=True,
+        duration_s=duration_s,
+        definition_id=definition_id,
+        frequency_hz=frequency_hz,
+        shim_id=shim_id,
+    )
+
+
+def _refocusing(
+    flip_rad: Any,
+    phase_rad: Any = 0.0,
+    *,
+    crushed: bool,
+    duration_s: Any = 0.0,
+    definition_id: int = 0,
+    frequency_hz: Any = 0.0,
+    shim_id: int = 0,
+) -> SequenceModule:
+    """Emit a refocusing event with the selected crusher action."""
     action = (
         EventAction.CRUSH_BEFORE | EventAction.CRUSH_AFTER
         if crushed
@@ -311,7 +377,7 @@ def Refocusing(
     return SequenceModule(emit, duration_s)
 
 
-def Inversion(
+def ideal_inversion(
     *,
     duration_s: Any = 0.0,
     flip_rad: Any = torch.pi,
@@ -323,7 +389,7 @@ def Inversion(
     The EPG engine applies inversion efficiency to the longitudinal states,
     ``Mz -> -efficiency * Mz``, rather than performing an RF rotation.
     The ideal inversion does not deposit RF energy in a semisolid pool;
-    use :func:`Saturation` to model saturation by an RF preparation.
+    use :func:`off_resonance_pulse` to model saturation by an RF preparation.
 
     Parameters
     ----------
@@ -343,8 +409,8 @@ def Inversion(
 
     Examples
     --------
-    >>> from blochsim.sequence import Inversion, arrange_operators
-    >>> events, duration_s = arrange_operators(Inversion())
+    >>> from blochsim.sequence import ideal_inversion, arrange_operators
+    >>> events, duration_s = arrange_operators(ideal_inversion())
     >>> len(events)
     1
     """
@@ -363,7 +429,7 @@ def Inversion(
     return SequenceModule(emit, duration_s)
 
 
-def Saturation(
+def off_resonance_pulse(
     definition_id: int,
     flip_rad: Any,
     *,
@@ -402,8 +468,8 @@ def Saturation(
 
     Examples
     --------
-    >>> from blochsim.sequence import Saturation, arrange_operators
-    >>> events, duration_s = arrange_operators(Saturation(1, 0.5, offset_hz=1000.0))
+    >>> from blochsim.sequence import off_resonance_pulse, arrange_operators
+    >>> events, duration_s = arrange_operators(off_resonance_pulse(1, 0.5, offset_hz=1000.0))
     >>> len(events)
     1
     """
@@ -424,7 +490,7 @@ def Saturation(
     return SequenceModule(emit, duration_s)
 
 
-def SampledPulse(
+def sampled_rf_pulse(
     waveform_rad_per_s: Any,
     dwell_s: float,
     *,
@@ -481,8 +547,8 @@ def SampledPulse(
     Examples
     --------
     >>> import torch
-    >>> from blochsim.sequence import SampledPulse, arrange_operators
-    >>> pulse = SampledPulse(torch.full((100,), 500.0), 1e-5)
+    >>> from blochsim.sequence import sampled_rf_pulse, arrange_operators
+    >>> pulse = sampled_rf_pulse(torch.full((100,), 500.0), 1e-5)
     >>> events, duration_s = arrange_operators(pulse)
     >>> round(duration_s, 6)
     0.001
@@ -540,7 +606,7 @@ def SampledPulse(
     return SequenceModule(emit, samples.numel() * dwell_s)
 
 
-def AdcSample(
+def sample(
     phase_rad: Any = 0.0,
     *,
     role: AdcRole = AdcRole.SINGLE,
@@ -574,8 +640,8 @@ def AdcSample(
 
     Examples
     --------
-    >>> from blochsim.sequence import AdcSample, arrange_operators
-    >>> events, duration_s = arrange_operators(AdcSample())
+    >>> from blochsim.sequence import sample, arrange_operators
+    >>> events, duration_s = arrange_operators(sample())
     >>> len(events)
     1
     """
@@ -594,7 +660,7 @@ def AdcSample(
     return SequenceModule(emit, duration_s)
 
 
-def Delay(duration_s: Any, *, action: EventAction = EventAction.NONE) -> SequenceModule:
+def wait(duration_s: Any, *, action: EventAction = EventAction.NONE) -> SequenceModule:
     """Free-evolution interval, optionally preceded by a dephasing action.
 
     Precession, relaxation and exchange act for the specified duration.
@@ -613,8 +679,8 @@ def Delay(duration_s: Any, *, action: EventAction = EventAction.NONE) -> Sequenc
 
     Examples
     --------
-    >>> from blochsim.sequence import Delay, arrange_operators
-    >>> events, duration_s = arrange_operators(Delay(2e-3))
+    >>> from blochsim.sequence import wait, arrange_operators
+    >>> events, duration_s = arrange_operators(wait(2e-3))
     >>> len(events)
     1
     """
@@ -627,7 +693,7 @@ def Delay(duration_s: Any, *, action: EventAction = EventAction.NONE) -> Sequenc
     return SequenceModule(emit, duration_s)
 
 
-def DephasingGradient() -> SequenceModule:
+def shift_order() -> SequenceModule:
     """Instantaneous EPG gradient-induced coherence shift.
 
     Shift the transverse configurations by one order. The gradient dephasing
@@ -641,8 +707,8 @@ def DephasingGradient() -> SequenceModule:
 
     Examples
     --------
-    >>> from blochsim.sequence import DephasingGradient, arrange_operators
-    >>> events, duration_s = arrange_operators(DephasingGradient())
+    >>> from blochsim.sequence import shift_order, arrange_operators
+    >>> events, duration_s = arrange_operators(shift_order())
     >>> len(events)
     1
     """
@@ -655,7 +721,7 @@ def DephasingGradient() -> SequenceModule:
     )
 
 
-def Spoil() -> SequenceModule:
+def spoil_transverse() -> SequenceModule:
     """Instantaneous ideal transverse spoiling.
 
     Discard the transverse magnetization of every EPG order, retaining the
@@ -668,8 +734,8 @@ def Spoil() -> SequenceModule:
 
     Examples
     --------
-    >>> from blochsim.sequence import Spoil, arrange_operators
-    >>> events, duration_s = arrange_operators(Spoil())
+    >>> from blochsim.sequence import spoil_transverse, arrange_operators
+    >>> events, duration_s = arrange_operators(spoil_transverse())
     >>> len(events)
     1
     """
@@ -682,14 +748,14 @@ def Spoil() -> SequenceModule:
     )
 
 
-def bSSFPSample(
+def sample_then_wait(
     phase_rad: Any = 0.0,
     *,
     duration_s: Any = 0.0,
     role: AdcRole = AdcRole.SINGLE,
     is_echo: bool = True,
 ) -> SequenceModule:
-    """Sample a balanced SSFP signal, followed by a free-evolution interval.
+    """Sample the transverse magnetization, then allow free evolution.
 
     No EPG order shift or spoiling is applied after the ADC; the gradient
     balance over the repetition is assumed.
@@ -712,26 +778,26 @@ def bSSFPSample(
 
     Examples
     --------
-    >>> from blochsim.sequence import bSSFPSample, arrange_operators
-    >>> events, duration_s = arrange_operators(bSSFPSample())
+    >>> from blochsim.sequence import sample_then_wait, arrange_operators
+    >>> events, duration_s = arrange_operators(sample_then_wait())
     >>> len(events)
     2
     """
     return combine_operators(
-        AdcSample(phase_rad, role=role, is_echo=is_echo),
-        Delay(duration_s),
+        sample(phase_rad, role=role, is_echo=is_echo),
+        wait(duration_s),
         duration_s=duration_s,
     )
 
 
-def FISPSample(
+def sample_then_shift(
     phase_rad: Any = 0.0,
     *,
     duration_s: Any = 0.0,
     role: AdcRole = AdcRole.SINGLE,
     is_echo: bool = True,
 ) -> SequenceModule:
-    """Sample a FISP signal, followed by an unbalanced gradient and delay.
+    """Sample a FISP signal, followed by an EPG configuration-order shift and delay.
 
     ADC precedes the EPG order shift, so it samples the current transverse
     coherence before dephasing.
@@ -754,27 +820,27 @@ def FISPSample(
 
     Examples
     --------
-    >>> from blochsim.sequence import FISPSample, arrange_operators
-    >>> events, duration_s = arrange_operators(FISPSample())
+    >>> from blochsim.sequence import sample_then_shift, arrange_operators
+    >>> events, duration_s = arrange_operators(sample_then_shift())
     >>> len(events)
     3
     """
     return combine_operators(
-        AdcSample(phase_rad, role=role, is_echo=is_echo),
-        DephasingGradient(),
-        Delay(duration_s),
+        sample(phase_rad, role=role, is_echo=is_echo),
+        shift_order(),
+        wait(duration_s),
         duration_s=duration_s,
     )
 
 
-def PSIFSample(
+def shift_then_sample(
     phase_rad: Any = 0.0,
     *,
     duration_s: Any = 0.0,
     role: AdcRole = AdcRole.SINGLE,
     is_echo: bool = True,
 ) -> SequenceModule:
-    """Sample a PSIF signal after an unbalanced gradient.
+    """Sample a PSIF signal after an EPG configuration-order shift.
 
     The EPG order shift precedes the ADC, which samples the refocused
     coherence from previously excited pathways (the T2-weighted reversed
@@ -798,27 +864,27 @@ def PSIFSample(
 
     Examples
     --------
-    >>> from blochsim.sequence import PSIFSample, arrange_operators
-    >>> events, duration_s = arrange_operators(PSIFSample())
+    >>> from blochsim.sequence import shift_then_sample, arrange_operators
+    >>> events, duration_s = arrange_operators(shift_then_sample())
     >>> len(events)
     3
     """
     return combine_operators(
-        DephasingGradient(),
-        AdcSample(phase_rad, role=role, is_echo=is_echo),
-        Delay(duration_s),
+        shift_order(),
+        sample(phase_rad, role=role, is_echo=is_echo),
+        wait(duration_s),
         duration_s=duration_s,
     )
 
 
-def SPGRSample(
+def sample_then_spoil(
     phase_rad: Any = 0.0,
     *,
     duration_s: Any = 0.0,
     role: AdcRole = AdcRole.SINGLE,
     is_echo: bool = True,
 ) -> SequenceModule:
-    """Spoiled gradient-echo readout: a sample, then ideal transverse spoiling.
+    """Sample the transverse magnetization, apply ideal spoiling and wait.
 
     Parameters
     ----------
@@ -838,20 +904,20 @@ def SPGRSample(
 
     Examples
     --------
-    >>> from blochsim.sequence import SPGRSample, arrange_operators
-    >>> events, duration_s = arrange_operators(SPGRSample())
+    >>> from blochsim.sequence import sample_then_spoil, arrange_operators
+    >>> events, duration_s = arrange_operators(sample_then_spoil())
     >>> len(events)
     3
     """
     return combine_operators(
-        AdcSample(phase_rad, role=role, is_echo=is_echo),
-        Spoil(),
-        Delay(duration_s),
+        sample(phase_rad, role=role, is_echo=is_echo),
+        spoil_transverse(),
+        wait(duration_s),
         duration_s=duration_s,
     )
 
 
-def FSESample(
+def sample_echo_center(
     phase_rad: Any = 0.0,
     *,
     duration_s: Any = 0.0,
@@ -878,113 +944,13 @@ def FSESample(
 
     Examples
     --------
-    >>> from blochsim.sequence import FSESample, arrange_operators
-    >>> events, duration_s = arrange_operators(FSESample())
+    >>> from blochsim.sequence import sample_echo_center, arrange_operators
+    >>> events, duration_s = arrange_operators(sample_echo_center())
     >>> len(events)
     2
     """
     return combine_operators(
-        AdcSample(phase_rad, role=AdcRole.ECHO_CENTER, is_echo=is_echo),
-        Delay(duration_s),
+        sample(phase_rad, role=AdcRole.ECHO_CENTER, is_echo=is_echo),
+        wait(duration_s),
         duration_s=duration_s,
     )
-
-
-_REGISTRY: dict[str, Callable[..., SequenceModule]] = {
-    "excitation": Excitation,
-    "refocusing": Refocusing,
-    "inversion": Inversion,
-    "saturation": Saturation,
-    "sampled-pulse": SampledPulse,
-    "readout": AdcSample,
-    "delay": Delay,
-    "dephase": DephasingGradient,
-    "spoil": Spoil,
-    "bssfp-readout": bSSFPSample,
-    "ssfp-fid-readout": FISPSample,
-    "ssfp-echo-readout": PSIFSample,
-    "spgr-readout": SPGRSample,
-    "fse-readout": FSESample,
-}
-
-
-def register_operator(name: str, factory: Callable[..., SequenceModule]) -> None:
-    """Register an operator factory under a name.
-
-    Parameters
-    ----------
-    name : str
-        Case-insensitive name; underscores are normalized to hyphens.
-    factory : callable
-        Callable returning a :class:`SequenceModule` for its parameters.
-
-    Raises
-    ------
-    ValueError
-        If the name is already registered.
-
-    Returns
-    -------
-    None
-
-    Examples
-    --------
-    >>> from functools import partial
-    >>> from blochsim.sequence import Excitation, operator, operator_names, register_operator
-    >>> if "y-excitation" not in operator_names():
-    ...     register_operator("y-excitation", partial(Excitation, phase_rad=1.57079632679))
-    >>> operator("y_excitation")(0.5).duration_s
-    0.0
-    """
-    normalized = name.lower().replace("_", "-")
-    if normalized in _REGISTRY:
-        raise ValueError(f"operator {name!r} is already registered")
-    _REGISTRY[normalized] = factory
-
-
-def operator(name: str) -> Callable[..., SequenceModule]:
-    """Return the registered operator factory for a name.
-
-    Parameters
-    ----------
-    name : str
-        Case-insensitive; underscores are read as hyphens.
-
-    Returns
-    -------
-    callable
-        The factory, e.g. :func:`Excitation` for ``"excitation"``.
-
-    Raises
-    ------
-    ValueError
-        If no operator of that name is registered.
-
-    Examples
-    --------
-    >>> from blochsim.sequence import operator
-    >>> operator("excitation")(0.5).duration_s
-    0.0
-    """
-    normalized = name.lower().replace("_", "-")
-    try:
-        return _REGISTRY[normalized]
-    except KeyError as error:
-        raise ValueError(f"unknown operator {name!r}") from error
-
-
-def operator_names() -> tuple[str, ...]:
-    """Return every registered operator name, in registration order.
-
-    Returns
-    -------
-    tuple of str
-        Lowercase hyphenated names, e.g. ``"ssfp-fid-readout"``.
-
-    Examples
-    --------
-    >>> from blochsim.sequence import operator_names
-    >>> "excitation" in operator_names()
-    True
-    """
-    return tuple(_REGISTRY)

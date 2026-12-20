@@ -48,7 +48,7 @@ __all__ = [
 _CONSTRUCTOR = frozenset(
     (
         "properties",
-        "operators",
+        "handlers",
         "tissue_defaults",
         "rf_definitions",
         "pulse",

@@ -285,7 +285,7 @@ def test_a_simulator_holding_a_description_is_left_alone(packings) -> None:
     builder = FSEModel(ESP=5.0, TR=3000.0, states=10)
     description = builder.describe(**builder.played(flip=torch.full((8,), 120.0)))
     settings = {
-        "operators": builder.operators,
+        "handlers": builder.handlers,
         "properties": builder.properties,
         "states": 10,
     }

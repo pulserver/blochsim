@@ -8,25 +8,26 @@ This module defines the RF, ADC and free-evolution event description, the magnet
 
 ## Operators
 
-Operator factories return a timed module of sequence events. Compose consecutive modules with `@`. {func}`SampledPulse` represents a waveform as hard-pulse rotations at each sample with intervening free evolution, including supported relaxation, precession and exchange.
+Operator factories return a timed module of sequence events. Compose consecutive modules with `@`. {func}`sampled_rf_pulse` represents a waveform as hard-pulse rotations at each sample with intervening free evolution, including supported relaxation, precession and exchange.
 
 | Object | Description |
 | --- | --- |
 | {obj}`~blochsim.sequence.SequenceModule` | Composable sequence module with timed events and duration. |
-| {obj}`~blochsim.sequence.Excitation` | Excitation pulse. |
-| {obj}`~blochsim.sequence.Refocusing` | Refocusing pulse, between crusher gradients by default. |
-| {obj}`~blochsim.sequence.Inversion` | Ideal inversion pulse. |
-| {obj}`~blochsim.sequence.Saturation` | Off-resonance saturation pulse that deposits power in a semisolid pool. |
-| {obj}`~blochsim.sequence.SampledPulse` | Shaped RF waveform approximated by a hard rotation and free-evolution interval per sample. |
-| {obj}`~blochsim.sequence.AdcSample` | One ADC sample of the transverse magnetization. |
-| {obj}`~blochsim.sequence.Delay` | Delay with an optional EPG gradient action. |
-| {obj}`~blochsim.sequence.DephasingGradient` | Unbalanced gradient of zero duration. |
-| {obj}`~blochsim.sequence.Spoil` | Ideal transverse spoiling of zero duration. |
-| {obj}`~blochsim.sequence.bSSFPSample` | Balanced SSFP readout: a sample, then the rest of the repetition time. |
-| {obj}`~blochsim.sequence.FISPSample` | Unbalanced SSFP readout (FISP): a sample, then one unbalanced gradient. |
-| {obj}`~blochsim.sequence.PSIFSample` | Reversed SSFP readout (PSIF): one unbalanced gradient, then a sample. |
-| {obj}`~blochsim.sequence.SPGRSample` | Spoiled gradient-echo readout: a sample, then ideal transverse spoiling. |
-| {obj}`~blochsim.sequence.FSESample` | Fast spin-echo readout: the sample at a spin echo, marked as the echo centre. |
+| {obj}`~blochsim.sequence.excitation` | Excitation pulse. |
+| {obj}`~blochsim.sequence.crushed_refocusing` | Refocusing pulse between two idealized crusher shifts. |
+| {obj}`~blochsim.sequence.refocusing` | Refocusing pulse without crushers. |
+| {obj}`~blochsim.sequence.ideal_inversion` | Ideal inversion pulse. |
+| {obj}`~blochsim.sequence.off_resonance_pulse` | Off-resonance saturation pulse that deposits power in a semisolid pool. |
+| {obj}`~blochsim.sequence.sampled_rf_pulse` | Shaped RF waveform approximated by a hard rotation and free-evolution interval per sample. |
+| {obj}`~blochsim.sequence.sample` | One ADC sample of the transverse magnetization. |
+| {obj}`~blochsim.sequence.wait` | Free evolution with an optional EPG gradient action. |
+| {obj}`~blochsim.sequence.shift_order` | Instantaneous EPG configuration-order shift. |
+| {obj}`~blochsim.sequence.spoil_transverse` | Ideal transverse spoiling of zero duration. |
+| {obj}`~blochsim.sequence.sample_then_wait` | Balanced SSFP readout: a sample, then the rest of the repetition time. |
+| {obj}`~blochsim.sequence.sample_then_shift` | Unbalanced SSFP readout (FISP): a sample, then one unbalanced gradient. |
+| {obj}`~blochsim.sequence.shift_then_sample` | Reversed SSFP readout (PSIF): one unbalanced gradient, then a sample. |
+| {obj}`~blochsim.sequence.sample_then_spoil` | Spoiled gradient-echo readout: a sample, then ideal transverse spoiling. |
+| {obj}`~blochsim.sequence.sample_echo_center` | Fast spin-echo readout: the sample at a spin echo, marked as the echo centre. |
 
 ## Pulses and shims
 
@@ -67,22 +68,15 @@ before the first acquisition, and
 | {obj}`~blochsim.sequence.integrate_slice_profile` | Configure shaped-pulse integration across the slice. |
 | {obj}`~blochsim.sequence.ExactSliceProfile` | Slice-profile sampling and flip-angle interpolation settings. |
 
-## Presets and registry
+## Event handlers and composition
 
-The four operator presets specify the dephasing and refocusing conventions of standard sequence families. Set the signal model's `operators` attribute to select a preset. {func}`arrange_operators` schedules modules in time; {func}`combine_operators` composes modules into one. The registry associates names with operator factories.
+Declare the RF and ADC interpretation in the signal model's `handlers` attribute. {class}`EventHandlers` binds event roles to operator factories; {func}`arrange_operators` schedules modules in time and {func}`combine_operators` composes modules into one.
 
 | Object | Description |
 | --- | --- |
-| `SPOILED_OPERATORS` | Operators of a spoiled gradient-echo sequence. |
-| `UNBALANCED_OPERATORS` | Operators of an unbalanced SSFP sequence. |
-| `EventOperators` | Callable factories for interpreting timed events. |
-| `BALANCED_OPERATORS` | Operators of a balanced SSFP sequence. |
-| `REFOCUSED_OPERATORS` | Operators of a refocused echo train. |
+| {obj}`~blochsim.sequence.EventHandlers` | Callable factories for interpreting timed events. |
 | {obj}`~blochsim.sequence.arrange_operators` | Resolve modules into timed events and total duration. |
 | {obj}`~blochsim.sequence.combine_operators` | Compose modules into a single sequence module. |
-| {obj}`~blochsim.sequence.register_operator` | Register an operator factory under a name. |
-| {obj}`~blochsim.sequence.operator` | Return the registered operator factory for a name. |
-| {obj}`~blochsim.sequence.operator_names` | Return every registered operator name, in registration order. |
 
 ## Engine
 
