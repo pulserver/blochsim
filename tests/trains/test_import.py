@@ -54,6 +54,7 @@ def test_a_star_import_names_what_the_package_exports():
         "from blochsim import *\nprint(*sorted(k for k in dir() if k[0] != '_'))"
     )
     exported = {
+        "EventHandlers",
         "ModelOperator",
         "SignalModel",
         "Subspace",

@@ -31,6 +31,7 @@ __all__ = [
     "lorentzian_sim",
     "molli_sim",
     "mp2rage_sim",
+    "mp2rage_train_sim",
     "mprage_sim",
     "mrf_sim",
     "multi_echo_sim",
@@ -490,6 +491,32 @@ def mp2rage_sim(
     See :class:`~blochsim.models.MP2RAGEModel` for acquisition and tissue values.
     """
     return _simulate(models.MP2RAGEModel, diff, values)
+
+
+def mp2rage_train_sim(
+    *, diff: str | Sequence[str] | None = None, **values: Any
+) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
+    """Simulate :class:`~blochsim.models.MP2RAGETrainModel`.
+
+    Parameters
+    ----------
+    diff : str or sequence of str, default=None
+        Tissue properties to differentiate.
+    **values
+        Protocol, tissue and settings of :class:`~blochsim.models.MP2RAGETrainModel`.
+
+    Returns
+    -------
+    signal : array-like
+        Simulated signal in the input array library.
+    jacobian : array-like
+        Returned if diff is specified.
+
+    Examples
+    --------
+    See :class:`~blochsim.models.MP2RAGETrainModel` for acquisition and tissue values.
+    """
+    return _simulate(models.MP2RAGETrainModel, diff, values)
 
 
 def mprage_sim(

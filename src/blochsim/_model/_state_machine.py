@@ -262,9 +262,7 @@ class SignalModel(_SignalModel):
     can override the common simulation defaults below. The tissue properties and
     run settings listed here mainly describe the EPG engine. For an analytic
     model, consult the specific subclass: closed-form-only models reject
-    undeclared tissue properties. Hybrid models that support evaluation from an event layout
-    recognize EPG properties, but their analytical path may use only the
-    properties listed by the subclass.
+    undeclared tissue properties.
 
     Parameters
     ----------
@@ -813,7 +811,9 @@ class SignalModel(_SignalModel):
         return held, {**self.protocol, **sequence}
 
     def _no_undeclared(self, values: Mapping[str, Any]) -> None:
-        """Refuse a tissue property this model has no physics for."""
+        """Refuse undeclared tissue properties or instance-level handlers."""
+        if "handlers" in values:
+            raise TypeError("declare handlers on the concrete model class")
         unknown = sorted(
             name
             for name in values

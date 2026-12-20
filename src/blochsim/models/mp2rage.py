@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["MP2RAGEModel"]
+__all__ = ["MP2RAGEModel", "MP2RAGETrainModel"]
 
 from collections.abc import Mapping
 from typing import Any
@@ -17,21 +17,18 @@ from ..sequence import AdcRole
 from .mprage import reference_shot, shot_count
 
 
-class MP2RAGEModel(SignalModel):
-    """MP2RAGE: an inversion followed by two spoiled gradient-echo blocks.
+class MP2RAGETrainModel(SignalModel):
+    """Event-based MP2RAGE with two spoiled gradient-echo blocks.
 
     An inversion is followed by two spoiled gradient-echo blocks, with an
     inversion time measured to the reference shot of each block. With ideal
     spoiling, only longitudinal magnetization persists between excitations,
-    so the steady state can be computed analytically. The default simulation
-    returns the two signed real reference samples. Their normalized combination
-    cancels a common multiplicative receive bias [1]_.
+    and the train can be evaluated event by event. The default simulation
+    records the two reference samples. Their normalized combination cancels
+    a common multiplicative receive bias [1]_.
 
-    Use ``record="all"`` to evaluate every modeled sample with the event-based
-    layout at steady state. A fixed repetition count instead simulates that
-    number of inversion blocks from equilibrium in either recording mode.
-    The analytic steady-state expression uses only the declared tissue
-    properties; the full event-based route supports additional EPG physics.
+    Use ``record="all"`` to record every sample. Specify a fixed repetition
+    count to simulate from equilibrium, or ``"auto"`` for the steady state.
 
     Parameters
     ----------
@@ -84,9 +81,9 @@ class MP2RAGEModel(SignalModel):
     --------
     .. exec::
 
-        from blochsim.models import MP2RAGEModel
+        from blochsim.models import MP2RAGETrainModel
 
-        sequence = MP2RAGEModel(
+        sequence = MP2RAGETrainModel(
             TI=(500.0, 1500.0),
             flip=5.0,
             TR=5.0,
@@ -113,41 +110,6 @@ class MP2RAGEModel(SignalModel):
     repetitions = "auto"
     record = "acquired"
     receiver = 1j
-
-    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Use the closed form only for its declared ideal-spoiling model.
-
-        Custom event handlers, RF resources, slice profiles or extra tissue
-        properties require the event-based simulation.
-        """
-        model = MP2RAGEModel
-        if (
-            sequence.get("repetitions", self.repetitions) != "auto"
-            or sequence.get("record", self.record) not in ("acquired", "echo")
-            or type(self).layout is not model.layout
-            or self.handlers != model.handlers
-            or self.properties != model.properties
-            or set(properties) - model.properties.keys()
-            or self.tissue_defaults.keys() != model.tissue_defaults.keys()
-            or any(
-                value is not model.tissue_defaults[name]
-                for name, value in self.tissue_defaults.items()
-            )
-            or self.rf_definitions.keys() != model.rf_definitions.keys()
-            or any(
-                value is not model.rf_definitions[name]
-                for name, value in self.rf_definitions.items()
-            )
-            or self.shims
-            or self.across_slice is not None
-            or sequence.get("across_slice") is not None
-            or self.slice_position_m is not None
-            or self.voxel_size_m is not None
-            or self.crusher_dephasing_rad != 0.0
-            or sequence.get("states", self.states) != 1
-        ):
-            return super().evaluate(properties, **sequence)
-        return self._signal(properties, **self.tensors(**self.played(**sequence)))
 
     def layout(
         self,
@@ -206,7 +168,105 @@ class MP2RAGEModel(SignalModel):
         parts.append(self.handlers.wait(waits[2]))
         return parts
 
-    def _signal(
+
+class MP2RAGEModel(SignalModel):
+    """Closed-form MP2RAGE steady-state signal at the two reference shots.
+
+    An inversion is followed by two spoiled gradient-echo blocks, with an
+    inversion time measured to the reference shot of each block. With ideal
+    spoiling, only longitudinal magnetization persists between excitations,
+    so the steady state can be computed analytically. The default simulation
+    returns the two signed real reference samples. Their normalized combination
+    cancels a common multiplicative receive bias [1]_.
+
+    For transient magnetization, additional EPG physics or the full readout
+    train, use :class:`MP2RAGETrainModel`.
+
+    Parameters
+    ----------
+    TI : array-like
+        The two inversion times, in ms, each from the inversion to the sampled
+        shot of its block.
+    flip : float or array-like
+        Excitation flip angle, in degrees; scalar, or one per block.
+    TR : float or array-like
+        Repetition time of one readout, in ms.
+    TRinv : float or array-like
+        Time between successive inversions, in ms.
+    nshots : int
+        Excitations per block.
+    reference : int, default=None
+        Index, within each block, of the sampled shot ``TI`` is measured to;
+        ``nshots // 2`` when not given.
+    phases : float or array-like, default=0.0
+        Excitation phases, in degrees; scalar, or one per block. The receiver
+        follows the excitation phase, so the samples do not depend on them.
+
+    Other Parameters
+    ----------------
+    T1 : float or array-like
+        Longitudinal relaxation time, in ms.
+    M0 : float or array-like, default=1.0
+        Equilibrium magnetization.
+    B1 : float or array-like, default=1.0
+        Transmit field, as a fraction of the nominal flip angle.
+    inv_efficiency : float or array-like, default=1.0
+        Fraction of a perfect inversion.
+
+    References
+    ----------
+    .. [1] Marques, J. P., Kober, T., Krueger, G., van der Zwaag, W., Van de
+       Moortele, P.-F., Gruetter, R., "MP2RAGE, a self bias-field corrected
+       sequence for improved segmentation and T1-mapping at high field",
+       NeuroImage 49.2 (2010), pp. 1271-1281.
+       https://doi.org/10.1016/j.neuroimage.2009.10.002
+
+    Examples
+    --------
+    .. exec::
+
+        from blochsim.models import MP2RAGEModel
+
+        sequence = MP2RAGEModel(
+            TI=(500.0, 1500.0),
+            flip=5.0,
+            TR=5.0,
+            TRinv=3000.0,
+            nshots=128,
+        )
+        signal = sequence(T1=(200.0, 1000.0), inv_efficiency=0.95)
+
+    """
+
+    properties = {
+        "T1": "t1_ms",
+        "M0": "m0",
+        "B1": "b1",
+        "inv_efficiency": "inversion_efficiency",
+    }
+    states = 1
+    repetitions = "auto"
+    record = "acquired"
+
+    def _invoke(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
+        if (
+            sequence.get("repetitions", self.repetitions) != "auto"
+            or sequence.get("record", self.record) not in ("acquired", "echo")
+            or sequence.get("states", self.states) != 1
+            or self.rf_definitions != SignalModel.rf_definitions
+            or self.shims
+            or self.across_slice is not None
+            or sequence.get("across_slice") is not None
+            or self.slice_position_m is not None
+            or self.voxel_size_m is not None
+            or self.crusher_dephasing_rad != 0.0
+        ):
+            raise ValueError(
+                "use MP2RAGETrainModel for event-based simulation settings"
+            )
+        return super()._invoke(properties, **sequence)
+
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,

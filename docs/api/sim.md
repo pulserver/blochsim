@@ -35,6 +35,7 @@ signal, jacobian = model.jacobian("T2", **values)
 | {obj}`~blochsim.simulators.lorentzian_sim` | {class}`~blochsim.models.LorentzianModel` |
 | {obj}`~blochsim.simulators.molli_sim` | {class}`~blochsim.models.MOLLIModel` |
 | {obj}`~blochsim.simulators.mp2rage_sim` | {class}`~blochsim.models.MP2RAGEModel` |
+| {obj}`~blochsim.simulators.mp2rage_train_sim` | {class}`~blochsim.models.MP2RAGETrainModel` |
 | {obj}`~blochsim.simulators.mprage_sim` | {class}`~blochsim.models.MPRAGEModel` |
 | {obj}`~blochsim.simulators.mrf_sim` | {class}`~blochsim.models.MRFModel` |
 | {obj}`~blochsim.simulators.multi_echo_sim` | {class}`~blochsim.models.MultiEchoModel` |

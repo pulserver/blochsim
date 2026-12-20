@@ -66,14 +66,14 @@ def test_entry_points_have_the_same_signal_and_jacobian(
 
 
 def test_model_catalogue_is_not_a_simulator_hierarchy():
-    assert len(models.__all__) == 24
+    assert len(models.__all__) == 25
     assert all(
         issubclass(getattr(models, name), SignalModel) for name in models.__all__
     )
     assert not hasattr(blochsim, "Simulator")
     assert not hasattr(blochsim, "simulate")
     assert not hasattr(models.FSEModel(), "simulate")
-    assert len(simulators.__all__) == 25
+    assert len(simulators.__all__) == 26
 
 
 def test_mpnrage_preset_delegates_to_mprage():

@@ -39,7 +39,8 @@ A model describes an acquisition and can be evaluated directly or supplied to a 
 | Model | Description |
 | --- | --- |
 | {obj}`~blochsim.models.MPRAGEModel` | Inversion-prepared spoiled GRE: MPRAGE at the reference shot, or MPnRAGE at every excitation. |
-| {obj}`~blochsim.models.MP2RAGEModel` | MP2RAGE: steady-state reference samples of two spoiled inversion-recovery blocks, or event-based simulation of the full train. |
+| {obj}`~blochsim.models.MP2RAGEModel` | MP2RAGE: closed-form steady-state reference samples. |
+| {obj}`~blochsim.models.MP2RAGETrainModel` | MP2RAGE: event-based simulation of the inversion/readout train. |
 | {obj}`~blochsim.models.InversionRecoveryModel` | Inversion-recovery T1 relaxometry, in closed form. |
 | {obj}`~blochsim.models.LookLockerModel` | Look-Locker inversion recovery under a spoiled train of small flip angles. |
 | {obj}`~blochsim.models.MOLLIModel` | Modified Look-Locker inversion recovery (MOLLI): readout blocks separated by free recovery. |

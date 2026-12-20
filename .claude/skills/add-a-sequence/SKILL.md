@@ -32,9 +32,8 @@ Declare `handlers = EventHandlers(...)` with the RF and ADC operators required b
 Implement `evaluate()` instead — a mono-exponential decay, an
 inversion-recovery curve, an Ernst steady state. There is nothing to play and
 no state to carry, so there is no `layout` and the model needs only
-the property declaration. `SPGRModel` is written this way; `MP2RAGEModel`
-carries both, the closed form a lookup table is built from and the layout a
-description arriving from a scanner is compared against.
+the property declaration. `SPGRModel` is written this way; `MP2RAGEModel` is the closed form used for lookup tables; `MP2RAGETrainModel`
+implements the event layout and can interpret imported acquisitions.
 
 ## An operator of your own
 

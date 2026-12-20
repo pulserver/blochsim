@@ -5,10 +5,10 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim import SignalModel
 from blochsim.models import (
     InversionRecoveryModel,
     MP2RAGEModel,
+    MP2RAGETrainModel,
     MPRAGEModel,
     MultiGradientEchoModel,
     SPGRModel,
@@ -88,7 +88,7 @@ def test_nshots_counts_every_excitation_of_an_mprage_block(nshots) -> None:
 @pytest.mark.parametrize("nshots", [99, 100])
 def test_nshots_counts_every_excitation_of_an_mp2rage_block(nshots) -> None:
     protocol = dict(TI=(700.0, 2500.0), flip=4.0, TR=7.0, TRinv=5000.0, nshots=nshots)
-    sequence = MP2RAGEModel(**protocol)
+    sequence = MP2RAGETrainModel(**protocol)
     readouts = sequence.describe(**protocol).adc_events
     flagged = [index for index, event in enumerate(readouts) if event.is_echo]
 
@@ -97,7 +97,7 @@ def test_nshots_counts_every_excitation_of_an_mp2rage_block(nshots) -> None:
     T1 = torch.tensor([800.0, 1400.0, 4000.0])
     played = sequence(T1=T1, record="all")[..., flagged]
     torch.testing.assert_close(
-        played, sequence(T1=T1).to(played.dtype), rtol=1e-4, atol=1e-6
+        played, MP2RAGEModel(**protocol)(T1=T1).to(played.dtype), rtol=1e-4, atol=1e-6
     )
 
 
@@ -108,7 +108,7 @@ def test_mp2rage_records_the_same_steady_state_whichever_samples_it_keeps(
     sequence = _mp2rage()
     T1 = torch.tensor([800.0, 1400.0, 4000.0], device=device)
     closed = sequence(T1=T1)
-    train = sequence(T1=T1, record="all")
+    train = MP2RAGETrainModel(**sequence.protocol)(T1=T1, record="all")
 
     torch.testing.assert_close(
         train[..., [40, 140]], closed.to(train.dtype), rtol=1e-4, atol=1e-6
@@ -116,7 +116,7 @@ def test_mp2rage_records_the_same_steady_state_whichever_samples_it_keeps(
 
 
 def test_mp2rage_with_fixed_repetitions_plays_the_train_in_both_modes() -> None:
-    sequence = _mp2rage()
+    sequence = MP2RAGETrainModel(**_mp2rage().protocol)
     once = sequence(T1=4000.0, repetitions=1)
     train = sequence(T1=4000.0, repetitions=1, record="all")
 
@@ -132,8 +132,8 @@ def test_mp2rage_closed_form_is_the_train_it_stands_for(device) -> None:
         "B1": torch.tensor([0.6, 1.0, 1.4], device=device),
     }
     closed = sequence(**tissue, phases=(10.0, 40.0))
-    played = SignalModel.evaluate(
-        sequence, tissue, **sequence.protocol, phases=(10.0, 40.0), repetitions=30
+    played = MP2RAGETrainModel(**sequence.protocol)(
+        **tissue, phases=(10.0, 40.0), repetitions=30
     )
 
     torch.testing.assert_close(played, closed.to(played.dtype), rtol=1e-4, atol=1e-6)
