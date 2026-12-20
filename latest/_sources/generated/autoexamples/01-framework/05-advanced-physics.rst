@@ -658,7 +658,7 @@ baseline signal.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.576 seconds)
+   **Total running time of the script:** (0 minutes 2.137 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_05-advanced-physics.py:

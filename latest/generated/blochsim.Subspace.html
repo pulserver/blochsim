@@ -523,7 +523,8 @@ from those coefficients. Instances are immutable.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>basis</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Orthonormal basis of shape <code class="docutils literal notranslate"><span class="pre">(contrasts,</span> <span class="pre">rank)</span></code>; complex when the
 signals are.</p></li>
-<li><p><strong>singular_values</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – All singular values of the fitted signals, including those excluded from the basis.</p></li>
+<li><p><strong>singular_values</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – All singular values for an exact decomposition, or the estimated leading
+singular values for a randomized decomposition.</p></li>
 <li><p><strong>dictionary</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a><em>, </em><em>default=None</em>) – Signals the basis was fitted to, of shape <code class="docutils literal notranslate"><span class="pre">(atoms,</span> <span class="pre">contrasts)</span></code>. Set
 by <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.simulate_subspace</span></code>, not by <a class="reference internal" href="#blochsim.Subspace.fit" title="blochsim.Subspace.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fit()</span></code></a>.</p></li>
 <li><p><strong>simulation</strong> (<a class="reference internal" href="blochsim.sequence.SimulationResult.html#blochsim.sequence.SimulationResult" title="blochsim.sequence.SimulationResult"><em>SimulationResult</em></a><em>, </em><em>default=None</em>) – Simulation result used to construct the dictionary, including sample labels. Set by <code class="docutils literal notranslate"><span class="pre">blochsim.sequence.simulate_subspace</span></code>.</p></li>
@@ -574,7 +575,8 @@ by <code class="docutils literal notranslate"><span class="pre">blochsim.sequenc
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">retained_energy</span></span><a class="headerlink" href="#blochsim.Subspace.retained_energy" title="Link to this definition">#</a></dt>
 <dd><p>Fraction of total squared signal norm captured by the retained basis.</p>
 <p>One minus this fraction is the relative squared projection error of the
-training signals.</p>
+training signals. For a randomized fit, this is a conservative estimate
+from the singular values of the projected dictionary.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -633,13 +635,19 @@ span of the basis.</p>
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">fit</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_subspace.html#Subspace.fit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.Subspace.fit" title="Link to this definition">#</a></dt>
 <dd><p>Fit the principal temporal subspace using singular value decomposition.</p>
 <p>The basis comprises the first <code class="docutils literal notranslate"><span class="pre">rank</span></code> left singular vectors of the matrix
-whose columns contain the individual signals. The data are not centred.</p>
+whose columns contain the individual signals. The data are not centred.
+Specify either a fixed rank or a target relative Frobenius residual.
+A tolerance-driven fit with a small rank cap uses randomized SVD to
+avoid decomposing the full dictionary.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>signals</strong> (<a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><em>torch.Tensor</em></a>) – Signals of shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">contrasts)</span></code>; leading axes are flattened
 into atoms.</p></li>
-<li><p><strong>rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of directions to keep.</p></li>
+<li><p><strong>rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Number of directions to keep. Required for a fixed-rank fit.</p></li>
+<li><p><strong>tolerance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Relative Frobenius residual to target, used instead of <code class="docutils literal notranslate"><span class="pre">rank</span></code>.</p></li>
+<li><p><strong>max_rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Maximum retained rank; None uses the available rank.
+The tolerance may remain unmet at the cap.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -649,7 +657,7 @@ into atoms.</p></li>
 <dd class="field-odd"><p><a class="reference internal" href="#blochsim.Subspace" title="blochsim.Subspace">Subspace</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">rank</span></code> is not positive or exceeds the available subspace dimension.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the rank or tolerance selection is invalid.</p>
 </dd>
 </dl>
 </dd></dl>

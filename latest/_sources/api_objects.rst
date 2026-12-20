@@ -91,6 +91,7 @@ from.
    integrate_slice_profile
    ExactSliceProfile
    EpgEngine
+   ReadoutModulation
    SimulationResult
    pack_description
    simulate_subspace

@@ -142,8 +142,8 @@ the home directory.
 
  .. code-block:: none
 
-    Downloading https://www.dropbox.com/s/ogxjwjxdv5mieah/ixi_tiny.zip?dl=1 to /tmp/tmpzl95mn5c.zip
-    0it [00:00, ?it/s]      0%|          | 0/233926107 [00:01<?, ?it/s]      0%|          | 434176/233926107 [00:01<00:54, 4307228.68it/s]      4%|▍         | 8773632/233926107 [00:01<00:04, 50675437.88it/s]     10%|█         | 23412736/233926107 [00:01<00:02, 94281755.62it/s]     16%|█▌        | 37863424/233926107 [00:01<00:01, 110382809.51it/s]     22%|██▏       | 51281920/233926107 [00:01<00:01, 118775589.75it/s]     28%|██▊       | 65241088/233926107 [00:02<00:01, 123123508.86it/s]     33%|███▎      | 78274560/233926107 [00:02<00:01, 125419017.98it/s]     39%|███▊      | 90480640/233926107 [00:02<00:01, 100732361.88it/s]     44%|████▍     | 103137280/233926107 [00:02<00:01, 105981537.03it/s]     50%|█████     | 117866496/233926107 [00:02<00:01, 114234521.43it/s]     56%|█████▋    | 132104192/233926107 [00:02<00:00, 121968987.44it/s]     62%|██████▏   | 145244160/233926107 [00:02<00:00, 122567137.61it/s]     68%|██████▊   | 159064064/233926107 [00:02<00:00, 127000174.90it/s]     74%|███████▍  | 172605440/233926107 [00:02<00:00, 127600988.37it/s]     80%|███████▉  | 186957824/233926107 [00:03<00:00, 132198714.25it/s]     86%|████████▌ | 200286208/233926107 [00:03<00:00, 130112775.85it/s]     91%|█████████ | 213377024/233926107 [00:03<00:00, 129517912.95it/s]     97%|█████████▋| 226385920/233926107 [00:03<00:00, 129421213.83it/s]    233930752it [00:03, 64595588.16it/s]                                
+    Downloading https://www.dropbox.com/s/ogxjwjxdv5mieah/ixi_tiny.zip?dl=1 to /tmp/tmpf9ioxc6i.zip
+    0it [00:00, ?it/s]      0%|          | 0/233926107 [00:01<?, ?it/s]      1%|▏         | 3153920/233926107 [00:01<00:07, 31530735.28it/s]      8%|▊         | 18358272/233926107 [00:01<00:02, 102392872.14it/s]     12%|█▏        | 28303360/233926107 [00:01<00:02, 101044703.92it/s]     16%|█▌        | 37044224/233926107 [00:01<00:02, 81138472.32it/s]      20%|██        | 46800896/233926107 [00:01<00:02, 86380359.65it/s]     24%|██▎       | 55230464/233926107 [00:01<00:02, 84177105.60it/s]     27%|██▋       | 63512576/233926107 [00:02<00:02, 71858711.26it/s]     33%|███▎      | 77611008/233926107 [00:02<00:01, 90758414.52it/s]     41%|████      | 96362496/233926107 [00:02<00:01, 117935516.51it/s]     49%|████▉     | 115261440/233926107 [00:02<00:00, 138282515.70it/s]     55%|█████▌    | 129605632/233926107 [00:02<00:00, 121504471.63it/s]     61%|██████    | 142458880/233926107 [00:02<00:00, 117062324.74it/s]     71%|███████▏  | 166690816/233926107 [00:02<00:00, 150151533.88it/s]     78%|███████▊  | 182525952/233926107 [00:02<00:00, 111525445.39it/s]     84%|████████▎ | 195633152/233926107 [00:03<00:00, 114046160.33it/s]     90%|█████████ | 211427328/233926107 [00:03<00:00, 121091478.81it/s]     96%|█████████▌| 224796672/233926107 [00:03<00:00, 124093720.52it/s]    233930752it [00:04, 53415216.59it/s]                                
 
 
 
@@ -208,7 +208,7 @@ phantom contains partial volume.
     Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_17_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_17_model.pt
     Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_model.pt
     Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/warp_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/warp_model.pt
-    128x128 slice, 5735 brain voxels; 92% are a mixture of two tissues or more
+    128x128 slice, 5733 brain voxels; 92% are a mixture of two tissues or more
 
 
 
@@ -241,9 +241,9 @@ assumed relaxation and magnetization values, not measurements from this subject.
 
 
     tissue           voxels     M0  T1 (ms)  T2 (ms)
-    grey matter        2427   0.80     1100     95.0
-    white matter       2294   0.70      650     70.0
-    CSF                 571   1.00     4000   2000.0
+    grey matter        2428   0.80     1100     95.0
+    white matter       2297   0.70      650     70.0
+    CSF                 568   1.00     4000   2000.0
 
 
 
@@ -370,7 +370,7 @@ it is not a scanner gradient waveform or a validated hardware acceleration.
 
  .. code-block:: none
 
-    400 arms built in 24.6s
+    400 arms built in 25.9s
 
 
 
@@ -402,7 +402,7 @@ The forward transform takes the coil-weighted image of each frame to k-space:
 
  .. code-block:: none
 
-    forward NUFFT 4.3s -> (400, 8, 768)
+    forward NUFFT 2.2s -> (400, 8, 768)
 
 
 
@@ -440,7 +440,7 @@ the receive sensitivities would ordinarily be estimated.
 
  .. code-block:: none
 
-    adjoint and combine 2.6s
+    adjoint and combine 2.0s
 
 
 
@@ -473,8 +473,8 @@ peak magnitudes, so their absolute intensity scales are not preserved.
 
  .. code-block:: none
 
-    per-frame error inside the brain :  60.7%
-    time-course agreement            : median 0.893, tenth percentile 0.714
+    per-frame error inside the brain :  60.3%
+    time-course agreement            : median 0.894, tenth percentile 0.715
 
 
 
@@ -575,7 +575,7 @@ References
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (3 minutes 21.562 seconds)
+   **Total running time of the script:** (2 minutes 52.644 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_05-misc_01-synthetic-data.py:

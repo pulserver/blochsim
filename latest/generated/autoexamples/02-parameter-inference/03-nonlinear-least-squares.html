@@ -629,12 +629,12 @@ this particular simulated experiment, not universal performance rankings.</p>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>method                           atoms   train     map     model      peak      T2
 ----------------------------------------------------------------------------------
 match, T2 only                     400    0.0s   0.01s   0.1 MiB        --   17.9%
-match, T2 x 10 offsets            4000    0.0s   0.23s   0.5 MiB        --    1.8%
-match, T2 x 20 offsets            8000    0.0s   0.46s   1.1 MiB        --    1.8%
-match, T2 x 40 offsets           16000    0.0s   0.91s   2.1 MiB        --    1.8%
-match, T2 x 80 offsets           32000    0.0s   1.92s   4.3 MiB        --    1.7%
-fit, T2 + M0, floor known           --    0.0s   0.62s   0.0 MiB        --    0.6%
-fit, T2 + M0 + offset               --    0.0s   1.00s   0.0 MiB        --    1.8%
+match, T2 x 10 offsets            4000    0.0s   0.18s   0.5 MiB        --    1.8%
+match, T2 x 20 offsets            8000    0.0s   0.35s   1.1 MiB        --    1.8%
+match, T2 x 40 offsets           16000    0.0s   0.69s   2.1 MiB        --    1.8%
+match, T2 x 80 offsets           32000    0.0s   1.40s   4.3 MiB        --    1.7%
+fit, T2 + M0, floor known           --    0.0s   0.51s   0.0 MiB        --    0.6%
+fit, T2 + M0 + offset               --    0.0s   0.84s   0.0 MiB        --    1.8%
 </pre></div>
 </div>
 </section>
@@ -662,7 +662,7 @@ the best continuous parameter value.</p>
 <p>Equality constraints belong in the model, not in the bounds. Two fractions
 that sum to one are written with one as the unknown and the other as <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">-</span> <span class="pre">f</span></code>
 inside the model, so the constraint holds at every iterate.</p>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 19.672 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 15.708 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-02-parameter-inference-03-nonlinear-least-squares-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo1.svg" style="width: 150px;" />

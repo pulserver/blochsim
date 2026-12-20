@@ -366,7 +366,7 @@ returns the two signals, and the ratio recovers B1:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.497 seconds)
+   **Total running time of the script:** (0 minutes 3.852 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_06-sequences_01-t1-mapping.py:
