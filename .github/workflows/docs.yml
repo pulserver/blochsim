@@ -261,7 +261,31 @@ jobs:
         run: |
           import pathlib, subprocess, sys
           (wheel,) = pathlib.Path("wheelhouse").glob("*.whl")
-          subprocess.check_call([sys.executable, "-m", "pip", "install", f"{wheel}[doc,examples]"])
+          subprocess.check_call([
+              sys.executable, "-m", "pip", "install",
+              f"{wheel}[doc,examples]", "deepmriprep==0.3.0",
+          ])
+
+      - name: Locate DeepMRIprep models
+        id: deepmriprep
+        run: |
+          path=$(python scripts/prepare_docs_models.py --path)
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache/restore@v5
+        id: model-cache
+        with:
+          path: ${{ steps.deepmriprep.outputs.path }}
+          key: deepmriprep-models-${{ hashFiles('scripts/prepare_docs_models.py') }}
+
+      - name: Prepare DeepMRIprep weights
+        run: python scripts/prepare_docs_models.py
+
+      - uses: actions/cache/save@v5
+        if: steps.model-cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ steps.deepmriprep.outputs.path }}
+          key: ${{ steps.model-cache.outputs.cache-primary-key }}
 
       - name: Build the HTML
         run: bash scripts/build_docs.sh
