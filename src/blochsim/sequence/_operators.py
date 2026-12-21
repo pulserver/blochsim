@@ -290,6 +290,7 @@ class Excitation(_NativeOperator):
         Frequency offset, in Hz.
     waveform : array-like, default=None
         Static complex envelope normalized to the specified flip angle.
+        Prepare tensor envelopes outside differentiation transforms.
         None selects an instantaneous ideal rotation.
     dwell_s : float, default=None
         Sample duration in seconds; required with a waveform.
@@ -444,6 +445,7 @@ class Refocusing(_Refocusing):
         Frequency offset, in Hz.
     waveform : array-like, default=None
         Static complex envelope normalized to the specified flip angle.
+        Prepare tensor envelopes outside differentiation transforms.
         None selects an instantaneous ideal rotation.
     dwell_s : float, default=None
         Sample duration in seconds; required with a waveform.
@@ -526,6 +528,7 @@ class CrushedRefocusing(_Refocusing):
         Frequency offset, in Hz.
     waveform : array-like, default=None
         Static complex envelope normalized to the specified flip angle.
+        Prepare tensor envelopes outside differentiation transforms.
         None selects an instantaneous ideal rotation.
     dwell_s : float, default=None
         Sample duration in seconds; required with a waveform.
@@ -668,6 +671,7 @@ class OffResonancePulse(_NativeOperator):
         Time held on the timeline, in seconds.
     waveform : array-like, default=None
         Static complex envelope normalized to the specified flip angle.
+        Prepare tensor envelopes outside differentiation transforms.
         None selects an instantaneous ideal rotation.
     dwell_s : float, default=None
         Sample duration in seconds; required with a waveform.

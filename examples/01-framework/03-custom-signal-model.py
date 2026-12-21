@@ -59,6 +59,7 @@ TISSUES = ("white matter", "grey matter", "CSF")
 # - ``handlers``: operators for the different event types (Lesson 2).
 # - ``states``: number of retained EPG orders. Set to ``None`` to select
 #   the number from the sequence.
+#
 # The concrete model chooses its repetition policy. For this FSE model
 # we simulate two repetitions by default, recording the final one.
 #

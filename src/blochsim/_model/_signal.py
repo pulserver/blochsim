@@ -68,7 +68,7 @@ class SignalModel(ABC):
     Attributes
     ----------
     properties : mapping
-        Tissue names mapped to their default values (``None`` if not fixed).
+        Tissue names mapped to their defaults (``None`` for no model-specific default).
     protocol : mapping
         Protocol arguments fixed on the instance.
     tissue : mapping
@@ -493,8 +493,8 @@ class ClosedFormModel(SignalModel):
 
     Attributes
     ----------
-    properties : sequence or mapping
-        Names of the tissue properties accepted by the model.
+    properties : mapping
+        Tissue names mapped to their default values.
     protocol : mapping
         Protocol values fixed at construction.
     tissue : mapping
