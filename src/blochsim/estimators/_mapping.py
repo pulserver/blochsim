@@ -62,6 +62,17 @@ class Estimator(torch.nn.Module, ABC):
         Temporal basis used for estimation.
     fitted : bool
         Whether the estimator is ready to estimate parameters.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from blochsim.estimators import Estimator, LookupTable
+    >>> table: Estimator = LookupTable(
+    ...     signals=torch.tensor([[0.0], [1.0]]),
+    ...     parameters=torch.tensor([[100.0], [200.0]]),
+    ... )
+    >>> table(torch.tensor([[0.5]]))
+    tensor([[150.]])
     """
 
     def __init__(self, model: SignalModel | None = None) -> None:
