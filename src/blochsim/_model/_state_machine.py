@@ -898,8 +898,22 @@ class EPGModel(SignalModel):
             voxel axis.
         """
         given = dict(sequence)
-        for name in ("crusher_dephasing_rad", "voxel_size_m", "slice_position_m"):
-            given.pop(name, None)
+        geometry = {
+            name: given.pop(name)
+            for name in ("crusher_dephasing_rad", "voxel_size_m", "slice_position_m")
+            if name in given
+        }
+        if geometry:
+            from copy import copy
+
+            model = copy(self)
+            model._packing = None
+            model._refused = ()
+            for name, value in geometry.items():
+                setattr(model, "_" + name, value)
+            if model._described is not None:
+                model._described = replace(model._described, **geometry)
+            return EPGModel._evaluate(model, properties, **given)
         return_result = given.pop("_return_result", False)
         states = given.pop("_states", self.states)
         settings = {

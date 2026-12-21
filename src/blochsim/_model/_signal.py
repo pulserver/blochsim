@@ -487,7 +487,9 @@ class ClosedFormModel(SignalModel):
 
     Notes
     -----
-    Analytical evaluation follows the device of the input tensors.
+    Analytical evaluation runs on the input tensor device by default. An
+    explicit execution device runs the expression there and returns to the
+    requested result device.
 
     Attributes
     ----------
@@ -603,8 +605,10 @@ class ClosedFormModel(SignalModel):
             **values,
         }
         held, sequence = super()._split(supplied)
-        sequence.pop("execution", None)
-        sequence.pop("device", None)
+        execution = sequence.pop("execution", self._execution)
+        device = sequence.pop("device", self._device)
+        sequence["_execution"] = execution
+        sequence["_device"] = device
         return held, sequence
 
     def _backend(self, values: Mapping[str, Any]) -> Any:
@@ -613,7 +617,29 @@ class ClosedFormModel(SignalModel):
         return self._brought
 
     def _invoke(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        return self._evaluate(properties, **self._tensors(**read(sequence)))
+        execution = sequence.pop("_execution", None)
+        requested = sequence.pop("_device", None)
+        inputs = (*properties.values(), *sequence.values())
+        reference = next(
+            (
+                value.device
+                for value in inputs
+                if torch.is_tensor(value) and value.device.type != "cpu"
+            ),
+            torch.device("cpu"),
+        )
+        target = torch.device(requested) if requested is not None else reference
+        if execution is None or execution == "auto":
+            compute = target
+        else:
+            compute = torch.device(
+                execution
+                if isinstance(execution, (str, torch.device))
+                else execution[0]
+            )
+        held = _moved(properties, compute)
+        protocol = _moved(self._tensors(**read(sequence)), compute)
+        return self._evaluate(held, **protocol).to(target)
 
     def _to(self, device: torch.device | str) -> ClosedFormModel:
         moved = super()._to(device)
