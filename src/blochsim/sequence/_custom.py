@@ -317,6 +317,9 @@ def run_custom(
     )
     resources, events = _resolved_schedule(resources, events)
     resources = replace(resources, slice_position_m=voxel_slice_m(resources))
+    from ._transition import _operator_slice_profile
+
+    profile = _operator_slice_profile(resources, profile)
     context = dict(
         tissue=tissue,
         resources=resources,

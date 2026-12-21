@@ -225,7 +225,12 @@ def bind(
 
     primals = tuple(values[name].detach() for name in names)
     reference = described(primals)
-    if reference._operator_resources:
+    if reference._operator_resources or any(
+        event._slice_samples is not None
+        or event._spectral_absorption
+        or event._order_dephasing_rad is not None
+        for event in reference.events
+    ):
         # Resource values are not among the affine event buffers being rebound.
         return None
     structure = packed(reference)

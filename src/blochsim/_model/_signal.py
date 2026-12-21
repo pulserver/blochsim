@@ -23,7 +23,7 @@ for what that costs, and for the one thing it cannot carry back.
 
 **Derivatives are taken in the mode that suits what is differentiated.** A
 Bloch simulation records far more samples than it takes parameters, so a
-derivative with respect to tissue is cheapest forward: ``diff=`` issues
+derivative with respect to tissue is cheapest forward: ``jacobian()`` issues
 one directional derivative per property and gets every voxel from each. A
 derivative of a scalar cost with respect to a sequence -- the acquisition
 optimization problem -- is the other way round, and is plain autograd on the
@@ -56,7 +56,7 @@ class SignalModel(ABC):
     """Interface of a signal model: declared properties and a signal.
 
     A subclass supplies ``properties`` and the underlying signal expression.
-    :meth:`__call__` returns the signal and ``diff=`` its derivative
+    :meth:`__call__` returns the signal and :meth:`jacobian` its derivative
     with respect to tissue properties.
 
     Parameters
@@ -67,11 +67,12 @@ class SignalModel(ABC):
 
     Attributes
     ----------
-    properties : mapping or sequence of str, default=()
-        Names of the exposed tissue properties. A mapping is read for its
-        keys.
-    bound : mapping
-        Arguments fixed on this model; a call may override them.
+    properties : mapping
+        Tissue names mapped to their default values (``None`` if not fixed).
+    protocol : mapping
+        Protocol arguments fixed on the instance.
+    tissue : mapping
+        Tissue arguments fixed on the instance.
 
     Examples
     --------
@@ -81,12 +82,18 @@ class SignalModel(ABC):
     True
     """
 
-    properties: Mapping[str, str | None] | Sequence[str] = ()
-    bound: Mapping[str, Any] = _NOTHING
+    properties: Mapping[str, Any] = _NOTHING
+    protocol: Mapping[str, Any] = _NOTHING
+    tissue: Mapping[str, Any] = _NOTHING
 
     def __init__(self, **values: Any) -> None:
         """Fix arguments on the model; see the class."""
-        self.bound = self._fix(values)
+        self.tissue = self._fix(
+            {name: value for name, value in values.items() if name in self._accepts}
+        )
+        self.protocol = self._fix(
+            {name: value for name, value in values.items() if name not in self._accepts}
+        )
 
     @abstractmethod
     def _evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
@@ -133,7 +140,19 @@ class SignalModel(ABC):
             The copy; ``self`` is unchanged.
         """
         held = shallow_copy(self)
-        held.bound = {**self.bound, **self._fix(values)}
+        fixed = self._fix(values)
+        held.tissue = {
+            **self.tissue,
+            **{name: value for name, value in fixed.items() if name in self._accepts},
+        }
+        held.protocol = {
+            **self.protocol,
+            **{
+                name: value
+                for name, value in fixed.items()
+                if name not in self._accepts
+            },
+        }
         return held
 
     def _to(self, device: torch.device | str) -> Any:
@@ -150,13 +169,14 @@ class SignalModel(ABC):
             The copy; ``self`` is unchanged.
         """
         moved = shallow_copy(self)
-        moved.bound = _moved(self.bound, torch.device(device))
+        moved.tissue = _moved(self.tissue, torch.device(device))
+        moved.protocol = _moved(self.protocol, torch.device(device))
         return moved
 
     # -- the two derivative modes -------------------------------------------
 
     def __call__(
-        self, *, diff: str | Sequence[str] | None = None, **values: Any
+        self, *, device: str | torch.device | None = None, **values: Any
     ) -> Any:
         """Evaluate the MRI signal for the specified tissue and sequence parameters.
 
@@ -166,11 +186,11 @@ class SignalModel(ABC):
 
         Parameters
         ----------
-        diff : str or sequence of str or None, default=None
-            Tissue properties to differentiate; returns (signal, Jacobian) when given.
+        device : str or torch.device, default=None
+            Device of the returned signal. By default follow the input arrays.
         **values : float or array-like
             Tissue properties and sequence arguments. Properties broadcast to
-            the voxel shape; values override those in ``bound``.
+            the voxel shape; values override those fixed in ``protocol`` and ``tissue``.
 
         Returns
         -------
@@ -178,12 +198,44 @@ class SignalModel(ABC):
             Signal, typically ``(*voxel_shape, samples)`` for tissue maps. Returned
             in the input array library; the model determines whether it is complex.
         """
-        if diff is not None:
-            return self._jacobian(diff, **values)
+        if "diff" in values:
+            raise TypeError("use model.jacobian() to evaluate tissue derivatives")
+        if "return_result" in values:
+            raise TypeError("construct SimulationResult for raw ADC samples")
+        if device is not None:
+            values["device"] = device
         backend = self._backend(values)
-        held, sequence = self._split({**self.bound, **values})
+        held, sequence = self._split({**self.protocol, **self.tissue, **values})
         signal = self._shaped(self._invoke(held, **sequence), self._batch(held))
         return like(signal, backend)
+
+    def jacobian(
+        self, *properties: str, device: str | torch.device | None = None, **values: Any
+    ) -> Any:
+        """Differentiate the signal with respect to the named tissue properties.
+
+        Parameters
+        ----------
+        *properties : str
+            Tissue names, in derivative-axis order. One name returns its
+            derivative without a separate parameter axis.
+        device : str or torch.device, default=None
+            Device of the result; follows the input arrays by default.
+        **values
+            Protocol and tissue values, as for :meth:`__call__`.
+
+        Returns
+        -------
+        array-like
+            Tissue Jacobian in the input array library. The parameter axis (when
+            present) precedes the sample axis, or is last for scalar signals.
+        """
+        if not properties:
+            raise ValueError("name at least one tissue property")
+        if device is not None:
+            values["device"] = device
+        diff = properties[0] if len(properties) == 1 else properties
+        return self._jacobian(diff, **values)[1]
 
     def _jacobian(
         self, diff: str | Sequence[str], **values: Any
@@ -216,7 +268,7 @@ class SignalModel(ABC):
         """
         names = (diff,) if isinstance(diff, str) else tuple(diff)
         backend = self._backend(values)
-        held, sequence = self._split({**self.bound, **values})
+        held, sequence = self._split({**self.protocol, **self.tissue, **values})
         for name in names:
             if name not in held:
                 raise ValueError(
@@ -435,20 +487,15 @@ class ClosedFormModel(SignalModel):
 
     Notes
     -----
-    Analytical evaluation follows the device of the input tensors. A shared
-    EPG execution policy does not move these tensors.
+    Analytical evaluation follows the device of the input tensors.
 
     Attributes
     ----------
     properties : sequence or mapping
         Names of the tissue properties accepted by the model.
-    tissue_defaults : mapping
-        Default values for tissue properties.
     protocol : mapping
         Protocol values fixed at construction.
-    variables : tuple of str
-        Protocol parameter names.
-    bound : mapping
+    tissue : mapping
         Tissue properties fixed at construction.
 
     Examples
@@ -459,8 +506,9 @@ class ClosedFormModel(SignalModel):
     True
     """
 
-    tissue_defaults: Mapping[str, Any] = _NOTHING
     protocol: Mapping[str, Any] = _NOTHING
+    _execution: Any = None
+    _device: Any = None
     _brought: Any = None
     _setting_error = "closed-form models do not accept EPG simulation settings"
     _epg_settings = frozenset(
@@ -469,7 +517,6 @@ class ClosedFormModel(SignalModel):
             "nstates",
             "repetitions",
             "record",
-            "device",
             "execution_device",
             "pulse",
             "shims",
@@ -490,8 +537,10 @@ class ClosedFormModel(SignalModel):
     def __init__(self, **protocol: Any) -> None:
         self._brought = brought(protocol.values())
         self._no_undeclared(protocol)
-        protocol.pop("execution", None)
-        self.bound = self._fix(
+        self._execution = protocol.pop("execution", None)
+        device = protocol.pop("device", None)
+        self._device = torch.device(device) if device is not None else None
+        self.tissue = self._fix(
             {name: value for name, value in protocol.items() if name in self._accepts}
         )
         self.protocol = read(
@@ -503,7 +552,7 @@ class ClosedFormModel(SignalModel):
         )
 
     @property
-    def variables(self) -> tuple[str, ...]:
+    def _protocol_names(self) -> tuple[str, ...]:
         """Names of the protocol parameters."""
         from inspect import Parameter, signature
 
@@ -535,17 +584,28 @@ class ClosedFormModel(SignalModel):
             else tuple(execution)
         )
         devices = tuple(torch.device(value) for value in named)
-        if not devices or (
+        if len(devices) != 1 or (
             not all(d.type == "cpu" for d in devices)
             and not all(d.type == "cuda" for d in devices)
         ):
-            raise ValueError("execution takes CUDA devices or 'cpu'")
+            raise ValueError(
+                "closed-form execution takes a single CUDA device or 'cpu'"
+            )
 
     def _split(self, values: Mapping[str, Any]) -> tuple[dict, dict]:
         self._no_undeclared(values)
-        held, sequence = super()._split({**self.tissue_defaults, **values})
+        supplied = {
+            **{
+                name: value
+                for name, value in self.properties.items()
+                if value is not None
+            },
+            **values,
+        }
+        held, sequence = super()._split(supplied)
         sequence.pop("execution", None)
-        return held, {**self.protocol, **sequence}
+        sequence.pop("device", None)
+        return held, sequence
 
     def _backend(self, values: Mapping[str, Any]) -> Any:
         if any(is_array(value) for value in values.values()):

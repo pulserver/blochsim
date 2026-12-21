@@ -841,7 +841,7 @@ def transition_table(
 class SliceProfile:
     """Slice-profile integration settings for shaped RF pulses.
 
-    Pass as ``across_slice=`` to a :class:`~blochsim.SignalModel`.
+    The RF operators declare the shared spatial discretization.
     The rotation response is computed from the RF definition and its raster
     at simulation time. Positions are normalized by the slice thickness, with
     passband ``[-0.5, 0.5]``. Specify a tensor of positions, or an integer
@@ -1054,3 +1054,24 @@ class SliceTables:
     def rows(self, device: torch.device | str | None = None) -> torch.Tensor:
         """The per-event table index, on the device the kernels run on."""
         return self.index.to(device=device, dtype=torch.int32).contiguous()
+
+
+def _operator_slice_profile(
+    description: Any, fallback: Any = None
+) -> SliceProfile | None:
+    """Resolve one spatial state grid from the RF operators on the timeline."""
+    profile = across_the_slice(fallback)
+    for event in description.events:
+        candidate = event._slice_samples
+        if candidate is None:
+            continue
+        candidate = across_the_slice(candidate)
+        if profile is not None and (
+            type(profile) is not type(candidate)
+            or profile.bins != candidate.bins
+            or profile.theta_max != candidate.theta_max
+            or not torch.equal(profile.positions(), candidate.positions())
+        ):
+            raise ValueError("RF operators require a shared slice sampling grid")
+        profile = candidate
+    return profile

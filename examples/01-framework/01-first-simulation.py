@@ -88,7 +88,9 @@ plt.show()
 # pulse sequence and patient. At 60 degrees, stimulated echoes and other
 # coherence pathways contribute to the signal. We retain more EPG orders for
 # this simulation and verify convergence below.
-signal60 = fse(flip=torch.full((48,), 60.0), T1=1000.0, T2=T2, states=193)
+signal60 = FSEModel(ESP=5.0, TR=3000.0, states=193)(
+    flip=torch.full((48,), 60.0), T1=1000.0, T2=T2
+)
 
 # sphinx_gallery_start_ignore
 fig, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 0.38 * PAGE_WIDTH), sharey=True)
@@ -116,9 +118,9 @@ plt.show()
 # ------------------
 #
 # Model-based T2 fitting, as well as Cramér-Rao bound analysis, needs the
-# derivative of the signal with respect to T2. ``jacobian`` returns the signal
-# and its derivatives with respect to the named properties:
-signal, dT2 = fse(diff="T2", flip=flip, T1=1000.0, T2=T2)
+# derivative of the signal with respect to T2. ``jacobian()`` returns derivatives of the signal with respect to the named properties:
+signal = fse(flip=flip, T1=1000.0, T2=T2)
+dT2 = fse.jacobian("T2", flip=flip, T1=1000.0, T2=T2)
 
 # %%
 # The derivative is computed in forward mode alongside the signal, not by
@@ -146,13 +148,12 @@ plt.show()
 # For a monoexponential signal at fixed initial amplitude, the magnitude of
 # the T2 derivative peaks at TE = T2; optimal sampling for a joint fit also
 # depends on the other unknowns and noise. Pass several property names to
-# ``jacobian(("T1", "T2"), ...)`` to obtain a separate derivative for each.
+# ``jacobian("T1", "T2", ...)`` to obtain a separate derivative for each.
 #
 # Accuracy and devices
 # --------------------
 #
-# Two settings control accuracy and cost. Both can be passed to the
-# constructor or to the call.
+# Two settings control accuracy and cost. Set the state budget at construction and the execution device at construction or evaluation.
 #
 # ``states`` is the number of retained EPG orders, including order zero. The
 # number required depends on the gradient shifts, pulse angles and repetition
@@ -162,9 +163,11 @@ plt.show()
 # that reference: truncating higher orders can change later echoes when the
 # pulses transfer their magnetization back to observable orders.
 flip60 = torch.full((48,), 60.0)
-reference = fse(flip=flip60, T1=1000.0, T2=T2, states=193)
+reference = FSEModel(ESP=5.0, TR=3000.0, states=193)(flip=flip60, T1=1000.0, T2=T2)
 for states in (10, 24, 48, 64, 96, 128):
-    approximate = fse(flip=flip60, T1=1000.0, T2=T2, states=states)
+    approximate = FSEModel(ESP=5.0, TR=3000.0, states=states)(
+        flip=flip60, T1=1000.0, T2=T2
+    )
     error = (approximate - reference).abs().max() / reference.abs().max()
     print(f"{states:3d} states: {error:.2%} relative error")
 
@@ -191,9 +194,11 @@ on_cpu = fse(flip=flip, T1=1000.0, T2=T2, execution="cpu")
 # When possible, BlochSim caches the sequence structure rather than rebuilding
 # it for each evaluation.
 #
-# Use the model’s Jacobian method to return the signal and its derivative:
+# Evaluate the signal and use the model’s Jacobian method for its derivative:
 
-signal, dT2 = FSEModel()(diff="T2", flip=flip, ESP=5.0, TR=3000.0, T1=1000.0, T2=T2)
+fse = FSEModel(ESP=5.0, TR=3000.0)
+signal = fse(flip=flip, T1=1000.0, T2=T2)
+dT2 = fse.jacobian("T2", flip=flip, T1=1000.0, T2=T2)
 
 # %%
 # Exercise

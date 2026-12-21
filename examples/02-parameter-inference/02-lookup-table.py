@@ -262,7 +262,7 @@ measured = clean + NOISE_STD * torch.randn(clean.shape, generator=generator)
 def estimated(make, points):
     """Fit this method over a grid of this many points, then map the slice."""
     grid = torch.linspace(50.0, 6000.0, points)
-    problem = make(type(simulator)(**simulator.protocol, **simulator.bound, M0=1.0))
+    problem = make(type(simulator)(**simulator.protocol, **simulator.tissue, M0=1.0))
     start = time.perf_counter()
     problem.fit(T1=grid, seed=0)
     training = time.perf_counter() - start
@@ -283,12 +283,12 @@ def estimated(make, points):
 grid = torch.linspace(50.0, 6000.0, 60)
 
 lookup = LookupTable(
-    type(simulator)(**simulator.protocol, **simulator.bound, M0=1.0), combine=unified
+    type(simulator)(**simulator.protocol, **simulator.tissue, M0=1.0), combine=unified
 ).fit(T1=grid, seed=0)
 maps = lookup(measured)  # {"T1": ...}, one value per voxel
 
 match = DictionaryMatcher(
-    type(simulator)(**simulator.protocol, **simulator.bound, M0=1.0)
+    type(simulator)(**simulator.protocol, **simulator.tissue, M0=1.0)
 ).fit(T1=grid, seed=0)
 
 # %%

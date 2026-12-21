@@ -25,7 +25,7 @@ class FatWater(ClosedFormModel):
     freedom, not by restoring it afterwards.
     """
 
-    properties = ("fat_fraction", "R2s")
+    properties = {"fat_fraction": None, "R2s": None}
 
     def __init__(self) -> None:
         self.seen: list[tuple[torch.Tensor, torch.Tensor]] = []

@@ -51,7 +51,7 @@ For a real-valued illustrative echo, consider the squared error $L=(s-s_0)^2$. R
 ### Derivatives in code
 
 ```python
-signal, dT2 = fse(diff="T2", flip=flip, T1=830.0, T2=80.0, B1=0.7)
+dT2 = fse.jacobian("T2", flip=flip, T1=830.0, T2=80.0, B1=0.7)
 dT2.abs()
 ```
 
@@ -59,9 +59,9 @@ dT2.abs()
 tensor([0.0010, 0.0017, 0.0024, 0.0027, 0.0032, 0.0032, 0.0035, 0.0035])
 ```
 
-The call returns the complex echo train and its derivative with respect to $T_2$ (per millisecond). In this example the magnitude of the derivative tends to increase with echo time. That alone does not determine the precision of a joint fit: the sensitivity to other unknowns and the noise also matter.
+The method returns the complex echo-train derivative with respect to $T_2$ (per millisecond). In this example the magnitude of the derivative tends to increase with echo time. That alone does not determine the precision of a joint fit: the sensitivity to other unknowns and the noise also matter.
 
-Passing a sequence of property names, for example `("T2", "B1")`, returns a Jacobian with a parameter axis immediately before the sample axis, `(*voxel_shape, parameters, samples)`.
+Passing multiple property names, for example `jacobian("T2", "B1", ...)`, returns a Jacobian with a parameter axis immediately before the sample axis, `(*voxel_shape, parameters, samples)`.
 
 ### Forward-mode tissue derivatives
 

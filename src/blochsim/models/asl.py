@@ -80,9 +80,9 @@ class ASLModel(ClosedFormModel):
         "CBF": None,
         "ATT": None,
         "T1": None,
-        "M0": None,
-        "T1_blood": None,
-        "partition": None,
+        "M0": 1.0,
+        "T1_blood": 1650.0,
+        "partition": 0.9,
     }
 
     def _evaluate(

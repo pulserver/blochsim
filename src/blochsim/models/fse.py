@@ -70,7 +70,8 @@ class FSEModel(EPGModel):
 
     """
 
-    properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
+    properties = {"T1": None, "T2": None, "M0": 1.0, "B1": 1.0}
+    _protocol_repetitions = True
     handlers = EventHandlers(
         excitation=Excitation, refocusing=CrushedRefocusing, readout=SampleEchoCenter
     )
@@ -79,7 +80,7 @@ class FSEModel(EPGModel):
     # to, and the second, which is recorded, starts from it. A 90 degree
     # excitation leaves no longitudinal memory of the train before, so two
     # playings are the steady state; another excitation needs repetitions="auto".
-    repetitions = 2
+    _repetitions = 2
 
     def layout(
         self,
@@ -142,7 +143,9 @@ class FSEModel(EPGModel):
         """
         played = self._played(**sequence)
         repetition = played.get("TR")
-        playings = sequence.get("repetitions", self.repetitions)
+        playings = sequence.get(
+            "_repetitions", sequence.get("repetitions", self._repetitions)
+        )
         if not torch.is_tensor(repetition) or repetition.numel() < 2 or playings == 1:
             return super()._evaluate(properties, **sequence)
         trains = repetition.shape[0]

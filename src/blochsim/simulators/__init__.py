@@ -51,6 +51,7 @@ _CONSTRUCTOR = frozenset(
         "voxel_size_m",
         "slice_position_m",
         "pools",
+        "states",
     )
 )
 
@@ -67,7 +68,7 @@ def _simulate(
     given = {name: value for name, value in values.items() if value is not None}
     if diff is None:
         return acquisition(**given)
-    return acquisition(diff=diff, **given)
+    return acquisition._jacobian(diff, **given)
 
 
 def asl_sim(

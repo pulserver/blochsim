@@ -472,7 +472,7 @@ maps, spread = perk(measured, uncertainty=True)
 # The bound is on the variance of locally unbiased estimators under this
 # measurement model; a biased regression's learned error is a different
 # quantity.
-_signal, sensitivity = simulator(diff=["T1", "T2", "M0"], **truth, M0=density)
+sensitivity = simulator.jacobian("T1", "T2", "M0", **truth, M0=density)
 sensitivity = sensitivity.real
 floor = crlb(sensitivity, noise_variance=NOISE_STD**2, singular="infinite")
 bound = {"T1": floor[:, 0].sqrt(), "T2": floor[:, 1].sqrt()}

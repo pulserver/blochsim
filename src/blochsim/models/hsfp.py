@@ -65,7 +65,7 @@ class HSFPModel(ClosedFormModel):
     properties = {
         "T1": None,
         "T2": None,
-        "M0": None,
+        "M0": 1.0,
     }
 
     def _evaluate(

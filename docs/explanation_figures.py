@@ -542,7 +542,7 @@ def bloch_versus_epg():
 class _DiffusiveFSE(FSEModel):
     """The shipped refocused train, on a tissue that diffuses."""
 
-    properties = {**FSEModel.properties, "D": "diffusion_um2_per_ms"}
+    properties = {**FSEModel.properties, "D": 0.0}
 
 
 def diffusion():
@@ -609,9 +609,9 @@ class _MTFingerprinting(MRFModel):
 
     properties = {
         **MRFModel.properties,
-        "bound_fraction": "bound_fraction",
-        "bound_exchange": "bound_exchange_hz",
-        "T1_bound": "t1_bound_ms",
+        "bound_fraction": 0.0,
+        "bound_exchange": 0.0,
+        "bound_T1": 1000.0,
     }
 
 
@@ -621,13 +621,13 @@ def two_pool():
     repetition = torch.arange(contrasts, dtype=torch.float32)
     flip = 10.0 + 50.0 * torch.sin(torch.pi * repetition / contrasts) ** 2
     tissue = {"T1": T1_MS, "T2": T2_MS}
-    pool = {"bound_fraction": 0.12, "bound_exchange": 30.0, "T1_bound": 1000.0}
+    pool = {"bound_fraction": 0.12, "bound_exchange": 30.0, "bound_T1": 1000.0}
 
     single = MRFModel(flip=flip, TR=10.0, TI=20.0, states=20)
     coupled = _MTFingerprinting(flip=flip, TR=10.0, TI=20.0, states=20)
     free = single(**tissue).abs().numpy()
     bound = coupled(**tissue, **pool).abs().numpy()
-    _, sensitivity = coupled(diff="bound_fraction", **tissue, **pool)
+    _, sensitivity = coupled._jacobian(diff="bound_fraction", **tissue, **pool)
 
     figure, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH, 3.0))
     axes[0].plot(free, color=TRANSVERSE, label="one pool")
@@ -1009,7 +1009,9 @@ def derivative_cost():
         {
             "simulation": lambda: acquisition(**tissue),
             **{
-                count: lambda count=count: acquisition(diff=names[:count], **tissue)
+                count: lambda count=count: acquisition._jacobian(
+                    diff=names[:count], **tissue
+                )
                 for count in range(1, len(names) + 1)
             },
             "adjoint": adjoint,
@@ -1096,7 +1098,7 @@ def real_subspace():
     t1, t2 = T1_MS * torch.ones(voxels), T2_MS * torch.ones(voxels)
 
     class _OffResonant(FSEModel):
-        properties = {**FSEModel.properties, "B0": "b0_hz"}
+        properties = {**FSEModel.properties, "B0": 0.0}
 
     aligned = FSEModel(ESP=5.0, TR=3000.0, T1=t1, T2=t2, exc_phase=0.0)
     quadrature = FSEModel(ESP=5.0, TR=3000.0, T1=t1, T2=t2, exc_phase=90.0)
@@ -1141,10 +1143,10 @@ def declared_physics():
         return {**MRFModel.properties, **fields}
 
     class _WithB0(MRFModel):
-        properties = _extended(B0="b0_hz")
+        properties = _extended(B0=0.0)
 
     class _WithDiffusion(MRFModel):
-        properties = _extended(D="diffusion_um2_per_ms")
+        properties = _extended(D=0.0)
 
     plain = MRFModel(flip=flip, TR=10.0, TI=20.0, states=20)
     off_resonant = _WithB0(flip=flip, TR=10.0, TI=20.0, states=20)
@@ -1861,7 +1863,7 @@ def sequence_design():
 
     def rows(acquisition, **design):
         present = [name for name in joint if name in acquisition.properties]
-        _, jacobian = acquisition(diff=present, **design)
+        _, jacobian = acquisition._jacobian(diff=present, **design)
         placed = jacobian.new_zeros(
             (*jacobian.shape[:-2], len(joint), jacobian.shape[-1])
         )

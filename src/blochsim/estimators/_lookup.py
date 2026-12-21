@@ -22,7 +22,7 @@ class LookupTable(Estimator):
 
     Parameters
     ----------
-    acquisition : SignalModel, default=None
+    model : SignalModel, default=None
         The sequence being inverted, with every non-estimated property fixed.
         Omit to give signals to :meth:`fit`.
     combine : callable, default=None
@@ -83,13 +83,13 @@ class LookupTable(Estimator):
 
     def __init__(
         self,
-        acquisition: Any = None,
+        model: Any = None,
         *,
         combine: Callable[[torch.Tensor], torch.Tensor] | None = None,
         monotonic: bool = True,
         **training: Any,
     ) -> None:
-        super().__init__(acquisition)
+        super().__init__(model)
         self.combine = combine
         self.monotonic = bool(monotonic)
         self.register_buffer("intensity", torch.empty(0))
@@ -134,7 +134,7 @@ class LookupTable(Estimator):
             Not supported. A table is one curve, and a property measured per
             voxel would need a curve for every voxel.
         noise_std : float or torch.Tensor, default=0.0
-            Accepted and unused. The table is the clean model a measurement is
+            Accepted and unused. The table is the clea model a measurement is
             read against.
 
         Returns

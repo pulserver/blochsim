@@ -79,11 +79,11 @@ class StimulatedEchoModel(EPGModel):
     """
 
     properties = {
-        "T1": "t1_ms",
-        "T2": "t2_ms",
-        "M0": "m0",
-        "B1": "b1",
-        "B0": "b0_hz",
+        "T1": None,
+        "T2": None,
+        "M0": 1.0,
+        "B1": 1.0,
+        "B0": 0.0,
     }
     handlers = EventHandlers(
         excitation=Excitation, refocusing=CrushedRefocusing, readout=Sample

@@ -6,7 +6,7 @@
 
 {class}`SignalModel` is the signal-model interface shared by the estimators, reconstruction adapters and sequence optimizer.
 
-An {class}`EPGModel` implements a timed layout using magnetization operators. A {class}`ClosedFormModel` computes the signal directly from a formula. Construct a concrete model with its protocol and fixed tissue properties; values passed to the call override them. Use `diff=` to return the signal and its tissue Jacobian. The model also supplies derivatives to application wrappers.
+An {class}`EPGModel` implements a timed layout using magnetization operators. A {class}`ClosedFormModel` computes the signal directly from a formula. Construct a concrete model with its protocol and fixed tissue properties; values passed to the call override them. Call `model.jacobian("T1", "T2", ...)` for the tissue Jacobian. The model also supplies derivatives to application wrappers.
 
 This unbalanced inversion-prepared train illustrates the layout:
 
@@ -18,7 +18,7 @@ from blochsim.operators import Excitation, IdealInversion, SampleThenShift
 
 
 class SSFPMRF(EPGModel):
-    properties = {"T1": "t1_ms", "T2": "t2_ms"}
+    properties = {"T1": None, "T2": None}
     handlers = EventHandlers(
         excitation=Excitation, inversion=IdealInversion, readout=SampleThenShift
     )
@@ -50,15 +50,24 @@ This simplified example samples immediately after each excitation; the built-in 
 
 ## Tissue properties
 
-Model catalogue pages distinguish protocol parameters from the tissue properties supplied when calling the model. The same tissue values can be fixed at construction. The full set of supported EPG tissue inputs is documented in {meth}`~blochsim.EPGModel.__call__`; closed-form models accept only their declared `properties`.
+Model catalogue pages distinguish protocol parameters from the tissue properties supplied when calling the model. The same tissue values can be fixed at construction. EPG models accept native tissue inputs in addition to the properties they declare; closed-form models accept only their declared `properties`. See the table below.
+
+
+| Tissue input | Meaning |
+| --- | --- |
+| `T1`, `T2` | Relaxation times in ms. |
+| `M0`, `B1`, `B1phase`, `B0` | Equilibrium magnetization, relative transmit amplitude, transmit phase in rad, off-resonance in Hz; defaults 1, 1, 0, 0. |
+| `T2prime` | Reversible dephasing time in ms; infinity disables it. |
+| `inv_efficiency` | Fraction of ideal inversion; default 1. |
+| `D`, `v` | Diffusion coefficient in µm²/ms and velocity in m/s; default zero. |
+| `bound_fraction`, `bound_exchange`, `bound_T1`, `bound_T2` | Semisolid pool fraction, exchange in Hz, relaxation in ms; defaults 0, 0, 1000, 0.012. |
+| `poolB_fraction`, `poolB_exchange`, `poolB_T1`, `poolB_T2`, `poolB_shift` | Additional water pool (B through E): fraction, exchange rate in Hz, relaxation in ms, chemical shift in Hz. |
+
+Voxel geometry (`voxel_size_m`, `slice_position_m`) may be fixed on the acquisition or supplied with the simulated values when it is needed by diffusion, flow or off-slice saturation. Supply `dephasing_rad` on gradient operators to calibrate the common EPG order.
 
 ## Imported acquisitions
 
-Construct a concrete EPG model with `FSEModel.from_pulseq("train.seq")` or read an MRD stream with `FSEModel.from_mrd(stream)`. The model's handlers determine how RF, ADC and wait blocks are interpreted. For ADC metadata, call the imported model with `return_result=True`.
-
-| Object | Description |
-| --- | --- |
-| {obj}`~blochsim.SimulationResult` | Sampled signals, timestamps and acquisition indices. |
+Construct a concrete EPG model with `FSEModel.from_pulseq("train.seq")` or read an MRD stream with `FSEModel.from_mrd(stream)`. The model's handlers determine how RF, ADC and wait blocks are interpreted. For ADC metadata, construct `SimulationResult(model, **tissue)`; it retains raw samples before model-specific post-processing.
 
 ## GPU kernels
 

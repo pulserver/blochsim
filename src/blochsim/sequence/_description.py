@@ -176,6 +176,9 @@ class SequenceEvent:
     # Operator-local resources are resolved before packing or execution.
     _waveform: tuple | None = field(default=None, repr=False, compare=False)
     _shim: Any = field(default=None, repr=False, compare=False)
+    _slice_samples: Any = field(default=None, repr=False, compare=False)
+    _spectral_absorption: bool = False
+    _order_dephasing_rad: float | None = None
 
     @classmethod
     def wait(
@@ -1312,6 +1315,17 @@ def _resolve_operator_resources(
     description: SequenceDescription,
 ) -> SequenceDescription:
     """Assign private RF resource IDs, using the acquisition's actual raster."""
+    dephasing = {
+        float(event._order_dephasing_rad)
+        for event in description.events
+        if event._order_dephasing_rad is not None
+    }
+    if description.crusher_dephasing_rad:
+        dephasing.add(float(description.crusher_dephasing_rad))
+    if len(dephasing) > 1:
+        raise ValueError("gradient operators require a shared EPG order dephasing")
+    if dephasing:
+        description = replace(description, crusher_dephasing_rad=next(iter(dephasing)))
     if not any(
         event._waveform is not None or event._shim is not None
         for event in description.events

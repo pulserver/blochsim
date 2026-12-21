@@ -98,7 +98,7 @@ SPOIL_S = 2e-3
 
 
 class T2PreparedFSE(EPGModel):
-    properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
+    properties = {"T1": None, "T2": None, "M0": 1.0, "B1": 1.0}
     handlers = EventHandlers(
         excitation=Excitation,
         refocusing=CrushedRefocusing,
@@ -202,7 +202,8 @@ FLIP, TR, REPETITIONS = 30.0, 20.0, 64
 
 
 class DESS(EPGModel):
-    properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
+    _protocol_repetitions = True
+    properties = {"T1": None, "T2": None, "M0": 1.0, "B1": 1.0}
     handlers = EventHandlers(excitation=Excitation, readout=DualReadout)
     states = 24
 
@@ -329,7 +330,7 @@ class AttenuatedSample(Operator):
 
 
 class AttenuatedGRE(EPGModel):
-    properties = ("T1", "T2", "attenuation")
+    properties = {"T1": None, "T2": None, "attenuation": None}
     handlers = EventHandlers(readout=AttenuatedSample)
     states = 1
 
@@ -341,9 +342,10 @@ class AttenuatedGRE(EPGModel):
         ]
 
 
-signal, jacobian = AttenuatedGRE(TE=20.0)(
-    diff="attenuation", T1=1000.0, T2=80.0, attenuation=torch.tensor([0.5, 1.0])
-)
+model = AttenuatedGRE(TE=20.0)
+tissue = dict(T1=1000.0, T2=80.0, attenuation=torch.tensor([0.5, 1.0]))
+signal = model(**tissue)
+jacobian = model.jacobian("attenuation", **tissue)
 print(signal.abs())
 print(jacobian.abs())
 

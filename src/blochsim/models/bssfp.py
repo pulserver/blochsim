@@ -71,10 +71,10 @@ class bSSFPModel(ClosedFormModel):
     properties = {
         "T1": None,
         "T2": None,
-        "M0": None,
-        "B1": None,
-        "B0": None,
-        "chemshift": None,
+        "M0": 1.0,
+        "B1": 1.0,
+        "B0": 0.0,
+        "chemshift": 0.0,
     }
 
     def _evaluate(

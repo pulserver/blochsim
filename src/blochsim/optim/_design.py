@@ -125,7 +125,7 @@ class SequenceDesign(torch.nn.Module):
             limits = (entry.lower, entry.upper) if isinstance(entry, Bounded) else None
             self._limits[name] = limits
             raw[name] = torch.nn.Parameter(_unconstrained(value, limits))
-        self.raw = torch.nn.ParameterDict(raw)
+        self._raw = torch.nn.ParameterDict(raw)
 
     @property
     def values(self) -> dict[str, torch.Tensor]:
@@ -138,18 +138,8 @@ class SequenceDesign(torch.nn.Module):
         """
         return {
             name: _constrained(value, self._limits[name])
-            for name, value in self.raw.items()
+            for name, value in self._raw.items()
         }
-
-    def __call__(self) -> torch.Tensor:
-        """Evaluate the differentiable cost at the current parameters.
-
-        Returns
-        -------
-        torch.Tensor
-            Scalar objective.
-        """
-        return super().__call__()
 
     def forward(self) -> torch.Tensor:
         """Evaluate the cost at the current parameters.
@@ -208,7 +198,7 @@ class SequenceDesign(torch.nn.Module):
         """
         if iterations < 1 or learning_rate <= 0:
             raise ValueError("iterations and learning_rate must be positive")
-        variables = list(self.raw.values())
+        variables = list(self._raw.values())
         optimizer = (
             torch.optim.Adam(variables, lr=learning_rate)
             if optimizer_factory is None
@@ -267,7 +257,7 @@ def crlb(
     >>> from blochsim.optim import crlb
     >>> from blochsim.models import FSEModel
     >>> sequence = FSEModel(flip=[150.0] * 8, ESP=10.0)
-    >>> _, jacobian = sequence(diff=("T2", "M0"), T1=1000.0, T2=80.0, M0=1.0)
+    >>> jacobian = sequence.jacobian("T2", "M0", T1=1000.0, T2=80.0, M0=1.0)
     >>> crlb(jacobian, noise_variance=1e-4).shape
     torch.Size([2])
     """

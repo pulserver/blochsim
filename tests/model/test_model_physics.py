@@ -35,11 +35,11 @@ class Anything(EPGModel):
     """A model over the whole tissue: whatever is named is what is carried."""
 
     properties = {
-        "T1": "t1_ms",
-        "T2": "t2_ms",
-        "bound_fraction": "bound_fraction",
-        "bound_exchange": "bound_exchange_hz",
-        "T1_bound": "t1_bound_ms",
+        "T1": None,
+        "T2": None,
+        "bound_fraction": None,
+        "bound_exchange": None,
+        "bound_T1": None,
     }
     handlers = EventHandlers(
         excitation=Excitation,
@@ -58,7 +58,7 @@ class Anything(EPGModel):
 
 
 SEQUENCE = {"flip": FLIP, "TR": 10.0}
-POOLED = {"bound_fraction": BOUND, "bound_exchange": 30.0, "T1_bound": 1000.0}
+POOLED = {"bound_fraction": BOUND, "bound_exchange": 30.0, "bound_T1": 1000.0}
 
 
 def _by_hand(**pool) -> torch.Tensor:
@@ -87,7 +87,9 @@ def test_the_pool_genuinely_moves_the_answer() -> None:
 
 def test_a_pool_parameter_carries_a_real_derivative() -> None:
     """A physics a model can reach but not differentiate is half reachable."""
-    _, jacobian = Anything(**SEQUENCE)(diff="bound_fraction", T1=T1, T2=T2, **POOLED)
+    _, jacobian = Anything(**SEQUENCE)._jacobian(
+        diff="bound_fraction", T1=T1, T2=T2, **POOLED
+    )
     assert float(jacobian.abs().max()) > 0.0
 
 
@@ -115,7 +117,7 @@ def asked(monkeypatch):
 class Relaxation(EPGModel):
     """T1 and T2 over an unbalanced train."""
 
-    properties = {"T1": "t1_ms", "T2": "t2_ms"}
+    properties = {"T1": None, "T2": None}
     handlers = EventHandlers(
         excitation=Excitation,
         refocusing=CrushedRefocusing,

@@ -19,7 +19,7 @@ ECHOES = 7
 
 
 def _fse(t1, t2, diff):
-    return blochsim.models.FSEModel()(
+    return blochsim.models.FSEModel()._jacobian(
         diff=diff, flip=FLIP, ESP=5.0, T1=t1, T2=t2, B1=1.0
     )
 
@@ -74,7 +74,7 @@ def test_the_answer_comes_back_in_the_array_library_it_was_asked_in() -> None:
     """
     numpy_t1 = VECTOR_T1.numpy()
     numpy_t2 = VECTOR_T2.numpy()
-    signal, jacobian = blochsim.models.FSEModel()(
+    signal, jacobian = blochsim.models.FSEModel()._jacobian(
         diff="T2", flip=FLIP, ESP=5.0, T1=numpy_t1, T2=numpy_t2
     )
     assert isinstance(signal, np.ndarray)
@@ -87,7 +87,7 @@ def test_the_answer_comes_back_in_the_array_library_it_was_asked_in() -> None:
 class _DecayModel(ClosedFormModel):
     """The smallest model there is: one property, one closed form."""
 
-    properties = ("decay",)
+    properties = {"decay": None}
 
     def _evaluate(self, properties, *, times):
         return torch.exp(-times / properties["decay"][..., None])
@@ -96,7 +96,7 @@ class _DecayModel(ClosedFormModel):
 def test_a_model_of_ones_own_gets_the_same_contract() -> None:
     """Nothing in the contract is particular to the shipped models."""
     model = _DecayModel()
-    signal, jacobian = model(
+    signal, jacobian = model._jacobian(
         diff="decay",
         decay=torch.tensor([50.0, 100.0, 200.0]),
         times=torch.linspace(0.0, 100.0, ECHOES),
@@ -114,11 +114,11 @@ def test_a_model_of_ones_own_gets_the_same_contract() -> None:
 def test_spgr_scalar_signal_parameter_axis(t1):
     model = blochsim.models.SPGRModel(flip=13.0, TR=10.0, TE=5.0)
     values = dict(T1=t1, T2star=30.0)
-    signal, jac = model(diff=("T1", "T2star"), **values)
+    signal, jac = model._jacobian(diff=("T1", "T2star"), **values)
     assert jac.shape == (*signal.shape, 2)
     torch.testing.assert_close(signal, model(**values))
     for i, name in enumerate(("T1", "T2star")):
-        _, column = model(diff=name, **values)
+        _, column = model._jacobian(diff=name, **values)
         torch.testing.assert_close(column, jac[..., i])
 
 

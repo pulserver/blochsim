@@ -119,7 +119,9 @@ JOINT = ("T1", "T2", "M0", "B0")
 
 def rows(simulator, **design):
     present = [name for name in JOINT if name in simulator.properties]
-    _, jacobian = simulator(diff=present, **design)
+    jacobian = simulator.jacobian(*present, **design)
+    if len(present) == 1:
+        jacobian = jacobian.unsqueeze(-2)
     placed = jacobian.new_zeros(jacobian.shape[:-2] + (len(JOINT), jacobian.shape[-1]))
     where = torch.tensor([JOINT.index(name) for name in present])
     return placed.index_copy(-2, where, jacobian)
@@ -322,7 +324,7 @@ from blochsim import ModelOperator, ClosedFormModel
 class JointRelaxometry(ClosedFormModel):
     """Both blocks at fixed flip angles, as one signal model."""
 
-    properties = ("T1", "T2", "M0", "B0")
+    properties = {"T1": None, "T2": None, "M0": None, "B0": None}
 
     def __init__(self, spgr_flip, ssfp_flip):
         super().__init__()
@@ -407,7 +409,7 @@ def predicted_sigma(spgr_flip, ssfp_flip):
     at_voxel = tuple(
         type(sequence)(
             **sequence.protocol,
-            **sequence.bound,
+            **sequence.tissue,
             T1=truth["T1"],
             M0=1.0,
             B0=0.0,

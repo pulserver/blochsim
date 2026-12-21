@@ -163,7 +163,7 @@ one-train-at-a-time kernels instead.
 
 ## Pulses
 
-The default RF events are instantaneous rotations. A shaped pulse can be integrated into a transition table over slice position and effective flip angle [^3], evaluated by cubic Hermite interpolation. The transmit scaling multiplies the nominal flip angle and the RF phase factors out. Supply a shaped RF definition with `pulse=` and request spatial averaging with `across_slice=` (see {doc}`epg`).
+The default RF events are instantaneous rotations. A shaped pulse can be integrated into a transition table over slice position and effective flip angle [^3], evaluated by cubic Hermite interpolation. The transmit scaling multiplies the nominal flip angle and the RF phase factors out. Specify a shaped RF envelope and `slice_samples` on the RF operator (see {doc}`epg`).
 
 ## Verification against closed forms
 

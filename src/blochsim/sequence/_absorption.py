@@ -133,6 +133,7 @@ def spectral_lineshape(
     bound_t2_s: float,
     rf_raster_time_s: float,
     device: torch.device | str | None = None,
+    all_pulses: bool = True,
 ) -> tuple[LineshapeTable, tuple[float, ...] | None]:
     """The lineshape table a run reads, and where each event reads it.
 
@@ -175,6 +176,7 @@ def spectral_lineshape(
         float(bound_t2_s),
         float(rf_raster_time_s),
         str(torch.device(device) if device is not None else "cpu"),
+        all_pulses,
     )
     if key in cache:
         return cache[key]
@@ -191,6 +193,8 @@ def spectral_lineshape(
     played: dict[int, list[float]] = {}
     for event, offset in zip(description.events, offsets_hz, strict=True):
         if event.type is not EventType.RF or event.rf_use is RfUse.INVERSION:
+            continue
+        if not (all_pulses or event._spectral_absorption):
             continue
         definition = description.rf_definitions[event.rf_definition_id]
         if definition.is_ideal():
@@ -241,7 +245,7 @@ def spectral_lineshape(
     )
     origins = tuple(
         origin_of.get(event.rf_definition_id, 0.0)
-        if event.type is EventType.RF
+        if event.type is EventType.RF and (all_pulses or event._spectral_absorption)
         else 0.0
         for event in description.events
     )

@@ -3,11 +3,11 @@
 What is unknown, over what range, and how noisy belongs to :meth:`Estimator.fit`,
 so one estimator can be refitted over a different sampling::
 
-    fitter = PERK(acquisition, n_features=1000)
+    fitter = PERK(model, n_features=1000)
     fitter.fit(T1=(200.0, 3000.0), T2=(10.0, 300.0), noise_std=0.01)
     maps = fitter(volume)
 
-Training signals are simulated from the acquisition. Alternatively
+Training signals are simulated from the model. Alternatively
 ``fit(signals=..., parameters=...)`` takes arrays, and ``map`` then returns the
 parameter columns as a tensor rather than named maps.
 """
@@ -35,19 +35,19 @@ class Estimator(torch.nn.Module):
     """Base interface for quantitative MRI parameter estimation.
 
     :meth:`fit` specifies the parameters to estimate and constructs the training
-    set from an acquisition signal model. the estimator applies the fitted
+    set from a signal model. the estimator applies the fitted
     estimator to voxel signals. Subclasses implement ``_fit_arrays`` and
     ``_estimate_arrays`` for training and estimation over matrices.
 
     Parameters
     ----------
-    acquisition : SignalModel, default=None
+    model : SignalModel, default=None
         The sequence being inverted, with every property that is neither
         unknown nor measured separately already fixed. Omit to fit from signals.
 
     Attributes
     ----------
-    acquisition : SignalModel or None
+    model : SignalModel or None
         The sequence being inverted.
     noise_std : float or torch.Tensor
         Training noise standard deviation passed to :meth:`fit`.
@@ -57,9 +57,9 @@ class Estimator(torch.nn.Module):
         Training-draw seed passed to :meth:`fit`.
     """
 
-    def __init__(self, acquisition: SignalModel | None = None) -> None:
+    def __init__(self, model: SignalModel | None = None) -> None:
         super().__init__()
-        self.acquisition = acquisition
+        self.model = model
         self.noise_std: float | torch.Tensor = 0.0
         self.rank: int | None = None
         self.seed: int | None = None
@@ -107,7 +107,7 @@ class Estimator(torch.nn.Module):
     ) -> Any:
         """Train the estimator over the specified tissue parameter distributions.
 
-        Generate training signals using the acquisition model, or supply an
+        Generate training signals using the model, or supply an
         existing training set as ``signals`` and ``parameters``.
 
         Parameters
@@ -148,7 +148,7 @@ class Estimator(torch.nn.Module):
         Raises
         ------
         RuntimeError
-            If there are no signals and no acquisition to simulate them.
+            If there are no signals and no model to simulate them.
         ValueError
             If a name is both unknown and known, a range is not a pair,
             ``rank`` is not positive, or both ``rank`` and ``subspace`` are
@@ -176,9 +176,9 @@ class Estimator(torch.nn.Module):
         self.seed = seed
 
         if signals is None:
-            if self.acquisition is None:
+            if self.model is None:
                 raise RuntimeError(
-                    "nothing to fit from: give this estimator the acquisition "
+                    "nothing to fit from: give this estimator the model "
                     "it is inverting, or hand fit() the signals directly"
                 )
             if not self._unknown:
@@ -260,14 +260,14 @@ class Estimator(torch.nn.Module):
         Raises
         ------
         RuntimeError
-            If there is no acquisition, or no unknowns have been named.
+            If there is no model, or no unknowns have been named.
         ValueError
             If ``samples`` or ``chunk`` is not positive, or a property given as
             values has the wrong length.
         """
-        if self.acquisition is None:
+        if self.model is None:
             raise RuntimeError(
-                "this estimator has no acquisition to simulate from; give one "
+                "this estimator has no model to simulate from; give one "
                 "when it is made, or hand fit() the signals directly"
             )
         if not self._unknown:
@@ -284,7 +284,7 @@ class Estimator(torch.nn.Module):
         for start in range(0, samples, chunk):
             stop = min(start + chunk, samples)
             given = {name: value[start:stop] for name, value in drawn.items()}
-            pieces.append(torch.as_tensor(self.acquisition(**given)))
+            pieces.append(torch.as_tensor(self.model(**given)))
         signals = torch.cat(pieces, dim=0) if len(pieces) > 1 else pieces[0]
         return signals, parameters, known
 
