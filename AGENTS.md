@@ -217,8 +217,8 @@ stands is reused rather than re-run.
 
 `.github/workflows/docs.yml` builds one CI wheel per platform and installs
 that artifact for tests on each supported Python version and for documentation
-on Linux. Its HTML job checks branches and pull requests with the `doc` extra;
-its Site job on main, tags and manual runs executes every example with the
+on Linux. Its HTML job checks pull requests with the `doc` extra; its Site
+job on main, tags and manual runs executes every example with the
 `examples` extra and hands the tree to `scripts/publish_docs.py`, which keeps one
 directory per version -- `latest` for `main`, its own for each `v*.*.*` tag --
 beside the list the version switcher reads.

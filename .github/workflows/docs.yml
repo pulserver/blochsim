@@ -1,9 +1,10 @@
 name: CI
 
 # A single build per platform supplies the tests and documentation.
+# Pull requests validate development branches without a duplicate push run.
 on:
   push:
-    branches: ["**"]
+    branches: ["main"]
     tags: ["v*.*.*"]
   pull_request:
   workflow_dispatch:

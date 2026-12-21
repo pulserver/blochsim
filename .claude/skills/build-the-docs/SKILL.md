@@ -30,7 +30,7 @@ build the pages without running any of them, pass `-D plot_gallery=0`.
 `.github/workflows/docs.yml` builds them, and GitHub Pages serves them from
 the `gh-pages` branch at <https://pulserver.github.io/blochsim/>.
 
-Its **HTML** job runs on feature branches and pull requests with the `doc` extra:
+Its **HTML** job runs on pull requests with the `doc` extra:
 every page is written and the examples needing nothing but BlochSim are
 executed, in a few minutes, and the tree is uploaded as an artifact to read.
 
