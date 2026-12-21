@@ -331,7 +331,7 @@ class JointRelaxometry(ClosedFormModel):
         self.spoiled = SPGRModel(TE=2.0, TR=6.0, flip=spgr_flip)
         self.balanced = bSSFPModel(TE=2.5, TR=5.0, flip=ssfp_flip)
 
-    def _evaluate(self, properties, **sequence):
+    def evaluate(self, properties, **sequence):
         T1, T2 = properties["T1"], properties["T2"]
         M0 = properties.get("M0", 1.0)
         B0 = properties.get("B0", 0.0)

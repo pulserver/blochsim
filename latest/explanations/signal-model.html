@@ -551,7 +551,7 @@
 </section>
 <section id="evaluate-a-model">
 <h2>Evaluate a model<a class="headerlink" href="#evaluate-a-model" title="Link to this heading">#</a></h2>
-<p>A model is callable and stores default acquisition parameters. Use its <code class="docutils literal notranslate"><span class="pre">jacobian</span></code> method to evaluate the signal and tissue derivatives together. The functions in <code class="docutils literal notranslate"><span class="pre">blochsim.simulators</span></code> construct the corresponding model and evaluate it in one call:</p>
+<p>A model is callable and stores default acquisition parameters. Call the model for its signal and use <code class="docutils literal notranslate"><span class="pre">jacobian()</span></code> for tissue derivatives. The functions in <code class="docutils literal notranslate"><span class="pre">blochsim.simulators</span></code> construct the corresponding model and evaluate it in one call:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.simulators</span><span class="w"> </span><span class="kn">import</span> <span class="n">fse_sim</span>
 
 <span class="n">derivative</span> <span class="o">=</span> <span class="n">fse</span><span class="o">.</span><span class="n">jacobian</span><span class="p">(</span><span class="s2">"T2"</span><span class="p">,</span> <span class="n">flip</span><span class="o">=</span><span class="n">flip</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span>

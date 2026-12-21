@@ -502,7 +502,9 @@
         <span class="s2">"chemshift"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="p">}</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span>
+<div class="viewcode-block" id="SPGRModel.evaluate">
+<a class="viewcode-back" href="../../../generated/blochsim.models.SPGRModel.html#blochsim.models.SPGRModel.evaluate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
         <span class="o">*</span><span class="p">,</span>
@@ -532,6 +534,7 @@
             <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">recovery</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">))</span>
         <span class="p">)</span>
         <span class="k">return</span> <span class="n">transverse</span> <span class="o">*</span> <span class="n">decay</span> <span class="o">*</span> <span class="n">turn</span></div>
+</div>
 
 </pre></div>
 

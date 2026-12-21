@@ -1812,6 +1812,20 @@
                 <span class="n">shim_ids</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">identifier</span>
             <span class="n">params</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="n">shim_ids</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
         <span class="n">events</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">replace</span><span class="p">(</span><span class="n">event</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">params</span><span class="p">),</span> <span class="n">_waveform</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">_shim</span><span class="o">=</span><span class="kc">None</span><span class="p">))</span>
+    <span class="c1"># An ideal inversion is independent of the transmit field.  It has no</span>
+    <span class="c1"># operator-local shim, but the packed RF stream must refer to a valid row</span>
+    <span class="c1"># when other pulses use a transmit array.  Only the absent default row of</span>
+    <span class="c1"># ideal inversions is resolved here; unshimmed physical RF still fails.</span>
+    <span class="k">if</span> <span class="n">shim_ids</span> <span class="ow">and</span> <span class="mi">0</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">shims</span><span class="p">:</span>
+        <span class="n">first_shim</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">shims</span><span class="p">))</span>
+        <span class="n">events</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">replace</span><span class="p">(</span><span class="n">event</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="p">(</span><span class="o">*</span><span class="n">event</span><span class="o">.</span><span class="n">params</span><span class="p">[:</span><span class="mi">5</span><span class="p">],</span> <span class="n">first_shim</span><span class="p">,</span> <span class="o">*</span><span class="n">event</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="mi">6</span><span class="p">:]))</span>
+            <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">type</span> <span class="ow">is</span> <span class="n">EventType</span><span class="o">.</span><span class="n">RF</span>
+            <span class="ow">and</span> <span class="n">event</span><span class="o">.</span><span class="n">rf_use</span> <span class="ow">is</span> <span class="n">RfUse</span><span class="o">.</span><span class="n">INVERSION</span>
+            <span class="ow">and</span> <span class="n">event</span><span class="o">.</span><span class="n">rf_shim_id</span> <span class="o">==</span> <span class="mi">0</span>
+            <span class="k">else</span> <span class="n">event</span>
+            <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">events</span>
+        <span class="p">]</span>
     <span class="k">return</span> <span class="n">replace</span><span class="p">(</span>
         <span class="n">description</span><span class="p">,</span>
         <span class="n">events</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">events</span><span class="p">),</span>

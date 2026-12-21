@@ -232,7 +232,7 @@ the specified tissue and signal-model assumptions.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.301 seconds)
+   **Total running time of the script:** (0 minutes 0.230 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_04-prescribed-trains.py:

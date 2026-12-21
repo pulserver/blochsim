@@ -512,7 +512,7 @@ the spin-echo equation used by <a class="reference internal" href="../../blochsi
 <p><strong>Learning objectives</strong></p>
 <ul class="simple">
 <li><p>Implement an analytical signal equation in <code class="docutils literal notranslate"><span class="pre">evaluate</span></code>.</p></li>
-<li><p>Use <code class="docutils literal notranslate"><span class="pre">_with_contrast_axis</span></code> to broadcast tissue and acquisition parameters.</p></li>
+<li><p>Broadcast tissue maps and acquisition parameters with PyTorch.</p></li>
 <li><p>Compare the custom model with the built-in model.</p></li>
 <li><p>Calculate derivatives for parameter estimation.</p></li>
 </ul>
@@ -543,10 +543,10 @@ spin echoes with arbitrary recovery timing.</p>
 <section id="evaluate">
 <h2><code class="docutils literal notranslate"><span class="pre">evaluate</span></code><a class="headerlink" href="#evaluate" title="Link to this heading">#</a></h2>
 <p>A closed-form signal model implements <code class="docutils literal notranslate"><span class="pre">evaluate</span></code> instead of
-<code class="docutils literal notranslate"><span class="pre">layout</span></code>. The method receives a mapping of tissue properties and the
-sequence parameters as keyword arguments. In <code class="docutils literal notranslate"><span class="pre">properties</span></code>, map each
-public name to <code class="docutils literal notranslate"><span class="pre">None</span></code>: analytical models do not require fields from
-the event-based simulation kernels.</p>
+<code class="docutils literal notranslate"><span class="pre">layout</span></code>. Call the model itself for simulation and use <code class="docutils literal notranslate"><span class="pre">evaluate</span></code>
+to define the analytical expression. The hook receives tissue properties
+and protocol parameters. Declare the tissue names and their optional
+defaults in the class-level <code class="docutils literal notranslate"><span class="pre">properties</span></code> mapping.</p>
 <p>The framework supplies the parameters as tensors.
 Append an axis to the tissue tensors when the
 protocol contains vector-valued parameters, allowing tissue and echo-time
@@ -559,7 +559,7 @@ dimensions to broadcast independently.</p>
 </span><span class="k">class</span><span class="w"> </span><a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.ClosedFormModel.html#blochsim.ClosedFormModel" title="blochsim.ClosedFormModel"><span class="nc">SpinEcho</span></a><span class="p">(</span><a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.ClosedFormModel.html#blochsim.ClosedFormModel" title="blochsim.ClosedFormModel"><span class="n">ClosedFormModel</span></a><span class="p">)</span><span class="p">:</span><span class="w">
 </span>    <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;</span><span class="s2">T1</span><span class="s2">&quot;</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">T2</span><span class="s2">&quot;</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">M0</span><span class="s2">&quot;</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">inv_efficiency</span><span class="s2">&quot;</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span><span class="w">
 </span><span class="w">
-</span>    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TE</span></a><span class="p">,</span> <span class="n">TR</span><span class="p">,</span> <span class="n">TI</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TE</span></a><span class="p">,</span> <span class="n">TR</span><span class="p">,</span> <span class="n">TI</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="p">:</span><span class="w">
 </span>        <span class="n">timings</span> <span class="o">=</span> <span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TE</span></a><span class="p">,</span> <span class="n">TR</span><span class="p">)</span> <span class="k">if</span> <span class="n">TI</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">TE</span></a><span class="p">,</span> <span class="n">TR</span><span class="p">,</span> <span class="n">TI</span><span class="p">)</span><span class="w">
 </span>        <span class="n">held</span> <span class="o">=</span> <span class="p">(</span><span class="w">
 </span>            <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">value</span><span class="p">[</span><span class="o">.</span><span class="o">.</span><span class="o">.</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">properties</span><span class="o">.</span><span class="n">items</span><span class="p">(</span><span class="p">)</span><span class="p">}</span><span class="w">
@@ -598,7 +598,7 @@ torch.Size([2, 4]) largest difference: 0.0e+00
 </pre></div>
 </div>
 <p>The output has one row per tissue and one column per echo time: the
-contrast axis <code class="docutils literal notranslate"><span class="pre">_with_contrast_axis</span></code> added.</p>
+contrast axis appended to the tissue tensors.</p>
 </section>
 <section id="derivatives">
 <h2>Derivatives<a class="headerlink" href="#derivatives" title="Link to this heading">#</a></h2>
@@ -624,10 +624,10 @@ the built-in analytical models.</p>
 <h2>Exercise<a class="headerlink" href="#exercise" title="Link to this heading">#</a></h2>
 <p>Implement a closed-form spin-echo signal model with partial longitudinal
 recovery and optional inversion preparation. Declare T1, T2, M0 and
-inv_efficiency as properties. Use <code class="docutils literal notranslate"><span class="pre">_with_contrast_axis</span></code> to evaluate
-multiple echo times and tissues independently. Compare with SpinEchoModel
+inv_efficiency as properties. Broadcast the two tensor dimensions to
+evaluate multiple echo times and tissues independently. Compare with SpinEchoModel
 with and without TI, then plot the T1 and T2 derivatives versus TE.</p>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.081 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.060 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-01-framework-04-closed-form-signal-model-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/01-framework/04-closed-form-signal-model.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo.svg" style="width: 150px;" />

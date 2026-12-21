@@ -517,22 +517,8 @@
         <span class="p">)</span>
 
     <span class="nd">@abstractmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Return the signal recorded for these properties and sequence arguments.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        properties : mapping</span>
-<span class="sd">            ``{name: torch.Tensor}`` for the declared properties the caller</span>
-<span class="sd">            gave, in public units (ms, degrees, Hz).</span>
-<span class="sd">        **sequence</span>
-<span class="sd">            Sequence arguments, as given.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        torch.Tensor</span>
-<span class="sd">            Signal, with the voxel axis first when properties are maps.</span>
-<span class="sd">        """</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_invoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Evaluate tensors using the concrete model's implementation."""</span>
 
     <span class="c1"># -- what is fixed on the model -----------------------------------------</span>
 
@@ -745,16 +731,11 @@
         <span class="n">jacobian</span> <span class="o">=</span> <span class="n">columns</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">diff</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">columns</span><span class="o">.</span><span class="n">movedim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">axis</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">like</span><span class="p">(</span><span class="n">signal</span><span class="p">,</span> <span class="n">backend</span><span class="p">),</span> <span class="n">like</span><span class="p">(</span><span class="n">jacobian</span><span class="p">,</span> <span class="n">backend</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_invoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="n">sequence</span><span class="p">)</span>
-
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_tensors</span><span class="p">(</span><span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Convert scalar and array protocol values to PyTorch tensors.</span>
 
-<span class="sd">        Analytic implementations of :meth:`evaluate` can use this to convert</span>
-<span class="sd">        protocol values from :meth:`played`. Strings, booleans and ``None`` pass</span>
-<span class="sd">        through unchanged.</span>
+<span class="sd">        Strings, booleans and ``None`` pass through unchanged.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -788,7 +769,7 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        properties : mapping</span>
-<span class="sd">            ``{name: tensor}`` as :meth:`evaluate` receives them.</span>
+<span class="sd">            ``{name: tensor}`` as the analytical expression receives them.</span>
 <span class="sd">        *sequence</span>
 <span class="sd">            The sequence values the signal is evaluated at.</span>
 
@@ -917,6 +898,10 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
+<span class="sd">    Subclasses implement :meth:`evaluate` with their analytical signal</span>
+<span class="sd">    expression. Call the model itself to simulate with its fixed values,</span>
+<span class="sd">    broadcasting and device handling.</span>
+
 <span class="sd">    Analytical evaluation runs on the input tensor device by default. An</span>
 <span class="sd">    explicit execution device runs the expression there and returns to the</span>
 <span class="sd">    requested result device.</span>
@@ -983,6 +968,26 @@
             <span class="p">}</span>
         <span class="p">)</span>
 
+<div class="viewcode-block" id="ClosedFormModel.evaluate">
+<a class="viewcode-back" href="../../../generated/blochsim.ClosedFormModel.html#blochsim.ClosedFormModel.evaluate">[docs]</a>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Implement the analytical signal expression.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        properties : mapping</span>
+<span class="sd">            Declared tissue properties as PyTorch tensors in public units.</span>
+<span class="sd">        **sequence</span>
+<span class="sd">            Protocol parameters in public units, numeric values as tensors.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        torch.Tensor</span>
+<span class="sd">            Scalar signal or signal with trailing contrast dimensions.</span>
+<span class="sd">        """</span></div>
+
+
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_protocol_names</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Names of the protocol parameters."""</span>
@@ -990,7 +995,7 @@
 
         <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span>
             <span class="n">name</span>
-            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">parameter</span> <span class="ow">in</span> <span class="n">signature</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">)</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">parameter</span> <span class="ow">in</span> <span class="n">signature</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">evaluate</span><span class="p">)</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
             <span class="k">if</span> <span class="n">name</span> <span class="o">!=</span> <span class="s2">"properties"</span>
             <span class="ow">and</span> <span class="n">parameter</span><span class="o">.</span><span class="n">kind</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="n">Parameter</span><span class="o">.</span><span class="n">VAR_KEYWORD</span><span class="p">,</span> <span class="n">Parameter</span><span class="o">.</span><span class="n">VAR_POSITIONAL</span><span class="p">)</span>
         <span class="p">)</span>
@@ -1069,7 +1074,7 @@
             <span class="p">)</span>
         <span class="n">held</span> <span class="o">=</span> <span class="n">_moved</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">compute</span><span class="p">)</span>
         <span class="n">protocol</span> <span class="o">=</span> <span class="n">_moved</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tensors</span><span class="p">(</span><span class="o">**</span><span class="n">read</span><span class="p">(</span><span class="n">sequence</span><span class="p">)),</span> <span class="n">compute</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="n">held</span><span class="p">,</span> <span class="o">**</span><span class="n">protocol</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">held</span><span class="p">,</span> <span class="o">**</span><span class="n">protocol</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_to</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span> <span class="o">|</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ClosedFormModel</span><span class="p">:</span>
         <span class="n">moved</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>

@@ -511,7 +511,9 @@
         <span class="p">}</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">**</span><span class="n">values</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span>
+<div class="viewcode-block" id="LorentzianModel.evaluate">
+<a class="viewcode-back" href="../../../generated/blochsim.models.LorentzianModel.html#blochsim.models.LorentzianModel.evaluate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
         <span class="o">*</span><span class="p">,</span>
@@ -526,6 +528,7 @@
             <span class="n">distance</span> <span class="o">=</span> <span class="n">offsets</span> <span class="o">-</span> <span class="n">held</span><span class="p">[</span><span class="sa">f</span><span class="s2">"pool</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">_shift"</span><span class="p">]</span>
             <span class="n">remaining</span> <span class="o">=</span> <span class="n">remaining</span> <span class="o">-</span> <span class="n">amplitude</span> <span class="o">*</span> <span class="n">half</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="p">(</span><span class="n">half</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">distance</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">held</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"M0"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">remaining</span></div>
+</div>
 
 
 

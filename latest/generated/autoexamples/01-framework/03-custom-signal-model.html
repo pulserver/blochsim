@@ -559,12 +559,12 @@ introducing a gradient shift. The layout uses <code class="docutils literal notr
 pairs to specify the pulse and readout times explicitly.</p>
 <p>The first repetition starts in equilibrium; the second begins with the
 magnetization remaining after the first train and the subsequent recovery.
-<code class="docutils literal notranslate"><span class="pre">repetitions</span> <span class="pre">=</span> <span class="pre">2</span></code> records the second train, while <code class="docutils literal notranslate"><span class="pre">repetition_s</span></code> sets
-the total repetition duration (train plus recovery) in seconds. Two
+This model records the second train by default. A final wait extends
+the train to the specified TR. Two
 repetitions reproduce the simple ideal 90-degree excitation case but need
 not reach a steady state for imperfect excitation or residual pathways.
 Use <code class="docutils literal notranslate"><span class="pre">repetitions=&quot;auto&quot;</span></code> or check convergence when that is important.
-<code class="docutils literal notranslate"><span class="pre">per_event</span></code> broadcasts a scalar phase to one value per refocusing pulse.</p>
+Broadcast a scalar phase to one value per refocusing pulse.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="w">
 </span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-blochsim sphx-glr-backref-type-py-class reference internal" href="../../blochsim.EPGModel.html#blochsim.EPGModel" title="blochsim.EPGModel"><span class="n">EPGModel</span></a><span class="w">
@@ -750,7 +750,7 @@ Use a spoiled readout and one EPG order. For each saturation time,
 combine a 90-degree preparation, a spoiler, recovery, excitation and
 spoiled readout. Compare with the analytical signal equation and
 calculate the derivatives with respect to T1 and TS.</p>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.498 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.374 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-generated-autoexamples-01-framework-03-custom-signal-model-py">
 <div class="binder-badge docutils container">
 <a class="reference external image-reference" href="https://mybinder.org/v2/gh/pulserver/blochsim/gh-pages?urlpath=lab/tree/latest/notebooks/generated/autoexamples/01-framework/03-custom-signal-model.ipynb"><img alt="Launch binder" src="../../../_images/binder_badge_logo.svg" style="width: 150px;" />

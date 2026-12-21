@@ -575,9 +575,9 @@ Diffusion and flow
 ------------------
 
 The EPG diffusion and coherent flow terms require the physical gradient
-moment represented by a unit order shift. Set ``crusher_dephasing_rad`` to
-the phase difference across a voxel and ``voxel_size_m`` to the corresponding
-voxel length. The ratio determines spatial wavenumber. Without this gradient
+moment represented by a unit order shift. Set ``dephasing_rad`` on the
+shifting operator to the phase difference across a voxel and supply
+``voxel_size_m`` to the model as the corresponding voxel length. The ratio determines spatial wavenumber. Without this gradient
 scale, the diffusion and gradient-induced flow phase terms are inactive;
 flow washout can still occur if a voxel length is specified. Specify ``D``
 in µm²/ms and velocity ``v`` in m/s.
@@ -709,7 +709,7 @@ baseline signal.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.930 seconds)
+   **Total running time of the script:** (0 minutes 1.558 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_05-advanced-physics.py:

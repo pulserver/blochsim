@@ -498,7 +498,9 @@
         <span class="s2">"chemshift"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="p">}</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span>
+<div class="viewcode-block" id="bSSFPModel.evaluate">
+<a class="viewcode-back" href="../../../generated/blochsim.models.bSSFPModel.html#blochsim.models.bSSFPModel.evaluate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
         <span class="o">*</span><span class="p">,</span>
@@ -538,6 +540,7 @@
         <span class="n">across</span> <span class="o">=</span> <span class="n">density</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">recovery</span><span class="p">)</span> <span class="o">*</span> <span class="n">sin_a</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">decay</span> <span class="o">*</span> <span class="n">cos_t</span><span class="p">)</span> <span class="o">/</span> <span class="n">den</span>
 
         <span class="k">return</span> <span class="p">(</span><span class="n">along</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">across</span><span class="p">)</span> <span class="o">*</span> <span class="n">turn</span></div>
+</div>
 
 </pre></div>
 

@@ -4,6 +4,7 @@
 .. currentmodule:: blochsim.models
 
 .. autoclass:: IRbSSFPModel
+   :members: evaluate
 
 
 .. _sphx_glr_backref_blochsim.models.IRbSSFPModel:

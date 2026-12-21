@@ -511,7 +511,7 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="sequence-description-reading-rules">
 <h1>Sequence description: reading rules<a class="headerlink" href="#sequence-description-reading-rules" title="Link to this heading">#</a></h1>
-<p>This page specifies the conversion of Pulseq sequences and MRD streams into a
+<p>This page specifies the conversion of Pulseq sequences and MRD streams into
 the internal event representation. The
 <a class="reference internal" href="../explanations/description.html"><span class="doc">Sequence description</span></a> explains how signal models use this representation.</p>
 <section id="events">
@@ -548,12 +548,12 @@ assigned by the simulator when it converts the description into its event operat
 <h3>RF use<a class="headerlink" href="#rf-use" title="Link to this heading">#</a></h3>
 <p>RF use follows the Pulseq classification: <code class="docutils literal notranslate"><span class="pre">EXCITATION</span></code>, <code class="docutils literal notranslate"><span class="pre">REFOCUSING</span></code>,
 <code class="docutils literal notranslate"><span class="pre">INVERSION</span></code>, <code class="docutils literal notranslate"><span class="pre">SATURATION</span></code>, <code class="docutils literal notranslate"><span class="pre">PREPARATION</span></code>, <code class="docutils literal notranslate"><span class="pre">OTHER</span></code> or <code class="docutils literal notranslate"><span class="pre">UNKNOWN</span></code> when no use is specified.
-<a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel" title="blochsim.SignalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalModel</span></code></a> dispatches the tags <code class="docutils literal notranslate"><span class="pre">REFOCUSING</span></code>, <code class="docutils literal notranslate"><span class="pre">INVERSION</span></code>, <code class="docutils literal notranslate"><span class="pre">SATURATION</span></code>, <code class="docutils literal notranslate"><span class="pre">PREPARATION</span></code> and <code class="docutils literal notranslate"><span class="pre">OTHER</span></code> to the respective handlers. <code class="docutils literal notranslate"><span class="pre">EXCITATION</span></code> and unknown use tags are preserved by default. The RF use, rather than flip angle, determines the handler.</p>
+<a class="reference internal" href="../generated/blochsim.EPGModel.html#blochsim.EPGModel" title="blochsim.EPGModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">EPGModel</span></code></a> dispatches the tags <code class="docutils literal notranslate"><span class="pre">REFOCUSING</span></code>, <code class="docutils literal notranslate"><span class="pre">INVERSION</span></code>, <code class="docutils literal notranslate"><span class="pre">SATURATION</span></code>, <code class="docutils literal notranslate"><span class="pre">PREPARATION</span></code> and <code class="docutils literal notranslate"><span class="pre">OTHER</span></code> to the respective handlers. <code class="docutils literal notranslate"><span class="pre">EXCITATION</span></code> and unknown use tags are preserved by default. The RF use, rather than flip angle, determines the handler.</p>
 </section>
 <section id="adc-role-and-echo-flag">
 <h3>ADC role and echo flag<a class="headerlink" href="#adc-role-and-echo-flag" title="Link to this heading">#</a></h3>
 <p>The ADC role classifies a readout relative to other readouts in the repetition: <code class="docutils literal notranslate"><span class="pre">SINGLE</span></code> for a single or several equivalent central readouts, <code class="docutils literal notranslate"><span class="pre">ECHO_CENTER</span></code> for a unique central readout, <code class="docutils literal notranslate"><span class="pre">NON_CENTER</span></code> for the remaining acquired readouts and <code class="docutils literal notranslate"><span class="pre">NON_ACQUIRED</span></code> for a window with no acquisition. The echo flag separately identifies the readouts nearest the global k-space centre, according to the tolerance defined below.
-<code class="docutils literal notranslate"><span class="pre">record=&quot;all&quot;</span></code> keeps every ADC event, <code class="docutils literal notranslate"><span class="pre">&quot;acquired&quot;</span></code> those whose role is not
+The <code class="docutils literal notranslate"><span class="pre">SimulationResult</span></code> selection <code class="docutils literal notranslate"><span class="pre">record=&quot;all&quot;</span></code> keeps every ADC event, <code class="docutils literal notranslate"><span class="pre">&quot;acquired&quot;</span></code> those whose role is not
 <code class="docutils literal notranslate"><span class="pre">NON_ACQUIRED</span></code>, and <code class="docutils literal notranslate"><span class="pre">&quot;echo&quot;</span></code> those flagged.</p>
 </section>
 </section>
@@ -676,7 +676,7 @@ shapes whether each is given and its uncompressed and stored sample counts,
 then the samples of those given.</p></li>
 </ul>
 <p><a class="reference internal" href="../generated/blochsim.EPGModel.html#blochsim.EPGModel.from_mrd" title="blochsim.EPGModel.from_mrd"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_mrd()</span></code></a> skips physiological waveforms
-and returns the XML header and descriptions in execution order, leaving the
+and returns the XML header and concrete models in execution order, leaving the
 stream positioned at the first acquisition. The internal function
 <code class="docutils literal notranslate"><span class="pre">blochsim.sequence._mrd.description_from_waveforms</span></code> extracts descriptions from
 a stored series. Before the description, only filename, configuration, header,

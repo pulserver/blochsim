@@ -120,9 +120,9 @@ the refocusing pulse at TE/2 and the signal sample at TE:
 
 .. GENERATED FROM PYTHON SOURCE LINES 85-97
 
-The flags ``CRUSH_BEFORE | CRUSH_AFTER`` associate EPG gradient shifts
-with the refocusing pulse. They do not represent separately timed gradient
-waveforms.
+``CrushedRefocusing`` represents the crushers by an instantaneous EPG
+order shift before and after the RF pulse, not by separately timed
+gradient waveforms.
 
 Composition
 -----------
@@ -330,7 +330,7 @@ readout and compare it with ``SampleThenSpoil``. Inspect the handler mapping.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.091 seconds)
+   **Total running time of the script:** (0 minutes 0.070 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_02-sequence-operators.py:

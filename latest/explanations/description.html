@@ -557,7 +557,7 @@ coordinate <span class="math notranslate nohighlight">\(k_x\)</span> at every AD
 </figure>
 <section id="event-classification">
 <h3>Event classification<a class="headerlink" href="#event-classification" title="Link to this heading">#</a></h3>
-<p>A Pulseq block with RF becomes an RF event, a block with ADC but no RF becomes an ADC event, and other blocks become WAIT events. An RF event’s use tag selects the handler. ADC roles identify the samples within a repetition; <code class="docutils literal notranslate"><span class="pre">record=&quot;acquired&quot;</span></code> selects events whose role is not <code class="docutils literal notranslate"><span class="pre">NON_ACQUIRED</span></code>.</p>
+<p>A Pulseq block with RF becomes an RF event, a block with ADC but no RF becomes an ADC event, and other blocks become WAIT events. An RF event’s use tag selects the handler. ADC roles identify the samples within a repetition; <code class="docutils literal notranslate"><span class="pre">SimulationResult(model,</span> <span class="pre">record=&quot;acquired&quot;,</span> <span class="pre">**tissue)</span></code> retains acquired ADC events.</p>
 </section>
 <section id="rf-shapes">
 <h3>RF shapes<a class="headerlink" href="#rf-shapes" title="Link to this heading">#</a></h3>

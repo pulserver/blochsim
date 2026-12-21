@@ -670,7 +670,9 @@
     <span class="p">}</span>
     <span class="n">_setting_error</span> <span class="o">=</span> <span class="s2">"use MP2RAGETrainModel for event-based simulation settings"</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span>
+<div class="viewcode-block" id="MP2RAGEModel.evaluate">
+<a class="viewcode-back" href="../../../generated/blochsim.models.MP2RAGEModel.html#blochsim.models.MP2RAGEModel.evaluate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
         <span class="o">*</span><span class="p">,</span>
@@ -745,6 +747,7 @@
         <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">is_tensor</span><span class="p">(</span><span class="n">density</span><span class="p">):</span>
             <span class="n">density</span> <span class="o">=</span> <span class="n">density</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>
         <span class="k">return</span> <span class="n">density</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">stack</span><span class="p">((</span><span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">),</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span></div>
+</div>
 
 
 

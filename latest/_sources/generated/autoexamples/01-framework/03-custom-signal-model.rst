@@ -93,12 +93,12 @@ pairs to specify the pulse and readout times explicitly.
 
 The first repetition starts in equilibrium; the second begins with the
 magnetization remaining after the first train and the subsequent recovery.
-``repetitions = 2`` records the second train, while ``repetition_s`` sets
-the total repetition duration (train plus recovery) in seconds. Two
+This model records the second train by default. A final wait extends
+the train to the specified TR. Two
 repetitions reproduce the simple ideal 90-degree excitation case but need
 not reach a steady state for imperfect excitation or residual pathways.
 Use ``repetitions="auto"`` or check convergence when that is important.
-``per_event`` broadcasts a scalar phase to one value per refocusing pulse.
+Broadcast a scalar phase to one value per refocusing pulse.
 
 .. GENERATED FROM PYTHON SOURCE LINES 92-138
 
@@ -458,7 +458,7 @@ calculate the derivatives with respect to T1 and TS.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.498 seconds)
+   **Total running time of the script:** (0 minutes 0.374 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_03-custom-signal-model.py:

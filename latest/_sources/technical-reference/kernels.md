@@ -25,7 +25,7 @@ ABI shared by the dispatch, the C++ extension and the CUDA kernels).
 
 ### Events and action words
 
-The supported event kinds are WAIT, RF and ADC. Gradient-induced configuration-state shifts [^2] and spoiling are associated with events via the `blochsim.operators.EventAction` bit mask. `CRUSH_BEFORE` and `CRUSH_AFTER` apply the refocusing crushers, `SHIFT_AFTER` shifts by one order after a readout, and `SPOIL_AFTER` implements ideal spoiling. These actions are defined by the signal model rather than inferred from arbitrary gradient moments in a Pulseq file.
+The supported event kinds are WAIT, RF and ADC. Gradient-induced configuration-state shifts [^2] and spoiling are associated with events via the internal `EventAction` bit mask. `CRUSH_BEFORE` and `CRUSH_AFTER` apply the refocusing crushers, `SHIFT_AFTER` shifts by one order after a readout, and `SPOIL_AFTER` implements ideal spoiling. These actions are defined by the signal model rather than inferred from arbitrary gradient moments in a Pulseq file.
 
 ```{figure} /generated/figures/event_stream.png
 :width: 100%

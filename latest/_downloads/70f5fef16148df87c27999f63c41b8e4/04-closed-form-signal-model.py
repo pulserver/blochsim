@@ -12,7 +12,7 @@ the spin-echo equation used by :class:`~blochsim.models.SpinEchoModel`.
 **Learning objectives**
 
 - Implement an analytical signal equation in ``evaluate``.
-- Use ``_with_contrast_axis`` to broadcast tissue and acquisition parameters.
+- Broadcast tissue maps and acquisition parameters with PyTorch.
 - Compare the custom model with the built-in model.
 - Calculate derivatives for parameter estimation.
 
@@ -62,10 +62,10 @@ warnings.filterwarnings("ignore")
 # ------------
 #
 # A closed-form signal model implements ``evaluate`` instead of
-# ``layout``. The method receives a mapping of tissue properties and the
-# sequence parameters as keyword arguments. In ``properties``, map each
-# public name to ``None``: analytical models do not require fields from
-# the event-based simulation kernels.
+# ``layout``. Call the model itself for simulation and use ``evaluate``
+# to define the analytical expression. The hook receives tissue properties
+# and protocol parameters. Declare the tissue names and their optional
+# defaults in the class-level ``properties`` mapping.
 #
 # The framework supplies the parameters as tensors.
 # Append an axis to the tissue tensors when the
@@ -79,7 +79,7 @@ from blochsim import ClosedFormModel
 class SpinEcho(ClosedFormModel):
     properties = {"T1": None, "T2": None, "M0": None, "inv_efficiency": None}
 
-    def _evaluate(self, properties, *, TE, TR, TI=None):
+    def evaluate(self, properties, *, TE, TR, TI=None):
         timings = (TE, TR) if TI is None else (TE, TR, TI)
         held = (
             {name: value[..., None] for name, value in properties.items()}
@@ -117,7 +117,7 @@ for extra in ({}, {"TI": 400.0}):
 
 # %%
 # The output has one row per tissue and one column per echo time: the
-# contrast axis ``_with_contrast_axis`` added.
+# contrast axis appended to the tissue tensors.
 #
 # Derivatives
 # -----------
@@ -156,6 +156,6 @@ plt.show()
 #
 # Implement a closed-form spin-echo signal model with partial longitudinal
 # recovery and optional inversion preparation. Declare T1, T2, M0 and
-# inv_efficiency as properties. Use ``_with_contrast_axis`` to evaluate
-# multiple echo times and tissues independently. Compare with SpinEchoModel
+# inv_efficiency as properties. Broadcast the two tensor dimensions to
+# evaluate multiple echo times and tissues independently. Compare with SpinEchoModel
 # with and without TI, then plot the T1 and T2 derivatives versus TE.

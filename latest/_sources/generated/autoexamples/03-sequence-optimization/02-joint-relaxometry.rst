@@ -208,7 +208,7 @@ value itself:
 
     start              sigma(T1)/T1 = 11.9%, 13.8%   sigma(T2)/T2 = 10.5%, 12.4%
     designed           sigma(T1)/T1 = 8.5%, 9.9%   sigma(T2)/T2 = 7.5%, 9.3%
-    designed in 1.3 s
+    designed in 0.9 s
 
 
 
@@ -312,7 +312,7 @@ initialization.
             self.spoiled = SPGRModel(TE=2.0, TR=6.0, flip=spgr_flip)
             self.balanced = bSSFPModel(TE=2.5, TR=5.0, flip=ssfp_flip)
 
-        def _evaluate(self, properties, **sequence):
+        def evaluate(self, properties, **sequence):
             T1, T2 = properties["T1"], properties["T2"]
             M0 = properties.get("M0", 1.0)
             B0 = properties.get("B0", 0.0)
@@ -380,7 +380,7 @@ designed protocol, add the noise and fit every voxel:
 
  .. code-block:: none
 
-    38980 joint fits in 2.3 s
+    38980 joint fits in 1.8 s
 
 
 
@@ -509,7 +509,7 @@ References
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 6.178 seconds)
+   **Total running time of the script:** (0 minutes 4.604 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_02-joint-relaxometry.py:

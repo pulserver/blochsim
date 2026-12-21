@@ -478,7 +478,10 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.DiffusionModel"><code class="docutils literal notranslate"><span class="pre">DiffusionModel</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.DiffusionModel"><code class="docutils literal notranslate"><span class="pre">DiffusionModel</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.DiffusionModel.evaluate"><code class="docutils literal notranslate"><span class="pre">DiffusionModel.evaluate()</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-models-diffusionmodel">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.models.DiffusionModel</span></code></a></li>
 </ul>
             </nav>
@@ -544,6 +547,17 @@ of Chemical Physics 42.1 (1965), pp. 288-292.
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>torch.Size([2, 4])
 </pre></div>
 </div>
+<dl class="py method">
+<dt class="sig sig-object py" id="blochsim.models.DiffusionModel.evaluate">
+<span class="sig-name descname"><span class="pre">evaluate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/models/diffusion.html#DiffusionModel.evaluate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.models.DiffusionModel.evaluate" title="Link to this definition">#</a></dt>
+<dd><p>Return the signal at each b-value.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">directions</span></code> is not one row of three per b-value.</p>
+</dd>
+</dl>
+</dd></dl>
+
 </dd></dl>
 
 <section id="examples-using-blochsim-models-diffusionmodel">
@@ -583,7 +597,10 @@ of Chemical Physics 42.1 (1965), pp. 288-292.
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.DiffusionModel"><code class="docutils literal notranslate"><span class="pre">DiffusionModel</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.DiffusionModel"><code class="docutils literal notranslate"><span class="pre">DiffusionModel</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.models.DiffusionModel.evaluate"><code class="docutils literal notranslate"><span class="pre">DiffusionModel.evaluate()</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-models-diffusionmodel">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.models.DiffusionModel</span></code></a></li>
 </ul>
   </nav></div>

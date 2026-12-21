@@ -82,9 +82,9 @@ spin_echo = Operator(*spin_echo)
 print(f"duration: {spin_echo.duration_s * 1e3:.1f} ms")
 
 # %%
-# The flags ``CRUSH_BEFORE | CRUSH_AFTER`` associate EPG gradient shifts
-# with the refocusing pulse. They do not represent separately timed gradient
-# waveforms.
+# ``CrushedRefocusing`` represents the crushers by an instantaneous EPG
+# order shift before and after the RF pulse, not by separately timed
+# gradient waveforms.
 #
 # Composition
 # -----------

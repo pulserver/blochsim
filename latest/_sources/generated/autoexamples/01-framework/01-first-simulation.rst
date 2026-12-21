@@ -342,7 +342,7 @@ convergence with respect to the number of EPG orders.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.533 seconds)
+   **Total running time of the script:** (0 minutes 1.450 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_01-first-simulation.py:

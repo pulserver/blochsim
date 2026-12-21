@@ -4,6 +4,6 @@
 .. currentmodule:: blochsim
 
 .. autoclass:: ClosedFormModel
-   :members: jacobian
+   :members: evaluate, jacobian
    :special-members: __call__, __matmul__
 

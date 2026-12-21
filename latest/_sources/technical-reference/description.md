@@ -1,6 +1,6 @@
 # Sequence description: reading rules
 
-This page specifies the conversion of Pulseq sequences and MRD streams into a
+This page specifies the conversion of Pulseq sequences and MRD streams into
 the internal event representation. The
 {doc}`../explanations/description` explains how signal models use this representation.
 
@@ -23,12 +23,12 @@ assigned by the simulator when it converts the description into its event operat
 
 RF use follows the Pulseq classification: `EXCITATION`, `REFOCUSING`,
 `INVERSION`, `SATURATION`, `PREPARATION`, `OTHER` or `UNKNOWN` when no use is specified.
-{class}`~blochsim.SignalModel` dispatches the tags `REFOCUSING`, `INVERSION`, `SATURATION`, `PREPARATION` and `OTHER` to the respective handlers. `EXCITATION` and unknown use tags are preserved by default. The RF use, rather than flip angle, determines the handler.
+{class}`~blochsim.EPGModel` dispatches the tags `REFOCUSING`, `INVERSION`, `SATURATION`, `PREPARATION` and `OTHER` to the respective handlers. `EXCITATION` and unknown use tags are preserved by default. The RF use, rather than flip angle, determines the handler.
 
 ### ADC role and echo flag
 
 The ADC role classifies a readout relative to other readouts in the repetition: `SINGLE` for a single or several equivalent central readouts, `ECHO_CENTER` for a unique central readout, `NON_CENTER` for the remaining acquired readouts and `NON_ACQUIRED` for a window with no acquisition. The echo flag separately identifies the readouts nearest the global k-space centre, according to the tolerance defined below.
-`record="all"` keeps every ADC event, `"acquired"` those whose role is not
+The `SimulationResult` selection `record="all"` keeps every ADC event, `"acquired"` those whose role is not
 `NON_ACQUIRED`, and `"echo"` those flagged.
 
 ## Pulseq block conversion
@@ -145,7 +145,7 @@ bit-cast; float64 values occupy two words in low-word-first order.
   then the samples of those given.
 
 {meth}`~blochsim.EPGModel.from_mrd` skips physiological waveforms
-and returns the XML header and descriptions in execution order, leaving the
+and returns the XML header and concrete models in execution order, leaving the
 stream positioned at the first acquisition. The internal function
 `blochsim.sequence._mrd.description_from_waveforms` extracts descriptions from
 a stored series. Before the description, only filename, configuration, header,
