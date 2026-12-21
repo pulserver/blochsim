@@ -64,7 +64,7 @@ class InversionRecoveryModel(ClosedFormModel):
         "offset": 0.0,
     }
 
-    def _evaluate(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -122,7 +122,7 @@ class MultiEchoModel(ClosedFormModel):
         "offset": 0.0,
     }
 
-    def _evaluate(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -170,7 +170,7 @@ class DoubleAngleModel(ClosedFormModel):
         "M0": 1.0,
     }
 
-    def _evaluate(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,

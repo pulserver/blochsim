@@ -60,7 +60,7 @@ For example, a saturation-recovery experiment consists of a saturation pulse, a 
 
 ## Evaluate a model
 
-A model is callable and stores default acquisition parameters. Use its `jacobian` method to evaluate the signal and tissue derivatives together. The functions in `blochsim.simulators` construct the corresponding model and evaluate it in one call:
+A model is callable and stores default acquisition parameters. Call the model for its signal and use `jacobian()` for tissue derivatives. The functions in `blochsim.simulators` construct the corresponding model and evaluate it in one call:
 
 ```python
 from blochsim.simulators import fse_sim

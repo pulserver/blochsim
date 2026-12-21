@@ -76,7 +76,7 @@ values; one bSSFP angle ends at its 70° limit.
 
 ### Cost function
 
-The objective receives the optimized parameters as keyword arguments and returns a scalar. For a precision objective, compute the tissue Jacobian with {meth}`~blochsim.SignalModel.__call__` and pass it to {func}`~blochsim.optim.crlb`. For real unknowns and independent complex data, the Fisher matrix includes the contributions of real and imaginary channels. The diagonal of its inverse gives the individual variance bounds when the Fisher matrix is nonsingular. Dividing by the squared tissue parameter expresses a bound on relative variance. Independent acquisitions contribute additive Fisher information.
+The objective receives the optimized parameters as keyword arguments and returns a scalar. For a precision objective, compute the tissue Jacobian with {meth}`~blochsim.SignalModel.jacobian` and pass it to {func}`~blochsim.optim.crlb`. For real unknowns and independent complex data, the Fisher matrix includes the contributions of real and imaginary channels. The diagonal of its inverse gives the individual variance bounds when the Fisher matrix is nonsingular. Dividing by the squared tissue parameter expresses a bound on relative variance. Independent acquisitions contribute additive Fisher information.
 
 For image-quality objectives, the signal itself may suffice, for example when evaluating a point-spread function from an echo train and a prescribed view order.
 

@@ -68,7 +68,7 @@ class HSFPModel(ClosedFormModel):
         "M0": 1.0,
     }
 
-    def _evaluate(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,

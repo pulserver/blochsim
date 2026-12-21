@@ -85,7 +85,7 @@ class _Counted(ClosedFormModel):
         super().__init__()
         self._seen = seen
 
-    def _evaluate(self, properties, **sequence):
+    def evaluate(self, properties, **sequence):
         values = properties["x"].reshape(-1, 1)
         self._seen.append(values.shape[0])
         return torch.cat((values, values.square()), dim=-1)

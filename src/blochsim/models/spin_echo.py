@@ -67,7 +67,7 @@ class SpinEchoModel(ClosedFormModel):
         "inv_efficiency": 1.0,
     }
 
-    def _evaluate(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,

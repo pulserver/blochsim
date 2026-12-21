@@ -96,22 +96,8 @@ class SignalModel(ABC):
         )
 
     @abstractmethod
-    def _evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        """Return the signal recorded for these properties and sequence arguments.
-
-        Parameters
-        ----------
-        properties : mapping
-            ``{name: torch.Tensor}`` for the declared properties the caller
-            gave, in public units (ms, degrees, Hz).
-        **sequence
-            Sequence arguments, as given.
-
-        Returns
-        -------
-        torch.Tensor
-            Signal, with the voxel axis first when properties are maps.
-        """
+    def _invoke(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
+        """Evaluate tensors using the concrete model's implementation."""
 
     # -- what is fixed on the model -----------------------------------------
 
@@ -318,16 +304,11 @@ class SignalModel(ABC):
         jacobian = columns[0] if isinstance(diff, str) else columns.movedim(0, axis)
         return like(signal, backend), like(jacobian, backend)
 
-    def _invoke(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
-        return self._evaluate(properties, **sequence)
-
     @staticmethod
     def _tensors(**values: Any) -> dict[str, Any]:
         """Convert scalar and array protocol values to PyTorch tensors.
 
-        Analytic implementations of :meth:`evaluate` can use this to convert
-        protocol values from :meth:`played`. Strings, booleans and ``None`` pass
-        through unchanged.
+        Strings, booleans and ``None`` pass through unchanged.
 
         Parameters
         ----------
@@ -361,7 +342,7 @@ class SignalModel(ABC):
         Parameters
         ----------
         properties : mapping
-            ``{name: tensor}`` as :meth:`evaluate` receives them.
+            ``{name: tensor}`` as the analytical expression receives them.
         *sequence
             The sequence values the signal is evaluated at.
 
@@ -487,6 +468,10 @@ class ClosedFormModel(SignalModel):
 
     Notes
     -----
+    Subclasses implement :meth:`evaluate` with their analytical signal
+    expression. Call the model itself to simulate with its fixed values,
+    broadcasting and device handling.
+
     Analytical evaluation runs on the input tensor device by default. An
     explicit execution device runs the expression there and returns to the
     requested result device.
@@ -553,6 +538,23 @@ class ClosedFormModel(SignalModel):
             }
         )
 
+    @abstractmethod
+    def evaluate(self, properties: Mapping[str, Any], **sequence: Any) -> torch.Tensor:
+        """Implement the analytical signal expression.
+
+        Parameters
+        ----------
+        properties : mapping
+            Declared tissue properties as PyTorch tensors in public units.
+        **sequence
+            Protocol parameters in public units, numeric values as tensors.
+
+        Returns
+        -------
+        torch.Tensor
+            Scalar signal or signal with trailing contrast dimensions.
+        """
+
     @property
     def _protocol_names(self) -> tuple[str, ...]:
         """Names of the protocol parameters."""
@@ -560,7 +562,7 @@ class ClosedFormModel(SignalModel):
 
         return tuple(
             name
-            for name, parameter in signature(self._evaluate).parameters.items()
+            for name, parameter in signature(self.evaluate).parameters.items()
             if name != "properties"
             and parameter.kind not in (Parameter.VAR_KEYWORD, Parameter.VAR_POSITIONAL)
         )
@@ -639,7 +641,7 @@ class ClosedFormModel(SignalModel):
             )
         held = _moved(properties, compute)
         protocol = _moved(self._tensors(**read(sequence)), compute)
-        return self._evaluate(held, **protocol).to(target)
+        return self.evaluate(held, **protocol).to(target)
 
     def _to(self, device: torch.device | str) -> ClosedFormModel:
         moved = super()._to(device)

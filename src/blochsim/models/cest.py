@@ -90,7 +90,7 @@ class LorentzianModel(ClosedFormModel):
         }
         super().__init__(**values)
 
-    def _evaluate(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,

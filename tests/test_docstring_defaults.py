@@ -170,7 +170,7 @@ def test_catalogue_distinguishes_protocol_from_tissue():
                 signature.add("repetitions")
             assert tissue <= set(PUBLIC_PROPERTIES) | set(cls.properties), name
         else:
-            signature |= set(inspect.signature(cls._evaluate).parameters)
+            signature |= set(inspect.signature(cls.evaluate).parameters)
         assert protocol <= signature, (name, protocol - signature)
 
 
@@ -220,7 +220,7 @@ def test_public_reference_parameter_names():
                 if obj._protocol_repetitions:
                     parameters.add("repetitions")
             elif issubclass(obj, ClosedFormModel):
-                parameters |= set(inspect.signature(obj._evaluate).parameters)
+                parameters |= set(inspect.signature(obj.evaluate).parameters)
         stated = _section_fields(inspect.getdoc(obj) or "", "Parameters")
         assert stated <= parameters, (path, stated - parameters)
 
