@@ -77,7 +77,7 @@ class bSSFPModel(ClosedFormModel):
         "chemshift": 0.0,
     }
 
-    def _evaluate(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,

@@ -111,13 +111,18 @@ def test_analytical_model_needs_only_one_hook():
     class Decay(ClosedFormModel):
         properties = {"decay": 80.0}
 
-        def _evaluate(self, properties, *, TE):
+        def evaluate(self, properties, *, TE):
             p = self._with_contrast_axis(properties, TE)
             return torch.exp(-TE / p["decay"])
 
     model = Decay(TE=[10.0, 20.0, 40.0])
     assert model._protocol_names == ("TE",)
+    assert not hasattr(model, "layout")
+    assert not hasattr(EchoTrain, "evaluate")
+    assert not hasattr(ClosedFormModel, "_evaluate")
     signal, jac = model._jacobian(diff="decay")
+    torch.testing.assert_close(model(), signal)
+    torch.testing.assert_close(model.jacobian("decay"), jac)
     torch.testing.assert_close(
         signal, torch.exp(-torch.tensor([10.0, 20.0, 40.0]) / 80.0)
     )

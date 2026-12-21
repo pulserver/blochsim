@@ -20,8 +20,10 @@ def test_model_hierarchy_and_public_methods():
     assert issubclass(SpinEchoModel, ClosedFormModel)
     assert issubclass(FSEModel, EPGModel)
     for model in (SpinEchoModel, FSEModel):
-        for name in ("bind", "describe", "evaluate", "played"):
+        for name in ("bind", "describe", "played"):
             assert not hasattr(model, name)
+    assert hasattr(SpinEchoModel, "evaluate")
+    assert not hasattr(FSEModel, "evaluate")
     assert not hasattr(SpinEchoModel, "layout")
     assert len(blochsim.simulators.__all__) == 26
 

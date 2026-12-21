@@ -85,7 +85,7 @@ class ASLModel(ClosedFormModel):
         "partition": 0.9,
     }
 
-    def _evaluate(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,

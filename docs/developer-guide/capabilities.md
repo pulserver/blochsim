@@ -71,7 +71,7 @@ Implemented capabilities, reference tests and model limitations.
 - **Carries the states $F^+_k$, $F^-_k$ and $Z_k$ up to the order set by `states`.**
 
   :::{dropdown} Show code and tests
-  Code: {class}`~blochsim.SignalModel` (`states`), `EpgEngine.simulate` (`nstates`). Tests: *a refocused train agrees echo for echo*; *a spoiled train agrees over two hundred repetitions* (`test_against_epgpy.py`).
+  Code: {class}`~blochsim.EPGModel` (`states`), internal `EpgEngine.simulate` (`nstates`). Tests: *a refocused train agrees echo for echo*; *a spoiled train agrees over two hundred repetitions* (`test_against_epgpy.py`).
   :::
 - **Represents an unbalanced gradient by a one-order shift and ideal spoiling by zeroing all transverse states.**
 
@@ -154,7 +154,7 @@ Implemented capabilities, reference tests and model limitations.
   :::{dropdown} Show code and tests
   Code: `read_pulseq_description`. Test: *the echo sits where the trajectory crosses zero* (`test_pulseq_reader.py`).
   :::
-- **Flags readouts nearest the global k-space centre using the echo-detection tolerance, for selection by `record="echo"`.**
+- **Flags readouts nearest the global k-space centre using the echo-detection tolerance, for selection by `SimulationResult(model, record="echo", **tissue)`.**
 
   :::{dropdown} Show code and tests
   Code: `read_pulseq_description`, `EpgEngine.simulate`. Tests: *only the readout that crosses zero is an echo*; *recording echoes keeps the central readout alone* (`test_pulseq_reader.py`).

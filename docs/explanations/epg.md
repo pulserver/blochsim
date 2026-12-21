@@ -176,7 +176,7 @@ The EPG formalism follows Hennig [^1] and Weigel [^2]; multipool extensions foll
 
 
 ```{note}
-API: {class}`~blochsim.SignalModel` (`states`), model tissue properties.
+API: {class}`~blochsim.EPGModel` (`states`), model tissue properties.
 ```
 
 ```{tip}

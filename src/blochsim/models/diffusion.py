@@ -70,7 +70,7 @@ class DiffusionModel(ClosedFormModel):
         **dict.fromkeys(TENSOR, 0.0),
     }
 
-    def _evaluate(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,

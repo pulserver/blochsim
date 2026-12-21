@@ -89,7 +89,7 @@ class _DecayModel(ClosedFormModel):
 
     properties = {"decay": None}
 
-    def _evaluate(self, properties, *, times):
+    def evaluate(self, properties, *, times):
         return torch.exp(-times / properties["decay"][..., None])
 
 

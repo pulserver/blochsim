@@ -6,7 +6,7 @@
 
 {class}`SignalModel` is the signal-model interface shared by the estimators, reconstruction adapters and sequence optimizer.
 
-An {class}`EPGModel` implements a timed layout using magnetization operators. A {class}`ClosedFormModel` computes the signal directly from a formula. Construct a concrete model with its protocol and fixed tissue properties; values passed to the call override them. Call `model.jacobian("T1", "T2", ...)` for the tissue Jacobian. The model also supplies derivatives to application wrappers.
+An {class}`EPGModel` implements {meth}`EPGModel.layout` using magnetization operators. A {class}`ClosedFormModel` implements {meth}`ClosedFormModel.evaluate` as an analytical expression. Construct a concrete model with its protocol and fixed tissue properties; values passed to the call override them. Call `model.jacobian("T1", "T2", ...)` for the tissue Jacobian. The model also supplies derivatives to application wrappers.
 
 This unbalanced inversion-prepared train illustrates the layout:
 
@@ -38,7 +38,7 @@ mrf = SSFPMRF(flip=[5.0, 10.0, 20.0], TR=12.0, TI=100.0)
 signal = mrf(T1=1000.0, T2=80.0)
 ```
 
-This simplified example samples immediately after each excitation; the built-in MRF model additionally specifies the echo timing. An analytical model can instead compute the signal directly from the tissue properties (see the {doc}`../examples/course` for implementations).
+This simplified example samples immediately after each excitation; the built-in MRF model additionally specifies the echo timing. An analytical model instead computes its signal in `evaluate()` from the tissue properties (see the {doc}`../examples/course` for implementations).
 
 ## Model classes
 
@@ -67,7 +67,7 @@ Voxel geometry (`voxel_size_m`, `slice_position_m`) may be fixed on the acquisit
 
 ## Imported acquisitions
 
-Construct a concrete EPG model with `FSEModel.from_pulseq("train.seq")` or read an MRD stream with `FSEModel.from_mrd(stream)`. The model's handlers determine how RF, ADC and wait blocks are interpreted. For ADC metadata, construct `SimulationResult(model, **tissue)`; it retains raw samples before model-specific post-processing.
+Construct a concrete EPG model with `FSEModel.from_pulseq("train.seq")` or read an MRD stream with `header, models = FSEModel.from_mrd(stream)`. The model's handlers determine how RF, ADC and wait blocks are interpreted. For ADC metadata, construct `SimulationResult(model, **tissue)`; it retains raw samples before model-specific post-processing.
 
 ## GPU kernels
 

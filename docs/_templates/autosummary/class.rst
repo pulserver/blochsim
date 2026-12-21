@@ -7,6 +7,8 @@
 {%- if fullname.startswith("blochsim.models.") %}
 {%- if "layout" in methods %}
    :members: layout
+{%- elif "evaluate" in methods %}
+   :members: evaluate
 {%- endif %}
 {%- else %}
    :members: {{ own | join(", ") }}

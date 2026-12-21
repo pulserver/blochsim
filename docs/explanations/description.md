@@ -58,7 +58,7 @@ coordinate $k_x$ at every ADC sample: each ADC event is stamped at the acquired 
 
 ### Event classification
 
-A Pulseq block with RF becomes an RF event, a block with ADC but no RF becomes an ADC event, and other blocks become WAIT events. An RF event's use tag selects the handler. ADC roles identify the samples within a repetition; `record="acquired"` selects events whose role is not `NON_ACQUIRED`.
+A Pulseq block with RF becomes an RF event, a block with ADC but no RF becomes an ADC event, and other blocks become WAIT events. An RF event's use tag selects the handler. ADC roles identify the samples within a repetition; `SimulationResult(model, record="acquired", **tissue)` retains acquired ADC events.
 
 ### RF shapes
 

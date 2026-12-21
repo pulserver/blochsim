@@ -243,7 +243,7 @@ class MP2RAGEModel(ClosedFormModel):
     }
     _setting_error = "use MP2RAGETrainModel for event-based simulation settings"
 
-    def _evaluate(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,

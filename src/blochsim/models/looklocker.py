@@ -102,7 +102,7 @@ class LookLockerModel(ClosedFormModel):
         "inv_efficiency": 1.0,
     }
 
-    def _evaluate(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -183,7 +183,7 @@ class MOLLIModel(ClosedFormModel):
         "inv_efficiency": 1.0,
     }
 
-    def _evaluate(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,
@@ -270,7 +270,7 @@ class IRbSSFPModel(ClosedFormModel):
         "inv_efficiency": 1.0,
     }
 
-    def _evaluate(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,

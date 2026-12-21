@@ -212,7 +212,7 @@ class MultiGradientEchoModel(ClosedFormModel):
         "fat_inv_efficiency": None,
     }
 
-    def _evaluate(
+    def evaluate(
         self,
         properties: Mapping[str, Any],
         *,
