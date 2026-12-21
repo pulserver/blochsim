@@ -285,12 +285,12 @@ this particular simulated experiment, not universal performance rankings.
     method                           atoms   train     map     model      peak      T2
     ----------------------------------------------------------------------------------
     match, T2 only                     400    0.0s   0.01s   0.1 MiB        --   17.9%
-    match, T2 x 10 offsets            4000    0.0s   0.17s   0.5 MiB        --    1.8%
-    match, T2 x 20 offsets            8000    0.0s   0.35s   1.1 MiB        --    1.8%
-    match, T2 x 40 offsets           16000    0.0s   0.69s   2.1 MiB        --    1.8%
-    match, T2 x 80 offsets           32000    0.0s   1.39s   4.3 MiB        --    1.7%
-    fit, T2 + M0, floor known           --    0.0s   0.65s   0.0 MiB        --    0.6%
-    fit, T2 + M0 + offset               --    0.0s   1.08s   0.0 MiB        --    1.8%
+    match, T2 x 10 offsets            4000    0.0s   0.22s   0.5 MiB        --    1.8%
+    match, T2 x 20 offsets            8000    0.0s   0.44s   1.1 MiB        --    1.8%
+    match, T2 x 40 offsets           16000    0.0s   0.89s   2.1 MiB        --    1.8%
+    match, T2 x 80 offsets           32000    0.0s   1.74s   4.3 MiB        --    1.7%
+    fit, T2 + M0, floor known           --    0.0s   0.52s   0.0 MiB        --    0.6%
+    fit, T2 + M0 + offset               --    0.0s   0.84s   0.0 MiB        --    1.8%
 
 
 
@@ -361,7 +361,7 @@ inside the model, so the constraint holds at every iterate.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 17.432 seconds)
+   **Total running time of the script:** (0 minutes 17.593 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_02-parameter-inference_03-nonlinear-least-squares.py:

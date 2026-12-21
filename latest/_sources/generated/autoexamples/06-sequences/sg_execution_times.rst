@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:13.996** total execution time for 3 files **from generated/autoexamples/06-sequences**:
+**00:09.362** total execution time for 3 files **from generated/autoexamples/06-sequences**:
 
 .. container::
 
@@ -33,11 +33,11 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_generated_autoexamples_06-sequences_03-water-fat-diffusion-perfusion-exchange.py` (``03-water-fat-diffusion-perfusion-exchange.py``)
-     - 00:09.106
+     - 00:04.709
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_06-sequences_01-t1-mapping.py` (``01-t1-mapping.py``)
-     - 00:04.522
+     - 00:04.321
      - 0.0
    * - :ref:`sphx_glr_generated_autoexamples_06-sequences_02-steady-states-and-echo-trains.py` (``02-steady-states-and-echo-trains.py``)
-     - 00:00.368
+     - 00:00.332
      - 0.0
