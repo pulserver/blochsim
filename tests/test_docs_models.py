@@ -2,11 +2,11 @@
 
 import hashlib
 import importlib.util
-import io
+import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "prepare_docs_models.py"
 SPEC = importlib.util.spec_from_file_location("prepare_docs_models", SCRIPT)
@@ -26,15 +26,23 @@ class TestDocsModels(unittest.TestCase):
 
     def test_valid_cached_file_never_requests_network(self):
         self.destination.write_bytes(PAYLOAD)
-        with patch.object(models, "urlopen") as download:
+        with patch.object(models, "_download_model") as download:
             models._prepare_model(self.destination, DIGEST)
         download.assert_not_called()
 
     def test_retries_and_replaces_invalid_cache(self):
         self.destination.write_bytes(b"corrupt cache")
-        responses = [OSError("network unavailable"), io.BytesIO(PAYLOAD)]
+
+        def download_file(name, temporary):
+            if download.call_count == 1:
+                temporary.write_bytes(PAYLOAD[:4])
+                raise OSError("network interrupted")
+            temporary.write_bytes(PAYLOAD)
+
         with (
-            patch.object(models, "urlopen", side_effect=responses) as download,
+            patch.object(
+                models, "_download_model", side_effect=download_file
+            ) as download,
             patch.object(models, "sleep"),
         ):
             models._prepare_model(self.destination, DIGEST)
@@ -45,7 +53,9 @@ class TestDocsModels(unittest.TestCase):
     def test_invalid_download_never_becomes_a_model(self):
         with (
             patch.object(
-                models, "urlopen", side_effect=lambda *a, **k: io.BytesIO(b"bad")
+                models,
+                "_download_model",
+                side_effect=lambda name, temporary: temporary.write_bytes(b"bad"),
             ) as download,
             patch.object(models, "sleep"),
             self.assertRaises(RuntimeError),
@@ -53,4 +63,25 @@ class TestDocsModels(unittest.TestCase):
             models._prepare_model(self.destination, DIGEST)
         self.assertEqual(download.call_count, 4)
         self.assertFalse(self.destination.exists())
+        self.assertFalse(self.temporary.exists())
+
+    def test_https_download_rejects_redirects(self):
+        requests = MagicMock()
+        response = requests.get.return_value.__enter__.return_value
+        response.status_code = 302
+
+        with (
+            patch.dict(sys.modules, {"requests": requests}),
+            self.assertRaisesRegex(OSError, "HTTP 302"),
+        ):
+            models._download_model(self.destination.name, self.temporary)
+        requests.get.assert_called_once_with(
+            f"{models.BASE_URL}/{self.destination.name}",
+            stream=True,
+            timeout=60,
+            allow_redirects=False,
+        )
+        self.assertTrue(
+            models.BASE_URL.startswith("https://raw.githubusercontent.com/")
+        )
         self.assertFalse(self.temporary.exists())

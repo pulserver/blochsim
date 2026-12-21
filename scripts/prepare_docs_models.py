@@ -6,11 +6,8 @@ import argparse
 import hashlib
 import importlib.metadata
 import importlib.util
-import shutil
-from http.client import HTTPException
 from pathlib import Path
 from time import sleep
-from urllib.request import urlopen
 
 # The v0.3.0 upstream revision contains the exact weights used by DeepMRIprep.
 # Direct immutable URLs avoid a separate GitHub Contents API request per file.
@@ -54,26 +51,36 @@ def _digest(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _download_model(name: str, temporary: Path) -> None:
+    # Requests supports HTTPS and the runner's proxy configuration. Reject
+    # redirects so a download cannot leave the pinned upstream host.
+    import requests
+
+    with requests.get(
+        f"{BASE_URL}/{name}", stream=True, timeout=60, allow_redirects=False
+    ) as response:
+        if response.status_code != 200:
+            raise OSError(f"{name}: HTTP {response.status_code}")
+        with temporary.open("wb") as target:
+            for chunk in response.iter_content(chunk_size=1024 * 1024):
+                target.write(chunk)
+
+
 def _prepare_model(destination: Path, expected_digest: str) -> None:
     if destination.is_file() and _digest(destination) == expected_digest:
         print(f"Verified cached {destination.name}", flush=True)
         return
     destination.unlink(missing_ok=True)
     temporary = destination.with_suffix(".pt.part")
-    url = f"{BASE_URL}/{destination.name}"
     for attempt in range(4):
         try:
-            with (
-                urlopen(url, timeout=60) as response,
-                temporary.open("wb") as target,
-            ):
-                shutil.copyfileobj(response, target)
+            _download_model(destination.name, temporary)
             if _digest(temporary) != expected_digest:
                 raise ValueError(f"SHA256 mismatch for {destination.name}")
             temporary.replace(destination)
             print(f"Downloaded {destination.name}", flush=True)
             return
-        except (OSError, HTTPException, ValueError) as error:
+        except (OSError, ValueError) as error:
             if attempt == 3:
                 raise RuntimeError(f"Could not prepare {destination.name}") from error
             print(f"{destination.name}: {error}; retrying", flush=True)
