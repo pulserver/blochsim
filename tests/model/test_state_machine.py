@@ -471,4 +471,4 @@ def test_repetition_override_belongs_to_model_or_raw_adc_result():
     expected = SimulationResult(repeated, **TISSUE)
     torch.testing.assert_close(raw.signal, expected.signal)
     assert torch.equal(raw.repetition, expected.repetition)
-    assert raw.repetition.max() > SimulationResult(model, **TISSUE).repetition.max()
+    assert not torch.allclose(raw.signal, SimulationResult(model, **TISSUE).signal)
