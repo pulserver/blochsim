@@ -14,7 +14,7 @@
 
 ## Parameter estimation
 
-Estimators infer tissue parameters from measured voxel signals. Construct an estimator with the signal model and training properties, then call it on a volume:
+All parameter estimators implement {class}`~blochsim.estimators.Estimator`. Construct a concrete estimator with the signal model and training properties, then call it on a volume:
 
 ```python
 fitter = PERK(model, n_features=1000, T1=(200.0, 3000.0), T2=(10.0, 300.0), noise_std=0.01)
@@ -29,6 +29,7 @@ See {doc}`../explanations/parameter-estimation` for the mathematical methods.
 
 | Object | Description |
 | --- | --- |
+| {obj}`~blochsim.estimators.Estimator` | Shared fitting and estimation interface. |
 | {obj}`~blochsim.estimators.DictionaryMatcher` | Match signals to dictionary atoms by normalized complex inner product. |
 | {obj}`~blochsim.estimators.LookupTable` | Estimate one parameter by interpolation of a monotonic signal feature. |
 | {obj}`~blochsim.estimators.PERK` | Parameter estimation via regression with kernels (PERK). |

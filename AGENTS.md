@@ -215,10 +215,11 @@ everything it imports, so what a build runs follows from the extras installed
 into it, and a page already carrying output executed from the source as it
 stands is reused rather than re-run.
 
-`.github/workflows/docs.yml` builds the published pages and GitHub Pages
-serves them from `gh-pages`: its HTML job checks every branch with the `doc`
-extra, and its Site job executes every example with the `examples`
-extra and hands the tree to `scripts/publish_docs.py`, which keeps one
+`.github/workflows/docs.yml` builds one CI wheel per platform and installs
+that artifact for tests on each supported Python version and for documentation
+on Linux. Its HTML job checks pull requests with the `doc` extra; its Site
+job on main, tags and manual runs executes every example with the
+`examples` extra and hands the tree to `scripts/publish_docs.py`, which keeps one
 directory per version -- `latest` for `main`, its own for each `v*.*.*` tag --
 beside the list the version switcher reads.
 

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 __all__ = ["Estimator"]
 
+from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from typing import Any
 
@@ -31,13 +32,11 @@ _CHUNK = 4096
 _SAMPLES = 10_000
 
 
-class Estimator(torch.nn.Module):
+class Estimator(torch.nn.Module, ABC):
     """Base interface for quantitative MRI parameter estimation.
 
-    :meth:`fit` specifies the parameters to estimate and constructs the training
-    set from a signal model. the estimator applies the fitted
-    estimator to voxel signals. Subclasses implement ``_fit_arrays`` and
-    ``_estimate_arrays`` for training and estimation over matrices.
+    Subclasses implement ``_fit_arrays`` and ``_estimate_arrays``; the base
+    class handles training data, subspace projection and named parameter maps.
 
     Parameters
     ----------
@@ -55,6 +54,25 @@ class Estimator(torch.nn.Module):
         Subspace rank passed to :meth:`fit`.
     seed : int or None
         Training-draw seed passed to :meth:`fit`.
+    unknown : tuple of str
+        Names of the estimated parameters, in output order.
+    known : tuple of str
+        Names of independently measured parameters, in input order.
+    subspace : Subspace or None
+        Temporal basis used for estimation.
+    fitted : bool
+        Whether the estimator is ready to estimate parameters.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from blochsim.estimators import Estimator, LookupTable
+    >>> table: Estimator = LookupTable(
+    ...     signals=torch.tensor([[0.0], [1.0]]),
+    ...     parameters=torch.tensor([[100.0], [200.0]]),
+    ... )
+    >>> table(torch.tensor([[0.5]]))
+    tensor([[150.]])
     """
 
     def __init__(self, model: SignalModel | None = None) -> None:
@@ -465,6 +483,7 @@ class Estimator(torch.nn.Module):
 
     # -- what a subclass supplies ----------------------------------------
 
+    @abstractmethod
     def _fit_arrays(
         self,
         signals: torch.Tensor,
@@ -476,6 +495,7 @@ class Estimator(torch.nn.Module):
         """Fit to plain tensors."""
         raise NotImplementedError
 
+    @abstractmethod
     def _estimate_arrays(
         self, signals: torch.Tensor, known: torch.Tensor | None = None
     ) -> torch.Tensor:

@@ -13,7 +13,7 @@
    :special-members: __call__, __matmul__
 {%- endif %}
 
-{% if fullname not in ("blochsim.SignalModel", "blochsim.EPGModel", "blochsim.ClosedFormModel") %}
+{% if fullname not in ("blochsim.SignalModel", "blochsim.EPGModel", "blochsim.ClosedFormModel", "blochsim.estimators.Estimator") %}
 .. _sphx_glr_backref_{{fullname}}:
 
 .. minigallery:: {{fullname}}

@@ -1,9 +1,10 @@
-name: Docs
+name: CI
 
-# Every branch, so a check cannot first fail on the pull request.
+# A single build per platform supplies the tests and documentation.
+# Pull requests validate development branches without a duplicate push run.
 on:
   push:
-    branches: ["**"]
+    branches: ["main"]
     tags: ["v*.*.*"]
   pull_request:
   workflow_dispatch:
@@ -16,8 +17,133 @@ permissions:
   contents: read
 
 jobs:
+  build:
+    name: Build ${{ matrix.os }} wheel
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # Tag builds serve versioned documentation; release distributions
+        # are built separately by wheels.yml.
+        os: ${{ fromJSON(startsWith(github.ref, 'refs/tags/') && '["ubuntu-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+          cache: pip
+
+      - name: Upgrade pip
+        run: python -m pip install --upgrade pip
+
+      # The stable ABI permits one wheel per platform for every supported
+      # Python version. On Linux keep the host GPU kernels for parity tests;
+      # a release tag runs documentation only and does not need them.
+      - name: Build the CI wheel
+        run: >-
+          python -m pip wheel . --no-deps --wheel-dir dist
+          --config-settings=cmake.define.BLOCHSIM_CUDA=OFF
+          --config-settings=cmake.define.BLOCHSIM_HOST_KERNELS=${{ matrix.os == 'ubuntu-latest' && !startsWith(github.ref, 'refs/tags/') && 'ON' || 'OFF' }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ci-wheel-${{ matrix.os }}
+          path: dist/*.whl
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  test:
+    name: ${{ matrix.os }} · Python ${{ matrix.python-version }}
+    needs: build
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS validation is temporarily paused.
+        os: [ubuntu-latest, windows-latest]
+        # The two ends of the supported range. The kernels are built against
+        # the stable ABI, so what the ends prove holds for what is between.
+        python-version: ["3.10", "3.14"]
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # setuptools-scm reads the version out of the tags.
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Upgrade pip
+        run: python -m pip install --upgrade pip
+
+      # The default index serves the CUDA build on Linux, which is gigabytes
+      # of driver libraries a runner with no card cannot use. Elsewhere the
+      # default wheel is already the CPU one.
+      - name: Install PyTorch (CPU)
+        if: runner.os == 'Linux'
+        run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: ci-wheel-${{ matrix.os }}
+          path: wheelhouse
+
+      - name: Install the CI wheel
+        shell: python
+        run: |
+          import pathlib, subprocess, sys
+          (wheel,) = pathlib.Path("wheelhouse").glob("*.whl")
+          subprocess.check_call([sys.executable, "-m", "pip", "install", f"{wheel}[test]"])
+
+      - name: Report what was built
+        shell: python
+        run: |
+          import importlib, importlib.util, pathlib, sys
+          spec = importlib.util.find_spec("blochsim")
+          root = pathlib.Path(next(iter(spec.submodule_search_locations)))
+          for name in ("_epg_cpu", "_perk_cpu", "_spinor_cpu", "_trains_cpu"):
+              importlib.import_module(f"blochsim.{name}")
+          if sys.platform == "linux":
+              importlib.import_module("blochsim._gpu_host")
+          for kernel in sorted(root.glob("_*_cpu*")) + sorted(root.glob("_gpu*")):
+              print(kernel.name, kernel.stat().st_size, "bytes")
+
+      # What a runner with no card runs: the C++ kernels, the GPU kernels
+      # compiled for the host, and every layer above them. The GPU tests skip
+      # themselves on ``torch.cuda.is_available()``.
+      - name: Run the tests
+        run: pytest tests/ -n auto
+
+      - name: Upload coverage to Codecov
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          slug: pulserver/blochsim
+          files: coverage.xml
+          fail_ci_if_error: false
+
   html:
     name: HTML
+    needs: build
+    # The full Site build generates the same HTML on main, tags and dispatch.
+    if: >-
+      github.event_name != 'workflow_dispatch'
+      && !(github.event_name == 'push'
+          && (github.ref == 'refs/heads/main'
+              || startsWith(github.ref, 'refs/tags/v')))
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -48,8 +174,17 @@ jobs:
       # The ``doc`` extra alone: every page is written and the examples
       # needing nothing but BlochSim are executed, which is what a branch
       # wants to know within a few minutes. The Site job below runs the rest.
-      - name: Build the extensions and install
-        run: python -m pip install ".[doc]"
+      - uses: actions/download-artifact@v8
+        with:
+          name: ci-wheel-ubuntu-latest
+          path: wheelhouse
+
+      - name: Install the CI wheel
+        shell: python
+        run: |
+          import pathlib, subprocess, sys
+          (wheel,) = pathlib.Path("wheelhouse").glob("*.whl")
+          subprocess.check_call([sys.executable, "-m", "pip", "install", f"{wheel}[doc]"])
 
       - name: Build the HTML
         run: bash scripts/build_docs.sh
@@ -62,6 +197,7 @@ jobs:
 
   site:
     name: Site
+    needs: build
     # What is published. The examples are executed here, where the phantoms,
     # the segmentation network and the encoding fit and where there is time
     # to download a subject, and the pages are pushed to the branch GitHub
@@ -115,8 +251,17 @@ jobs:
 
       # Everything else the notebooks import while they run, which is the
       # ``examples`` extra, so that every one of them is executed.
-      - name: Build the extensions and install
-        run: python -m pip install ".[doc,examples]"
+      - uses: actions/download-artifact@v8
+        with:
+          name: ci-wheel-ubuntu-latest
+          path: wheelhouse
+
+      - name: Install the CI wheel
+        shell: python
+        run: |
+          import pathlib, subprocess, sys
+          (wheel,) = pathlib.Path("wheelhouse").glob("*.whl")
+          subprocess.check_call([sys.executable, "-m", "pip", "install", f"{wheel}[doc,examples]"])
 
       - name: Build the HTML
         run: bash scripts/build_docs.sh
