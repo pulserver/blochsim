@@ -1,0 +1,837 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Extended phase graphs &#8212; BlochSim Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=bab88528" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=6e394759"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'explanations/epg';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pulserver.github.io/blochsim/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.37';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://pulserver.github.io/blochsim/v0.0.37/explanations/epg.html" />
+    <link rel="icon" href="../_static/blochsim-mark.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Sequence description" href="description.html" />
+    <link rel="prev" title="Signal model" href="signal-model.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="v0.0.37" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/blochsim-mark.svg" class="logo__image only-light" alt="blochsim"/>
+    <img src="../_static/blochsim-mark-dark.svg" class="logo__image only-dark pst-js-only" alt="blochsim"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../index.html">
+                    BlochSim
+                </a>
+            </li>
+        </ul>
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../user-guide/index.html">User guide</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/02-sequence-operators.html">2. Physical operators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../examples/tours.html">Tours</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/02-parameter-inference/04-perk.html">PERK: kernel ridge regression</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generated/autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Explanations</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="signal-model.html">Signal model</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Extended phase graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="description.html">Sequence description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="execution.html">Execution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parameter-estimation.html">Parameter estimation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model-based-reconstruction.html">Model-based reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sequence-design.html">Sequence design</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/model.html">Signal models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/extensions.html">Custom extensions</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/epg.html">Extended phase graphs: operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/description.html">Sequence description: reading rules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../technical-reference/kernels.html">Kernels</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../developer-guide/documentation.html">Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developer-guide/capabilities.html">Capabilities and limits</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../misc/index.html">Miscellaneous</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../misc/license.html">License</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/related.html">Related Projects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/contributors.html">Contributors</a></li>
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/pulserver/blochsim" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/pulserver/blochsim/edit/main/explanations/epg.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/pulserver/blochsim/issues/new?title=Issue%20on%20page%20%2Fexplanations/epg.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../_sources/explanations/epg.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Extended phase graphs</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bloch-simulation-and-epg">Bloch simulation and EPG</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dephasing">Dephasing</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#relaxation-and-recovery">Relaxation and recovery</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#first-echo-of-a-fast-spin-echo">First echo of a fast spin echo</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phase-graph-and-echoes">Phase graph and echoes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#truncation">Truncation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#truncation-in-code">Truncation in code</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequences-as-operator-chains">Sequences as operator chains</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tissue-terms-beyond-t-1-and-t-2">Tissue terms beyond <span class="math notranslate nohighlight">\(T_1\)</span> and <span class="math notranslate nohighlight">\(T_2\)</span></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pulse-rotation">Pulse rotation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#off-resonance">Off-resonance</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="extended-phase-graphs">
+<h1>Extended phase graphs<a class="headerlink" href="#extended-phase-graphs" title="Link to this heading">#</a></h1>
+<div class="tldr admonition">
+<p class="admonition-title">TL;DR</p>
+<ul class="simple">
+<li><p>The extended phase graph (EPG) represents spatial magnetization as a series of configuration states.</p></li>
+<li><p>RF pulses mix transverse and longitudinal states. Gradients shift transverse states between orders, while relaxation attenuates the states and restores equilibrium longitudinal magnetization.</p></li>
+<li><p>EPG models both spin and stimulated echo pathways. Accuracy depends on the physical assumptions and on retaining enough configuration orders.</p></li>
+</ul>
+</div>
+<p>An isochromat represents spins with the same resonance frequency and local field. For a sequence with gradients and RF pulses, the magnetization of an ensemble of isochromats can be described by a Fourier expansion of its spatial phase. EPG propagates the coefficients of this expansion instead of integrating the Bloch equations for every isochromat.</p>
+<section id="bloch-simulation-and-epg">
+<h2>Bloch simulation and EPG<a class="headerlink" href="#bloch-simulation-and-epg" title="Link to this heading">#</a></h2>
+<p>In an isochromat simulation, the spatial sampling must be sufficiently fine to resolve the modulation introduced by the gradients. EPG instead tracks the associated spatial harmonics. When dephasing moments are multiples of a common reference moment, the resulting states lie on an integer-order grid. The number of orders required depends on the sequence, not on the number of spatial samples.</p>
+<p>For many echo trains and steady-state sequences, tens of configuration orders suffice. EPG can reproduce the corresponding isochromat simulation to numerical precision when the physical models agree and all relevant orders are retained.</p>
+<figure class="align-default" id="id9">
+<a class="reference internal image-reference" href="../_images/bloch_versus_epg.png"><img alt="Echo amplitudes of a 120 degree train from isochromat summation and from the EPG, and the error of each against the number of isochromats or orders." src="../_images/bloch_versus_epg.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Left: signals from a 48-echo train calculated using 8192 and 16 isochromats, and using 32 EPG orders. Right: simulation error versus the number of isochromats or EPG orders. Isochromat sampling must resolve the spatial modulation of the magnetization, and EPG must retain the configuration orders that contribute to the signal.</span><a class="headerlink" href="#id9" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<div class="admonition attention">
+<p class="admonition-title">Attention</p>
+<p>BlochSim’s EPG uses one reference crusher moment per description. It does not represent an arbitrary series of gradient moments, such as a bipolar velocity-encoding pair. Its intravoxel static off-resonance distribution is represented by a Lorentzian linewidth, not an arbitrary spatial ensemble.</p>
+</div>
+</section>
+<section id="dephasing">
+<h2>Dephasing<a class="headerlink" href="#dephasing" title="Link to this heading">#</a></h2>
+<p>A gradient moment corresponding to <span class="math notranslate nohighlight">\(\Delta k\)</span> configuration orders changes the transverse phase:</p>
+<div class="math notranslate nohighlight">
+\[\tilde F^{+}(k) \rightarrow \tilde F^{+}(k + \Delta k), \qquad
+\tilde F^{-}(k) \rightarrow \tilde F^{-}(k - \Delta k), \qquad
+\tilde Z(k) \rightarrow \tilde Z(k).\]</div>
+<p>BlochSim shifts by one order for each of its dephasing operators unless the selected event convention prescribes ideal spoiling or rephasing.</p>
+<figure class="align-default" id="id10">
+<a class="reference internal image-reference" href="../_images/shift_operator.png"><img alt="Transverse state populations before and after a one-order shift." src="../_images/shift_operator.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">One unbalanced gradient. Transverse states move up one order in
+<span class="math notranslate nohighlight">\(\tilde F^{+}\)</span> and down one in <span class="math notranslate nohighlight">\(\tilde F^{-}\)</span>. The order-zero entry
+of <span class="math notranslate nohighlight">\(\tilde F^{+}\)</span> is refilled with the conjugate of the state that moves down
+to order zero in <span class="math notranslate nohighlight">\(\tilde F^{-}\)</span>.</span><a class="headerlink" href="#id10" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="relaxation-and-recovery">
+<h2>Relaxation and recovery<a class="headerlink" href="#relaxation-and-recovery" title="Link to this heading">#</a></h2>
+<p>Over an interval <span class="math notranslate nohighlight">\(\Delta t\)</span>, the transverse configuration states are multiplied by <span class="math notranslate nohighlight">\(E_2=e^{-\Delta t/T_2}\)</span> and the longitudinal states by <span class="math notranslate nohighlight">\(E_1=e^{-\Delta t/T_1}\)</span>. Relaxation towards thermal equilibrium adds <span class="math notranslate nohighlight">\(M_0(1-E_1)\)</span> to <span class="math notranslate nohighlight">\(\tilde Z(0)\)</span>; higher longitudinal orders do not receive a recovery term. These expressions assume a single pool and uniform relaxation within the voxel.</p>
+<figure class="align-default" id="id11">
+<a class="reference internal image-reference" href="../_images/relaxation.png"><img alt="Relaxation curves, and longitudinal state populations before and after an interval." src="../_images/relaxation.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Left, the two attenuation factors for white matter at 3 T. Right, 100 ms of
+longitudinal relaxation on a set of <span class="math notranslate nohighlight">\(\tilde Z\)</span> states: every order is scaled
+by <span class="math notranslate nohighlight">\(E_1\)</span>, and only order zero gains <span class="math notranslate nohighlight">\(M_0(1 - E_1)\)</span>.</span><a class="headerlink" href="#id11" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="first-echo-of-a-fast-spin-echo">
+<h2>First echo of a fast spin echo<a class="headerlink" href="#first-echo-of-a-fast-spin-echo" title="Link to this heading">#</a></h2>
+<p>The smallest sequence with an echo is a 90° pulse, a gradient, a 180° pulse and a
+gradient of the same area. Take no relaxation, both pulses of phase zero, and
+write the state at each order as <span class="math notranslate nohighlight">\((\tilde F^{+}, \tilde F^{-}, \tilde Z)\)</span>.
+Only the orders that are populated are listed.</p>
+<ol class="arabic simple">
+<li><p>Equilibrium: <span class="math notranslate nohighlight">\(k = 0\)</span> holds <span class="math notranslate nohighlight">\((0, 0, 1)\)</span>.</p></li>
+<li><p>90° pulse. <span class="math notranslate nohighlight">\(\mathbf{T}(90°, 0)\)</span> turns <span class="math notranslate nohighlight">\(\tilde Z\)</span> into transverse states:
+<span class="math notranslate nohighlight">\(k = 0\)</span> holds <span class="math notranslate nohighlight">\((-i, i, 0)\)</span>. The signal <span class="math notranslate nohighlight">\(\tilde F^{+}(0)\)</span> has magnitude one.</p></li>
+<li><p>Gradient, <span class="math notranslate nohighlight">\(\Delta k = +1\)</span>. <span class="math notranslate nohighlight">\(\tilde F^{+}\)</span> moves up one order and <span class="math notranslate nohighlight">\(\tilde F^{-}\)</span>
+down one: <span class="math notranslate nohighlight">\(k = 1\)</span> holds <span class="math notranslate nohighlight">\((-i, 0, 0)\)</span> and <span class="math notranslate nohighlight">\(k = -1\)</span> holds <span class="math notranslate nohighlight">\((0, i, 0)\)</span>. Order zero
+is empty, so the signal is zero: the voxel is dephased, though no
+magnetization was lost.</p></li>
+<li><p>180° pulse. <span class="math notranslate nohighlight">\(\mathbf{T}(180°, 0)\)</span> swaps <span class="math notranslate nohighlight">\(\tilde F^{+}\)</span> and <span class="math notranslate nohighlight">\(\tilde F^{-}\)</span> within each
+order and inverts <span class="math notranslate nohighlight">\(\tilde Z\)</span>: <span class="math notranslate nohighlight">\(k = 1\)</span> holds <span class="math notranslate nohighlight">\((0, -i, 0)\)</span> and <span class="math notranslate nohighlight">\(k = -1\)</span> holds
+<span class="math notranslate nohighlight">\((i, 0, 0)\)</span>.</p></li>
+<li><p>Gradient, <span class="math notranslate nohighlight">\(\Delta k = +1\)</span>. The <span class="math notranslate nohighlight">\(\tilde F^{+}\)</span> state at <span class="math notranslate nohighlight">\(k = -1\)</span> moves to <span class="math notranslate nohighlight">\(k = 0\)</span>
+and the <span class="math notranslate nohighlight">\(\tilde F^{-}\)</span> state at <span class="math notranslate nohighlight">\(k = 1\)</span> moves to <span class="math notranslate nohighlight">\(k = 0\)</span>: <span class="math notranslate nohighlight">\(k = 0\)</span> holds
+<span class="math notranslate nohighlight">\((i, -i, 0)\)</span>.</p></li>
+</ol>
+<p>The signal <span class="math notranslate nohighlight">\(\tilde F^{+}(0) = i\)</span> has magnitude one again: the echo. The 180° pulse reverses the transverse phase pattern, so the second gradient rephases the magnetization dephased by the first. With relaxation, each interval in between multiplies the transverse
+states by <span class="math notranslate nohighlight">\(E_2\)</span>, and the echo has magnitude <span class="math notranslate nohighlight">\(e^{-\mathrm{TE}/T_2}\)</span>. The signs
+follow the rotation convention of <span class="math notranslate nohighlight">\(\mathbf{T}\)</span>; the magnitudes do not depend on it.</p>
+</section>
+<section id="phase-graph-and-echoes">
+<h2>Phase graph and echoes<a class="headerlink" href="#phase-graph-and-echoes" title="Link to this heading">#</a></h2>
+<p>A phase graph represents the order <span class="math notranslate nohighlight">\(k\)</span> of each coherence pathway over time. Gradients change the order of transverse pathways, and RF pulses mix transverse and longitudinal states. An echo forms when transverse pathways refocus at order zero. The measured sample is their coherent sum at the readout time.</p>
+<figure class="align-default" id="id12">
+<a class="reference internal image-reference" href="../_images/phase_graph.png"><img alt="A phase graph of a refocused train above the echo amplitudes blochsim computes." src="../_images/phase_graph.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Above, the phase graph of six refocusing pulses: solid lines are transverse
+pathways, dotted lines magnetization stored along <span class="math notranslate nohighlight">\(z\)</span>, dashed verticals the
+pulses. Below, the echo amplitudes blochsim computes. Imperfect refocusing generates stored longitudinal pathways, which can return to the transverse plane and contribute stimulated echoes at subsequent readouts.</span><a class="headerlink" href="#id12" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>With refocusing angles other than 180°, stimulated-echo pathways spend part
+of their time along <span class="math notranslate nohighlight">\(z\)</span> and arrive with less <span class="math notranslate nohighlight">\(T_2\)</span> decay than their echo time
+suggests, so the train is not mono-exponential.</p>
+<figure class="align-default" id="id13">
+<a class="reference internal image-reference" href="../_images/mono_exponential.png"><img alt="Echo trains at three refocusing angles, and the T2 a mono-exponential fit returns for each." src="../_images/mono_exponential.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Left, a 48-echo train at three refocusing angles beside <span class="math notranslate nohighlight">\(e^{-t/T_2}\)</span>. Right,
+the <span class="math notranslate nohighlight">\(T_2\)</span> a mono-exponential fit of each train returns. In this example, the ideal 180° train recovers the true value; a mono-exponential model is biased for the other refocusing angles.</span><a class="headerlink" href="#id13" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="truncation">
+<h2>Truncation<a class="headerlink" href="#truncation" title="Link to this heading">#</a></h2>
+<p>After <span class="math notranslate nohighlight">\(n\)</span> unit shifts, no configuration order beyond <span class="math notranslate nohighlight">\(n\)</span> can have been generated from equilibrium. In practice, relaxation may make the contribution of high orders negligible before this limit. Truncating the EPG state accelerates simulation but can remove pathways that later refocus; assess convergence by increasing the state count.</p>
+<figure class="align-default" id="id14">
+<a class="reference internal image-reference" href="../_images/truncation.png"><img alt="An unbalanced train simulated with different numbers of configuration orders, and the error of each." src="../_images/truncation.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Left: an unbalanced fingerprinting train simulated with 2, 6 and 20 orders.
+Right, the largest error against a 60-order reference, illustrating how the simulated error decreases as the retained order count increases for this particular train.</span><a class="headerlink" href="#id14" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="truncation-in-code">
+<h2>Truncation in code<a class="headerlink" href="#truncation-in-code" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">states</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">16</span><span class="p">):</span>
+    <span class="n">fse</span> <span class="o">=</span> <span class="n">FSEModel</span><span class="p">(</span><span class="n">ESP</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">3000.0</span><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="n">states</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">states</span><span class="p">,</span> <span class="n">fse</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="n">flip</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">,</span> <span class="n">B1</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">())</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span> 2: 0.606 0.671 0.500 0.525 0.409 0.412 0.333 0.325
+ 4: 0.609 0.675 0.523 0.501 0.441 0.395 0.340 0.334
+16: 0.608 0.673 0.522 0.500 0.441 0.391 0.346 0.321
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">states</span></code> is the number of retained configuration orders; higher orders are
+dropped after every gradient.</p></li>
+<li><p>With two states, the first two echoes agree closely with the larger-state reference, but subsequent echoes are affected by truncation.</p></li>
+<li><p>Four orders give smaller errors on this example. Ten (the default) and sixteen orders reproduce the reference echo train at the displayed precision.</p></li>
+<li><p>Truncation errors can increase for long echo trains and tissues with long <span class="math notranslate nohighlight">\(T_2\)</span>: ten orders may be sufficient for white and grey matter but can produce several percent error for a fluid with long <span class="math notranslate nohighlight">\(T_2\)</span>. Raise
+<code class="docutils literal notranslate"><span class="pre">states</span></code> until the samples stop changing for all tissues of interest. The
+echo count alone is not an exact bound on EPG order: the gradient shifts
+and repetition history determine the largest possible order.</p></li>
+</ul>
+</section>
+<section id="sequences-as-operator-chains">
+<h2>Sequences as operator chains<a class="headerlink" href="#sequences-as-operator-chains" title="Link to this heading">#</a></h2>
+<p>BlochSim evaluates the event sequence by applying RF rotations, dephasing, relaxation and readout operators to the configuration states. The operators are linear or affine in the state for a given parameter set, and their supported continuous arguments are differentiable (<a class="reference internal" href="derivatives.html"><span class="doc">Derivatives</span></a>). Different sequence models can share these operators while specifying different event schedules.</p>
+</section>
+<section id="tissue-terms-beyond-t-1-and-t-2">
+<h2>Tissue terms beyond <span class="math notranslate nohighlight">\(T_1\)</span> and <span class="math notranslate nohighlight">\(T_2\)</span><a class="headerlink" href="#tissue-terms-beyond-t-1-and-t-2" title="Link to this heading">#</a></h2>
+<figure class="align-default" id="id15">
+<a class="reference internal image-reference" href="../_images/epg_mechanism.png"><img alt="A phase graph of four refocusing pulses above simulated echo trains with B1, diffusion and a bound pool switched on in turn." src="../_images/epg_mechanism.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Above, the pathways of a refocused train: a pulse continues, reflects or
+stores each state, and an echo forms where a transverse pathway reaches
+<span class="math notranslate nohighlight">\(k = 0\)</span>. Below, the same train at 120° simulated with one tissue term at a
+time; the crushers produce 20 cycles of phase variation across a 1 mm voxel.</span><a class="headerlink" href="#id15" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<section id="pulse-rotation">
+<h3>Pulse rotation<a class="headerlink" href="#pulse-rotation" title="Link to this heading">#</a></h3>
+<p>A rectangular pulse without slice selection is represented as an instantaneous rotation. Supported shaped or slice-selective pulses use the Cayley–Klein rotation computed from the RF waveform, with tables over slice position and effective flip angle where applicable. This is the hybrid Bloch–EPG approach described by Guenthner et al. <a class="footnote-reference brackets" href="#id8" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a></p>
+</section>
+<section id="off-resonance">
+<h3>Off-resonance<a class="headerlink" href="#off-resonance" title="Link to this heading">#</a></h3>
+<p>For sequences with the required regular dephasing schedule, the configuration order can be related to the unrefocused evolution time. BlochSim then uses that time to apply a voxel’s off-resonance <span class="math notranslate nohighlight">\(B_0\)</span> and static Lorentzian broadening <span class="math notranslate nohighlight">\(T_2'\)</span>, recovering <span class="math notranslate nohighlight">\(T_2^*\)</span> decay in gradient echoes and refocusing static dephasing in spin echoes. For other event schedules, off-resonance precession is applied interval by interval; <span class="math notranslate nohighlight">\(T_2'\)</span> is not supported on those paths.</p>
+<p>The EPG formalism follows Hennig <a class="footnote-reference brackets" href="#id5" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> and Weigel <a class="footnote-reference brackets" href="#id6" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>; multipool extensions follow Malik et al. <a class="footnote-reference brackets" href="#id7" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a></p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>API: <a class="reference internal" href="../generated/blochsim.EPGModel.html#blochsim.EPGModel" title="blochsim.EPGModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">EPGModel</span></code></a> (<code class="docutils literal notranslate"><span class="pre">states</span></code>), model tissue properties.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Gallery:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../generated/autoexamples/01-framework/05-advanced-physics.html"><span class="doc">5. Advanced physics</span></a>: each tissue term added to a fingerprinting train in turn.</p></li>
+<li><p><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html"><span class="doc">Echo train design for sharpness</span></a>: refocusing flip angles of a fast spin echo designed through its simulated echo train.</p></li>
+<li><p><a class="reference internal" href="../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design.html"><span class="doc">RF pulse design by optimal control</span></a>: a slice-selective pulse designed through the Cayley–Klein rotation of its samples.</p></li>
+</ul>
+</div>
+</section>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+</section>
+</section>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="id5" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">1</a><span class="fn-bracket">]</span></span>
+<p>Hennig J. Multiecho imaging sequences with low refocusing flip angles.
+J Magn Reson 1988;78:397-407. <a class="reference external" href="https://doi.org/10.1016/0022-2364(88)90128-X">https://doi.org/10.1016/0022-2364(88)90128-X</a></p>
+</aside>
+<aside class="footnote brackets" id="id6" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">2</a><span class="fn-bracket">]</span></span>
+<p>Weigel M. Extended phase graphs: dephasing, RF pulses, and echoes - pure
+and simple. J Magn Reson Imaging 2015;41(2):266-295.
+<a class="reference external" href="https://doi.org/10.1002/jmri.24619">https://doi.org/10.1002/jmri.24619</a></p>
+</aside>
+<aside class="footnote brackets" id="id7" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">3</a><span class="fn-bracket">]</span></span>
+<p>Malik SJ, Teixeira RPAG, Hajnal JV. Extended phase graph formalism for
+systems with magnetization transfer and exchange. Magn Reson Med
+2018;80(2):767-779. <a class="reference external" href="https://doi.org/10.1002/mrm.27040">https://doi.org/10.1002/mrm.27040</a></p>
+</aside>
+<aside class="footnote brackets" id="id8" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">4</a><span class="fn-bracket">]</span></span>
+<p>Guenthner C, Amthor T, Doneva M, Kozerke S. A unifying view on extended
+phase graphs and Bloch simulations for quantitative MRI. Sci Rep
+2021;11:21289. <a class="reference external" href="https://doi.org/10.1038/s41598-021-00233-6">https://doi.org/10.1038/s41598-021-00233-6</a></p>
+</aside>
+</aside>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="signal-model.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Signal model</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="description.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Sequence description</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bloch-simulation-and-epg">Bloch simulation and EPG</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dephasing">Dephasing</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#relaxation-and-recovery">Relaxation and recovery</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#first-echo-of-a-fast-spin-echo">First echo of a fast spin echo</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phase-graph-and-echoes">Phase graph and echoes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#truncation">Truncation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#truncation-in-code">Truncation in code</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sequences-as-operator-chains">Sequences as operator chains</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tissue-terms-beyond-t-1-and-t-2">Tissue terms beyond <span class="math notranslate nohighlight">\(T_1\)</span> and <span class="math notranslate nohighlight">\(T_2\)</span></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pulse-rotation">Pulse rotation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#off-resonance">Off-resonance</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By BlochSim Contributors
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2024, BlochSim Contributors.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
