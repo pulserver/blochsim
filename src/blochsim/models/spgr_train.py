@@ -102,13 +102,14 @@ class SPGRTrainModel(EPGModel):
     """
 
     properties = {
-        "T1": "t1_ms",
-        "T2": "t2_ms",
-        "M0": "m0",
-        "B1": "b1",
-        "B0": "b0_hz",
+        "T1": None,
+        "T2": None,
+        "M0": 1.0,
+        "B1": 1.0,
+        "B0": 0.0,
     }
     # Sized per call by what the spoiling winds; see evaluate().
+    _protocol_repetitions = True
     handlers = EventHandlers(excitation=Excitation, readout=Sample)
     states = None
     _import_requires_handlers = True
@@ -186,9 +187,9 @@ class SPGRTrainModel(EPGModel):
         """Simulate the train using one EPG order under ideal spoiling, or multiple orders under RF spoiling."""
         if (
             self.states is None
-            and sequence.get("states") is None
+            and sequence.get("_states") is None
             and self.handlers.readout is Sample
             and self._played(**sequence).get("rf_spoiling") is None
         ):
-            sequence = {**sequence, "states": 1}
+            sequence = {**sequence, "_states": 1}
         return super()._evaluate(properties, **sequence)

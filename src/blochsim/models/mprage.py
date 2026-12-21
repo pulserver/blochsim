@@ -44,9 +44,6 @@ class MPRAGEModel(EPGModel):
         Excitation phases, in degrees; scalar or one per shot.
     states : int, default=1
         Configuration states; only the longitudinal state is carried.
-    record : {"all", "acquired"}, default="acquired"
-        Return acquired or all modeled samples. A single acquired reference
-        shot is scalar per voxel; the full train has a trailing shot axis.
 
     Tissue properties
     -----------------
@@ -72,20 +69,20 @@ class MPRAGEModel(EPGModel):
     """
 
     properties = {
-        "T1": "t1_ms",
-        "M0": "m0",
-        "B1": "b1",
-        "inv_efficiency": "inversion_efficiency",
+        "T1": None,
+        "M0": 1.0,
+        "B1": 1.0,
+        "inv_efficiency": 1.0,
     }
     # The train samples at the pulse and spoils after it, so no transverse
     # magnetization survives an interval and no T2 is asked for.
-    tissue_defaults = {"T2": 100.0}
+    _native_defaults = {"T2": 100.0}
     handlers = EventHandlers(
         excitation=Excitation, readout=SampleThenSpoil, inversion=IdealInversion
     )
     states = 1
-    record = "acquired"
-    receiver = 1j
+    _record = "acquired"
+    _receiver = 1j
 
     def layout(
         self,
@@ -149,7 +146,7 @@ class MPRAGEModel(EPGModel):
         signal = super()._evaluate(properties, **sequence)
         played = self._played(**sequence)
         one_shot = played.get("sampled", "reference") == "reference"
-        if one_shot and sequence.get("record", self.record) != "all":
+        if one_shot and sequence.get("_record", self._record) != "all":
             return signal[..., 0]
         return signal
 
@@ -178,8 +175,6 @@ class MPNRAGEModel(MPRAGEModel):
         Excitation phases in degrees, scalar or one per shot.
     states : int, default=1
         Number of EPG configuration orders.
-    record : {"all", "acquired"}, default="acquired"
-        Return acquired or all modeled samples.
 
     Tissue properties
     -----------------

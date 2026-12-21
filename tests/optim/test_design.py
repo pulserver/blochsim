@@ -114,9 +114,9 @@ def _precision():
     shots = FSEModel(ESP=5.0, TR=3000.0, states=10, **TISSUE)
 
     def cost(flip: torch.Tensor) -> torch.Tensor:
-        _, derivative = shots(diff="T2", flip=flip)
+        _, derivative = shots._jacobian(diff="T2", flip=flip)
         variance = crlb(derivative.unsqueeze(-2)).squeeze(-1)
-        return (variance / shots.bound["T2"].square()).mean().log()
+        return (variance / shots.tissue["T2"].square()).mean().log()
 
     return cost
 

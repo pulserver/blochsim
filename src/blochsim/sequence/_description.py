@@ -176,6 +176,9 @@ class SequenceEvent:
     # Operator-local resources are resolved before packing or execution.
     _waveform: tuple | None = field(default=None, repr=False, compare=False)
     _shim: Any = field(default=None, repr=False, compare=False)
+    _slice_samples: Any = field(default=None, repr=False, compare=False)
+    _spectral_absorption: bool = False
+    _order_dephasing_rad: float | None = None
 
     @classmethod
     def wait(
@@ -1308,10 +1311,46 @@ def ideal_rf_definition(definition_id: int = 0) -> RfDefinition:
     )
 
 
+def _static_rf_envelope(waveform: Any) -> Any:
+    if not isinstance(waveform, torch.Tensor):
+        return waveform
+    if torch._C._functorch.is_functorch_wrapped_tensor(waveform):
+        raise ValueError(
+            "prepare static RF waveforms outside differentiation; "
+            "use SampledRFPulse for differentiable waveform samples"
+        )
+    # Resource metadata is constant even when a tissue JVP is being evaluated.
+    with torch._C._DisableFuncTorch():
+        return waveform.detach().cpu().numpy()
+
+
+def _shim_definition(identifier: int, shim: Any) -> ShimDefinition:
+    weights = torch.as_tensor(shim)
+    if weights.ndim != 1 or not weights.numel():
+        raise ValueError("shim must contain one complex weight per transmit channel")
+    if not weights.is_complex():
+        weights = torch.complex(
+            weights.to(torch.get_default_dtype()),
+            torch.zeros_like(weights, dtype=torch.get_default_dtype()),
+        )
+    return ShimDefinition(identifier, weights.abs(), weights.angle())
+
+
 def _resolve_operator_resources(
     description: SequenceDescription,
 ) -> SequenceDescription:
     """Assign private RF resource IDs, using the acquisition's actual raster."""
+    dephasing = {
+        float(event._order_dephasing_rad)
+        for event in description.events
+        if event._order_dephasing_rad is not None
+    }
+    if description.crusher_dephasing_rad:
+        dephasing.add(float(description.crusher_dephasing_rad))
+    if len(dephasing) > 1:
+        raise ValueError("gradient operators require a shared EPG order dephasing")
+    if dephasing:
+        description = replace(description, crusher_dephasing_rad=next(iter(dephasing)))
     if not any(
         event._waveform is not None or event._shim is not None
         for event in description.events
@@ -1333,9 +1372,7 @@ def _resolve_operator_resources(
             if key not in wave_ids:
                 identifier = max(definitions, default=0) + 1
                 definitions[identifier] = rf_definition(
-                    waveform.detach().cpu().numpy()
-                    if isinstance(waveform, torch.Tensor)
-                    else waveform,
+                    _static_rf_envelope(waveform),
                     dwell_s=dwell,
                     bandwidth_hz=bandwidth,
                     band_frequency_offsets_hz=bands,
@@ -1349,19 +1386,7 @@ def _resolve_operator_resources(
             key = id(event._shim)
             if key not in shim_ids:
                 identifier = max(shims, default=0) + 1
-                weights = torch.as_tensor(event._shim)
-                if weights.ndim != 1 or not weights.numel():
-                    raise ValueError(
-                        "shim must contain one complex weight per transmit channel"
-                    )
-                if not weights.is_complex():
-                    weights = torch.complex(
-                        weights.to(torch.get_default_dtype()),
-                        torch.zeros_like(weights, dtype=torch.get_default_dtype()),
-                    )
-                shims[identifier] = ShimDefinition(
-                    identifier, weights.abs(), weights.angle()
-                )
+                shims[identifier] = _shim_definition(identifier, event._shim)
                 shim_ids[key] = identifier
             params[5] = shim_ids[key]
         events.append(replace(event, params=tuple(params), _waveform=None, _shim=None))

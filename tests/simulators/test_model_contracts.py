@@ -42,7 +42,7 @@ def _mp2rage() -> MP2RAGEModel:
 def test_mprage_recording_all_returns_every_shot_of_the_train(device) -> None:
     sequence = MPRAGEModel(TI=500.0, flip=5.0, TR=5.0, nshots=8, reference=3)
     T1 = torch.tensor([800.0, 1400.0], device=device)
-    train = sequence(T1=T1, record="all")
+    train = sequence(T1=T1, _record="all")
     centre = sequence(T1=T1)
 
     assert train.shape == (2, 8)
@@ -95,7 +95,7 @@ def test_nshots_counts_every_excitation_of_an_mp2rage_block(nshots) -> None:
     assert len(readouts) == 2 * nshots
     assert flagged == [nshots // 2, nshots + nshots // 2]
     T1 = torch.tensor([800.0, 1400.0, 4000.0])
-    played = sequence(T1=T1, record="all")[..., flagged]
+    played = sequence(T1=T1, _record="all")[..., flagged]
     torch.testing.assert_close(
         played, MP2RAGEModel(**protocol)(T1=T1).to(played.dtype), rtol=1e-4, atol=1e-6
     )
@@ -108,7 +108,7 @@ def test_mp2rage_records_the_same_steady_state_whichever_samples_it_keeps(
     sequence = _mp2rage()
     T1 = torch.tensor([800.0, 1400.0, 4000.0], device=device)
     closed = sequence(T1=T1)
-    train = MP2RAGETrainModel(**sequence.protocol)(T1=T1, record="all")
+    train = MP2RAGETrainModel(**sequence.protocol)(T1=T1, _record="all")
 
     torch.testing.assert_close(
         train[..., [40, 140]], closed.to(train.dtype), rtol=1e-4, atol=1e-6
@@ -118,7 +118,7 @@ def test_mp2rage_records_the_same_steady_state_whichever_samples_it_keeps(
 def test_mp2rage_with_fixed_repetitions_plays_the_train_in_both_modes() -> None:
     sequence = MP2RAGETrainModel(**_mp2rage().protocol)
     once = sequence(T1=4000.0, repetitions=1)
-    train = sequence(T1=4000.0, repetitions=1, record="all")
+    train = sequence(T1=4000.0, repetitions=1, _record="all")
 
     torch.testing.assert_close(train[..., [40, 140]], once)
 
@@ -183,7 +183,7 @@ def test_a_closed_form_refuses_a_property_it_does_not_model() -> None:
 def test_variables_name_the_protocol_whichever_way_the_model_is_written(
     sequence, protocol
 ) -> None:
-    assert sequence.variables == protocol
+    assert sequence._protocol_names == protocol
 
 
 def test_gradient_echo_without_ti_plays_no_inversion_unlike_ti_zero() -> None:
@@ -235,8 +235,8 @@ def test_execution_setting_is_not_a_closed_form_protocol_argument(
     expected = sequence(**tissue)
     torch.testing.assert_close(sequence(**tissue, execution=execution), expected)
     torch.testing.assert_close(sequence._bind(execution=execution)(**tissue), expected)
-    signal, derivative = sequence(diff="T1", **tissue, execution=execution)
-    expected_signal, expected_derivative = sequence(diff="T1", **tissue)
+    signal, derivative = sequence._jacobian(diff="T1", **tissue, execution=execution)
+    expected_signal, expected_derivative = sequence._jacobian(diff="T1", **tissue)
     torch.testing.assert_close(signal, expected_signal)
     torch.testing.assert_close(derivative, expected_derivative)
 
@@ -248,9 +248,9 @@ def test_mpnrage_one_shot_matches_model_and_reference_train():
     protocol = dict(flip=6.0, TR=8.0, nshots=33)
     tissue = dict(T1=torch.tensor([800.0, 1400.0]), B1=0.9)
     model = MPNRAGEModel(**protocol)
-    signal, jacobian = model(diff=("T1", "B1"), **tissue)
+    signal, jacobian = model._jacobian(diff=("T1", "B1"), **tissue)
     reference = MPRAGEModel(TI=0.0, reference=0, sampled="all", **protocol)
-    expected, expected_jacobian = reference(diff=("T1", "B1"), **tissue)
+    expected, expected_jacobian = reference._jacobian(diff=("T1", "B1"), **tissue)
     torch.testing.assert_close(signal, expected)
     torch.testing.assert_close(jacobian, expected_jacobian)
     actual, derivative = mpnrage_sim(diff=("T1", "B1"), **protocol, **tissue)
@@ -270,5 +270,5 @@ def test_mpnrage_reference_override_and_derivatives():
     reference = MPRAGEModel(**protocol)
     torch.testing.assert_close(model(T1=1000.0), reference(T1=1000.0))
     torch.testing.assert_close(
-        model(T1=1000.0, record="all"), reference(T1=1000.0, record="all")
+        model(T1=1000.0, _record="all"), reference(T1=1000.0, _record="all")
     )

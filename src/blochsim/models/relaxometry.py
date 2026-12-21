@@ -59,9 +59,9 @@ class InversionRecoveryModel(ClosedFormModel):
 
     properties = {
         "T1": None,
-        "M0": None,
-        "inv_efficiency": None,
-        "offset": None,
+        "M0": 1.0,
+        "inv_efficiency": 1.0,
+        "offset": 0.0,
     }
 
     def _evaluate(
@@ -118,8 +118,8 @@ class MultiEchoModel(ClosedFormModel):
 
     properties = {
         "T2": None,
-        "M0": None,
-        "offset": None,
+        "M0": 1.0,
+        "offset": 0.0,
     }
 
     def _evaluate(
@@ -166,8 +166,8 @@ class DoubleAngleModel(ClosedFormModel):
     """
 
     properties = {
-        "B1": None,
-        "M0": None,
+        "B1": 1.0,
+        "M0": 1.0,
     }
 
     def _evaluate(

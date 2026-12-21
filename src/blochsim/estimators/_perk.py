@@ -25,7 +25,7 @@ class PERK(Estimator):
 
     Parameters
     ----------
-    acquisition : SignalModel, default=None
+    model : SignalModel, default=None
         The sequence being inverted, with every non-estimated property fixed.
         Omit to fit from signals passed to :meth:`fit`.
     n_features : int, default=1000
@@ -99,7 +99,7 @@ class PERK(Estimator):
 
     def __init__(
         self,
-        acquisition: Any = None,
+        model: Any = None,
         *,
         n_features: int = 1000,
         length_scale: float | torch.Tensor | None = None,
@@ -112,7 +112,7 @@ class PERK(Estimator):
         uncertainty: bool = True,
         **training: Any,
     ) -> None:
-        super().__init__(acquisition)
+        super().__init__(model)
         self.feature_seed = feature_seed
         self.stream = bool(stream)
         if n_features < 1:
@@ -244,9 +244,7 @@ class PERK(Estimator):
                 stop = min(start + chunk_size, samples)
                 known_chunk = None if known_matrix is None else known_matrix[start:stop]
                 given = {name: value[start:stop] for name, value in drawn.items()}
-                signals = torch.as_tensor(
-                    self.acquisition(**given), device=parameters.device
-                )
+                signals = torch.as_tensor(self.model(**given), device=parameters.device)
                 if self.subspace is not None:
                     signals = self.subspace.project(signals)
                 generator = _generator(parameters.device, random_seed + start)

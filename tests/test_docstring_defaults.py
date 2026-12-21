@@ -166,6 +166,8 @@ def test_catalogue_distinguishes_protocol_from_tissue():
         signature = set(inspect.signature(cls).parameters)
         if issubclass(cls, EPGModel):
             signature |= base_parameters | set(inspect.signature(cls.layout).parameters)
+            if cls._protocol_repetitions:
+                signature.add("repetitions")
             assert tissue <= set(PUBLIC_PROPERTIES) | set(cls.properties), name
         else:
             signature |= set(inspect.signature(cls._evaluate).parameters)
@@ -181,13 +183,15 @@ def test_epg_base_documents_tissue_on_call_only():
     assert not _section_fields(inspect.getdoc(EPGModel), "Parameters") & set(
         PUBLIC_PROPERTIES
     )
-    call = inspect.getdoc(EPGModel.__call__)
     expected = {
         name
         for name in PUBLIC_PROPERTIES
         if not name.startswith(("poolC_", "poolD_", "poolE_"))
     }
-    assert _section_fields(call, "Tissue properties") == expected
+    # The common call belongs to SignalModel; native tissue fields are listed
+    # on the model reference page, without adding them to the call signature.
+    page = ROOT.joinpath("docs/api/model.md").read_text()
+    assert all(f"`{name}`" in page for name in expected)
 
 
 def test_public_reference_parameter_names():
@@ -213,6 +217,8 @@ def test_public_reference_parameter_names():
             if issubclass(obj, EPGModel):
                 parameters |= set(inspect.signature(obj.layout).parameters)
                 parameters |= set(inspect.signature(EPGModel).parameters)
+                if obj._protocol_repetitions:
+                    parameters.add("repetitions")
             elif issubclass(obj, ClosedFormModel):
                 parameters |= set(inspect.signature(obj._evaluate).parameters)
         stated = _section_fields(inspect.getdoc(obj) or "", "Parameters")

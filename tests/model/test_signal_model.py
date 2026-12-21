@@ -27,7 +27,7 @@ from blochsim.sequence import _simulation
 class Relaxation(EPGModel):
     """T1 and T2 alone -- the narrowest a model can be."""
 
-    properties = {"T1": "t1_ms", "T2": "t2_ms"}
+    properties = {"T1": None, "T2": None}
     handlers = EventHandlers(
         excitation=Excitation,
         refocusing=CrushedRefocusing,
@@ -57,7 +57,7 @@ class Relaxation(EPGModel):
 class Transmit(Relaxation):
     """The same sequence, with a transmit map declared."""
 
-    properties = {"T1": "t1_ms", "T2": "t2_ms", "B1": "b1"}
+    properties = {"T1": None, "T2": None, "B1": None}
     handlers = EventHandlers(
         excitation=Excitation,
         refocusing=CrushedRefocusing,
@@ -125,7 +125,7 @@ def test_a_model_declaring_unknown_tissue_says_so() -> None:
     """A typo in a tissue field is caught where it is written, not in a kernel."""
 
     class Wrong(Relaxation):
-        properties = {"T1": "t1_ms", "T2": "not_a_tissue_field"}
+        properties = {"T1": None, "T2": None, "unknown": None}
 
     with pytest.raises(ValueError, match="unknown tissue"):
         Wrong(**SEQUENCE)(T1=T1, T2=T2)
@@ -139,7 +139,7 @@ def test_differentiating_a_property_the_call_did_not_give_says_so() -> None:
     there is nothing to take a derivative along.
     """
     with pytest.raises(ValueError, match="is not among the properties"):
-        Relaxation(**SEQUENCE)(diff="B1", T1=T1, T2=T2)
+        Relaxation(**SEQUENCE)._jacobian(diff="B1", T1=T1, T2=T2)
 
 
 def test_a_property_the_model_never_declared_is_still_given_and_differentiated() -> (
@@ -159,7 +159,7 @@ def test_a_property_the_model_never_declared_is_still_given_and_differentiated()
     scaled = model(T1=T1, T2=T2, B1=0.6)
     assert float((scaled - full).abs().max()) > 1e-3
 
-    _signal, slope = model(diff="B1", T1=T1, T2=T2, B1=0.9)
+    _signal, slope = model._jacobian(diff="B1", T1=T1, T2=T2, B1=0.9)
     assert torch.isfinite(slope).all()
     assert float(slope.abs().max()) > 0.0
 
@@ -177,7 +177,7 @@ def test_the_jacobian_shape_contract(
     t1, t2, diff, signal_shape, jacobian_shape
 ) -> None:
     """A bare name collapses the parameter axis; a sequence keeps it."""
-    signal, jacobian = Relaxation(**SEQUENCE)(diff=diff, T1=t1, T2=t2)
+    signal, jacobian = Relaxation(**SEQUENCE)._jacobian(diff=diff, T1=t1, T2=t2)
     assert signal.shape == signal_shape
     assert jacobian.shape == jacobian_shape
 
@@ -188,14 +188,14 @@ def test_the_jacobian_matches_finite_differences() -> None:
     step = 1e-2
     up = model(T1=T1, T2=[value + step for value in T2])
     down = model(T1=T1, T2=[value - step for value in T2])
-    _, analytic = model(diff="T2", T1=T1, T2=T2)
+    _, analytic = model._jacobian(diff="T2", T1=T1, T2=T2)
     assert torch.allclose(analytic, (up - down) / (2 * step), atol=1e-4)
 
 
 def test_the_primal_beside_the_jacobian_is_the_ordinary_signal() -> None:
     """One pass gives both, so they cannot be allowed to disagree."""
     model = Relaxation(**SEQUENCE)
-    signal, _ = model(diff="T2", T1=T1, T2=T2)
+    signal, _ = model._jacobian(diff="T2", T1=T1, T2=T2)
     assert torch.allclose(signal, model(T1=T1, T2=T2), atol=0.0)
 
 
@@ -226,8 +226,8 @@ def test_a_simulator_says_what_it_is_written_in() -> None:
     assert "T1" in model._exposes and "T1" in model._accepts
     assert set(model._exposes) <= set(model._accepts)
     assert "B0" in model._accepts and "B0" not in model._exposes
-    assert not set(model.variables) & set(model._accepts)
-    assert all(isinstance(name, str) for name in model.variables)
+    assert not set(model._protocol_names) & set(model._accepts)
+    assert all(isinstance(name, str) for name in model._protocol_names)
 
 
 def test_the_base_class_is_not_a_sequence() -> None:
@@ -251,7 +251,7 @@ def test_the_orders_to_carry_are_one_name_at_every_surface() -> None:
     """
     assert Relaxation(**SEQUENCE, states=6).states == 6
     assert Relaxation(**SEQUENCE)._bind(states=6).states == 6
-    assert Relaxation(**SEQUENCE, states=6)(T1=T1, T2=T2, states=4).numel()
+    assert Relaxation(**SEQUENCE, states=6)(T1=T1, T2=T2, _states=4).numel()
 
     for asked in (
         lambda: Relaxation(**SEQUENCE, nstates=6),

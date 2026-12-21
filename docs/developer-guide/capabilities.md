@@ -185,25 +185,25 @@ Implemented capabilities, reference tests and model limitations.
 
 ::::{container} capabilities
 
-- **Returns the signal and its Jacobian with respect to the tissue properties you name, for every voxel at once.**
+- **Returns the Jacobian with respect to the named tissue properties, for every voxel at once.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SignalModel.__call__`. Tests: *jacobian matches finite differences*; *signal matches undifferentiated call* (`test_jacobian_contract.py`).
+  Code: {meth}`~blochsim.SignalModel.jacobian`. Tests: *jacobian matches finite differences*; *signal matches undifferentiated call* (`test_jacobian_contract.py`).
   :::
-- **Takes the same request as `diff=` in each functional form, returning `(signal, jacobian)` instead of the signal.**
+- **The one-shot functions accept `diff=` and return `(signal, jacobian)` when supplied.**
 
   :::{dropdown} Show code and tests
   Code: {meth}`~blochsim.SignalModel.__call__`. Tests: *scalar derivative*; *multiple gradient* (`test_spgr_func.py`).
   :::
-- **Returns no parameter axis for a string-valued differentiation request; a sequence of names introduces an axis before the samples.**
+- **The model Jacobian has no parameter axis for one property; multiple names introduce an axis before the samples.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SignalModel.__call__`. Test: *jacobian shapes* (`test_jacobian_contract.py`).
+  Code: {meth}`~blochsim.SignalModel.jacobian`. Test: *jacobian shapes* (`test_jacobian_contract.py`).
   :::
 - **Refuses to differentiate a property the call did not give, and points to `backward()` for a sequence argument.**
 
   :::{dropdown} Show code and tests
-  Code: {meth}`~blochsim.SignalModel.__call__`. Test: *differentiating a property the call did not give says so* (`test_signal_model.py`).
+  Code: {meth}`~blochsim.SignalModel.jacobian`. Test: *differentiating a property the call did not give says so* (`test_signal_model.py`).
   :::
 - **Differentiates a cost back to flip angles, phases and event durations through a fused adjoint kernel.**
 

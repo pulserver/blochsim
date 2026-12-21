@@ -217,6 +217,8 @@ def _rf_resources(
     shim: Any,
     band_frequency_offsets_hz: Any,
     band_bandwidth_hz: float | None,
+    slice_samples: Any = None,
+    spectral_absorption: bool = False,
 ) -> Callable:
     """Attach operator-local RF metadata without assigning transport IDs."""
     if waveform is None:
@@ -242,12 +244,28 @@ def _rf_resources(
             else tuple(band_frequency_offsets_hz),
             band_bandwidth_hz,
         )
-    if spec is None and shim is None:
+    if slice_samples is not None:
+        from ._transition import across_the_slice
+
+        slice_samples = across_the_slice(slice_samples)
+    if (
+        spec is None
+        and shim is None
+        and slice_samples is None
+        and not spectral_absorption
+    ):
         return emit
 
     def with_resources(start_s: Any) -> tuple[SequenceEvent, ...]:
         return tuple(
-            replace(event, _waveform=spec, _shim=shim) for event in emit(start_s)
+            replace(
+                event,
+                _waveform=spec,
+                _shim=shim,
+                _slice_samples=slice_samples,
+                _spectral_absorption=bool(spectral_absorption),
+            )
+            for event in emit(start_s)
         )
 
     return with_resources
@@ -271,8 +289,8 @@ class Excitation(_NativeOperator):
     frequency_hz : float or torch.Tensor, default=0.0
         Frequency offset, in Hz.
     waveform : array-like, default=None
-        Static complex envelope normalized to the specified flip angle.
-        None selects an instantaneous ideal rotation.
+        Static complex envelope scaled to the flip angle; None is an ideal rotation.
+        Prepare tensor envelopes outside differentiation transforms.
     dwell_s : float, default=None
         Sample duration in seconds; required with a waveform.
     bandwidth_hz : float, default=0.0
@@ -284,6 +302,12 @@ class Excitation(_NativeOperator):
         Centres of simultaneously excited bands, in Hz.
     band_bandwidth_hz : float, default=None
         Bandwidth of one band, in Hz.
+    slice_samples : int, default=None
+        Number of spatial positions for slice-profile integration. All RF
+        operators share a consistent spatial grid; None leaves it unspecified.
+    spectral_absorption : bool, default=False
+        Integrate semisolid absorption over the RF power spectrum rather than
+        evaluating it at the carrier frequency.
 
     Examples
     --------
@@ -307,6 +331,8 @@ class Excitation(_NativeOperator):
         shim: Any = None,
         band_frequency_offsets_hz: Any = None,
         band_bandwidth_hz: float | None = None,
+        slice_samples: int | None = None,
+        spectral_absorption: bool = False,
         _action: Any = EventAction.NONE,
     ):
         def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
@@ -332,6 +358,8 @@ class Excitation(_NativeOperator):
                 shim,
                 band_frequency_offsets_hz,
                 band_bandwidth_hz,
+                slice_samples,
+                spectral_absorption,
             ),
             duration_s,
         )
@@ -346,6 +374,7 @@ class _Refocusing(_NativeOperator):
         phase_rad: Any = 0.0,
         *,
         crushed: bool,
+        dephasing_rad: float | None = None,
         duration_s: Any = 0.0,
         _definition_id: int = 0,
         frequency_hz: Any = 0.0,
@@ -356,6 +385,8 @@ class _Refocusing(_NativeOperator):
         shim: Any = None,
         band_frequency_offsets_hz: Any = None,
         band_bandwidth_hz: float | None = None,
+        slice_samples: int | None = None,
+        spectral_absorption: bool = False,
     ):
         action = (
             EventAction.CRUSH_BEFORE | EventAction.CRUSH_AFTER
@@ -365,15 +396,18 @@ class _Refocusing(_NativeOperator):
 
         def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
             return (
-                SequenceEvent.rf(
-                    _TO_US * start_s,
-                    _definition_id,
-                    RfUse.REFOCUSING,
-                    flip_rad,
-                    phase_rad,
-                    frequency_hz,
-                    _shim_id,
-                    action=action,
+                replace(
+                    SequenceEvent.rf(
+                        _TO_US * start_s,
+                        _definition_id,
+                        RfUse.REFOCUSING,
+                        flip_rad,
+                        phase_rad,
+                        frequency_hz,
+                        _shim_id,
+                        action=action,
+                    ),
+                    _order_dephasing_rad=dephasing_rad,
                 ),
             )
 
@@ -386,6 +420,8 @@ class _Refocusing(_NativeOperator):
                 shim,
                 band_frequency_offsets_hz,
                 band_bandwidth_hz,
+                slice_samples,
+                spectral_absorption,
             ),
             duration_s,
         )
@@ -407,8 +443,8 @@ class Refocusing(_Refocusing):
     frequency_hz : float or torch.Tensor, default=0.0
         Frequency offset, in Hz.
     waveform : array-like, default=None
-        Static complex envelope normalized to the specified flip angle.
-        None selects an instantaneous ideal rotation.
+        Static complex envelope scaled to the flip angle; None is an ideal rotation.
+        Prepare tensor envelopes outside differentiation transforms.
     dwell_s : float, default=None
         Sample duration in seconds; required with a waveform.
     bandwidth_hz : float, default=0.0
@@ -420,6 +456,12 @@ class Refocusing(_Refocusing):
         Centres of simultaneously excited bands, in Hz.
     band_bandwidth_hz : float, default=None
         Bandwidth of one band, in Hz.
+    slice_samples : int, default=None
+        Number of spatial positions for slice-profile integration. All RF
+        operators share a consistent spatial grid; None leaves it unspecified.
+    spectral_absorption : bool, default=False
+        Integrate semisolid absorption over the RF power spectrum rather than
+        evaluating it at the carrier frequency.
 
     Examples
     --------
@@ -443,6 +485,8 @@ class Refocusing(_Refocusing):
         shim: Any = None,
         band_frequency_offsets_hz: Any = None,
         band_bandwidth_hz: float | None = None,
+        slice_samples: int | None = None,
+        spectral_absorption: bool = False,
     ):
         super().__init__(
             flip_rad,
@@ -458,6 +502,8 @@ class Refocusing(_Refocusing):
             shim=shim,
             band_frequency_offsets_hz=band_frequency_offsets_hz,
             band_bandwidth_hz=band_bandwidth_hz,
+            slice_samples=slice_samples,
+            spectral_absorption=spectral_absorption,
         )
 
 
@@ -479,8 +525,8 @@ class CrushedRefocusing(_Refocusing):
     frequency_hz : float or torch.Tensor, default=0.0
         Frequency offset, in Hz.
     waveform : array-like, default=None
-        Static complex envelope normalized to the specified flip angle.
-        None selects an instantaneous ideal rotation.
+        Static complex envelope scaled to the flip angle; None is an ideal rotation.
+        Prepare tensor envelopes outside differentiation transforms.
     dwell_s : float, default=None
         Sample duration in seconds; required with a waveform.
     bandwidth_hz : float, default=0.0
@@ -492,6 +538,16 @@ class CrushedRefocusing(_Refocusing):
         Centres of simultaneously excited bands, in Hz.
     band_bandwidth_hz : float, default=None
         Bandwidth of one band, in Hz.
+    slice_samples : int, default=None
+        Number of spatial positions for slice-profile integration. All RF
+        operators share a consistent spatial grid; None leaves it unspecified.
+    spectral_absorption : bool, default=False
+        Integrate semisolid absorption over the RF power spectrum rather than
+        evaluating it at the carrier frequency.
+
+    dephasing_rad : float, default=None
+        Phase dispersion in radians across a voxel for one EPG order.
+        All dephasing operators must use the same calibration.
 
     Examples
     --------
@@ -506,6 +562,7 @@ class CrushedRefocusing(_Refocusing):
         phase_rad: Any = 0.0,
         *,
         duration_s: Any = 0.0,
+        dephasing_rad: float | None = None,
         _definition_id: int = 0,
         frequency_hz: Any = 0.0,
         _shim_id: int = 0,
@@ -515,11 +572,14 @@ class CrushedRefocusing(_Refocusing):
         shim: Any = None,
         band_frequency_offsets_hz: Any = None,
         band_bandwidth_hz: float | None = None,
+        slice_samples: int | None = None,
+        spectral_absorption: bool = False,
     ):
         super().__init__(
             flip_rad,
             phase_rad,
             crushed=True,
+            dephasing_rad=dephasing_rad,
             duration_s=duration_s,
             _definition_id=_definition_id,
             frequency_hz=frequency_hz,
@@ -530,6 +590,8 @@ class CrushedRefocusing(_Refocusing):
             shim=shim,
             band_frequency_offsets_hz=band_frequency_offsets_hz,
             band_bandwidth_hz=band_bandwidth_hz,
+            slice_samples=slice_samples,
+            spectral_absorption=spectral_absorption,
         )
 
 
@@ -605,8 +667,8 @@ class OffResonancePulse(_NativeOperator):
     duration_s : float or torch.Tensor, default=0.0
         Time held on the timeline, in seconds.
     waveform : array-like, default=None
-        Static complex envelope normalized to the specified flip angle.
-        None selects an instantaneous ideal rotation.
+        Static complex envelope scaled to the flip angle; None is an ideal rotation.
+        Prepare tensor envelopes outside differentiation transforms.
     dwell_s : float, default=None
         Sample duration in seconds; required with a waveform.
     bandwidth_hz : float, default=0.0
@@ -618,6 +680,12 @@ class OffResonancePulse(_NativeOperator):
         Centres of simultaneously excited bands, in Hz.
     band_bandwidth_hz : float, default=None
         Bandwidth of one band, in Hz.
+    slice_samples : int, default=None
+        Number of spatial positions for slice-profile integration. All RF
+        operators share a consistent spatial grid; None leaves it unspecified.
+    spectral_absorption : bool, default=False
+        Integrate semisolid absorption over the RF power spectrum rather than
+        evaluating it at the carrier frequency.
 
     Examples
     --------
@@ -641,6 +709,8 @@ class OffResonancePulse(_NativeOperator):
         shim: Any = None,
         band_frequency_offsets_hz: Any = None,
         band_bandwidth_hz: float | None = None,
+        slice_samples: int | None = None,
+        spectral_absorption: bool = False,
     ):
         def emit(start_s: Any) -> tuple[SequenceEvent, ...]:
             return (
@@ -664,6 +734,8 @@ class OffResonancePulse(_NativeOperator):
                 shim,
                 band_frequency_offsets_hz,
                 band_bandwidth_hz,
+                slice_samples,
+                spectral_absorption,
             ),
             duration_s,
         )
@@ -845,8 +917,12 @@ class ShiftOrder(_NativeOperator):
     """Instantaneous EPG gradient-induced coherence shift.
 
     Shift the transverse configurations by one order. The gradient dephasing
-    across a voxel is set by the sequence description's
-    ``crusher_dephasing_rad``.
+    across a voxel calibrates the shared EPG order basis.
+
+    Parameters
+    ----------
+    dephasing_rad : float, default=None
+        Phase dispersion in radians across a voxel for one EPG order.
 
     Examples
     --------
@@ -855,11 +931,15 @@ class ShiftOrder(_NativeOperator):
     0.0
     """
 
-    def __init__(self):
+    def __init__(self, *, dephasing_rad: float | None = None):
         super().__init__(
             lambda start_s: (
                 SequenceEvent(
-                    EventType.WAIT, _TO_US * start_s, (), EventAction.CRUSH_AFTER
+                    EventType.WAIT,
+                    _TO_US * start_s,
+                    (),
+                    EventAction.CRUSH_AFTER,
+                    _order_dephasing_rad=dephasing_rad,
                 ),
             )
         )
@@ -944,6 +1024,9 @@ class SampleThenShift(_CompositeOperator):
     is_echo : bool, default=True
         Whether the sample is at the k-space origin.
 
+    dephasing_rad : float, default=None
+        Phase dispersion in radians across a voxel for one EPG order.
+
     Examples
     --------
     >>> from blochsim.operators import SampleThenShift
@@ -958,10 +1041,11 @@ class SampleThenShift(_CompositeOperator):
         duration_s: Any = 0.0,
         role: AdcRole = AdcRole.SINGLE,
         is_echo: bool = True,
+        dephasing_rad: float | None = None,
     ):
         super().__init__(
             Sample(phase_rad, role=role, is_echo=is_echo),
-            ShiftOrder(),
+            ShiftOrder(dephasing_rad=dephasing_rad),
             Wait(duration_s),
             duration_s=duration_s,
         )
@@ -984,6 +1068,9 @@ class ShiftThenSample(_CompositeOperator):
     is_echo : bool, default=True
         Whether the sample is at the k-space origin.
 
+    dephasing_rad : float, default=None
+        Phase dispersion in radians across a voxel for one EPG order.
+
     Examples
     --------
     >>> from blochsim.operators import ShiftThenSample
@@ -998,9 +1085,10 @@ class ShiftThenSample(_CompositeOperator):
         duration_s: Any = 0.0,
         role: AdcRole = AdcRole.SINGLE,
         is_echo: bool = True,
+        dephasing_rad: float | None = None,
     ):
         super().__init__(
-            ShiftOrder(),
+            ShiftOrder(dephasing_rad=dephasing_rad),
             Sample(phase_rad, role=role, is_echo=is_echo),
             Wait(duration_s),
             duration_s=duration_s,

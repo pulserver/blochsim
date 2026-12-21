@@ -142,13 +142,18 @@ def _recovered(definition, flip_rad, offset_hz, *, lineshape, **tissue):
             return [
                 Excitation(math.pi / 2),
                 SpoilTransverse(),
-                OffResonancePulse(flip_rad, _definition_id=1, offset_hz=offset_hz),
+                OffResonancePulse(
+                    flip_rad,
+                    _definition_id=1,
+                    offset_hz=offset_hz,
+                    spectral_absorption=lineshape == "spectral",
+                ),
                 Wait(50e-3),
                 Excitation(math.pi / 2),
                 Sample(),
             ]
 
-    signal = Probe(lineshape=lineshape)(**{**TWO_POOLS, **tissue})
+    signal = Probe()(**{**TWO_POOLS, **tissue})
     return float(signal.abs().reshape(-1)[0])
 
 
@@ -276,13 +281,18 @@ def test_a_spectral_run_is_differentiable_in_the_off_resonance():
             return [
                 Excitation(math.pi / 2),
                 SpoilTransverse(),
-                OffResonancePulse(math.radians(600.0), _definition_id=1, offset_hz=3e3),
+                OffResonancePulse(
+                    math.radians(600.0),
+                    _definition_id=1,
+                    offset_hz=3e3,
+                    spectral_absorption=True,
+                ),
                 Wait(50e-3),
                 Excitation(math.pi / 2),
                 Sample(),
             ]
 
-    probe = Probe(lineshape="spectral")
+    probe = Probe()
     b0 = torch.tensor(40.0, dtype=torch.float32, requires_grad=True)
     signal = probe(**TWO_POOLS, B0=b0).abs().sum()
     (gradient,) = torch.autograd.grad(signal, b0)
@@ -367,7 +377,7 @@ def test_a_uniform_bound_t2_map_is_one_value():
 
 def test_an_unknown_lineshape_mode_is_refused():
     definition, _, _ = _bands()
-    with pytest.raises(ValueError, match="lineshape must be one of"):
+    with pytest.raises(TypeError, match="configure RF integration"):
         _playing(definition)(lineshape="voigt")
 
 
@@ -447,18 +457,21 @@ def test_a_single_pool_is_untouched_by_every_semisolid_setting():
     definition, _, _ = _bands((0.0, 7e3))
 
     class Probe(_playing(definition)):
-        def layout(self):
+        def layout(self, *, spectral=False):
             return [
-                OffResonancePulse(math.radians(600.0), _definition_id=1, offset_hz=3e3),
+                OffResonancePulse(
+                    math.radians(600.0),
+                    _definition_id=1,
+                    offset_hz=3e3,
+                    spectral_absorption=spectral,
+                ),
                 Wait(5e-3),
                 Excitation(math.pi / 6),
                 Sample(),
             ]
 
     free = {"T1": 1000.0, "T2": 50.0, "B0": torch.tensor([0.0, 50.0])}
-    carrier = Probe(lineshape="carrier")(**free)
-    spectral = Probe(lineshape="spectral")(
-        **free, bound_T2=torch.tensor([0.010, 0.020])
-    )
+    carrier = Probe(spectral=False)(**free)
+    spectral = Probe(spectral=True)(**free, bound_T2=torch.tensor([0.010, 0.020]))
 
     assert torch.equal(carrier, spectral)

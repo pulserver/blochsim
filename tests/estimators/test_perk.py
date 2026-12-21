@@ -79,7 +79,7 @@ def test_perk_estimation_is_differentiable() -> None:
 class _Counted(ClosedFormModel):
     """A model whose signal is its property and its square, and that counts."""
 
-    properties = ("x",)
+    properties = {"x": None}
 
     def __init__(self, seen: list[int]) -> None:
         super().__init__()

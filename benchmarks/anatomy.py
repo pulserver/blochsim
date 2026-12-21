@@ -285,7 +285,7 @@ def main() -> None:
             synchronize,
         )
         jacobian = best(
-            lambda s=sequence: s.jacobian(("T1", "T2"), flip=echo_train, T1=T1, T2=T2),
+            lambda s=sequence: s.jacobian("T1", "T2", flip=echo_train, T1=T1, T2=T2),
             args.repeats,
             synchronize,
         )

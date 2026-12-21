@@ -66,8 +66,8 @@ class DiffusionModel(ClosedFormModel):
 
     properties = {
         "D": None,
-        "M0": None,
-        **dict.fromkeys(TENSOR),
+        "M0": 1.0,
+        **dict.fromkeys(TENSOR, 0.0),
     }
 
     def _evaluate(

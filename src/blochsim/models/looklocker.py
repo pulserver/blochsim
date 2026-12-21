@@ -97,9 +97,9 @@ class LookLockerModel(ClosedFormModel):
 
     properties = {
         "T1": None,
-        "M0": None,
-        "B1": None,
-        "inv_efficiency": None,
+        "M0": 1.0,
+        "B1": 1.0,
+        "inv_efficiency": 1.0,
     }
 
     def _evaluate(
@@ -178,9 +178,9 @@ class MOLLIModel(ClosedFormModel):
 
     properties = {
         "T1": None,
-        "M0": None,
-        "B1": None,
-        "inv_efficiency": None,
+        "M0": 1.0,
+        "B1": 1.0,
+        "inv_efficiency": 1.0,
     }
 
     def _evaluate(
@@ -265,9 +265,9 @@ class IRbSSFPModel(ClosedFormModel):
     properties = {
         "T1": None,
         "T2": None,
-        "M0": None,
-        "B1": None,
-        "inv_efficiency": None,
+        "M0": 1.0,
+        "B1": 1.0,
+        "inv_efficiency": 1.0,
     }
 
     def _evaluate(

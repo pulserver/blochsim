@@ -53,9 +53,6 @@ class MP2RAGETrainModel(EPGModel):
     repetitions : int or "auto", default="auto"
         Number of inversion blocks simulated, with the final block recorded;
         ``"auto"`` uses the steady state.
-    record : {"all", "acquired"}, default="acquired"
-        Return the two acquired reference samples or all modeled samples
-        (a trailing axis of length ``2 * nshots``).
 
     Tissue properties
     -----------------
@@ -94,21 +91,22 @@ class MP2RAGETrainModel(EPGModel):
     """
 
     properties = {
-        "T1": "t1_ms",
-        "M0": "m0",
-        "B1": "b1",
-        "inv_efficiency": "inversion_efficiency",
+        "T1": None,
+        "M0": 1.0,
+        "B1": 1.0,
+        "inv_efficiency": 1.0,
     }
     # Both blocks spoil after each readout, so nothing transverse survives
     # an interval and no T2 is asked for.
-    tissue_defaults = {"T2": 100.0}
+    _native_defaults = {"T2": 100.0}
+    _protocol_repetitions = True
     handlers = EventHandlers(
         excitation=Excitation, readout=SampleThenSpoil, inversion=IdealInversion
     )
     states = 1
-    repetitions = "auto"
-    record = "acquired"
-    receiver = 1j
+    _repetitions = "auto"
+    _record = "acquired"
+    _receiver = 1j
 
     def layout(
         self,
@@ -238,10 +236,10 @@ class MP2RAGEModel(ClosedFormModel):
     """
 
     properties = {
-        "T1": "t1_ms",
-        "M0": "m0",
-        "B1": "b1",
-        "inv_efficiency": "inversion_efficiency",
+        "T1": None,
+        "M0": 1.0,
+        "B1": 1.0,
+        "inv_efficiency": 1.0,
     }
     _setting_error = "use MP2RAGETrainModel for event-based simulation settings"
 

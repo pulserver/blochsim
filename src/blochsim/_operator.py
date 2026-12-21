@@ -42,7 +42,7 @@ class ModelOperator(torch.nn.Module):
 
     Parameters
     ----------
-    acquisition : SignalModel
+    model : SignalModel
         Signal model with all non-estimated tissue properties bound. A bound
         map provides one value per voxel.
     *unknown : str
@@ -69,7 +69,7 @@ class ModelOperator(torch.nn.Module):
         Number of parameter channels.
     names : tuple of str
         Parameter channel names in input order.
-    acquisition : SignalModel
+    model : SignalModel
         Underlying signal model.
     subspace : Subspace or None
         Optional temporal basis.
@@ -100,12 +100,12 @@ class ModelOperator(torch.nn.Module):
             bounds={"T2": (10.0, 300.0)},
         )
         maps = operator.initial((128, 128), T2=80.0)
-        images = operator.A(maps)          # (128, 128, echoes), complex
+        images = operator(maps)          # (128, 128, echoes), complex
     """
 
     def __init__(
         self,
-        acquisition: Any,
+        model: Any,
         *unknown: str,
         bounds: Mapping[str, tuple[float | None, float | None]] | None = None,
         scale: Mapping[str, float] | None = None,
@@ -116,7 +116,7 @@ class ModelOperator(torch.nn.Module):
         super().__init__()
         if not unknown:
             raise ValueError("name at least one property to solve for")
-        self.acquisition = acquisition
+        self.model = model
         self.unknown = tuple(unknown)
         self.bounds = dict(bounds or {})
         self.amplitude = bool(amplitude)
@@ -248,33 +248,18 @@ class ModelOperator(torch.nn.Module):
         ModelOperator
             Copy over those voxels; ``self`` if no bound property is a map.
         """
-        declared = set(self.acquisition._exposes)
+        declared = set(self.model._exposes)
         narrowed = {
             name: value[keep]
-            for name, value in self.acquisition.bound.items()
+            for name, value in self.model.tissue.items()
             if name in declared and torch.is_tensor(value) and value.ndim
         }
         if not narrowed:
             return self
         chosen = shallow_copy(self)
-        chosen.acquisition = self.acquisition._bind(**narrowed)
+        chosen.model = self.model._bind(**narrowed)
         chosen._elsewhere = {}
         return chosen
-
-    def __call__(self, x: torch.Tensor) -> torch.Tensor:
-        """Evaluate the model over parameter maps.
-
-        Parameters
-        ----------
-        x : torch.Tensor
-            Parameter maps with the channel axis last.
-
-        Returns
-        -------
-        torch.Tensor
-            Signal with the contrast or subspace axis last.
-        """
-        return super().__call__(x)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """Evaluate the model for the supplied parameter maps.
@@ -419,7 +404,7 @@ class ModelOperator(torch.nn.Module):
         return free, scale
 
     def _on(self, device: torch.device) -> Any:
-        """The acquisition, wherever the maps being evaluated are.
+        """The signal model, wherever the maps being evaluated are.
 
         A chunk that has crossed to a card has left the sequence behind: the
         echo times and flip train live on the simulator, not on the maps, and
@@ -428,7 +413,7 @@ class ModelOperator(torch.nn.Module):
         """
         key = str(device)
         if key not in self._elsewhere:
-            self._elsewhere[key] = self.acquisition._to(device)
+            self._elsewhere[key] = self.model._to(device)
         return self._elsewhere[key]
 
     def _named(self, x: torch.Tensor) -> tuple[dict[str, Any], torch.Tensor | None]:
@@ -462,7 +447,7 @@ class ModelOperator(torch.nn.Module):
         """
         given, rho = self._named(x)
         free, scale = self._parts(x)
-        signal, derivative = self._on(x.device)(diff=self.unknown, **given)
+        signal, derivative = self._on(x.device)._jacobian(self.unknown, **given)
         signal = torch.as_tensor(signal)
         derivative = torch.as_tensor(derivative)
         if signal.ndim == x.ndim - 1:

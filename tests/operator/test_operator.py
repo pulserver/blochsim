@@ -37,7 +37,7 @@ def test_the_operator_is_the_model(operator, point) -> None:
     recorded = operator.A(point)
 
     expected = (
-        torch.as_tensor(operator.acquisition(T2=maps["T2"])).to(recorded.dtype)
+        torch.as_tensor(operator.model(T2=maps["T2"])).to(recorded.dtype)
         * maps["amplitude"][:, None]
     )
     torch.testing.assert_close(recorded, expected)
@@ -166,7 +166,7 @@ def test_the_amplitude_costs_no_pass(operator, point) -> None:
     blocks = operator.jacobian(point)
     maps = operator.split(point)
 
-    signal = torch.as_tensor(operator.acquisition(T2=maps["T2"])).to(blocks.dtype)
+    signal = torch.as_tensor(operator.model(T2=maps["T2"])).to(blocks.dtype)
 
     assert bool((blocks[:, -2] == signal).all())
     assert bool((blocks[:, -1] == 1j * signal).all())
@@ -287,7 +287,7 @@ def test_a_policy_changes_where_the_work_runs_and_nothing_else(
     )
 
     placed = ModelOperator(
-        operator.acquisition, *operator.unknown, bounds=BOUND, execution=target
+        operator.model, *operator.unknown, bounds=BOUND, execution=target
     )
     there = (
         placed.A(x),

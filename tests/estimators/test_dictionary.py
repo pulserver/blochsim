@@ -152,7 +152,7 @@ def test_without_refinement_the_coarse_lattice_alone_is_searched() -> None:
     )
     found = matcher.match(dictionary)
 
-    on_coarse = set(matcher.lattice.coarse.tolist())
+    on_coarse = set(matcher._search_lattice.coarse.tolist())
     assert set(found.indices[:, 0].tolist()) <= on_coarse
     assert len(on_coarse) < dictionary.shape[0] / 10
     matcher.refine = True
@@ -183,7 +183,7 @@ def test_a_coarse_search_follows_the_matcher_to_another_device() -> None:
     moved = (
         matcher.to(torch.float64) if not torch.cuda.is_available() else matcher.cuda()
     )
-    assert moved.lattice.table.device == moved.dictionary.device
+    assert moved._search_lattice.table.device == moved.dictionary.device
     found = moved.match(dictionary[:5].to(moved.dictionary.device))
     torch.testing.assert_close(found.indices[:, 0].cpu(), torch.arange(5))
 

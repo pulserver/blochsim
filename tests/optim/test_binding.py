@@ -84,13 +84,13 @@ def test_the_bound_buffers_are_the_packed_ones(simulator, design, tissue) -> Non
     """The whole claim, at the values the structure was resolved at."""
     played = simulator._played(**design)
     packing = bind(
-        simulator, played, repetitions=simulator.repetitions, record=simulator.record
+        simulator, played, repetitions=simulator._repetitions, record=simulator._record
     )
     assert packing is not None
     fresh = pack_description(
         packing.description,
-        repetitions=simulator.repetitions,
-        record=simulator.record,
+        repetitions=simulator._repetitions,
+        record=simulator._record,
         device=torch.device("cpu"),
     )
     bound = packing.pack(played)
@@ -110,7 +110,7 @@ def test_the_bound_buffers_follow_values_the_map_never_saw(
     """
     played = simulator._played(**design)
     packing = bind(
-        simulator, played, repetitions=simulator.repetitions, record=simulator.record
+        simulator, played, repetitions=simulator._repetitions, record=simulator._record
     )
     assert packing is not None
     elsewhere = {
@@ -119,8 +119,8 @@ def test_the_bound_buffers_follow_values_the_map_never_saw(
     }
     fresh = pack_description(
         simulator._describe(**elsewhere),
-        repetitions=simulator.repetitions,
-        record=simulator.record,
+        repetitions=simulator._repetitions,
+        record=simulator._record,
         device=torch.device("cpu"),
     )
     bound = packing.pack(elsewhere)
@@ -291,8 +291,8 @@ def test_a_simulator_holding_a_description_is_left_alone(packings) -> None:
     settings = {
         "states": 10,
     }
-    plain = Bare(description, **settings)
-    handed = Bare(description, **settings)
+    plain = Bare(_description=description, **settings)
+    handed = Bare(_description=description, **settings)
 
     answer = handed(**TISSUE)
 
@@ -368,7 +368,7 @@ def test_a_repetition_time_that_varies_is_bound() -> None:
     }
     played = simulator._played(**design)
     packing = bind(
-        simulator, played, repetitions=simulator.repetitions, record=simulator.record
+        simulator, played, repetitions=simulator._repetitions, record=simulator._record
     )
     assert packing is not None
     assert "TR" in packing.varying
@@ -376,8 +376,8 @@ def test_a_repetition_time_that_varies_is_bound() -> None:
     elsewhere = {**played, **{name: played[name] * 0.63 + 1.0 for name in design}}
     fresh = pack_description(
         simulator._describe(**elsewhere),
-        repetitions=simulator.repetitions,
-        record=simulator.record,
+        repetitions=simulator._repetitions,
+        record=simulator._record,
         device=torch.device("cpu"),
     )
     bound = packing.pack(elsewhere)
@@ -439,7 +439,7 @@ def test_resolving_walks_the_stream_once_per_argument(design, packings) -> None:
     packings.clear()
 
     packing = bind(
-        simulator, played, repetitions=simulator.repetitions, record=simulator.record
+        simulator, played, repetitions=simulator._repetitions, record=simulator._record
     )
 
     assert packing is not None

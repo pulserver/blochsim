@@ -47,7 +47,7 @@ class DictionaryMatcher(Estimator):
 
     Parameters
     ----------
-    acquisition : SignalModel, default=None
+    model : SignalModel, default=None
         The sequence being inverted, with every non-estimated property fixed.
         Omit to give ``dictionary`` or signals to :meth:`fit`.
     dictionary : torch.Tensor, default=None
@@ -123,7 +123,7 @@ class DictionaryMatcher(Estimator):
 
     def __init__(
         self,
-        acquisition: Any = None,
+        model: Any = None,
         *,
         dictionary: torch.Tensor | None = None,
         parameters: torch.Tensor | None = None,
@@ -136,7 +136,7 @@ class DictionaryMatcher(Estimator):
         refine: bool = True,
         **training: Any,
     ) -> None:
-        super().__init__(acquisition)
+        super().__init__(model)
         if query_chunk_size < 1 or dictionary_chunk_size < 1:
             raise ValueError("chunk sizes must be positive")
         if top_k < 1:
@@ -187,7 +187,7 @@ class DictionaryMatcher(Estimator):
         return self._grouping
 
     @property
-    def lattice(self) -> Lattice | None:
+    def _search_lattice(self) -> Lattice | None:
         """Parameter-grid index of the dictionary atoms, or ``None`` without a coarse search."""
         return self._lattice
 
@@ -228,7 +228,7 @@ class DictionaryMatcher(Estimator):
         noise_std : float or torch.Tensor, default=0.0
             Accepted and unused. A matched estimate comes from a normalized
             inner product, which noise on the atoms would only degrade -- the
-            dictionary is the clean model the measurement is compared to.
+            dictionary is the clea model the measurement is compared to.
 
         Returns
         -------

@@ -243,7 +243,9 @@ def _objective_gradient():
 
     sequence = FSEModel(ESP=5.0, TR=3000.0, states=10)
     flip = torch.linspace(150.0, 90.0, 12).requires_grad_(True)
-    _, derivative = sequence(diff="T2", flip=flip, T1=[800.0, 1400.0], T2=[45.0, 120.0])
+    _, derivative = sequence._jacobian(
+        diff="T2", flip=flip, T1=[800.0, 1400.0], T2=[45.0, 120.0]
+    )
     loss = crlb(derivative.unsqueeze(-2)).sum().log()
     (gradient,) = torch.autograd.grad(loss, flip)
     return loss.detach(), gradient

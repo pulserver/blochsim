@@ -131,10 +131,10 @@ def test_a_sequence_may_declare_how_far_it_has_to_settle():
     from blochsim.models import MRFModel
 
     flip = torch.linspace(5.0, 60.0, 20)
-    assert MRFModel(flip=flip, TR=10.0, states=16).repetitions == 1
+    assert MRFModel(flip=flip, TR=10.0, states=16)._repetitions == 1
 
     declared = MRFModel(flip=flip, TR=10.0, states=16, repetitions=3)
-    assert declared.repetitions == 3
+    assert declared.protocol["repetitions"] == 3
     fixed = declared(T1=1000.0, T2=80.0)
     per_call = MRFModel(flip=flip, TR=10.0, states=16)(
         T1=1000.0, T2=80.0, repetitions=3

@@ -2,7 +2,7 @@
 
 .. currentmodule:: {{ module }}
 
-{% set own = methods | reject("in", inherited_from_torch) | reject("eq", "__init__") | list -%}
+{% set own = methods | reject("in", inherited_from_torch) | reject("in", ["__init__", "forward", "A"]) | list -%}
 .. autoclass:: {{ objname }}
 {%- if fullname.startswith("blochsim.models.") %}
 {%- if "layout" in methods %}

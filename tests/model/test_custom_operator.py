@@ -33,7 +33,7 @@ class Readout(SequenceOperator):
 
 
 class CustomGRE(EPGModel):
-    properties = ("T1", "T2", "M0", "B1", "attenuation")
+    properties = {"T1": None, "T2": None, "M0": None, "B1": None, "attenuation": None}
     handlers = EventHandlers(readout=Readout)
     states = 1
 
@@ -52,7 +52,7 @@ def test_custom_torch_operator_signal_and_derivatives():
     tissue = dict(T1=1000.0, T2=t2, attenuation=attenuation)
     decay = torch.exp(-20 / t2)
     want = -1j * attenuation * decay
-    signal, jac = model(diff="attenuation", **tissue)
+    signal, jac = model._jacobian(diff="attenuation", **tissue)
     torch.testing.assert_close(signal[..., 0], want)
     torch.testing.assert_close(jac[..., 0], -1j * decay)
     model(**tissue).abs().sum().backward()
@@ -63,7 +63,7 @@ def test_imported_description_uses_custom_readout():
     description = SequenceDescription.from_operators(
         Excitation(torch.pi / 2), Wait(0.02), Sample()
     )
-    model = CustomGRE(description, states=1)
+    model = CustomGRE(_description=description, states=1)
     actual = model(T1=1000.0, T2=100.0, attenuation=0.25)
     torch.testing.assert_close(
         actual, torch.tensor([-0.25j * torch.exp(torch.tensor(-0.2))])
@@ -81,7 +81,7 @@ def test_equilibrium_and_unsupported_physics():
     with pytest.raises(NotImplementedError, match="T2 prime"):
         CustomGRE(TE=20)(T1=1000.0, T2=100.0, attenuation=0.5, T2prime=50.0)
     with pytest.raises(ValueError, match="fixed positive repetition"):
-        CustomGRE(TE=20)(T1=1000.0, T2=100.0, attenuation=0.5, repetitions="auto")
+        CustomGRE(TE=20)(T1=1000.0, T2=100.0, attenuation=0.5, _repetitions="auto")
 
 
 def test_eager_native_composition_updates_the_public_state():
@@ -195,16 +195,16 @@ def test_native_boundary_preserves_physics(pools, slice_points):
         fields.update(poolB_fraction=0.08, poolB_exchange=30.0, poolB_shift=-20.0)
     if pools == 2:
         fields.update(poolC_fraction=0.07, poolC_exchange=50.0, poolC_shift=30.0)
-    settings = dict(crusher_dephasing_rad=3.14, voxel_size_m=0.002, repetitions=2)
+    settings = dict(crusher_dephasing_rad=3.14, voxel_size_m=0.002, _repetitions=2)
     if slice_points:
-        settings["across_slice"] = ExactSliceProfile(points=slice_points)
+        settings["_across_slice"] = ExactSliceProfile(points=slice_points)
     native = Echo(**settings)
     mixed = Mixed(**settings)
     want = native(**fields)
     actual = mixed(**fields)
     torch.testing.assert_close(actual, want, atol=3e-6, rtol=3e-5)
-    _, reference = native(diff="T2", **fields)
-    _, derivative = mixed(diff="T2", **fields)
+    _, reference = native._jacobian(diff="T2", **fields)
+    _, derivative = mixed._jacobian(diff="T2", **fields)
     torch.testing.assert_close(derivative, reference, atol=3e-7, rtol=4e-4)
 
 
@@ -232,7 +232,7 @@ def test_mixed_graph_rf_resources(kind):
             a, b, c, d = super().layout()
             return [a, b, Identity(), c, Identity(), d]
 
-    settings = dict(across_slice=ExactSliceProfile(points=3))
+    settings = dict(_across_slice=ExactSliceProfile(points=3))
     fields = dict(T1=torch.tensor([1000.0, 1200.0]), T2=80.0, B0=14.0)
     if kind == "shaped":
         definition = replace(_pulse(samples=32), id=1)

@@ -126,7 +126,8 @@ for extra in ({}, {"TI": 400.0}):
 # ``jacobian`` to obtain the T1 and T2 derivatives at TR = 2 s:
 TE_dense = torch.linspace(5.0, 200.0, 80)
 model = SpinEcho(TE=TE_dense, TR=2000.0)
-signal, (dT1, dT2) = model(diff=("T1", "T2"), T1=1000.0, T2=80.0)
+signal = model(T1=1000.0, T2=80.0)
+dT1, dT2 = model.jacobian("T1", "T2", T1=1000.0, T2=80.0)
 
 # sphinx_gallery_start_ignore
 fig, ax = plt.subplots(figsize=(0.8 * PAGE_WIDTH, 0.4 * PAGE_WIDTH))

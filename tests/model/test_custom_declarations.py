@@ -25,14 +25,13 @@ from blochsim.optim import Bounded, SequenceDesign, crlb
 
 
 class EchoTrain(EPGModel):
-    properties = ("T1", "T2", "B1")
+    properties = {"T1": None, "T2": None, "B1": 0.9}
     handlers = EventHandlers(
         excitation=Excitation,
         refocusing=CrushedRefocusing,
         readout=SampleEchoCenter,
         inversion=IdealInversion,
     )
-    tissue_defaults = {"B1": 0.9}
 
     def layout(self, *, flip, ESP):
         parts = [self.handlers.excitation(torch.pi / 2, torch.pi / 2)]
@@ -58,7 +57,7 @@ def test_model_declarations_and_instance_policy():
     assert EchoTrain.handlers.readout is SampleEchoCenter
     assert model.handlers is custom
     assert ordinary.handlers is EchoTrain.handlers
-    assert EchoTrain.properties == ("T1", "T2", "B1")
+    assert EchoTrain.properties == {"T1": None, "T2": None, "B1": 0.9}
     signal = model(T2=80.0)
     torch.testing.assert_close(signal, model(T2=80.0, B1=0.9))
     assert not torch.equal(signal, model(T2=80.0, B1=1.0))
@@ -74,13 +73,13 @@ def test_model_declarations_and_instance_policy():
     operator = ModelOperator(model, "T2", bounds={"T2": (10.0, 300.0)}, amplitude=False)
     torch.testing.assert_close(operator(operator.initial((1,), T2=80.0))[0], signal)
     flip = torch.full((4,), 150.0, requires_grad=True)
-    _, jac = model(diff=("T2",), T2=80.0, flip=flip)
+    _, jac = model._jacobian(diff=("T2",), T2=80.0, flip=flip)
     cost = crlb(jac).sum()
     (grad,) = torch.autograd.grad(cost, flip)
     assert torch.isfinite(grad).all() and grad.abs().max() > 0
 
     def objective(flip):
-        _, jac = model(diff=("T2",), T2=80.0, flip=flip)
+        _, jac = model._jacobian(diff=("T2",), T2=80.0, flip=flip)
         return crlb(jac).sum()
 
     design = SequenceDesign(objective, flip=Bounded(flip.detach(), 90.0, 180.0))
@@ -89,22 +88,18 @@ def test_model_declarations_and_instance_policy():
     assert result.loss[-1] <= result.loss[0]
 
 
-def test_tissue_alias_and_conflict():
-    class Alias(EchoTrain):
-        properties = {"T1": "t1_ms", "relaxation_ms": "t2_ms", "B1": "b1"}
-
+def test_tissue_default_and_fixed_values():
     protocol = dict(flip=torch.full((4,), 150.0), ESP=5.0, T1=1000.0)
-    model = Alias(**protocol)
-    torch.testing.assert_close(
-        model(relaxation_ms=80.0), EchoTrain(**protocol)(T2=80.0)
-    )
-    with pytest.raises(ValueError, match="multiple aliases"):
-        model(T2=80.0, relaxation_ms=80.0)
+    model = EchoTrain(**protocol, T2=90.0, B1=0.8)
+    assert set(model.tissue) == {"T1", "T2", "B1"}
+    assert set(model.protocol) == {"flip", "ESP"}
+    torch.testing.assert_close(model(), EchoTrain(**protocol)(T2=90.0, B1=0.8))
+    torch.testing.assert_close(model(T2=80.0), EchoTrain(**protocol)(T2=80.0, B1=0.8))
 
 
 def test_unimplemented_epg_property_rejected():
     class Unknown(EchoTrain):
-        properties = ("T1", "T2", "arbitrary")
+        properties = {"T1": None, "T2": None, "arbitrary": None}
 
     with pytest.raises(ValueError, match="unknown tissue"):
         Unknown(flip=torch.full((4,), 150.0), ESP=5.0)(
@@ -114,16 +109,15 @@ def test_unimplemented_epg_property_rejected():
 
 def test_analytical_model_needs_only_one_hook():
     class Decay(ClosedFormModel):
-        properties = ("decay",)
-        tissue_defaults = {"decay": 80.0}
+        properties = {"decay": 80.0}
 
         def _evaluate(self, properties, *, TE):
             p = self._with_contrast_axis(properties, TE)
             return torch.exp(-TE / p["decay"])
 
     model = Decay(TE=[10.0, 20.0, 40.0])
-    assert model.variables == ("TE",)
-    signal, jac = model(diff="decay")
+    assert model._protocol_names == ("TE",)
+    signal, jac = model._jacobian(diff="decay")
     torch.testing.assert_close(
         signal, torch.exp(-torch.tensor([10.0, 20.0, 40.0]) / 80.0)
     )
@@ -134,21 +128,21 @@ def test_imported_model_rf_resources():
     protocol = dict(flip=torch.full((4,), 150.0), ESP=5.0, T1=1000.0)
     description = EchoTrain(**protocol)._describe()
     pulse = replace(description.rf_definitions[0], bandwidth_hz=1234.0)
-    model = EchoTrain(description, _rf_definitions={0: pulse})
+    model = EchoTrain(_description=description, _rf_definitions={0: pulse})
     assert model._describe().rf_definitions[0] == pulse
     other = replace(pulse, bandwidth_hz=2345.0)
-    rebound = EchoTrain(description, _rf_definitions={0: other})
+    rebound = EchoTrain(_description=description, _rf_definitions={0: other})
     assert rebound._describe().rf_definitions[0] == other
     assert model._describe().rf_definitions[0] == pulse
 
 
 def test_description_constructor_retains_concrete_model():
     description = EchoTrain(flip=torch.full((4,), 150.0), ESP=5.0)._describe()
-    model = EchoTrain(description, states=12)
+    model = EchoTrain(_description=description, states=12)
     assert type(model) is EchoTrain
     assert model.handlers is EchoTrain.handlers
     assert len(model(T1=1000.0, T2=80.0)) == 4
     with pytest.raises(TypeError, match="declare handlers"):
-        EchoTrain(description, handlers=EchoTrain.handlers)
+        EchoTrain(_description=description, handlers=EchoTrain.handlers)
     with pytest.raises(TypeError):
         SignalModel(description)

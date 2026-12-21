@@ -37,7 +37,7 @@ from ._parameters import (
     features_of,
     wants_bound_pool,
 )
-from ._transition import SliceProfile, across_the_slice
+from ._transition import SliceProfile, _operator_slice_profile
 from ._transmit import shim_rows, transmit_field
 
 RecordMode = Literal["all", "acquired", "echo"]
@@ -110,7 +110,7 @@ def _absorption_table(
     voxel = float(b0_hz.detach().abs().max()) if b0_hz.numel() else 0.0
     reach_hz = largest_pulse_offset(description) + voxel
     bound_t2_s = _bound_t2_s(t2_bound_ms)
-    if spectral:
+    if spectral or any(event._spectral_absorption for event in description.events):
         return spectral_lineshape(
             description,
             event_offsets(description),
@@ -118,6 +118,7 @@ def _absorption_table(
             bound_t2_s=bound_t2_s,
             rf_raster_time_s=rf_raster_time_s,
             device=device,
+            all_pulses=spectral,
         )
     return lineshape_reaching(reach_hz, bound_t2_s=bound_t2_s, device=device), None
 
@@ -283,12 +284,24 @@ class TissueProperties:
     t2_bound_ms: Any = BOUND_T2_MS
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, init=False)
 class SimulationResult:
     """Samples and acquisition metadata from an EPG simulation.
 
     The time, event, repetition and echo index of each signal sample locate
     the recorded ADC event within the simulated sequence.
+
+    Parameters
+    ----------
+    model : EPGModel
+        Event-based model whose raw samples and timing are required.
+    record : {"all", "acquired", "echo"}, default=None
+        ADC selection, following the model unless explicitly specified.
+    repetitions : int or "auto", default=None
+        Repetitions to simulate before recording the final one; by default
+        use the model's protocol and steady-state policy.
+    **values
+        Tissue and protocol values for the simulation.
 
     Attributes
     ----------
@@ -307,7 +320,7 @@ class SimulationResult:
     --------
     >>> from blochsim.models import FSEModel
     >>> model = FSEModel(flip=[150.0] * 4, ESP=5.0)
-    >>> result = model(T1=1000.0, T2=80.0, return_result=True)
+    >>> result = SimulationResult(model, T1=1000.0, T2=80.0)
     >>> result.signal.shape
     torch.Size([4])
     """
@@ -317,6 +330,51 @@ class SimulationResult:
     event_index: torch.Tensor
     repetition: torch.Tensor
     echo: torch.Tensor
+
+    def __init__(
+        self,
+        model: Any,
+        *,
+        record: RecordMode | None = None,
+        repetitions: int | str | None = None,
+        **values: Any,
+    ) -> None:
+        """Simulate the native ADC samples for an event-based model.
+
+        Parameters
+        ----------
+        model : EPGModel
+            Event-based model whose raw samples and timing are required.
+        **values
+            Tissue and protocol values for the simulation.
+        """
+        from .._model import EPGModel
+
+        if not isinstance(model, EPGModel):
+            raise TypeError("SimulationResult requires an EPGModel")
+        if repetitions is not None:
+            values["_repetitions"] = repetitions
+        result = model._adc_result(record=record, **values)
+        for name in ("signal", "time_us", "event_index", "repetition", "echo"):
+            object.__setattr__(self, name, getattr(result, name))
+
+    @classmethod
+    def _from_samples(
+        cls,
+        signal: torch.Tensor,
+        time_us: torch.Tensor,
+        event_index: torch.Tensor,
+        repetition: torch.Tensor,
+        echo: torch.Tensor,
+    ) -> SimulationResult:
+        result = object.__new__(cls)
+        for name, value in zip(
+            ("signal", "time_us", "event_index", "repetition", "echo"),
+            (signal, time_us, event_index, repetition, echo),
+            strict=True,
+        ):
+            object.__setattr__(result, name, value)
+        return result
 
 
 class EpgEngine:
@@ -392,8 +450,11 @@ class EpgEngine:
 
         if carries_one_order(description):
             once = self.simulate(description, tissue, **{**run, "nstates": 1})
-            return replace(
-                once,
+            return SimulationResult._from_samples(
+                time_us=once.time_us,
+                event_index=once.event_index,
+                repetition=once.repetition,
+                echo=once.echo,
                 signal=settled_state(
                     lambda probed, **extra: (
                         self.simulate(
@@ -421,8 +482,7 @@ class EpgEngine:
         # ones it took, so it is labelled as the first is: a caller reads the
         # echo times of the sequence, not of the settling.
         first = result.repetition == 0
-        return replace(
-            result,
+        return SimulationResult._from_samples(
             signal=limit,
             time_us=result.time_us[first],
             event_index=result.event_index[first],
@@ -516,7 +576,13 @@ class EpgEngine:
             )
             if _receiver == 1:
                 return settled
-            return replace(settled, signal=settled.signal * _receiver)
+            return SimulationResult._from_samples(
+                settled.signal * _receiver,
+                settled.time_us,
+                settled.event_index,
+                settled.repetition,
+                settled.echo,
+            )
         repetitions = _as_integer(repetitions, "repetitions")
         if repetitions < 1:
             raise ValueError("repetitions must be positive")
@@ -576,7 +642,9 @@ class EpgEngine:
         if nstates < 1:
             raise ValueError("nstates must be positive")
 
-        across_slice = across_the_slice(across_slice)
+        across_slice = _operator_slice_profile(description, across_slice)
+        if across_slice is not None:
+            events = None
         absorption, origins = (
             _absorption_table(
                 description,
@@ -614,7 +682,7 @@ class EpgEngine:
             raise RuntimeError(
                 f"no fused EPG kernel is available for a tissue on {where}"
             )
-        return SimulationResult(*accelerated)
+        return SimulationResult._from_samples(*accelerated)
 
 
 # %% private module subroutines

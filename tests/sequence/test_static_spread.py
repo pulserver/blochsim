@@ -342,14 +342,14 @@ def test_a_model_declares_it_like_any_other_property():
     from blochsim.sequence._parameters import features_of
 
     class AliasModel(EPGModel):
-        properties = {"T1": "t1_ms", "T2": "t2_ms", "T2p": "t2_prime_ms"}
+        properties = {"T1": None, "T2": None, "T2prime": None}
 
         def layout(self, **protocol):
             raise NotImplementedError("imported or internal test model")
 
     physics = AliasModel()
     declared = {"T1": T1_MS, "T2": T2_MS}
-    tissue = physics._tissue({**declared, "T2p": T2_PRIME_MS})
+    tissue = physics._tissue({**declared, "T2prime": T2_PRIME_MS})
     assert tissue.t2_prime_ms == T2_PRIME_MS
     assert "T2_PRIME" in features_of(tissue)
     # Left out, it is at its identity and the signal carries no spread at all.

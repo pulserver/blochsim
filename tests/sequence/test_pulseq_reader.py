@@ -182,7 +182,7 @@ def test_the_steady_state_is_the_spoiled_gradient_echo_closed_form(gradient_echo
     echo_time_ms = 1e-3 * (
         described.events[2].timestamp_us - described.events[0].timestamp_us
     )
-    played = Gre.from_pulseq(_sequence, states=1, repetitions=400)(
+    played = Gre.from_pulseq(_sequence, states=1, _repetitions=400)(
         T1=torch.tensor([830.0]), T2=torch.tensor([80.0]), M0=1.0
     )
     closed = SPGRModel(flip=FLIP_DEG, TR=TR_S * 1e3, TE=echo_time_ms)(
@@ -222,10 +222,12 @@ def test_recording_echoes_keeps_the_central_readout_alone(tmp_path):
         def layout(self, **protocol):
             raise NotImplementedError("imported or internal test model")
 
-    played = Gre(SequenceDescription.from_pulseq(path), states=1)
+    played = Gre.from_pulseq(path, states=1)
     tissue = dict(T1=torch.tensor([830.0]), T2=torch.tensor([80.0]), M0=1.0)
-    assert played(**tissue, record="all").shape[-1] == 2
-    assert played(**tissue, record="echo").shape[-1] == 1
+    from blochsim import SimulationResult
+
+    assert SimulationResult(played, record="all", **tissue).signal.shape[-1] == 2
+    assert SimulationResult(played, record="echo", **tissue).signal.shape[-1] == 1
 
 
 def test_a_file_without_a_declared_repetition_is_refused(tmp_path):
@@ -328,9 +330,17 @@ def test_a_slice_selective_pulse_from_a_file_excites_only_its_slice(tmp_path):
             raise NotImplementedError("imported or internal test model")
 
     tissue = dict(T1=torch.tensor([830.0]), T2=torch.tensor([80.0]), M0=1.0)
-    played = Gre(SequenceDescription.from_pulseq(path), states=1)
+    played = Gre.from_pulseq(path, states=1)
     centre = played(**tissue).abs()
-    across = played(**tissue, across_slice=41).abs()
+
+    class Selective(Excitation):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, slice_samples=41, **kwargs)
+
+    class IntegratedGRE(Gre):
+        handlers = replace(Gre.handlers, excitation=Selective)
+
+    across = IntegratedGRE.from_pulseq(path, states=1)(**tissue).abs()
     assert float(across / centre) == pytest.approx(0.5, abs=0.03)
 
 
@@ -396,7 +406,7 @@ def test_wait_handler_receives_each_non_rf_non_adc_block(gradient_echo):
         def layout(self, **protocol):
             raise NotImplementedError("imported or internal test model")
 
-    model = GRE(description)
+    model = GRE(_description=description)
     assert intervals == pytest.approx(
         [sequence.block_durations[2], sequence.block_durations[4]]
     )
@@ -413,4 +423,4 @@ def test_wait_handler_receives_each_non_rf_non_adc_block(gradient_echo):
         events=tuple(replace(e, block_duration_us=None) for e in description.events),
     )
     with pytest.raises(ValueError, match="no Pulseq block duration"):
-        GRE(unknown)
+        GRE(_description=unknown)

@@ -50,7 +50,7 @@ operator = ModelOperator(
     MultiEchoModel(TE=TE, T1=1000.0), "T2", bounds={"T2": (10.0, 300.0)}
 )
 maps = operator.initial((64, 64), T2=80.0)
-operator.names, operator.A(maps)[0, 0].abs()
+operator.names, operator(maps)[0, 0].abs()
 ```
 
 ```text

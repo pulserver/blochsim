@@ -230,13 +230,13 @@ def played(description, **properties):
     """Return the settled playing's two samples, as signed magnetizations.
 
     ``from_description`` is the route a stream from a scanner takes, and
-    ``record="echo"`` keeps the readouts flagged as reaching the k-space
+    ``_record="echo"`` keeps the readouts flagged as reaching the k-space
     origin. The kernels return transverse magnetization, whose phase carries
     the sign the closed form writes directly.
     """
     replayed = MP2RAGETrainModel(
-        description,
-        record="echo",
+        _description=description,
+        _record="echo",
         states=1,
     )
     signal = replayed(**properties, repetitions=REPETITIONS)

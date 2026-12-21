@@ -67,17 +67,18 @@ class MRFModel(EPGModel):
     """
 
     properties = {
-        "T1": "t1_ms",
-        "T2": "t2_ms",
-        "M0": "m0",
-        "B1": "b1",
-        "inv_efficiency": "inversion_efficiency",
+        "T1": None,
+        "T2": None,
+        "M0": 1.0,
+        "B1": 1.0,
+        "inv_efficiency": 1.0,
     }
+    _protocol_repetitions = True
     handlers = EventHandlers(
         excitation=Excitation, readout=SampleThenShift, inversion=IdealInversion
     )
     states = 10
-    receiver = 1j
+    _receiver = 1j
 
     def layout(
         self,

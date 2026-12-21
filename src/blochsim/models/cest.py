@@ -73,21 +73,21 @@ class LorentzianModel(ClosedFormModel):
         print(signal.shape)
     """
 
-    properties = ("M0",)
+    properties = {"M0": 1.0}
     pools: int = 1
 
     def __init__(self, pools: int = 1, **values: Any) -> None:
         self.pools = int(pools)
         if self.pools < 1:
             raise ValueError(f"a Z-spectrum needs at least one pool, got {pools}")
-        self.properties = (
-            "M0",
-            *(
-                f"pool{index}_{what}"
+        self.properties = {
+            "M0": 1.0,
+            **{
+                f"pool{index}_{what}": None
                 for index in range(1, self.pools + 1)
                 for what in ("amplitude", "width", "shift")
-            ),
-        )
+            },
+        }
         super().__init__(**values)
 
     def _evaluate(
@@ -182,11 +182,11 @@ class CESTModel(EPGModel):
     """
 
     properties = {
-        "T1": "t1_ms",
-        "T2": "t2_ms",
-        "M0": "m0",
-        "B1": "b1",
-        "B0": "b0_hz",
+        "T1": None,
+        "T2": None,
+        "M0": 1.0,
+        "B1": 1.0,
+        "B0": 0.0,
     }
     # The pulses are played in the rotating frame and the delay before the
     # read spoils, so no order but zero ever holds anything.

@@ -65,7 +65,9 @@ file_signal = from_file(T1=1000.0, T2=torch.tensor([80.0, 110.0]))
 other = MRFModel.from_pulseq(SEQ_FILE, states=20)(T1=1000.0, T2=80.0)
 print(f"FSE versus MRF handler difference: {(file_signal[0] - other).abs().max():.3g}")
 
-result = from_file(T1=1000.0, T2=torch.tensor([80.0, 110.0]), return_result=True)
+from blochsim import SimulationResult
+
+result = SimulationResult(from_file, T1=1000.0, T2=torch.tensor([80.0, 110.0]))
 print(result.signal.shape)
 # sphinx_gallery_start_ignore
 fig, ax = plt.subplots(figsize=(PAGE_WIDTH, 0.4 * PAGE_WIDTH))
