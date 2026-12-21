@@ -1311,6 +1311,31 @@ def ideal_rf_definition(definition_id: int = 0) -> RfDefinition:
     )
 
 
+def _static_rf_envelope(waveform: Any) -> Any:
+    if not isinstance(waveform, torch.Tensor):
+        return waveform
+    if torch._C._functorch.is_functorch_wrapped_tensor(waveform):
+        raise ValueError(
+            "prepare static RF waveforms outside differentiation; "
+            "use SampledRFPulse for differentiable waveform samples"
+        )
+    # Resource metadata is constant even when a tissue JVP is being evaluated.
+    with torch._C._DisableFuncTorch():
+        return waveform.detach().cpu().numpy()
+
+
+def _shim_definition(identifier: int, shim: Any) -> ShimDefinition:
+    weights = torch.as_tensor(shim)
+    if weights.ndim != 1 or not weights.numel():
+        raise ValueError("shim must contain one complex weight per transmit channel")
+    if not weights.is_complex():
+        weights = torch.complex(
+            weights.to(torch.get_default_dtype()),
+            torch.zeros_like(weights, dtype=torch.get_default_dtype()),
+        )
+    return ShimDefinition(identifier, weights.abs(), weights.angle())
+
+
 def _resolve_operator_resources(
     description: SequenceDescription,
 ) -> SequenceDescription:
@@ -1346,21 +1371,8 @@ def _resolve_operator_resources(
             key = (id(waveform), dwell, bandwidth, bands, band_width)
             if key not in wave_ids:
                 identifier = max(definitions, default=0) + 1
-                if isinstance(waveform, torch.Tensor):
-                    if torch._C._functorch.is_functorch_wrapped_tensor(waveform):
-                        raise ValueError(
-                            "prepare static RF waveforms outside differentiation; "
-                            "use SampledRFPulse for differentiable waveform samples"
-                        )
-                    # Resource metadata is constant even when a tissue JVP is
-                    # being evaluated. Avoid wrapping this static tensor in
-                    # the active transform before exporting it to NumPy.
-                    with torch._C._DisableFuncTorch():
-                        envelope = waveform.detach().cpu().numpy()
-                else:
-                    envelope = waveform
                 definitions[identifier] = rf_definition(
-                    envelope,
+                    _static_rf_envelope(waveform),
                     dwell_s=dwell,
                     bandwidth_hz=bandwidth,
                     band_frequency_offsets_hz=bands,
@@ -1374,19 +1386,7 @@ def _resolve_operator_resources(
             key = id(event._shim)
             if key not in shim_ids:
                 identifier = max(shims, default=0) + 1
-                weights = torch.as_tensor(event._shim)
-                if weights.ndim != 1 or not weights.numel():
-                    raise ValueError(
-                        "shim must contain one complex weight per transmit channel"
-                    )
-                if not weights.is_complex():
-                    weights = torch.complex(
-                        weights.to(torch.get_default_dtype()),
-                        torch.zeros_like(weights, dtype=torch.get_default_dtype()),
-                    )
-                shims[identifier] = ShimDefinition(
-                    identifier, weights.abs(), weights.angle()
-                )
+                shims[identifier] = _shim_definition(identifier, event._shim)
                 shim_ids[key] = identifier
             params[5] = shim_ids[key]
         events.append(replace(event, params=tuple(params), _waveform=None, _shim=None))
