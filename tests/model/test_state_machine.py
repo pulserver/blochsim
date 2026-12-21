@@ -440,3 +440,35 @@ def test_spgr_train_honors_custom_excitation():
 
     model = CustomSPGR(**protocol)
     assert model(**TISSUE).abs().max() < 1e-6
+
+
+def test_geometry_override_applies_to_the_call_without_mutating_the_model():
+    protocol = _with(unbalanced_handlers)
+    tissue = {**TISSUE, "D": 2.0}
+    geometry = {"crusher_dephasing_rad": 2 * torch.pi, "voxel_size_m": 2e-6}
+    baseline = protocol(**tissue)
+    adjusted = protocol(**tissue, **geometry)
+    configured = type(protocol)(flip=FLIP, TR=10.0, **geometry)
+    torch.testing.assert_close(adjusted, configured(**tissue))
+    assert not torch.allclose(adjusted, baseline)
+    torch.testing.assert_close(protocol(**tissue), baseline)
+
+    described = protocol._describe(flip=FLIP, TR=10.0)
+    imported = type(protocol)(_description=described, states=8)
+    reference = type(protocol)(_description=replace(described, **geometry), states=8)
+    torch.testing.assert_close(imported(**tissue, **geometry), reference(**tissue))
+    torch.testing.assert_close(imported(**tissue), baseline)
+
+
+def test_repetition_override_belongs_to_model_or_raw_adc_result():
+    from blochsim import SimulationResult
+
+    model = _with(unbalanced_handlers)
+    with pytest.raises(TypeError, match="repetitions belong"):
+        model(**TISSUE, repetitions=2)
+    raw = SimulationResult(model, repetitions=3, **TISSUE)
+    repeated = model._bind(_repetitions=3)
+    expected = SimulationResult(repeated, **TISSUE)
+    torch.testing.assert_close(raw.signal, expected.signal)
+    assert torch.equal(raw.repetition, expected.repetition)
+    assert raw.repetition.max() > SimulationResult(model, **TISSUE).repetition.max()

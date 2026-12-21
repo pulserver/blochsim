@@ -293,3 +293,44 @@ def test_shared_gradient_calibration_and_conflicting_grids():
 
     with pytest.raises(ValueError, match="shared slice sampling grid"):
         Profiles()(T1=1000.0, T2=80.0)
+
+
+def test_public_result_and_derivative_device_arguments():
+    model = SpinEchoModel(TE=5.0, TR=1000.0, T1=1000.0, T2=80.0)
+    torch.testing.assert_close(model(device="cpu"), model())
+    torch.testing.assert_close(model.jacobian("T2", device="cpu"), model.jacobian("T2"))
+    with pytest.raises(TypeError, match="requires an EPGModel"):
+        blochsim.SimulationResult(model)
+    with pytest.raises(ValueError, match="single CUDA device or 'cpu'"):
+        SpinEchoModel(execution=["cpu", "cpu"])
+
+
+def test_static_rf_resources_accept_real_shims_and_refuse_invalid_resources():
+    from blochsim.sequence._description import (
+        SequenceDescription,
+        _resolve_operator_resources,
+        ideal_rf_definition,
+    )
+
+    def describe(waveform, shim):
+        event = Excitation(1.0, waveform=waveform, dwell_s=1e-5, shim=shim)._emit(0.0)[
+            0
+        ]
+        return _resolve_operator_resources(
+            SequenceDescription(0, 1000, (event,), {0: ideal_rf_definition()})
+        )
+
+    real = describe([1.0] * 5, [1.0, 0.5])
+    complex_ = describe(torch.ones(5), [1.0 + 0j, 0.5 + 0j])
+    a, b = (
+        tuple(real.shim_definitions.values())[0],
+        tuple(complex_.shim_definitions.values())[0],
+    )
+    torch.testing.assert_close(a.magnitudes, b.magnitudes)
+    torch.testing.assert_close(a.phases_rad, b.phases_rad)
+    with pytest.raises(ValueError, match="one complex weight"):
+        describe([1.0] * 5, [])
+    with pytest.raises(ValueError, match="prepare static RF waveforms"):
+        torch.func.jvp(
+            lambda wave: describe(wave, [1.0]), (torch.ones(5),), (torch.ones(5),)
+        )
