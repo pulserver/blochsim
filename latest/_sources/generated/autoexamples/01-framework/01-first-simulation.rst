@@ -136,11 +136,13 @@ pulse sequence and patient. At 60 degrees, stimulated echoes and other
 coherence pathways contribute to the signal. We retain more EPG orders for
 this simulation and verify convergence below.
 
-.. GENERATED FROM PYTHON SOURCE LINES 91-107
+.. GENERATED FROM PYTHON SOURCE LINES 91-109
 
 .. code-block:: Python
 
-    signal60 = fse(flip=torch.full((48,), 60.0), T1=1000.0, T2=T2, states=193)
+    signal60 = FSEModel(ESP=5.0, TR=3000.0, states=193)(
+        flip=torch.full((48,), 60.0), T1=1000.0, T2=T2
+    )
 
 
 
@@ -155,7 +157,7 @@ this simulation and verify convergence below.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 108-121
+.. GENERATED FROM PYTHON SOURCE LINES 110-122
 
 Refocusing pulses below 180 degrees transfer part of the transverse
 magnetization to longitudinal states. Later pulses can return this stored
@@ -168,14 +170,14 @@ Tissue derivatives
 ------------------
 
 Model-based T2 fitting, as well as Cramér-Rao bound analysis, needs the
-derivative of the signal with respect to T2. ``jacobian`` returns the signal
-and its derivatives with respect to the named properties:
+derivative of the signal with respect to T2. ``jacobian()`` returns derivatives of the signal with respect to the named properties:
 
-.. GENERATED FROM PYTHON SOURCE LINES 121-123
+.. GENERATED FROM PYTHON SOURCE LINES 122-125
 
 .. code-block:: Python
 
-    signal, dT2 = fse(diff="T2", flip=flip, T1=1000.0, T2=T2)
+    signal = fse(flip=flip, T1=1000.0, T2=T2)
+    dT2 = fse.jacobian("T2", flip=flip, T1=1000.0, T2=T2)
 
 
 
@@ -184,13 +186,13 @@ and its derivatives with respect to the named properties:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 124-127
+.. GENERATED FROM PYTHON SOURCE LINES 126-129
 
 The derivative is computed in forward mode alongside the signal, not by
 finite differences. As a check, compare it with a forward difference over a
 1 ms step:
 
-.. GENERATED FROM PYTHON SOURCE LINES 127-144
+.. GENERATED FROM PYTHON SOURCE LINES 129-146
 
 .. code-block:: Python
 
@@ -219,19 +221,18 @@ finite differences. As a check, compare it with a forward difference over a
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 145-164
+.. GENERATED FROM PYTHON SOURCE LINES 147-165
 
 The two derivatives agree within the accuracy of this finite difference.
 For a monoexponential signal at fixed initial amplitude, the magnitude of
 the T2 derivative peaks at TE = T2; optimal sampling for a joint fit also
 depends on the other unknowns and noise. Pass several property names to
-``jacobian(("T1", "T2"), ...)`` to obtain a separate derivative for each.
+``jacobian("T1", "T2", ...)`` to obtain a separate derivative for each.
 
 Accuracy and devices
 --------------------
 
-Two settings control accuracy and cost. Both can be passed to the
-constructor or to the call.
+Two settings control accuracy and cost. Set the state budget at construction and the execution device at construction or evaluation.
 
 ``states`` is the number of retained EPG orders, including order zero. The
 number required depends on the gradient shifts, pulse angles and repetition
@@ -241,14 +242,16 @@ reference for this idealized schedule. Compare smaller state budgets against
 that reference: truncating higher orders can change later echoes when the
 pulses transfer their magnetization back to observable orders.
 
-.. GENERATED FROM PYTHON SOURCE LINES 164-171
+.. GENERATED FROM PYTHON SOURCE LINES 165-174
 
 .. code-block:: Python
 
     flip60 = torch.full((48,), 60.0)
-    reference = fse(flip=flip60, T1=1000.0, T2=T2, states=193)
+    reference = FSEModel(ESP=5.0, TR=3000.0, states=193)(flip=flip60, T1=1000.0, T2=T2)
     for states in (10, 24, 48, 64, 96, 128):
-        approximate = fse(flip=flip60, T1=1000.0, T2=T2, states=states)
+        approximate = FSEModel(ESP=5.0, TR=3000.0, states=states)(
+            flip=flip60, T1=1000.0, T2=T2
+        )
         error = (approximate - reference).abs().max() / reference.abs().max()
         print(f"{states:3d} states: {error:.2%} relative error")
 
@@ -270,7 +273,7 @@ pulses transfer their magnetization back to observable orders.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 172-182
+.. GENERATED FROM PYTHON SOURCE LINES 175-185
 
 Even 48 orders materially change this 60-degree train. With the tissue
 parameters above, 96 and 128 orders agree with the reference at the printed
@@ -283,7 +286,7 @@ inputs, automatic GPU execution can distribute voxel batches across available
 GPUs, according to their memory capacity, and return the result to the input
 device. Select ``"cpu"`` or a specific device to override this behavior:
 
-.. GENERATED FROM PYTHON SOURCE LINES 182-184
+.. GENERATED FROM PYTHON SOURCE LINES 185-187
 
 .. code-block:: Python
 
@@ -296,26 +299,28 @@ device. Select ``"cpu"`` or a specific device to override this behavior:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 185-188
+.. GENERATED FROM PYTHON SOURCE LINES 188-191
 
 To use a particular GPU, select it with ``execution="cuda:0"`` or
 supply tensor inputs on that device. See the user guide for installation of
 the optional GPU kernels.
 
-.. GENERATED FROM PYTHON SOURCE LINES 190-195
+.. GENERATED FROM PYTHON SOURCE LINES 193-198
 
 Reuse the model when evaluating different tissues with the same protocol.
 When possible, BlochSim caches the sequence structure rather than rebuilding
 it for each evaluation.
 
-Use the model’s Jacobian method to return the signal and its derivative:
+Evaluate the signal and use the model’s Jacobian method for its derivative:
 
-.. GENERATED FROM PYTHON SOURCE LINES 195-198
+.. GENERATED FROM PYTHON SOURCE LINES 198-203
 
 .. code-block:: Python
 
 
-    signal, dT2 = FSEModel()(diff="T2", flip=flip, ESP=5.0, TR=3000.0, T1=1000.0, T2=T2)
+    fse = FSEModel(ESP=5.0, TR=3000.0)
+    signal = fse(flip=flip, T1=1000.0, T2=T2)
+    dT2 = fse.jacobian("T2", flip=flip, T1=1000.0, T2=T2)
 
 
 
@@ -324,7 +329,7 @@ Use the model’s Jacobian method to return the signal and its derivative:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 199-206
+.. GENERATED FROM PYTHON SOURCE LINES 204-211
 
 Exercise
 --------
@@ -337,7 +342,7 @@ convergence with respect to the number of EPG orders.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.739 seconds)
+   **Total running time of the script:** (0 minutes 1.540 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_01-first-simulation.py:

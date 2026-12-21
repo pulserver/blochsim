@@ -81,7 +81,7 @@ values = dict(T1=1000.0, T2=80.0)
 protocol = dict(flip=[150.0] * 8, ESP=5.0, TR=3000.0)
 signal = fse_sim(**protocol, **values)
 model = FSEModel(**protocol)
-signal, jacobian = model(diff="T2", **values)
+jacobian = model.jacobian("T2", **values)
 ```
 
 | Function | Model |

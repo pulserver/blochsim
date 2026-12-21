@@ -310,13 +310,12 @@ slice-selective 90-degree SLR pulse designed for a 5 mm slice:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 227-230
+.. GENERATED FROM PYTHON SOURCE LINES 227-229
 
-Each RF operator specifies its envelope. ``across_slice`` sets the number of
-positions through the slice used for signal integration. Without it, the
-model evaluates only the centre of the slice.
+Each RF operator specifies its envelope and can request spatial sampling.
+The engine uses one shared grid for the magnetization through the slice.
 
-.. GENERATED FROM PYTHON SOURCE LINES 230-275
+.. GENERATED FROM PYTHON SOURCE LINES 229-285
 
 .. code-block:: Python
 
@@ -325,7 +324,18 @@ model evaluates only the centre of the slice.
 
     hard = FSEModel(**PROTOCOL)(flip=angles)
     centre = ShapedFSE(**PROTOCOL)(flip=angles)
-    across = ShapedFSE(**PROTOCOL, across_slice=21)(flip=angles)
+
+
+    class IntegratedExcitation(ShapedExcitation):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, slice_samples=21, **kwargs)
+
+
+    class IntegratedFSE(ShapedFSE):
+        handlers = replace(ShapedFSE.handlers, excitation=IntegratedExcitation)
+
+
+    across = IntegratedFSE(**PROTOCOL)(flip=angles)
 
 
 
@@ -349,7 +359,7 @@ model evaluates only the centre of the slice.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 276-295
+.. GENERATED FROM PYTHON SOURCE LINES 286-305
 
 The RF pulse produces a nearly uniform flip across its passband and a
 smaller flip outside. For this waveform, the centre-of-slice signal is
@@ -371,7 +381,7 @@ values below are the white matter model of Malik et al. (Magn. Reson. Med.
 2018), on a spoiled gradient echo train driven to steady state. Changing the
 readout handler changes the dephasing assumption of the model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 295-324
+.. GENERATED FROM PYTHON SOURCE LINES 305-334
 
 .. code-block:: Python
 
@@ -411,12 +421,12 @@ readout handler changes the dephasing assumption of the model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 325-327
+.. GENERATED FROM PYTHON SOURCE LINES 335-337
 
 A pool fraction is a tissue property, so sweeping it is one call over many
 voxels. At a fraction of zero both must return the one-pool signal:
 
-.. GENERATED FROM PYTHON SOURCE LINES 327-365
+.. GENERATED FROM PYTHON SOURCE LINES 337-375
 
 .. code-block:: Python
 
@@ -446,7 +456,7 @@ voxels. At a fraction of zero both must return the one-pool signal:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 366-374
+.. GENERATED FROM PYTHON SOURCE LINES 376-384
 
 With these chosen parameters, the secondary free pool increases the
 measured signal and the semisolid pool decreases it. Both changes depend
@@ -457,7 +467,7 @@ observable magnetization through exchange and saturation.
 Both free-pool exchange and semisolid magnetization transfer can be
 included in the same model evaluation:
 
-.. GENERATED FROM PYTHON SOURCE LINES 374-382
+.. GENERATED FROM PYTHON SOURCE LINES 384-392
 
 .. code-block:: Python
 
@@ -479,7 +489,7 @@ included in the same model evaluation:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 383-392
+.. GENERATED FROM PYTHON SOURCE LINES 393-402
 
 Off resonance
 -------------
@@ -491,7 +501,7 @@ train develops a periodic frequency response. This difference is specific
 to the readout and timing assumptions, not a general absence of B0 effects
 in unbalanced acquisitions.
 
-.. GENERATED FROM PYTHON SOURCE LINES 392-412
+.. GENERATED FROM PYTHON SOURCE LINES 402-422
 
 .. code-block:: Python
 
@@ -519,7 +529,7 @@ in unbalanced acquisitions.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 413-423
+.. GENERATED FROM PYTHON SOURCE LINES 423-433
 
 The signal repeats every 1 / TR = 100 Hz, with the dotted lines at the band
 centres.
@@ -532,7 +542,7 @@ magnetization (unity is perfect inversion). The effect on contrast is
 strongest near the beginning of this inversion-prepared train and diminishes
 as the preceding inversion becomes less influential.
 
-.. GENERATED FROM PYTHON SOURCE LINES 423-443
+.. GENERATED FROM PYTHON SOURCE LINES 433-453
 
 .. code-block:: Python
 
@@ -559,7 +569,7 @@ as the preceding inversion becomes less influential.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 444-454
+.. GENERATED FROM PYTHON SOURCE LINES 454-464
 
 Diffusion and flow
 ------------------
@@ -572,16 +582,27 @@ scale, the diffusion and gradient-induced flow phase terms are inactive;
 flow washout can still occur if a voxel length is specified. Specify ``D``
 in µm²/ms and velocity ``v`` in m/s.
 
-.. GENERATED FROM PYTHON SOURCE LINES 454-467
+.. GENERATED FROM PYTHON SOURCE LINES 464-488
 
 .. code-block:: Python
 
-    moving = MRFModel(
+    from blochsim.operators import SampleThenShift
+
+
+    class DephasingReadout(SampleThenShift):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, dephasing_rad=4.0 * math.pi, **kwargs)
+
+
+    class MovingMRF(MRFModel):
+        handlers = replace(MRFModel.handlers, readout=DephasingReadout)
+
+
+    moving = MovingMRF(
         flip=FLIP_DEG,
         TR=10.0,
         TI=20.0,
         states=20,
-        crusher_dephasing_rad=4.0 * math.pi,
         voxel_size_m=1e-3,
     )
     diffusivities = torch.tensor([0.0, 1.0, 2.0, 3.0])
@@ -596,13 +617,13 @@ in µm²/ms and velocity ``v`` in m/s.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 468-471
+.. GENERATED FROM PYTHON SOURCE LINES 489-492
 
 Diffusion causes relatively small changes for this gradient schedule.
 The plot shows the difference from the zero-diffusion signal, normalized
 by its peak amplitude. Flow produces a larger change for these parameters.
 
-.. GENERATED FROM PYTHON SOURCE LINES 471-502
+.. GENERATED FROM PYTHON SOURCE LINES 492-523
 
 
 
@@ -623,7 +644,7 @@ by its peak amplitude. Flow produces a larger change for these parameters.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 503-515
+.. GENERATED FROM PYTHON SOURCE LINES 524-536
 
 Diffusion attenuates coherence pathways with nonzero spatial wavenumber.
 Flow changes the phase of those pathways and replaces some of the
@@ -638,7 +659,7 @@ these parameters explicitly produces the same result as leaving them out.
 The dispatcher can avoid unnecessary computation for inactive physics when
 the path permits it.
 
-.. GENERATED FROM PYTHON SOURCE LINES 515-528
+.. GENERATED FROM PYTHON SOURCE LINES 536-549
 
 .. code-block:: Python
 
@@ -668,7 +689,7 @@ the path permits it.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 529-543
+.. GENERATED FROM PYTHON SOURCE LINES 550-564
 
 The kernels already support up to four additional exchanging free pools and
 one semisolid pool. Physics beyond the implemented model, such as arbitrary
@@ -688,7 +709,7 @@ baseline signal.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.437 seconds)
+   **Total running time of the script:** (0 minutes 1.823 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_05-advanced-physics.py:

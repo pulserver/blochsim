@@ -479,9 +479,10 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.EPGModel"><code class="docutils literal notranslate"><span class="pre">EPGModel</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.EPGModel.__call__"><code class="docutils literal notranslate"><span class="pre">EPGModel.__call__()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.EPGModel.jacobian"><code class="docutils literal notranslate"><span class="pre">EPGModel.jacobian()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.EPGModel.from_pulseq"><code class="docutils literal notranslate"><span class="pre">EPGModel.from_pulseq()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.EPGModel.from_mrd"><code class="docutils literal notranslate"><span class="pre">EPGModel.from_mrd()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.EPGModel.__call__"><code class="docutils literal notranslate"><span class="pre">EPGModel.__call__()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.EPGModel.layout"><code class="docutils literal notranslate"><span class="pre">EPGModel.layout()</span></code></a></li>
 </ul>
 </li>
@@ -512,36 +513,18 @@ and infer the EPG order count from the events.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>**protocol</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Protocol parameters of the concrete model and optional fixed tissue
-values. See <a class="reference internal" href="#blochsim.EPGModel.__call__" title="blochsim.EPGModel.__call__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__call__()</span></code></a> for the tissue fields.</p></li>
-<li><p><strong>states</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Number of EPG configuration orders retained. <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the subclass
-default, or determines the count from the dephasing actions.</p></li>
-<li><p><strong>repetitions</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>&quot;auto&quot;</em><em>, </em><em>default=None</em>) – Number of repetitions to simulate, recording the final one; <code class="docutils literal notranslate"><span class="pre">None</span></code> uses
-the subclass default and <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> estimates the steady state.</p></li>
-<li><p><strong>record</strong> (<em>{&quot;all&quot;</em><em>, </em><em>&quot;acquired&quot;</em><em>, </em><em>&quot;echo&quot;}</em><em>, </em><em>default=&quot;all&quot;</em>) – Select all ADC events, acquired events only, or events flagged as echoes.</p></li>
-<li><p><strong>execution</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.16)"><em>torch.device</em></a><em> or </em><em>sequence</em><em> of </em><em>device</em><em>, </em><em>default=None</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code>), <code class="docutils literal notranslate"><span class="pre">&quot;cpu&quot;</span></code> or CUDA device(s). Automatic execution
-can distribute large batches over GPUs and returns to the input device.</p></li>
-<li><p><strong>across_slice</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Number of positions across the slice; None evaluates its centre.</p></li>
-<li><p><strong>crusher_dephasing_rad</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=0.0</em>) – Dephasing of the unbalanced gradient across one voxel, in rad.</p></li>
-<li><p><strong>voxel_size_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Voxel size along the unbalanced gradient, in m.</p></li>
-<li><p><strong>slice_position_m</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>default=None</em>) – Voxel position along the slice-select axis, in m, where off-slice pulses
-saturate the semisolid pool. <code class="docutils literal notranslate"><span class="pre">None</span></code> is the first excited slice.</p></li>
-<li><p><strong>lineshape</strong> (<em>{&quot;carrier&quot;</em><em>, </em><em>&quot;spectral&quot;}</em><em>, </em><em>default=&quot;carrier&quot;</em>) – Evaluate semisolid absorption at the RF carrier or integrate it over
-the power spectrum of a shaped pulse (<code class="docutils literal notranslate"><span class="pre">&quot;spectral&quot;</span></code>).</p></li>
+<li><p><strong>states</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>default=None</em>) – Number of EPG configuration orders retained. <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the
+concrete model’s default or the order count inferred from its layout.</p></li>
+<li><p><strong>**values</strong> – Protocol parameters and fixed tissue values of the concrete model.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Attributes<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><strong>properties</strong> (<em>mapping or sequence of str</em>) – Public tissue names and their native field names.</p></li>
+<li><p><strong>properties</strong> (<em>mapping</em>) – Public tissue names and default values.</p></li>
+<li><p><strong>protocol</strong> (<em>mapping</em>) – Protocol arguments fixed on the instance.</p></li>
+<li><p><strong>tissue</strong> (<em>mapping</em>) – Tissue arguments fixed on the instance.</p></li>
 <li><p><strong>handlers</strong> (<em>EventHandlers</em>) – Operator classes for RF, ADC and wait blocks.</p></li>
-<li><p><strong>tissue_defaults</strong> (<em>mapping</em>) – Default tissue values.</p></li>
-<li><p><strong>protocol</strong> (<em>mapping</em>) – Fixed protocol parameters.</p></li>
-<li><p><strong>bound</strong> (<em>mapping</em>) – Fixed tissue values.</p></li>
-<li><p><strong>variables</strong> (<em>tuple of str</em>) – Protocol parameter names.</p></li>
 <li><p><strong>states</strong> (<em>int or None</em>) – Number of EPG configuration orders.</p></li>
-<li><p><strong>repetitions</strong> (<em>int or str</em>) – Number of repetitions or automatic steady state.</p></li>
-<li><p><strong>record</strong> (<em>str</em>) – ADC selection.</p></li>
-<li><p><strong>execution</strong> (<em>str or torch.device or None</em>) – Device placement policy.</p></li>
 </ul>
 </dd>
 </dl>
@@ -552,18 +535,67 @@ the power spectrum of a shaped pulse (<code class="docutils literal notranslate"
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <span class="n">EventHandlers</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.operators</span><span class="w"> </span><span class="kn">import</span> <span class="n">Excitation</span><span class="p">,</span> <span class="n">SampleThenSpoil</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">SpoiledGRE</span><span class="p">(</span><span class="n">EPGModel</span><span class="p">):</span>
-<span class="gp">... </span>    <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"T1"</span><span class="p">:</span> <span class="s2">"t1_ms"</span><span class="p">,</span> <span class="s2">"T2"</span><span class="p">:</span> <span class="s2">"t2_ms"</span><span class="p">}</span>
+<span class="gp">... </span>    <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"T1"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"T2"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
+<span class="gp">... </span>    <span class="n">_repetitions</span> <span class="o">=</span> <span class="mi">200</span>
 <span class="gp">... </span>    <span class="n">handlers</span> <span class="o">=</span> <span class="n">EventHandlers</span><span class="p">(</span><span class="n">excitation</span><span class="o">=</span><span class="n">Excitation</span><span class="p">,</span> <span class="n">readout</span><span class="o">=</span><span class="n">SampleThenSpoil</span><span class="p">)</span>
 <span class="gp">...</span>
 <span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">layout</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">flip</span><span class="p">,</span> <span class="n">TR</span><span class="p">,</span> <span class="n">TE</span><span class="p">):</span>
 <span class="gp">... </span>        <span class="n">pulse</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">excitation</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">flip</span><span class="p">))</span>
 <span class="gp">... </span>        <span class="n">sample</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">handlers</span><span class="o">.</span><span class="n">readout</span><span class="p">(</span><span class="n">duration_s</span><span class="o">=</span><span class="p">(</span><span class="n">TR</span> <span class="o">-</span> <span class="n">TE</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1e-3</span><span class="p">)</span>
 <span class="gp">... </span>        <span class="k">return</span> <span class="p">[</span><span class="n">pulse</span><span class="p">,</span> <span class="p">(</span><span class="mf">1e-3</span> <span class="o">*</span> <span class="n">TE</span><span class="p">,</span> <span class="n">sample</span><span class="p">)]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">sequence</span> <span class="o">=</span> <span class="n">SpoiledGRE</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">TE</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span> <span class="n">repetitions</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">sequence</span> <span class="o">=</span> <span class="n">SpoiledGRE</span><span class="p">(</span><span class="n">flip</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">TR</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">TE</span><span class="o">=</span><span class="mf">4.0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">sequence</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
 <span class="go">torch.Size([1])</span>
 </pre></div>
 </div>
+<dl class="py method">
+<dt class="sig sig-object py" id="blochsim.EPGModel.__call__">
+<span class="sig-name descname"><span class="pre">__call__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#blochsim.EPGModel.__call__" title="Link to this definition">#</a></dt>
+<dd><p>Evaluate the MRI signal for the specified tissue and sequence parameters.</p>
+<p>For differentiable PyTorch sequence parameters, backpropagate a scalar cost
+through the output using <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.Tensor.backward.html#torch.Tensor.backward" title="(in PyTorch v2.16)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.backward()</span></code></a>. The EPG engine uses
+a reverse-mode adjoint, while analytic models use PyTorch autograd.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.16)"><em>torch.device</em></a><em>, </em><em>default=None</em>) – Device of the returned signal. By default follow the input arrays.</p></li>
+<li><p><strong>**values</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Tissue properties and sequence arguments. Properties broadcast to
+the voxel shape; values override those fixed in <code class="docutils literal notranslate"><span class="pre">protocol</span></code> and <code class="docutils literal notranslate"><span class="pre">tissue</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Signal, typically <code class="docutils literal notranslate"><span class="pre">(*voxel_shape,</span> <span class="pre">samples)</span></code> for tissue maps. Returned
+in the input array library; the model determines whether it is complex.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>array-like</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="blochsim.EPGModel.jacobian">
+<span class="sig-name descname"><span class="pre">jacobian</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#blochsim.EPGModel.jacobian" title="Link to this definition">#</a></dt>
+<dd><p>Differentiate the signal with respect to the named tissue properties.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>*properties</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Tissue names, in derivative-axis order. One name returns its
+derivative without a separate parameter axis.</p></li>
+<li><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.16)"><em>torch.device</em></a><em>, </em><em>default=None</em>) – Device of the result; follows the input arrays by default.</p></li>
+<li><p><strong>**values</strong> – Protocol and tissue values, as for <a class="reference internal" href="#blochsim.EPGModel.__call__" title="blochsim.EPGModel.__call__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__call__()</span></code></a>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Tissue Jacobian in the input array library. The parameter axis (when
+present) precedes the sample axis, or is last for scalar signals.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>array-like</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="blochsim.EPGModel.from_pulseq">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_pulseq</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_model/_state_machine.html#EPGModel.from_pulseq"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.EPGModel.from_pulseq" title="Link to this definition">#</a></dt>
@@ -609,50 +641,6 @@ stream remains positioned at the next unread message.</p></li>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="blochsim.EPGModel.__call__">
-<span class="sig-name descname"><span class="pre">__call__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_model/_state_machine.html#EPGModel.__call__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.EPGModel.__call__" title="Link to this definition">#</a></dt>
-<dd><p>Simulate the acquisition, optionally with tissue derivatives or ADC metadata.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>diff</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=None</em>) – Tissue parameters to differentiate.</p></li>
-<li><p><strong>return_result</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – Return the raw ADC samples and their acquisition metadata on the
-native event route, before model-specific signal post-processing.
-Not supported with derivatives or mixed custom-operator graphs.</p></li>
-<li><p><strong>**values</strong> – Tissue and protocol parameters, overriding constructor values.
-Also accepts states, repetitions, record, execution, across_slice
-and lineshape as per-call simulation settings.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Tissue properties<span class="colon">:</span></dt>
-<dd class="field-even"><ul class="simple">
-<li><p><strong>T1, T2</strong> (<em>float or array-like</em>) – Longitudinal and transverse relaxation times, in ms.</p></li>
-<li><p><strong>M0</strong> (<em>float or array-like, default=1.0</em>) – Equilibrium magnetization.</p></li>
-<li><p><strong>B1</strong> (<em>float or array-like, default=1.0</em>) – Transmit field, as a fraction of the nominal flip angle.</p></li>
-<li><p><strong>B1phase</strong> (<em>float or array-like, default=0.0</em>) – Transmit phase, in rad.</p></li>
-<li><p><strong>B0</strong> (<em>float or array-like, default=0.0</em>) – Off-resonance, in Hz.</p></li>
-<li><p><strong>T2prime</strong> (<em>float or array-like, default=inf</em>) – Reversible dephasing time, in ms.</p></li>
-<li><p><strong>inv_efficiency</strong> (<em>float or array-like, default=1.0</em>) – Fraction of a perfect inversion achieved by an inversion pulse.</p></li>
-<li><p><strong>D</strong> (<em>float or array-like, default=0.0</em>) – Apparent diffusion coefficient, in um^2/ms.</p></li>
-<li><p><strong>v</strong> (<em>float or array-like, default=0.0</em>) – Velocity along the unbalanced gradient, in m/s.</p></li>
-<li><p><strong>bound_fraction, bound_exchange, bound_T1</strong> (<em>float or array-like</em>) – Semisolid pool for magnetization transfer: fraction, exchange rate
-in Hz and T1 in ms. A zero fraction leaves the pool out.</p></li>
-<li><p><strong>bound_T2</strong> (<em>float, default=0.012</em>) – Transverse relaxation time of the semisolid pool, in ms, which sets
-the width of its super-Lorentzian lineshape. One value per run.</p></li>
-<li><p><strong>poolB_fraction, poolB_exchange, poolB_T1, poolB_T2, poolB_shift</strong> (<em>float or array-like</em>) – A second exchanging water pool: fraction, exchange rate in Hz, T1 and
-T2 in ms, chemical shift in Hz. Pools C to E take <code class="docutils literal notranslate"><span class="pre">poolC_*</span></code> to <code class="docutils literal notranslate"><span class="pre">poolE_*</span></code>.</p></li>
-</ul>
-</dd>
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Signal, signal and Jacobian, or the raw ADC result.</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a> or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> or <a class="reference internal" href="blochsim.SimulationResult.html#blochsim.SimulationResult" title="blochsim.SimulationResult">SimulationResult</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
 <dt class="sig sig-object py" id="blochsim.EPGModel.layout">
 <span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">layout</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_model/_state_machine.html#EPGModel.layout"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.EPGModel.layout" title="Link to this definition">#</a></dt>
 <dd><p>Construct the sequence modules for one repetition.</p>
@@ -663,7 +651,7 @@ keyword-only parameters, in public units (ms and degrees), on this method
 and document them on the class.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>**protocol</strong> – The arguments named by <code class="docutils literal notranslate"><span class="pre">variables</span></code>.</p>
+<dd class="field-odd"><p><strong>**protocol</strong> – The arguments named by <code class="docutils literal notranslate"><span class="pre">layout()</span></code>.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Operators from the model’s <code class="docutils literal notranslate"><span class="pre">handlers</span></code>.</p>
@@ -711,9 +699,10 @@ and document them on the class.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.EPGModel"><code class="docutils literal notranslate"><span class="pre">EPGModel</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.EPGModel.__call__"><code class="docutils literal notranslate"><span class="pre">EPGModel.__call__()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.EPGModel.jacobian"><code class="docutils literal notranslate"><span class="pre">EPGModel.jacobian()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.EPGModel.from_pulseq"><code class="docutils literal notranslate"><span class="pre">EPGModel.from_pulseq()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.EPGModel.from_mrd"><code class="docutils literal notranslate"><span class="pre">EPGModel.from_mrd()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.EPGModel.__call__"><code class="docutils literal notranslate"><span class="pre">EPGModel.__call__()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.EPGModel.layout"><code class="docutils literal notranslate"><span class="pre">EPGModel.layout()</span></code></a></li>
 </ul>
 </li>

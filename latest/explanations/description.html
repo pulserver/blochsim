@@ -535,7 +535,9 @@
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">blochsim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">FSEModel</span>
 
 <span class="n">model</span> <span class="o">=</span> <span class="n">FSEModel</span><span class="o">.</span><span class="n">from_pulseq</span><span class="p">(</span><span class="s2">"fse.seq"</span><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
-<span class="n">result</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">,</span> <span class="n">return_result</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">blochsim</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimulationResult</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">SimulationResult</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="mf">830.0</span><span class="p">,</span> <span class="n">T2</span><span class="o">=</span><span class="mf">80.0</span><span class="p">)</span>
 <span class="n">signal</span><span class="p">,</span> <span class="n">times_us</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">signal</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">time_us</span>
 </pre></div>
 </div>

@@ -99,7 +99,7 @@ concatenate the measurements. The Fisher information of independent
 measurements adds; :func:`~blochsim.optim.crlb` inverts it to give variance
 bounds.
 
-.. GENERATED FROM PYTHON SOURCE LINES 117-135
+.. GENERATED FROM PYTHON SOURCE LINES 117-137
 
 .. code-block:: Python
 
@@ -108,7 +108,9 @@ bounds.
 
     def rows(simulator, **design):
         present = [name for name in JOINT if name in simulator.properties]
-        _, jacobian = simulator(diff=present, **design)
+        jacobian = simulator.jacobian(*present, **design)
+        if len(present) == 1:
+            jacobian = jacobian.unsqueeze(-2)
         placed = jacobian.new_zeros(jacobian.shape[:-2] + (len(JOINT), jacobian.shape[-1]))
         where = torch.tensor([JOINT.index(name) for name in present])
         return placed.index_copy(-2, where, jacobian)
@@ -128,14 +130,14 @@ bounds.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 136-140
+.. GENERATED FROM PYTHON SOURCE LINES 138-142
 
 Normalize the T1 and T2 variance bounds by the squared reference values
 before averaging. This yields a dimensionless relative-precision objective.
 Taking its logarithm is monotonic and does not change the minimizer for a
 constant noise variance.
 
-.. GENERATED FROM PYTHON SOURCE LINES 140-149
+.. GENERATED FROM PYTHON SOURCE LINES 142-151
 
 .. code-block:: Python
 
@@ -155,7 +157,7 @@ constant noise variance.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 150-156
+.. GENERATED FROM PYTHON SOURCE LINES 152-158
 
 Design
 ------
@@ -164,7 +166,7 @@ Use four SPGR and four bSSFP acquisitions. The example constrains the design
 angles to illustrative ranges with :class:`~blochsim.optim.Bounded`, not to
 a calibrated RF-power or SAR limit.
 
-.. GENERATED FROM PYTHON SOURCE LINES 156-176
+.. GENERATED FROM PYTHON SOURCE LINES 158-178
 
 .. code-block:: Python
 
@@ -189,12 +191,12 @@ a calibrated RF-power or SAR limit.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 177-179
+.. GENERATED FROM PYTHON SOURCE LINES 179-181
 
 The bound gives the standard deviation of each estimate, in percent of the
 value itself:
 
-.. GENERATED FROM PYTHON SOURCE LINES 179-196
+.. GENERATED FROM PYTHON SOURCE LINES 181-198
 
 
 
@@ -206,12 +208,12 @@ value itself:
 
     start              sigma(T1)/T1 = 11.9%, 13.8%   sigma(T2)/T2 = 10.5%, 12.4%
     designed           sigma(T1)/T1 = 8.5%, 9.9%   sigma(T2)/T2 = 7.5%, 9.3%
-    designed in 1.7 s
+    designed in 1.1 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 197-202
+.. GENERATED FROM PYTHON SOURCE LINES 199-204
 
 Flip angles
 -----------
@@ -219,7 +221,7 @@ Flip angles
 The protocol has eight scans, four spoiled and four balanced, which differ
 only in flip angle:
 
-.. GENERATED FROM PYTHON SOURCE LINES 202-228
+.. GENERATED FROM PYTHON SOURCE LINES 204-230
 
 
 
@@ -233,7 +235,7 @@ only in flip angle:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 229-234
+.. GENERATED FROM PYTHON SOURCE LINES 231-236
 
 The optimized schedules concentrate measurements at a few flip angles.
 Repeated measurements at informative settings can improve precision under
@@ -241,7 +243,7 @@ independent noise. The particular settings depend on the joint signal model,
 reference tissue values, nuisance parameters, and bounds. Maximum signal does
 not in general imply maximum information about the desired parameters.
 
-.. GENERATED FROM PYTHON SOURCE LINES 234-258
+.. GENERATED FROM PYTHON SOURCE LINES 236-260
 
 
 
@@ -255,7 +257,7 @@ not in general imply maximum information about the desired parameters.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 259-268
+.. GENERATED FROM PYTHON SOURCE LINES 261-270
 
 Phantom
 -------
@@ -267,7 +269,7 @@ values with these fractions, and compute its proton density in the same way
 map, not a physical simulation of a mixture of signals from distinct tissues.
 The resulting maps are the reference for this experiment.
 
-.. GENERATED FROM PYTHON SOURCE LINES 268-309
+.. GENERATED FROM PYTHON SOURCE LINES 270-311
 
 
 
@@ -281,7 +283,7 @@ The resulting maps are the reference for this experiment.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 310-317
+.. GENERATED FROM PYTHON SOURCE LINES 312-319
 
 Joint fit
 ---------
@@ -291,7 +293,7 @@ Fit the same four parameters for each protocol with bartorch's voxelwise
 Levenberg-Marquardt solver, :func:`~bartorch.apps.mobafit`, using identical
 initialization.
 
-.. GENERATED FROM PYTHON SOURCE LINES 317-345
+.. GENERATED FROM PYTHON SOURCE LINES 319-347
 
 .. code-block:: Python
 
@@ -303,7 +305,7 @@ initialization.
     class JointRelaxometry(ClosedFormModel):
         """Both blocks at fixed flip angles, as one signal model."""
 
-        properties = ("T1", "T2", "M0", "B0")
+        properties = {"T1": None, "T2": None, "M0": None, "B0": None}
 
         def __init__(self, spgr_flip, ssfp_flip):
             super().__init__()
@@ -330,13 +332,13 @@ initialization.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 346-349
+.. GENERATED FROM PYTHON SOURCE LINES 348-351
 
 The noise is independent in the real and imaginary channels, each at the
 standard deviation the bound was computed with. Simulate the slice with the
 designed protocol, add the noise and fit every voxel:
 
-.. GENERATED FROM PYTHON SOURCE LINES 349-396
+.. GENERATED FROM PYTHON SOURCE LINES 351-398
 
 .. code-block:: Python
 
@@ -378,12 +380,12 @@ designed protocol, add the noise and fit every voxel:
 
  .. code-block:: none
 
-    38980 joint fits in 2.8 s
+    38980 joint fits in 2.1 s
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 397-403
+.. GENERATED FROM PYTHON SOURCE LINES 399-405
 
 Predicted precision
 -------------------
@@ -392,7 +394,7 @@ The design bound was computed for two tissues. Evaluated at the relaxation
 times of each voxel, it gives a map of the predicted precision, against which
 the measured error is compared:
 
-.. GENERATED FROM PYTHON SOURCE LINES 403-438
+.. GENERATED FROM PYTHON SOURCE LINES 405-440
 
 .. code-block:: Python
 
@@ -403,7 +405,7 @@ the measured error is compared:
         at_voxel = tuple(
             type(sequence)(
                 **sequence.protocol,
-                **sequence.bound,
+                **sequence.tissue,
                 T1=truth["T1"],
                 M0=1.0,
                 B0=0.0,
@@ -432,7 +434,7 @@ the measured error is compared:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 439-444
+.. GENERATED FROM PYTHON SOURCE LINES 441-446
 
 Compare the root-mean-square estimation errors with the root mean of the
 predicted variance bounds. The bound assumes locally unbiased estimates and
@@ -440,7 +442,7 @@ the specified Gaussian model; a finite sample of a nonlinear, bounded fit can
 differ from it. This comparison checks the trend in precision for this
 simulation, not a guarantee of attaining the bound.
 
-.. GENERATED FROM PYTHON SOURCE LINES 444-463
+.. GENERATED FROM PYTHON SOURCE LINES 446-465
 
 
 
@@ -459,7 +461,7 @@ simulation, not a guarantee of attaining the bound.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 464-469
+.. GENERATED FROM PYTHON SOURCE LINES 466-471
 
 Maps
 ----
@@ -467,7 +469,7 @@ Maps
 Compare the estimated parameter maps and their absolute errors using shared
 windows for each parameter.
 
-.. GENERATED FROM PYTHON SOURCE LINES 469-501
+.. GENERATED FROM PYTHON SOURCE LINES 471-503
 
 
 
@@ -493,7 +495,7 @@ windows for each parameter.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 502-510
+.. GENERATED FROM PYTHON SOURCE LINES 504-512
 
 References
 ----------
@@ -507,7 +509,7 @@ References
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 7.672 seconds)
+   **Total running time of the script:** (0 minutes 5.545 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_03-sequence-optimization_02-joint-relaxometry.py:

@@ -598,6 +598,9 @@
     <span class="c1"># Operator-local resources are resolved before packing or execution.</span>
     <span class="n">_waveform</span><span class="p">:</span> <span class="nb">tuple</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">compare</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
     <span class="n">_shim</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">compare</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">_slice_samples</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">compare</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">_spectral_absorption</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">_order_dephasing_rad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">wait</span><span class="p">(</span>
@@ -1730,10 +1733,46 @@
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_static_rf_envelope</span><span class="p">(</span><span class="n">waveform</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">waveform</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">waveform</span>
+    <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">_C</span><span class="o">.</span><span class="n">_functorch</span><span class="o">.</span><span class="n">is_functorch_wrapped_tensor</span><span class="p">(</span><span class="n">waveform</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"prepare static RF waveforms outside differentiation; "</span>
+            <span class="s2">"use SampledRFPulse for differentiable waveform samples"</span>
+        <span class="p">)</span>
+    <span class="c1"># Resource metadata is constant even when a tissue JVP is being evaluated.</span>
+    <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">_C</span><span class="o">.</span><span class="n">_DisableFuncTorch</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">waveform</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_shim_definition</span><span class="p">(</span><span class="n">identifier</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ShimDefinition</span><span class="p">:</span>
+    <span class="n">weights</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">shim</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">weights</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">weights</span><span class="o">.</span><span class="n">numel</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"shim must contain one complex weight per transmit channel"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">weights</span><span class="o">.</span><span class="n">is_complex</span><span class="p">():</span>
+        <span class="n">weights</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">complex</span><span class="p">(</span>
+            <span class="n">weights</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">get_default_dtype</span><span class="p">()),</span>
+            <span class="n">torch</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">get_default_dtype</span><span class="p">()),</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">ShimDefinition</span><span class="p">(</span><span class="n">identifier</span><span class="p">,</span> <span class="n">weights</span><span class="o">.</span><span class="n">abs</span><span class="p">(),</span> <span class="n">weights</span><span class="o">.</span><span class="n">angle</span><span class="p">())</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_operator_resources</span><span class="p">(</span>
     <span class="n">description</span><span class="p">:</span> <span class="n">SequenceDescription</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SequenceDescription</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Assign private RF resource IDs, using the acquisition's actual raster."""</span>
+    <span class="n">dephasing</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">_order_dephasing_rad</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">description</span><span class="o">.</span><span class="n">events</span>
+        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">_order_dephasing_rad</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="p">}</span>
+    <span class="k">if</span> <span class="n">description</span><span class="o">.</span><span class="n">crusher_dephasing_rad</span><span class="p">:</span>
+        <span class="n">dephasing</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">description</span><span class="o">.</span><span class="n">crusher_dephasing_rad</span><span class="p">))</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">dephasing</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"gradient operators require a shared EPG order dephasing"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">dephasing</span><span class="p">:</span>
+        <span class="n">description</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">description</span><span class="p">,</span> <span class="n">crusher_dephasing_rad</span><span class="o">=</span><span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">dephasing</span><span class="p">)))</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span>
         <span class="n">event</span><span class="o">.</span><span class="n">_waveform</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">event</span><span class="o">.</span><span class="n">_shim</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
         <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">description</span><span class="o">.</span><span class="n">events</span>
@@ -1755,9 +1794,7 @@
             <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">wave_ids</span><span class="p">:</span>
                 <span class="n">identifier</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">definitions</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
                 <span class="n">definitions</span><span class="p">[</span><span class="n">identifier</span><span class="p">]</span> <span class="o">=</span> <span class="n">rf_definition</span><span class="p">(</span>
-                    <span class="n">waveform</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
-                    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">waveform</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span>
-                    <span class="k">else</span> <span class="n">waveform</span><span class="p">,</span>
+                    <span class="n">_static_rf_envelope</span><span class="p">(</span><span class="n">waveform</span><span class="p">),</span>
                     <span class="n">dwell_s</span><span class="o">=</span><span class="n">dwell</span><span class="p">,</span>
                     <span class="n">bandwidth_hz</span><span class="o">=</span><span class="n">bandwidth</span><span class="p">,</span>
                     <span class="n">band_frequency_offsets_hz</span><span class="o">=</span><span class="n">bands</span><span class="p">,</span>
@@ -1771,19 +1808,7 @@
             <span class="n">key</span> <span class="o">=</span> <span class="nb">id</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">_shim</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">shim_ids</span><span class="p">:</span>
                 <span class="n">identifier</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">shims</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
-                <span class="n">weights</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">_shim</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">weights</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">weights</span><span class="o">.</span><span class="n">numel</span><span class="p">():</span>
-                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                        <span class="s2">"shim must contain one complex weight per transmit channel"</span>
-                    <span class="p">)</span>
-                <span class="k">if</span> <span class="ow">not</span> <span class="n">weights</span><span class="o">.</span><span class="n">is_complex</span><span class="p">():</span>
-                    <span class="n">weights</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">complex</span><span class="p">(</span>
-                        <span class="n">weights</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">get_default_dtype</span><span class="p">()),</span>
-                        <span class="n">torch</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">get_default_dtype</span><span class="p">()),</span>
-                    <span class="p">)</span>
-                <span class="n">shims</span><span class="p">[</span><span class="n">identifier</span><span class="p">]</span> <span class="o">=</span> <span class="n">ShimDefinition</span><span class="p">(</span>
-                    <span class="n">identifier</span><span class="p">,</span> <span class="n">weights</span><span class="o">.</span><span class="n">abs</span><span class="p">(),</span> <span class="n">weights</span><span class="o">.</span><span class="n">angle</span><span class="p">()</span>
-                <span class="p">)</span>
+                <span class="n">shims</span><span class="p">[</span><span class="n">identifier</span><span class="p">]</span> <span class="o">=</span> <span class="n">_shim_definition</span><span class="p">(</span><span class="n">identifier</span><span class="p">,</span> <span class="n">event</span><span class="o">.</span><span class="n">_shim</span><span class="p">)</span>
                 <span class="n">shim_ids</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">identifier</span>
             <span class="n">params</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="n">shim_ids</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
         <span class="n">events</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">replace</span><span class="p">(</span><span class="n">event</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">params</span><span class="p">),</span> <span class="n">_waveform</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">_shim</span><span class="o">=</span><span class="kc">None</span><span class="p">))</span>

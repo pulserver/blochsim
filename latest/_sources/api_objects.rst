@@ -27,6 +27,7 @@ from.
    trains.centre_echo_for_te
    ModelOperator
    ReadoutModulation
+   SimulationResult
 
 .. autosummary::
    :toctree: generated
@@ -65,7 +66,6 @@ from.
    SignalModel
    EPGModel
    ClosedFormModel
-   SimulationResult
    cuda_available
 
 .. autosummary::

@@ -509,13 +509,14 @@
 <span class="sd">    """</span>
 
     <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">"T1"</span><span class="p">:</span> <span class="s2">"t1_ms"</span><span class="p">,</span>
-        <span class="s2">"T2"</span><span class="p">:</span> <span class="s2">"t2_ms"</span><span class="p">,</span>
-        <span class="s2">"M0"</span><span class="p">:</span> <span class="s2">"m0"</span><span class="p">,</span>
-        <span class="s2">"B1"</span><span class="p">:</span> <span class="s2">"b1"</span><span class="p">,</span>
-        <span class="s2">"B0"</span><span class="p">:</span> <span class="s2">"b0_hz"</span><span class="p">,</span>
+        <span class="s2">"T1"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"T2"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"M0"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
+        <span class="s2">"B1"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
+        <span class="s2">"B0"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="p">}</span>
     <span class="c1"># A balanced train winds nothing on, so order zero is the whole state.</span>
+    <span class="n">_protocol_repetitions</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="n">handlers</span> <span class="o">=</span> <span class="n">EventHandlers</span><span class="p">(</span><span class="n">excitation</span><span class="o">=</span><span class="n">Excitation</span><span class="p">,</span> <span class="n">readout</span><span class="o">=</span><span class="n">Sample</span><span class="p">)</span>
     <span class="n">states</span> <span class="o">=</span> <span class="mi">1</span>
 

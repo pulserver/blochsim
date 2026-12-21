@@ -480,6 +480,7 @@
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel"><code class="docutils literal notranslate"><span class="pre">SignalModel</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.__call__"><code class="docutils literal notranslate"><span class="pre">SignalModel.__call__()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.jacobian"><code class="docutils literal notranslate"><span class="pre">SignalModel.jacobian()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -500,7 +501,7 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">blochsim.</span></span><span class="sig-name descname"><span class="pre">SignalModel</span></span><a class="reference internal" href="../_modules/blochsim/_model/_signal.html#SignalModel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.SignalModel" title="Link to this definition">#</a></dt>
 <dd><p>Interface of a signal model: declared properties and a signal.</p>
 <p>A subclass supplies <code class="docutils literal notranslate"><span class="pre">properties</span></code> and the underlying signal expression.
-<a class="reference internal" href="#blochsim.SignalModel.__call__" title="blochsim.SignalModel.__call__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__call__()</span></code></a> returns the signal and <code class="docutils literal notranslate"><span class="pre">diff=</span></code> its derivative
+<a class="reference internal" href="#blochsim.SignalModel.__call__" title="blochsim.SignalModel.__call__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__call__()</span></code></a> returns the signal and <a class="reference internal" href="#blochsim.SignalModel.jacobian" title="blochsim.SignalModel.jacobian"><code class="xref py py-meth docutils literal notranslate"><span class="pre">jacobian()</span></code></a> its derivative
 with respect to tissue properties.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -509,9 +510,9 @@ with respect to tissue properties.</p>
 </dd>
 <dt class="field-even">Attributes<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><strong>properties</strong> (<em>mapping or sequence of str, default=()</em>) – Names of the exposed tissue properties. A mapping is read for its
-keys.</p></li>
-<li><p><strong>bound</strong> (<em>mapping</em>) – Arguments fixed on this model; a call may override them.</p></li>
+<li><p><strong>properties</strong> (<em>mapping</em>) – Tissue names mapped to their defaults (<code class="docutils literal notranslate"><span class="pre">None</span></code> for no model-specific default).</p></li>
+<li><p><strong>protocol</strong> (<em>mapping</em>) – Protocol arguments fixed on the instance.</p></li>
+<li><p><strong>tissue</strong> (<em>mapping</em>) – Tissue arguments fixed on the instance.</p></li>
 </ul>
 </dd>
 </dl>
@@ -532,14 +533,37 @@ a reverse-mode adjoint, while analytic models use PyTorch autograd.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>diff</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>sequence</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Tissue properties to differentiate; returns (signal, Jacobian) when given.</p></li>
+<li><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.16)"><em>torch.device</em></a><em>, </em><em>default=None</em>) – Device of the returned signal. By default follow the input arrays.</p></li>
 <li><p><strong>**values</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>array-like</em>) – Tissue properties and sequence arguments. Properties broadcast to
-the voxel shape; values override those in <code class="docutils literal notranslate"><span class="pre">bound</span></code>.</p></li>
+the voxel shape; values override those fixed in <code class="docutils literal notranslate"><span class="pre">protocol</span></code> and <code class="docutils literal notranslate"><span class="pre">tissue</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Signal, typically <code class="docutils literal notranslate"><span class="pre">(*voxel_shape,</span> <span class="pre">samples)</span></code> for tissue maps. Returned
 in the input array library; the model determines whether it is complex.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>array-like</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="blochsim.SignalModel.jacobian">
+<span class="sig-name descname"><span class="pre">jacobian</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/_model/_signal.html#SignalModel.jacobian"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.SignalModel.jacobian" title="Link to this definition">#</a></dt>
+<dd><p>Differentiate the signal with respect to the named tissue properties.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>*properties</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Tissue names, in derivative-axis order. One name returns its
+derivative without a separate parameter axis.</p></li>
+<li><p><strong>device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device" title="(in PyTorch v2.16)"><em>torch.device</em></a><em>, </em><em>default=None</em>) – Device of the result; follows the input arrays by default.</p></li>
+<li><p><strong>**values</strong> – Protocol and tissue values, as for <a class="reference internal" href="#blochsim.SignalModel.__call__" title="blochsim.SignalModel.__call__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__call__()</span></code></a>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Tissue Jacobian in the input array library. The parameter axis (when
+present) precedes the sample axis, or is last for scalar signals.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>array-like</p>
@@ -582,6 +606,7 @@ in the input array library; the model determines whether it is complex.</p>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel"><code class="docutils literal notranslate"><span class="pre">SignalModel</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.__call__"><code class="docutils literal notranslate"><span class="pre">SignalModel.__call__()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.SignalModel.jacobian"><code class="docutils literal notranslate"><span class="pre">SignalModel.jacobian()</span></code></a></li>
 </ul>
 </li>
 </ul>

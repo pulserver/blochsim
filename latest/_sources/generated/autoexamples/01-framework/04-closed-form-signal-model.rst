@@ -177,13 +177,14 @@ Derivatives
 Since the expression uses differentiable PyTorch operations, use
 ``jacobian`` to obtain the T1 and T2 derivatives at TR = 2 s:
 
-.. GENERATED FROM PYTHON SOURCE LINES 127-141
+.. GENERATED FROM PYTHON SOURCE LINES 127-142
 
 .. code-block:: Python
 
     TE_dense = torch.linspace(5.0, 200.0, 80)
     model = SpinEcho(TE=TE_dense, TR=2000.0)
-    signal, (dT1, dT2) = model(diff=("T1", "T2"), T1=1000.0, T2=80.0)
+    signal = model(T1=1000.0, T2=80.0)
+    dT1, dT2 = model.jacobian("T1", "T2", T1=1000.0, T2=80.0)
 
 
 
@@ -198,7 +199,7 @@ Since the expression uses differentiable PyTorch operations, use
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 142-161
+.. GENERATED FROM PYTHON SOURCE LINES 143-162
 
 At fixed initial amplitude, monoexponential decay has greatest absolute
 T2 sensitivity at TE = T2. The finite-TR recovery term also depends on TE;
@@ -223,7 +224,7 @@ with and without TI, then plot the T1 and T2 derivatives versus TE.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.107 seconds)
+   **Total running time of the script:** (0 minutes 0.076 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_04-closed-form-signal-model.py:

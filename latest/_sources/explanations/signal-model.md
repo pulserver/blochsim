@@ -65,7 +65,7 @@ A model is callable and stores default acquisition parameters. Use its `jacobian
 ```python
 from blochsim.simulators import fse_sim
 
-signal, derivative = fse(diff="T2", flip=flip, T1=830.0, T2=80.0)
+derivative = fse.jacobian("T2", flip=flip, T1=830.0, T2=80.0)
 signal = fse_sim(ESP=10.0, TR=3000.0, flip=flip, T1=830.0, T2=80.0)
 ```
 
@@ -89,7 +89,7 @@ A description comes from the layout, a Pulseq file or an MRD stream. The model a
 
 ### Properties and operators
 
-The `properties` mapping declares the model's tissue parameters; `tissue_defaults` specifies default property values. The `handlers` attribute declares an `EventHandlers` mapping of RF and ADC roles to operator classes. Assign individual operators to describe the physical assumptions of the sequence; use `dataclasses.replace` to customize one handler on a concrete subclass.
+The `properties` mapping declares the tissue parameters and their default values; `None` denotes a property with no fixed default. The `handlers` attribute declares an `EventHandlers` mapping of RF and ADC roles to operator classes. Assign individual operators to describe the physical assumptions of the sequence; use `dataclasses.replace` to customize one handler on a concrete subclass.
 
 RF events are dispatched according to their use tags (`excitation`, `refocusing`, `inversion`, `saturation`, `preparation` or `other`); an untagged pulse is preserved by default. ADC events use `readout`, and Pulseq blocks without RF or ADC and synthetic free-evolution intervals use the `wait` handler. The built-in readout operators `SampleThenSpoil`, `SampleThenShift`, `SampleThenWait` and `SampleEchoCenter` implement the corresponding spoiling and refocusing conventions.
 

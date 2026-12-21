@@ -465,9 +465,6 @@
 <span class="sd">        Excitation phases, in degrees; scalar or one per shot.</span>
 <span class="sd">    states : int, default=1</span>
 <span class="sd">        Configuration states; only the longitudinal state is carried.</span>
-<span class="sd">    record : {"all", "acquired"}, default="acquired"</span>
-<span class="sd">        Return acquired or all modeled samples. A single acquired reference</span>
-<span class="sd">        shot is scalar per voxel; the full train has a trailing shot axis.</span>
 
 <span class="sd">    Tissue properties</span>
 <span class="sd">    -----------------</span>
@@ -493,20 +490,20 @@
 <span class="sd">    """</span>
 
     <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">"T1"</span><span class="p">:</span> <span class="s2">"t1_ms"</span><span class="p">,</span>
-        <span class="s2">"M0"</span><span class="p">:</span> <span class="s2">"m0"</span><span class="p">,</span>
-        <span class="s2">"B1"</span><span class="p">:</span> <span class="s2">"b1"</span><span class="p">,</span>
-        <span class="s2">"inv_efficiency"</span><span class="p">:</span> <span class="s2">"inversion_efficiency"</span><span class="p">,</span>
+        <span class="s2">"T1"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"M0"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
+        <span class="s2">"B1"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
+        <span class="s2">"inv_efficiency"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
     <span class="p">}</span>
     <span class="c1"># The train samples at the pulse and spoils after it, so no transverse</span>
     <span class="c1"># magnetization survives an interval and no T2 is asked for.</span>
-    <span class="n">tissue_defaults</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"T2"</span><span class="p">:</span> <span class="mf">100.0</span><span class="p">}</span>
+    <span class="n">_native_defaults</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"T2"</span><span class="p">:</span> <span class="mf">100.0</span><span class="p">}</span>
     <span class="n">handlers</span> <span class="o">=</span> <span class="n">EventHandlers</span><span class="p">(</span>
         <span class="n">excitation</span><span class="o">=</span><span class="n">Excitation</span><span class="p">,</span> <span class="n">readout</span><span class="o">=</span><span class="n">SampleThenSpoil</span><span class="p">,</span> <span class="n">inversion</span><span class="o">=</span><span class="n">IdealInversion</span>
     <span class="p">)</span>
     <span class="n">states</span> <span class="o">=</span> <span class="mi">1</span>
-    <span class="n">record</span> <span class="o">=</span> <span class="s2">"acquired"</span>
-    <span class="n">receiver</span> <span class="o">=</span> <span class="mi">1</span><span class="n">j</span>
+    <span class="n">_record</span> <span class="o">=</span> <span class="s2">"acquired"</span>
+    <span class="n">_receiver</span> <span class="o">=</span> <span class="mi">1</span><span class="n">j</span>
 
 <div class="viewcode-block" id="MPRAGEModel.layout">
 <a class="viewcode-back" href="../../../generated/blochsim.models.MPRAGEModel.html#blochsim.models.MPRAGEModel.layout">[docs]</a>
@@ -573,7 +570,7 @@
         <span class="n">signal</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="n">sequence</span><span class="p">)</span>
         <span class="n">played</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_played</span><span class="p">(</span><span class="o">**</span><span class="n">sequence</span><span class="p">)</span>
         <span class="n">one_shot</span> <span class="o">=</span> <span class="n">played</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sampled"</span><span class="p">,</span> <span class="s2">"reference"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"reference"</span>
-        <span class="k">if</span> <span class="n">one_shot</span> <span class="ow">and</span> <span class="n">sequence</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"record"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">record</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"all"</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">one_shot</span> <span class="ow">and</span> <span class="n">sequence</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"_record"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_record</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"all"</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">signal</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
         <span class="k">return</span> <span class="n">signal</span></div>
 
@@ -605,8 +602,6 @@
 <span class="sd">        Excitation phases in degrees, scalar or one per shot.</span>
 <span class="sd">    states : int, default=1</span>
 <span class="sd">        Number of EPG configuration orders.</span>
-<span class="sd">    record : {"all", "acquired"}, default="acquired"</span>
-<span class="sd">        Return acquired or all modeled samples.</span>
 
 <span class="sd">    Tissue properties</span>
 <span class="sd">    -----------------</span>

@@ -17,7 +17,7 @@
 Estimators infer tissue parameters from measured voxel signals. Construct an estimator with the signal model and training properties, then call it on a volume:
 
 ```python
-fitter = PERK(acquisition, n_features=1000, T1=(200.0, 3000.0), T2=(10.0, 300.0), noise_std=0.01)
+fitter = PERK(model, n_features=1000, T1=(200.0, 3000.0), T2=(10.0, 300.0), noise_std=0.01)
 maps = fitter(volume)
 ```
 
@@ -75,3 +75,9 @@ The routines also expose derivatives for train optimization: {func}`~blochsim.tr
 | Object | Description |
 | --- | --- |
 | {obj}`~blochsim.ReadoutModulation` | Compress transverse evolution during ADC samples. |
+
+## ADC samples
+
+| Object | Description |
+| --- | --- |
+| {obj}`~blochsim.SimulationResult` | Raw sampled signals, timestamps and acquisition indices from an EPG model. |

@@ -645,6 +645,8 @@
     <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="n">band_frequency_offsets_hz</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="n">band_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">slice_samples</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">spectral_absorption</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Attach operator-local RF metadata without assigning transport IDs."""</span>
     <span class="k">if</span> <span class="n">waveform</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -670,12 +672,28 @@
             <span class="k">else</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">band_frequency_offsets_hz</span><span class="p">),</span>
             <span class="n">band_bandwidth_hz</span><span class="p">,</span>
         <span class="p">)</span>
-    <span class="k">if</span> <span class="n">spec</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">shim</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">slice_samples</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">._transition</span><span class="w"> </span><span class="kn">import</span> <span class="n">across_the_slice</span>
+
+        <span class="n">slice_samples</span> <span class="o">=</span> <span class="n">across_the_slice</span><span class="p">(</span><span class="n">slice_samples</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">spec</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="ow">and</span> <span class="n">shim</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="ow">and</span> <span class="n">slice_samples</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="ow">and</span> <span class="ow">not</span> <span class="n">spectral_absorption</span>
+    <span class="p">):</span>
         <span class="k">return</span> <span class="n">emit</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">with_resources</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
         <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span>
-            <span class="n">replace</span><span class="p">(</span><span class="n">event</span><span class="p">,</span> <span class="n">_waveform</span><span class="o">=</span><span class="n">spec</span><span class="p">,</span> <span class="n">_shim</span><span class="o">=</span><span class="n">shim</span><span class="p">)</span> <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">)</span>
+            <span class="n">replace</span><span class="p">(</span>
+                <span class="n">event</span><span class="p">,</span>
+                <span class="n">_waveform</span><span class="o">=</span><span class="n">spec</span><span class="p">,</span>
+                <span class="n">_shim</span><span class="o">=</span><span class="n">shim</span><span class="p">,</span>
+                <span class="n">_slice_samples</span><span class="o">=</span><span class="n">slice_samples</span><span class="p">,</span>
+                <span class="n">_spectral_absorption</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="n">spectral_absorption</span><span class="p">),</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">)</span>
         <span class="p">)</span>
 
     <span class="k">return</span> <span class="n">with_resources</span>
@@ -701,8 +719,8 @@
 <span class="sd">    frequency_hz : float or torch.Tensor, default=0.0</span>
 <span class="sd">        Frequency offset, in Hz.</span>
 <span class="sd">    waveform : array-like, default=None</span>
-<span class="sd">        Static complex envelope normalized to the specified flip angle.</span>
-<span class="sd">        None selects an instantaneous ideal rotation.</span>
+<span class="sd">        Static complex envelope scaled to the flip angle; None is an ideal rotation.</span>
+<span class="sd">        Prepare tensor envelopes outside differentiation transforms.</span>
 <span class="sd">    dwell_s : float, default=None</span>
 <span class="sd">        Sample duration in seconds; required with a waveform.</span>
 <span class="sd">    bandwidth_hz : float, default=0.0</span>
@@ -714,6 +732,12 @@
 <span class="sd">        Centres of simultaneously excited bands, in Hz.</span>
 <span class="sd">    band_bandwidth_hz : float, default=None</span>
 <span class="sd">        Bandwidth of one band, in Hz.</span>
+<span class="sd">    slice_samples : int, default=None</span>
+<span class="sd">        Number of spatial positions for slice-profile integration. All RF</span>
+<span class="sd">        operators share a consistent spatial grid; None leaves it unspecified.</span>
+<span class="sd">    spectral_absorption : bool, default=False</span>
+<span class="sd">        Integrate semisolid absorption over the RF power spectrum rather than</span>
+<span class="sd">        evaluating it at the carrier frequency.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -737,6 +761,8 @@
         <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">band_frequency_offsets_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">band_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">slice_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">spectral_absorption</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="n">_action</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
@@ -762,6 +788,8 @@
                 <span class="n">shim</span><span class="p">,</span>
                 <span class="n">band_frequency_offsets_hz</span><span class="p">,</span>
                 <span class="n">band_bandwidth_hz</span><span class="p">,</span>
+                <span class="n">slice_samples</span><span class="p">,</span>
+                <span class="n">spectral_absorption</span><span class="p">,</span>
             <span class="p">),</span>
             <span class="n">duration_s</span><span class="p">,</span>
         <span class="p">)</span></div>
@@ -777,6 +805,7 @@
         <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">crushed</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+        <span class="n">dephasing_rad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="n">_definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
         <span class="n">frequency_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
@@ -787,6 +816,8 @@
         <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">band_frequency_offsets_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">band_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">slice_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">spectral_absorption</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="n">action</span> <span class="o">=</span> <span class="p">(</span>
             <span class="n">EventAction</span><span class="o">.</span><span class="n">CRUSH_BEFORE</span> <span class="o">|</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">CRUSH_AFTER</span>
@@ -796,15 +827,18 @@
 
         <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
             <span class="k">return</span> <span class="p">(</span>
-                <span class="n">SequenceEvent</span><span class="o">.</span><span class="n">rf</span><span class="p">(</span>
-                    <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span>
-                    <span class="n">_definition_id</span><span class="p">,</span>
-                    <span class="n">RfUse</span><span class="o">.</span><span class="n">REFOCUSING</span><span class="p">,</span>
-                    <span class="n">flip_rad</span><span class="p">,</span>
-                    <span class="n">phase_rad</span><span class="p">,</span>
-                    <span class="n">frequency_hz</span><span class="p">,</span>
-                    <span class="n">_shim_id</span><span class="p">,</span>
-                    <span class="n">action</span><span class="o">=</span><span class="n">action</span><span class="p">,</span>
+                <span class="n">replace</span><span class="p">(</span>
+                    <span class="n">SequenceEvent</span><span class="o">.</span><span class="n">rf</span><span class="p">(</span>
+                        <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span>
+                        <span class="n">_definition_id</span><span class="p">,</span>
+                        <span class="n">RfUse</span><span class="o">.</span><span class="n">REFOCUSING</span><span class="p">,</span>
+                        <span class="n">flip_rad</span><span class="p">,</span>
+                        <span class="n">phase_rad</span><span class="p">,</span>
+                        <span class="n">frequency_hz</span><span class="p">,</span>
+                        <span class="n">_shim_id</span><span class="p">,</span>
+                        <span class="n">action</span><span class="o">=</span><span class="n">action</span><span class="p">,</span>
+                    <span class="p">),</span>
+                    <span class="n">_order_dephasing_rad</span><span class="o">=</span><span class="n">dephasing_rad</span><span class="p">,</span>
                 <span class="p">),</span>
             <span class="p">)</span>
 
@@ -817,6 +851,8 @@
                 <span class="n">shim</span><span class="p">,</span>
                 <span class="n">band_frequency_offsets_hz</span><span class="p">,</span>
                 <span class="n">band_bandwidth_hz</span><span class="p">,</span>
+                <span class="n">slice_samples</span><span class="p">,</span>
+                <span class="n">spectral_absorption</span><span class="p">,</span>
             <span class="p">),</span>
             <span class="n">duration_s</span><span class="p">,</span>
         <span class="p">)</span>
@@ -840,8 +876,8 @@
 <span class="sd">    frequency_hz : float or torch.Tensor, default=0.0</span>
 <span class="sd">        Frequency offset, in Hz.</span>
 <span class="sd">    waveform : array-like, default=None</span>
-<span class="sd">        Static complex envelope normalized to the specified flip angle.</span>
-<span class="sd">        None selects an instantaneous ideal rotation.</span>
+<span class="sd">        Static complex envelope scaled to the flip angle; None is an ideal rotation.</span>
+<span class="sd">        Prepare tensor envelopes outside differentiation transforms.</span>
 <span class="sd">    dwell_s : float, default=None</span>
 <span class="sd">        Sample duration in seconds; required with a waveform.</span>
 <span class="sd">    bandwidth_hz : float, default=0.0</span>
@@ -853,6 +889,12 @@
 <span class="sd">        Centres of simultaneously excited bands, in Hz.</span>
 <span class="sd">    band_bandwidth_hz : float, default=None</span>
 <span class="sd">        Bandwidth of one band, in Hz.</span>
+<span class="sd">    slice_samples : int, default=None</span>
+<span class="sd">        Number of spatial positions for slice-profile integration. All RF</span>
+<span class="sd">        operators share a consistent spatial grid; None leaves it unspecified.</span>
+<span class="sd">    spectral_absorption : bool, default=False</span>
+<span class="sd">        Integrate semisolid absorption over the RF power spectrum rather than</span>
+<span class="sd">        evaluating it at the carrier frequency.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -876,6 +918,8 @@
         <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">band_frequency_offsets_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">band_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">slice_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">spectral_absorption</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">flip_rad</span><span class="p">,</span>
@@ -891,6 +935,8 @@
             <span class="n">shim</span><span class="o">=</span><span class="n">shim</span><span class="p">,</span>
             <span class="n">band_frequency_offsets_hz</span><span class="o">=</span><span class="n">band_frequency_offsets_hz</span><span class="p">,</span>
             <span class="n">band_bandwidth_hz</span><span class="o">=</span><span class="n">band_bandwidth_hz</span><span class="p">,</span>
+            <span class="n">slice_samples</span><span class="o">=</span><span class="n">slice_samples</span><span class="p">,</span>
+            <span class="n">spectral_absorption</span><span class="o">=</span><span class="n">spectral_absorption</span><span class="p">,</span>
         <span class="p">)</span></div>
 
 
@@ -915,8 +961,8 @@
 <span class="sd">    frequency_hz : float or torch.Tensor, default=0.0</span>
 <span class="sd">        Frequency offset, in Hz.</span>
 <span class="sd">    waveform : array-like, default=None</span>
-<span class="sd">        Static complex envelope normalized to the specified flip angle.</span>
-<span class="sd">        None selects an instantaneous ideal rotation.</span>
+<span class="sd">        Static complex envelope scaled to the flip angle; None is an ideal rotation.</span>
+<span class="sd">        Prepare tensor envelopes outside differentiation transforms.</span>
 <span class="sd">    dwell_s : float, default=None</span>
 <span class="sd">        Sample duration in seconds; required with a waveform.</span>
 <span class="sd">    bandwidth_hz : float, default=0.0</span>
@@ -928,6 +974,16 @@
 <span class="sd">        Centres of simultaneously excited bands, in Hz.</span>
 <span class="sd">    band_bandwidth_hz : float, default=None</span>
 <span class="sd">        Bandwidth of one band, in Hz.</span>
+<span class="sd">    slice_samples : int, default=None</span>
+<span class="sd">        Number of spatial positions for slice-profile integration. All RF</span>
+<span class="sd">        operators share a consistent spatial grid; None leaves it unspecified.</span>
+<span class="sd">    spectral_absorption : bool, default=False</span>
+<span class="sd">        Integrate semisolid absorption over the RF power spectrum rather than</span>
+<span class="sd">        evaluating it at the carrier frequency.</span>
+
+<span class="sd">    dephasing_rad : float, default=None</span>
+<span class="sd">        Phase dispersion in radians across a voxel for one EPG order.</span>
+<span class="sd">        All dephasing operators must use the same calibration.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -942,6 +998,7 @@
         <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">dephasing_rad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">_definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
         <span class="n">frequency_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="n">_shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
@@ -951,11 +1008,14 @@
         <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">band_frequency_offsets_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">band_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">slice_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">spectral_absorption</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">flip_rad</span><span class="p">,</span>
             <span class="n">phase_rad</span><span class="p">,</span>
             <span class="n">crushed</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">dephasing_rad</span><span class="o">=</span><span class="n">dephasing_rad</span><span class="p">,</span>
             <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>
             <span class="n">_definition_id</span><span class="o">=</span><span class="n">_definition_id</span><span class="p">,</span>
             <span class="n">frequency_hz</span><span class="o">=</span><span class="n">frequency_hz</span><span class="p">,</span>
@@ -966,6 +1026,8 @@
             <span class="n">shim</span><span class="o">=</span><span class="n">shim</span><span class="p">,</span>
             <span class="n">band_frequency_offsets_hz</span><span class="o">=</span><span class="n">band_frequency_offsets_hz</span><span class="p">,</span>
             <span class="n">band_bandwidth_hz</span><span class="o">=</span><span class="n">band_bandwidth_hz</span><span class="p">,</span>
+            <span class="n">slice_samples</span><span class="o">=</span><span class="n">slice_samples</span><span class="p">,</span>
+            <span class="n">spectral_absorption</span><span class="o">=</span><span class="n">spectral_absorption</span><span class="p">,</span>
         <span class="p">)</span></div>
 
 
@@ -1047,8 +1109,8 @@
 <span class="sd">    duration_s : float or torch.Tensor, default=0.0</span>
 <span class="sd">        Time held on the timeline, in seconds.</span>
 <span class="sd">    waveform : array-like, default=None</span>
-<span class="sd">        Static complex envelope normalized to the specified flip angle.</span>
-<span class="sd">        None selects an instantaneous ideal rotation.</span>
+<span class="sd">        Static complex envelope scaled to the flip angle; None is an ideal rotation.</span>
+<span class="sd">        Prepare tensor envelopes outside differentiation transforms.</span>
 <span class="sd">    dwell_s : float, default=None</span>
 <span class="sd">        Sample duration in seconds; required with a waveform.</span>
 <span class="sd">    bandwidth_hz : float, default=0.0</span>
@@ -1060,6 +1122,12 @@
 <span class="sd">        Centres of simultaneously excited bands, in Hz.</span>
 <span class="sd">    band_bandwidth_hz : float, default=None</span>
 <span class="sd">        Bandwidth of one band, in Hz.</span>
+<span class="sd">    slice_samples : int, default=None</span>
+<span class="sd">        Number of spatial positions for slice-profile integration. All RF</span>
+<span class="sd">        operators share a consistent spatial grid; None leaves it unspecified.</span>
+<span class="sd">    spectral_absorption : bool, default=False</span>
+<span class="sd">        Integrate semisolid absorption over the RF power spectrum rather than</span>
+<span class="sd">        evaluating it at the carrier frequency.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -1083,6 +1151,8 @@
         <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">band_frequency_offsets_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">band_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">slice_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">spectral_absorption</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
             <span class="k">return</span> <span class="p">(</span>
@@ -1106,6 +1176,8 @@
                 <span class="n">shim</span><span class="p">,</span>
                 <span class="n">band_frequency_offsets_hz</span><span class="p">,</span>
                 <span class="n">band_bandwidth_hz</span><span class="p">,</span>
+                <span class="n">slice_samples</span><span class="p">,</span>
+                <span class="n">spectral_absorption</span><span class="p">,</span>
             <span class="p">),</span>
             <span class="n">duration_s</span><span class="p">,</span>
         <span class="p">)</span></div>
@@ -1299,8 +1371,12 @@
 <span class="w">    </span><span class="sd">"""Instantaneous EPG gradient-induced coherence shift.</span>
 
 <span class="sd">    Shift the transverse configurations by one order. The gradient dephasing</span>
-<span class="sd">    across a voxel is set by the sequence description's</span>
-<span class="sd">    ``crusher_dephasing_rad``.</span>
+<span class="sd">    across a voxel calibrates the shared EPG order basis.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dephasing_rad : float, default=None</span>
+<span class="sd">        Phase dispersion in radians across a voxel for one EPG order.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -1309,11 +1385,15 @@
 <span class="sd">    0.0</span>
 <span class="sd">    """</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">dephasing_rad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="k">lambda</span> <span class="n">start_s</span><span class="p">:</span> <span class="p">(</span>
                 <span class="n">SequenceEvent</span><span class="p">(</span>
-                    <span class="n">EventType</span><span class="o">.</span><span class="n">WAIT</span><span class="p">,</span> <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span> <span class="p">(),</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">CRUSH_AFTER</span>
+                    <span class="n">EventType</span><span class="o">.</span><span class="n">WAIT</span><span class="p">,</span>
+                    <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span>
+                    <span class="p">(),</span>
+                    <span class="n">EventAction</span><span class="o">.</span><span class="n">CRUSH_AFTER</span><span class="p">,</span>
+                    <span class="n">_order_dephasing_rad</span><span class="o">=</span><span class="n">dephasing_rad</span><span class="p">,</span>
                 <span class="p">),</span>
             <span class="p">)</span>
         <span class="p">)</span></div>
@@ -1407,6 +1487,9 @@
 <span class="sd">    is_echo : bool, default=True</span>
 <span class="sd">        Whether the sample is at the k-space origin.</span>
 
+<span class="sd">    dephasing_rad : float, default=None</span>
+<span class="sd">        Phase dispersion in radians across a voxel for one EPG order.</span>
+
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from blochsim.operators import SampleThenShift</span>
@@ -1421,10 +1504,11 @@
         <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="n">role</span><span class="p">:</span> <span class="n">AdcRole</span> <span class="o">=</span> <span class="n">AdcRole</span><span class="o">.</span><span class="n">SINGLE</span><span class="p">,</span>
         <span class="n">is_echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">dephasing_rad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">Sample</span><span class="p">(</span><span class="n">phase_rad</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span> <span class="n">is_echo</span><span class="o">=</span><span class="n">is_echo</span><span class="p">),</span>
-            <span class="n">ShiftOrder</span><span class="p">(),</span>
+            <span class="n">ShiftOrder</span><span class="p">(</span><span class="n">dephasing_rad</span><span class="o">=</span><span class="n">dephasing_rad</span><span class="p">),</span>
             <span class="n">Wait</span><span class="p">(</span><span class="n">duration_s</span><span class="p">),</span>
             <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>
         <span class="p">)</span></div>
@@ -1450,6 +1534,9 @@
 <span class="sd">    is_echo : bool, default=True</span>
 <span class="sd">        Whether the sample is at the k-space origin.</span>
 
+<span class="sd">    dephasing_rad : float, default=None</span>
+<span class="sd">        Phase dispersion in radians across a voxel for one EPG order.</span>
+
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from blochsim.operators import ShiftThenSample</span>
@@ -1464,9 +1551,10 @@
         <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="n">role</span><span class="p">:</span> <span class="n">AdcRole</span> <span class="o">=</span> <span class="n">AdcRole</span><span class="o">.</span><span class="n">SINGLE</span><span class="p">,</span>
         <span class="n">is_echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">dephasing_rad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
-            <span class="n">ShiftOrder</span><span class="p">(),</span>
+            <span class="n">ShiftOrder</span><span class="p">(</span><span class="n">dephasing_rad</span><span class="o">=</span><span class="n">dephasing_rad</span><span class="p">),</span>
             <span class="n">Sample</span><span class="p">(</span><span class="n">phase_rad</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span> <span class="n">is_echo</span><span class="o">=</span><span class="n">is_echo</span><span class="p">),</span>
             <span class="n">Wait</span><span class="p">(</span><span class="n">duration_s</span><span class="p">),</span>
             <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>

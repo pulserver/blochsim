@@ -86,7 +86,7 @@ crusher gradients around refocusing pulses; MRF handlers represent
 unbalanced readouts. Identical event timings can therefore give different
 signals.
 
-.. GENERATED FROM PYTHON SOURCE LINES 63-79
+.. GENERATED FROM PYTHON SOURCE LINES 63-81
 
 .. code-block:: Python
 
@@ -95,7 +95,9 @@ signals.
     other = MRFModel.from_pulseq(SEQ_FILE, states=20)(T1=1000.0, T2=80.0)
     print(f"FSE versus MRF handler difference: {(file_signal[0] - other).abs().max():.3g}")
 
-    result = from_file(T1=1000.0, T2=torch.tensor([80.0, 110.0]), return_result=True)
+    from blochsim import SimulationResult
+
+    result = SimulationResult(from_file, T1=1000.0, T2=torch.tensor([80.0, 110.0]))
     print(result.signal.shape)
 
 
@@ -119,7 +121,7 @@ signals.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 80-94
+.. GENERATED FROM PYTHON SOURCE LINES 82-96
 
 The importer reads the echo timings, refocusing angles and RF shapes from
 the file. The ``TRSize`` definition specifies the number of blocks per
@@ -139,7 +141,7 @@ different dephasing assumptions.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.646 seconds)
+   **Total running time of the script:** (0 minutes 0.482 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_06-description-based-simulation.py:

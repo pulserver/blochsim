@@ -53,16 +53,15 @@ TISSUES = ("white matter", "grey matter", "CSF")
 # An ``EPGModel`` subclass specifies its tissue parameters, event handlers
 # and numerical defaults through class attributes:
 #
-# - ``properties``: the public tissue parameters, mapped to fields of
-#   the native tissue fields (for example,
-#   ``"T1": "t1_ms"``). Event-based models can also accept additional
-#   supported properties, such as B0, when relevant to the physics.
-# - ``tissue_defaults``: default values for tissue properties.
-# - ``operators``: handlers for the different event types (Lesson 2).
+# - ``properties``: tissue parameters mapped to their defaults, or ``None``
+#   when no value is fixed. Event-based models also accept supported native
+#   properties such as B0 when relevant to the physics.
+# - ``handlers``: operators for the different event types (Lesson 2).
 # - ``states``: number of retained EPG orders. Set to ``None`` to select
 #   the number from the sequence.
-# - ``repetitions``: number of times to simulate the layout. The signal is
-#   recorded from the final repetition.
+#
+# The concrete model chooses its repetition policy. For this FSE model
+# we simulate two repetitions by default, recording the final one.
 #
 # The keyword arguments of ``layout`` define the sequence parameters. Convert
 # public values in milliseconds and degrees to seconds and radians when
@@ -96,7 +95,7 @@ from blochsim import EPGModel
 
 
 class FastSpinEcho(EPGModel):
-    properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
+    properties = {"T1": None, "T2": None, "M0": 1.0, "B1": 1.0}
     handlers = EventHandlers(
         excitation=Excitation,
         refocusing=CrushedRefocusing,
@@ -104,7 +103,8 @@ class FastSpinEcho(EPGModel):
         inversion=IdealInversion,
     )
     states = 10
-    repetitions = 2
+    _repetitions = 2
+    _protocol_repetitions = True
 
     def layout(self, *, flip, ESP, phases=0.0, exc_flip=90.0, exc_phase=90.0, TR=1e6):
         angles = torch.deg2rad(torch.atleast_1d(torch.as_tensor(flip)))
@@ -193,8 +193,8 @@ from blochsim.operators import Wait, SpoilTransverse
 
 
 class SaturationRecovery(EPGModel):
-    properties = {"T1": "t1_ms", "M0": "m0", "B1": "b1"}
-    tissue_defaults = {"T2": 100.0}
+    properties = {"T1": None, "M0": 1.0, "B1": 1.0}
+    _native_defaults = {"T2": 100.0}
     handlers = EventHandlers(
         excitation=Excitation,
         refocusing=CrushedRefocusing,
@@ -266,7 +266,8 @@ print(len(layout), "operators")
 #
 # ``jacobian`` works on the new class without additional code. The derivative
 # with respect to T1 is what a T1 fit requires:
-signal, dT1 = recovery(diff="T1", T1=T1)
+signal = recovery(T1=T1)
+dT1 = recovery.jacobian("T1", T1=T1)
 
 # %%
 # Sequence parameters are PyTorch tensors, so derivatives with respect to them

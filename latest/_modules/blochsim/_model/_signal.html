@@ -442,7 +442,7 @@
 
 <span class="sd">**Derivatives are taken in the mode that suits what is differentiated.** A</span>
 <span class="sd">Bloch simulation records far more samples than it takes parameters, so a</span>
-<span class="sd">derivative with respect to tissue is cheapest forward: ``diff=`` issues</span>
+<span class="sd">derivative with respect to tissue is cheapest forward: ``jacobian()`` issues</span>
 <span class="sd">one directional derivative per property and gets every voxel from each. A</span>
 <span class="sd">derivative of a scalar cost with respect to a sequence -- the acquisition</span>
 <span class="sd">optimization problem -- is the other way round, and is plain autograd on the</span>
@@ -477,7 +477,7 @@
 <span class="w">    </span><span class="sd">"""Interface of a signal model: declared properties and a signal.</span>
 
 <span class="sd">    A subclass supplies ``properties`` and the underlying signal expression.</span>
-<span class="sd">    :meth:`__call__` returns the signal and ``diff=`` its derivative</span>
+<span class="sd">    :meth:`__call__` returns the signal and :meth:`jacobian` its derivative</span>
 <span class="sd">    with respect to tissue properties.</span>
 
 <span class="sd">    Parameters</span>
@@ -488,11 +488,12 @@
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
-<span class="sd">    properties : mapping or sequence of str, default=()</span>
-<span class="sd">        Names of the exposed tissue properties. A mapping is read for its</span>
-<span class="sd">        keys.</span>
-<span class="sd">    bound : mapping</span>
-<span class="sd">        Arguments fixed on this model; a call may override them.</span>
+<span class="sd">    properties : mapping</span>
+<span class="sd">        Tissue names mapped to their defaults (``None`` for no model-specific default).</span>
+<span class="sd">    protocol : mapping</span>
+<span class="sd">        Protocol arguments fixed on the instance.</span>
+<span class="sd">    tissue : mapping</span>
+<span class="sd">        Tissue arguments fixed on the instance.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -502,12 +503,18 @@
 <span class="sd">    True</span>
 <span class="sd">    """</span>
 
-    <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
-    <span class="n">bound</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">_NOTHING</span>
+    <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">_NOTHING</span>
+    <span class="n">protocol</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">_NOTHING</span>
+    <span class="n">tissue</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">_NOTHING</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Fix arguments on the model; see the class."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">bound</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fix</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tissue</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fix</span><span class="p">(</span>
+            <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_accepts</span><span class="p">}</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">protocol</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fix</span><span class="p">(</span>
+            <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_accepts</span><span class="p">}</span>
+        <span class="p">)</span>
 
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
@@ -554,7 +561,19 @@
 <span class="sd">            The copy; ``self`` is unchanged.</span>
 <span class="sd">        """</span>
         <span class="n">held</span> <span class="o">=</span> <span class="n">shallow_copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
-        <span class="n">held</span><span class="o">.</span><span class="n">bound</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">bound</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_fix</span><span class="p">(</span><span class="n">values</span><span class="p">)}</span>
+        <span class="n">fixed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fix</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+        <span class="n">held</span><span class="o">.</span><span class="n">tissue</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">tissue</span><span class="p">,</span>
+            <span class="o">**</span><span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">fixed</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_accepts</span><span class="p">},</span>
+        <span class="p">}</span>
+        <span class="n">held</span><span class="o">.</span><span class="n">protocol</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">protocol</span><span class="p">,</span>
+            <span class="o">**</span><span class="p">{</span>
+                <span class="n">name</span><span class="p">:</span> <span class="n">value</span>
+                <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">fixed</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_accepts</span>
+            <span class="p">},</span>
+        <span class="p">}</span>
         <span class="k">return</span> <span class="n">held</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_to</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span> <span class="o">|</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
@@ -571,7 +590,8 @@
 <span class="sd">            The copy; ``self`` is unchanged.</span>
 <span class="sd">        """</span>
         <span class="n">moved</span> <span class="o">=</span> <span class="n">shallow_copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
-        <span class="n">moved</span><span class="o">.</span><span class="n">bound</span> <span class="o">=</span> <span class="n">_moved</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bound</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="n">device</span><span class="p">))</span>
+        <span class="n">moved</span><span class="o">.</span><span class="n">tissue</span> <span class="o">=</span> <span class="n">_moved</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tissue</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="n">device</span><span class="p">))</span>
+        <span class="n">moved</span><span class="o">.</span><span class="n">protocol</span> <span class="o">=</span> <span class="n">_moved</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">protocol</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="n">device</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">moved</span>
 
     <span class="c1"># -- the two derivative modes -------------------------------------------</span>
@@ -579,7 +599,7 @@
 <div class="viewcode-block" id="SignalModel.__call__">
 <a class="viewcode-back" href="../../../generated/blochsim.SignalModel.html#blochsim.SignalModel.__call__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">diff</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Evaluate the MRI signal for the specified tissue and sequence parameters.</span>
 
@@ -589,11 +609,11 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        diff : str or sequence of str or None, default=None</span>
-<span class="sd">            Tissue properties to differentiate; returns (signal, Jacobian) when given.</span>
+<span class="sd">        device : str or torch.device, default=None</span>
+<span class="sd">            Device of the returned signal. By default follow the input arrays.</span>
 <span class="sd">        **values : float or array-like</span>
 <span class="sd">            Tissue properties and sequence arguments. Properties broadcast to</span>
-<span class="sd">            the voxel shape; values override those in ``bound``.</span>
+<span class="sd">            the voxel shape; values override those fixed in ``protocol`` and ``tissue``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -601,12 +621,47 @@
 <span class="sd">            Signal, typically ``(*voxel_shape, samples)`` for tissue maps. Returned</span>
 <span class="sd">            in the input array library; the model determines whether it is complex.</span>
 <span class="sd">        """</span>
-        <span class="k">if</span> <span class="n">diff</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_jacobian</span><span class="p">(</span><span class="n">diff</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"diff"</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"use model.jacobian() to evaluate tissue derivatives"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"return_result"</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"construct SimulationResult for raw ADC samples"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">device</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">values</span><span class="p">[</span><span class="s2">"device"</span><span class="p">]</span> <span class="o">=</span> <span class="n">device</span>
         <span class="n">backend</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_backend</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
-        <span class="n">held</span><span class="p">,</span> <span class="n">sequence</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_split</span><span class="p">({</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">bound</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">})</span>
+        <span class="n">held</span><span class="p">,</span> <span class="n">sequence</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_split</span><span class="p">({</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">protocol</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">tissue</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">})</span>
         <span class="n">signal</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shaped</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_invoke</span><span class="p">(</span><span class="n">held</span><span class="p">,</span> <span class="o">**</span><span class="n">sequence</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_batch</span><span class="p">(</span><span class="n">held</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">like</span><span class="p">(</span><span class="n">signal</span><span class="p">,</span> <span class="n">backend</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SignalModel.jacobian">
+<a class="viewcode-back" href="../../../generated/blochsim.SignalModel.html#blochsim.SignalModel.jacobian">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">jacobian</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">properties</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Differentiate the signal with respect to the named tissue properties.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        *properties : str</span>
+<span class="sd">            Tissue names, in derivative-axis order. One name returns its</span>
+<span class="sd">            derivative without a separate parameter axis.</span>
+<span class="sd">        device : str or torch.device, default=None</span>
+<span class="sd">            Device of the result; follows the input arrays by default.</span>
+<span class="sd">        **values</span>
+<span class="sd">            Protocol and tissue values, as for :meth:`__call__`.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        array-like</span>
+<span class="sd">            Tissue Jacobian in the input array library. The parameter axis (when</span>
+<span class="sd">            present) precedes the sample axis, or is last for scalar signals.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">properties</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"name at least one tissue property"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">device</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">values</span><span class="p">[</span><span class="s2">"device"</span><span class="p">]</span> <span class="o">=</span> <span class="n">device</span>
+        <span class="n">diff</span> <span class="o">=</span> <span class="n">properties</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">properties</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">properties</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_jacobian</span><span class="p">(</span><span class="n">diff</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_jacobian</span><span class="p">(</span>
@@ -640,7 +695,7 @@
 <span class="sd">        """</span>
         <span class="n">names</span> <span class="o">=</span> <span class="p">(</span><span class="n">diff</span><span class="p">,)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">diff</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">diff</span><span class="p">)</span>
         <span class="n">backend</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_backend</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
-        <span class="n">held</span><span class="p">,</span> <span class="n">sequence</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_split</span><span class="p">({</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">bound</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">})</span>
+        <span class="n">held</span><span class="p">,</span> <span class="n">sequence</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_split</span><span class="p">({</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">protocol</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">tissue</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">})</span>
         <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">held</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -862,20 +917,17 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    Analytical evaluation follows the device of the input tensors. A shared</span>
-<span class="sd">    EPG execution policy does not move these tensors.</span>
+<span class="sd">    Analytical evaluation runs on the input tensor device by default. An</span>
+<span class="sd">    explicit execution device runs the expression there and returns to the</span>
+<span class="sd">    requested result device.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
-<span class="sd">    properties : sequence or mapping</span>
-<span class="sd">        Names of the tissue properties accepted by the model.</span>
-<span class="sd">    tissue_defaults : mapping</span>
-<span class="sd">        Default values for tissue properties.</span>
+<span class="sd">    properties : mapping</span>
+<span class="sd">        Tissue names mapped to their default values.</span>
 <span class="sd">    protocol : mapping</span>
 <span class="sd">        Protocol values fixed at construction.</span>
-<span class="sd">    variables : tuple of str</span>
-<span class="sd">        Protocol parameter names.</span>
-<span class="sd">    bound : mapping</span>
+<span class="sd">    tissue : mapping</span>
 <span class="sd">        Tissue properties fixed at construction.</span>
 
 <span class="sd">    Examples</span>
@@ -886,8 +938,9 @@
 <span class="sd">    True</span>
 <span class="sd">    """</span>
 
-    <span class="n">tissue_defaults</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">_NOTHING</span>
     <span class="n">protocol</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">_NOTHING</span>
+    <span class="n">_execution</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">_device</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">_brought</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">_setting_error</span> <span class="o">=</span> <span class="s2">"closed-form models do not accept EPG simulation settings"</span>
     <span class="n">_epg_settings</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
@@ -896,7 +949,6 @@
             <span class="s2">"nstates"</span><span class="p">,</span>
             <span class="s2">"repetitions"</span><span class="p">,</span>
             <span class="s2">"record"</span><span class="p">,</span>
-            <span class="s2">"device"</span><span class="p">,</span>
             <span class="s2">"execution_device"</span><span class="p">,</span>
             <span class="s2">"pulse"</span><span class="p">,</span>
             <span class="s2">"shims"</span><span class="p">,</span>
@@ -917,8 +969,10 @@
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">protocol</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_brought</span> <span class="o">=</span> <span class="n">brought</span><span class="p">(</span><span class="n">protocol</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_no_undeclared</span><span class="p">(</span><span class="n">protocol</span><span class="p">)</span>
-        <span class="n">protocol</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"execution"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">bound</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fix</span><span class="p">(</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_execution</span> <span class="o">=</span> <span class="n">protocol</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"execution"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">device</span> <span class="o">=</span> <span class="n">protocol</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"device"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_device</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="n">device</span><span class="p">)</span> <span class="k">if</span> <span class="n">device</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tissue</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fix</span><span class="p">(</span>
             <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">protocol</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_accepts</span><span class="p">}</span>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">protocol</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span>
@@ -930,7 +984,7 @@
         <span class="p">)</span>
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">variables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_protocol_names</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Names of the protocol parameters."""</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">inspect</span><span class="w"> </span><span class="kn">import</span> <span class="n">Parameter</span><span class="p">,</span> <span class="n">signature</span>
 
@@ -962,17 +1016,30 @@
             <span class="k">else</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">execution</span><span class="p">)</span>
         <span class="p">)</span>
         <span class="n">devices</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">named</span><span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">devices</span> <span class="ow">or</span> <span class="p">(</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">devices</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="p">(</span>
             <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"cpu"</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">devices</span><span class="p">)</span>
             <span class="ow">and</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"cuda"</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">devices</span><span class="p">)</span>
         <span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"execution takes CUDA devices or 'cpu'"</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"closed-form execution takes a single CUDA device or 'cpu'"</span>
+            <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_split</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_no_undeclared</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
-        <span class="n">held</span><span class="p">,</span> <span class="n">sequence</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_split</span><span class="p">({</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">tissue_defaults</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">})</span>
-        <span class="n">sequence</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"execution"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">held</span><span class="p">,</span> <span class="p">{</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">protocol</span><span class="p">,</span> <span class="o">**</span><span class="n">sequence</span><span class="p">}</span>
+        <span class="n">supplied</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="o">**</span><span class="p">{</span>
+                <span class="n">name</span><span class="p">:</span> <span class="n">value</span>
+                <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="p">},</span>
+            <span class="o">**</span><span class="n">values</span><span class="p">,</span>
+        <span class="p">}</span>
+        <span class="n">held</span><span class="p">,</span> <span class="n">sequence</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_split</span><span class="p">(</span><span class="n">supplied</span><span class="p">)</span>
+        <span class="n">execution</span> <span class="o">=</span> <span class="n">sequence</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"execution"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_execution</span><span class="p">)</span>
+        <span class="n">device</span> <span class="o">=</span> <span class="n">sequence</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"device"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_device</span><span class="p">)</span>
+        <span class="n">sequence</span><span class="p">[</span><span class="s2">"_execution"</span><span class="p">]</span> <span class="o">=</span> <span class="n">execution</span>
+        <span class="n">sequence</span><span class="p">[</span><span class="s2">"_device"</span><span class="p">]</span> <span class="o">=</span> <span class="n">device</span>
+        <span class="k">return</span> <span class="n">held</span><span class="p">,</span> <span class="n">sequence</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_backend</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
         <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">is_array</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
@@ -980,7 +1047,29 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_brought</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_invoke</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">**</span><span class="n">sequence</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_tensors</span><span class="p">(</span><span class="o">**</span><span class="n">read</span><span class="p">(</span><span class="n">sequence</span><span class="p">)))</span>
+        <span class="n">execution</span> <span class="o">=</span> <span class="n">sequence</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_execution"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">requested</span> <span class="o">=</span> <span class="n">sequence</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_device"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">inputs</span> <span class="o">=</span> <span class="p">(</span><span class="o">*</span><span class="n">properties</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="o">*</span><span class="n">sequence</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+        <span class="n">reference</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">value</span><span class="o">.</span><span class="n">device</span>
+                <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">inputs</span>
+                <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">is_tensor</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">and</span> <span class="n">value</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">type</span> <span class="o">!=</span> <span class="s2">"cpu"</span>
+            <span class="p">),</span>
+            <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cpu"</span><span class="p">),</span>
+        <span class="p">)</span>
+        <span class="n">target</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="n">requested</span><span class="p">)</span> <span class="k">if</span> <span class="n">requested</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">reference</span>
+        <span class="k">if</span> <span class="n">execution</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">execution</span> <span class="o">==</span> <span class="s2">"auto"</span><span class="p">:</span>
+            <span class="n">compute</span> <span class="o">=</span> <span class="n">target</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">compute</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span>
+                <span class="n">execution</span>
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">execution</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">))</span>
+                <span class="k">else</span> <span class="n">execution</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="p">)</span>
+        <span class="n">held</span> <span class="o">=</span> <span class="n">_moved</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">compute</span><span class="p">)</span>
+        <span class="n">protocol</span> <span class="o">=</span> <span class="n">_moved</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tensors</span><span class="p">(</span><span class="o">**</span><span class="n">read</span><span class="p">(</span><span class="n">sequence</span><span class="p">)),</span> <span class="n">compute</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="n">held</span><span class="p">,</span> <span class="o">**</span><span class="n">protocol</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_to</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span> <span class="o">|</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ClosedFormModel</span><span class="p">:</span>
         <span class="n">moved</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>

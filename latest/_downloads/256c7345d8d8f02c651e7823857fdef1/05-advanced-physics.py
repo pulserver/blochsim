@@ -224,15 +224,25 @@ class ShapedFSE(FSEModel):
 
 
 # %%
-# Each RF operator specifies its envelope. ``across_slice`` sets the number of
-# positions through the slice used for signal integration. Without it, the
-# model evaluates only the centre of the slice.
+# Each RF operator specifies its envelope and can request spatial sampling.
+# The engine uses one shared grid for the magnetization through the slice.
 PROTOCOL = dict(ESP=5.0, TR=3000.0, T1=830.0, T2=80.0, states=48)
 angles = torch.full((48,), 150.0)
 
 hard = FSEModel(**PROTOCOL)(flip=angles)
 centre = ShapedFSE(**PROTOCOL)(flip=angles)
-across = ShapedFSE(**PROTOCOL, across_slice=21)(flip=angles)
+
+
+class IntegratedExcitation(ShapedExcitation):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, slice_samples=21, **kwargs)
+
+
+class IntegratedFSE(ShapedFSE):
+    handlers = replace(ShapedFSE.handlers, excitation=IntegratedExcitation)
+
+
+across = IntegratedFSE(**PROTOCOL)(flip=angles)
 
 # sphinx_gallery_start_ignore
 positions = torch.linspace(-1.0, 1.0, 121, dtype=torch.float64)
@@ -451,12 +461,23 @@ print(f"by the four-hundredth the three agree to {last:.1e}")
 # scale, the diffusion and gradient-induced flow phase terms are inactive;
 # flow washout can still occur if a voxel length is specified. Specify ``D``
 # in µm²/ms and velocity ``v`` in m/s.
-moving = MRFModel(
+from blochsim.operators import SampleThenShift
+
+
+class DephasingReadout(SampleThenShift):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, dephasing_rad=4.0 * math.pi, **kwargs)
+
+
+class MovingMRF(MRFModel):
+    handlers = replace(MRFModel.handlers, readout=DephasingReadout)
+
+
+moving = MovingMRF(
     flip=FLIP_DEG,
     TR=10.0,
     TI=20.0,
     states=20,
-    crusher_dephasing_rad=4.0 * math.pi,
     voxel_size_m=1e-3,
 )
 diffusivities = torch.tensor([0.0, 1.0, 2.0, 3.0])

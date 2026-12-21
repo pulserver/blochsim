@@ -55,7 +55,7 @@ where we define a signal model directly from an analytical expression.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 50-93
+.. GENERATED FROM PYTHON SOURCE LINES 50-92
 
 Class attributes
 ----------------
@@ -63,16 +63,15 @@ Class attributes
 An ``EPGModel`` subclass specifies its tissue parameters, event handlers
 and numerical defaults through class attributes:
 
-- ``properties``: the public tissue parameters, mapped to fields of
-  the native tissue fields (for example,
-  ``"T1": "t1_ms"``). Event-based models can also accept additional
-  supported properties, such as B0, when relevant to the physics.
-- ``tissue_defaults``: default values for tissue properties.
-- ``operators``: handlers for the different event types (Lesson 2).
+- ``properties``: tissue parameters mapped to their defaults, or ``None``
+  when no value is fixed. Event-based models also accept supported native
+  properties such as B0 when relevant to the physics.
+- ``handlers``: operators for the different event types (Lesson 2).
 - ``states``: number of retained EPG orders. Set to ``None`` to select
   the number from the sequence.
-- ``repetitions``: number of times to simulate the layout. The signal is
-  recorded from the final repetition.
+
+The concrete model chooses its repetition policy. For this FSE model
+we simulate two repetitions by default, recording the final one.
 
 The keyword arguments of ``layout`` define the sequence parameters. Convert
 public values in milliseconds and degrees to seconds and radians when
@@ -101,7 +100,7 @@ not reach a steady state for imperfect excitation or residual pathways.
 Use ``repetitions="auto"`` or check convergence when that is important.
 ``per_event`` broadcasts a scalar phase to one value per refocusing pulse.
 
-.. GENERATED FROM PYTHON SOURCE LINES 93-138
+.. GENERATED FROM PYTHON SOURCE LINES 92-138
 
 .. code-block:: Python
 
@@ -111,7 +110,7 @@ Use ``repetitions="auto"`` or check convergence when that is important.
 
 
     class FastSpinEcho(EPGModel):
-        properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
+        properties = {"T1": None, "T2": None, "M0": 1.0, "B1": 1.0}
         handlers = EventHandlers(
             excitation=Excitation,
             refocusing=CrushedRefocusing,
@@ -119,7 +118,8 @@ Use ``repetitions="auto"`` or check convergence when that is important.
             inversion=IdealInversion,
         )
         states = 10
-        repetitions = 2
+        _repetitions = 2
+        _protocol_repetitions = True
 
         def layout(self, *, flip, ESP, phases=0.0, exc_flip=90.0, exc_phase=90.0, TR=1e6):
             angles = torch.deg2rad(torch.atleast_1d(torch.as_tensor(flip)))
@@ -246,8 +246,8 @@ the signal is independent of T2, so T2 need not be an estimation parameter.
 
 
     class SaturationRecovery(EPGModel):
-        properties = {"T1": "t1_ms", "M0": "m0", "B1": "b1"}
-        tissue_defaults = {"T2": 100.0}
+        properties = {"T1": None, "M0": 1.0, "B1": 1.0}
+        _native_defaults = {"T2": 100.0}
         handlers = EventHandlers(
             excitation=Excitation,
             refocusing=CrushedRefocusing,
@@ -361,11 +361,12 @@ Derivatives
 ``jacobian`` works on the new class without additional code. The derivative
 with respect to T1 is what a T1 fit requires:
 
-.. GENERATED FROM PYTHON SOURCE LINES 269-271
+.. GENERATED FROM PYTHON SOURCE LINES 269-272
 
 .. code-block:: Python
 
-    signal, dT1 = recovery(diff="T1", T1=T1)
+    signal = recovery(T1=T1)
+    dT1 = recovery.jacobian("T1", T1=T1)
 
 
 
@@ -374,13 +375,13 @@ with respect to T1 is what a T1 fit requires:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 272-275
+.. GENERATED FROM PYTHON SOURCE LINES 273-276
 
 Sequence parameters are PyTorch tensors, so derivatives with respect to them
 are obtained by reverse-mode autodiff (``backward``). Here, the gradient of
 the summed signal with respect to each saturation time:
 
-.. GENERATED FROM PYTHON SOURCE LINES 275-289
+.. GENERATED FROM PYTHON SOURCE LINES 276-290
 
 .. code-block:: Python
 
@@ -401,7 +402,7 @@ the summed signal with respect to each saturation time:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 290-299
+.. GENERATED FROM PYTHON SOURCE LINES 291-300
 
 Sequence optimization uses derivatives like these to optimize acquisition
 parameters, as shown in the sequence optimization lessons.
@@ -413,7 +414,7 @@ The event-based framework also models transmit-field errors without changing
 the class. At B1 = 0.8, the saturation pulse rotates longitudinal
 magnetization by only 72 degrees, so saturation is incomplete:
 
-.. GENERATED FROM PYTHON SOURCE LINES 299-311
+.. GENERATED FROM PYTHON SOURCE LINES 300-312
 
 .. code-block:: Python
 
@@ -433,7 +434,7 @@ magnetization by only 72 degrees, so saturation is incomplete:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 312-330
+.. GENERATED FROM PYTHON SOURCE LINES 313-331
 
 At short saturation times, the residual longitudinal magnetization raises
 the signal relative to perfect saturation. At long times, the reduced
@@ -457,7 +458,7 @@ calculate the derivatives with respect to T1 and TS.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.678 seconds)
+   **Total running time of the script:** (0 minutes 0.472 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_03-custom-signal-model.py:

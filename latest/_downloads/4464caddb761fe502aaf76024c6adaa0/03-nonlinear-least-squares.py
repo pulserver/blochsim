@@ -259,7 +259,7 @@ def fitted(unknown):
         fixed["offset"] = FLOOR
     problem = nlop.SignalModel(
         ModelOperator(
-            type(simulator)(**{**simulator.protocol, **simulator.bound, **fixed}),
+            type(simulator)(**{**simulator.protocol, **simulator.tissue, **fixed}),
             *unknown,
             bounds={name: BOUNDS[name] for name in unknown},
             amplitude=False,
@@ -304,7 +304,7 @@ print(
 T2_GRID = torch.logspace(1.0, np.log10(500.0), 400)
 
 match = DictionaryMatcher(
-    type(simulator)(**simulator.protocol, **simulator.bound, M0=1.0, offset=0.0)
+    type(simulator)(**simulator.protocol, **simulator.tissue, M0=1.0, offset=0.0)
 ).fit(T2=T2_GRID, seed=0)
 
 # %%
@@ -315,7 +315,7 @@ offsets = torch.linspace(0.0, 0.15, 40)
 grid_t2, grid_offset = torch.meshgrid(T2_GRID, offsets, indexing="ij")
 
 wide = DictionaryMatcher(
-    type(simulator)(**simulator.protocol, **simulator.bound, M0=1.0)
+    type(simulator)(**simulator.protocol, **simulator.tissue, M0=1.0)
 ).fit(T2=grid_t2.reshape(-1), offset=grid_offset.reshape(-1), seed=0)
 
 
@@ -324,7 +324,9 @@ def matched(floors):
     """Fit a matcher over T2, and over this many values of the offset."""
     if floors == 1:
         problem = DictionaryMatcher(
-            type(simulator)(**simulator.protocol, **simulator.bound, M0=1.0, offset=0.0)
+            type(simulator)(
+                **simulator.protocol, **simulator.tissue, M0=1.0, offset=0.0
+            )
         )
         ranges = {"T2": T2_GRID}
         atoms = T2_GRID.numel()
@@ -332,7 +334,7 @@ def matched(floors):
         offsets = torch.linspace(0.0, 0.15, floors)
         grid_t2, grid_offset = torch.meshgrid(T2_GRID, offsets, indexing="ij")
         problem = DictionaryMatcher(
-            type(simulator)(**simulator.protocol, **simulator.bound, M0=1.0)
+            type(simulator)(**simulator.protocol, **simulator.tissue, M0=1.0)
         )
         ranges = {
             "T2": grid_t2.reshape(-1),

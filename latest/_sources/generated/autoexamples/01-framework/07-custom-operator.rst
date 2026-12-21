@@ -147,7 +147,7 @@ preparation parameters:
 
 
     class T2PreparedFSE(EPGModel):
-        properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
+        properties = {"T1": None, "T2": None, "M0": 1.0, "B1": 1.0}
         handlers = EventHandlers(
             excitation=Excitation,
             refocusing=CrushedRefocusing,
@@ -274,7 +274,7 @@ Use the custom DESS operator as the readout handler.
 Each repetition contains an excitation, the two samples and the remaining
 recovery interval:
 
-.. GENERATED FROM PYTHON SOURCE LINES 199-216
+.. GENERATED FROM PYTHON SOURCE LINES 199-217
 
 .. code-block:: Python
 
@@ -284,7 +284,8 @@ recovery interval:
 
 
     class DESS(EPGModel):
-        properties = {"T1": "t1_ms", "T2": "t2_ms", "M0": "m0", "B1": "b1"}
+        _protocol_repetitions = True
+        properties = {"T1": None, "T2": None, "M0": 1.0, "B1": 1.0}
         handlers = EventHandlers(excitation=Excitation, readout=DualReadout)
         states = 24
 
@@ -302,13 +303,13 @@ recovery interval:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 217-220
+.. GENERATED FROM PYTHON SOURCE LINES 218-221
 
 Compare the two samples with the corresponding FISP and PSIF signals.
 The three models use the same excitation and timing; they differ only
 in their choice of readout handler:
 
-.. GENERATED FROM PYTHON SOURCE LINES 220-245
+.. GENERATED FROM PYTHON SOURCE LINES 221-246
 
 .. code-block:: Python
 
@@ -351,7 +352,7 @@ in their choice of readout handler:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 246-252
+.. GENERATED FROM PYTHON SOURCE LINES 247-253
 
 Both samples agree exactly with the corresponding single-sample sequences.
 
@@ -360,7 +361,7 @@ with extended transverse evolution. Its magnitude relative to the FID-like
 signal provides T2-sensitive contrast, but depends on T1, flip angle, TR
 and other modeled physics. Compute the ratio over T2 for three T1 values.
 
-.. GENERATED FROM PYTHON SOURCE LINES 252-276
+.. GENERATED FROM PYTHON SOURCE LINES 253-277
 
 .. code-block:: Python
 
@@ -388,7 +389,7 @@ and other modeled physics. Compute the ratio over T2 for three T1 values.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 277-304
+.. GENERATED FROM PYTHON SOURCE LINES 278-305
 
 In this sweep the ratio increases with T2, with a weaker but nonzero T1
 dependence. Quantitative DESS fitting must account for the actual sequence
@@ -418,7 +419,7 @@ Compose a DESS readout with two samples separated by an EPG shift, followed
 by a wait. Use it in a steady-state signal model (30 degrees, TR = 20 ms)
 and compare its samples with the built-in FISP and PSIF readouts.
 
-.. GENERATED FROM PYTHON SOURCE LINES 306-313
+.. GENERATED FROM PYTHON SOURCE LINES 307-314
 
 Custom state transitions
 ------------------------
@@ -428,7 +429,7 @@ transformation on the magnetization. Here a simple attenuation factor
 scales both transverse configurations before the readout. The extra tissue
 parameter is declared by the model rather than by the native engine.
 
-.. GENERATED FROM PYTHON SOURCE LINES 313-350
+.. GENERATED FROM PYTHON SOURCE LINES 314-352
 
 .. code-block:: Python
 
@@ -451,7 +452,7 @@ parameter is declared by the model rather than by the native engine.
 
 
     class AttenuatedGRE(EPGModel):
-        properties = ("T1", "T2", "attenuation")
+        properties = {"T1": None, "T2": None, "attenuation": None}
         handlers = EventHandlers(readout=AttenuatedSample)
         states = 1
 
@@ -463,9 +464,10 @@ parameter is declared by the model rather than by the native engine.
             ]
 
 
-    signal, jacobian = AttenuatedGRE(TE=20.0)(
-        diff="attenuation", T1=1000.0, T2=80.0, attenuation=torch.tensor([0.5, 1.0])
-    )
+    model = AttenuatedGRE(TE=20.0)
+    tissue = dict(T1=1000.0, T2=80.0, attenuation=torch.tensor([0.5, 1.0]))
+    signal = model(**tissue)
+    jacobian = model.jacobian("attenuation", **tissue)
     print(signal.abs())
     print(jacobian.abs())
 
@@ -485,7 +487,7 @@ parameter is declared by the model rather than by the native engine.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 351-356
+.. GENERATED FROM PYTHON SOURCE LINES 353-358
 
 The amplitude is the attenuation factor times exp(-TE/T2); its derivative
 with respect to the factor is exp(-TE/T2). The native-only compositions above
@@ -496,7 +498,7 @@ supported physical effects and execution settings.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.431 seconds)
+   **Total running time of the script:** (0 minutes 0.310 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_07-custom-operator.py:

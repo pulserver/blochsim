@@ -494,21 +494,21 @@
 <span class="sd">        print(signal.shape)</span>
 <span class="sd">    """</span>
 
-    <span class="n">properties</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"M0"</span><span class="p">,)</span>
+    <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"M0"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">}</span>
     <span class="n">pools</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pools</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">pools</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">pools</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">pools</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a Z-spectrum needs at least one pool, got </span><span class="si">{</span><span class="n">pools</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">properties</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="s2">"M0"</span><span class="p">,</span>
-            <span class="o">*</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"pool</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2">"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">properties</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"M0"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
+            <span class="o">**</span><span class="p">{</span>
+                <span class="sa">f</span><span class="s2">"pool</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="kc">None</span>
                 <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pools</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
                 <span class="k">for</span> <span class="n">what</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"amplitude"</span><span class="p">,</span> <span class="s2">"width"</span><span class="p">,</span> <span class="s2">"shift"</span><span class="p">)</span>
-            <span class="p">),</span>
-        <span class="p">)</span>
+            <span class="p">},</span>
+        <span class="p">}</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">**</span><span class="n">values</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span>
@@ -606,11 +606,11 @@
 <span class="sd">    """</span>
 
     <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">"T1"</span><span class="p">:</span> <span class="s2">"t1_ms"</span><span class="p">,</span>
-        <span class="s2">"T2"</span><span class="p">:</span> <span class="s2">"t2_ms"</span><span class="p">,</span>
-        <span class="s2">"M0"</span><span class="p">:</span> <span class="s2">"m0"</span><span class="p">,</span>
-        <span class="s2">"B1"</span><span class="p">:</span> <span class="s2">"b1"</span><span class="p">,</span>
-        <span class="s2">"B0"</span><span class="p">:</span> <span class="s2">"b0_hz"</span><span class="p">,</span>
+        <span class="s2">"T1"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"T2"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"M0"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
+        <span class="s2">"B1"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
+        <span class="s2">"B0"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
     <span class="p">}</span>
     <span class="c1"># The pulses are played in the rotating frame and the delay before the</span>
     <span class="c1"># read spoils, so no order but zero ever holds anything.</span>

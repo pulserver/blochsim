@@ -36,7 +36,9 @@ where $a$ is the RF amplitude in Hz, $e(t)$ the dimensionless envelope (unity fo
 from blochsim.models import FSEModel
 
 model = FSEModel.from_pulseq("fse.seq", states=20)
-result = model(T1=830.0, T2=80.0, return_result=True)
+from blochsim import SimulationResult
+
+result = SimulationResult(model, T1=830.0, T2=80.0)
 signal, times_us = result.signal, result.time_us
 ```
 

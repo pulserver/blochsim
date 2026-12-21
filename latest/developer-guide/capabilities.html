@@ -780,32 +780,32 @@
 <h3>Capabilities<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
 <div class="capabilities docutils container">
 <ul>
-<li><p><strong>Returns the signal and its Jacobian with respect to the tissue properties you name, for every voxel at once.</strong></p>
+<li><p><strong>Returns the Jacobian with respect to the named tissue properties, for every voxel at once.</strong></p>
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.__call__" title="blochsim.SignalModel.__call__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__call__()</span></code></a>. Tests: <em>jacobian matches finite differences</em>; <em>signal matches undifferentiated call</em> (<code class="docutils literal notranslate"><span class="pre">test_jacobian_contract.py</span></code>).</p>
+<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.jacobian" title="blochsim.SignalModel.jacobian"><code class="xref py py-meth docutils literal notranslate"><span class="pre">jacobian()</span></code></a>. Tests: <em>jacobian matches finite differences</em>; <em>signal matches undifferentiated call</em> (<code class="docutils literal notranslate"><span class="pre">test_jacobian_contract.py</span></code>).</p>
 </div>
 </details></li>
-<li><p><strong>Takes the same request as <code class="docutils literal notranslate"><span class="pre">diff=</span></code> in each functional form, returning <code class="docutils literal notranslate"><span class="pre">(signal,</span> <span class="pre">jacobian)</span></code> instead of the signal.</strong></p>
+<li><p><strong>The one-shot functions accept <code class="docutils literal notranslate"><span class="pre">diff=</span></code> and return <code class="docutils literal notranslate"><span class="pre">(signal,</span> <span class="pre">jacobian)</span></code> when supplied.</strong></p>
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.__call__" title="blochsim.SignalModel.__call__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__call__()</span></code></a>. Tests: <em>scalar derivative</em>; <em>multiple gradient</em> (<code class="docutils literal notranslate"><span class="pre">test_spgr_func.py</span></code>).</p>
 </div>
 </details></li>
-<li><p><strong>Returns no parameter axis for a string-valued differentiation request; a sequence of names introduces an axis before the samples.</strong></p>
+<li><p><strong>The model Jacobian has no parameter axis for one property; multiple names introduce an axis before the samples.</strong></p>
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.__call__" title="blochsim.SignalModel.__call__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__call__()</span></code></a>. Test: <em>jacobian shapes</em> (<code class="docutils literal notranslate"><span class="pre">test_jacobian_contract.py</span></code>).</p>
+<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.jacobian" title="blochsim.SignalModel.jacobian"><code class="xref py py-meth docutils literal notranslate"><span class="pre">jacobian()</span></code></a>. Test: <em>jacobian shapes</em> (<code class="docutils literal notranslate"><span class="pre">test_jacobian_contract.py</span></code>).</p>
 </div>
 </details></li>
 <li><p><strong>Refuses to differentiate a property the call did not give, and points to <code class="docutils literal notranslate"><span class="pre">backward()</span></code> for a sequence argument.</strong></p>
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text">Show code and tests</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.__call__" title="blochsim.SignalModel.__call__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">__call__()</span></code></a>. Test: <em>differentiating a property the call did not give says so</em> (<code class="docutils literal notranslate"><span class="pre">test_signal_model.py</span></code>).</p>
+<p class="sd-card-text">Code: <a class="reference internal" href="../generated/blochsim.SignalModel.html#blochsim.SignalModel.jacobian" title="blochsim.SignalModel.jacobian"><code class="xref py py-meth docutils literal notranslate"><span class="pre">jacobian()</span></code></a>. Test: <em>differentiating a property the call did not give says so</em> (<code class="docutils literal notranslate"><span class="pre">test_signal_model.py</span></code>).</p>
 </div>
 </details></li>
 <li><p><strong>Differentiates a cost back to flip angles, phases and event durations through a fused adjoint kernel.</strong></p>

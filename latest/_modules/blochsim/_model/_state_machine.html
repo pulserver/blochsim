@@ -491,7 +491,7 @@
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..sequence._transition</span><span class="w"> </span><span class="kn">import</span> <span class="n">across_the_slice</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._binding</span><span class="w"> </span><span class="kn">import</span> <span class="n">Packing</span><span class="p">,</span> <span class="n">bind</span><span class="p">,</span> <span class="n">run_key</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">._signal</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalModel</span><span class="p">,</span> <span class="n">_moved</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._signal</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalModel</span>
 
 <span class="n">_EMPTY</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">MappingProxyType</span><span class="p">({})</span>
 
@@ -504,13 +504,17 @@
 <span class="c1"># three. Two are not held under the name they arrive by: "device" belongs to</span>
 <span class="c1"># one launch, and "pulse" is substituted into the physics.</span>
 <span class="n">RUN_SETTINGS</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="s2">"states"</span><span class="p">,</span>
+    <span class="s2">"_states"</span><span class="p">,</span>
     <span class="s2">"repetitions"</span><span class="p">,</span>
-    <span class="s2">"record"</span><span class="p">,</span>
+    <span class="s2">"_repetitions"</span><span class="p">,</span>
+    <span class="s2">"_record"</span><span class="p">,</span>
     <span class="s2">"device"</span><span class="p">,</span>
     <span class="s2">"execution"</span><span class="p">,</span>
-    <span class="s2">"across_slice"</span><span class="p">,</span>
-    <span class="s2">"lineshape"</span><span class="p">,</span>
+    <span class="s2">"_across_slice"</span><span class="p">,</span>
+    <span class="s2">"_lineshape"</span><span class="p">,</span>
+    <span class="s2">"crusher_dephasing_rad"</span><span class="p">,</span>
+    <span class="s2">"voxel_size_m"</span><span class="p">,</span>
+    <span class="s2">"slice_position_m"</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="c1"># The raster :class:`~blochsim.sequence.EpgEngine` reads a pulse's shape on,</span>
@@ -645,16 +649,12 @@
     <span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_fields</span><span class="p">(</span>
-    <span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Map public tissue names onto the native fields."""</span>
-    <span class="n">declared</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="nb">dict</span><span class="p">(</span><span class="n">properties</span><span class="p">)</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">)</span>
-        <span class="k">else</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">PUBLIC_PROPERTIES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">properties</span><span class="p">}</span>
-    <span class="p">)</span>
-    <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">PUBLIC_PROPERTIES</span><span class="p">,</span> <span class="o">**</span><span class="n">declared</span><span class="p">}</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_fields</span><span class="p">(</span><span class="n">properties</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Resolve public tissue names against the native ABI."""</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="o">**</span><span class="n">PUBLIC_PROPERTIES</span><span class="p">,</span>
+        <span class="o">**</span><span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">PUBLIC_PROPERTIES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">properties</span><span class="p">},</span>
+    <span class="p">}</span>
 
 
 <div class="viewcode-block" id="EPGModel">
@@ -673,55 +673,24 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    **protocol : float or array-like</span>
-<span class="sd">        Protocol parameters of the concrete model and optional fixed tissue</span>
-<span class="sd">        values. See :meth:`__call__` for the tissue fields.</span>
 <span class="sd">    states : int, default=None</span>
-<span class="sd">        Number of EPG configuration orders retained. ``None`` uses the subclass</span>
-<span class="sd">        default, or determines the count from the dephasing actions.</span>
-<span class="sd">    repetitions : int or "auto", default=None</span>
-<span class="sd">        Number of repetitions to simulate, recording the final one; ``None`` uses</span>
-<span class="sd">        the subclass default and ``"auto"`` estimates the steady state.</span>
-<span class="sd">    record : {"all", "acquired", "echo"}, default="all"</span>
-<span class="sd">        Select all ADC events, acquired events only, or events flagged as echoes.</span>
-<span class="sd">    execution : str, torch.device or sequence of device, default=None</span>
-<span class="sd">        ``"auto"`` (``None``), ``"cpu"`` or CUDA device(s). Automatic execution</span>
-<span class="sd">        can distribute large batches over GPUs and returns to the input device.</span>
-<span class="sd">    across_slice : int or None, default=None</span>
-<span class="sd">        Number of positions across the slice; None evaluates its centre.</span>
-<span class="sd">    crusher_dephasing_rad : float, default=0.0</span>
-<span class="sd">        Dephasing of the unbalanced gradient across one voxel, in rad.</span>
-<span class="sd">    voxel_size_m : float, default=None</span>
-<span class="sd">        Voxel size along the unbalanced gradient, in m.</span>
-<span class="sd">    slice_position_m : float, default=None</span>
-<span class="sd">        Voxel position along the slice-select axis, in m, where off-slice pulses</span>
-<span class="sd">        saturate the semisolid pool. ``None`` is the first excited slice.</span>
-<span class="sd">    lineshape : {"carrier", "spectral"}, default="carrier"</span>
-<span class="sd">        Evaluate semisolid absorption at the RF carrier or integrate it over</span>
-<span class="sd">        the power spectrum of a shaped pulse (``"spectral"``).</span>
+<span class="sd">        Number of EPG configuration orders retained. ``None`` uses the</span>
+<span class="sd">        concrete model's default or the order count inferred from its layout.</span>
+<span class="sd">    **values</span>
+<span class="sd">        Protocol parameters and fixed tissue values of the concrete model.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
-<span class="sd">    properties : mapping or sequence of str</span>
-<span class="sd">        Public tissue names and their native field names.</span>
+<span class="sd">    properties : mapping</span>
+<span class="sd">        Public tissue names and default values.</span>
+<span class="sd">    protocol : mapping</span>
+<span class="sd">        Protocol arguments fixed on the instance.</span>
+<span class="sd">    tissue : mapping</span>
+<span class="sd">        Tissue arguments fixed on the instance.</span>
 <span class="sd">    handlers : EventHandlers</span>
 <span class="sd">        Operator classes for RF, ADC and wait blocks.</span>
-<span class="sd">    tissue_defaults : mapping</span>
-<span class="sd">        Default tissue values.</span>
-<span class="sd">    protocol : mapping</span>
-<span class="sd">        Fixed protocol parameters.</span>
-<span class="sd">    bound : mapping</span>
-<span class="sd">        Fixed tissue values.</span>
-<span class="sd">    variables : tuple of str</span>
-<span class="sd">        Protocol parameter names.</span>
 <span class="sd">    states : int or None</span>
 <span class="sd">        Number of EPG configuration orders.</span>
-<span class="sd">    repetitions : int or str</span>
-<span class="sd">        Number of repetitions or automatic steady state.</span>
-<span class="sd">    record : str</span>
-<span class="sd">        ADC selection.</span>
-<span class="sd">    execution : str or torch.device or None</span>
-<span class="sd">        Device placement policy.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -732,21 +701,22 @@
 <span class="sd">    &gt;&gt;&gt; from blochsim import EventHandlers</span>
 <span class="sd">    &gt;&gt;&gt; from blochsim.operators import Excitation, SampleThenSpoil</span>
 <span class="sd">    &gt;&gt;&gt; class SpoiledGRE(EPGModel):</span>
-<span class="sd">    ...     properties = {"T1": "t1_ms", "T2": "t2_ms"}</span>
+<span class="sd">    ...     properties = {"T1": None, "T2": None}</span>
+<span class="sd">    ...     _repetitions = 200</span>
 <span class="sd">    ...     handlers = EventHandlers(excitation=Excitation, readout=SampleThenSpoil)</span>
 <span class="sd">    ...</span>
 <span class="sd">    ...     def layout(self, *, flip, TR, TE):</span>
 <span class="sd">    ...         pulse = self.handlers.excitation(math.radians(flip))</span>
 <span class="sd">    ...         sample = self.handlers.readout(duration_s=(TR - TE) * 1e-3)</span>
 <span class="sd">    ...         return [pulse, (1e-3 * TE, sample)]</span>
-<span class="sd">    &gt;&gt;&gt; sequence = SpoiledGRE(flip=10.0, TR=10.0, TE=4.0, repetitions=200)</span>
+<span class="sd">    &gt;&gt;&gt; sequence = SpoiledGRE(flip=10.0, TR=10.0, TE=4.0)</span>
 <span class="sd">    &gt;&gt;&gt; sequence(T1=1000.0, T2=80.0).shape</span>
 <span class="sd">    torch.Size([1])</span>
 <span class="sd">    """</span>
 
     <span class="n">handlers</span><span class="p">:</span> <span class="n">EventHandlers</span> <span class="o">=</span> <span class="n">EventHandlers</span><span class="p">()</span>
     <span class="n">_import_requires_handlers</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-    <span class="n">tissue_defaults</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">_EMPTY</span>
+    <span class="n">_native_defaults</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">_EMPTY</span>
     <span class="n">_rf_definitions</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">RfDefinition</span><span class="p">]</span> <span class="o">=</span> <span class="n">MappingProxyType</span><span class="p">(</span>
         <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="n">ideal_rf_definition</span><span class="p">()}</span>
     <span class="p">)</span>
@@ -755,18 +725,19 @@
     <span class="c1"># in. One is the transient from equilibrium, which is what a scanner plays</span>
     <span class="c1"># once and never again; a sequence whose own physics says otherwise</span>
     <span class="c1"># overrides this.</span>
-    <span class="n">repetitions</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span>
-    <span class="n">record</span><span class="p">:</span> <span class="n">RecordMode</span> <span class="o">=</span> <span class="s2">"all"</span>
-    <span class="n">execution</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">_repetitions</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">_protocol_repetitions</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">_record</span><span class="p">:</span> <span class="n">RecordMode</span> <span class="o">=</span> <span class="s2">"all"</span>
+    <span class="n">_execution</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">_device</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">across_slice</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">crusher_dephasing_rad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
-    <span class="n">voxel_size_m</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">slice_position_m</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">lineshape</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"carrier"</span>
+    <span class="n">_across_slice</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">_crusher_dephasing_rad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">_voxel_size_m</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">_slice_position_m</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">_lineshape</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"carrier"</span>
     <span class="c1"># The constant every recorded sample is multiplied by: the receiver phase</span>
     <span class="c1"># that puts a sequence's signal on the axis its readers expect.</span>
-    <span class="n">receiver</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mf">1.0</span>
+    <span class="n">_receiver</span><span class="p">:</span> <span class="nb">complex</span> <span class="o">=</span> <span class="mf">1.0</span>
 
     <span class="c1"># Every attribute the constructor sets has a value here as well, so a</span>
     <span class="c1"># closed form that writes an __init__ of its own -- taking the two blocks</span>
@@ -782,23 +753,18 @@
     <span class="n">_refused</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
     <span class="n">_resolving</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">_description</span><span class="p">:</span> <span class="n">SequenceDescription</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="o">*</span><span class="p">,</span>
-        <span class="n">states</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">repetitions</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">record</span><span class="p">:</span> <span class="n">RecordMode</span> <span class="o">=</span> <span class="n">_UNSET</span><span class="p">,</span>
-        <span class="n">execution</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">_UNSET</span><span class="p">,</span>
-        <span class="n">across_slice</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">_UNSET</span><span class="p">,</span>
-        <span class="n">crusher_dephasing_rad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">_UNSET</span><span class="p">,</span>
-        <span class="n">voxel_size_m</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">_UNSET</span><span class="p">,</span>
-        <span class="n">slice_position_m</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">_UNSET</span><span class="p">,</span>
-        <span class="n">lineshape</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">_UNSET</span><span class="p">,</span>
-        <span class="o">**</span><span class="n">protocol</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Fix the protocol, tissue properties and run settings; see the class."""</span>
-        <span class="n">description</span> <span class="o">=</span> <span class="n">_description</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">states</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Fix protocol and tissue values and the EPG truncation order."""</span>
+        <span class="n">protocol</span> <span class="o">=</span> <span class="n">values</span>
+        <span class="n">description</span> <span class="o">=</span> <span class="n">protocol</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_description"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">repetitions</span> <span class="o">=</span> <span class="n">protocol</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_repetitions"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">record</span> <span class="o">=</span> <span class="n">protocol</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_record"</span><span class="p">,</span> <span class="n">_UNSET</span><span class="p">)</span>
+        <span class="n">execution</span> <span class="o">=</span> <span class="n">protocol</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"execution"</span><span class="p">,</span> <span class="n">_UNSET</span><span class="p">)</span>
+        <span class="n">across_slice</span> <span class="o">=</span> <span class="n">protocol</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_across_slice"</span><span class="p">,</span> <span class="n">_UNSET</span><span class="p">)</span>
+        <span class="n">lineshape</span> <span class="o">=</span> <span class="n">protocol</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_lineshape"</span><span class="p">,</span> <span class="n">_UNSET</span><span class="p">)</span>
+        <span class="n">crusher_dephasing_rad</span> <span class="o">=</span> <span class="n">protocol</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"crusher_dephasing_rad"</span><span class="p">,</span> <span class="n">_UNSET</span><span class="p">)</span>
+        <span class="n">voxel_size_m</span> <span class="o">=</span> <span class="n">protocol</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"voxel_size_m"</span><span class="p">,</span> <span class="n">_UNSET</span><span class="p">)</span>
+        <span class="n">slice_position_m</span> <span class="o">=</span> <span class="n">protocol</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"slice_position_m"</span><span class="p">,</span> <span class="n">_UNSET</span><span class="p">)</span>
         <span class="n">_rf_definitions</span> <span class="o">=</span> <span class="n">protocol</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_rf_definitions"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="n">_shims</span> <span class="o">=</span> <span class="n">protocol</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_shims"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="n">_resolve</span> <span class="o">=</span> <span class="n">protocol</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_resolve"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
@@ -828,7 +794,7 @@
                 <span class="n">description</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">description</span><span class="p">,</span> <span class="n">slice_position_m</span><span class="o">=</span><span class="n">slice_position_m</span><span class="p">)</span>
             <span class="c1"># Imported ADC phases and event actions define the acquisition.</span>
             <span class="c1"># Synthetic-layout normalization and post-processing do not apply.</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">receiver</span> <span class="o">=</span> <span class="mf">1.0</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_receiver</span> <span class="o">=</span> <span class="mf">1.0</span>
             <span class="n">record</span> <span class="o">=</span> <span class="n">_named</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="s2">"all"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_described</span> <span class="o">=</span> <span class="n">description</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_rf_definitions</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
@@ -839,26 +805,26 @@
             <span class="k">if</span> <span class="n">states</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">description</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
             <span class="k">else</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">states</span>
         <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">repetitions</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">repetitions</span> <span class="k">if</span> <span class="n">repetitions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">repetitions</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_repetitions</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">repetitions</span> <span class="k">if</span> <span class="n">repetitions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">_repetitions</span>
         <span class="p">)</span>
         <span class="c1"># Each falls back to what the class body says, which is where a</span>
         <span class="c1"># sequence that always records one shot or always spans one slice</span>
         <span class="c1"># states it once rather than in a constructor of its own.</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">record</span> <span class="o">=</span> <span class="n">_named</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">record</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">execution</span> <span class="o">=</span> <span class="n">_named</span><span class="p">(</span><span class="n">execution</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">execution</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_record</span> <span class="o">=</span> <span class="n">_named</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">_record</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_execution</span> <span class="o">=</span> <span class="n">_named</span><span class="p">(</span><span class="n">execution</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">_execution</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_device</span> <span class="o">=</span> <span class="n">protocol</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"device"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_device</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_device</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_device</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">crusher_dephasing_rad</span> <span class="o">=</span> <span class="n">_named</span><span class="p">(</span>
-            <span class="n">crusher_dephasing_rad</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">crusher_dephasing_rad</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_crusher_dephasing_rad</span> <span class="o">=</span> <span class="n">_named</span><span class="p">(</span>
+            <span class="n">crusher_dephasing_rad</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">_crusher_dephasing_rad</span>
         <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">voxel_size_m</span> <span class="o">=</span> <span class="n">_named</span><span class="p">(</span><span class="n">voxel_size_m</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">voxel_size_m</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">slice_position_m</span> <span class="o">=</span> <span class="n">_named</span><span class="p">(</span><span class="n">slice_position_m</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">slice_position_m</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">lineshape</span> <span class="o">=</span> <span class="n">absorption_mode</span><span class="p">(</span><span class="n">_named</span><span class="p">(</span><span class="n">lineshape</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">lineshape</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_voxel_size_m</span> <span class="o">=</span> <span class="n">_named</span><span class="p">(</span><span class="n">voxel_size_m</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">_voxel_size_m</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_slice_position_m</span> <span class="o">=</span> <span class="n">_named</span><span class="p">(</span><span class="n">slice_position_m</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">_slice_position_m</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_lineshape</span> <span class="o">=</span> <span class="n">absorption_mode</span><span class="p">(</span><span class="n">_named</span><span class="p">(</span><span class="n">lineshape</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">_lineshape</span><span class="p">))</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_shims</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_shims</span> <span class="k">if</span> <span class="n">_shims</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_shims</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">across_slice</span> <span class="o">=</span> <span class="n">across_the_slice</span><span class="p">(</span>
-            <span class="n">_named</span><span class="p">(</span><span class="n">across_slice</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">across_slice</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_across_slice</span> <span class="o">=</span> <span class="n">across_the_slice</span><span class="p">(</span>
+            <span class="n">_named</span><span class="p">(</span><span class="n">across_slice</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">_across_slice</span><span class="p">)</span>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_resolving</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">_resolve</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_packing</span> <span class="o">=</span> <span class="kc">None</span>
@@ -870,14 +836,15 @@
         <span class="c1"># the model call takes and fixes it.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_no_undeclared</span><span class="p">(</span><span class="n">protocol</span><span class="p">)</span>
         <span class="n">declared</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_accepts</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">bound</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fix</span><span class="p">(</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tissue</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fix</span><span class="p">(</span>
             <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">protocol</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">declared</span><span class="p">}</span>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">protocol</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="n">name</span><span class="p">:</span> <span class="n">value</span>
                 <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">protocol</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-                <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">declared</span> <span class="ow">and</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">RUN_SETTINGS</span>
+                <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">declared</span>
+                <span class="ow">and</span> <span class="p">(</span><span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">RUN_SETTINGS</span> <span class="ow">or</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"repetitions"</span><span class="p">)</span>
             <span class="p">}</span>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_imported_parts</span> <span class="o">=</span> <span class="kc">None</span>
@@ -935,7 +902,7 @@
                 <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">settings</span>
             <span class="p">},</span>
         <span class="p">)</span>
-        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">description</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">_description</span><span class="o">=</span><span class="n">description</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="EPGModel.from_mrd">
@@ -964,75 +931,17 @@
         <span class="kn">from</span><span class="w"> </span><span class="nn">..sequence._mrd</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_mrd_description</span>
 
         <span class="n">header</span><span class="p">,</span> <span class="n">descriptions</span> <span class="o">=</span> <span class="n">read_mrd_description</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">header</span><span class="p">,</span> <span class="p">[</span><span class="bp">cls</span><span class="p">(</span><span class="n">description</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span> <span class="k">for</span> <span class="n">description</span> <span class="ow">in</span> <span class="n">descriptions</span><span class="p">]</span></div>
+        <span class="k">return</span> <span class="n">header</span><span class="p">,</span> <span class="p">[</span>
+            <span class="bp">cls</span><span class="p">(</span><span class="n">_description</span><span class="o">=</span><span class="n">description</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span> <span class="k">for</span> <span class="n">description</span> <span class="ow">in</span> <span class="n">descriptions</span>
+        <span class="p">]</span></div>
 
 
-<div class="viewcode-block" id="EPGModel.__call__">
-<a class="viewcode-back" href="../../../generated/blochsim.EPGModel.html#blochsim.EPGModel.__call__">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="o">*</span><span class="p">,</span>
-        <span class="n">diff</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">return_result</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-        <span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Simulate the acquisition, optionally with tissue derivatives or ADC metadata.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        diff : str or sequence of str, default=None</span>
-<span class="sd">            Tissue parameters to differentiate.</span>
-<span class="sd">        return_result : bool, default=False</span>
-<span class="sd">            Return the raw ADC samples and their acquisition metadata on the</span>
-<span class="sd">            native event route, before model-specific signal post-processing.</span>
-<span class="sd">            Not supported with derivatives or mixed custom-operator graphs.</span>
-<span class="sd">        **values</span>
-<span class="sd">            Tissue and protocol parameters, overriding constructor values.</span>
-<span class="sd">            Also accepts states, repetitions, record, execution, across_slice</span>
-<span class="sd">            and lineshape as per-call simulation settings.</span>
-
-<span class="sd">        Tissue properties</span>
-<span class="sd">        -----------------</span>
-<span class="sd">        T1, T2 : float or array-like</span>
-<span class="sd">            Longitudinal and transverse relaxation times, in ms.</span>
-<span class="sd">        M0 : float or array-like, default=1.0</span>
-<span class="sd">            Equilibrium magnetization.</span>
-<span class="sd">        B1 : float or array-like, default=1.0</span>
-<span class="sd">            Transmit field, as a fraction of the nominal flip angle.</span>
-<span class="sd">        B1phase : float or array-like, default=0.0</span>
-<span class="sd">            Transmit phase, in rad.</span>
-<span class="sd">        B0 : float or array-like, default=0.0</span>
-<span class="sd">            Off-resonance, in Hz.</span>
-<span class="sd">        T2prime : float or array-like, default=inf</span>
-<span class="sd">            Reversible dephasing time, in ms.</span>
-<span class="sd">        inv_efficiency : float or array-like, default=1.0</span>
-<span class="sd">            Fraction of a perfect inversion achieved by an inversion pulse.</span>
-<span class="sd">        D : float or array-like, default=0.0</span>
-<span class="sd">            Apparent diffusion coefficient, in um^2/ms.</span>
-<span class="sd">        v : float or array-like, default=0.0</span>
-<span class="sd">            Velocity along the unbalanced gradient, in m/s.</span>
-<span class="sd">        bound_fraction, bound_exchange, bound_T1 : float or array-like</span>
-<span class="sd">            Semisolid pool for magnetization transfer: fraction, exchange rate</span>
-<span class="sd">            in Hz and T1 in ms. A zero fraction leaves the pool out.</span>
-<span class="sd">        bound_T2 : float, default=0.012</span>
-<span class="sd">            Transverse relaxation time of the semisolid pool, in ms, which sets</span>
-<span class="sd">            the width of its super-Lorentzian lineshape. One value per run.</span>
-<span class="sd">        poolB_fraction, poolB_exchange, poolB_T1, poolB_T2, poolB_shift : float or array-like</span>
-<span class="sd">            A second exchanging water pool: fraction, exchange rate in Hz, T1 and</span>
-<span class="sd">            T2 in ms, chemical shift in Hz. Pools C to E take ``poolC_*`` to ``poolE_*``.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        torch.Tensor or tuple or SimulationResult</span>
-<span class="sd">            Signal, signal and Jacobian, or the raw ADC result.</span>
-<span class="sd">        """</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">return_result</span><span class="p">:</span>
-            <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__call__</span><span class="p">(</span><span class="n">diff</span><span class="o">=</span><span class="n">diff</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">diff</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"return_result and diff are mutually exclusive"</span><span class="p">)</span>
-        <span class="n">held</span><span class="p">,</span> <span class="n">sequence</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_split</span><span class="p">({</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">bound</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">})</span>
-        <span class="k">return</span> <span class="n">EPGModel</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">held</span><span class="p">,</span> <span class="n">_return_result</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">sequence</span><span class="p">)</span></div>
-
+    <span class="k">def</span><span class="w"> </span><span class="nf">_adc_result</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">record</span><span class="p">:</span> <span class="n">RecordMode</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Evaluate raw ADC samples before model-specific post-processing."""</span>
+        <span class="n">held</span><span class="p">,</span> <span class="n">sequence</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_split</span><span class="p">({</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">protocol</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">tissue</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">})</span>
+        <span class="k">if</span> <span class="n">record</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">sequence</span><span class="p">[</span><span class="s2">"_record"</span><span class="p">]</span> <span class="o">=</span> <span class="n">record</span>
+        <span class="k">return</span> <span class="n">EPGModel</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">held</span><span class="p">,</span> <span class="n">_return_result</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">sequence</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_bind</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EPGModel</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return a copy with updated bound arguments.</span>
@@ -1049,14 +958,29 @@
 <span class="sd">            The copy; ``self`` is unchanged.</span>
 <span class="sd">        """</span>
         <span class="n">_no_renamed</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
-        <span class="n">settings</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">RUN_SETTINGS</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">values</span><span class="p">}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_no_undeclared</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+        <span class="n">settings</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">name</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">RUN_SETTINGS</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">values</span> <span class="ow">and</span> <span class="n">name</span> <span class="o">!=</span> <span class="s2">"repetitions"</span>
+        <span class="p">}</span>
+        <span class="k">if</span> <span class="s2">"states"</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
+            <span class="n">settings</span><span class="p">[</span><span class="s2">"_states"</span><span class="p">]</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"states"</span><span class="p">)</span>
         <span class="n">held</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_bind</span><span class="p">(</span><span class="o">**</span><span class="n">values</span><span class="p">)</span>
-        <span class="k">if</span> <span class="s2">"across_slice"</span> <span class="ow">in</span> <span class="n">settings</span><span class="p">:</span>
-            <span class="n">held</span><span class="o">.</span><span class="n">across_slice</span> <span class="o">=</span> <span class="n">across_the_slice</span><span class="p">(</span><span class="n">settings</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"across_slice"</span><span class="p">))</span>
-        <span class="k">if</span> <span class="s2">"lineshape"</span> <span class="ow">in</span> <span class="n">settings</span><span class="p">:</span>
-            <span class="n">held</span><span class="o">.</span><span class="n">lineshape</span> <span class="o">=</span> <span class="n">absorption_mode</span><span class="p">(</span><span class="n">settings</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"lineshape"</span><span class="p">))</span>
+        <span class="k">if</span> <span class="s2">"_across_slice"</span> <span class="ow">in</span> <span class="n">settings</span><span class="p">:</span>
+            <span class="n">held</span><span class="o">.</span><span class="n">_across_slice</span> <span class="o">=</span> <span class="n">across_the_slice</span><span class="p">(</span><span class="n">settings</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_across_slice"</span><span class="p">))</span>
+        <span class="k">if</span> <span class="s2">"_lineshape"</span> <span class="ow">in</span> <span class="n">settings</span><span class="p">:</span>
+            <span class="n">held</span><span class="o">.</span><span class="n">_lineshape</span> <span class="o">=</span> <span class="n">absorption_mode</span><span class="p">(</span><span class="n">settings</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_lineshape"</span><span class="p">))</span>
         <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">settings</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="nb">setattr</span><span class="p">(</span><span class="n">held</span><span class="p">,</span> <span class="s2">"_device"</span> <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"device"</span> <span class="k">else</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+            <span class="nb">setattr</span><span class="p">(</span>
+                <span class="n">held</span><span class="p">,</span>
+                <span class="s2">"states"</span>
+                <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"_states"</span>
+                <span class="k">else</span> <span class="n">name</span>
+                <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)</span>
+                <span class="k">else</span> <span class="s2">"_"</span> <span class="o">+</span> <span class="n">name</span><span class="p">,</span>
+                <span class="n">value</span><span class="p">,</span>
+            <span class="p">)</span>
         <span class="k">return</span> <span class="n">held</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_tissue</span><span class="p">(</span>
@@ -1071,10 +995,18 @@
             <span class="n">unhandled</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span> <span class="k">if</span> <span class="n">fields</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">]</span>
             <span class="k">if</span> <span class="n">unhandled</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"unknown tissue: </span><span class="si">{</span><span class="n">unhandled</span><span class="si">}</span><span class="s2">; map them to engine fields or implement a custom operator"</span>
+                    <span class="sa">f</span><span class="s2">"unknown tissue: </span><span class="si">{</span><span class="n">unhandled</span><span class="si">}</span><span class="s2">; use canonical tissue names or implement a custom operator"</span>
                 <span class="p">)</span>
         <span class="n">values</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">tissue_defaults</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">defaults</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_native_defaults</span><span class="p">,</span>
+            <span class="o">**</span><span class="p">{</span>
+                <span class="n">name</span><span class="p">:</span> <span class="n">value</span>
+                <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="p">},</span>
+        <span class="p">}</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">defaults</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="n">target</span> <span class="o">=</span> <span class="n">fields</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">target</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">if</span> <span class="n">custom</span> <span class="ow">and</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="p">:</span>
@@ -1098,7 +1030,7 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="n">sequence</span><span class="p">)</span>
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">variables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_protocol_names</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Names of the accepted sequence parameters.</span>
 
 <span class="sd">        Derived from :meth:`~blochsim.EPGModel.layout` for event-based models,</span>
@@ -1142,7 +1074,6 @@
 <span class="sd">            The copy; ``self`` is unchanged.</span>
 <span class="sd">        """</span>
         <span class="n">moved</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
-        <span class="n">moved</span><span class="o">.</span><span class="n">protocol</span> <span class="o">=</span> <span class="n">_moved</span><span class="p">(</span><span class="n">moved</span><span class="o">.</span><span class="n">protocol</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="n">device</span><span class="p">))</span>
         <span class="c1"># Whatever was resolved was resolved somewhere else, and holds tensors</span>
         <span class="c1"># that live there.</span>
         <span class="n">moved</span><span class="o">.</span><span class="n">_packing</span> <span class="o">=</span> <span class="kc">None</span>
@@ -1198,6 +1129,8 @@
 <span class="sd">        """</span>
         <span class="n">_no_renamed</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_no_undeclared</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"states"</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"set states when constructing an EPGModel"</span><span class="p">)</span>
         <span class="n">held</span><span class="p">,</span> <span class="n">sequence</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_split</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">held</span><span class="p">,</span> <span class="p">{</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">protocol</span><span class="p">,</span> <span class="o">**</span><span class="n">sequence</span><span class="p">}</span>
 
@@ -1205,7 +1138,15 @@
 <span class="w">        </span><span class="sd">"""Refuse undeclared tissue properties or instance-level handlers."""</span>
         <span class="k">if</span> <span class="p">{</span><span class="s2">"handlers"</span><span class="p">,</span> <span class="s2">"properties"</span><span class="p">,</span> <span class="s2">"tissue_defaults"</span><span class="p">}</span> <span class="o">&amp;</span> <span class="n">values</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-                <span class="s2">"declare handlers, properties and tissue_defaults on the concrete model class"</span>
+                <span class="s2">"declare handlers and properties on the concrete model class"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"repetitions"</span> <span class="ow">in</span> <span class="n">values</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_protocol_repetitions</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+                <span class="s2">"repetitions belong to the concrete model protocol or its steady-state policy"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="p">{</span><span class="s2">"across_slice"</span><span class="p">,</span> <span class="s2">"lineshape"</span><span class="p">,</span> <span class="s2">"record"</span><span class="p">}</span> <span class="o">&amp;</span> <span class="n">values</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+                <span class="s2">"configure RF integration on the RF operators; use SimulationResult for alternate ADC selection"</span>
             <span class="p">)</span>
         <span class="n">obsolete</span> <span class="o">=</span> <span class="p">{</span>
             <span class="s2">"pulse"</span><span class="p">,</span>
@@ -1257,7 +1198,7 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        **protocol</span>
-<span class="sd">            The arguments named by ``variables``.</span>
+<span class="sd">            The arguments named by ``layout()``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1314,7 +1255,14 @@
         <span class="n">given</span> <span class="o">=</span> <span class="p">{</span>
             <span class="n">name</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">sequence</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">RUN_SETTINGS</span>
         <span class="p">}</span>
-        <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">protocol</span><span class="p">,</span> <span class="o">**</span><span class="n">read</span><span class="p">(</span><span class="n">given</span><span class="p">)}</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="o">**</span><span class="p">{</span>
+                <span class="n">name</span><span class="p">:</span> <span class="n">value</span>
+                <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">protocol</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">RUN_SETTINGS</span>
+            <span class="p">},</span>
+            <span class="o">**</span><span class="n">read</span><span class="p">(</span><span class="n">given</span><span class="p">),</span>
+        <span class="p">}</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_rf_raster_time_s</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
@@ -1344,7 +1292,7 @@
             <span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_described</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_described</span>
-        <span class="n">protocol</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">protocol</span><span class="p">,</span> <span class="o">**</span><span class="n">protocol</span><span class="p">}</span>
+        <span class="n">protocol</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_played</span><span class="p">(</span><span class="o">**</span><span class="n">protocol</span><span class="p">)</span>
         <span class="n">events</span><span class="p">,</span> <span class="n">played_s</span> <span class="o">=</span> <span class="n">_arrange_operators</span><span class="p">(</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="p">(</span><span class="o">**</span><span class="n">protocol</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">_resolve_operator_resources</span><span class="p">(</span>
             <span class="n">SequenceDescription</span><span class="p">(</span>
@@ -1353,9 +1301,9 @@
                 <span class="n">events</span><span class="o">=</span><span class="n">events</span><span class="p">,</span>
                 <span class="n">rf_definitions</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_rf_definitions</span><span class="p">),</span>
                 <span class="n">shim_definitions</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_shims</span><span class="p">),</span>
-                <span class="n">crusher_dephasing_rad</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">crusher_dephasing_rad</span><span class="p">,</span>
-                <span class="n">voxel_size_m</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">voxel_size_m</span><span class="p">,</span>
-                <span class="n">slice_position_m</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">slice_position_m</span><span class="p">,</span>
+                <span class="n">crusher_dephasing_rad</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_crusher_dephasing_rad</span><span class="p">,</span>
+                <span class="n">voxel_size_m</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_voxel_size_m</span><span class="p">,</span>
+                <span class="n">slice_position_m</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_slice_position_m</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="p">)</span>
 
@@ -1370,10 +1318,7 @@
 <span class="sd">            Tissue property values by public name, as torch tensors in public</span>
 <span class="sd">            units (ms, degrees, Hz).</span>
 <span class="sd">        **sequence</span>
-<span class="sd">            Run settings (``states``, ``repetitions``, ``record``,</span>
-<span class="sd">            ``device``, ``execution``, ``across_slice``, ``lineshape``), each</span>
-<span class="sd">            defaulting to the constructor's, and protocol arguments overriding</span>
-<span class="sd">            the constructor's.</span>
+<span class="sd">            Protocol and internal solver arguments, overriding fixed values.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1383,17 +1328,35 @@
 <span class="sd">            voxel axis.</span>
 <span class="sd">        """</span>
         <span class="n">given</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">sequence</span><span class="p">)</span>
+        <span class="n">geometry</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">name</span><span class="p">:</span> <span class="n">given</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"crusher_dephasing_rad"</span><span class="p">,</span> <span class="s2">"voxel_size_m"</span><span class="p">,</span> <span class="s2">"slice_position_m"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">given</span>
+        <span class="p">}</span>
+        <span class="k">if</span> <span class="n">geometry</span><span class="p">:</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">copy</span>
+
+            <span class="n">model</span> <span class="o">=</span> <span class="n">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+            <span class="n">model</span><span class="o">.</span><span class="n">_packing</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="n">model</span><span class="o">.</span><span class="n">_refused</span> <span class="o">=</span> <span class="p">()</span>
+            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">geometry</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="nb">setattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"_"</span> <span class="o">+</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">model</span><span class="o">.</span><span class="n">_described</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">model</span><span class="o">.</span><span class="n">_described</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">_described</span><span class="p">,</span> <span class="o">**</span><span class="n">geometry</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">EPGModel</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="n">given</span><span class="p">)</span>
         <span class="n">return_result</span> <span class="o">=</span> <span class="n">given</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_return_result"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
-        <span class="n">states</span> <span class="o">=</span> <span class="n">given</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"states"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">)</span>
+        <span class="n">states</span> <span class="o">=</span> <span class="n">given</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_states"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">)</span>
         <span class="n">settings</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"repetitions"</span><span class="p">:</span> <span class="n">given</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"repetitions"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">repetitions</span><span class="p">),</span>
-            <span class="s2">"record"</span><span class="p">:</span> <span class="n">given</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"record"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">record</span><span class="p">),</span>
+            <span class="s2">"repetitions"</span><span class="p">:</span> <span class="n">given</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span>
+                <span class="s2">"_repetitions"</span><span class="p">,</span> <span class="n">given</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"repetitions"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_repetitions</span><span class="p">)</span>
+            <span class="p">),</span>
+            <span class="s2">"record"</span><span class="p">:</span> <span class="n">given</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_record"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_record</span><span class="p">),</span>
             <span class="s2">"device"</span><span class="p">:</span> <span class="n">given</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"device"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_device</span><span class="p">),</span>
             <span class="s2">"rf_raster_time_s"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rf_raster_time_s</span><span class="p">,</span>
-            <span class="s2">"lineshape"</span><span class="p">:</span> <span class="n">absorption_mode</span><span class="p">(</span><span class="n">given</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"lineshape"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lineshape</span><span class="p">)),</span>
+            <span class="s2">"lineshape"</span><span class="p">:</span> <span class="n">absorption_mode</span><span class="p">(</span><span class="n">given</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_lineshape"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lineshape</span><span class="p">)),</span>
         <span class="p">}</span>
-        <span class="n">target</span> <span class="o">=</span> <span class="n">given</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"execution"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">execution</span><span class="p">)</span>
-        <span class="n">profile</span> <span class="o">=</span> <span class="n">across_the_slice</span><span class="p">(</span><span class="n">given</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"across_slice"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">across_slice</span><span class="p">))</span>
+        <span class="n">target</span> <span class="o">=</span> <span class="n">given</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"execution"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_execution</span><span class="p">)</span>
+        <span class="n">profile</span> <span class="o">=</span> <span class="n">across_the_slice</span><span class="p">(</span><span class="n">given</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_across_slice"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_across_slice</span><span class="p">))</span>
         <span class="n">played</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_played</span><span class="p">(</span><span class="o">**</span><span class="n">given</span><span class="p">)</span>
         <span class="n">tissue_error</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">try</span><span class="p">:</span>
@@ -1437,7 +1400,15 @@
             <span class="k">return</span> <span class="n">run_custom</span><span class="p">(</span>
                 <span class="n">parts</span><span class="p">,</span>
                 <span class="n">duration_s</span><span class="o">=</span><span class="n">total</span><span class="p">,</span>
-                <span class="n">properties</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">tissue_defaults</span><span class="p">,</span> <span class="o">**</span><span class="n">properties</span><span class="p">},</span>
+                <span class="n">properties</span><span class="o">=</span><span class="p">{</span>
+                    <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_native_defaults</span><span class="p">,</span>
+                    <span class="o">**</span><span class="p">{</span>
+                        <span class="n">name</span><span class="p">:</span> <span class="n">value</span>
+                        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">properties</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                        <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                    <span class="p">},</span>
+                    <span class="o">**</span><span class="n">properties</span><span class="p">,</span>
+                <span class="p">},</span>
                 <span class="n">tissue</span><span class="o">=</span><span class="n">tissue</span><span class="p">,</span>
                 <span class="n">description</span><span class="o">=</span><span class="p">(</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">_described</span>
@@ -1448,17 +1419,17 @@
                         <span class="p">(),</span>
                         <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_rf_definitions</span><span class="p">),</span>
                         <span class="n">shim_definitions</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_shims</span><span class="p">),</span>
-                        <span class="n">crusher_dephasing_rad</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">crusher_dephasing_rad</span><span class="p">,</span>
-                        <span class="n">voxel_size_m</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">voxel_size_m</span><span class="p">,</span>
+                        <span class="n">crusher_dephasing_rad</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_crusher_dephasing_rad</span><span class="p">,</span>
+                        <span class="n">voxel_size_m</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_voxel_size_m</span><span class="p">,</span>
                         <span class="n">rf_raster_time_s</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_rf_raster_time_s</span><span class="p">,</span>
-                        <span class="n">slice_position_m</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">slice_position_m</span><span class="p">,</span>
+                        <span class="n">slice_position_m</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_slice_position_m</span><span class="p">,</span>
                     <span class="p">)</span>
                 <span class="p">),</span>
                 <span class="n">states</span><span class="o">=</span><span class="n">states</span><span class="p">,</span>
                 <span class="n">repetitions</span><span class="o">=</span><span class="n">settings</span><span class="p">[</span><span class="s2">"repetitions"</span><span class="p">],</span>
                 <span class="n">record</span><span class="o">=</span><span class="n">settings</span><span class="p">[</span><span class="s2">"record"</span><span class="p">],</span>
                 <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span>
-                <span class="n">receiver</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">receiver</span><span class="p">,</span>
+                <span class="n">receiver</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_receiver</span><span class="p">,</span>
                 <span class="n">profile</span><span class="o">=</span><span class="n">profile</span><span class="p">,</span>
                 <span class="n">lineshape</span><span class="o">=</span><span class="n">settings</span><span class="p">[</span><span class="s2">"lineshape"</span><span class="p">],</span>
                 <span class="n">field_map</span><span class="o">=</span><span class="n">declared</span><span class="p">,</span>
@@ -1479,7 +1450,7 @@
                 <span class="n">nstates</span><span class="o">=</span><span class="n">states</span><span class="p">,</span>
                 <span class="n">events</span><span class="o">=</span><span class="n">events</span><span class="p">,</span>
                 <span class="n">across_slice</span><span class="o">=</span><span class="n">profile</span><span class="p">,</span>
-                <span class="n">_receiver</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">receiver</span><span class="p">,</span>
+                <span class="n">_receiver</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_receiver</span><span class="p">,</span>
                 <span class="o">**</span><span class="n">settings</span><span class="p">,</span>
             <span class="p">)</span>
             <span class="k">return</span> <span class="n">result</span> <span class="k">if</span> <span class="n">return_result</span> <span class="k">else</span> <span class="n">result</span><span class="o">.</span><span class="n">signal</span>

@@ -35,7 +35,7 @@ which are tabulated over slice position and effective flip angle:
 
 The default transition table uses 64 flip-angle knots and cubic Hermite interpolation with tabulated derivatives. Accuracy depends on the pulse and flip-angle range; assess convergence for other waveforms. Slice positions are specified relative to the nominal slice thickness (passband $[-0.5,0.5]$), and the corresponding frequency offset is the position multiplied by the definition's `bandwidth_hz`. A non-selective definition has zero bandwidth and no positional variation from slice selection.
 
-The RF definition selects the `RfMode`: a non-selective rectangular hard pulse is `INSTANT`; other single-channel RF waveforms are `PROFILED`; independently varying channel waveforms are `DYNAMIC`. Profiled pulses are evaluated at the slice centre by default or averaged over the positions selected by `across_slice`. Finite-duration off-resonant rectangular pulses use an integrated rotation rather than the instantaneous approximation.
+The RF definition selects the `RfMode`: a non-selective rectangular hard pulse is `INSTANT`; other single-channel RF waveforms are `PROFILED`; independently varying channel waveforms are `DYNAMIC`. Profiled pulses are evaluated at the slice centre by default or averaged over the common spatial positions requested by RF operators. Finite-duration off-resonant rectangular pulses use an integrated rotation rather than the instantaneous approximation.
 
 ### Pulse offset
 
@@ -116,7 +116,7 @@ $$
 \pi\gamma^2\int |B_1(\nu)|^2G(\Delta f+\nu-B_0)\,\mathrm{d}\nu.
 $$
 
-With `lineshape="spectral"`, BlochSim uses this spectrum-weighted lineshape when it differs from the carrier approximation by more than 1% at the tested sequence offsets. It tabulates the energy-normalized lineshape and its derivative for that RF shape, and uses the same lookup interface as for the carrier approximation. This is relevant, for example, to multiband RF waveforms. Shapes with zero area at their carrier cannot be parameterized by the nominal flip angle used here.
+With `spectral_absorption=True` on an RF operator, BlochSim uses this spectrum-weighted lineshape when it differs from the carrier approximation by more than 1% at the tested sequence offsets. It tabulates the energy-normalized lineshape and its derivative for that RF shape, and uses the same lookup interface as for the carrier approximation. This is relevant, for example, to multiband RF waveforms. Shapes with zero area at their carrier cannot be parameterized by the nominal flip angle used here.
 
 ```{figure} /generated/figures/two_pool.png
 :width: 100%

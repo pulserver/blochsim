@@ -479,8 +479,8 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.optim.SequenceDesign"><code class="docutils literal notranslate"><span class="pre">SequenceDesign</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.optim.SequenceDesign.__call__"><code class="docutils literal notranslate"><span class="pre">SequenceDesign.__call__()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.optim.SequenceDesign.minimize"><code class="docutils literal notranslate"><span class="pre">SequenceDesign.minimize()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.optim.SequenceDesign.__call__"><code class="docutils literal notranslate"><span class="pre">SequenceDesign.__call__()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-optim-sequencedesign">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.optim.SequenceDesign</span></code></a></li>
@@ -531,20 +531,6 @@ scanner feasibility or safety of the resulting sequence.</p>
 </pre></div>
 </div>
 <dl class="py method">
-<dt class="sig sig-object py" id="blochsim.optim.SequenceDesign.__call__">
-<span class="sig-name descname"><span class="pre">__call__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/optim/_design.html#SequenceDesign.__call__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.optim.SequenceDesign.__call__" title="Link to this definition">#</a></dt>
-<dd><p>Evaluate the differentiable cost at the current parameters.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Scalar objective.</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)">torch.Tensor</a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
 <dt class="sig sig-object py" id="blochsim.optim.SequenceDesign.minimize">
 <span class="sig-name descname"><span class="pre">minimize</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/blochsim/optim/_design.html#SequenceDesign.minimize"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#blochsim.optim.SequenceDesign.minimize" title="Link to this definition">#</a></dt>
 <dd><p>Optimize the sequence parameters to minimize the objective.</p>
@@ -571,6 +557,12 @@ before each update. Early stopping shortens the history.</p>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">iterations</span></code> or <code class="docutils literal notranslate"><span class="pre">learning_rate</span></code> is not positive.</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="blochsim.optim.SequenceDesign.__call__">
+<span class="sig-name descname"><span class="pre">__call__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#blochsim.optim.SequenceDesign.__call__" title="Link to this definition">#</a></dt>
+<dd><p>Call self as a function.</p>
 </dd></dl>
 
 </dd></dl>
@@ -619,8 +611,8 @@ before each update. Early stopping shortens the history.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.optim.SequenceDesign"><code class="docutils literal notranslate"><span class="pre">SequenceDesign</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.optim.SequenceDesign.__call__"><code class="docutils literal notranslate"><span class="pre">SequenceDesign.__call__()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.optim.SequenceDesign.minimize"><code class="docutils literal notranslate"><span class="pre">SequenceDesign.minimize()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blochsim.optim.SequenceDesign.__call__"><code class="docutils literal notranslate"><span class="pre">SequenceDesign.__call__()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples-using-blochsim-optim-sequencedesign">Examples using <code class="docutils literal notranslate"><span class="pre">blochsim.optim.SequenceDesign</span></code></a></li>

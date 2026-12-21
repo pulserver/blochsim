@@ -4,7 +4,7 @@
 .. currentmodule:: blochsim
 
 .. autoclass:: ModelOperator
-   :members: A, A_jvp, A_vjp, initial, jacobian, physics, select, split
+   :members: A_jvp, A_vjp, initial, jacobian, physics, select, split
    :special-members: __call__, __matmul__
 
 

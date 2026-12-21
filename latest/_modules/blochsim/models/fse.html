@@ -491,7 +491,8 @@
 
 <span class="sd">    """</span>
 
-    <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"T1"</span><span class="p">:</span> <span class="s2">"t1_ms"</span><span class="p">,</span> <span class="s2">"T2"</span><span class="p">:</span> <span class="s2">"t2_ms"</span><span class="p">,</span> <span class="s2">"M0"</span><span class="p">:</span> <span class="s2">"m0"</span><span class="p">,</span> <span class="s2">"B1"</span><span class="p">:</span> <span class="s2">"b1"</span><span class="p">}</span>
+    <span class="n">properties</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"T1"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"T2"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"M0"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"B1"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">}</span>
+    <span class="n">_protocol_repetitions</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="n">handlers</span> <span class="o">=</span> <span class="n">EventHandlers</span><span class="p">(</span>
         <span class="n">excitation</span><span class="o">=</span><span class="n">Excitation</span><span class="p">,</span> <span class="n">refocusing</span><span class="o">=</span><span class="n">CrushedRefocusing</span><span class="p">,</span> <span class="n">readout</span><span class="o">=</span><span class="n">SampleEchoCenter</span>
     <span class="p">)</span>
@@ -500,7 +501,7 @@
     <span class="c1"># to, and the second, which is recorded, starts from it. A 90 degree</span>
     <span class="c1"># excitation leaves no longitudinal memory of the train before, so two</span>
     <span class="c1"># playings are the steady state; another excitation needs repetitions="auto".</span>
-    <span class="n">repetitions</span> <span class="o">=</span> <span class="mi">2</span>
+    <span class="n">_repetitions</span> <span class="o">=</span> <span class="mi">2</span>
 
 <div class="viewcode-block" id="FSEModel.layout">
 <a class="viewcode-back" href="../../../generated/blochsim.models.FSEModel.html#blochsim.models.FSEModel.layout">[docs]</a>
@@ -566,7 +567,9 @@
 <span class="sd">        """</span>
         <span class="n">played</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_played</span><span class="p">(</span><span class="o">**</span><span class="n">sequence</span><span class="p">)</span>
         <span class="n">repetition</span> <span class="o">=</span> <span class="n">played</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"TR"</span><span class="p">)</span>
-        <span class="n">playings</span> <span class="o">=</span> <span class="n">sequence</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"repetitions"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">repetitions</span><span class="p">)</span>
+        <span class="n">playings</span> <span class="o">=</span> <span class="n">sequence</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+            <span class="s2">"_repetitions"</span><span class="p">,</span> <span class="n">sequence</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"repetitions"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_repetitions</span><span class="p">)</span>
+        <span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">torch</span><span class="o">.</span><span class="n">is_tensor</span><span class="p">(</span><span class="n">repetition</span><span class="p">)</span> <span class="ow">or</span> <span class="n">repetition</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">playings</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="n">properties</span><span class="p">,</span> <span class="o">**</span><span class="n">sequence</span><span class="p">)</span>
         <span class="n">trains</span> <span class="o">=</span> <span class="n">repetition</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
