@@ -141,7 +141,7 @@ different dephasing assumptions.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.482 seconds)
+   **Total running time of the script:** (0 minutes 0.569 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_06-description-based-simulation.py:

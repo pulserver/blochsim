@@ -142,8 +142,8 @@ the home directory.
 
  .. code-block:: none
 
-    Downloading https://www.dropbox.com/s/ogxjwjxdv5mieah/ixi_tiny.zip?dl=1 to /tmp/tmp_85g49_j.zip
-    0it [00:00, ?it/s]      0%|          | 0/233926107 [00:01<?, ?it/s]     12%|█▏        | 28434432/233926107 [00:01<00:00, 284302565.66it/s]     21%|██        | 49291264/233926107 [00:01<00:00, 195892568.30it/s]     28%|██▊       | 65282048/233926107 [00:01<00:01, 136557128.98it/s]     34%|███▎      | 78462976/233926107 [00:02<00:01, 87450840.04it/s]      39%|███▉      | 91627520/233926107 [00:02<00:01, 95124669.38it/s]     45%|████▌     | 105652224/233926107 [00:02<00:01, 102322570.44it/s]     50%|█████     | 117972992/233926107 [00:02<00:01, 107249551.69it/s]     59%|█████▉    | 137633792/233926107 [00:02<00:00, 130333789.43it/s]     65%|██████▍   | 151724032/233926107 [00:02<00:00, 97978224.16it/s]      70%|███████   | 163930112/233926107 [00:02<00:00, 103286074.17it/s]     75%|███████▌  | 175718400/233926107 [00:03<00:00, 80371003.64it/s]      79%|███████▉  | 185434112/233926107 [00:03<00:00, 75605756.85it/s]     83%|████████▎ | 194134016/233926107 [00:03<00:00, 72453897.84it/s]     86%|████████▋ | 202252288/233926107 [00:03<00:00, 72147483.24it/s]     90%|████████▉ | 210116608/233926107 [00:03<00:00, 73252165.23it/s]     93%|█████████▎| 217980928/233926107 [00:03<00:00, 72484143.89it/s]     96%|█████████▋| 225501184/233926107 [00:03<00:00, 69669143.87it/s]     99%|█████████▉| 232644608/233926107 [00:03<00:00, 67975253.16it/s]    233930752it [00:05, 46644088.63it/s]                               
+    Downloading https://www.dropbox.com/s/ogxjwjxdv5mieah/ixi_tiny.zip?dl=1 to /tmp/tmpjd_v7q65.zip
+    0it [00:00, ?it/s]      0%|          | 0/233926107 [00:01<?, ?it/s]      0%|          | 385024/233926107 [00:01<01:00, 3831307.73it/s]      3%|▎         | 7700480/233926107 [00:01<00:05, 44525167.32it/s]     10%|▉         | 23216128/233926107 [00:01<00:02, 91265967.21it/s]     15%|█▌        | 36044800/233926107 [00:02<00:01, 105514813.04it/s]     21%|██        | 48627712/233926107 [00:02<00:01, 112678000.04it/s]     27%|██▋       | 63209472/233926107 [00:02<00:01, 119763706.28it/s]     33%|███▎      | 77627392/233926107 [00:02<00:01, 127480837.31it/s]     39%|███▊      | 90587136/233926107 [00:02<00:01, 125732746.59it/s]     45%|████▍     | 104382464/233926107 [00:02<00:01, 129447340.59it/s]     50%|█████     | 117948416/233926107 [00:02<00:00, 127648475.24it/s]     56%|█████▌    | 131235840/233926107 [00:02<00:00, 129084397.20it/s]     62%|██████▏   | 144080896/233926107 [00:02<00:00, 127438085.25it/s]     67%|██████▋   | 156786688/233926107 [00:03<00:00, 127241299.81it/s]     72%|███████▏  | 169484288/233926107 [00:03<00:00, 125806443.34it/s]     78%|███████▊  | 183222272/233926107 [00:03<00:00, 125986278.66it/s]     84%|████████▍ | 196280320/233926107 [00:03<00:00, 127320856.59it/s]     89%|████████▉ | 209010688/233926107 [00:03<00:00, 126737825.01it/s]     95%|█████████▌| 223215616/233926107 [00:03<00:00, 127843344.05it/s]    233930752it [00:03, 62219642.00it/s]                                
 
 
 
@@ -185,30 +185,7 @@ phantom contains partial volume.
 
  .. code-block:: none
 
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/brain_extraction_bbox_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/brain_extraction_bbox_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/brain_extraction_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/brain_extraction_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_nogm_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_nogm_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_0_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_0_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_1_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_1_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_2_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_2_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_3_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_3_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_4_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_4_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_5_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_5_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_6_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_6_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_7_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_7_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_8_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_8_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_9_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_9_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_10_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_10_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_11_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_11_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_12_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_12_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_13_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_13_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_14_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_14_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_15_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_15_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_16_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_16_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_patch_17_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_patch_17_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/segmentation_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/segmentation_model.pt
-    Downloaded https://raw.githubusercontent.com/wwu-mmll/deepmriprep/main/deepmriprep/data/models/warp_model.pt to /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/deepmriprep/data/models/warp_model.pt
-    128x128 slice, 5735 brain voxels; 92% are a mixture of two tissues or more
+    128x128 slice, 5733 brain voxels; 92% are a mixture of two tissues or more
 
 
 
@@ -241,9 +218,9 @@ assumed relaxation and magnetization values, not measurements from this subject.
 
 
     tissue           voxels     M0  T1 (ms)  T2 (ms)
-    grey matter        2427   0.80     1100     95.0
-    white matter       2294   0.70      650     70.0
-    CSF                 571   1.00     4000   2000.0
+    grey matter        2428   0.80     1100     95.0
+    white matter       2297   0.70      650     70.0
+    CSF                 568   1.00     4000   2000.0
 
 
 
@@ -370,7 +347,7 @@ it is not a scanner gradient waveform or a validated hardware acceleration.
 
  .. code-block:: none
 
-    400 arms built in 19.9s
+    400 arms built in 26.1s
 
 
 
@@ -402,7 +379,7 @@ The forward transform takes the coil-weighted image of each frame to k-space:
 
  .. code-block:: none
 
-    forward NUFFT 2.2s -> (400, 8, 768)
+    forward NUFFT 2.5s -> (400, 8, 768)
 
 
 
@@ -440,7 +417,7 @@ the receive sensitivities would ordinarily be estimated.
 
  .. code-block:: none
 
-    adjoint and combine 2.2s
+    adjoint and combine 2.5s
 
 
 
@@ -473,8 +450,8 @@ peak magnitudes, so their absolute intensity scales are not preserved.
 
  .. code-block:: none
 
-    per-frame error inside the brain :  60.7%
-    time-course agreement            : median 0.893, tenth percentile 0.714
+    per-frame error inside the brain :  60.3%
+    time-course agreement            : median 0.894, tenth percentile 0.715
 
 
 
@@ -575,7 +552,7 @@ References
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (2 minutes 50.606 seconds)
+   **Total running time of the script:** (2 minutes 53.376 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_05-misc_01-synthetic-data.py:

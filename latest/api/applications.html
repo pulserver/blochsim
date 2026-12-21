@@ -521,7 +521,7 @@
 </section>
 <section id="parameter-estimation">
 <h2>Parameter estimation<a class="headerlink" href="#parameter-estimation" title="Link to this heading">#</a></h2>
-<p>Estimators infer tissue parameters from measured voxel signals. Construct an estimator with the signal model and training properties, then call it on a volume:</p>
+<p>All parameter estimators implement <a class="reference internal" href="../generated/blochsim.estimators.Estimator.html#blochsim.estimators.Estimator" title="blochsim.estimators.Estimator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Estimator</span></code></a>. Construct a concrete estimator with the signal model and training properties, then call it on a volume:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fitter</span> <span class="o">=</span> <span class="n">PERK</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">n_features</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">T1</span><span class="o">=</span><span class="p">(</span><span class="mf">200.0</span><span class="p">,</span> <span class="mf">3000.0</span><span class="p">),</span> <span class="n">T2</span><span class="o">=</span><span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">300.0</span><span class="p">),</span> <span class="n">noise_std</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
 <span class="n">maps</span> <span class="o">=</span> <span class="n">fitter</span><span class="p">(</span><span class="n">volume</span><span class="p">)</span>
 </pre></div>
@@ -536,13 +536,16 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher" title="blochsim.estimators.DictionaryMatcher"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DictionaryMatcher</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.estimators.Estimator.html#blochsim.estimators.Estimator" title="blochsim.estimators.Estimator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Estimator</span></code></a></p></td>
+<td><p>Shared fitting and estimation interface.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.estimators.DictionaryMatcher.html#blochsim.estimators.DictionaryMatcher" title="blochsim.estimators.DictionaryMatcher"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DictionaryMatcher</span></code></a></p></td>
 <td><p>Match signals to dictionary atoms by normalized complex inner product.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.estimators.LookupTable.html#blochsim.estimators.LookupTable" title="blochsim.estimators.LookupTable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LookupTable</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.estimators.LookupTable.html#blochsim.estimators.LookupTable" title="blochsim.estimators.LookupTable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LookupTable</span></code></a></p></td>
 <td><p>Estimate one parameter by interpolation of a monotonic signal feature.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../generated/blochsim.estimators.PERK.html#blochsim.estimators.PERK" title="blochsim.estimators.PERK"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PERK</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/blochsim.estimators.PERK.html#blochsim.estimators.PERK" title="blochsim.estimators.PERK"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PERK</span></code></a></p></td>
 <td><p>Parameter estimation via regression with kernels (PERK).</p></td>
 </tr>
 </tbody>

@@ -224,7 +224,7 @@ with and without TI, then plot the T1 and T2 derivatives versus TE.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.076 seconds)
+   **Total running time of the script:** (0 minutes 0.092 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_01-framework_04-closed-form-signal-model.py:

@@ -286,7 +286,7 @@ reproduce in this example.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.268 seconds)
+   **Total running time of the script:** (0 minutes 9.106 seconds)
 
 
 .. _sphx_glr_download_generated_autoexamples_06-sequences_03-water-fat-diffusion-perfusion-exchange.py:

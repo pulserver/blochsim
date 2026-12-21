@@ -15,6 +15,7 @@ from.
    :nosignatures:
 
    Subspace
+   estimators.Estimator
    estimators.DictionaryMatcher
    estimators.LookupTable
    estimators.PERK
