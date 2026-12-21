@@ -1390,6 +1390,20 @@ def _resolve_operator_resources(
                 shim_ids[key] = identifier
             params[5] = shim_ids[key]
         events.append(replace(event, params=tuple(params), _waveform=None, _shim=None))
+    # An ideal inversion is independent of the transmit field.  It has no
+    # operator-local shim, but the packed RF stream must refer to a valid row
+    # when other pulses use a transmit array.  Only the absent default row of
+    # ideal inversions is resolved here; unshimmed physical RF still fails.
+    if shim_ids and 0 not in shims:
+        first_shim = next(iter(shims))
+        events = [
+            replace(event, params=(*event.params[:5], first_shim, *event.params[6:]))
+            if event.type is EventType.RF
+            and event.rf_use is RfUse.INVERSION
+            and event.rf_shim_id == 0
+            else event
+            for event in events
+        ]
     return replace(
         description,
         events=tuple(events),

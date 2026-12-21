@@ -334,3 +334,34 @@ def test_static_rf_resources_accept_real_shims_and_refuse_invalid_resources():
         torch.func.jvp(
             lambda wave: describe(wave, [1.0]), (torch.ones(5),), (torch.ones(5),)
         )
+
+
+def test_ideal_inversion_does_not_require_a_transmit_shim():
+    from blochsim.operators import IdealInversion, Sample
+
+    class Prepared(EPGModel):
+        properties = {
+            "T1": None,
+            "T2": None,
+            "B1": None,
+            "B1phase": None,
+            "inv_efficiency": 1.0,
+        }
+
+        def layout(self, *, prepared):
+            return [
+                *([IdealInversion()] if prepared else []),
+                Excitation(0.7, shim=(1 + 0j, 0.5 + 0.2j)),
+                Sample(),
+            ]
+
+    model = Prepared(states=1)
+    tissue = dict(
+        T1=torch.tensor([1000.0, 1000.0]),
+        T2=80.0,
+        B1=torch.tensor([[0.7, 0.9], [0.2, 0.1]]),
+        B1phase=torch.zeros(2, 2),
+    )
+    unprepared = model(prepared=False, **tissue)
+    inverted = model(prepared=True, inv_efficiency=-0.4, **tissue)
+    torch.testing.assert_close(inverted, 0.4 * unprepared)
