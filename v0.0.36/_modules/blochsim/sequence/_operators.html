@@ -1,0 +1,1713 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>blochsim.sequence._operators &#8212; BlochSim Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=bab88528" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../../../_static/documentation_options.js?v=d5c5c544"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/blochsim/sequence/_operators';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.20.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pulserver.github.io/blochsim/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'v0.0.36';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://pulserver.github.io/blochsim/v0.0.36/_modules/blochsim/sequence/_operators.html" />
+    <link rel="icon" href="../../../_static/blochsim-mark.svg"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="v0.0.36" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/blochsim-mark.svg" class="logo__image only-light" alt="blochsim"/>
+    <img src="../../../_static/blochsim-mark-dark.svg" class="logo__image only-dark pst-js-only" alt="blochsim"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../../index.html">
+                    BlochSim
+                </a>
+            </li>
+        </ul>
+        <ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../user-guide/index.html">User guide</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../examples/index.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/course.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/01-first-simulation.html">1. Evaluating a signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/02-sequence-operators.html">2. Physical operators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/03-custom-signal-model.html">3. Custom signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/04-closed-form-signal-model.html">4. Closed-form signal model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/05-advanced-physics.html">5. Advanced physics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/06-description-based-simulation.html">6. Description-based simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/01-framework/07-custom-operator.html">7. Custom operator</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../examples/tours.html">Tours</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/01-t1-mapping.html">T1 and B1 mapping sequences</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/02-steady-states-and-echo-trains.html">Steady states and echo trains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/06-sequences/03-water-fat-diffusion-perfusion-exchange.html">Water-fat, diffusion, perfusion and exchange</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/01-dictionary-matching.html">Dictionary matching</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/02-lookup-table.html">MP2RAGE lookup table</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/03-nonlinear-least-squares.html">T2 mapping by nonlinear least squares</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/02-parameter-inference/04-perk.html">PERK: kernel ridge regression</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/01-echo-train-design.html">Echo train design for sharpness</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/02-joint-relaxometry.html">Joint relaxometry protocol design</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/03-rf-pulse-design.html">RF pulse design by optimal control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/03-sequence-optimization/04-prescribed-trains.html">Refocusing trains by prescription</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/04-model-based-imaging/01-linear-subspace.html">Subspace reconstruction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/04-model-based-imaging/02-nonlinear-inversion.html">Nonlinear inversion from k-space</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../generated/autoexamples/05-misc/01-synthetic-data.html">Synthetic fingerprint</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../explanations/index.html">Explanations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/signal-model.html">Signal model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/epg.html">Extended phase graphs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/description.html">Sequence description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/derivatives.html">Derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/execution.html">Execution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/parameter-estimation.html">Parameter estimation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/model-based-reconstruction.html">Model-based reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../explanations/sequence-design.html">Sequence design</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../api/index.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/model.html">Signal models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/simulators.html">Signal model catalogue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/applications.html">Applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/extensions.html">Custom extensions</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../technical-reference/index.html">Technical reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../technical-reference/epg.html">Extended phase graphs: operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../technical-reference/description.html">Sequence description: reading rules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../technical-reference/kernels.html">Kernels</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../developer-guide/index.html">Developer guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/documentation.html">Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../developer-guide/capabilities.html">Capabilities and limits</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../misc/index.html">Miscellaneous</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../misc/license.html">License</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../misc/related.html">Related Projects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../misc/contributors.html">Contributors</a></li>
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/pulserver/blochsim" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/pulserver/blochsim/issues/new?title=Issue%20on%20page%20%2F_modules/blochsim/sequence/_operators.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1></h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for blochsim.sequence._operators</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Timed physical operations and their composition.</span>
+
+<span class="sd">Native operators lower to the event vocabulary executed by the fused kernels.</span>
+<span class="sd">A sequence operator groups operations in play order with optional time offsets.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Mapping</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">..magnetization</span><span class="w"> </span><span class="kn">import</span> <span class="n">EPGMagnetization</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._description</span><span class="w"> </span><span class="kn">import</span> <span class="n">AdcRole</span><span class="p">,</span> <span class="n">EventAction</span><span class="p">,</span> <span class="n">EventType</span><span class="p">,</span> <span class="n">RfUse</span><span class="p">,</span> <span class="n">SequenceEvent</span>
+
+<span class="n">_TO_US</span> <span class="o">=</span> <span class="mf">1e6</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_CustomOperator</span><span class="p">(</span><span class="ne">NotImplementedError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""An operation requires the torch state path."""</span>
+
+
+<div class="viewcode-block" id="Operator">
+<a class="viewcode-back" href="../../../generated/blochsim.operators.Operator.html#blochsim.operators.Operator">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Operator</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Base class for a timed operation.</span>
+
+<span class="sd">    The expression ``a @ b`` plays the two operators in order. Subclasses</span>
+<span class="sd">    may specify how long they occupy the acquisition timeline, in seconds.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    *parts : Operator or (float, Operator)</span>
+<span class="sd">        Operations composed in order, or placed at offsets in seconds.</span>
+<span class="sd">    duration_s : float, default=None</span>
+<span class="sd">        Explicit duration of the composition; otherwise the duration of its last part.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    duration_s : float</span>
+<span class="sd">        Time occupied by this operation in seconds.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.operators import Operator</span>
+<span class="sd">    &gt;&gt;&gt; class NoOp(Operator):</span>
+<span class="sd">    ...     def __call__(self, magnetization, tissue):</span>
+<span class="sd">    ...         return magnetization</span>
+<span class="sd">    &gt;&gt;&gt; NoOp().duration_s</span>
+<span class="sd">    0.0</span>
+<span class="sd">    """</span>
+
+    <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">_composition</span><span class="p">:</span> <span class="n">Operator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">parts</span><span class="p">:</span> <span class="n">Operator</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Operator</span><span class="p">],</span> <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">parts</span> <span class="ow">or</span> <span class="n">duration_s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_composition</span> <span class="o">=</span> <span class="n">_CompositeOperator</span><span class="p">(</span><span class="o">*</span><span class="n">parts</span><span class="p">,</span> <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">duration_s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_composition</span><span class="o">.</span><span class="n">duration_s</span>
+
+<div class="viewcode-block" id="Operator.__matmul__">
+<a class="viewcode-back" href="../../../generated/blochsim.operators.Operator.html#blochsim.operators.Operator.__matmul__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__matmul__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Operator</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Operator</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Play this operator followed by another."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">Operator</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">NotImplemented</span>
+        <span class="k">return</span> <span class="n">_CompositeOperator</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Operator.__call__">
+<a class="viewcode-back" href="../../../generated/blochsim.operators.Operator.html#blochsim.operators.Operator.__call__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">magnetization</span><span class="p">:</span> <span class="n">EPGMagnetization</span><span class="p">,</span> <span class="n">tissue</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EPGMagnetization</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Transform magnetization using public tissue parameters.</span>
+
+<span class="sd">        Subclasses can implement arbitrary differentiable PyTorch operations.</span>
+<span class="sd">        Return a new state of the same shape. If this operator has a nonzero</span>
+<span class="sd">        duration, it is responsible for evolution during that duration.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        magnetization : EPGMagnetization</span>
+<span class="sd">            State at the start of the operation.</span>
+<span class="sd">        tissue : mapping</span>
+<span class="sd">            Public tissue parameter names mapped to PyTorch tensors.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        EPGMagnetization</span>
+<span class="sd">            Updated configuration states.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_composition</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_composition</span><span class="p">(</span><span class="n">magnetization</span><span class="p">,</span> <span class="n">tissue</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s2">"implement __call__() or compose native operators"</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_emit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Lower to native events."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_composition</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__call__</span> <span class="ow">is</span> <span class="n">Operator</span><span class="o">.</span><span class="fm">__call__</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_composition</span><span class="o">.</span><span class="n">_emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="n">_CustomOperator</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> cannot lower to native events"</span><span class="p">)</span></div>
+
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_NativeOperator</span><span class="p">(</span><span class="n">Operator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Internal representation of an operation supported by the fused engine."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">emit</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_native_events</span> <span class="o">=</span> <span class="n">emit</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">duration_s</span> <span class="o">=</span> <span class="n">duration_s</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">magnetization</span><span class="p">:</span> <span class="n">EPGMagnetization</span><span class="p">,</span> <span class="n">tissue</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EPGMagnetization</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Apply the operation eagerly to the state, including its duration.</span>
+
+<span class="sd">        This path calls the native state-boundary kernels. ADCs do not collect</span>
+<span class="sd">        signals when applying an operator directly. Supply T1 and T2 in ms</span>
+<span class="sd">        and any additional supported public tissue parameters.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        magnetization : EPGMagnetization</span>
+<span class="sd">            State at the start of the operation.</span>
+<span class="sd">        tissue : mapping</span>
+<span class="sd">            Public tissue parameter names mapped to PyTorch tensors.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        EPGMagnetization</span>
+<span class="sd">            State after applying the operation, including its duration.</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">._custom</span><span class="w"> </span><span class="kn">import</span> <span class="n">apply_to_state</span>
+
+        <span class="k">return</span> <span class="n">apply_to_state</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">magnetization</span><span class="p">,</span> <span class="n">tissue</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_emit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__call__</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">_NativeOperator</span><span class="o">.</span><span class="fm">__call__</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">_CustomOperator</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> overrides __call__()"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_native_events</span><span class="p">(</span><span class="n">start_s</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_CompositeOperator</span><span class="p">(</span><span class="n">Operator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Play operators consecutively or at prescribed offsets.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    *parts : Operator or tuple</span>
+<span class="sd">        Operators in play order. A pair ``(offset_s, operator)`` starts</span>
+<span class="sd">        that operator at an offset relative to the beginning of the sequence.</span>
+<span class="sd">    duration_s : float or torch.Tensor, default=None</span>
+<span class="sd">        Explicit time occupied by the sequence. By default, the time at</span>
+<span class="sd">        the end of the last operator.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.operators import Excitation, Sample, Operator</span>
+<span class="sd">    &gt;&gt;&gt; repetition = Operator(Excitation(0.5), (2e-3, Sample()), duration_s=5e-3)</span>
+<span class="sd">    &gt;&gt;&gt; repetition.duration_s</span>
+<span class="sd">    0.005</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">parts</span><span class="p">:</span> <span class="n">Operator</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Operator</span><span class="p">],</span> <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">parts</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span>
+        <span class="n">cursor</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">parts</span><span class="p">:</span>
+            <span class="n">offset</span><span class="p">,</span> <span class="n">operator</span> <span class="o">=</span> <span class="n">part</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="k">else</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">part</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">operator</span><span class="p">,</span> <span class="n">Operator</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"_CompositeOperator parts must be Operator instances"</span><span class="p">)</span>
+            <span class="n">cursor</span> <span class="o">=</span> <span class="p">(</span><span class="n">cursor</span> <span class="k">if</span> <span class="n">offset</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">offset</span><span class="p">)</span> <span class="o">+</span> <span class="n">operator</span><span class="o">.</span><span class="n">duration_s</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">duration_s</span> <span class="o">=</span> <span class="n">cursor</span> <span class="k">if</span> <span class="n">duration_s</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">duration_s</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">magnetization</span><span class="p">:</span> <span class="n">EPGMagnetization</span><span class="p">,</span> <span class="n">tissue</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EPGMagnetization</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Apply the operation eagerly to the state, including its duration.</span>
+
+<span class="sd">        This path calls the native state-boundary kernels. ADCs do not collect</span>
+<span class="sd">        signals when applying an operator directly. Supply T1 and T2 in ms</span>
+<span class="sd">        and any additional supported public tissue parameters.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        magnetization : EPGMagnetization</span>
+<span class="sd">            State at the start of the operation.</span>
+<span class="sd">        tissue : mapping</span>
+<span class="sd">            Public tissue parameter names mapped to PyTorch tensors.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        EPGMagnetization</span>
+<span class="sd">            State after applying the operation, including its duration.</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">._custom</span><span class="w"> </span><span class="kn">import</span> <span class="n">apply_to_state</span>
+
+        <span class="k">return</span> <span class="n">apply_to_state</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">magnetization</span><span class="p">,</span> <span class="n">tissue</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_emit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__call__</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">_CompositeOperator</span><span class="o">.</span><span class="fm">__call__</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">_CustomOperator</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> overrides __call__()"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">_arrange_operators</span><span class="p">(</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">parts</span><span class="p">,</span> <span class="n">start_s</span><span class="o">=</span><span class="n">start_s</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_arrange_operators</span><span class="p">(</span>
+    <span class="o">*</span><span class="n">parts</span><span class="p">:</span> <span class="n">Operator</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Operator</span><span class="p">],</span> <span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Resolve operators into timestamped native events and the end time."""</span>
+    <span class="n">events</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">cursor</span> <span class="o">=</span> <span class="n">start_s</span>
+    <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">:</span>
+        <span class="n">offset</span><span class="p">,</span> <span class="n">operator</span> <span class="o">=</span> <span class="n">part</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="k">else</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">part</span><span class="p">)</span>
+        <span class="n">when</span> <span class="o">=</span> <span class="n">cursor</span> <span class="k">if</span> <span class="n">offset</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">start_s</span> <span class="o">+</span> <span class="n">offset</span>
+        <span class="n">events</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">operator</span><span class="o">.</span><span class="n">_emit</span><span class="p">(</span><span class="n">when</span><span class="p">))</span>
+        <span class="n">cursor</span> <span class="o">=</span> <span class="n">when</span> <span class="o">+</span> <span class="n">operator</span><span class="o">.</span><span class="n">duration_s</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">events</span><span class="p">),</span> <span class="n">cursor</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_rf_resources</span><span class="p">(</span>
+    <span class="n">emit</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span>
+    <span class="n">waveform</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="n">dwell_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="n">band_frequency_offsets_hz</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="n">band_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">slice_samples</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">spectral_absorption</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Attach operator-local RF metadata without assigning transport IDs."""</span>
+    <span class="k">if</span> <span class="n">waveform</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="n">dwell_s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="ow">or</span> <span class="n">bandwidth_hz</span>
+            <span class="ow">or</span> <span class="n">band_frequency_offsets_hz</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="ow">or</span> <span class="n">band_bandwidth_hz</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"RF envelope settings require waveform"</span><span class="p">)</span>
+        <span class="n">spec</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">dwell_s</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"waveform requires dwell_s"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">waveform</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="ow">and</span> <span class="n">waveform</span><span class="o">.</span><span class="n">requires_grad</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"use SampledRFPulse for differentiable waveform samples"</span><span class="p">)</span>
+        <span class="n">spec</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">waveform</span><span class="p">,</span>
+            <span class="n">dwell_s</span><span class="p">,</span>
+            <span class="n">bandwidth_hz</span><span class="p">,</span>
+            <span class="kc">None</span>
+            <span class="k">if</span> <span class="n">band_frequency_offsets_hz</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">band_frequency_offsets_hz</span><span class="p">),</span>
+            <span class="n">band_bandwidth_hz</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="n">slice_samples</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">._transition</span><span class="w"> </span><span class="kn">import</span> <span class="n">across_the_slice</span>
+
+        <span class="n">slice_samples</span> <span class="o">=</span> <span class="n">across_the_slice</span><span class="p">(</span><span class="n">slice_samples</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">spec</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="ow">and</span> <span class="n">shim</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="ow">and</span> <span class="n">slice_samples</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="ow">and</span> <span class="ow">not</span> <span class="n">spectral_absorption</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="n">emit</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">with_resources</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span>
+            <span class="n">replace</span><span class="p">(</span>
+                <span class="n">event</span><span class="p">,</span>
+                <span class="n">_waveform</span><span class="o">=</span><span class="n">spec</span><span class="p">,</span>
+                <span class="n">_shim</span><span class="o">=</span><span class="n">shim</span><span class="p">,</span>
+                <span class="n">_slice_samples</span><span class="o">=</span><span class="n">slice_samples</span><span class="p">,</span>
+                <span class="n">_spectral_absorption</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="n">spectral_absorption</span><span class="p">),</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">with_resources</span>
+
+
+<div class="viewcode-block" id="Excitation">
+<a class="viewcode-back" href="../../../generated/blochsim.operators.Excitation.html#blochsim.operators.Excitation">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Excitation</span><span class="p">(</span><span class="n">_NativeOperator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Construct an RF excitation event.</span>
+
+<span class="sd">    The RF event is placed at the start of the module and tagged as an</span>
+<span class="sd">    excitation. A waveform defines the integrated rotation, independently of the</span>
+<span class="sd">    module duration. The default is an ideal hard pulse.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    flip_rad : float or torch.Tensor</span>
+<span class="sd">        Flip angle, in radians.</span>
+<span class="sd">    phase_rad : float or torch.Tensor, default=0.0</span>
+<span class="sd">        RF phase, in radians.</span>
+<span class="sd">    duration_s : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Time held on the timeline, in seconds.</span>
+<span class="sd">    frequency_hz : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Frequency offset, in Hz.</span>
+<span class="sd">    waveform : array-like, default=None</span>
+<span class="sd">        Static complex envelope scaled to the flip angle; None is an ideal rotation.</span>
+<span class="sd">        Prepare tensor envelopes outside differentiation transforms.</span>
+<span class="sd">    dwell_s : float, default=None</span>
+<span class="sd">        Sample duration in seconds; required with a waveform.</span>
+<span class="sd">    bandwidth_hz : float, default=0.0</span>
+<span class="sd">        Slice-select bandwidth in Hz. Zero denotes a nonselective pulse.</span>
+<span class="sd">    shim : array-like, default=None</span>
+<span class="sd">        Complex transmit weights, one per channel. Specify a shim for every</span>
+<span class="sd">        RF operator in a static parallel-transmit layout.</span>
+<span class="sd">    band_frequency_offsets_hz : sequence of float, default=None</span>
+<span class="sd">        Centres of simultaneously excited bands, in Hz.</span>
+<span class="sd">    band_bandwidth_hz : float, default=None</span>
+<span class="sd">        Bandwidth of one band, in Hz.</span>
+<span class="sd">    slice_samples : int, default=None</span>
+<span class="sd">        Number of spatial positions for slice-profile integration. All RF</span>
+<span class="sd">        operators share a consistent spatial grid; None leaves it unspecified.</span>
+<span class="sd">    spectral_absorption : bool, default=False</span>
+<span class="sd">        Integrate semisolid absorption over the RF power spectrum rather than</span>
+<span class="sd">        evaluating it at the carrier frequency.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.operators import Excitation</span>
+<span class="sd">    &gt;&gt;&gt; Excitation(0.5).duration_s</span>
+<span class="sd">    0.0</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">flip_rad</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+        <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">_definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">frequency_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">_shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">waveform</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">dwell_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_frequency_offsets_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">slice_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">spectral_absorption</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">_action</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="n">SequenceEvent</span><span class="o">.</span><span class="n">rf</span><span class="p">(</span>
+                    <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span>
+                    <span class="n">_definition_id</span><span class="p">,</span>
+                    <span class="n">RfUse</span><span class="o">.</span><span class="n">EXCITATION</span><span class="p">,</span>
+                    <span class="n">flip_rad</span><span class="p">,</span>
+                    <span class="n">phase_rad</span><span class="p">,</span>
+                    <span class="n">frequency_hz</span><span class="p">,</span>
+                    <span class="n">_shim_id</span><span class="p">,</span>
+                    <span class="n">action</span><span class="o">=</span><span class="n">_action</span><span class="p">,</span>
+                <span class="p">),</span>
+            <span class="p">)</span>
+
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">_rf_resources</span><span class="p">(</span>
+                <span class="n">emit</span><span class="p">,</span>
+                <span class="n">waveform</span><span class="p">,</span>
+                <span class="n">dwell_s</span><span class="p">,</span>
+                <span class="n">bandwidth_hz</span><span class="p">,</span>
+                <span class="n">shim</span><span class="p">,</span>
+                <span class="n">band_frequency_offsets_hz</span><span class="p">,</span>
+                <span class="n">band_bandwidth_hz</span><span class="p">,</span>
+                <span class="n">slice_samples</span><span class="p">,</span>
+                <span class="n">spectral_absorption</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">duration_s</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_Refocusing</span><span class="p">(</span><span class="n">_NativeOperator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Emit a refocusing event with the selected crusher action."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">flip_rad</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+        <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">crushed</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+        <span class="n">dephasing_rad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">_definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">frequency_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">_shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">waveform</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">dwell_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_frequency_offsets_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">slice_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">spectral_absorption</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="n">action</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">EventAction</span><span class="o">.</span><span class="n">CRUSH_BEFORE</span> <span class="o">|</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">CRUSH_AFTER</span>
+            <span class="k">if</span> <span class="n">crushed</span>
+            <span class="k">else</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span>
+        <span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="n">replace</span><span class="p">(</span>
+                    <span class="n">SequenceEvent</span><span class="o">.</span><span class="n">rf</span><span class="p">(</span>
+                        <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span>
+                        <span class="n">_definition_id</span><span class="p">,</span>
+                        <span class="n">RfUse</span><span class="o">.</span><span class="n">REFOCUSING</span><span class="p">,</span>
+                        <span class="n">flip_rad</span><span class="p">,</span>
+                        <span class="n">phase_rad</span><span class="p">,</span>
+                        <span class="n">frequency_hz</span><span class="p">,</span>
+                        <span class="n">_shim_id</span><span class="p">,</span>
+                        <span class="n">action</span><span class="o">=</span><span class="n">action</span><span class="p">,</span>
+                    <span class="p">),</span>
+                    <span class="n">_order_dephasing_rad</span><span class="o">=</span><span class="n">dephasing_rad</span><span class="p">,</span>
+                <span class="p">),</span>
+            <span class="p">)</span>
+
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">_rf_resources</span><span class="p">(</span>
+                <span class="n">emit</span><span class="p">,</span>
+                <span class="n">waveform</span><span class="p">,</span>
+                <span class="n">dwell_s</span><span class="p">,</span>
+                <span class="n">bandwidth_hz</span><span class="p">,</span>
+                <span class="n">shim</span><span class="p">,</span>
+                <span class="n">band_frequency_offsets_hz</span><span class="p">,</span>
+                <span class="n">band_bandwidth_hz</span><span class="p">,</span>
+                <span class="n">slice_samples</span><span class="p">,</span>
+                <span class="n">spectral_absorption</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">duration_s</span><span class="p">,</span>
+        <span class="p">)</span>
+
+
+<div class="viewcode-block" id="Refocusing">
+<a class="viewcode-back" href="../../../generated/blochsim.operators.Refocusing.html#blochsim.operators.Refocusing">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Refocusing</span><span class="p">(</span><span class="n">_Refocusing</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Construct a refocusing RF event without crushers.</span>
+
+<span class="sd">    The RF event is tagged as refocusing and applies no EPG order shift.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    flip_rad : float or torch.Tensor</span>
+<span class="sd">        Flip angle, in radians.</span>
+<span class="sd">    phase_rad : float or torch.Tensor, default=0.0</span>
+<span class="sd">        RF phase, in radians.</span>
+<span class="sd">    duration_s : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Time held on the timeline, in seconds.</span>
+<span class="sd">    frequency_hz : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Frequency offset, in Hz.</span>
+<span class="sd">    waveform : array-like, default=None</span>
+<span class="sd">        Static complex envelope scaled to the flip angle; None is an ideal rotation.</span>
+<span class="sd">        Prepare tensor envelopes outside differentiation transforms.</span>
+<span class="sd">    dwell_s : float, default=None</span>
+<span class="sd">        Sample duration in seconds; required with a waveform.</span>
+<span class="sd">    bandwidth_hz : float, default=0.0</span>
+<span class="sd">        Slice-select bandwidth in Hz. Zero denotes a nonselective pulse.</span>
+<span class="sd">    shim : array-like, default=None</span>
+<span class="sd">        Complex transmit weights, one per channel. Specify a shim for every</span>
+<span class="sd">        RF operator in a static parallel-transmit layout.</span>
+<span class="sd">    band_frequency_offsets_hz : sequence of float, default=None</span>
+<span class="sd">        Centres of simultaneously excited bands, in Hz.</span>
+<span class="sd">    band_bandwidth_hz : float, default=None</span>
+<span class="sd">        Bandwidth of one band, in Hz.</span>
+<span class="sd">    slice_samples : int, default=None</span>
+<span class="sd">        Number of spatial positions for slice-profile integration. All RF</span>
+<span class="sd">        operators share a consistent spatial grid; None leaves it unspecified.</span>
+<span class="sd">    spectral_absorption : bool, default=False</span>
+<span class="sd">        Integrate semisolid absorption over the RF power spectrum rather than</span>
+<span class="sd">        evaluating it at the carrier frequency.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.operators import Refocusing</span>
+<span class="sd">    &gt;&gt;&gt; Refocusing(3.14).duration_s</span>
+<span class="sd">    0.0</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">flip_rad</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+        <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">_definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">frequency_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">_shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">waveform</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">dwell_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_frequency_offsets_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">slice_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">spectral_absorption</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">flip_rad</span><span class="p">,</span>
+            <span class="n">phase_rad</span><span class="p">,</span>
+            <span class="n">crushed</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>
+            <span class="n">_definition_id</span><span class="o">=</span><span class="n">_definition_id</span><span class="p">,</span>
+            <span class="n">frequency_hz</span><span class="o">=</span><span class="n">frequency_hz</span><span class="p">,</span>
+            <span class="n">_shim_id</span><span class="o">=</span><span class="n">_shim_id</span><span class="p">,</span>
+            <span class="n">waveform</span><span class="o">=</span><span class="n">waveform</span><span class="p">,</span>
+            <span class="n">dwell_s</span><span class="o">=</span><span class="n">dwell_s</span><span class="p">,</span>
+            <span class="n">bandwidth_hz</span><span class="o">=</span><span class="n">bandwidth_hz</span><span class="p">,</span>
+            <span class="n">shim</span><span class="o">=</span><span class="n">shim</span><span class="p">,</span>
+            <span class="n">band_frequency_offsets_hz</span><span class="o">=</span><span class="n">band_frequency_offsets_hz</span><span class="p">,</span>
+            <span class="n">band_bandwidth_hz</span><span class="o">=</span><span class="n">band_bandwidth_hz</span><span class="p">,</span>
+            <span class="n">slice_samples</span><span class="o">=</span><span class="n">slice_samples</span><span class="p">,</span>
+            <span class="n">spectral_absorption</span><span class="o">=</span><span class="n">spectral_absorption</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="CrushedRefocusing">
+<a class="viewcode-back" href="../../../generated/blochsim.operators.CrushedRefocusing.html#blochsim.operators.CrushedRefocusing">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">CrushedRefocusing</span><span class="p">(</span><span class="n">_Refocusing</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Construct a refocusing RF event between two idealized crusher gradients.</span>
+
+<span class="sd">    The RF event is placed at the start of the module and tagged as a</span>
+<span class="sd">    refocusing pulse. The EPG state is shifted by one order on</span>
+<span class="sd">    each side of the pulse.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    flip_rad : float or torch.Tensor</span>
+<span class="sd">        Flip angle, in radians.</span>
+<span class="sd">    phase_rad : float or torch.Tensor, default=0.0</span>
+<span class="sd">        RF phase, in radians.</span>
+<span class="sd">    duration_s : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Time held on the timeline, in seconds.</span>
+<span class="sd">    frequency_hz : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Frequency offset, in Hz.</span>
+<span class="sd">    waveform : array-like, default=None</span>
+<span class="sd">        Static complex envelope scaled to the flip angle; None is an ideal rotation.</span>
+<span class="sd">        Prepare tensor envelopes outside differentiation transforms.</span>
+<span class="sd">    dwell_s : float, default=None</span>
+<span class="sd">        Sample duration in seconds; required with a waveform.</span>
+<span class="sd">    bandwidth_hz : float, default=0.0</span>
+<span class="sd">        Slice-select bandwidth in Hz. Zero denotes a nonselective pulse.</span>
+<span class="sd">    shim : array-like, default=None</span>
+<span class="sd">        Complex transmit weights, one per channel. Specify a shim for every</span>
+<span class="sd">        RF operator in a static parallel-transmit layout.</span>
+<span class="sd">    band_frequency_offsets_hz : sequence of float, default=None</span>
+<span class="sd">        Centres of simultaneously excited bands, in Hz.</span>
+<span class="sd">    band_bandwidth_hz : float, default=None</span>
+<span class="sd">        Bandwidth of one band, in Hz.</span>
+<span class="sd">    slice_samples : int, default=None</span>
+<span class="sd">        Number of spatial positions for slice-profile integration. All RF</span>
+<span class="sd">        operators share a consistent spatial grid; None leaves it unspecified.</span>
+<span class="sd">    spectral_absorption : bool, default=False</span>
+<span class="sd">        Integrate semisolid absorption over the RF power spectrum rather than</span>
+<span class="sd">        evaluating it at the carrier frequency.</span>
+
+<span class="sd">    dephasing_rad : float, default=None</span>
+<span class="sd">        Phase dispersion in radians across a voxel for one EPG order.</span>
+<span class="sd">        All dephasing operators must use the same calibration.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.operators import CrushedRefocusing</span>
+<span class="sd">    &gt;&gt;&gt; CrushedRefocusing(3.14).duration_s</span>
+<span class="sd">    0.0</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">flip_rad</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+        <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">dephasing_rad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">_definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">frequency_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">_shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">waveform</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">dwell_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_frequency_offsets_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">slice_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">spectral_absorption</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">flip_rad</span><span class="p">,</span>
+            <span class="n">phase_rad</span><span class="p">,</span>
+            <span class="n">crushed</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">dephasing_rad</span><span class="o">=</span><span class="n">dephasing_rad</span><span class="p">,</span>
+            <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>
+            <span class="n">_definition_id</span><span class="o">=</span><span class="n">_definition_id</span><span class="p">,</span>
+            <span class="n">frequency_hz</span><span class="o">=</span><span class="n">frequency_hz</span><span class="p">,</span>
+            <span class="n">_shim_id</span><span class="o">=</span><span class="n">_shim_id</span><span class="p">,</span>
+            <span class="n">waveform</span><span class="o">=</span><span class="n">waveform</span><span class="p">,</span>
+            <span class="n">dwell_s</span><span class="o">=</span><span class="n">dwell_s</span><span class="p">,</span>
+            <span class="n">bandwidth_hz</span><span class="o">=</span><span class="n">bandwidth_hz</span><span class="p">,</span>
+            <span class="n">shim</span><span class="o">=</span><span class="n">shim</span><span class="p">,</span>
+            <span class="n">band_frequency_offsets_hz</span><span class="o">=</span><span class="n">band_frequency_offsets_hz</span><span class="p">,</span>
+            <span class="n">band_bandwidth_hz</span><span class="o">=</span><span class="n">band_bandwidth_hz</span><span class="p">,</span>
+            <span class="n">slice_samples</span><span class="o">=</span><span class="n">slice_samples</span><span class="p">,</span>
+            <span class="n">spectral_absorption</span><span class="o">=</span><span class="n">spectral_absorption</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="IdealInversion">
+<a class="viewcode-back" href="../../../generated/blochsim.operators.IdealInversion.html#blochsim.operators.IdealInversion">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">IdealInversion</span><span class="p">(</span><span class="n">_NativeOperator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Construct an ideal inversion event.</span>
+
+<span class="sd">    The EPG engine applies inversion efficiency to the longitudinal states,</span>
+<span class="sd">    ``Mz -&gt; -efficiency * Mz``, rather than performing an RF rotation.</span>
+<span class="sd">    The ideal inversion does not deposit RF energy in a semisolid pool;</span>
+<span class="sd">    use :class:`~blochsim.operators.OffResonancePulse` to model saturation by an RF preparation.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    duration_s : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Time held on the timeline, in seconds.</span>
+<span class="sd">    flip_rad : float or torch.Tensor, default=torch.pi</span>
+<span class="sd">        Nominal flip angle, in radians.</span>
+<span class="sd">    phase_rad : float or torch.Tensor, default=0.0</span>
+<span class="sd">        RF phase, in radians.</span>
+<span class="sd">    frequency_hz : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Carrier metadata; the ideal inversion is independent of frequency.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.operators import IdealInversion</span>
+<span class="sd">    &gt;&gt;&gt; IdealInversion().duration_s</span>
+<span class="sd">    0.0</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">flip_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span>
+        <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">_definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">frequency_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">_shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="n">SequenceEvent</span><span class="o">.</span><span class="n">rf</span><span class="p">(</span>
+                    <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span>
+                    <span class="n">_definition_id</span><span class="p">,</span>
+                    <span class="n">RfUse</span><span class="o">.</span><span class="n">INVERSION</span><span class="p">,</span>
+                    <span class="n">flip_rad</span><span class="p">,</span>
+                    <span class="n">phase_rad</span><span class="p">,</span>
+                    <span class="n">frequency_hz</span><span class="p">,</span>
+                    <span class="n">_shim_id</span><span class="p">,</span>
+                <span class="p">),</span>
+            <span class="p">)</span>
+
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="OffResonancePulse">
+<a class="viewcode-back" href="../../../generated/blochsim.operators.OffResonancePulse.html#blochsim.operators.OffResonancePulse">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">OffResonancePulse</span><span class="p">(</span><span class="n">_NativeOperator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Construct an off-resonance RF saturation event.</span>
+
+<span class="sd">    The semisolid-pool saturation depends on the RF waveform and the</span>
+<span class="sd">    offset frequency relative to its absorption lineshape. The free-water</span>
+<span class="sd">    magnetization is rotated about the effective field of the off-resonance</span>
+<span class="sd">    waveform, including the Bloch–Siegert effect at offsets far outside its</span>
+<span class="sd">    bandwidth.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    flip_rad : float or torch.Tensor</span>
+<span class="sd">        Flip angle, in radians.</span>
+<span class="sd">    offset_hz : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Frequency offset from the centre frequency, in Hz.</span>
+<span class="sd">    phase_rad : float or torch.Tensor, default=0.0</span>
+<span class="sd">        RF phase, in radians.</span>
+<span class="sd">    duration_s : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Time held on the timeline, in seconds.</span>
+<span class="sd">    waveform : array-like, default=None</span>
+<span class="sd">        Static complex envelope scaled to the flip angle; None is an ideal rotation.</span>
+<span class="sd">        Prepare tensor envelopes outside differentiation transforms.</span>
+<span class="sd">    dwell_s : float, default=None</span>
+<span class="sd">        Sample duration in seconds; required with a waveform.</span>
+<span class="sd">    bandwidth_hz : float, default=0.0</span>
+<span class="sd">        Slice-select bandwidth in Hz. Zero denotes a nonselective pulse.</span>
+<span class="sd">    shim : array-like, default=None</span>
+<span class="sd">        Complex transmit weights, one per channel. Specify a shim for every</span>
+<span class="sd">        RF operator in a static parallel-transmit layout.</span>
+<span class="sd">    band_frequency_offsets_hz : sequence of float, default=None</span>
+<span class="sd">        Centres of simultaneously excited bands, in Hz.</span>
+<span class="sd">    band_bandwidth_hz : float, default=None</span>
+<span class="sd">        Bandwidth of one band, in Hz.</span>
+<span class="sd">    slice_samples : int, default=None</span>
+<span class="sd">        Number of spatial positions for slice-profile integration. All RF</span>
+<span class="sd">        operators share a consistent spatial grid; None leaves it unspecified.</span>
+<span class="sd">    spectral_absorption : bool, default=False</span>
+<span class="sd">        Integrate semisolid absorption over the RF power spectrum rather than</span>
+<span class="sd">        evaluating it at the carrier frequency.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.operators import OffResonancePulse</span>
+<span class="sd">    &gt;&gt;&gt; OffResonancePulse(0.5, offset_hz=1000.0).duration_s</span>
+<span class="sd">    0.0</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">flip_rad</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">offset_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">_definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">_shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">waveform</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">dwell_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_frequency_offsets_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">band_bandwidth_hz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">slice_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">spectral_absorption</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="n">SequenceEvent</span><span class="o">.</span><span class="n">rf</span><span class="p">(</span>
+                    <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span>
+                    <span class="n">_definition_id</span><span class="p">,</span>
+                    <span class="n">RfUse</span><span class="o">.</span><span class="n">EXCITATION</span><span class="p">,</span>
+                    <span class="n">flip_rad</span><span class="p">,</span>
+                    <span class="n">phase_rad</span><span class="p">,</span>
+                    <span class="n">offset_hz</span><span class="p">,</span>
+                    <span class="n">_shim_id</span><span class="p">,</span>
+                <span class="p">),</span>
+            <span class="p">)</span>
+
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">_rf_resources</span><span class="p">(</span>
+                <span class="n">emit</span><span class="p">,</span>
+                <span class="n">waveform</span><span class="p">,</span>
+                <span class="n">dwell_s</span><span class="p">,</span>
+                <span class="n">bandwidth_hz</span><span class="p">,</span>
+                <span class="n">shim</span><span class="p">,</span>
+                <span class="n">band_frequency_offsets_hz</span><span class="p">,</span>
+                <span class="n">band_bandwidth_hz</span><span class="p">,</span>
+                <span class="n">slice_samples</span><span class="p">,</span>
+                <span class="n">spectral_absorption</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">duration_s</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="SampledRFPulse">
+<a class="viewcode-back" href="../../../generated/blochsim.operators.SampledRFPulse.html#blochsim.operators.SampledRFPulse">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SampledRFPulse</span><span class="p">(</span><span class="n">_NativeOperator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Approximate a shaped pulse by instantaneous rotations between free-evolution intervals.</span>
+
+<span class="sd">    A sample's integrated RF field determines the rotation at the centre of its</span>
+<span class="sd">    dwell. Relaxation, precession and exchange evolve between instantaneous</span>
+<span class="sd">    rotations (hard-pulse approximation). Complex samples specify both</span>
+<span class="sd">    rotation angle and axis; real samples specify a signed rotation angle.</span>
+<span class="sd">    An RF frequency offset introduces a phase increment of</span>
+<span class="sd">    ``-2 pi offset_hz`` rad/s relative to the start of the pulse. Array-valued</span>
+<span class="sd">    phase or frequency offsets allow a batch of pulse trains.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    waveform_rad_per_s : array-like</span>
+<span class="sd">        Nutation rate (gamma times B1), one sample per dwell, in rad/s.</span>
+<span class="sd">    dwell_s : float</span>
+<span class="sd">        Sample duration, in seconds.</span>
+<span class="sd">    phase_rad : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Phase of the whole pulse, in radians.</span>
+<span class="sd">    offset_hz : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Frequency offset from the centre frequency, in Hz.</span>
+<span class="sd">    shim : array-like, default=None</span>
+<span class="sd">        Complex static transmit weights, one per channel.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.operators import SampledRFPulse</span>
+<span class="sd">    &gt;&gt;&gt; SampledRFPulse([100.0, 100.0], 1e-3).duration_s</span>
+<span class="sd">    0.002</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">waveform_rad_per_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+        <span class="n">dwell_s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">offset_hz</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">_definition_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">_shim_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">shim</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="n">samples</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">waveform_rad_per_s</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">samples</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">samples</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a sampled pulse is a non-empty one-dimensional waveform"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">float</span><span class="p">(</span><span class="n">dwell_s</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dwell_s must be positive, not </span><span class="si">{</span><span class="n">dwell_s</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">offset</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">offset_hz</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">_definition_id</span> <span class="o">!=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">offset</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"a semisolid pool reads its lineshape at one offset, so a sampled "</span>
+                <span class="s2">"pulse naming a definition is played at one offset for every train"</span>
+            <span class="p">)</span>
+        <span class="n">frequency_hz</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">offset</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="n">offset</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="mf">0.0</span>
+        <span class="k">if</span> <span class="n">samples</span><span class="o">.</span><span class="n">is_complex</span><span class="p">():</span>
+            <span class="n">areas</span> <span class="o">=</span> <span class="n">samples</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span> <span class="o">*</span> <span class="n">dwell_s</span>
+            <span class="n">turns</span> <span class="o">=</span> <span class="n">samples</span><span class="o">.</span><span class="n">angle</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">areas</span> <span class="o">=</span> <span class="n">samples</span> <span class="o">*</span> <span class="n">dwell_s</span>
+            <span class="n">turns</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="n">middle_s</span> <span class="o">=</span> <span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">samples</span><span class="o">.</span><span class="n">numel</span><span class="p">(),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">dwell_s</span>
+        <span class="n">phases</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">phase_rad</span><span class="p">)[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>
+            <span class="o">+</span> <span class="n">turns</span>
+            <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">offset</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">middle_s</span>
+        <span class="p">)</span>
+        <span class="c1"># A value per train leads the axis a train count is read from, and a</span>
+        <span class="c1"># plain number stays one so a train of a thousand samples packs as fast</span>
+        <span class="c1"># as a train of a thousand ideal pulses.</span>
+        <span class="n">flips</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">areas</span><span class="o">.</span><span class="n">unbind</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span> <span class="k">if</span> <span class="n">areas</span><span class="o">.</span><span class="n">requires_grad</span> <span class="k">else</span> <span class="n">areas</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">phases</span><span class="o">.</span><span class="n">requires_grad</span><span class="p">:</span>
+            <span class="n">per_sample</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">phases</span><span class="o">.</span><span class="n">movedim</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">unbind</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+        <span class="k">elif</span> <span class="n">phases</span><span class="o">.</span><span class="n">dim</span><span class="p">()</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">per_sample</span> <span class="o">=</span> <span class="n">phases</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">per_sample</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">phases</span><span class="o">.</span><span class="n">movedim</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">unbind</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+        <span class="n">offsets_s</span> <span class="o">=</span> <span class="n">middle_s</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span>
+                <span class="n">SequenceEvent</span><span class="o">.</span><span class="n">rf</span><span class="p">(</span>
+                    <span class="n">_TO_US</span> <span class="o">*</span> <span class="p">(</span><span class="n">start_s</span> <span class="o">+</span> <span class="n">at_s</span><span class="p">),</span>
+                    <span class="n">_definition_id</span><span class="p">,</span>
+                    <span class="n">RfUse</span><span class="o">.</span><span class="n">EXCITATION</span><span class="p">,</span>
+                    <span class="n">flip</span><span class="p">,</span>
+                    <span class="n">phase</span><span class="p">,</span>
+                    <span class="n">frequency_hz</span><span class="p">,</span>
+                    <span class="n">_shim_id</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="k">for</span> <span class="n">at_s</span><span class="p">,</span> <span class="n">flip</span><span class="p">,</span> <span class="n">phase</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">offsets_s</span><span class="p">,</span> <span class="n">flips</span><span class="p">,</span> <span class="n">per_sample</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="p">)</span>
+
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">_rf_resources</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">shim</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+            <span class="n">samples</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="o">*</span> <span class="n">dwell_s</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="Sample">
+<a class="viewcode-back" href="../../../generated/blochsim.operators.Sample.html#blochsim.operators.Sample">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Sample</span><span class="p">(</span><span class="n">_NativeOperator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sample the transverse magnetization.</span>
+
+<span class="sd">    Apply ADC phase demodulation to the transverse magnetization at the start</span>
+<span class="sd">    of the module. The duration specifies the time until a subsequent module</span>
+<span class="sd">    begins, rather than a finite ADC sampling interval.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    phase_rad : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Demodulation phase, in radians.</span>
+<span class="sd">    role : AdcRole, default=AdcRole.SINGLE</span>
+<span class="sd">        Role of the sample in the event stream.</span>
+<span class="sd">    is_echo : bool, default=True</span>
+<span class="sd">        Whether the sample is at the k-space origin.</span>
+<span class="sd">    duration_s : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Time held on the timeline, in seconds.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.operators import Sample</span>
+<span class="sd">    &gt;&gt;&gt; Sample().duration_s</span>
+<span class="sd">    0.0</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">role</span><span class="p">:</span> <span class="n">AdcRole</span> <span class="o">=</span> <span class="n">AdcRole</span><span class="o">.</span><span class="n">SINGLE</span><span class="p">,</span>
+        <span class="n">is_echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">_action</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="n">SequenceEvent</span><span class="o">.</span><span class="n">adc</span><span class="p">(</span>
+                    <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span>
+                    <span class="n">role</span><span class="p">,</span>
+                    <span class="n">phase_rad</span><span class="p">,</span>
+                    <span class="n">is_echo</span><span class="o">=</span><span class="n">is_echo</span><span class="p">,</span>
+                    <span class="n">action</span><span class="o">=</span><span class="n">_action</span><span class="p">,</span>
+                <span class="p">),</span>
+            <span class="p">)</span>
+
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="Wait">
+<a class="viewcode-back" href="../../../generated/blochsim.operators.Wait.html#blochsim.operators.Wait">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Wait</span><span class="p">(</span><span class="n">_NativeOperator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Free-evolution interval.</span>
+
+<span class="sd">    Precession, relaxation and exchange act for the specified duration.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    duration_s : float or torch.Tensor</span>
+<span class="sd">        Time held on the timeline, in seconds.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.operators import Wait</span>
+<span class="sd">    &gt;&gt;&gt; Wait(0.005).duration_s</span>
+<span class="sd">    0.005</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">_action</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">):</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">start_s</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SequenceEvent</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+            <span class="k">if</span> <span class="n">_action</span> <span class="ow">is</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">NONE</span><span class="p">:</span>
+                <span class="k">return</span> <span class="p">(</span><span class="n">SequenceEvent</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">),)</span>
+            <span class="k">return</span> <span class="p">(</span><span class="n">SequenceEvent</span><span class="p">(</span><span class="n">EventType</span><span class="o">.</span><span class="n">WAIT</span><span class="p">,</span> <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span> <span class="p">(),</span> <span class="n">_action</span><span class="p">),)</span>
+
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">emit</span><span class="p">,</span> <span class="n">duration_s</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="ShiftOrder">
+<a class="viewcode-back" href="../../../generated/blochsim.operators.ShiftOrder.html#blochsim.operators.ShiftOrder">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ShiftOrder</span><span class="p">(</span><span class="n">_NativeOperator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Instantaneous EPG gradient-induced coherence shift.</span>
+
+<span class="sd">    Shift the transverse configurations by one order. The gradient dephasing</span>
+<span class="sd">    across a voxel calibrates the shared EPG order basis.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    dephasing_rad : float, default=None</span>
+<span class="sd">        Phase dispersion in radians across a voxel for one EPG order.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.operators import ShiftOrder</span>
+<span class="sd">    &gt;&gt;&gt; ShiftOrder().duration_s</span>
+<span class="sd">    0.0</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">dephasing_rad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="k">lambda</span> <span class="n">start_s</span><span class="p">:</span> <span class="p">(</span>
+                <span class="n">SequenceEvent</span><span class="p">(</span>
+                    <span class="n">EventType</span><span class="o">.</span><span class="n">WAIT</span><span class="p">,</span>
+                    <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span>
+                    <span class="p">(),</span>
+                    <span class="n">EventAction</span><span class="o">.</span><span class="n">CRUSH_AFTER</span><span class="p">,</span>
+                    <span class="n">_order_dephasing_rad</span><span class="o">=</span><span class="n">dephasing_rad</span><span class="p">,</span>
+                <span class="p">),</span>
+            <span class="p">)</span>
+        <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="SpoilTransverse">
+<a class="viewcode-back" href="../../../generated/blochsim.operators.SpoilTransverse.html#blochsim.operators.SpoilTransverse">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SpoilTransverse</span><span class="p">(</span><span class="n">_NativeOperator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Instantaneous ideal transverse spoiling.</span>
+
+<span class="sd">    Discard the transverse magnetization of every EPG order, retaining the</span>
+<span class="sd">    longitudinal configurations.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.operators import SpoilTransverse</span>
+<span class="sd">    &gt;&gt;&gt; SpoilTransverse().duration_s</span>
+<span class="sd">    0.0</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="k">lambda</span> <span class="n">start_s</span><span class="p">:</span> <span class="p">(</span>
+                <span class="n">SequenceEvent</span><span class="p">(</span>
+                    <span class="n">EventType</span><span class="o">.</span><span class="n">WAIT</span><span class="p">,</span> <span class="n">_TO_US</span> <span class="o">*</span> <span class="n">start_s</span><span class="p">,</span> <span class="p">(),</span> <span class="n">EventAction</span><span class="o">.</span><span class="n">SPOIL_AFTER</span>
+                <span class="p">),</span>
+            <span class="p">)</span>
+        <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="SampleThenWait">
+<a class="viewcode-back" href="../../../generated/blochsim.operators.SampleThenWait.html#blochsim.operators.SampleThenWait">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SampleThenWait</span><span class="p">(</span><span class="n">_CompositeOperator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sample the transverse magnetization, then allow free evolution.</span>
+
+<span class="sd">    No EPG order shift or spoiling is applied after the ADC; the gradient</span>
+<span class="sd">    balance over the repetition is assumed.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    phase_rad : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Demodulation phase, in radians.</span>
+<span class="sd">    duration_s : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Repetition time remaining after the sample, in seconds.</span>
+<span class="sd">    role : AdcRole, default=AdcRole.SINGLE</span>
+<span class="sd">        Role of the sample in the event stream.</span>
+<span class="sd">    is_echo : bool, default=True</span>
+<span class="sd">        Whether the sample is at the k-space origin.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.operators import SampleThenWait</span>
+<span class="sd">    &gt;&gt;&gt; SampleThenWait(duration_s=0.005).duration_s</span>
+<span class="sd">    0.005</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">role</span><span class="p">:</span> <span class="n">AdcRole</span> <span class="o">=</span> <span class="n">AdcRole</span><span class="o">.</span><span class="n">SINGLE</span><span class="p">,</span>
+        <span class="n">is_echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">Sample</span><span class="p">(</span><span class="n">phase_rad</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span> <span class="n">is_echo</span><span class="o">=</span><span class="n">is_echo</span><span class="p">),</span>
+            <span class="n">Wait</span><span class="p">(</span><span class="n">duration_s</span><span class="p">),</span>
+            <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="SampleThenShift">
+<a class="viewcode-back" href="../../../generated/blochsim.operators.SampleThenShift.html#blochsim.operators.SampleThenShift">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SampleThenShift</span><span class="p">(</span><span class="n">_CompositeOperator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sample, shift the EPG configuration orders, then wait.</span>
+
+<span class="sd">    ADC precedes the EPG order shift, so it samples the current transverse</span>
+<span class="sd">    coherence before dephasing.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    phase_rad : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Demodulation phase, in radians.</span>
+<span class="sd">    duration_s : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Repetition time remaining after the sample, in seconds.</span>
+<span class="sd">    role : AdcRole, default=AdcRole.SINGLE</span>
+<span class="sd">        Role of the sample in the event stream.</span>
+<span class="sd">    is_echo : bool, default=True</span>
+<span class="sd">        Whether the sample is at the k-space origin.</span>
+
+<span class="sd">    dephasing_rad : float, default=None</span>
+<span class="sd">        Phase dispersion in radians across a voxel for one EPG order.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.operators import SampleThenShift</span>
+<span class="sd">    &gt;&gt;&gt; SampleThenShift(duration_s=0.005).duration_s</span>
+<span class="sd">    0.005</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">role</span><span class="p">:</span> <span class="n">AdcRole</span> <span class="o">=</span> <span class="n">AdcRole</span><span class="o">.</span><span class="n">SINGLE</span><span class="p">,</span>
+        <span class="n">is_echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">dephasing_rad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">Sample</span><span class="p">(</span><span class="n">phase_rad</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span> <span class="n">is_echo</span><span class="o">=</span><span class="n">is_echo</span><span class="p">),</span>
+            <span class="n">ShiftOrder</span><span class="p">(</span><span class="n">dephasing_rad</span><span class="o">=</span><span class="n">dephasing_rad</span><span class="p">),</span>
+            <span class="n">Wait</span><span class="p">(</span><span class="n">duration_s</span><span class="p">),</span>
+            <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="ShiftThenSample">
+<a class="viewcode-back" href="../../../generated/blochsim.operators.ShiftThenSample.html#blochsim.operators.ShiftThenSample">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ShiftThenSample</span><span class="p">(</span><span class="n">_CompositeOperator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Shift the EPG configuration orders, sample, then wait.</span>
+
+<span class="sd">    The EPG order shift precedes the ADC, which samples the refocused</span>
+<span class="sd">    coherence from previously excited pathways.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    phase_rad : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Demodulation phase, in radians.</span>
+<span class="sd">    duration_s : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Repetition time remaining after the sample, in seconds.</span>
+<span class="sd">    role : AdcRole, default=AdcRole.SINGLE</span>
+<span class="sd">        Role of the sample in the event stream.</span>
+<span class="sd">    is_echo : bool, default=True</span>
+<span class="sd">        Whether the sample is at the k-space origin.</span>
+
+<span class="sd">    dephasing_rad : float, default=None</span>
+<span class="sd">        Phase dispersion in radians across a voxel for one EPG order.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.operators import ShiftThenSample</span>
+<span class="sd">    &gt;&gt;&gt; ShiftThenSample(duration_s=0.005).duration_s</span>
+<span class="sd">    0.005</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">role</span><span class="p">:</span> <span class="n">AdcRole</span> <span class="o">=</span> <span class="n">AdcRole</span><span class="o">.</span><span class="n">SINGLE</span><span class="p">,</span>
+        <span class="n">is_echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">dephasing_rad</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">ShiftOrder</span><span class="p">(</span><span class="n">dephasing_rad</span><span class="o">=</span><span class="n">dephasing_rad</span><span class="p">),</span>
+            <span class="n">Sample</span><span class="p">(</span><span class="n">phase_rad</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span> <span class="n">is_echo</span><span class="o">=</span><span class="n">is_echo</span><span class="p">),</span>
+            <span class="n">Wait</span><span class="p">(</span><span class="n">duration_s</span><span class="p">),</span>
+            <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="SampleThenSpoil">
+<a class="viewcode-back" href="../../../generated/blochsim.operators.SampleThenSpoil.html#blochsim.operators.SampleThenSpoil">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SampleThenSpoil</span><span class="p">(</span><span class="n">_CompositeOperator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sample the transverse magnetization, apply ideal spoiling and wait.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    phase_rad : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Demodulation phase, in radians.</span>
+<span class="sd">    duration_s : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Repetition time remaining after the sample, in seconds.</span>
+<span class="sd">    role : AdcRole, default=AdcRole.SINGLE</span>
+<span class="sd">        Role of the sample in the event stream.</span>
+<span class="sd">    is_echo : bool, default=True</span>
+<span class="sd">        Whether the sample is at the k-space origin.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.operators import SampleThenSpoil</span>
+<span class="sd">    &gt;&gt;&gt; SampleThenSpoil(duration_s=0.005).duration_s</span>
+<span class="sd">    0.005</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">role</span><span class="p">:</span> <span class="n">AdcRole</span> <span class="o">=</span> <span class="n">AdcRole</span><span class="o">.</span><span class="n">SINGLE</span><span class="p">,</span>
+        <span class="n">is_echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">Sample</span><span class="p">(</span><span class="n">phase_rad</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span> <span class="n">is_echo</span><span class="o">=</span><span class="n">is_echo</span><span class="p">),</span>
+            <span class="n">SpoilTransverse</span><span class="p">(),</span>
+            <span class="n">Wait</span><span class="p">(</span><span class="n">duration_s</span><span class="p">),</span>
+            <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="SampleEchoCenter">
+<a class="viewcode-back" href="../../../generated/blochsim.operators.SampleEchoCenter.html#blochsim.operators.SampleEchoCenter">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SampleEchoCenter</span><span class="p">(</span><span class="n">_CompositeOperator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sample a spin echo at its centre, followed by a wait.</span>
+
+<span class="sd">    The readout itself applies no EPG order shift; the refocusing modules</span>
+<span class="sd">    specify the crusher gradients.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    phase_rad : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Demodulation phase, in radians.</span>
+<span class="sd">    duration_s : float or torch.Tensor, default=0.0</span>
+<span class="sd">        Echo spacing remaining after the sample, in seconds.</span>
+<span class="sd">    role : AdcRole, default=AdcRole.ECHO_CENTER</span>
+<span class="sd">        ADC role; imported descriptions retain their supplied role.</span>
+<span class="sd">    is_echo : bool, default=True</span>
+<span class="sd">        Whether the sample is at the k-space origin.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from blochsim.operators import SampleEchoCenter</span>
+<span class="sd">    &gt;&gt;&gt; SampleEchoCenter(duration_s=0.005).duration_s</span>
+<span class="sd">    0.005</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">phase_rad</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">duration_s</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">role</span><span class="p">:</span> <span class="n">AdcRole</span> <span class="o">=</span> <span class="n">AdcRole</span><span class="o">.</span><span class="n">ECHO_CENTER</span><span class="p">,</span>
+        <span class="n">is_echo</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">Sample</span><span class="p">(</span><span class="n">phase_rad</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span> <span class="n">is_echo</span><span class="o">=</span><span class="n">is_echo</span><span class="p">),</span>
+            <span class="n">Wait</span><span class="p">(</span><span class="n">duration_s</span><span class="p">),</span>
+            <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+</pre></div>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By BlochSim Contributors
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2024, BlochSim Contributors.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
