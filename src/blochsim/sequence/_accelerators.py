@@ -1058,26 +1058,29 @@ def _tabulated(
     if cache is None:
         cache = {}
         object.__setattr__(definition, "_table_cache", cache)
-    positions = asked.positions()
-    key = (
-        tuple(positions.tolist()),
-        asked.bins,
-        asked.theta_max,
-        float(carrier_hz),
-        float(rf_raster_time_s),
-    )
-    table = cache.get(key)
-    if table is None:
-        table = transition_table(
-            definition,
-            positions,
-            bins=asked.bins,
-            theta_max=asked.theta_max,
-            rf_raster_time_s=rf_raster_time_s,
-            carrier_hz=carrier_hz,
+    # The table is independent of tissue and protocol tensors. Keep its
+    # native host buffers outside the surrounding differentiation transform.
+    with torch._C._DisableFuncTorch():
+        positions = asked.positions()
+        key = (
+            tuple(positions.tolist()),
+            asked.bins,
+            asked.theta_max,
+            float(carrier_hz),
+            float(rf_raster_time_s),
         )
-        cache[key] = table
-    return table
+        table = cache.get(key)
+        if table is None:
+            table = transition_table(
+                definition,
+                positions,
+                bins=asked.bins,
+                theta_max=asked.theta_max,
+                rf_raster_time_s=rf_raster_time_s,
+                carrier_hz=carrier_hz,
+            )
+            cache[key] = table
+        return table
 
 
 @dataclass(frozen=True)

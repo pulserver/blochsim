@@ -1346,10 +1346,21 @@ def _resolve_operator_resources(
             key = (id(waveform), dwell, bandwidth, bands, band_width)
             if key not in wave_ids:
                 identifier = max(definitions, default=0) + 1
+                if isinstance(waveform, torch.Tensor):
+                    if torch._C._functorch.is_functorch_wrapped_tensor(waveform):
+                        raise ValueError(
+                            "prepare static RF waveforms outside differentiation; "
+                            "use SampledRFPulse for differentiable waveform samples"
+                        )
+                    # Resource metadata is constant even when a tissue JVP is
+                    # being evaluated. Avoid wrapping this static tensor in
+                    # the active transform before exporting it to NumPy.
+                    with torch._C._DisableFuncTorch():
+                        envelope = waveform.detach().cpu().numpy()
+                else:
+                    envelope = waveform
                 definitions[identifier] = rf_definition(
-                    waveform.detach().cpu().numpy()
-                    if isinstance(waveform, torch.Tensor)
-                    else waveform,
+                    envelope,
                     dwell_s=dwell,
                     bandwidth_hz=bandwidth,
                     band_frequency_offsets_hz=bands,
