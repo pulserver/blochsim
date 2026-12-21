@@ -12,10 +12,12 @@ from __future__ import annotations
 
 __all__ = [
     "DictionaryMatcher",
+    "Estimator",
     "LookupTable",
     "PERK",
 ]
 
 from ._dictionary import DictionaryMatcher, MatchResult  # noqa: F401
 from ._lookup import LookupTable
+from ._mapping import Estimator
 from ._perk import PERK

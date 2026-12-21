@@ -10,8 +10,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-from blochsim.estimators import PERK, DictionaryMatcher
-from blochsim.estimators._mapping import Estimator
+from blochsim.estimators import PERK, DictionaryMatcher, Estimator, LookupTable
 from blochsim.models import FSEModel, MRFModel
 
 ECHOES = 32
@@ -46,10 +45,29 @@ METHODS = [
 ]
 
 
-@pytest.mark.parametrize("make", METHODS)
-def test_both_shipped_methods_are_estimators(make) -> None:
-    """The protocol is what makes swapping one for the other a word."""
+@pytest.mark.parametrize("make", [_perk, DictionaryMatcher, LookupTable])
+def test_shipped_methods_have_a_public_estimator_base(make) -> None:
     assert isinstance(make(), Estimator)
+
+
+def test_custom_estimator_implements_the_two_array_hooks() -> None:
+    with pytest.raises(TypeError, match="abstract"):
+        Estimator()
+
+    class MeanEstimator(Estimator):
+        def _fit_arrays(self, signals, parameters, known, *, noise_std):
+            self.mean = parameters.mean(dim=0)
+
+        def _estimate_arrays(self, signals, known=None):
+            return self.mean.expand(*signals.shape[:-1], -1)
+
+    signals = torch.ones(3, 5)
+    parameters = torch.arange(6.0).reshape(3, 2)
+    estimator = MeanEstimator()
+    assert not estimator.fitted
+    assert estimator.fit(signals=signals, parameters=parameters) is estimator
+    assert estimator.fitted
+    torch.testing.assert_close(estimator(signals), parameters.mean(0).expand(3, 2))
 
 
 def test_a_matcher_returns_the_tissue_its_own_atom_came_from() -> None:
