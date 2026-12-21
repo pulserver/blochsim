@@ -30,18 +30,20 @@ build the pages without running any of them, pass `-D plot_gallery=0`.
 `.github/workflows/docs.yml` builds them, and GitHub Pages serves them from
 the `gh-pages` branch at <https://pulserver.github.io/blochsim/>.
 
-Its **HTML** job runs on every branch and pull request with the `doc` extra:
+Its **HTML** job runs on feature branches and pull requests with the `doc` extra:
 every page is written and the examples needing nothing but BlochSim are
 executed, in a few minutes, and the tree is uploaded as an artifact to read.
 
-Its **Site** job runs on `main`, on a `v*.*.*` tag and on demand. It installs
-the `examples` extra, so every notebook is executed, and hands what
+Its **Site** job runs on `main`, on a `v*.*.*` tag and on demand, in place of
+the HTML job. It installs the `examples` extra, so every notebook is executed, and hands what
 Sphinx wrote to `scripts/publish_docs.py`, which places it in the site:
 
     site/latest/     the development branch
     site/v1.2.3/     one directory per release, kept as it was published
     site/index.html  a page sending a reader to the newest release
     site/versions.json  the list the switcher in the sidebar reads
+
+Both jobs install the Linux CI wheel artifact shared with the test matrix.
 
 `BLOCHSIM_DOCS_VERSION` is what a build calls itself; it names the directory,
 the switcher's mark and the Binder path prefix, and defaults to `latest`.
