@@ -141,7 +141,6 @@ jobs:
         include:
           - {os: ubuntu-latest, label: manylinux + musllinux x86_64}
           - {os: ubuntu-24.04-arm, label: manylinux + musllinux aarch64}
-          # macOS wheel builds are temporarily paused.
           - {os: windows-latest, label: Windows AMD64}
 
     steps:
@@ -169,6 +168,25 @@ jobs:
         with:
           name: dist-${{ matrix.os }}
           path: wheelhouse/*.whl
+
+  # macOS runners are scarce, so no other build or publish job needs this one:
+  # the release goes out without it, and its wheels join the same version on
+  # PyPI whenever a macOS runner takes the job.
+  wheels-macos:
+    name: macOS arm64 and x86_64
+    if: ${{ !inputs.recover_tag && !inputs.recover_run && !inputs.recover_resume_base }}
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pypa/cibuildwheel@v4.4.0
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-wheels
+          path: wheelhouse/*.whl
+          if-no-files-found: error
 
   # The GPU kernels are a package of their own per CUDA major version,
   # blochsim-cuda11, blochsim-cuda12 and blochsim-cuda13 (src/cuda/), which
@@ -351,6 +369,26 @@ jobs:
       # entries intermittently (HTTP 500), which fails the whole upload.
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
+          attestations: false
+
+  publish-macos:
+    name: Publish the macOS wheels to PyPI
+    needs: [wheels-macos, publish]
+    if: ${{ !cancelled() && needs.wheels-macos.result == 'success' && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/blochsim
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: macos-wheels
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
           attestations: false
 
   publish-cuda:
