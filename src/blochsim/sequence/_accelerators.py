@@ -698,7 +698,7 @@ def _half_turns(
     and samples share one phase -- which is what the reduced kernels ask for.
     """
 
-    def host_values(values: torch.Tensor):
+    def host_values(values: torch.Tensor) -> list[float | bool]:
         # A tissue JVP through automatic settling wraps these structural
         # summaries in storage-less tensors. Scalar extraction works there;
         # ordinary calls retain the one-transfer path for CUDA.
