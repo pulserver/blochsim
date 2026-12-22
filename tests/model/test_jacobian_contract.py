@@ -136,3 +136,24 @@ def test_spgr_scalar_reconstruction_operator(amplitude):
     torch.testing.assert_close(
         operator.A_vjp(x, signal), (jac.conj() * signal[..., None, :]).sum(-1).real
     )
+
+
+@pytest.mark.parametrize("exc_phase", [90.0, 180.0])
+def test_automatic_repetition_jacobian_matches_signal_difference(exc_phase):
+    model = blochsim.models.FSEModel(
+        flip=[140.0, 120.0, 110.0],
+        ESP=8.0,
+        TR=450.0,
+        exc_flip=65.0,
+        exc_phase=exc_phase,
+        repetitions="auto",
+    )
+    t1 = torch.tensor([800.0, 1500.0])
+    t2 = torch.tensor([45.0, 90.0])
+    j = model.jacobian("T1", "T2", T1=t1, T2=t2)
+    for i, (name, value, step) in enumerate((("T1", t1, 1.0), ("T2", t2, 0.05))):
+        values = {"T1": t1, "T2": t2}
+        plus = model(**{**values, name: value + step})
+        minus = model(**{**values, name: value - step})
+        numerical = (plus - minus) / (2 * step)
+        torch.testing.assert_close(j[:, i], numerical, rtol=0.01, atol=1e-5)
