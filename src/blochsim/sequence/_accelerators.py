@@ -697,10 +697,19 @@ def _half_turns(
     value and in derivative alike, and what it leaves is a stream whose pulses
     and samples share one phase -- which is what the reduced kernels ask for.
     """
+
+    def host_values(values: torch.Tensor):
+        # A tissue JVP through automatic settling wraps these structural
+        # summaries in storage-less tensors. Scalar extraction works there;
+        # ordinary calls retain the one-transfer path for CUDA.
+        if torch._C._functorch.is_functorch_wrapped_tensor(values):
+            return [value.item() for value in values.unbind()]
+        return values.tolist()
+
     kind, phase, action = packed.kind, packed.phase, packed.action
     turning = (kind == 1) & ((action & _INVERSION) == 0)
     recording = (kind == 2) & ((action & _RECORD) != 0)
-    present = torch.stack((turning.any(), recording.any())).tolist()
+    present = host_values(torch.stack((turning.any(), recording.any())))
     if not present[0]:
         return None
     # Anchored on a sample where the stream takes any, so a train whose samples
@@ -713,9 +722,9 @@ def _half_turns(
     out_by = torch.where(on_the_axis, torch.round(delta / torch.pi), zero)
     residue = torch.where(on_the_axis, delta - out_by * torch.pi, zero)
     sign = torch.cos(out_by * torch.pi)
-    summary = torch.stack(
-        (residue.abs().max(), (sign < 0).any().to(delta.dtype))
-    ).tolist()
+    summary = host_values(
+        torch.stack((residue.abs().max(), (sign < 0).any().to(delta.dtype)))
+    )
     if summary[0] > _PHASE_TOLERANCE or not summary[1]:
         return None
     samples = None
