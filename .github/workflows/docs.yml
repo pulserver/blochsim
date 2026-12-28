@@ -272,7 +272,7 @@ jobs:
           path=$(python scripts/prepare_docs_models.py --path)
           echo "path=$path" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/cache/restore@v5
+      - uses: actions/cache/restore@v6
         id: model-cache
         with:
           path: ${{ steps.deepmriprep.outputs.path }}
@@ -281,7 +281,7 @@ jobs:
       - name: Prepare DeepMRIprep weights
         run: python scripts/prepare_docs_models.py
 
-      - uses: actions/cache/save@v5
+      - uses: actions/cache/save@v6
         if: steps.model-cache.outputs.cache-hit != 'true'
         with:
           path: ${{ steps.deepmriprep.outputs.path }}
